@@ -147,11 +147,10 @@ import {
 } from "./computer-queue";
 import {
   CONFIDENTIAL_AI_CHANGED,
-  confidentialThread,
+  confidentialBrainChanged,
   isConfidential,
   isConfidentialRun,
   noteConfidentialRun,
-  thinksAsThread,
   threadIsConfidential,
 } from "./confidential";
 import { serverInstructionsPrompt } from "./connectors/mcp";
@@ -3281,20 +3280,17 @@ async function executeRunInner(
   }
   // The context budget reads the model's window: an OpenRouter model's comes with its list.
   const thinkerModel = await modelInfoFor(db, thinker.model, run.orgId);
-  // One provider for a confidential thread's words (ADR 0190). A run that may hold them in its transcript goes on
-  // with what it thought with before or not at all, and one whose context was read whole (`unseal`) thinks through
-  // the Model Gateway or not at all: any other brain or provider would be handed the words. So would a run that
-  // thinks with another provider than the thread's first reader: another agent named there, or this one after its
-  // model changed.
+  // One provider for a confidential thread's words (ADR 0190): `confidentialBrainChanged` says when this turn's isn't.
   const thinksOf = (kind: BrainPlan["kind"]) => (kind === "model" ? `model:${thinkerModel?.provider ?? ""}` : kind);
   const thinksWith = thinksOf(brainPlan.kind);
-  const sealedThread =
-    ctx.confidential && brainPlan.kind === "model" ? await confidentialThread(db, run.orgId, run.threadRootId) : null;
   if (
     ctx.confidential &&
-    ((transcript.thinksWith?.startsWith("model:") && transcript.thinksWith !== thinksWith) ||
-      (brainPlan.kind !== "model" && brainOf(agent.brain) === "model") ||
-      (sealedThread !== null && !thinksAsThread(sealedThread, thinksWith)))
+    (await confidentialBrainChanged(db, run, {
+      before: transcript.thinksWith,
+      kind: brainPlan.kind,
+      thinksWith,
+      agentBrain: brainOf(agent.brain),
+    }))
   ) {
     return fail(CONFIDENTIAL_AI_CHANGED);
   }
