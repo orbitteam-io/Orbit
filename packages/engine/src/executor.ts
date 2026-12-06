@@ -39,7 +39,7 @@ import {
   type ToolImage,
   textOf,
 } from "@cyryx-orbit/providers";
-import { autoPlanModel, droppedPlanModel, ownLimitsModel, planModel, planOf } from "@cyryx-orbit/providers/plans";
+import { autoPlanModel, ownLimitsModel } from "@cyryx-orbit/providers/plans";
 import { PLAN_NOTICE, PLAN_PAUSE } from "@cyryx-orbit/ui/plan-state";
 import { pendingConnectors } from "./access";
 import { linkRunActions, publishMessageActions } from "./agent-actions";
@@ -284,7 +284,7 @@ import {
 } from "./messages";
 import { missionAsksPerson, missionReportSince, scheduleKeepGoing } from "./missions-engine";
 import { type NoAiCardReason, postNoAiCard, postStandInLine } from "./no-ai";
-import { notifyPlanModelDropped, notifyPlanResetUnknown, resolveRunFailed } from "./notification-producers";
+import { notifyPlanResetUnknown, resolveRunFailed } from "./notification-producers";
 import { openRequestNudge, openRequestsOf, WITHDRAW_REQUEST_TOOL } from "./open-requests";
 import { forgetRunReads, holdsRunReads } from "./outbound";
 import { enqueue, PermanentJobError } from "./outbox";
@@ -318,7 +318,7 @@ import { routineBriefOf } from "./routine-brief";
 import { routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
 import { backupThinker } from "./run/backup-ai";
-import { resumedBrainPlan } from "./run/brain-place";
+import { resumedBrainPlan, tellDroppedPlanModel } from "./run/brain-place";
 import { endCaughtUp, keepCatchUpTriage, tellCaughtUp, triageCatchUp } from "./run/catch-up";
 import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from "./run/claim";
 import { addFoundContext } from "./run/found-context";
@@ -3204,24 +3204,7 @@ async function executeRunInner(
     await addRunStep(db, run, "context", { brainFallback: fallback });
   }
   // The agent's model left its plan's live list, so this turn runs another: its owner hears it, never silently.
-  const dropped =
-    brainPlan.kind === "claude_code" && !brainPlan.missionId && agent.brain === "claude_code"
-      ? droppedPlanModel(brainPlan.account?.provider, agent.brainModel)
-      : null;
-  const droppedFrom = dropped ? planOf(brainPlan.account?.provider) : undefined;
-  if (dropped && droppedFrom) {
-    await notifyPlanModelDropped(
-      { db, pubsub: deps.pubsub },
-      {
-        orgId: run.orgId,
-        agentId: agent.id,
-        agentName: agent.name,
-        plan: droppedFrom.name,
-        model: dropped,
-        runs: planModel(droppedFrom, brainPlan.model).label,
-      },
-    ).catch(() => {});
-  }
+  await tellDroppedPlanModel(deps, agent, run, brainPlan);
   /** The agent as its plan sees it (`thinkingAgent`): the right hand's owner is its plan's. */
   const planAgent = async () =>
     isRightHand(agent) ? thinkingAgent(db, agent, await rightHandPerson(db, agent, run)) : agent;
