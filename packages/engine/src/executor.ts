@@ -154,13 +154,7 @@ import {
   threadIsConfidential,
 } from "./confidential";
 import { serverInstructionsPrompt } from "./connectors/mcp";
-import {
-  announceConsultationChange,
-  answersHandOffs,
-  answersOpen,
-  consultedInBackground,
-  onConsultedRunFinished,
-} from "./consultations";
+import { announceConsultationChange, answersHandOffs, answersOpen, onConsultedRunFinished } from "./consultations";
 import {
   agentSystemParts,
   agentSystemText,
@@ -317,6 +311,7 @@ import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from 
 import { addFoundContext } from "./run/found-context";
 import { runToolContext, startRefusal } from "./run/start";
 import { askAutoChoice, pickRunStatus, readAskKind } from "./run/start-judgments";
+import { nobodyWaitsOn, routineReportTagOf, routineRunIdOf } from "./run/trigger-tags";
 import { turnEvidence, workDoneIn } from "./run/turn-evidence";
 import {
   ACTIVE_RUN_STATUSES,
@@ -2135,12 +2130,7 @@ async function executeRunInner(
   const issueId = triggerMessage?.meta.issueId;
   const viaRoutine = (runMeta.viaRoutine as { id: string; name: string } | undefined) ?? null;
   // Nobody is waiting on this run: Fast would spend the plan for no one (`brainSpeedFor`).
-  const unattended =
-    viaRoutine !== null ||
-    Boolean(triggerMessage?.meta?.routine ?? triggerMessage?.meta?.viaRoutine ?? issueId ?? run.issueId) ||
-    (agent.brainSpeed === "fast" &&
-      triggerMessage?.authorType === "agent" &&
-      (await consultedInBackground(db, run.orgId, run.id)));
+  const unattended = viaRoutine !== null || (await nobodyWaitsOn(db, run, agent, triggerMessage));
   // Woken by a routine's report (ADR 0053 §7): its message carries the routine, and the routine run links to it.
   const report = routineReportTagOf(triggerMessage);
   // Who must answer (reply-policy.ts): a run nobody called by name may pass; a background run never posts.
@@ -7927,37 +7917,6 @@ async function waitNoteSaid(
   return last?.code === "brain_unavailable";
 }
 
-/** What a message posted by a run a routine's report woke carries (`meta.routine`, ADR 0053 §7). */
-export interface RoutineReportTag {
-  id: string;
-  name: string;
-  /** The routine run that reported (`routine_runs.id`). */
-  runId: string;
-  /** The `routine_handoff` notice it answers (the app folds it into the message). */
-  noticeId: string;
-}
-
-/** The routine whose report this trigger is (a `routine_handoff` notice with its refs), or null. */
-export function routineReportTagOf(trigger: Pick<Message, "id" | "meta"> | null | undefined): RoutineReportTag | null {
-  if (!trigger) return null;
-  const notice = trigger.meta.notice as { kind?: unknown; refs?: Record<string, unknown> } | undefined;
-  if (notice?.kind !== "routine_handoff") return null;
-  const refs = notice.refs ?? {};
-  if (typeof refs.routineId !== "string" || typeof refs.routineRunId !== "string") return null;
-  return {
-    id: refs.routineId,
-    name: typeof refs.routineName === "string" ? refs.routineName : "",
-    runId: refs.routineRunId,
-    noticeId: trigger.id,
-  };
-}
-
-/** The routine run a background run's trigger belongs to: its brief's, else the legacy `meta.routine.runId`. */
-function routineRunIdOf(meta: Record<string, unknown> | null | undefined): string | null {
-  const legacy = (meta?.routine as { runId?: unknown } | undefined)?.runId;
-  return routineBriefOf(meta)?.routineRunId ?? (typeof legacy === "string" ? legacy : null);
-}
-
 /**
  * The person who wrote the latest of these messages to `agentId`, if any: one that names it, quotes
  * it, or names no agent and quotes none (said to whoever works there, as in a DM). A message that names
@@ -8017,3 +7976,4 @@ async function hasUnpostedReceipts(db: Executor, run: Pick<AgentRun, "id" | "org
 }
 
 export { SUMMARY_COMING_NOTE } from "./run/found-context";
+export { type RoutineReportTag, routineReportTagOf } from "./run/trigger-tags";
