@@ -11,6 +11,7 @@ import {
   windowsPath,
   within,
 } from "./commands/paths";
+import { commandCall, onlyReads, readingProgram, readOnlyCall, secretRead, signInKey } from "./commands/read-only";
 import {
   AGENT_BROWSER_PROFILE,
   AGENT_WORKER_HOMES,
@@ -24,19 +25,19 @@ import {
   namesSecret,
   pathsOf,
   SECRET_PATH,
-  SECRET_VARIABLE,
   SIGN_IN_FILES,
   SYSTEM_RUNNER_HOME,
   SYSTEM_SECRET_PATTERNS,
-  secretPath,
   signInPattern,
   TOKEN_FILES,
 } from "./commands/secrets";
-import { type Simple, shellLines, shellWords, simpleCommands } from "./commands/shell";
+import { shellLines, shellWords, simpleCommands } from "./commands/shell";
+import { ghArgs, programName, windowsText } from "./commands/words";
 import { bashPattern, COMMAND_OF_MAX, commandOf, commandParts, partTest } from "./machine-protocol";
 import { type OutboundCode, outboundUrlProblem } from "./outbound-url";
 
 export { absolutePath, type CommandProfile, type CommandScope, insideFolders } from "./commands/paths";
+export { commandCall, readOnlyCall, secretRead } from "./commands/read-only";
 export {
   AGENT_BROWSER_PROFILE,
   AGENT_WORKER_HOMES,
@@ -93,524 +94,6 @@ export { maskKeyShapes } from "./outbound-url";
  *
  * Anything this can't parse with certainty is "not read-only" (a card).
  */
-
-/**
- * The command a call runs, or null: Bash's (empty without one, which reads as nothing plain), Claude Code's
- * PowerShell tool's (`powershell`: PowerShell's text, read as a `powershell -Command` body is) and the command any
- * other of Claude Code's own tools carries (its Monitor, a tool a later version adds), so a new way to run commands
- * meets the same rules. An MCP server's tool is the person's own: what its command runs, and where, is that server's.
- */
-export function commandCall(
-  toolName: string,
-  input: Record<string, unknown> | null | undefined,
-): { command: string; powershell: boolean } | null {
-  const command = input?.command;
-  if (toolName === "Bash") return { command: typeof command === "string" ? command : "", powershell: false };
-  if (typeof command !== "string" || toolName.startsWith("mcp__")) return null;
-  return { command, powershell: toolName === "PowerShell" };
-}
-
-/** Claude Code's own tools that read files, and the arguments that say where (Grep's `pattern` is a search, not a path). */
-const FILE_READ_TOOLS: Record<string, readonly string[]> = {
-  Read: ["file_path"],
-  Glob: ["pattern", "path"],
-  Grep: ["path", "glob"],
-  LS: ["path"],
-  NotebookRead: ["notebook_path"],
-};
-
-/**
- * A call that reads a secret (keys, tokens, env files, the runner's own home),
- * with any tool that reads: Read, Glob, Grep (by path, glob or pattern) and
- * shell commands (any word naming one, or a file read with `<`). Refused at
- * once on every path (ADR 0053 §3); a person never sees it as a card.
- */
-export function secretRead(
-  toolName: string,
-  input: Record<string, unknown> | null | undefined,
-  scope?: CommandScope,
-): boolean {
-  const i = input ?? {};
-  const keys = Object.hasOwn(FILE_READ_TOOLS, toolName) ? FILE_READ_TOOLS[toolName] : undefined;
-  if (keys) return keys.some((k) => typeof i[k] === "string" && namesSecret(i[k] as string, scope));
-  const call = commandCall(toolName, i);
-  if (call === null) return false;
-  // PowerShell's text as `badActorReason` reads it: its backslash separates a path (`.\.env`), it escapes nothing.
-  const command = call.powershell ? windowsText("powershell", call.command) : call.command;
-  if (SECRET_VARIABLE.test(command)) return true;
-  const cmds = simpleCommands(command);
-  if (cmds) {
-    return cmds.some(
-      (s) =>
-        s.argv.slice(1).some((a, n) => !sshKeyArg(s.argv, n + 1) && namesSecret(a, scope)) ||
-        s.reads.some((r) => namesSecret(r, scope)),
-    );
-  }
-  // Not plainly readable: any word that names a secret.
-  return commandParts(command).some((part) => {
-    const words = part.split(" ");
-    return words.slice(1).some((w, n) => !sshKeyArg(words, n + 1) && namesSecret(bareWord(w), scope));
-  });
-}
-
-/** ssh, scp and sftp read the key they are given (`-i`, `-o IdentityFile=`) to sign in; it never leaves the computer. */
-const SSH_CLIENTS = new Set(["ssh", "scp", "sftp"]);
-function sshKeyArg(argv: readonly string[], at: number) {
-  if (!SSH_CLIENTS.has(baseName(argv[0] ?? ""))) return false;
-  const word = argv[at] ?? "";
-  const before = argv[at - 1] ?? "";
-  if (before === "-i" || /^-i\S/.test(word) || /^-oIdentityFile=/i.test(word)) return true;
-  return before === "-o" && /^IdentityFile=/i.test(word);
-}
-
-/** Commands that only read, whatever their arguments (minus the options that write or run). */
-const READ_ANY = new Set([
-  "ls",
-  "cat",
-  "head",
-  "tail",
-  "stat",
-  "wc",
-  "du",
-  "df",
-  "which",
-  "whereis",
-  "type",
-  "sw_vers",
-  "uname",
-  "system_profiler",
-  "fc-list",
-  "mdls",
-  "pwd",
-  "grep",
-  "egrep",
-  "fgrep",
-  "basename",
-  "dirname",
-  "realpath",
-  "readlink",
-  "echo",
-  "printf",
-  "true",
-  "uniq",
-  "cut",
-  "nl",
-  "column",
-  "md5",
-  "md5sum",
-  "shasum",
-  "sha256sum",
-  "otool",
-  "lipo",
-  "whoami",
-  "id",
-  "date",
-]);
-/** Options that make an otherwise read-only command write or run something. */
-const WRITE_FLAGS: Record<string, RegExp> = {
-  sort: /^(-o|--output)/,
-  tree: /^-o$/,
-  rg: /^(--pre|--pre-glob)/,
-  file: /^-C$|^--compile/,
-  identify: /^[-+]write$/,
-};
-const READ_WITH_FLAGS = new Set(["sort", "tree", "rg", "file", "identify"]);
-
-const FIND_ACTIONS = /^-(delete|exec|execdir|ok|okdir|fprint|fprint0|fprintf|fls)$/;
-const SIPS_READ = new Set(["-g", "--getProperty", "-1", "--oneLine"]);
-/** exiftool options that write (and any `-TAG=value` assignment). */
-const EXIF_WRITE =
-  /^-(o|out|w|W|tagsFromFile|geotag|geosync|overwrite_original|overwrite_original_in_place|delete_original!?|restore_original|srcfile|@|k|P|config)$|^-.*=/;
-
-const GIT_SAFE_BRANCH = new Set([
-  "--list",
-  "-l",
-  "-a",
-  "--all",
-  "-r",
-  "--remotes",
-  "-v",
-  "-vv",
-  "--verbose",
-  "--show-current",
-  "--contains",
-  "--merged",
-  "--no-merged",
-  "--no-color",
-  "--color",
-]);
-
-/** Read-only git anywhere: status, log, diff, show, branch (listing), remote -v, rev-parse, ls-files. */
-function readOnlyGit(argv: string[]) {
-  let i = 1;
-  // `git -C <path>` and `--no-pager` in front; `-c` (config) could run anything.
-  for (; i < argv.length; i++) {
-    const a = argv[i] as string;
-    if (a === "-C") i++;
-    else if (a === "--no-pager") continue;
-    else break;
-  }
-  const sub = argv[i];
-  const rest = argv.slice(i + 1);
-  if (rest.some((a) => /^--(output|ext-diff|textconv|exec)/.test(a) || a === "-c")) return false;
-  switch (sub) {
-    case "status":
-    case "log":
-    case "diff":
-    case "show":
-    case "rev-parse":
-    case "ls-files":
-    case "shortlog":
-    case "describe":
-    case "blame":
-      return true;
-    case "branch": {
-      if (rest.length === 0) return true;
-      // Listing only: a bare name would create a branch.
-      if (rest[0] === "--list" || rest[0] === "-l")
-        return rest.slice(1).every((a) => GIT_SAFE_BRANCH.has(a) || !a.startsWith("-"));
-      return rest.every((a) => GIT_SAFE_BRANCH.has(a));
-    }
-    case "remote":
-      return (
-        rest.length === 0 ||
-        (rest.length === 1 && (rest[0] === "-v" || rest[0] === "--verbose")) ||
-        (rest[0] === "get-url" && rest.length <= 3)
-      );
-    default:
-      return false;
-  }
-}
-
-const HTTP_URL = /^https?:\/\/[^\s]+$/i;
-
-/** curl options that take a value (the next word, or glued: `-oout.txt`, `--output=x`). */
-const CURL_ARG = new Set("A b c C D e E H m o r u U w x X y Y z".split(" "));
-const CURL_ARG_LONG = new Set([
-  "user-agent",
-  "cookie",
-  "cookie-jar",
-  "continue-at",
-  "dump-header",
-  "referer",
-  "cert",
-  "header",
-  "max-time",
-  "connect-timeout",
-  "output",
-  "output-dir",
-  "range",
-  "user",
-  "proxy-user",
-  "write-out",
-  "proxy",
-  "request",
-  "retry",
-  "retry-delay",
-  "retry-max-time",
-  "speed-time",
-  "speed-limit",
-  "time-cond",
-  "max-redirs",
-  "max-filesize",
-  "cacert",
-  "resolve",
-  "connect-to",
-  "interface",
-  "limit-rate",
-  "trace",
-  "trace-ascii",
-  "stderr",
-  "etag-save",
-  "etag-compare",
-  "hsts",
-  "alt-svc",
-  "url",
-]);
-/** Never auto-allowed: sending data, reading a config of options, FTP commands. */
-const CURL_SENDS = /^(d|F|T|K|Q|t|P)$/;
-const CURL_SENDS_LONG = /^(data.*|form.*|upload-file|json|config|quote|telnet-option|ftp-port|mail-.*|upload.*)$/;
-const CURL_WRITES = new Set([
-  "o",
-  "D",
-  "c",
-  "output",
-  "output-dir",
-  "dump-header",
-  "cookie-jar",
-  "trace",
-  "trace-ascii",
-  "stderr",
-  "etag-save",
-  "hsts",
-  "alt-svc",
-]);
-
-function readOnlyCurl(argv: string[], scope: CommandScope) {
-  let urls = 0;
-  const value = (name: string, v: string) => {
-    if (name === "X" || name === "request") return /^(GET|HEAD)$/i.test(v);
-    if (name === "w" || name === "write-out") return !/%output\{|%\{stderr/.test(v);
-    if (name === "url") return HTTP_URL.test(v) && ++urls > 0;
-    if (CURL_WRITES.has(name)) return insideFolders(scope, v);
-    return true;
-  };
-  for (let i = 1; i < argv.length; i++) {
-    const a = argv[i] as string;
-    if (a.startsWith("--")) {
-      const [rawName, glued] = a.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
-      const name = rawName.replace(/^no-/, "");
-      if (CURL_SENDS_LONG.test(name)) return false;
-      if (CURL_ARG_LONG.has(name)) {
-        const v = glued ?? argv[++i];
-        if (v === undefined || !value(name, v)) return false;
-      }
-      if (name === "remote-name" || name === "remote-name-all") {
-        if (!insideFolders(scope, ".")) return false;
-      }
-      continue;
-    }
-    if (a.startsWith("-") && a.length > 1) {
-      for (let j = 1; j < a.length; j++) {
-        const c = a[j] as string;
-        if (CURL_SENDS.test(c)) return false;
-        if (c === "O" || c === "J") {
-          if (!insideFolders(scope, ".")) return false;
-          continue;
-        }
-        if (CURL_ARG.has(c)) {
-          const v = j + 1 < a.length ? a.slice(j + 1) : argv[++i];
-          if (v === undefined || !value(c, v)) return false;
-          break;
-        }
-      }
-      continue;
-    }
-    if (!HTTP_URL.test(a)) return false;
-    urls++;
-  }
-  return urls > 0;
-}
-
-const WGET_ARG_LONG = new Set([
-  "output-document",
-  "directory-prefix",
-  "output-file",
-  "append-output",
-  "user-agent",
-  "header",
-  "timeout",
-  "tries",
-  "wait",
-  "level",
-  "user",
-  "password",
-  "method",
-  "referer",
-  "input-file",
-  "accept",
-  "reject",
-]);
-const WGET_ARG = new Set("O P o a U t T w l i A R e".split(" "));
-const WGET_SENDS = /^(post-data|post-file|body-data|body-file|execute|use-askpass|config)$/;
-const WGET_WRITES = new Set([
-  "O",
-  "P",
-  "o",
-  "a",
-  "output-document",
-  "directory-prefix",
-  "output-file",
-  "append-output",
-]);
-
-function readOnlyWget(argv: string[], scope: CommandScope) {
-  let urls = 0;
-  // Without -O / -P it saves into the current folder.
-  let savesHere = true;
-  const value = (name: string, v: string) => {
-    if (name === "method") return /^(GET|HEAD)$/i.test(v);
-    if (name === "e") return false;
-    if (WGET_WRITES.has(name)) {
-      if (name === "O" || name === "output-document" || name === "P" || name === "directory-prefix") savesHere = false;
-      return v === "-" || v === "/dev/null" || insideFolders(scope, v);
-    }
-    return true;
-  };
-  for (let i = 1; i < argv.length; i++) {
-    const a = argv[i] as string;
-    if (a.startsWith("--")) {
-      const [name, glued] = a.slice(2).split(/=(.*)/s, 2) as [string, string | undefined];
-      if (WGET_SENDS.test(name)) return false;
-      if (WGET_ARG_LONG.has(name)) {
-        const v = glued ?? argv[++i];
-        if (v === undefined || !value(name, v)) return false;
-      }
-      if (name === "spider") savesHere = false;
-      continue;
-    }
-    if (a.startsWith("-") && a.length > 1) {
-      for (let j = 1; j < a.length; j++) {
-        const c = a[j] as string;
-        if (WGET_ARG.has(c)) {
-          const v = j + 1 < a.length ? a.slice(j + 1) : argv[++i];
-          if (v === undefined || !value(c, v)) return false;
-          break;
-        }
-      }
-      continue;
-    }
-    if (!HTTP_URL.test(a)) return false;
-    urls++;
-  }
-  return urls > 0 && (!savesHere || insideFolders(scope, "."));
-}
-
-/** Options of `git clone/fetch/pull` that could run a program or read another config: never without a person. */
-const GIT_FETCH_UNSAFE =
-  /^(-c|-u|--config|--upload-pack|--receive-pack|--template|--separate-git-dir|--exec|--reference|--server-option|-o)(=|$)/;
-
-/**
- * `git clone <https url> [dir]`, `git fetch` and `git pull` that only bring
- * code into the agent's (or mission's) folders: allowed without a person (ADR
- * 0024 addendum). In the agent's checkouts the remote is our git proxy (its
- * credential, its repositories); the deny list still stops pushes to the
- * default branch, force pushes and merges of pull requests.
- */
-function fetchIntoFolders(argv: string[], scope: CommandScope) {
-  let i = 1;
-  let where = ".";
-  for (; i < argv.length; i++) {
-    const a = argv[i] as string;
-    if (a === "-C") {
-      const dir = argv[++i];
-      if (!dir) return false;
-      where = where === "." ? dir : path.join(where, dir);
-    } else if (a === "--no-pager") continue;
-    else break;
-  }
-  const sub = argv[i];
-  const rest = argv.slice(i + 1);
-  if (rest.some((a) => GIT_FETCH_UNSAFE.test(a))) return false;
-  // Remotes and refspecs only: no local paths, no `ext::`/`file:` transports.
-  const plain = rest.filter((a) => !a.startsWith("-"));
-  const local = (a: string) => a.includes("::") || /^(file:|\/|~|\.\.?(\/|$))/.test(a);
-  const base = resolvePath(scope, where);
-  if (base === null) return false;
-  const at = { ...scope, cwd: base };
-  switch (sub) {
-    case "fetch":
-    case "pull":
-      return plain.every((a) => !local(a)) && insideFolders(scope, where);
-    case "clone": {
-      const [url, dir, ...extra] = plain;
-      if (!url || extra.length > 0 || !/^https:\/\/[^/\s@]+\/\S+$/.test(url)) return false;
-      const name =
-        dir ??
-        url
-          .replace(/\/+$/, "")
-          .replace(/\.git$/, "")
-          .split("/")
-          .at(-1) ??
-        "";
-      return Boolean(name) && insideFolders(at, name);
-    }
-    default:
-      return false;
-  }
-}
-
-/**
- * gh's subcommands that only print what GitHub has, by group (`gh status` and `gh search …` alone are reads too).
- * Writes, `gh api` (its own deny rule), `gh auth` (the token), extensions and aliases are none of these.
- */
-const GH_READS: Record<string, ReadonlySet<string>> = {
-  pr: new Set(["view", "diff", "checks", "list", "status"]),
-  issue: new Set(["view", "list", "status"]),
-  run: new Set(["view", "list", "watch"]),
-  workflow: new Set(["view", "list"]),
-  repo: new Set(["view", "list"]),
-  release: new Set(["view", "list"]),
-  project: new Set(["view", "list", "item-list", "field-list"]),
-  label: new Set(["list"]),
-  gist: new Set(["view", "list"]),
-};
-
-/** Read-only gh (`gh pr view 12 --json title`, `gh run list -R a/b`): never `--web`, which opens a browser. */
-function readOnlyGh(argv: string[]) {
-  const words = ghWords(argv.slice(1));
-  // `--web=true` and `-cw` too.
-  if (words.some((a) => /^--web(=|$)|^-[a-zA-Z]*w/.test(a))) return false;
-  // gh's own jq reads the environment (`$ENV`, `env`), where keys live.
-  if (words.some((a) => /^(-q|--jq)/.test(a)) && words.some((a) => /env/i.test(a))) return false;
-  const [group = "", sub = ""] = words;
-  if (group === "status" || group === "search") return true;
-  return GH_READS[group]?.has(sub) === true;
-}
-
-function readOnlySimple(s: Simple, scope: CommandScope, plan = false): boolean {
-  const [cmd, ...args] = s.argv;
-  if (!cmd) return false;
-  // A plan turn writes nothing, not even into its own folder.
-  if (plan && s.writes.length > 0) return false;
-  if (s.writes.some((w) => !insideFolders(scope, w))) return false;
-  if (s.reads.some((r) => secretPath(scope, r))) return false;
-  // Nothing that reads a secret, wherever it is named.
-  if (args.some((a) => !a.startsWith("-") && namesSecret(a, scope))) return false;
-  if (READ_ANY.has(cmd)) return true;
-  if (READ_WITH_FLAGS.has(cmd)) return !args.some((a) => (WRITE_FLAGS[cmd] as RegExp).test(a));
-  switch (cmd) {
-    case "find":
-      return !args.some((a) => FIND_ACTIONS.test(a));
-    case "sips":
-      return (
-        args.some((a) => a === "-g" || a === "--getProperty") &&
-        args.every((a) => !a.startsWith("-") || SIPS_READ.has(a))
-      );
-    case "exiftool":
-      return !args.some((a) => EXIF_WRITE.test(a));
-    case "git":
-      // A plan turn fetches nothing (a clone or a pull writes into the folder).
-      return readOnlyGit(s.argv) || (!plan && fetchIntoFolders(s.argv, scope));
-    // Like read-only git, a plan turn may read GitHub too: what a plan needs (the issue, the pull request, its checks).
-    case "gh":
-      return readOnlyGh(s.argv);
-    // No web in a plan turn, not even a GET.
-    case "curl":
-      return !plan && readOnlyCurl(s.argv, scope);
-    case "wget":
-      return !plan && readOnlyWget(s.argv, scope);
-    // What the computer has and which agents use it: reads /proc, the cgroup tree and /etc only. The full path is
-    // system mode's, root's (`SYSTEM_LAUNCHER`).
-    case "orbit-runner":
-    case "/usr/local/bin/orbit-runner":
-      return args.length === 1 && args[0] === "computer";
-    default:
-      return false;
-  }
-}
-
-const READ_TOOLS = new Set(["Read", "Glob", "Grep", "LS"]);
-
-/**
- * A call that only reads (or, in a `work` turn, fetches into the mission
- * folder): allowed at once, no card. Every part of a pipeline or list must be
- * read-only, so `curl … | sh` or `ls | xargs rm` never pass. Never a secret.
- */
-export function readOnlyCall(
-  toolName: string,
-  input: Record<string, unknown> | null | undefined,
-  scope: CommandScope,
-  profile: CommandProfile = "work",
-) {
-  const i = input ?? {};
-  if (READ_TOOLS.has(toolName)) return !secretRead(toolName, i, scope);
-  if (toolName !== "Bash") return false;
-  const command = typeof i.command === "string" ? i.command : "";
-  if (!command.trim() || command.length > 2000) return false;
-  const cmds = simpleCommands(command);
-  return Boolean(cmds && cmds.length > 0 && cmds.every((s) => readOnlySimple(s, scope, profile === "plan")));
-}
 
 /**
  * What a person approves first, by kind, with the words a refusal names it by (ADR 0053 §3, amended
@@ -776,32 +259,10 @@ const GIT_GLOBAL_VALUE = new Set([
 const GIT_GLOBAL_GLUED = /^--(git-dir|work-tree|namespace|exec-path|config-env|attr-source)=/;
 const GIT_GLOBAL_FLAG =
   /^(--no-pager|-p|--paginate|-P|--bare|--no-replace-objects|--literal-pathspecs|--glob-pathspecs|--noglob-pathspecs|--icase-pathspecs|--no-optional-locks|--no-advice|--no-lazy-fetch)$/;
-/** gh options that pick another repository or host, anywhere in the command. */
-const GH_VALUE = new Set(["-R", "--repo", "--hostname"]);
-/**
- * gh's words without those options, in each form gh takes (`-R a/b`, `--repo=a/b`, `-Ra/b`): `gh pr -Ra/b merge 1`
- * is a merge.
- */
-function ghWords(args: readonly string[]): string[] {
-  const out: string[] = [];
-  for (let i = 0; i < args.length; i++) {
-    const a = args[i] as string;
-    if (GH_VALUE.has(a)) i++;
-    else if (!/^--(repo|hostname)=|^-R./.test(a)) out.push(a);
-  }
-  return out;
-}
 /** Wrappers that run the next word as the command (`nice -n 5 git push …`, `env -u X git push …`). */
 const WRAPPERS = new Set(["command", "builtin", "nice", "nohup", "time", "env", "caffeinate"]);
 /** Wrapper options that take the next word. */
 const WRAPPER_VALUE = new Set(["-n", "-u", "-C", "-S", "-P", "-w", "-t"]);
-
-/**
- * A program as the system finds it: the last part of its path (either separator), in lower case (Windows' and macOS's
- * file systems ignore it), without Windows' `.exe`, `.com`, `.cmd` or `.bat` (`C:\Windows\System32\REG.exe` → `reg`).
- */
-const baseName = (word: string) =>
-  (word.split(/[\\/]/).pop() ?? word).toLowerCase().replace(/\.(exe|com|cmd|bat)$/, "");
 
 /**
  * The words with their wrappers (and the wrappers' options and env assignments) left out. Read by an index, sliced
@@ -810,7 +271,7 @@ const baseName = (word: string) =>
 function unwrapped(words: string[]): string[] {
   const argv = words.filter(Boolean);
   let i = 0;
-  while (argv.length - i > 1 && WRAPPERS.has(baseName(argv[i] as string))) {
+  while (argv.length - i > 1 && WRAPPERS.has(programName(argv[i] as string))) {
     i++;
     while (argv.length - i > 1 && /^-|^[A-Za-z_][A-Za-z0-9_]*=/.test(argv[i] as string)) {
       i += WRAPPER_VALUE.has(argv[i] as string) && argv.length - i > 2 ? 2 : 1;
@@ -828,7 +289,7 @@ function unwrapped(words: string[]): string[] {
  */
 export function normalizedCommand(words: string[]): string {
   const [first = "", ...rest] = unwrapped(words);
-  const cmd = baseName(first);
+  const cmd = programName(first);
   const out = [cmd];
   if (cmd === "git") {
     let i = 0;
@@ -839,7 +300,7 @@ export function normalizedCommand(words: string[]): string {
       else break;
     }
     out.push(...rest.slice(i).map((a) => a.replace(/^(\+?)refs\/heads\//, "$1").replace(/:refs\/heads\//, ":")));
-  } else if (cmd === "gh") out.push(...ghWords(rest));
+  } else if (cmd === "gh") out.push(...ghArgs(rest));
   else out.push(...rest);
   return out.join(" ");
 }
@@ -1261,7 +722,7 @@ const PASS_THROUGH = new Set([
   "doas",
 ]);
 /** Programs that only read or print: words naming git push there run nothing. */
-const printsOnly = (cmd: string) => READ_ANY.has(cmd) || READ_WITH_FLAGS.has(cmd) || cmd === "gh";
+const printsOnly = (cmd: string) => readingProgram(cmd) || cmd === "gh";
 /** A command that runs text its words don't show: piped into an interpreter (`… | sh`), or built by `xargs`. */
 const runsText = (cmd: string, words: readonly string[], piped: boolean) =>
   cmd === "xargs" ||
@@ -1294,7 +755,7 @@ function readPushes(script: string, from: string | null, read: { pushes: GitPush
     }
     for (const { argv, piped } of cmds) {
       const words = unwrapped(argv);
-      const cmd = baseName(words[0] ?? "");
+      const cmd = programName(words[0] ?? "");
       if (cmd === "cd") {
         dir = cdTo(dir, words[1]);
         continue;
@@ -1303,7 +764,7 @@ function readPushes(script: string, from: string | null, read: { pushes: GitPush
         if (!readPushes(words[2], dir, read)) return false;
         continue;
       }
-      const at = cmd === "git" ? 0 : PASS_THROUGH.has(cmd) ? words.findIndex((w) => baseName(w) === "git") : -1;
+      const at = cmd === "git" ? 0 : PASS_THROUGH.has(cmd) ? words.findIndex((w) => programName(w) === "git") : -1;
       if (at >= 0) {
         const push = parsePush(words.slice(at), dir);
         if (push === UNREADABLE) return false;
@@ -1526,7 +987,7 @@ const INLINE_CODE: Array<[RegExp, RegExp]> = [
 /** Code given inline to an interpreter (`node -e`, `python3 -c`, `perl -ne`, `deno eval`): never auto-allowed. */
 export function inlineCode(argv: readonly string[]): boolean {
   const [first = "", ...args] = unwrapped([...argv]);
-  const base = baseName(first);
+  const base = programName(first);
   if (base === "deno") return args.find((a) => !a.startsWith("-")) === "eval";
   const rule = INLINE_CODE.find(([name]) => name.test(base));
   if (!rule) return false;
@@ -1604,7 +1065,7 @@ function outboundUrls(toolName: string, input: Record<string, unknown> | null | 
   if (command === undefined) return [];
   const urls: string[] = [];
   for (const s of simpleCommands(command) ?? []) {
-    const base = baseName(s.argv[0] ?? "");
+    const base = programName(s.argv[0] ?? "");
     if (base !== "curl" && base !== "wget") continue;
     for (const a of s.argv.slice(1)) {
       const v = a.replace(/^--url=/, "");
@@ -1767,7 +1228,7 @@ export function forbiddenReason(
   if (!cmds || cmds.length === 0) return "it can't be read plainly";
   for (const s of cmds) {
     const [cmd = "", ...args] = s.argv;
-    const base = baseName(cmd);
+    const base = programName(cmd);
     if (s.writes.some((w) => !insideOrTemp(scope, w))) return "it writes outside the mission folder";
     if (SYSTEM.has(base)) return "it changes the system";
     if (REMOTE.has(base)) return "it connects to another host";
@@ -1778,7 +1239,7 @@ export function forbiddenReason(
       if (paths.some((p) => !insideOrTemp(scope, p))) return "it changes files outside the mission folder";
     }
     if (base === "curl" || base === "wget") {
-      if (!readOnlySimple(s, scope)) return "it sends data or saves outside the mission folder";
+      if (!onlyReads(s, scope)) return "it sends data or saves outside the mission folder";
     }
     if (/^(npm|pnpm|yarn|bun)$/.test(base) && args.some((a) => a === "-g" || a === "--global" || a === "global")) {
       return "it installs globally";
@@ -1958,16 +1419,6 @@ const RUNS_ITS_WORDS =
 const CODE_RUNNERS = /^(python[\d.]*|node|nodejs|bun|deno|ruby|perl|php|g?awk|mawk|nawk)$/;
 const WINDOWS_SHELLS = /^(cmd|powershell|pwsh)$/;
 /**
- * A Windows shell's text as the loose scan reads it: a backslash is part of a path, not an escape; cmd's `^` escapes
- * the next character and its `'` is a plain one; PowerShell's backtick escapes (`r^eg` and `re`g` run `reg`). Either
- * escape at a line's end continues the line, which then reads as one.
- */
-const windowsText = (program: string, text: string) =>
-  text
-    .replaceAll("\\", "/")
-    .replace(program === "cmd" ? /\^\r?\n/g : /`\r?\n/g, " ")
-    .replace(program === "cmd" ? /[\^']/g : /`/g, "");
-/**
  * Programs that run the rest of their words as a command, after options of their own (`taskset -c 0 cmd`, `flock
  * file cmd`, `busybox cmd`, cmd's `start /b cmd` and `call cmd`, Git Bash's `start cmd` and `winpty cmd`). The
  * wrappers `looseArgv` drops are here too, for an option whose value it can't tell (`nice --adjustment 5 cmd`).
@@ -2016,7 +1467,7 @@ const HEREDOC = /(?<!<)<<-?\s*(['"]?)([A-Za-z_][\w.-]*)\1/g;
 function looseArgv(words: string[]): string[] {
   let w = words;
   for (let guard = 0; guard < 20 && w.length > 0; guard++) {
-    const head = baseName(w[0] as string);
+    const head = programName(w[0] as string);
     if (ASSIGNMENT.test(w[0] as string) || SHELL_KEYWORDS.has(head)) w = w.slice(1);
     else if (head === "timeout" || head === "xargs") {
       w = w.slice(1);
@@ -2038,7 +1489,7 @@ function looseArgv(words: string[]): string[] {
  * (`xargs grep -n sudo`).
  */
 function commandStart(words: readonly string[]): number {
-  const launcher = baseName(words[0] ?? "");
+  const launcher = programName(words[0] ?? "");
   const values = Object.hasOwn(LAUNCHER_VALUES, launcher) ? (LAUNCHER_VALUES[launcher] as string) : "";
   let operand = LAUNCHER_OPERAND.test(launcher);
   // cmd's title is quoted; Git Bash quotes a word for cmd only when it has a space.
@@ -2067,7 +1518,7 @@ function commandStart(words: readonly string[]): number {
  */
 function launched(words: readonly string[], argv: readonly string[]): Loose[] {
   const starts = (w: readonly string[]) => {
-    const head = baseName(w[0] ?? "");
+    const head = programName(w[0] ?? "");
     if (LAUNCHERS.test(head)) return commandStart(w);
     return head === "find" ? w.findIndex((a) => /^-(exec|execdir|ok|okdir)$/.test(a)) + 1 : 0;
   };
@@ -2092,8 +1543,8 @@ function launched(words: readonly string[], argv: readonly string[]): Loose[] {
  */
 const readerOf = (argv: readonly string[], runs: readonly Loose[]) =>
   [...runs.map((r) => r.argv), argv]
-    .map((a) => baseName(a[0] ?? ""))
-    .find((p) => FED_COMMANDS.test(p) || RUNS_ITS_WORDS.test(p)) ?? baseName(argv[0] ?? "");
+    .map((a) => programName(a[0] ?? ""))
+    .find((p) => FED_COMMANDS.test(p) || RUNS_ITS_WORDS.test(p)) ?? programName(argv[0] ?? "");
 
 /** `readerOf` a command's words as written (`stdbuf -oL bash`, before a heredoc or after a pipe). */
 const readerOfText = (text: string) => {
@@ -2108,10 +1559,10 @@ const readerOfText = (text: string) => {
  * now, as cron's lines piped to crontab are.
  */
 function taskAction(argv: readonly string[]): string | null {
-  const at = argv.findIndex((a) => /^(schtasks|new-scheduledtaskaction)$/.test(baseName(a)));
+  const at = argv.findIndex((a) => /^(schtasks|new-scheduledtaskaction)$/.test(programName(a)));
   if (at < 0) return null;
   const words = argv.slice(at + 1);
-  if (baseName(argv[at] as string) === "schtasks") {
+  if (programName(argv[at] as string) === "schtasks") {
     const tr = words.findIndex((w) => /^(\/\/?|-)tr$/i.test(w));
     return (tr < 0 ? "" : (words[tr + 1] ?? "")).trim() || null;
   }
@@ -2209,7 +1660,7 @@ function looseScan(text: string, code: boolean, depth: number, out: Loose[]): vo
   const windows = (program: string, script: string) => windowsScan(program, script, depth, out);
   /** What a command runs when it is a Windows shell (`cmd /c …`, `powershell -c …`), behind a launcher too. */
   const windowsRun = (a: readonly string[]) => {
-    const program = baseName(a[0] ?? "");
+    const program = programName(a[0] ?? "");
     const script = WINDOWS_SHELLS.test(program) ? windowsScript(program, a.slice(1)) : null;
     if (script !== null) windows(program, script);
   };
@@ -2246,8 +1697,8 @@ function looseScan(text: string, code: boolean, depth: number, out: Loose[]): vo
     }
     const argv = looseArgv(words);
     if (words.length || writes.length || reads.length) out.push({ raw: words, argv, writes, reads });
-    const head = baseName(argv[0] ?? "");
-    const rawHead = baseName(words.find((w) => !ASSIGNMENT.test(w)) ?? "");
+    const head = programName(argv[0] ?? "");
+    const rawHead = programName(words.find((w) => !ASSIGNMENT.test(w)) ?? "");
     const runs = launched(words, argv);
     out.push(...runs);
     for (const a of [argv, ...runs.map((r) => r.argv)]) windowsRun(a);
@@ -2479,7 +1930,7 @@ function writeTargets(cmd: string, args: readonly string[], redirects: readonly 
  */
 function envDump(raw: readonly string[]) {
   const [head = "", ...rest] = raw.filter((w) => !ASSIGNMENT.test(w));
-  const b = baseName(head);
+  const b = programName(head);
   return (
     ((b === "env" || b === "printenv") && rest.every((a) => a.startsWith("-"))) ||
     (b === "set" && rest.length === 0) ||
@@ -2824,7 +2275,7 @@ function windowsProblem(cmd: string, args: readonly string[], scope: CommandScop
 function commandProblem(s: Loose, scope: CommandScope): string | null {
   if (s.powershell !== undefined) return textProblem(s.powershell) ?? powershellProblem(s.powershell, scope);
   const [first = "", ...args] = s.argv;
-  const cmd = baseName(first);
+  const cmd = programName(first);
   if (PRIVILEGE.test(cmd)) return PRIVILEGE_REASON;
   if (WIPE_TOOLS.test(cmd)) return WIPE;
   if (cmd === "dd" && args.some((a) => /^of=\/dev\/(?!(null|zero|stdout|stderr|shm)(\/|$))/.test(a))) return WIPE;
@@ -2915,7 +2366,7 @@ function commandProblem(s: Loose, scope: CommandScope): string | null {
     const why = writeProblem(file, scope);
     if (why) return why;
   }
-  const keys = new Set(s.argv.filter((_, i) => i > 0 && sshKeyArg(s.argv, i)));
+  const keys = new Set(s.argv.filter((_, i) => i > 0 && signInKey(s.argv, i)));
   for (const word of [...s.raw, ...s.reads]) {
     if (written.includes(word) || keys.has(word)) continue;
     const why = wordProblem(word, scope);
@@ -2953,7 +2404,7 @@ function badCommands(cmds: readonly Loose[], scope: CommandScope): string | null
     const why = commandProblem(s, scope);
     if (why) return why;
     dumps ||= envDump(s.raw);
-    sends ||= SENDERS.test(baseName(s.argv[0] ?? ""));
+    sends ||= SENDERS.test(programName(s.argv[0] ?? ""));
   }
   return dumps && sends ? ENV_OUT : null;
 }
@@ -3027,7 +2478,7 @@ export function commandKind(command: string, held = false): string | null {
   if (denied === SECRET_MESSAGE || (!held && (denied || gitPushes(command)?.length !== 0))) return null;
   // curl and wget only ask when they send or save: their kind would cover every upload.
   if (program === "curl" || program === "wget") return null;
-  const args = program === "gh" ? ghWords(rest) : rest;
+  const args = program === "gh" ? ghArgs(rest) : rest;
   if (args[0]?.startsWith("-")) return null;
   const words = [program];
   for (const a of args) {
@@ -3044,6 +2495,6 @@ export function commandKind(command: string, held = false): string | null {
   if (args.some((w) => NEVER_FOR_GOOD_WORD.test(w))) return null;
   // Its kind alone only reads (`git branch`, `find`, `gh pr view`): what asked was an option (`-D`, `-delete`,
   // `--web`), which the kind would cover with any arguments.
-  if (readOnlySimple({ argv: words, writes: [], reads: [] }, { cwd: "/nonexistent", folders: [] }, true)) return null;
+  if (onlyReads({ argv: words, writes: [], reads: [] }, { cwd: "/nonexistent", folders: [] }, true)) return null;
   return kind;
 }
