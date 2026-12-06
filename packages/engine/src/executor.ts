@@ -318,6 +318,7 @@ import { routineBriefOf } from "./routine-brief";
 import { routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
 import { backupThinker } from "./run/backup-ai";
+import { resumedBrainPlan } from "./run/brain-place";
 import { endCaughtUp, keepCatchUpTriage, tellCaughtUp, triageCatchUp } from "./run/catch-up";
 import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from "./run/claim";
 import { addFoundContext } from "./run/found-context";
@@ -392,13 +393,11 @@ import {
   type AccountMove,
   type AccountSwitch,
   chosenComputerFree,
-  movedAccountPlan,
   type NextAccount,
   nextAccountPlan,
   SPILL_AFTER_MS,
   type SpillCause,
   type SpillRecord,
-  spillPlan,
   spillTarget,
 } from "./spill";
 import { standingErrorDetail, standingRefusal } from "./standing";
@@ -3223,53 +3222,10 @@ async function executeRunInner(
       },
     ).catch(() => {});
   }
-  // A run that spilled over thinks on in its session there; that computer gone, its own takes it in a fresh session
-  // (the one there isn't on its disk), the conversation so far in its first prompt.
-  const spilled = transcript.spill;
-  const homeSession = brainPlan.kind !== "model" ? brainPlan.session : undefined;
-  if (spilled && homeSession) {
-    const there = await spillPlan(deps, agent, brainPlan, spilled.to, homeSession);
-    if (there) brainPlan = there;
-    else {
-      const fresh = Bun.randomUUIDv7();
-      await db.update(agentRuns).set({ brainSessionId: fresh }).where(eq(agentRuns.id, run.id));
-      brainPlan = { ...brainPlan, session: { ...homeSession, id: fresh, resume: false } };
-      delete transcript.spill;
-    }
-  }
   /** The agent as its plan sees it (`thinkingAgent`): the right hand's owner is its plan's. */
   const planAgent = async () =>
     isRightHand(agent) ? thinkingAgent(db, agent, await rightHandPerson(db, agent, run)) : agent;
-  // A run that went on with the next account at its plan's limit thinks on there. That account gone or signed out,
-  // the agent pinned to its own since, or its own account changed by a person: its own takes it, in a fresh session,
-  // unless the plan cut a turn there after it worked (only that session may finish it).
-  const moved = transcript.accountMove;
-  if (moved && brainPlan.kind !== "model" && brainPlan.session) {
-    const there =
-      brainPlan.account?.id === moved.from && !agent.brainAccountPinned
-        ? await movedAccountPlan(
-            deps,
-            await planAgent(),
-            brainPlan,
-            moved.to,
-            isRightHand(agent) ? await rightHandPerson(db, agent, run) : null,
-            isRightHand(agent) ? null : await runAsker(db, agent, run),
-          )
-        : null;
-    const cut = transcript.interruptedTurn;
-    const stays = turnStaysOnItsComputer(cut?.executed.length ?? 0, cut?.cause);
-    if (there && (stays || !there.unavailable || !NO_AI_CODES.has(there.unavailable.code))) brainPlan = there;
-    else {
-      const fresh = Bun.randomUUIDv7();
-      await db.update(agentRuns).set({ brainSessionId: fresh }).where(eq(agentRuns.id, run.id));
-      brainPlan = { ...brainPlan, session: { ...brainPlan.session, id: fresh, resume: false } };
-      delete transcript.accountMove;
-      transcript.freshSession = fresh;
-    }
-  }
-  // The run's earlier usage (on another account, in another session) doesn't make a fresh one a session to resume.
-  if (brainPlan.kind !== "model" && brainPlan.session && transcript.freshSession === brainPlan.session.id)
-    brainPlan = { ...brainPlan, session: { ...brainPlan.session, resume: false } };
+  brainPlan = await resumedBrainPlan(deps, { agent, run, plan: brainPlan, transcript, planAgent });
   // A mission's main session can't be replaced mid-mission: its first turn after an edit reads the settings again.
   if (brainPlan.settingsChanged && needsContext) {
     transcript.system = [
