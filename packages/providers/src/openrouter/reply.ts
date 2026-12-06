@@ -92,22 +92,25 @@ export class ChatReply {
   }
 
   /** Where a tool call piece goes: its index; else a known id's call, a new call for a new id, or the last one. */
-  private slotOf(piece: ToolCallPiece): number {
-    if (piece.index !== undefined && piece.index !== null) return piece.index;
-    const known = piece.id ? this.calls.findIndex((call) => call?.id === piece.id) : -1;
+  private slotOf(tc: ToolCallPiece): number {
+    if (tc.index !== undefined && tc.index !== null) return tc.index;
+    const known = tc.id ? this.calls.findIndex((call) => call?.id === tc.id) : -1;
     if (known >= 0) return known;
-    if (piece.id && this.calls.length > 0) return this.calls.length;
+    if (tc.id && this.calls.length > 0) return this.calls.length;
     return Math.max(this.calls.length - 1, 0);
   }
 
-  private addCall(piece: ToolCallPiece) {
-    const slot = this.slotOf(piece);
+  // `tc.id` is read first so that a piece that is not an object fails with the same message as before this module
+  // was split out (an engine message naming that expression).
+  private addCall(tc: ToolCallPiece) {
+    const id = tc.id;
+    const slot = this.slotOf(tc);
     const call = this.calls[slot] ?? { id: "", name: "", args: "" };
     this.calls[slot] = call;
-    if (piece.id) call.id = piece.id;
-    if (piece.function?.name) call.name = piece.function.name;
+    if (id) call.id = id;
+    if (tc.function?.name) call.name = tc.function.name;
     // A few servers send the arguments as an object instead of JSON text.
-    const args = piece.function?.arguments;
+    const args = tc.function?.arguments;
     let more = "";
     if (typeof args === "string") more = args;
     else if (args && typeof args === "object") more = JSON.stringify(args);
