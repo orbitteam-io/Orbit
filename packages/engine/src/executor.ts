@@ -211,15 +211,7 @@ import { publishDelivery } from "./delivery";
 import { personalComputer } from "./devices";
 import { kickParkedWakes } from "./dispatch";
 import { isAgentOnlyDm } from "./dms";
-import {
-  BudgetExceededError,
-  codedErrorMessage,
-  dataExceptionMessage,
-  MissingCredentialError,
-  NotFoundError,
-  PersonLimitError,
-  ValidationError,
-} from "./errors";
+import { BudgetExceededError, codedErrorMessage, dataExceptionMessage, PersonLimitError } from "./errors";
 import {
   type ChannelEvent,
   holdStepWords,
@@ -308,6 +300,20 @@ import { backupThinker } from "./run/backup-ai";
 import { resumedBrainPlan, tellDroppedPlanModel } from "./run/brain-place";
 import { endCaughtUp, keepCatchUpTriage, tellCaughtUp, triageCatchUp } from "./run/catch-up";
 import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from "./run/claim";
+import {
+  BrainFailure,
+  computersOwn,
+  gaveUp,
+  OUTAGE_PARK,
+  outageJobKey,
+  outageNote,
+  PERSON_LIMIT_TEXT,
+  PROVIDER_BACK_TEXT,
+  PROVIDER_UNAVAILABLE_TEXT,
+  retryableOutage,
+  SHARED_LOGIN_WAIT_TEXT,
+  userFacing,
+} from "./run/failure-words";
 import { addFoundContext } from "./run/found-context";
 import { runToolContext, startRefusal } from "./run/start";
 import { askAutoChoice, pickRunStatus, readAskKind } from "./run/start-judgments";
@@ -363,7 +369,6 @@ import {
   PERSON_LIMIT,
   personStopOf,
   providerFailureOf,
-  providerFailureText,
   type RunStatus,
   replyThreadOf,
   runAtWork,
@@ -970,31 +975,6 @@ export interface Transcript {
   };
 }
 
-/**
- * A brain's `error` event (or a plan `limit`), thrown inside the engine so it
- * takes the same path as a model failure: retryable ones retry the job,
- * others fail the run with `code` as the reason. The model brain throws the
- * gateway's own errors instead (classified below as before).
- */
-export class BrainFailure extends Error {
-  constructor(
-    readonly code: string,
-    message: string,
-    readonly retryable: boolean,
-    /** A plan limit's reset time, when the brain said it. */
-    readonly resetsAt?: string,
-    /** The computer dropped because our own server stopped: not one of its drops (`MAX_COMPUTER_DROPS`). */
-    readonly serverStop = false,
-    /** A plan limit: whether the turn used a tool before it was cut (undefined: unknown, counted as worked). */
-    readonly worked?: boolean,
-    /** Why the provider refused or failed it, as the computer said (runner protocol 50). */
-    readonly provider: { cause?: ProviderFailureCause; httpStatus?: number } = {},
-  ) {
-    super(message);
-    this.name = "BrainFailure";
-  }
-}
-
 /** What a computer brain reads when its session's folder was gone and a fresh session took the turn. */
 export const sessionLostNote = (folder: string) =>
   `# Your session\nYour previous session on the computer was lost: the folder it worked in (${folder}) isn't there anymore. This is a fresh session in your own folder: it knows this conversation, not what you ran before. Look at what is on disk before you go on, and tell the person if work was lost.`;
@@ -1117,76 +1097,6 @@ const STEP_LIMIT_TEXT = "I ran out of steps before finishing.";
 /** The closing line of a conversation run found stuck twice that didn't say where it stands (`bodyCode` `stuck`). */
 const STUCK_TEXT = "I got stuck and stopped before finishing.";
 
-/** Errors that will not get better by retrying: the run fails right away with a readable reason. */
-const userFacing = (error: unknown): string | null => {
-  if (error instanceof BrainFailure) return error.retryable ? null : error.code;
-  if (error instanceof BudgetExceededError) return "budget_exceeded";
-  // The message says what to do ("Add an API key…"); the UI shows it translated by its code (`runErrorDetail`).
-  if (error instanceof MissingCredentialError) return error.message;
-  if (error instanceof ValidationError || error instanceof NotFoundError) return error.message;
-  if (error instanceof ProviderError && !error.retryable) return providerFailureText("provider_error", error);
-  return null;
-};
-
-/**
- * The run's error when a provider's or a computer's failure outlasted every retry: a CLI's by who failed it
- * (`cliFailureText`), anything else in words safe to show (`account`: the turn's sign-in, whose plan names the provider).
- */
-const gaveUp = (error: ProviderError | BrainFailure, account?: { provider?: string }) =>
-  error instanceof ProviderError
-    ? providerFailureText("gave_up", error)
-    : (cliFailureText(error, account, "gave_up") ?? `gave_up: ${cliErrorWords(error.message)}`);
-
-/** A provider (or brain) failure that may pass by itself: the run waits it out (`OUTAGE_PARK`), anything else fails. */
-const retryableOutage = (error: unknown) =>
-  (error instanceof ProviderError || error instanceof BrainFailure) && error.retryable;
-
-/** The card's words when the person behind a run is at their monthly limit (`bodyCode` `person_limit`). */
-const PERSON_LIMIT_TEXT = "The person who asked reached their usage limit for this month.";
-
-/** The note a run parked on a provider outage posts once; the apps word it by its cause (`outageNote`). */
-const PROVIDER_UNAVAILABLE_TEXT = "My AI provider isn't answering right now. I'll answer as soon as it's back.";
-/** The note of a run its computer's shared Claude login refused (`brainUnavailable.code` `shared_login_off`). */
-const SHARED_LOGIN_WAIT_TEXT =
-  "My computer can't run Claude's sign-in for all agents right now. I'll answer once it can. If it keeps failing, connect Claude again in AI accounts.";
-/** That note once the provider answers again (`bodyCode` `provider_back`): it no longer says a wait is on. */
-const PROVIDER_BACK_TEXT = "My AI is back.";
-
-/** Causes a run waits out. Any other that still came as retryable reads by the provider's own words. */
-const OUTAGE_CAUSES: ReadonlySet<string> = new Set(["rate_limit", "down", "timeout", "unreachable", "ours"]);
-
-/**
- * A computer brain's failure that is its computer's own, with no answer of its provider's in it: its runner refused the
- * turn (a sign-in it can't run yet after a restart or a move) or its CLI failed by itself.
- */
-const computersOwn = (error: unknown, account?: { provider?: string }) => {
-  if (!(error instanceof BrainFailure)) return false;
-  const cli = cliFailureOf(error, account);
-  return cli ? "brain" in cli : !error.provider.cause;
-};
-
-/** `brain`: the turn's brain in words, for a refusal of its runner's (a CLI's own failure names its CLI). */
-const outageNote = (error: unknown, account: { provider?: string } | undefined, brain: string) => {
-  // The computer failing on its own isn't its provider: the wait is said as its brain's, a CLI's with what it said.
-  const cli = error instanceof BrainFailure ? cliFailureOf(error, account) : null;
-  if (cli && "brain" in cli) {
-    const detail = cli.words || cli.ended;
-    return detail
-      ? bodyCode("provider_wait_said", { provider: cli.brain, detail })
-      : bodyCode("brain_unavailable", { brain: cli.brain });
-  }
-  if (computersOwn(error, account)) return bodyCode("brain_unavailable", { brain });
-  const failure =
-    error instanceof ProviderError
-      ? providerFailureOf(error)
-      : cli && "provider" in cli
-        ? providerFailureOf(cli.provider)
-        : null;
-  if (!failure?.provider) return bodyCode("provider_unavailable");
-  const { cause, provider, detail } = failure;
-  return bodyCode(`provider_wait_${OUTAGE_CAUSES.has(cause) ? cause : "said"}`, { provider, detail });
-};
-
 /** The result of a call the output limit cut before its input was whole (a long file written in one call). */
 export const CUT_AT_OUTPUT_LIMIT =
   "Not run: your output limit cut this call off before its input was complete, so nothing was done. Send long content in parts (write_file, then write_file with append for each next part, a few hundred lines each), and to change a file that already exists, change only the lines that change instead of writing it whole again.";
@@ -1226,20 +1136,6 @@ const toolResultFor = (approval: Approval | undefined, by?: string | null): { co
   }
   return { content: "This action was not executed.", isError: true };
 };
-
-/**
- * `wait`: the job resumes one wait for the computer (`waitingForBrain.waitId`); anything else is stale.
- * `jobId`: that job's row. `owned`: whether this claim still holds the job (`JobContext.owned`). `failed`: the run
- * gave up on an error that is the app's to fix (`JobContext.failed`).
- */
-/**
- * A provider outage's resume ladder (minutes, the last repeats), how long a run waits before failing, and how many
- * failed tries in a row park it (as many as each of its jobs' attempts, `maxAttempts: 4`).
- */
-export const OUTAGE_PARK = { ladderMinutes: [2, 15, 30, 60], maxMs: 24 * 60 * 60_000, tries: 4 } as const;
-
-/** The job that resumes a run parked on an outage, once per park (`parkOutage`). */
-export const outageJobKey = (runId: string, waitId: string) => `agent_run.execute:${runId}:outage:${waitId}`;
 
 /** What `onRunProfile` is told when a claim ends. */
 export interface RunProfileReport {
@@ -7975,5 +7871,6 @@ async function hasUnpostedReceipts(db: Executor, run: Pick<AgentRun, "id" | "org
   return Boolean(row);
 }
 
+export { BrainFailure, OUTAGE_PARK, outageJobKey } from "./run/failure-words";
 export { SUMMARY_COMING_NOTE } from "./run/found-context";
 export { type RoutineReportTag, routineReportTagOf } from "./run/trigger-tags";

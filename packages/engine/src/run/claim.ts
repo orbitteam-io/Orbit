@@ -28,6 +28,11 @@ const { agentQuestions, agentRuns, approvals, outbox, secretRequests } = schema;
  */
 export const COMPUTER_BUSY_RETRY_MS = 15_000;
 
+/**
+ * `wait`: the job resumes one wait for the computer (`waitingForBrain.waitId`); anything else is stale.
+ * `jobId`: that job's row. `owned`: whether this claim still holds the job (`JobContext.owned`). `failed`: the run
+ * gave up on an error that is the app's to fix (`JobContext.failed`).
+ */
 export type RunJobOptions = {
   finalAttempt: boolean;
   wait?: string;
