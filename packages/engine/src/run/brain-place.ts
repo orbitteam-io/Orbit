@@ -1,13 +1,16 @@
 /**
- * Where a resumed run thinks: a run that spilled to another computer (`spill.ts`) or went on with the next account at
- * its plan's limit thinks on there when it still can, else on its own, in a fresh session.
+ * Where a run thinks, after `resolveBrain` chose its brain: a run that spilled to another computer (`spill.ts`) or went
+ * on with the next account at its plan's limit thinks on there when it still can, else on its own, in a fresh session;
+ * and an agent whose plan dropped its model hears which one this turn runs on.
  */
 
 import { eq, schema } from "@cyryx-orbit/db";
+import { droppedPlanModel, planModel, planOf } from "@cyryx-orbit/providers/plans";
 import type { Agent } from "../agents";
 import { runAsker } from "../ai-accounts/reply";
 import { type BrainPlan, NO_AI_CODES } from "../brains/select";
 import type { EngineDeps, Transcript } from "../executor";
+import { notifyPlanModelDropped } from "../notification-producers";
 import { isRightHand, rightHandPerson } from "../right-hand";
 import type { AgentRun } from "../runs";
 import { movedAccountPlan, spillPlan } from "../spill";
@@ -79,4 +82,33 @@ export async function resumedBrainPlan(
   if (plan.kind !== "model" && plan.session && transcript.freshSession === plan.session.id)
     plan = { ...plan, session: { ...plan.session, resume: false } };
   return plan;
+}
+
+/**
+ * The agent's model left its plan's live list (`droppedPlanModel`), so this turn runs another: its owner hears it,
+ * never silently. Only for the agent's own Claude Code plan, not a mission's.
+ */
+export async function tellDroppedPlanModel(
+  deps: Pick<EngineDeps, "db" | "pubsub">,
+  agent: Pick<Agent, "id" | "name" | "brain" | "brainModel">,
+  run: Pick<AgentRun, "orgId">,
+  plan: BrainPlan,
+): Promise<void> {
+  const dropped =
+    plan.kind === "claude_code" && !plan.missionId && agent.brain === "claude_code"
+      ? droppedPlanModel(plan.account?.provider, agent.brainModel)
+      : null;
+  const droppedFrom = dropped ? planOf(plan.account?.provider) : undefined;
+  if (!dropped || !droppedFrom) return;
+  await notifyPlanModelDropped(
+    { db: deps.db, pubsub: deps.pubsub },
+    {
+      orgId: run.orgId,
+      agentId: agent.id,
+      agentName: agent.name,
+      plan: droppedFrom.name,
+      model: dropped,
+      runs: planModel(droppedFrom, plan.model).label,
+    },
+  ).catch(() => {});
 }
