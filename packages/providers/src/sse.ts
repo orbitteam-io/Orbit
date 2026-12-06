@@ -1,36 +1,62 @@
 /**
- * The `data` of each server-sent event in a response body, its `data:` lines joined, for an API spoken over plain
- * `fetch` (the SDKs read their own streams). Lines may end in LF, CR or CRLF, and an event may span chunks.
+ * Reads the events of a server-sent stream one line at a time and hands back the payload of each: its `data:` lines,
+ * joined by newlines, events with none left out. For APIs spoken over plain `fetch` (the SDKs read their own streams).
  */
+class EventLines {
+  /** The text after the last line break, not yet a whole line. */
+  private partial = "";
+  /** The last chunk ended on CR, so an LF opening the next one belongs to that same break. */
+  private brokeOnCr = false;
+  private dataLines: string[] = [];
+  private ready: string[] = [];
+
+  /** Takes the next piece of text; `last` ends the stream, closing any line and event still open. */
+  feed(text: string, last: boolean): string[] {
+    let piece = text;
+    if (piece) {
+      if (this.brokeOnCr && piece[0] === "\n") piece = piece.slice(1);
+      this.brokeOnCr = piece.endsWith("\r");
+    }
+    const lines = (this.partial + piece).split(/\r\n|\r|\n/);
+    this.partial = lines.pop() ?? "";
+    for (const line of lines) this.take(line);
+    if (last) {
+      this.take(this.partial);
+      this.partial = "";
+      this.dispatch();
+    }
+    const done = this.ready;
+    this.ready = [];
+    return done;
+  }
+
+  private take(line: string) {
+    if (line === "") this.dispatch();
+    else if (line.startsWith("data:")) this.dataLines.push(line.slice(line[5] === " " ? 6 : 5));
+  }
+
+  /** A blank line ends an event. */
+  private dispatch() {
+    const payload = this.dataLines.join("\n");
+    this.dataLines = [];
+    if (payload) this.ready.push(payload);
+  }
+}
+
+/** The `data` of each event in a response body, as it arrives. Line breaks may be LF, CR or CRLF, split over chunks. */
 export async function* sseData(body: ReadableStream<Uint8Array>): AsyncGenerator<string> {
   const reader = body.getReader();
   const decoder = new TextDecoder();
-  let buffer = "";
-  let afterCr = false;
+  const events = new EventLines();
   try {
-    for (let done = false; !done; ) {
-      const chunk = await reader.read();
-      done = chunk.done;
-      let text = decoder.decode(chunk.value, { stream: !done });
-      if (text) {
-        // A CR already ended its line; a following LF is its second byte, even in another chunk.
-        if (afterCr && text.startsWith("\n")) text = text.slice(1);
-        afterCr = text.endsWith("\r");
-        buffer += text.replace(/\r\n?/g, "\n");
-      }
-      const events = buffer.split("\n\n");
-      buffer = done ? "" : (events.pop() ?? "");
-      for (const event of events) {
-        const data = event
-          .split("\n")
-          .filter((line) => line.startsWith("data:"))
-          .map((line) => line.slice(line.startsWith("data: ") ? 6 : 5))
-          .join("\n");
-        if (data) yield data;
-      }
+    let finished = false;
+    while (!finished) {
+      const { done, value } = await reader.read();
+      finished = done;
+      yield* events.feed(decoder.decode(value, { stream: !done }), done);
     }
   } finally {
-    // A reader that stops early (an error event, a reply it can't read) closes the connection.
+    // Stopping early (an error event, a reply that can't be read) closes the connection.
     reader.cancel().catch(() => {});
   }
 }
