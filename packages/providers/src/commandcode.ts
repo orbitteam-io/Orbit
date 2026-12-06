@@ -2,38 +2,44 @@ import { createAnthropicProvider } from "./anthropic";
 import { createOpenRouterProvider } from "./openrouter";
 import { type ModelProvider, type ModelResult, ProviderError } from "./types";
 
+/** Command Code's API (ADR 0174). */
 export const COMMANDCODE_API = "https://api.commandcode.ai/provider";
 
-const PREFIX = "commandcode:";
+/** Its models' ids in the catalog: `commandcode:<the model's own id>`. */
+const ID_PREFIX = "commandcode:";
 
-export const isCommandCodeModel = (id: string) => id.startsWith(PREFIX) && id.length > PREFIX.length;
+export const isCommandCodeModel = (id: string) => id.startsWith(ID_PREFIX) && id.length > ID_PREFIX.length;
 
-export const commandCodeModelOf = (id: string) => (isCommandCodeModel(id) ? id.slice(PREFIX.length) : null);
+/** The model's own id inside a `commandcode:` id, or null for any other id. */
+export function commandCodeModelOf(id: string): string | null {
+  return isCommandCodeModel(id) ? id.slice(ID_PREFIX.length) : null;
+}
 
-// Command Code serves Claude only on Anthropic Messages, every other model only on Chat Completions.
-const onMessages = (model: string) => model.startsWith("claude-");
-
-/** Command Code's models (ADR 0174); the full `commandcode:` id comes back, so the catalog prices the call. */
+/**
+ * Command Code's models. It serves Claude only over Anthropic Messages and every other model only over Chat
+ * Completions, so each call goes to the adapter its model needs. The full `commandcode:` id comes back and a cost the
+ * server reports is dropped: the catalog prices the call.
+ */
 export function createCommandCodeProvider(options: { fetch?: typeof fetch; maxRetries?: number } = {}): ModelProvider {
-  const messages = createAnthropicProvider({
+  const shared = { fetch: options.fetch, maxRetries: options.maxRetries };
+  const claude = createAnthropicProvider({
     id: "commandcode",
     baseURL: COMMANDCODE_API,
     compat: { toolChoiceAny: true },
-    fetch: options.fetch,
-    maxRetries: options.maxRetries,
+    ...shared,
   });
-  const chat = createOpenRouterProvider({
+  const others = createOpenRouterProvider({
     compatible: { id: "commandcode", baseURL: `${COMMANDCODE_API}/v1` },
-    fetch: options.fetch,
-    maxRetries: options.maxRetries,
+    ...shared,
   });
   return {
     id: "commandcode",
     async stream(request, streamOptions): Promise<ModelResult> {
       const model = commandCodeModelOf(request.model);
       if (!model) throw new ProviderError(`${request.model} isn't one of Command Code's models`, false);
-      const inner = onMessages(model) ? messages : chat;
-      const { costNanoUsd: _reported, ...result } = await inner.stream({ ...request, model }, streamOptions);
+      const adapter = model.startsWith("claude-") ? claude : others;
+      const answer = await adapter.stream({ ...request, model }, streamOptions);
+      const { costNanoUsd: _reported, ...result } = answer;
       return { ...result, model: request.model };
     },
   };

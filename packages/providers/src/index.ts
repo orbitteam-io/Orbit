@@ -20,34 +20,43 @@ export * from "./openai";
 export * from "./openrouter";
 export * from "./types";
 
-/**
- * One adapter per entry of `PROVIDERS`, by the protocol it speaks: the server's defaults (modules may replace any).
- * `endpointFetch`: how calls reach workspaces' own endpoints (the server's guarded fetch on Orbit Cloud);
- * `version`: this server's, in the User-Agent an endpoint that asks for one gets; `progressNotes`: ask Claude and OpenAI's
- * reasoning models for the notes they write between tool calls (`MODEL_PROGRESS_NOTES`).
- */
-export function createModelProviders(
-  options: { endpointFetch?: typeof fetch; version?: string; progressNotes?: boolean } = {},
-): Record<string, ModelProvider> {
-  return Object.fromEntries(
-    (Object.entries(PROVIDERS) as [string, ProviderInfo][]).map(([id, p]) => [
-      id,
-      p.protocol === "custom"
-        ? createCustomProvider({ fetch: options.endpointFetch, version: options.version })
-        : p.protocol === "openai"
-          ? createOpenAIProvider({ progressNotes: options.progressNotes })
-          : p.protocol === "gemini"
-            ? createGeminiProvider()
-            : p.protocol === "openrouter"
-              ? createOpenRouterProvider()
-              : p.protocol === "commandcode"
-                ? createCommandCodeProvider()
-                : createAnthropicProvider({
-                    id,
-                    baseURL: p.baseURL,
-                    compat: p.compat,
-                    progressNotes: options.progressNotes,
-                  }),
-    ]),
-  );
+type DefaultsOptions = {
+  /** How calls reach workspaces' own endpoints (on Orbit Cloud, the server's guarded fetch). */
+  endpointFetch?: typeof fetch;
+  /** This server's version, for an endpoint that wants it in the User-Agent. */
+  version?: string;
+  /** Ask Claude's and OpenAI's reasoning models for the notes they write between tool calls (`MODEL_PROGRESS_NOTES`). */
+  progressNotes?: boolean;
+};
+
+/** The adapter for a provider, by the protocol it speaks; Anthropic's Messages API is every other provider's. */
+function adapterFor(id: string, info: ProviderInfo, options: DefaultsOptions): ModelProvider {
+  switch (info.protocol) {
+    case "custom":
+      return createCustomProvider({ fetch: options.endpointFetch, version: options.version });
+    case "openai":
+      return createOpenAIProvider({ progressNotes: options.progressNotes });
+    case "gemini":
+      return createGeminiProvider();
+    case "openrouter":
+      return createOpenRouterProvider();
+    case "commandcode":
+      return createCommandCodeProvider();
+    default:
+      return createAnthropicProvider({
+        id,
+        baseURL: info.baseURL,
+        compat: info.compat,
+        progressNotes: options.progressNotes,
+      });
+  }
+}
+
+/** One adapter for each entry of `PROVIDERS`: the server's defaults, any of which a module may replace. */
+export function createModelProviders(options: DefaultsOptions = {}): Record<string, ModelProvider> {
+  const providers: Record<string, ModelProvider> = {};
+  for (const [id, info] of Object.entries(PROVIDERS) as [string, ProviderInfo][]) {
+    providers[id] = adapterFor(id, info, options);
+  }
+  return providers;
 }
