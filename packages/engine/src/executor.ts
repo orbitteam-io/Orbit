@@ -203,12 +203,10 @@ import {
   heldReplyRead,
   type LearnSignal,
   localPathsCited,
-  repeatedCalls,
   reportRunFailure,
   shownNudge,
   type TurnEndDecision,
   toolsNamed,
-  triedCalls,
   verdictRecord,
 } from "./continuation";
 import { modelInfoFor } from "./credentials";
@@ -297,7 +295,7 @@ import {
   routedAsFollowUp,
   stripSentinel,
 } from "./reply-policy";
-import { routineCreatorOf, wikiPersonOf } from "./requester";
+import { wikiPersonOf } from "./requester";
 import {
   isRightHand,
   type RightHandStandIn,
@@ -319,6 +317,7 @@ import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from 
 import { addFoundContext } from "./run/found-context";
 import { runToolContext, startRefusal } from "./run/start";
 import { askAutoChoice, pickRunStatus, readAskKind } from "./run/start-judgments";
+import { turnEvidence, workDoneIn } from "./run/turn-evidence";
 import {
   ACTIVE_RUN_STATUSES,
   personAmong,
@@ -398,7 +397,7 @@ import {
 import { standingErrorDetail, standingRefusal } from "./standing";
 import { personAskedLately, rerootRun, runStretchOf } from "./stretch";
 import { isStuck, noteStep, STUCK_END_NOTE, STUCK_END_REPLY_NOTE, STUCK_NOTE, type StuckState } from "./stuck";
-import { FIND_AGENT_TOOL, teammateMeans } from "./team";
+import { FIND_AGENT_TOOL } from "./team";
 import { linkRunChecks, runChecksForReply } from "./team-actions";
 import { carriesCredential, cliErrorWords, maskCredentials, maskCredentialsExcept, scrubSignIns } from "./tool-detail";
 import {
@@ -419,9 +418,7 @@ import {
   ON_DEMAND_FIND,
   ON_DEMAND_USE,
   presentTools,
-  reachesTeammates,
   toolGroupKey,
-  turnMeans,
 } from "./tools/directory";
 import { type Approval, type InvokeResult, isSensitive, type ToolGateway } from "./tools/gateway";
 import { grantedScopeKeys, grantKey } from "./tools/scopes";
@@ -3301,42 +3298,17 @@ async function executeRunInner(
   };
   thinksAs(brainPlan.kind);
   let plan: BrainPlan = brainPlan;
-  /**
-   * What the turn-end judge reads (ADR 0109), filled only when it runs: the run's general means (`turnMeans`, its
-   * computer's own tools on a computer brain) and every call it tried (`triedCalls`). An `untried` nudge names them.
-   */
-  const evidenceFor = (t: Transcript) => {
-    const evidence = { means: [] as string[], tried: [] as string[] };
-    let gathering: Promise<typeof evidence> | null = null;
-    const read = async () => {
-      const names = new Set([...granted, ...tools].map((x) => x.name));
-      const own =
-        // The right hand's turn is locked (`RIGHT_HAND_TURN`): a nudge toward shell or files would get it killed.
-        plan.kind === "model" || isRightHand(agent)
-          ? []
-          : // The web is ours on every brain (`web_search`, `web_fetch`, in `turnMeans`).
-            ["your computer's own tools: shell and files"];
-      // Whose teammates, from the run in memory: the Tool Gateway read its row already.
-      const teammates = reachesTeammates(names)
-        ? await runAuthority(db, { ...run, transcript: t as unknown as Record<string, unknown> })
-            .then((a) => teammateMeans(ctx, a.personId ?? routineCreatorOf(a)))
-            .catch(() => [])
-        : [];
-      evidence.means = [...turnMeans(names, teammates, await isPersonalWorkspace(db, run.orgId)), ...own];
-      // No call executed in this run: no tool step to read.
-      evidence.tried = t.executedCalls ? await triedCalls(db, run, t.harnessTried) : (t.harnessTried ?? []);
-      return evidence;
-    };
-    /** Read once: started early beside the turn end's other reads (`prepare`), awaited by the judgment. */
-    const gather = () => {
-      gathering ??= read();
-      return gathering;
-    };
-    return { evidence, gather };
-  };
-  /** The run's executed calls less those repeating one that already worked (`repeatedCalls`): what a nudge must grow. */
-  const workDone = async (t: Transcript) =>
-    (t.executedCalls ?? 0) - (t.executedCalls ? await repeatedCalls(db, run).catch(() => 0) : 0);
+  /** What the turn-end judge reads (ADR 0109): the run's means and the calls it tried (`run/turn-evidence.ts`). */
+  const evidenceFor = (t: Transcript) =>
+    turnEvidence(db, ctx, t, {
+      // Read when the judgment runs: the run, its tools and its brain may have changed by then.
+      run: () => run,
+      names: () => [...granted, ...tools].map((x) => x.name),
+      // The right hand's turn is locked (`RIGHT_HAND_TURN`): a nudge toward shell or files would get it killed.
+      ownComputer: () => plan.kind !== "model" && !isRightHand(agent),
+    });
+  /** The run's executed calls less those repeating one that already worked: what a nudge must grow. */
+  const workDone = (t: Transcript) => workDoneIn(db, run, t);
   /**
    * A computer brain finished an answer and went on in the same turn (a message handed to it mid-turn read after it,
    * work moved to its background): the answer goes out now, as its own message, as a model brain's does before it
