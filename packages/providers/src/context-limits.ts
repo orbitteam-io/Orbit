@@ -1,23 +1,32 @@
-/**
- * How much context an agent reads (`agents.context_tokens`): pure data, read by the engine and the apps, so it
- * imports nothing. None chosen is the model's own window. A limit past a model's window means that window: the
- * smaller one wins at run time, so changing the model never needs the limit changed.
+/*
+ * How much context an agent reads (`agents.context_tokens`). Pure data for the engine and the apps, so this file
+ * imports nothing. With no limit chosen an agent reads its model's whole window; a limit past that window is the
+ * window itself, because the smaller of the two wins at run time, so a change of model never needs a new limit.
  */
+
+/** The limits people can choose from, in tokens. */
 export const CONTEXT_LIMITS = [200_000, 400_000, 1_000_000] as const;
 export type ContextLimit = (typeof CONTEXT_LIMITS)[number];
-export const isContextLimit = (v: unknown): v is ContextLimit => (CONTEXT_LIMITS as readonly unknown[]).includes(v);
 
-/**
- * "Automático" on Claude Code and Codex: they summarise here, not at the model's window, since every step of a long
- * run re-reads the whole context. Other programs take no limit, and the model brain has its own cap.
- */
-export const autoContextFor = (kind: string | null | undefined): ContextLimit | null =>
-  kind === "claude_code" || kind === "codex" ? 200_000 : null;
+export function isContextLimit(value: unknown): value is ContextLimit {
+  return (CONTEXT_LIMITS as readonly unknown[]).includes(value);
+}
 
-/** The limits worth offering under a window: one at or past it reads the same as none. */
-export const contextLimitsFor = (windowTokens: number): ContextLimit[] =>
-  CONTEXT_LIMITS.filter((n) => n <= windowTokens);
+/** Programs that summarise early on "Automático": each step of a long run reads the whole context again. */
+const SUMMARISE_EARLY = new Set(["claude_code", "codex"]);
 
-/** The window a run reads: the model's, or the agent's limit when smaller. */
-export const contextWindowWithin = (windowTokens: number, limit: number | null | undefined) =>
-  limit && limit > 0 ? Math.min(windowTokens, limit) : windowTokens;
+/** The limit "Automático" means for a program: 200K for Claude Code and Codex, none for the others. */
+export function autoContextFor(kind: string | null | undefined): ContextLimit | null {
+  return kind && SUMMARISE_EARLY.has(kind) ? 200_000 : null;
+}
+
+/** The limits worth offering under a window: any at or past it would read the same as no limit. */
+export function contextLimitsFor(windowTokens: number): ContextLimit[] {
+  return CONTEXT_LIMITS.filter((limit) => limit <= windowTokens);
+}
+
+/** The window a run reads: the agent's limit when it is set and smaller, else the model's. */
+export function contextWindowWithin(windowTokens: number, limit: number | null | undefined): number {
+  if (!limit || limit <= 0) return windowTokens;
+  return Math.min(windowTokens, limit);
+}
