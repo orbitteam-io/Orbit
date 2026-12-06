@@ -68,6 +68,32 @@ export const threadIsConfidential = async (db: Executor, orgId: string, rootId: 
 export const thinksAsThread = (thread: { thinksWith: string | null }, thinksWith: string | undefined): boolean =>
   thread.thinksWith === null || thread.thinksWith === thinksWith;
 
+/**
+ * Whether a run of a confidential thread would hand its words to another brain or provider than the one they stay
+ * with (ADR 0190): a run that may hold them in its transcript goes on with what it thought with before or not at all,
+ * one whose context was read whole thinks through the Model Gateway or not at all, and a model brain thinks with the
+ * provider of the thread's first reader (`thinksAsThread`), never another agent's named there or its own after its
+ * model changed.
+ */
+export async function confidentialBrainChanged(
+  db: Executor,
+  run: { orgId: string; threadRootId: string },
+  brain: {
+    /** What thought for the run before (`Transcript.thinksWith`). */
+    before: string | undefined;
+    /** The brain this turn thinks with, and as `thinksWith` names it. */
+    kind: string;
+    thinksWith: string;
+    /** The agent's own brain: a model brain read the context whole. */
+    agentBrain: string;
+  },
+): Promise<boolean> {
+  if (brain.before?.startsWith("model:") && brain.before !== brain.thinksWith) return true;
+  if (brain.kind !== "model") return brain.agentBrain === "model";
+  const thread = await confidentialThread(db, run.orgId, run.threadRootId);
+  return thread !== null && !thinksAsThread(thread, brain.thinksWith);
+}
+
 /** Which of these threads (by root message) are confidential. */
 export async function confidentialRoots(db: Executor, rootIds: string[]): Promise<Set<string>> {
   if (rootIds.length === 0) return new Set();
