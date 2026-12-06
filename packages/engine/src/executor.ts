@@ -21,7 +21,6 @@ import {
   isNull,
   ne,
   or,
-  queryTrace,
   type SQL,
   schema,
   sql,
@@ -45,7 +44,7 @@ import { PLAN_NOTICE, PLAN_PAUSE } from "@cyryx-orbit/ui/plan-state";
 import { pendingConnectors } from "./access";
 import { linkRunActions, publishMessageActions } from "./agent-actions";
 import { withTimeout } from "./agent-media";
-import { announceAgentStatus, askRunStatus, soleStatusPick, startRunStatus, statusCandidates } from "./agent-status";
+import { announceAgentStatus } from "./agent-status";
 import { TECHNICAL_STYLE_LINE } from "./agent-style";
 import { type Agent, getAgentCached } from "./agents";
 import { agentsDmReads, readerOfRun } from "./agents-dm-reads";
@@ -55,7 +54,6 @@ import { type AgentAi, agentAiState, noAiReasonOf, ownNotSignedIn } from "./ai-s
 import { markNotRun, notRunAfter, notRunText, wakeLine } from "./approval-order";
 import { deciderName, publishApproval } from "./approvals";
 import { withFileFacts } from "./artifacts";
-import { judgeAskKind, recordAskKind } from "./asks";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthority } from "./authority";
 import {
   type AutoChoice,
@@ -65,7 +63,6 @@ import {
   autoApplied,
   autoLine,
   autoWanted,
-  chooseAutoModel,
   fallbackChoice,
   inMission,
   keptAutoChoice,
@@ -331,7 +328,6 @@ import {
 import { routineCreatorOf, wikiPersonOf } from "./requester";
 import {
   isRightHand,
-  RIGHT_HAND_AUTO,
   type RightHandStandIn,
   rightHandNoAiReason,
   rightHandPerson,
@@ -347,6 +343,7 @@ import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routin
 import { backupThinker } from "./run/backup-ai";
 import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from "./run/claim";
 import { runToolContext, startRefusal } from "./run/start";
+import { askAutoChoice, pickRunStatus, readAskKind } from "./run/start-judgments";
 import {
   ACTIVE_RUN_STATUSES,
   personAmong,
@@ -2039,62 +2036,26 @@ async function executeRunInner(
           ...(asksKind ? ["ask_kind"] : []),
         ])
       : undefined;
-  if (asksKind && judge && trigger) {
-    void queryTrace
-      .run({ count: 0 }, async () => {
-        const read = await judgeAskKind(judge, {
-          orgId: run.orgId,
-          agentId: agent.id,
-          runId: run.id,
-          agent: { name: agent.name, role: agent.role, instructions: agent.instructions },
-          message: trigger.body,
-          recent: await recentMessages(),
-          group: startGroup,
-        }).catch(() => {
-          startGroup?.skip("ask_kind");
-          return null;
-        });
-        if (read) await recordAskKind(db, { orgId: run.orgId, messageId: trigger.id, ...read });
-      })
-      .catch(() => {});
-  }
+  /** What the start judgments share: the judge, the agent, and the latest messages read once. */
+  const startJudging = { db, run, agent, recent: recentMessages, group: startGroup };
+  if (asksKind && judge && trigger) readAskKind({ ...startJudging, judge }, trigger);
   /** The routine whose prompt the run works on: the same work every firing, so Automático's choice is kept for it. */
   const routineCalled = (trigger?.meta?.routine as { id?: unknown } | undefined)?.id;
   // "Automático": the judge picks the run's model tier and effort while the context is built; the
   // choice is applied once the brain is known, before the first model call. Never blocks: no answer in time
   // is medium/medium.
-  const askAuto = (): Promise<AutoChoice> => {
-    if (!judge) return Promise.resolve(fallbackChoice("none"));
-    const message = trigger?.body ?? topTrigger?.body ?? "";
-    const computer = brainOf(agent.brain) !== "model";
-    const hasTools = granted.length > 0;
-    const who = isRightHand(agent)
-      ? { name: agent.name, role: RIGHT_HAND_AUTO.role, instructions: RIGHT_HAND_AUTO.instructions }
-      : { name: agent.name, role: agent.role, instructions: agent.instructions };
-    return Promise.all([recentMessages(), inMission(db, run).catch(() => false)])
-      .then(([recent, mission]) =>
-        chooseAutoModel(judge, {
-          orgId: run.orgId,
-          agentId: agent.id,
-          runId: run.id,
-          agent: who,
-          message,
-          recent,
-          routine: run.background || Boolean(trigger?.meta?.routine),
-          mission,
-          computer,
-          tools: hasTools,
-          group: startGroup,
-          ...(typeof routineCalled === "string"
-            ? {
-                cacheKey: `${run.orgId}:${agent.id}:${routineCalled}:${sha256(JSON.stringify([who, message, mission, computer, hasTools]))}`,
-              }
-            : {}),
-        }),
-      )
-      .catch(() => fallbackChoice("error"))
-      .then(async (choice) => keptAutoChoice(choice, await previousHere()));
-  };
+  const askAuto = (): Promise<AutoChoice> =>
+    askAutoChoice(
+      { ...startJudging, judge },
+      {
+        message: trigger?.body ?? topTrigger?.body ?? "",
+        routine: run.background || Boolean(trigger?.meta?.routine),
+        computer: brainOf(agent.brain) !== "model",
+        tools: granted.length > 0,
+        routineId: routineCalled,
+        previous: previousHere,
+      },
+    );
   const autoAsked = autoEarly ? askAuto() : null;
   /** The computer that said this run's CLI is open (`warmAtClaim`): its first turn there starts no process. */
   let cliOpenOn: string | null = null;
@@ -2163,33 +2124,7 @@ async function executeRunInner(
   // What the agent shows it is doing (ADR 0084 §8–9): lines from facts everyone may see, picked by Gyro in a request
   // of its own, beside the run and never in its way: its statements count apart from the run's.
   if (needsContext) {
-    void queryTrace
-      .run({ count: 0 }, async () => {
-        const lines = await statusCandidates(db, run, granted).catch((error: unknown) => {
-          startGroup?.skip("agent_status");
-          throw error;
-        });
-        // A routine's run shows its routine's line (`STICKY`), and a run with only a task's or mission's: nothing to pick.
-        const routineLine = lines.some((c) => c.kind === "routine");
-        const sole = routineLine ? null : soleStatusPick(lines);
-        if (routineLine || sole) startGroup?.skip("agent_status");
-        const pick =
-          sole ??
-          (judge && !routineLine
-            ? await askRunStatus(judge, {
-                orgId: run.orgId,
-                agentId: agent.id,
-                runId: run.id,
-                agent: { name: agent.name, role: agent.role, instructions: agent.instructions },
-                message: trigger?.body ?? topTrigger?.body ?? "",
-                recent: await recentMessages(),
-                candidates: lines,
-                group: startGroup,
-              }).catch(() => null)
-            : null);
-        await startRunStatus({ db, pubsub: deps.pubsub }, run, lines, pick);
-      })
-      .catch(() => {});
+    pickRunStatus({ ...startJudging, judge, pubsub: deps.pubsub }, granted, trigger?.body ?? topTrigger?.body ?? "");
   }
 
   // Started by a routine: its answer carries the routine (the app shows a small tag on the
