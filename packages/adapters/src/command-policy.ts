@@ -1,8 +1,50 @@
 import path from "node:path";
+import {
+  absolutePath,
+  type CommandProfile,
+  type CommandScope,
+  fullPath,
+  insideFolders,
+  insideOrTemp,
+  onWindows,
+  resolvePath,
+  windowsPath,
+  within,
+} from "./commands/paths";
+import {
+  AGENT_BROWSER_PROFILE,
+  AGENT_WORKER_HOMES,
+  bareWord,
+  ENV_FILES_WITH_VALUES,
+  escapeRegExp,
+  GROK_ACCOUNT_HOMES,
+  HOME_ONLY_FOLDERS,
+  KEY_FILES,
+  KEY_FOLDERS,
+  namesSecret,
+  pathsOf,
+  SECRET_PATH,
+  SECRET_VARIABLE,
+  SIGN_IN_FILES,
+  SYSTEM_RUNNER_HOME,
+  SYSTEM_SECRET_PATTERNS,
+  secretPath,
+  signInPattern,
+  TOKEN_FILES,
+} from "./commands/secrets";
 import { type Simple, shellLines, shellWords, simpleCommands } from "./commands/shell";
 import { bashPattern, COMMAND_OF_MAX, commandOf, commandParts, partTest } from "./machine-protocol";
 import { type OutboundCode, outboundUrlProblem } from "./outbound-url";
 
+export { absolutePath, type CommandProfile, type CommandScope, insideFolders } from "./commands/paths";
+export {
+  AGENT_BROWSER_PROFILE,
+  AGENT_WORKER_HOMES,
+  GROK_ACCOUNT_HOMES,
+  inBrowserProfile,
+  isSecretRead,
+  SYSTEM_RUNNER_HOME,
+} from "./commands/secrets";
 export { shellWords, simpleCommands } from "./commands/shell";
 export { maskKeyShapes } from "./outbound-url";
 
@@ -51,306 +93,6 @@ export { maskKeyShapes } from "./outbound-url";
  *
  * Anything this can't parse with certainty is "not read-only" (a card).
  */
-
-/**
- * The permission profile of a computer turn (ADR 0053 §3). `plan`: reads only
- * (no edits, read-only shell, no web, no fetches). `work`: edits in its folders,
- * and commands by this policy (a person for the rest).
- */
-export type CommandProfile = "plan" | "work";
-
-export interface CommandScope {
-  /** Where the task runs (relative paths resolve here). */
-  cwd: string;
-  /** The mission folder and the task's own folder: writes are allowed inside. */
-  folders: string[];
-  /** The person's home, for `~`. */
-  home?: string;
-  /** The runner's own home wherever it is (`ORBIT_RUNNER_HOME`): its accounts, tokens and settings are secrets. */
-  runnerHome?: string;
-  /**
-   * `docker` and `podman` reach the agent's own rootless engine (`DOCKER_HOST` in its runtime dir, ADR 0169 and 0209):
-   * a privileged container, its capabilities and its engine's socket reach only the agent's user namespace.
-   */
-  rootlessContainers?: boolean;
-}
-
-const TMP = ["/tmp", "/private/tmp", "/var/tmp", "/private/var/tmp", "/var/folders", "/private/var/folders"];
-
-/** An absolute path on Windows: from a drive (`C:\…`, `c:/…`) or a share (`\\host\share\…`). */
-const WINDOWS_ABSOLUTE = /^([a-z]:[\\/]|\\\\[^\\])/i;
-
-/** A folder the runner may report: absolute on its computer, a POSIX path or a Windows one. */
-export const absolutePath = (p: string) => p.startsWith("/") || WINDOWS_ABSOLUTE.test(p);
-
-/** A scope on a Windows computer: its folders are on a drive or a share (`C:\Users\alya\work`). */
-const windowsScope = (scope: CommandScope) => [scope.cwd, ...scope.folders].some((f) => WINDOWS_ABSOLUTE.test(f));
-
-/**
- * A path on a Windows computer the way Windows compares it, absolute from `cwd`: in one case, `/` for either
- * separator, a drive as Git Bash writes it (`C:\Users\Alya`, `c:/users/alya` and `/c/Users/Alya` are all
- * `/c/users/alya`), a share as `//host/share/…`.
- */
-function windowsPath(cwd: string, p: string): string {
-  const rooted = (q: string) => {
-    const s = q.replaceAll("\\", "/").toLowerCase();
-    return /^[a-z]:/.test(s) ? `/${s[0]}/${s.slice(2)}` : s;
-  };
-  const s = rooted(p);
-  const abs = s.startsWith("/") ? s : `${rooted(cwd)}/${s}`;
-  return (/^\/\/[^/]/.test(abs) ? "/" : "") + path.posix.normalize(abs).replace(/(.)\/$/, "$1");
-}
-
-/** `p` made absolute from the scope's folder, as its computer compares paths (`windowsPath` on Windows). */
-const absoluteIn = (scope: CommandScope, p: string) =>
-  windowsScope(scope) ? windowsPath(scope.cwd, p) : path.resolve(scope.cwd, p);
-
-function resolveIn(scope: CommandScope, p: string) {
-  const q = windowsScope(scope) ? p.replaceAll("\\", "/") : p;
-  const home = scope.home ?? "";
-  const expanded = q === "~" ? home : q.startsWith("~/") ? path.join(home, q.slice(2)) : q;
-  if (expanded.startsWith("~")) return null; // `~other`
-  return absoluteIn(scope, expanded);
-}
-
-/** `p` is `root` or below it, both absolute as the scope gives them (`/` separates on every computer). */
-const under = (p: string, root: string) => p === root || p.startsWith(root.endsWith("/") ? root : `${root}/`);
-
-/** Inside the mission folder (or the task's own). */
-export function insideFolders(scope: CommandScope, p: string) {
-  const r = resolveIn(scope, p);
-  return r !== null && scope.folders.some((f) => under(r, absoluteIn(scope, f)));
-}
-
-const insideOrTmp = (scope: CommandScope, p: string) => {
-  const r = resolveIn(scope, p);
-  return r !== null && (insideFolders(scope, p) || TMP.some((t) => under(r, t)));
-};
-
-/**
- * System mode: where each agent's worker keeps its own secrets, git credentials and task journal
- * (`<this>/<the agent's user>`). The agent's commands run as that user too, so only these rules keep its
- * model from reading them.
- */
-export const AGENT_WORKER_HOMES = "/var/lib/orbit-runner-agents";
-
-/**
- * System mode: Grok Build's account folders (`<this>/<account id>`, 0700, the agent's user's only while lent to it).
- * Outside the other kinds' account folders, whose closed (0711) parents Grok's sandbox can't bind: it binds every
- * folder above `GROK_HOME`, so each of them must be open to the agent's user (0755). Its folder names (account ids)
- * are listable.
- */
-export const GROK_ACCOUNT_HOMES = "/var/lib/orbit-runner-grok";
-
-/**
- * System mode's runner home (`install.sh --system`), and the state of the server's own computer
- * (`orbit-runner host`): every organization's machine token is in it.
- */
-export const SYSTEM_RUNNER_HOME = "/var/lib/orbit-runner";
-
-/**
- * In the person's home only: the native install (the app, its `.env`, its database). An agent's own folder has a
- * `.orbit` of its own: its mission's files, which it reads, and its browser's profile, which it never does.
- */
-const HOME_SECRET_DIRS = [".orbit"] as const;
-
-/**
- * The agent browser's profile, in the agent's folder: its Chrome keeps the agent's logins there (cookies that
- * Chrome on Linux encrypts with a key anyone can read, so a copy is a working login elsewhere). Only the runner
- * and that Chrome use it.
- */
-export const AGENT_BROWSER_PROFILE = ".orbit/browser";
-
-/** Whether a path (either separator) is an agent browser's profile or inside one, whoever's folder it is in. */
-export const inBrowserProfile = (p: string) => /(^|[\\/])\.orbit[\\/]browser([\\/]|$)/i.test(p);
-
-/**
- * Folders that hold keys and tokens, anywhere (the runner's own home and its agents' workers' too): nothing
- * under them is read. One list for the server's checks (`SECRET_PATH`) and Claude Code's own rules
- * (`SECRET_READ_DENY_RULES`).
- */
-const SECRET_DIRS = [
-  AGENT_BROWSER_PROFILE,
-  ".ssh",
-  ".aws",
-  ".gnupg",
-  ".kube",
-  ".docker",
-  ".azure",
-  ".gcloud",
-  ".password-store",
-  "Keychains",
-  ".orbit-runner",
-  path.basename(AGENT_WORKER_HOMES),
-  path.basename(GROK_ACCOUNT_HOMES),
-  SYSTEM_RUNNER_HOME.slice(1),
-  ".config/gh",
-  ".config/gcloud",
-] as const;
-/**
- * Files that hold tokens, anywhere (a project's `.npmrc` or service account too; Claude Code's own sign-in;
- * beside the server's `.env`, the token of the server's own computer).
- */
-const SECRET_FILES = [
-  ".netrc",
-  ".npmrc",
-  ".pypirc",
-  ".git-credentials",
-  ".pgpass",
-  "credentials",
-  "credentials.json",
-  ".credentials.json",
-  "mcp-token",
-  "host-computer-token",
-] as const;
-/**
- * Sign-ins by a name too common to refuse everywhere: Codex's own, and what an account folder
- * (`accounts/<kind>/<id>`) holds (Codex's sign-in, a coding plan's key, a Claude token root keeps).
- */
-const SECRET_SIGN_IN_FILES = [
-  ".codex/auth.json",
-  "accounts/*/*/auth.json",
-  "accounts/*/*/provider.json",
-  "accounts/*/*/token.json",
-] as const;
-/** Env files with values in them; `.env.example` and the like hold none (`SECRET_PATH` refuses every other `.env.*`). */
-const SECRET_ENV_FILES = [
-  ".env",
-  ".env.local",
-  ".env.*.local",
-  ".env.production",
-  ".env.prod",
-  ".env.prd",
-  ".env.development",
-  ".env.dev",
-  ".env.staging",
-  ".env.stage",
-  ".env.preview",
-  ".env.test",
-  ".env.ci",
-  ".env.qa",
-  ".env.uat",
-  ".env.backup",
-  ".env.bak",
-  ".env.old",
-] as const;
-/** Keys and certificates, by name. */
-const SECRET_KEY_FILES = ["*.pem", "*.key", "id_rsa", "id_ed25519", "id_ecdsa", "id_dsa"] as const;
-
-const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
-
-/** The system's own secrets, by absolute path: password hashes, sudo rules, ssh host keys, a process's environment. */
-const SYSTEM_SECRETS = [
-  "^/etc/(shadow|gshadow|sudoers|master\\.passwd)$",
-  "^/etc/sudoers\\.d(/|$)",
-  "^/etc/ssh/ssh_host_",
-  "^/proc/[^/]+/environ$",
-  "^/(var/)?run/secrets(/|$)",
-] as const;
-
-/**
- * Secrets a read never gets: keys, tokens, env files (not their `.env.example`
- * and the like, which hold none), the runner's own home. A key's name is its last part (`[^/]*\.pem`): `.*` would
- * scan from every `/` of a long word to its end.
- */
-const SECRET_PATH = new RegExp(
-  `(^|/)(${SECRET_DIRS.map(escapeRe).join("|")})(/|$)|^~/(${HOME_SECRET_DIRS.map(escapeRe).join("|")})(/|$)|(^|/)(${SECRET_FILES.map(escapeRe).join("|")}|\\.env(\\.(?!(example|sample|template|dist|defaults)$)[\\w.-]+)?|id_[a-z0-9]+(\\.pub)?|[^/]*\\.pem|[^/]*\\.key)$|(^|/)(${SECRET_SIGN_IN_FILES.map((f) => escapeRe(f).replaceAll("\\*", "[^/]+")).join("|")})$|${SYSTEM_SECRETS.join("|")}`,
-  "i",
-);
-
-/** Whether a path, as written or relative to a folder, is one of those. */
-export const isSecretRead = (p: string) => SECRET_PATH.test(p);
-
-function secretPath(scope: CommandScope, p: string) {
-  const r = resolveIn(scope, p);
-  const home = scope.home;
-  return (
-    r === null ||
-    SECRET_PATH.test(r) ||
-    SECRET_PATH.test(p) ||
-    (home !== undefined && HOME_SECRET_DIRS.some((d) => under(r, absoluteIn(scope, path.join(home, d))))) ||
-    (scope.runnerHome !== undefined && under(r, absoluteIn(scope, scope.runnerHome)))
-  );
-}
-
-/**
- * A command that names the variables pointing at an account's sign-in, or holding a plan's key or a Claude token
- * (PowerShell's `$env:…` and cmd's `%…%` too, in any case as Windows reads them).
- */
-const SECRET_VARIABLE =
-  /(\$\{?|\$env:|%)(CLAUDE_CONFIG_DIR|CODEX_HOME|ANTHROPIC_AUTH_TOKEN|ANTHROPIC_API_KEY|CLAUDE_CODE_OAUTH_TOKEN)\b/i;
-
-/** A word of a line that can't be parsed plainly, without the quotes and substitution marks around it (`$(cat`, `x)`). */
-/** The closing marks are trimmed by hand: a `+$` over a long run of quotes backtracks quadratically. */
-const bareWord = (w: string) => {
-  let end = w.length;
-  while (end > 0 && ")'\"`};".includes(w[end - 1] ?? "")) end--;
-  return w.slice(0, end).replace(/^[$('"`{]+/, "");
-};
-
-/**
- * A path or pattern names a secret (resolved in the scope when there is one, if it can leave the folder it
- * runs in; a bare one is tested as written).
- */
-const namesSecret = (p: string, scope?: CommandScope) =>
-  pathsOf(p).some(
-    (q) =>
-      SECRET_PATH.test(q) ||
-      (scope !== undefined && (absolutePath(q) || q.startsWith("~") || q.includes("..")) && secretPath(scope, q)),
-  );
-
-/** Names a wildcard may stand for in a secret's path (`~/.s?h`, `id_*`, `.env*`): the secret folders' and files' own. */
-const SECRET_NAMES = [
-  ...new Set([
-    ...SECRET_DIRS.map((d) => d.split("/").pop() as string),
-    ...SECRET_FILES,
-    ...SECRET_KEY_FILES.map((f) => f.replaceAll("*", "x")),
-    ".env",
-    "auth.json",
-  ]),
-];
-
-/**
- * A path segment's wildcards as a pattern; like the shell, `*` and `?` don't match a leading dot. A set with a
- * reversed range (`[n-1]`, common in inline scripts) is no valid pattern: like the shell's, it matches nothing.
- */
-const globPattern = (seg: string) => {
-  try {
-    return new RegExp(
-      `^${seg.startsWith(".") ? "" : "(?!\\.)"}${seg.replace(/\[(!?)([^\][]*)\]|[*?]|[^*?[]+|\[/g, (m, not, set) =>
-        m === "*"
-          ? "[^/]*"
-          : m === "?"
-            ? "[^/]"
-            : set !== undefined
-              ? `[${not ? "^" : ""}${set.replace(/[\\\]^]/g, "\\$&")}]`
-              : escapeRe(m),
-      )}$`,
-    );
-  } catch {
-    return /(?!)/;
-  }
-};
-
-/**
- * The paths a word may name, for the secret checks: as written, with Windows' backslashes as slashes, and with each
- * wildcard segment replaced by the secret names it matches with at least half of their letters its own (`.s?h`,
- * `id_*`, `.env*`; `*`, `.*` and `*.json` stay ordinary globs).
- */
-function pathsOf(word: string): string[] {
-  const forms = word.includes("\\") ? [word, word.replaceAll("\\", "/")] : [word];
-  return forms.flatMap((w) => {
-    if (!/[*?[]/.test(w)) return [w];
-    let out = [""];
-    for (const [i, seg] of w.split("/").entries()) {
-      const own = /[*?[]/.test(seg) ? seg.replace(/\[[^\][]*\]|[*?]/g, "").length : 0;
-      const names = own >= 2 ? SECRET_NAMES.filter((n) => own * 2 >= n.length && globPattern(seg).test(n)) : [];
-      const parts = names.length ? names : [seg];
-      out = out.flatMap((o) => parts.map((part) => (i === 0 ? part : `${o}/${part}`))).slice(0, 64);
-    }
-    return [w, ...out];
-  });
-}
 
 /**
  * The command a call runs, or null: Bash's (empty without one, which reads as nothing plain), Claude Code's
@@ -753,7 +495,7 @@ function fetchIntoFolders(argv: string[], scope: CommandScope) {
   // Remotes and refspecs only: no local paths, no `ext::`/`file:` transports.
   const plain = rest.filter((a) => !a.startsWith("-"));
   const local = (a: string) => a.includes("::") || /^(file:|\/|~|\.\.?(\/|$))/.test(a);
-  const base = resolveIn(scope, where);
+  const base = resolvePath(scope, where);
   if (base === null) return false;
   const at = { ...scope, cwd: base };
   switch (sub) {
@@ -1000,7 +742,7 @@ export const SECRET_BASH_DENY_RULES: readonly string[] = [
   "Library/Keychains",
 ]
   .flatMap((p) => [`Bash(*~/${p}*)`, `Bash(*/${p}/*)`])
-  .concat(HOME_SECRET_DIRS.map((p) => `Bash(*~/${p}*)`))
+  .concat(HOME_ONLY_FOLDERS.map((p) => `Bash(*~/${p}*)`))
   // Named from the agent's own folder too, where its commands run.
   .concat(`Bash(*${AGENT_BROWSER_PROFILE}*)`);
 
@@ -1010,10 +752,10 @@ export const SECRET_BASH_DENY_RULES: readonly string[] = [
  * can't say "every `.env.*` but the example", so the env files are the usual names.
  */
 export const SECRET_READ_DENY_RULES: readonly string[] = [
-  ...SECRET_DIRS.flatMap((p) => [`Read(~/${p}/**)`, `Read(**/${p}/**)`]),
-  ...HOME_SECRET_DIRS.map((p) => `Read(~/${p}/**)`),
+  ...KEY_FOLDERS.flatMap((p) => [`Read(~/${p}/**)`, `Read(**/${p}/**)`]),
+  ...HOME_ONLY_FOLDERS.map((p) => `Read(~/${p}/**)`),
   "Read(~/Library/Keychains/**)",
-  ...[...SECRET_FILES, ...SECRET_ENV_FILES, ...SECRET_KEY_FILES, ...SECRET_SIGN_IN_FILES].flatMap((p) => [
+  ...[...TOKEN_FILES, ...ENV_FILES_WITH_VALUES, ...KEY_FILES, ...SIGN_IN_FILES].flatMap((p) => [
     `Read(~/${p})`,
     `Read(**/${p})`,
   ]),
@@ -1618,7 +1360,7 @@ export interface Hold {
 }
 
 const globMatches = (pattern: string, s: string) =>
-  new RegExp(`^${pattern.split("*").map(escapeRe).join(".*")}$`).test(s);
+  new RegExp(`^${pattern.split("*").map(escapeRegExp).join(".*")}$`).test(s);
 
 /**
  * Whether one push waits for a person (ADR 0053 §3, amended 2026-10-30): a push to the agent's own branches
@@ -2015,7 +1757,7 @@ export function forbiddenReason(
     : undefined;
   if (edited !== undefined) {
     if (namesSecret(edited, scope)) return "it touches secrets";
-    return insideOrTmp(scope, edited) ? null : "it changes files outside the mission folder";
+    return insideOrTemp(scope, edited) ? null : "it changes files outside the mission folder";
   }
   const call = commandCall(toolName, input);
   if (call === null) return null;
@@ -2026,14 +1768,14 @@ export function forbiddenReason(
   for (const s of cmds) {
     const [cmd = "", ...args] = s.argv;
     const base = baseName(cmd);
-    if (s.writes.some((w) => !insideOrTmp(scope, w))) return "it writes outside the mission folder";
+    if (s.writes.some((w) => !insideOrTemp(scope, w))) return "it writes outside the mission folder";
     if (SYSTEM.has(base)) return "it changes the system";
     if (REMOTE.has(base)) return "it connects to another host";
     if (INTERPRETERS.has(base)) return "it runs other commands";
     if (inlineCode(s.argv)) return "it runs code given inline";
     if (WRITERS.has(base)) {
       const paths = args.filter((a) => !a.startsWith("-"));
-      if (paths.some((p) => !insideOrTmp(scope, p))) return "it changes files outside the mission folder";
+      if (paths.some((p) => !insideOrTemp(scope, p))) return "it changes files outside the mission folder";
     }
     if (base === "curl" || base === "wget") {
       if (!readOnlySimple(s, scope)) return "it sends data or saves outside the mission folder";
@@ -2064,13 +1806,13 @@ export function forbiddenReason(
  */
 const SECRET_STORE = new RegExp(
   [
-    `(^|/)(${SECRET_DIRS.map(escapeRe).join("|")})(/|$)`,
-    `^~/(${HOME_SECRET_DIRS.map(escapeRe).join("|")})(/|$)`,
-    `(^|/)(${SECRET_FILES.filter((f) => !f.startsWith("credentials"))
-      .map(escapeRe)
+    `(^|/)(${KEY_FOLDERS.map(escapeRegExp).join("|")})(/|$)`,
+    `^~/(${HOME_ONLY_FOLDERS.map(escapeRegExp).join("|")})(/|$)`,
+    `(^|/)(${TOKEN_FILES.filter((f) => !f.startsWith("credentials"))
+      .map(escapeRegExp)
       .join("|")})$`,
-    `(^|/)(${SECRET_SIGN_IN_FILES.map((f) => escapeRe(f).replaceAll("\\*", "[^/]+")).join("|")})$`,
-    ...SYSTEM_SECRETS,
+    `(^|/)(${SIGN_IN_FILES.map(signInPattern).join("|")})$`,
+    ...SYSTEM_SECRET_PATTERNS,
   ].join("|"),
   "i",
 );
@@ -2079,13 +1821,13 @@ const storeSecret = (word: string, scope: CommandScope) => pathsOf(word).some((p
 
 const storeSecretPath = (p: string, scope: CommandScope) => {
   if (SECRET_STORE.test(p)) return true;
-  const r = resolveIn(scope, p);
+  const r = resolvePath(scope, p);
   if (r === null) return false;
   const home = scope.home;
   return (
     SECRET_STORE.test(r) ||
-    (home !== undefined && HOME_SECRET_DIRS.some((d) => under(r, absoluteIn(scope, path.join(home, d))))) ||
-    (scope.runnerHome !== undefined && under(r, absoluteIn(scope, scope.runnerHome)))
+    (home !== undefined && HOME_ONLY_FOLDERS.some((d) => within(r, fullPath(scope, path.join(home, d))))) ||
+    (scope.runnerHome !== undefined && within(r, fullPath(scope, scope.runnerHome)))
   );
 };
 
@@ -2662,15 +2404,15 @@ const elsewhere = (p: string) =>
 function otherHome(p: string, scope: CommandScope) {
   if (!scope.home) return false;
   if (/^~[A-Za-z_]/.test(p)) return true;
-  const windows = windowsScope(scope);
+  const windows = onWindows(scope);
   if (!(windows ? absolutePath(p) : p.startsWith("/"))) return false;
-  const r = absoluteIn(scope, p);
+  const r = fullPath(scope, p);
   // Windows' shared profiles (`C:\Users\Public`) are no one's home, as macOS's `/Users/Shared`.
   const top = windows
     ? /^\/[a-z]\/users\/(?!(public|default|default user|all users)(\/|$))[^/]+(?=\/|$)/.exec(r)?.[0]
     : /^\/((home|Users)\/[^/]+|root)(?=\/|$)/.exec(r)?.[0];
   if (top === undefined || top === "/Users/Shared") return false;
-  return ![scope.home, scope.cwd, ...scope.folders].some((f) => under(absoluteIn(scope, f), top));
+  return ![scope.home, scope.cwd, ...scope.folders].some((f) => within(fullPath(scope, f), top));
 }
 
 /** Why a word a command reads or names is refused: a credential store, the runner, another user's home. */
@@ -2690,7 +2432,7 @@ function wordProblem(word: string, scope: CommandScope): string | null {
 function writeProblem(file: string, scope: CommandScope): string | null {
   if (!file || elsewhere(file)) return null;
   if (/orbit-runner/i.test(file) && !insideFolders(scope, file)) return RUNNER;
-  const r = resolveIn(scope, file);
+  const r = resolvePath(scope, file);
   if (r === null) return OTHER;
   if (SYSTEM_DIRS.test(r) || WINDOWS_SYSTEM_DIRS.test(windowsPath(scope.cwd, file))) return SYSTEM_REASON;
   if (storeSecret(file, scope)) return SECRETS;
@@ -2757,14 +2499,14 @@ function wholeTree(word: string, scope: CommandScope) {
   const w = DRIVE.test(p) ? p.replace(DRIVE, "") || "/" : p;
   if (WHOLE_TREE.test(w)) return true;
   // On a Windows computer the path keeps its drive to be compared with the home, then is read from the drive's root.
-  const windows = windowsScope(scope);
-  const r = resolveIn(scope, (windows ? p : w).replace(/\/\*$/, ""));
+  const windows = onWindows(scope);
+  const r = resolvePath(scope, (windows ? p : w).replace(/\/\*$/, ""));
   if (r === null) return false;
   const fromRoot = windows ? r.replace(DRIVE, "") || "/" : r;
   return (
     WHOLE_TREE.test(fromRoot) ||
     /^\/(home|Users)\/[^/]+$/i.test(fromRoot) ||
-    (scope.home !== undefined && r === absoluteIn(scope, scope.home))
+    (scope.home !== undefined && r === fullPath(scope, scope.home))
   );
 }
 
@@ -2797,7 +2539,7 @@ function hostAccess(args: readonly string[], scope: CommandScope) {
             ? /(?:^|,)(?:source|src)=([^,]+)/.exec(a === "--mount" ? next : a.slice(8))?.[1]
             : undefined;
     if (!mount) return false;
-    const r = resolveIn(scope, mount);
+    const r = resolvePath(scope, mount);
     return r === "/" || /docker\.sock$|podman\.sock$/.test(mount);
   });
 }
@@ -2990,9 +2732,9 @@ function windowsScript(shell: string, args: readonly string[]): string | null {
 function outsideFolders(scope: CommandScope, p: string) {
   const q = p.replaceAll("\\", "/");
   if (/^[%$]/.test(q)) return true;
-  if (windowsScope(scope)) return !insideOrTmp(scope, q);
+  if (onWindows(scope)) return !insideOrTemp(scope, q);
   if (/^([a-z]:|\/\/)/i.test(q)) return true;
-  if (q.startsWith("/") || q.startsWith("~")) return !insideOrTmp(scope, q);
+  if (q.startsWith("/") || q.startsWith("~")) return !insideOrTemp(scope, q);
   return path.posix.normalize(q).split("/")[0] === "..";
 }
 
