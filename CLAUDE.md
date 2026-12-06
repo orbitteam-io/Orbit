@@ -27,7 +27,7 @@ Licensing: proprietary, Cyryx Labs LLC (`LICENSE`, `COMMERCIAL.md`, ADR 0274): e
 - Every tenant-owned table has `org_id` (a test enforces it).
 - Never expose keys to a client: every model and MCP call goes through the backend.
 - Model calls go only through the Model Gateway (`packages/engine/src/gateway.ts`): budget checked before the call, tokens and cost recorded with `org_id` and `agent_id`. Provider keys are encrypted per org (envelope encryption) and never returned to clients (ADR 0007).
-- Env vars only in `packages/config/src/schema.ts`, then `bun run docs:env` (regenerates `.env.example`).
+- Env vars only in `packages/config/src/env/*` (by area, gathered by `schema.ts`), then `bun run docs:env` (regenerates `.env.example`).
 - Committed migrations are immutable: any change goes in a new migration (`bun run db:generate <name>`).
 - Every file is public, comments included: cite the ADR or state the reason itself, never an internal planning id, prototype screen or internal name (`bun run check:boundaries` fails on them).
 - A new architecture decision, or a change to one, gets an ADR in `docs/adr/`.
