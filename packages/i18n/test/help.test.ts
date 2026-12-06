@@ -216,10 +216,10 @@ describe("the install page", () => {
     const files = [
       "install.sh",
       "deploy/backup/backup.sh",
-      "packages/setup/src/lib.ts",
+      "packages/setup/src/setup/basics.ts",
       "packages/setup/README.md",
       "packages/setup/package.json",
-      "packages/config/src/schema.ts",
+      "packages/config/src/env/reports.ts",
       ".env.example",
     ];
     for (const file of files) {

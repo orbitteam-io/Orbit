@@ -67,7 +67,8 @@ app, a package or the Docker files also boots the image with `docker-compose.yml
   (`bun run check:migrations`). Generate such an index in a migration of its own: nothing else in
   that migration is undone on a failure either. Not on `messages`: Postgres builds no index
   concurrently on a partitioned table.
-- **Environment variables** are declared only in `packages/config/src/schema.ts`. Then run
+- **Environment variables** are declared only in `packages/config/src/env/` (by area, gathered by
+  `packages/config/src/schema.ts`). Then run
   `bun run docs:env`, which regenerates `.env.example`.
 - **Drizzle operators** come from `@cyryx-orbit/db`, never from `drizzle-orm` directly.
 - **The edition boundary:** `apps/` and `packages/` never import `ee` or Cloud code. Cloud-only
