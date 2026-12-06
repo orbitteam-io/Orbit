@@ -64,7 +64,6 @@ import {
   autoLine,
   autoWanted,
   fallbackChoice,
-  inMission,
   keptAutoChoice,
   needsAutoChoice,
   orgAutoModels,
@@ -130,21 +129,7 @@ import {
 } from "./cancel";
 import { COMPUTER_SECTIONS_LINE, describeCapabilities, forComputerBrain, withComputerLimit } from "./capabilities";
 import { catchUpText, isCatchUp } from "./catch-up";
-import {
-  askCatchUp,
-  CATCH_UP_CLOSE_AT,
-  catchUpBar,
-  catchUpDecision,
-  closedNoteOf,
-  overruledHere,
-  type ReleasedAsks,
-  type TriageRecord,
-  type TriageVerdict,
-  triageBrief,
-  triageGate,
-  triageRecordOf,
-  triageSnapshot,
-} from "./catch-up-triage";
+import { closedNoteOf, type ReleasedAsks, type TriageRecord, triageBrief } from "./catch-up-triage";
 import { REACT_TOOL } from "./chat-tools";
 import {
   type CliToolStep,
@@ -301,13 +286,7 @@ import {
 } from "./messages";
 import { missionAsksPerson, missionReportSince, scheduleKeepGoing } from "./missions-engine";
 import { type NoAiCardReason, postNoAiCard, postStandInLine } from "./no-ai";
-import {
-  notifyCatchUpClosed,
-  notifyCatchUpClosedAsker,
-  notifyPlanModelDropped,
-  notifyPlanResetUnknown,
-  resolveRunFailed,
-} from "./notification-producers";
+import { notifyPlanModelDropped, notifyPlanResetUnknown, resolveRunFailed } from "./notification-producers";
 import { openRequestNudge, openRequestsOf, WITHDRAW_REQUEST_TOOL } from "./open-requests";
 import { forgetRunReads, holdsRunReads } from "./outbound";
 import { enqueue, PermanentJobError } from "./outbox";
@@ -341,6 +320,7 @@ import { routineBriefOf } from "./routine-brief";
 import { routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routine-firing";
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
 import { backupThinker } from "./run/backup-ai";
+import { endCaughtUp, keepCatchUpTriage, tellCaughtUp, triageCatchUp } from "./run/catch-up";
 import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from "./run/claim";
 import { runToolContext, startRefusal } from "./run/start";
 import { askAutoChoice, pickRunStatus, readAskKind } from "./run/start-judgments";
@@ -484,7 +464,6 @@ import {
   usageGranted,
   usageNoteHandOn,
   usageNoticeText,
-  usageWaitClosed,
   usageWaitKey,
   usageWaitNoteEnded,
   usageWaitPlace,
@@ -2194,59 +2173,13 @@ async function executeRunInner(
   /** What the check found, for the agent's catch-up block. */
   let catchUpBrief = atClaim?.catchUpTriage?.brief;
   if (catchUpSince !== undefined && catchUpMayPass && triggerMessage && judge) {
-    const snapshot = await triageSnapshot(db, run, triggerMessage, agent.name, catchUpSince).catch(() => null);
-    const prior = atClaim?.catchUpTriage;
-    const gate = snapshot
-      ? triageGate({
-          snapshot,
-          prior,
-          mission: await inMission(db, run).catch(() => false),
-          overruled: await overruledHere(db, run).catch(() => true),
-          noGyro: judge.name === "llm",
-        })
-      : ({ skip: "skipped_rule" } as const);
-    const at = Date.now();
-    const base = { calls: prior?.calls ?? 0, ...(prior?.busyRetries ? { busyRetries: prior.busyRetries } : {}) };
-    let record: TriageRecord | null = null;
-    let verdict: TriageVerdict | null = null;
-    if (gate && "skip" in gate) {
-      record = { at, outcome: gate.skip, ...base };
-      catchUpBrief = snapshot ? triageBrief(snapshot, null) || undefined : undefined;
-    } else if (!gate && snapshot) {
-      const bar = await catchUpBar(db, run.orgId).catch(() => CATCH_UP_CLOSE_AT);
-      const facts = { at, bar, judge: judge.name, calls: base.calls + 1, seenThrough: snapshot.latest };
-      try {
-        const answers = await askCatchUp(judge, snapshot, { orgId: run.orgId, agentId: agent.id, runId: run.id });
-        verdict = catchUpDecision(answers, snapshot, bar);
-        catchUpBrief = triageBrief(snapshot, verdict) || undefined;
-        record = triageRecordOf(verdict, { ...facts, ...base, calls: facts.calls }, catchUpBrief ?? "");
-      } catch {
-        catchUpBrief = triageBrief(snapshot, null) || undefined;
-        record = { ...base, ...facts, outcome: "judge_error" };
-      }
-    }
+    const found = await triageCatchUp(db, judge, run, triggerMessage, agent, catchUpSince, atClaim?.catchUpTriage);
+    const { snapshot, verdict } = found;
+    let { record } = found;
+    catchUpBrief = found.brief;
     if (record && verdict?.outcome === "closed" && snapshot) {
       const pending = run.pendingMessageIds;
-      // Compare-and-set: a message that joined while Gyro answered makes it run instead.
-      const done = await db.transaction(async (tx) => {
-        const [cleared] = await tx
-          .update(agentRuns)
-          .set({ pendingMessageIds: [] })
-          .where(
-            and(
-              eq(agentRuns.id, run.id),
-              eq(agentRuns.status, "running"),
-              sql`${agentRuns.pendingMessageIds} = ${`{${pending.join(",")}}`}::uuid[]`,
-            ),
-          )
-          .returning({ id: agentRuns.id });
-        if (!cleared) return null;
-        return transitionRun(tx, run.id, "running", "done", {
-          error: null,
-          transcript: sql`jsonb_set(coalesce(${agentRuns.transcript}, '{}'::jsonb), '{catchUpTriage}', ${JSON.stringify(record)}::jsonb)`,
-        });
-      });
-      if (done) {
+      if (await endCaughtUp(db, run, record)) {
         turnEnd = { outcome: "done", rule: "catch_up_closed" };
         const { brief: _, ...step } = record;
         await addRunStep(db, run, "context", {
@@ -2258,38 +2191,17 @@ async function executeRunInner(
         await publishChannelEvent(deps.pubsub, event("done"));
         await finished("done", undefined, undefined, undefined, true);
         // After `finished`: a note that also speaks for other waiting turns was handed on to them and keeps its promise.
-        const closed = closedNoteOf(snapshot, verdict);
-        const note = await usageWaitClosed(deps, run, closed as unknown as Record<string, unknown>).catch(() => null);
-        if (note) {
-          const nd = { db, pubsub: deps.pubsub };
-          const at = { channelId: run.channelId, threadId: note.threadId, messageId: note.id };
-          if (waitedKey)
-            await notifyCatchUpClosed(nd, {
-              orgId: run.orgId,
-              agentId: agent.id,
-              agentName: agent.name,
-              waitKey: waitedKey,
-              askers: closed.askers,
-              ...at,
-            }).catch(() => {});
-          // Who asked hears it when someone else was credited: a wrong skip reaches who would miss the answer.
-          const label = channelRow && channelRow.kind !== "dm" && channelRow.name ? `#${channelRow.name}` : null;
-          for (const a of verdict.askers) {
-            const who = snapshot.participants.find((p) => p.key === a.who);
-            if (!who || (who.kind === "person" && who.id === a.userId)) continue;
-            if (a.reason !== "solved" && a.reason !== "task_canceled") continue;
-            await notifyCatchUpClosedAsker(nd, {
-              orgId: run.orgId,
-              userId: a.userId,
-              agentId: agent.id,
-              runId: run.id,
-              reason: a.reason,
-              who: who.name,
-              label,
-              ...at,
-            }).catch(() => {});
-          }
-        }
+        await tellCaughtUp(
+          deps,
+          run,
+          agent,
+          closedNoteOf(snapshot, verdict),
+          { snapshot, verdict },
+          {
+            channel: channelRow ?? null,
+            waitKey: waitedKey,
+          },
+        );
         if (waitedKey) await wakeNextInLine(db, run.orgId, waitedKey, waitedModel).catch(() => null);
         return;
       }
@@ -2297,16 +2209,8 @@ async function executeRunInner(
       catchUpBrief = triageBrief(snapshot, null) || undefined;
     }
     if (record) {
-      const { brief: _, ...step } = record;
-      await addRunStep(db, run, "context", { catchUpTriage: step }).catch(() => {});
       if (transcript) transcript.catchUpTriage = record;
-      await db
-        .update(agentRuns)
-        .set({
-          transcript: sql`jsonb_set(coalesce(${agentRuns.transcript}, '{}'::jsonb), '{catchUpTriage}', ${JSON.stringify(record)}::jsonb)`,
-        })
-        .where(eq(agentRuns.id, run.id))
-        .catch(() => {});
+      await keepCatchUpTriage(db, run, record);
     }
   }
   // The checks before the context: the trigger's thread, how the run was routed, a catch-up's triage.
