@@ -1,0 +1,59 @@
+/* App styles: fonts, the design system, and page layout. No component visuals here: those live in @cyryx-orbit/ui. */
+/* The kit, then the app's base sheets, in one cascade layer. Page sheets (a component's own CSS) stay unlayered, so a
+   page rule beats the kit and the base whatever order the build links the chunks in: the production build links the
+   shared chunks' CSS before the main sheet, where a tie went to the kit, while dev links the main sheet first. One
+   layer, not two: the kit's rules for a context (an own message's code, a consult's paragraphs) outrank the base
+   sheets' general ones by specificity, which a layer between them would undo. The fonts and the variables below stay
+   unlayered, as they were. */
+@layer base;
+/* Geist and Geist Mono: Orbit's type, the interface and code. */
+@import "@fontsource-variable/geist/index.css";
+@import "@fontsource-variable/geist-mono/index.css";
+/* Source Sans 3: a face of the live files' catalog (components/live/fonts.ts counts on it being here), not the UI's. */
+@import "@fontsource-variable/source-sans-3/index.css";
+@import "./fonts.css";
+@import "@cyryx-orbit/ui/styles.css" layer(base);
+@import "./layout.css" layer(base);
+@import "./responsive.css" layer(base);
+@import "./chat/looks.css" layer(base);
+/* Unlayered, as the page sheets are: app rules that must win over a page's own, by specificity (the desktop app's
+   `html[data-desktop]` ones too). */
+@import "./desktop.css";
+@import "./over-pages.css";
+/* The glass look over all of it (unlayered, like the two above). */
+@import "./glass.css";
+
+:root {
+  /* The app reads in Geist, titles too; code in Geist Mono. */
+  --font-sans: "Geist Variable", "Geist", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, Menlo, monospace;
+  --font-display: var(--font-sans);
+  --font-display-weight: 600;
+  /* Every face at the x-height the app's sizes were drawn for (.52 of the size; Geist's own is .53). */
+  --font-size-adjust: 0.52;
+  /* A dialog title's capitals' middle above its line's middle (18px on 24px), measured in this face: its baseline lands
+     on a whole pixel, so it is 1.16px where --cap-mid says 0.09. A title in another type measures its own. */
+  --title-cap-mid: 1.16px;
+  /* Display headings, and the dot-matrix face. */
+  --font-brand: var(--font-sans);
+  --font-dot: var(--font-mono);
+}
+
+/* Japanese, Korean and Chinese read in each system's own face after the Latin one (no web font to download); Geist's
+   size adjustment is for Latin letters only. Russian needs nothing: Geist has Cyrillic. */
+:lang(ja) {
+  --font-sans:
+    "Geist Variable", "Geist", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, "Noto Sans JP",
+    system-ui, sans-serif;
+}
+:lang(ko) {
+  --font-sans: "Geist Variable", "Geist", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+}
+:lang(zh-Hans) {
+  --font-sans: "Geist Variable", "Geist", "PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, sans-serif;
+}
+:lang(ja),
+:lang(ko),
+:lang(zh-Hans) {
+  --font-size-adjust: none;
+}

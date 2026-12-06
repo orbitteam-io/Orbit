@@ -1,0 +1,676 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { eq, schema } from "@cyryx-orbit/db";
+import {
+  type ActionCard,
+  ADD_MCP_CARD,
+  actionsFor,
+  CONNECT_AI_CARD,
+  CONNECT_APP_CARD,
+  type ConnectAppCard,
+  catalogConnector,
+  catalogNear,
+  connectorListing,
+  createChannel,
+  createSetupToolSource,
+  createToolGateway,
+  DEFAULT_AGENT_SCOPES,
+  deferrableGroups,
+  INVITE_CARD,
+  type InviteCard,
+  insertMessage,
+  isServerAppId,
+  linkRunActions,
+  MAX_CARDS_PER_RUN,
+  MAX_CHANNELS_PER_RUN,
+  MCP_PRESETS,
+  openAgentDm,
+  presentTools,
+  redoAgentAction,
+  replyThreadOf,
+  SETUP_SCOPE,
+  type ToolContext,
+  undoAgentAction,
+} from "../src";
+import { toolKind } from "../src/tools/run-policy";
+import { addMember, type Fixture, setup } from "./fixtures";
+import { pairMachine } from "./machine-fixtures";
+
+let f: Fixture;
+afterEach(async () => {
+  await f?.close();
+});
+
+/** A run of @deimos on a message `userId` wrote in #general: the tools act for that person. */
+async function runFor(fx: Fixture, userId: string, body: string, channelId = fx.general.id): Promise<ToolContext> {
+  const trigger = await insertMessage(fx.db, {
+    orgId: fx.org.id,
+    channelId,
+    author: { type: "person", userId },
+    body,
+  });
+  const [run] = await fx.db
+    .insert(schema.agentRuns)
+    .values({
+      orgId: fx.org.id,
+      agentId: fx.agent.id,
+      channelId,
+      threadRootId: trigger.id,
+      triggerMessageId: trigger.id,
+      trigger: "mention",
+      hop: 1,
+      status: "running",
+    })
+    .returning();
+  if (!run) throw new Error("no run");
+  return {
+    db: fx.db,
+    orgId: fx.org.id,
+    agentId: fx.agent.id,
+    runId: run.id,
+    channelId,
+    threadRootId: trigger.id,
+    triggerMessageId: trigger.id,
+  };
+}
+
+/** Through the Tool Gateway, as a run calls them: scopes, the run policy and the input's schema apply. */
+const gatewayOf = (fx: Fixture) => createToolGateway({ sources: [createSetupToolSource({ pubsub: fx.pubsub })] });
+async function call(fx: Fixture, ctx: ToolContext, name: string, input: Record<string, unknown>) {
+  const res = await gatewayOf(fx).invoke(ctx, { toolUseId: `tu_${crypto.randomUUID()}`, name, input });
+  if (res.type !== "result") throw new Error(`not a result: ${res.type}`);
+  return res.output;
+}
+
+const addLyra = async (fx: Fixture, ownerUserId: string) => {
+  const [lyra] = await fx.db
+    .insert(schema.agents)
+    .values({
+      orgId: fx.org.id,
+      name: "Lyra",
+      handle: "lyra",
+      role: "Research",
+      instructions: "",
+      model: "claude-sonnet-5-5",
+      ownerUserId,
+    })
+    .returning();
+  if (!lyra) throw new Error("no lyra");
+  return lyra;
+};
+
+const cards = async (fx: Fixture) =>
+  (await fx.db.select().from(schema.messages).where(eq(schema.messages.orgId, fx.org.id))).filter(
+    (m) => m.meta.actionCard,
+  );
+const channelNamed = async (fx: Fixture, name: string) =>
+  (await fx.db.select().from(schema.channels).where(eq(schema.channels.orgId, fx.org.id))).find((c) => c.name === name);
+
+describe("the setup group", () => {
+  test("granted by default, its own group (loaded when the judge expects it), a card is a reply here and a channel goes elsewhere", async () => {
+    f = await setup();
+    expect(DEFAULT_AGENT_SCOPES).toContain(SETUP_SCOPE);
+    const ctx = await runFor(f, f.owner.id, "cria um canal pro lançamento");
+    const granted = await gatewayOf(f).granted(ctx);
+    expect(granted.map((t) => t.name)).toEqual([
+      "create_channel",
+      "offer_connect_ai",
+      "offer_connect_app",
+      "offer_invites",
+      "offer_proxy",
+      "propose_agent",
+      "propose_remove_agents",
+      "propose_settings_change",
+      "request_settings_change",
+    ]);
+    // An agent's own settings go with the conversation's rarer tools, whatever its setup grant (ADR 0137).
+    expect(deferrableGroups(granted).map((g) => [g.key, g.tools.length])).toEqual([
+      ["setup", 8],
+      ["more", 1],
+    ]);
+    expect(deferrableGroups(granted)[0]?.label).toBe(
+      "Workspace setup (connect an AI, an app or an MCP server, invite people, create channels, propose agents, archive or delete agents; the right hand: approvals, people, any screen)",
+    );
+    // Not loaded: behind find_tools; loaded: as they are.
+    expect(presentTools(granted, undefined, []).map((t) => t.name)).toEqual(["find_tools", "use_tool"]);
+    expect(presentTools(granted, undefined, ["setup"]).map((t) => t.name)).toEqual([
+      "create_channel",
+      "offer_connect_ai",
+      "offer_connect_app",
+      "offer_invites",
+      "offer_proxy",
+      "propose_agent",
+      "propose_remove_agents",
+      "propose_settings_change",
+      "find_tools",
+      "use_tool",
+    ]);
+    const kind = (name: string) => toolKind({ name, scope: SETUP_SCOPE, connectionId: null }).kind;
+    expect(kind("offer_connect_ai")).toBe("here");
+    expect(kind("propose_agent")).toBe("here");
+    expect(kind("propose_remove_agents")).toBe("here");
+    expect(kind("offer_connect_app")).toBe("here");
+    expect(kind("offer_invites")).toBe("here");
+    // An agent's own settings, as its permissions: no routine asks for them.
+    expect(kind("request_settings_change")).toBe("elsewhere");
+    expect(kind("create_channel")).toBe("elsewhere");
+  });
+});
+
+describe("offer_connect_app", () => {
+  test("an MCP server's address: a card whose button opens connecting by address with it; no address, the dialog asks", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "conecta https://mcp.acme.example.com/mcp");
+    const events = f.listen(f.general.id);
+    const out = await call(f, ctx, "offer_connect_app", {
+      url: "https://mcp.acme.example.com/mcp",
+      why: "Você pediu o MCP da Acme.",
+    });
+    expect(out.isError).toBeUndefined();
+    expect(out.content).toContain("Posted the card to connect mcp.acme.example.com");
+    expect(out.content).not.toContain("can't connect");
+    await call(f, ctx, "offer_connect_app", { why: "Me passe o endereço no diálogo." });
+    const [mcp, any] = await cards(f);
+    expect(mcp?.meta.actionCard).toEqual({
+      kind: "connect_app",
+      forUserId: f.owner.id,
+      params: { url: "https://mcp.acme.example.com/mcp", why: "Você pediu o MCP da Acme." },
+    } satisfies ConnectAppCard);
+    expect(mcp?.meta).toMatchObject({ bodyCode: CONNECT_APP_CARD, bodyParams: { name: "mcp.acme.example.com" } });
+    expect(mcp?.threadId).toBe(replyThreadOf(ctx));
+    expect(any?.meta).toMatchObject({
+      bodyCode: ADD_MCP_CARD,
+      actionCard: { params: { why: "Me passe o endereço no diálogo." } },
+    });
+    expect(events).toContainEqual(expect.objectContaining({ type: "message.created", messageId: mcp?.id }));
+  });
+
+  test("`reason` goes on the card as `why` only when it is the one line the call has", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "conecta um mcp");
+    const out = await call(f, ctx, "offer_connect_app", { reason: "Para ler as issues." });
+    expect(out.isError).toBeUndefined();
+    const [card] = await cards(f);
+    expect(card?.meta).toMatchObject({ actionCard: { params: { why: "Para ler as issues." } } });
+
+    // Never over a real `why`, an empty one included, and blank text is no reason at all.
+    for (const input of [{ why: "Esse.", reason: "Outro." }, { why: "", reason: "Outro." }, { reason: "  " }, {}]) {
+      const refused = await call(f, ctx, "offer_connect_app", input);
+      expect(refused.isError).toBe(true);
+      expect(refused.content).toStartWith("Invalid input:");
+    }
+    // A provider's arguments can parse to something else than an object: refused the same, never a crash.
+    const text = await call(f, ctx, "offer_connect_app", "Outro." as unknown as Record<string, unknown>);
+    expect(text.content).toStartWith("Invalid input:");
+    expect(await cards(f)).toHaveLength(1);
+  });
+
+  test("a service by name, or a one-click server by its address, is the catalog's entry; unknown names and bad addresses are refused", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "conecta o linear");
+    const preset = MCP_PRESETS.find((p) => !p.composio && !p.soon);
+    if (!preset) throw new Error("no preset");
+    await call(f, ctx, "offer_connect_app", { app: "Linear", why: "Para ler as issues." });
+    await call(f, ctx, "offer_connect_app", { url: preset.serverUrl, why: "Esse." });
+    expect((await cards(f)).map((m) => (m.meta.actionCard as ConnectAppCard).params)).toEqual([
+      { connector: "linear", why: "Para ler as issues." },
+      { connector: preset.id, why: "Esse." },
+    ]);
+    const unknown = await call(f, ctx, "offer_connect_app", { app: "Acme Interno", why: "x" });
+    expect(unknown).toMatchObject({ isError: true });
+    expect(unknown.content).toContain("isn't in the catalog");
+    for (const url of ["http://mcp.acme.example.com", "https://user:secret@mcp.acme.example.com/mcp", "not a url"]) {
+      const out = await call(f, ctx, "offer_connect_app", { url, why: "x" });
+      expect(out.isError).toBe(true);
+    }
+    expect((await cards(f)).length).toBe(2);
+  });
+
+  test("a catalog MCP server by name, however it's said; a brand with variants or a typo gets the closest names", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "adiciona o MCP do Vercel");
+    const out = await call(f, ctx, "offer_connect_app", { app: "MCP do Vercel", why: "Para ver os deploys." });
+    expect(out.isError).toBeUndefined();
+    expect(out.content).toContain("Posted the card to connect Vercel");
+    expect((await cards(f)).map((m) => (m.meta.actionCard as ConnectAppCard).params)).toEqual([
+      { connector: "vercel", why: "Para ver os deploys." },
+    ]);
+    for (const app of ["Vercel MCP", "the Vercel MCP server", "Vercel's official MCP", "o servidor remoto da Vercel"]) {
+      expect(catalogConnector(app)?.id).toBe("vercel");
+    }
+    expect(catalogConnector("Servidor MCP da Mercado Pago")?.id).toBe("mercadopago");
+    expect(catalogConnector("Intercom")?.id).toBe("intercom");
+    expect(catalogConnector("GitLab")?.id).toBe("gitlab");
+
+    const brand = await call(f, ctx, "offer_connect_app", { app: "Cloudflare MCP", why: "x" });
+    expect(brand.isError).toBe(true);
+    expect(brand.content).toContain("Closest: Cloudflare (Workers), Cloudflare (logs).");
+    const typo = await call(f, ctx, "offer_connect_app", { app: "Supabse", why: "x" });
+    expect(typo.content).toContain("Closest: Supabase, Supabase (read-only).");
+    expect((await call(f, ctx, "offer_connect_app", { app: "Gmail MCP", why: "x" })).content).toContain(
+      "Browse connectors › Email",
+    );
+    const none = await call(f, ctx, "offer_connect_app", { app: "Acme Interno", why: "x" });
+    expect(none.content).not.toContain("Closest");
+    expect(catalogNear("MCP")).toEqual([]);
+    expect((await cards(f)).length).toBe(1);
+  });
+
+  test("a member who may not connect for the team gets the card for their own; GitHub, the team's only, needs an admin who can open it", async () => {
+    f = await setup();
+    const bianca = await addMember(f.db, f.org.id, "member", "bianca");
+    const here = await runFor(f, bianca.id, "conecta https://mcp.acme.example.com/mcp");
+    const out = await call(f, here, "offer_connect_app", {
+      url: "https://mcp.acme.example.com/mcp",
+      why: "Pedido da Bianca.",
+    });
+    expect(out.isError).toBeUndefined();
+    expect(out.content).toContain("connects it as their own");
+    const hers = await createChannel(f.db, bianca.id, f.org.id, { name: "bianca-notes", visibility: "private" });
+    const alone = await runFor(f, bianca.id, "conecta", hers.id);
+    const own = await call(f, alone, "offer_connect_app", { url: "https://mcp.acme.example.com/mcp", why: "x" });
+    expect(own.isError).toBeUndefined();
+    expect(own.content).toContain("connects it as their own");
+    const github = await call(f, alone, "offer_connect_app", { app: "GitHub", why: "x" });
+    expect(github).toMatchObject({ isError: true });
+    expect(github.content).toContain("offer to ask one");
+    expect((await cards(f)).length).toBe(2);
+  });
+});
+
+test("offer_connect_app: a mailbox or a database says where it's connected; a service this server can't connect posts nothing", async () => {
+  f = await setup();
+  const server = { oauthApps: {} };
+  const gateway = createToolGateway({ sources: [createSetupToolSource({ pubsub: f.pubsub, catalog: server })] });
+  const ctx = await runFor(f, f.owner.id, "conecta");
+  const run = async (input: Record<string, unknown>) => {
+    const res = await gateway.invoke(ctx, { toolUseId: `tu_${crypto.randomUUID()}`, name: "offer_connect_app", input });
+    if (res.type !== "result") throw new Error(res.type);
+    return res.output;
+  };
+  const gmail = await run({ app: "Gmail", why: "x" });
+  expect(gmail).toMatchObject({ isError: true });
+  expect(gmail.content).toContain("Browse connectors › Email");
+  expect(gmail.content).not.toContain("https address");
+  expect((await run({ app: "Postgres", why: "x" })).content).toContain("Browse connectors › Database");
+  const listing = connectorListing(server);
+  const soon = listing.find((e) => e.soon);
+  const off = listing.find((e) => !e.available && !e.soon && !isServerAppId(e.id) && !e.browserSignIn);
+  // A service that waits on an app of this server's (ADR 0271): the agent says where its owner turns it on.
+  const waits = listing.find((e) => !e.available && !e.soon && isServerAppId(e.id));
+  if (!soon || !off || !waits) throw new Error("no soon, unavailable or waiting entry");
+  const told = (await run({ app: waits.label, why: "x" })).content;
+  expect(told).toContain(`Sign-ins this server offers › ${waits.label} › Turn on`);
+  expect(told).toContain(`Logins que este servidor oferece › ${waits.label} › Ligar`);
+  expect(told).not.toContain("isn't available on this installation");
+  expect((await run({ app: soon.label, why: "x" })).content).toContain("doesn't let Orbit connect in one click");
+  // A service through Composio while its key is missing: where the owner adds it (ADR 0271 addendum).
+  const viaComposio = (await run({ app: off.label, why: "x" })).content;
+  expect(off.via).toBe("composio");
+  expect(viaComposio).toContain(`${off.label} connects through Composio`);
+  expect(viaComposio).toContain("Sign-ins this server offers › Composio › Turn on");
+  expect(await cards(f)).toEqual([]);
+});
+
+test("offer_connect_app: a service with a browser way asks for a computer first, then posts its card (ADR 0272)", async () => {
+  f = await setup();
+  const server = { oauthApps: {} };
+  const gateway = createToolGateway({ sources: [createSetupToolSource({ pubsub: f.pubsub, catalog: server })] });
+  const ctx = await runFor(f, f.owner.id, "conecta o instagram");
+  const run = async (input: Record<string, unknown>) => {
+    const res = await gateway.invoke(ctx, { toolUseId: `tu_${crypto.randomUUID()}`, name: "offer_connect_app", input });
+    if (res.type !== "result") throw new Error(res.type);
+    return res.output;
+  };
+  const instagram = connectorListing(server).find((e) => e.id === "instagram");
+  expect(instagram).toMatchObject({ available: false, browserSignIn: "https://www.instagram.com/accounts/login/" });
+  const first = await run({ app: "Instagram", why: "Postar os lançamentos." });
+  expect(first).toMatchObject({ isError: true });
+  // Instagram goes through Composio too: its key in Settings, or the browser once a computer is connected.
+  expect(first.content).toContain("Sign-ins this server offers › Composio › Turn on");
+  expect(first.content).toContain("through the browser once the workspace has a connected computer");
+  expect(await cards(f)).toEqual([]);
+  await pairMachine(f, f.owner.id, f.org.id, { name: "Studio" });
+  const posted = await run({ app: "Instagram", why: "Postar os lançamentos." });
+  expect(posted.isError).toBeUndefined();
+  expect(posted.content).toContain("through the browser");
+  expect(posted.content).toContain("browser_publish");
+  const [card] = await cards(f);
+  expect(card?.meta.actionCard).toMatchObject({ kind: "connect_app", params: { connector: "instagram" } });
+});
+
+describe("offer_invites", () => {
+  test("a card with the addresses for the invite dialog; bad addresses refused; who can't invite reads who does", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "convida a ana e a bianca");
+    const out = await call(f, ctx, "offer_invites", {
+      emails: ["Ana@Example.com", "bianca@example.com", "ana@example.com"],
+      why: "O time de design.",
+    });
+    expect(out.isError).toBeUndefined();
+    expect(out.content).toContain("nobody is invited until a person sends it");
+    const [card] = await cards(f);
+    expect(card?.meta).toMatchObject({ bodyCode: INVITE_CARD });
+    expect(card?.meta.actionCard).toEqual({
+      kind: "invite_people",
+      forUserId: f.owner.id,
+      params: { emails: ["ana@example.com", "bianca@example.com"], why: "O time de design." },
+    } satisfies InviteCard);
+    expect(await call(f, ctx, "offer_invites", { emails: ["ana"], why: "x" })).toMatchObject({
+      isError: true,
+      content: "Not an email address: ana.",
+    });
+    const bianca = await addMember(f.db, f.org.id, "member", "bianca");
+    const member = await runFor(f, bianca.id, "convida o cosmo");
+    const theirs = await call(f, member, "offer_invites", { emails: ["cosmo@example.com"], why: "Cosmo." });
+    // Every member may invite by default; the card is theirs.
+    expect(theirs.isError).toBeUndefined();
+    expect((await cards(f)).length).toBe(2);
+  });
+});
+
+describe("offer_connect_ai", () => {
+  test("a card where the run replies: the step, the agents and the line the app's card shows", async () => {
+    f = await setup();
+    const lyra = await addLyra(f, f.owner.id);
+    const ctx = await runFor(f, f.owner.id, "quero usar meu plano do Claude na Lyra");
+    const events = f.listen(f.general.id);
+    const out = await call(f, ctx, "offer_connect_ai", {
+      what: "claude",
+      agents: ["@Lyra"],
+      why: "Você pediu para a Lyra pensar com o seu plano do Claude.",
+    });
+    expect(out.isError).toBeUndefined();
+    expect(out.content).toContain("for Lyra");
+    const [card] = await cards(f);
+    expect(card).toMatchObject({
+      authorType: "agent",
+      authorAgentId: f.agent.id,
+      agentRunId: ctx.runId,
+      threadId: replyThreadOf(ctx),
+      body: "Connect a Claude plan for Lyra: Você pediu para a Lyra pensar com o seu plano do Claude.",
+    });
+    expect(card?.meta.bodyCode).toBe(CONNECT_AI_CARD);
+    expect(card?.meta.actionCard).toEqual({
+      kind: "connect_ai",
+      forUserId: f.owner.id,
+      params: { what: "claude", agentIds: [lyra.id], why: "Você pediu para a Lyra pensar com o seu plano do Claude." },
+    } satisfies ActionCard);
+    expect(events).toContainEqual(expect.objectContaining({ type: "message.created", messageId: card?.id }));
+  });
+
+  test("defaults: a plan for the agent itself; a key for the organization, with its provider", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "conecta");
+    await call(f, ctx, "offer_connect_ai", { what: "chatgpt", why: "Para usar o seu plano do ChatGPT." });
+    await call(f, ctx, "offer_connect_ai", { what: "api_key", provider: "openai", why: "Sua chave da OpenAI." });
+    await call(f, ctx, "offer_connect_ai", { why: "Escolha como conectar." });
+    expect((await cards(f)).map((m) => (m.meta.actionCard as ActionCard).params)).toEqual([
+      { what: "chatgpt", agentIds: [f.agent.id], why: "Para usar o seu plano do ChatGPT." },
+      { what: "api_key", provider: "openai", agentIds: [], why: "Sua chave da OpenAI." },
+      { agentIds: [], why: "Escolha como conectar." },
+    ]);
+  });
+
+  test("its input is checked: an unknown step or provider, no line, unknown handles; Gemini only as a key", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "conecta o gemini");
+    for (const input of [
+      { what: "gemini", why: "Conectar." },
+      { what: "api_key", provider: "acme", why: "Conectar." },
+      { what: "claude" },
+      { what: "claude", why: "Conectar.", agents: Array.from({ length: 11 }, (_, i) => `@a${i}`) },
+    ]) {
+      const out = await call(f, ctx, "offer_connect_ai", input);
+      expect(out.isError).toBe(true);
+      expect(out.content).toContain("Invalid input");
+    }
+    const unknown = await call(f, ctx, "offer_connect_ai", { agents: ["@deimos", "@nobody"], why: "Conectar." });
+    expect(unknown).toMatchObject({ isError: true, content: "No agent @nobody here." });
+    expect(await cards(f)).toEqual([]);
+    // Google's plans can't be used in other products: Gemini comes as an API key.
+    await call(f, ctx, "offer_connect_ai", { what: "api_key", provider: "gemini", why: "Sua chave do Gemini." });
+    expect((await cards(f)).map((m) => (m.meta.actionCard as ActionCard).params)).toEqual([
+      { what: "api_key", provider: "gemini", agentIds: [], why: "Sua chave do Gemini." },
+    ]);
+  });
+
+  test(`at most ${MAX_CARDS_PER_RUN} cards per run`, async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "conecta tudo");
+    for (let i = 0; i < MAX_CARDS_PER_RUN; i++) {
+      expect((await call(f, ctx, "offer_connect_ai", { why: `Card ${i}` })).isError).toBeUndefined();
+    }
+    const over = await call(f, ctx, "offer_connect_ai", { why: "One more" });
+    expect(over).toMatchObject({
+      isError: true,
+      content: `You already offered ${MAX_CARDS_PER_RUN} cards in this turn.`,
+    });
+    expect((await cards(f)).length).toBe(MAX_CARDS_PER_RUN);
+    // Another run starts its own count.
+    const next = await runFor(f, f.owner.id, "e mais um");
+    expect((await call(f, next, "offer_connect_ai", { why: "Next run" })).isError).toBeUndefined();
+  });
+});
+
+describe("create_channel", () => {
+  test("the person's channel with people and agents; a receipt with Undo (archive) and Redo; a message there keeps it", async () => {
+    f = await setup();
+    const lyra = await addLyra(f, f.owner.id);
+    const bianca = await addMember(f.db, f.org.id, "member", "bianca");
+    const ctx = await runFor(f, f.owner.id, "cria o #lancamento com a bianca e a lyra");
+    const out = await call(f, ctx, "create_channel", {
+      name: "#Lancamento",
+      topic: "Lançamento do Q4",
+      people: ["bianca", f.owner.email],
+      agents: ["@lyra"],
+    });
+    expect(out).toMatchObject({ content: "Created #lancamento with bianca, @lyra." });
+    const channel = await channelNamed(f, "lancamento");
+    expect(channel).toMatchObject({ topic: "Lançamento do Q4", createdByUserId: f.owner.id, archivedAt: null });
+    const members = await f.db
+      .select()
+      .from(schema.channelMembers)
+      .where(eq(schema.channelMembers.channelId, channel?.id ?? ""));
+    expect(members.map((m) => m.userId ?? m.agentId).sort()).toEqual([f.owner.id, bianca.id, lyra.id].sort());
+
+    const reply = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: f.general.id,
+      threadId: replyThreadOf(ctx),
+      author: { type: "agent", agentId: f.agent.id, runId: ctx.runId, hop: 1 },
+      body: "Criei o #lancamento.",
+    });
+    await linkRunActions(f.db, f.org.id, ctx.runId, reply.id);
+    const [action] = (await actionsFor(f.db, f.org.id, [reply.id])).get(reply.id) ?? [];
+    expect(action).toMatchObject({
+      kind: "channel.created",
+      requestedByUserId: f.owner.id,
+      target: { type: "channel", id: channel?.id, title: "lancamento" },
+      params: { name: "lancamento" },
+    });
+    const deps = { db: f.db, pubsub: f.pubsub };
+    const archived = async () => (await channelNamed(f, "lancamento"))?.archivedAt ?? null;
+    await undoAgentAction(deps, f.owner.id, f.org.id, action?.id ?? "");
+    expect(await archived()).not.toBeNull();
+    await redoAgentAction(deps, f.owner.id, f.org.id, action?.id ?? "");
+    expect(await archived()).toBeNull();
+    // Someone already wrote there: undoing would hide it.
+    await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: channel?.id ?? "",
+      author: { type: "person", userId: bianca.id },
+      body: "oi!",
+    });
+    await expect(undoAgentAction(deps, f.owner.id, f.org.id, action?.id ?? "")).rejects.toMatchObject({
+      code: "action.changed_since",
+    });
+    expect(await archived()).toBeNull();
+  });
+
+  test("with the rights of the person who asked: a member can't bring an agent they don't own, and nothing is created", async () => {
+    f = await setup();
+    const bianca = await addMember(f.db, f.org.id, "member", "bianca");
+    const ctx = await runFor(f, bianca.id, "cria o #pesquisa com o dev");
+    const refused = await call(f, ctx, "create_channel", { name: "pesquisa", agents: ["@deimos"] });
+    expect(refused).toMatchObject({
+      isError: true,
+      content: "Failed: Only an admin or the agent's owner can change where it works",
+    });
+    expect(await channelNamed(f, "pesquisa")).toBeUndefined();
+    expect(await f.db.select().from(schema.agentActions)).toEqual([]);
+    // Their own channel, with people, is theirs to make.
+    expect(await call(f, ctx, "create_channel", { name: "pesquisa", people: ["ana"] })).toMatchObject({
+      content: "Created #pesquisa with ana.",
+    });
+    expect(await channelNamed(f, "pesquisa")).toMatchObject({ createdByUserId: bianca.id });
+  });
+
+  test("its input is checked: names, people and agents that aren't there", async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "cria canais");
+    expect(await call(f, ctx, "create_channel", { name: "Lançamento Q4" })).toMatchObject({
+      isError: true,
+      content: "Failed: channel name: lower-case letters, digits, - or _ (max 80)",
+    });
+    expect(await call(f, ctx, "create_channel", { name: "general" })).toMatchObject({
+      isError: true,
+      content: "Failed: #general already exists",
+    });
+    expect(await call(f, ctx, "create_channel", { name: "x", people: ["zé"] })).toMatchObject({
+      isError: true,
+      content: 'No one called "zé" in this organization.',
+    });
+    expect(await call(f, ctx, "create_channel", { name: "x", agents: ["@nobody"] })).toMatchObject({
+      isError: true,
+      content: "No agent @nobody here.",
+    });
+    expect((await call(f, ctx, "create_channel", { topic: "sem nome" })).content).toContain("Invalid input");
+    expect(await channelNamed(f, "x")).toBeUndefined();
+  });
+
+  test(`at most ${MAX_CHANNELS_PER_RUN} channels per run`, async () => {
+    f = await setup();
+    const ctx = await runFor(f, f.owner.id, "cria seis canais");
+    for (let i = 0; i < MAX_CHANNELS_PER_RUN; i++) {
+      expect((await call(f, ctx, "create_channel", { name: `canal-${i}` })).isError).toBeUndefined();
+    }
+    expect(await call(f, ctx, "create_channel", { name: "canal-extra" })).toMatchObject({
+      isError: true,
+      content: `You already created ${MAX_CHANNELS_PER_RUN} channels in this turn.`,
+    });
+    expect(await channelNamed(f, "canal-extra")).toBeUndefined();
+  });
+});
+
+describe("a consulted agent's cards", () => {
+  /** @deimos answering a note from @lyra in their DM; @lyra's run answers the person's message in #general. */
+  async function consulted(fx: Fixture, userId: string) {
+    const lyra = await addLyra(fx, fx.owner.id);
+    const asked = await insertMessage(fx.db, {
+      orgId: fx.org.id,
+      channelId: fx.general.id,
+      author: { type: "person", userId },
+      body: "@lyra resume o canal de vendas do Slack",
+    });
+    const [askerRun] = await fx.db
+      .insert(schema.agentRuns)
+      .values({
+        orgId: fx.org.id,
+        agentId: lyra.id,
+        channelId: fx.general.id,
+        threadRootId: asked.id,
+        triggerMessageId: asked.id,
+        trigger: "mention",
+        hop: 1,
+        status: "running",
+      })
+      .returning();
+    const dm = await openAgentDm(fx.db, fx.org.id, lyra.id, fx.agent.id);
+    const note = await insertMessage(fx.db, {
+      orgId: fx.org.id,
+      channelId: dm.id,
+      author: { type: "agent", agentId: lyra.id, runId: askerRun?.id ?? "", hop: 1 },
+      body: "Resume o canal de vendas do Slack.",
+    });
+    const [run] = await fx.db
+      .insert(schema.agentRuns)
+      .values({
+        orgId: fx.org.id,
+        agentId: fx.agent.id,
+        channelId: dm.id,
+        threadRootId: note.id,
+        triggerMessageId: note.id,
+        trigger: "dm",
+        hop: 2,
+        status: "running",
+      })
+      .returning();
+    if (!askerRun || !run) throw new Error("no runs");
+    const ctx: ToolContext = {
+      db: fx.db,
+      orgId: fx.org.id,
+      agentId: fx.agent.id,
+      runId: run.id,
+      channelId: dm.id,
+      threadRootId: note.id,
+      triggerMessageId: note.id,
+    };
+    const ask = () =>
+      fx.db.insert(schema.agentConsultations).values({
+        orgId: fx.org.id,
+        askerRunId: askerRun.id,
+        askerAgentId: lyra.id,
+        targetAgentId: fx.agent.id,
+        channelId: dm.id,
+        messageId: note.id,
+        targetRunId: run.id,
+        waitId: `async:${crypto.randomUUID()}`,
+        question: note.body,
+        kind: "note",
+        chain: [lyra.id],
+        expiresAt: new Date(Date.now() + 15 * 60_000),
+      });
+    return { ctx, dm, ask };
+  }
+
+  test("go where the person asked, never into the agents' DM; with nobody behind it, nothing is posted", async () => {
+    f = await setup();
+    const { ctx, dm, ask } = await consulted(f, f.owner.id);
+    // A note that isn't a row (nobody to trace it to): the card would reach nobody.
+    const lost = await call(f, ctx, "offer_connect_app", { app: "linear", why: "Para ler as tarefas." });
+    expect(lost).toMatchObject({
+      isError: true,
+      content: expect.stringContaining("No person reads this conversation"),
+    });
+    expect(await cards(f)).toEqual([]);
+    await ask();
+    for (const [name, input] of [
+      ["offer_connect_app", { app: "linear", why: "Para ler as tarefas." }],
+      ["offer_connect_ai", { what: "claude", why: "Para pensar com o seu plano." }],
+      ["offer_invites", { emails: ["bianca@example.com"], why: "Ela cuida das vendas." }],
+    ] as const) {
+      expect((await call(f, ctx, name, input)).isError).toBeUndefined();
+    }
+    const posted = await cards(f);
+    expect(posted).toHaveLength(3);
+    for (const card of posted)
+      expect({ channelId: card.channelId, threadId: card.threadId }).toEqual({
+        channelId: f.general.id,
+        threadId: null,
+      });
+    expect(posted.some((m) => m.channelId === dm.id)).toBe(false);
+  });
+
+  test("who may act is read where the card goes: a member's request in a public channel reaches an admin there", async () => {
+    f = await setup();
+    const bianca = await addMember(f.db, f.org.id, "member", "bianca");
+    const { ctx, ask } = await consulted(f, bianca.id);
+    await ask();
+    const out = await call(f, ctx, "offer_connect_app", { app: "linear", why: "Para ler as tarefas." });
+    expect(out.isError).toBeUndefined();
+    // She may connect her own; the team's is an admin's, from the same card.
+    expect(out.content).toContain("connects it as their own");
+    expect(out.content).toContain("Connecting it for the whole team is an admin's");
+    expect((await cards(f)).map((m) => m.channelId)).toEqual([f.general.id]);
+  });
+});

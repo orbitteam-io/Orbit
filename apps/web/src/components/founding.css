@@ -1,0 +1,41 @@
+/* Founding Orbis (ADR 0278): the owner's dialog. Add and Remove under the addresses, then the list's search and
+   filter on one row, the search giving way first. The dialog body's gap is the room between them: no margins of
+   their own on top of it. */
+.founding__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.founding__tools > .ac-searchfield {
+  flex: 1 1 160px;
+  min-width: 160px;
+}
+.founding__who {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.founding__email {
+  overflow-wrap: anywhere;
+}
+/* What the last Add or Remove did, under the buttons rather than beside them. */
+.founding__said {
+  margin: 0;
+}
+.founding__said:not(:empty) {
+  margin-top: var(--space-2);
+}
+/* On a phone the filter takes its own row, so it fills it (no control alone at its start). */
+@media (max-width: 639px) {
+  .founding__tools > .ac-seg {
+    flex: 1 1 100%;
+  }
+  .founding__tools > .ac-seg .ac-seg__item {
+    flex: 1;
+  }
+}
+.founding__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

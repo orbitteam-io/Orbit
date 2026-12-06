@@ -1,0 +1,113 @@
+{
+  "name": {
+    "message": "Orbit para o seu navegador"
+  },
+  "description": {
+    "message": "Deixe seus agentes do Orbit trabalharem nas abas que você compartilhar, logados como você."
+  },
+  "actionTitle": {
+    "message": "Orbit"
+  },
+  "title": {
+    "message": "Deixe os agentes usarem este navegador"
+  },
+  "lead": {
+    "message": "Os agentes trabalham só nas abas que você compartilha, logados como você. Você vê cada passo."
+  },
+  "connect": {
+    "message": "Conectar ao Orbit"
+  },
+  "server": {
+    "message": "Servidor"
+  },
+  "change": {
+    "message": "Trocar"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "connectedTo": {
+    "message": "Conectado a $A$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "connecting": {
+    "message": "Conectando…"
+  },
+  "offline": {
+    "message": "Desconectado"
+  },
+  "reconnect": {
+    "message": "Conectar de novo"
+  },
+  "thisTab": {
+    "message": "Esta aba"
+  },
+  "share": {
+    "message": "Compartilhar esta aba"
+  },
+  "stopSharing": {
+    "message": "Parar de compartilhar"
+  },
+  "shared": {
+    "message": "Compartilhada com os agentes"
+  },
+  "sharedTabs": {
+    "message": "Abas compartilhadas"
+  },
+  "none": {
+    "message": "Nenhuma aba compartilhada ainda. Abra um site e compartilhe aqui."
+  },
+  "stop": {
+    "message": "Parar"
+  },
+  "working": {
+    "message": "$A$ está trabalhando nesta aba",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "workingIn": {
+    "message": "$A$ está trabalhando em $B$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "unlink": {
+    "message": "Desconectar este navegador"
+  },
+  "cantShare": {
+    "message": "Os agentes não podem usar esta página. Abra um site para compartilhar."
+  },
+  "problemUnlinked": {
+    "message": "Este navegador foi removido no Orbit. Conecte de novo para usar."
+  },
+  "problemClosed": {
+    "message": "Este workspace não pode usar agentes agora."
+  },
+  "problemCode": {
+    "message": "O código de conexão expirou. Conecte de novo."
+  },
+  "problemServer": {
+    "message": "Não foi possível falar com o servidor. Confira o endereço e a sua conexão."
+  },
+  "problemAddress": {
+    "message": "Digite um endereço https completo, como app.orbitteam.io"
+  },
+  "problemNotWeb": {
+    "message": "Os agentes só usam páginas da web (https)."
+  }
+}

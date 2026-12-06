@@ -1,0 +1,15 @@
+{
+  "name": "@cyryx-orbit/extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "zip": "bun scripts/build.ts --zip",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.1"
+  }
+}

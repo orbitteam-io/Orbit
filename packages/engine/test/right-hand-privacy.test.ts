@@ -1,0 +1,470 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { and, eq, schema } from "@cyryx-orbit/db";
+import {
+  type AccessInput,
+  checkVaultLogin,
+  createChannel,
+  createRoutine,
+  createVaultItem,
+  describeCapabilities,
+  ensureRightHand,
+  getAgentAccess,
+  grantedScopeKeys,
+  ingestMail,
+  insertMessage,
+  isAllowed,
+  listUsableVault,
+  openPersonAgentDm,
+  RIGHT_HAND,
+  type RoutineDeps,
+  releaseVaultKeys,
+  releaseVaultLogin,
+  saveMadePassword,
+  setAgentAccess,
+  setAgentMail,
+  setAgentScopes,
+  type ToolContext,
+  takeOverRoutine,
+  toolAccess,
+  VAULT_GUIDANCE,
+  VAULT_LIST_GUIDANCE,
+  VaultRefusal,
+  type VaultRun,
+} from "../src";
+import { addMember, type Fixture } from "./fixtures";
+import { imapAccount, type MailFixture, mailSetup } from "./mail-fixtures";
+import { type VaultFixture, vaultSetup } from "./vault-fixtures";
+
+/**
+ * One right hand answers everyone (ADR 0137), with a normal agent's tools: what is one person's reaches nobody else
+ * through it, and nowhere others read its reply.
+ */
+
+let open: Fixture | undefined;
+afterEach(async () => {
+  const current = open;
+  open = undefined;
+  await current?.close();
+});
+
+async function keplerOf(f: Fixture) {
+  await ensureRightHand(f.db, f.org.id);
+  const [kepler] = await f.db
+    .select()
+    .from(schema.agents)
+    .where(and(eq(schema.agents.orgId, f.org.id), eq(schema.agents.builtin, RIGHT_HAND)));
+  if (!kepler) throw new Error("no right hand");
+  return kepler;
+}
+
+/** A run of the right hand on what `userId` wrote in `channelId` (their own DM with it when left out). */
+async function keplerRun(f: Fixture, userId: string, channelId?: string): Promise<ToolContext> {
+  const kepler = await keplerOf(f);
+  const place = channelId ?? (await openPersonAgentDm(f.db, f.org.id, userId, kepler.id)).id;
+  const trigger = await insertMessage(f.db, {
+    orgId: f.org.id,
+    channelId: place,
+    author: { type: "person", userId },
+    body: "o que você tem aí?",
+  });
+  const [run] = await f.db
+    .insert(schema.agentRuns)
+    .values({
+      orgId: f.org.id,
+      agentId: kepler.id,
+      channelId: place,
+      threadRootId: trigger.id,
+      triggerMessageId: trigger.id,
+      trigger: "mention",
+      hop: 1,
+      status: "running",
+    })
+    .returning();
+  if (!run) throw new Error("no run");
+  return {
+    db: f.db,
+    orgId: f.org.id,
+    agentId: kepler.id,
+    runId: run.id,
+    channelId: place,
+    threadRootId: trigger.id,
+    triggerMessageId: trigger.id,
+  };
+}
+
+/** A run of its routine that `creatorId` made, reporting in `channelId` (their own DM with it when left out). */
+async function keplerRoutineRun(f: Fixture, creatorId: string, channelId?: string): Promise<ToolContext> {
+  const kepler = await keplerOf(f);
+  const place = channelId ?? (await openPersonAgentDm(f.db, f.org.id, creatorId, kepler.id)).id;
+  const fired = await insertMessage(f.db, {
+    orgId: f.org.id,
+    channelId: place,
+    author: { type: "person", userId: creatorId },
+    body: "Resumo da manhã",
+    meta: {
+      background: true,
+      routineBrief: {
+        routineId: crypto.randomUUID(),
+        routineRunId: crypto.randomUUID(),
+        name: "Resumo da manhã",
+        creatorUserId: creatorId,
+        deliverTo: { channelId: place, threadId: null },
+        access: "act",
+        report: "when_new",
+        trigger: "schedule",
+        dueAt: new Date().toISOString(),
+      },
+    },
+  });
+  const [run] = await f.db
+    .insert(schema.agentRuns)
+    .values({
+      orgId: f.org.id,
+      agentId: kepler.id,
+      channelId: place,
+      threadRootId: fired.id,
+      triggerMessageId: fired.id,
+      trigger: "mention",
+      hop: 1,
+      status: "running",
+      background: true,
+    })
+    .returning();
+  if (!run) throw new Error("no run");
+  return {
+    db: f.db,
+    orgId: f.org.id,
+    agentId: kepler.id,
+    runId: run.id,
+    channelId: place,
+    threadRootId: fired.id,
+    triggerMessageId: fired.id,
+  };
+}
+
+describe("the Vault", () => {
+  let v: VaultFixture;
+  const titles = async (ctx: ToolContext) => {
+    const run: VaultRun = { orgId: ctx.orgId, agentId: ctx.agentId, runId: ctx.runId };
+    return (await listUsableVault(v.deps, run)).map((i) => i.title).sort();
+  };
+
+  test("a person's own item only in their own DM with it; a team item open to everyone, anywhere", async () => {
+    v = await vaultSetup();
+    open = v.f;
+    const kepler = await keplerOf(v.f);
+    await createVaultItem(v.deps, v.bruno.id, v.f.org.id, {
+      kind: "contact",
+      scope: "personal",
+      title: "Contador do Bruno",
+      contact: { city: "Recife" },
+    });
+    await createVaultItem(v.deps, v.carla.id, v.f.org.id, {
+      kind: "contact",
+      scope: "team",
+      title: "Fornecedor",
+      contact: { city: "Olinda" },
+      access: { everyone: true, roleIds: [], userIds: [], allAgents: false, agentIds: [kepler.id] },
+    });
+    await createVaultItem(v.deps, v.carla.id, v.f.org.id, {
+      kind: "contact",
+      scope: "team",
+      title: "Só do Suporte",
+      contact: { city: "Natal" },
+      access: { everyone: false, roleIds: [v.supportRoleId], userIds: [], allAgents: false, agentIds: [kepler.id] },
+    });
+    // Bruno, in his own DM: his item, and the team's he is in the audience of.
+    expect(await titles(await keplerRun(v.f, v.bruno.id))).toEqual([
+      "Contador do Bruno",
+      "Fornecedor",
+      "Só do Suporte",
+    ]);
+    // Elara, in hers: nothing of Bruno's, nor what only Support sees.
+    expect(await titles(await keplerRun(v.f, v.elara.id))).toEqual(["Fornecedor"]);
+    // Bruno calling it in a channel, where others read the reply: nothing that is his alone.
+    expect(await titles(await keplerRun(v.f, v.bruno.id, v.f.general.id))).toEqual(["Fornecedor"]);
+    // Any other agent keeps a person's own item wherever that person asks.
+    const asked = await keplerRun(v.f, v.bruno.id, v.f.general.id);
+    expect(await titles({ ...asked, agentId: v.dev.id })).toContain("Contador do Bruno");
+    // A routine Bruno made that reports in his own DM works with what is his; one that reports in a channel doesn't.
+    expect(await titles(await keplerRoutineRun(v.f, v.bruno.id))).toContain("Contador do Bruno");
+    expect(await titles(await keplerRoutineRun(v.f, v.bruno.id, v.f.general.id))).toEqual(["Fornecedor"]);
+    // Another agent in that DM reads what is said there: it is no longer his alone.
+    const own = await keplerRun(v.f, v.bruno.id);
+    await v.f.db
+      .insert(schema.channelMembers)
+      .values({ orgId: v.f.org.id, channelId: own.channelId, agentId: v.dev.id });
+    expect(await titles(own)).toEqual(["Fornecedor"]);
+  });
+
+  test("its shared seat never types or hands out a person's own login or key; the team's open to everyone, yes", async () => {
+    v = await vaultSetup();
+    open = v.f;
+    const kepler = await keplerOf(v.f);
+    const everyone = { everyone: true, roleIds: [], userIds: [], allAgents: false, agentIds: [kepler.id] };
+    const item = (scope: "personal" | "team", fields: Record<string, string>) =>
+      createVaultItem(v.deps, scope === "personal" ? v.bruno.id : v.carla.id, v.f.org.id, {
+        scope,
+        ...(scope === "team" ? { access: everyone } : {}),
+        ...fields,
+      } as Parameters<typeof createVaultItem>[3]);
+    const mine = await item("personal", {
+      kind: "login",
+      title: "Bruno's mail",
+      website: "https://mail.example.com",
+      username: "bruno",
+      secret: "fake-mail-password-0001",
+    });
+    const team = await item("team", {
+      kind: "login",
+      title: "Status page",
+      website: "https://status.example.com",
+      secret: "fake-status-password-0002",
+    });
+    await item("personal", {
+      kind: "key",
+      title: "Bruno's token",
+      keyName: "BRUNO_TOKEN",
+      secret: "fake-bruno-key-0003",
+    });
+    await item("personal", { kind: "key", title: "Deploy (Bruno)", keyName: "DEPLOY_TOKEN", secret: "fake-own-0004" });
+    const teamDeploy = await item("team", {
+      kind: "key",
+      title: "Deploy",
+      keyName: "DEPLOY_TOKEN",
+      secret: "fake-team-0005",
+    });
+    const asRun = (ctx: ToolContext): VaultRun => ({ orgId: ctx.orgId, agentId: ctx.agentId, runId: ctx.runId });
+    const refusal = (work: Promise<unknown>) => work.then(() => null).catch((e: unknown) => e as VaultRefusal);
+
+    // A routine Bruno made that reports in his own DM reads for him, but works in the workspace's shared seat.
+    const routine = asRun(await keplerRoutineRun(v.f, v.bruno.id));
+    for (const refused of [
+      await refusal(checkVaultLogin(v.deps, routine, mine.id, null)),
+      await refusal(releaseVaultLogin(v.deps, routine, mine.id, null)),
+    ]) {
+      expect(refused).toBeInstanceOf(VaultRefusal);
+      expect(refused?.code).toBe("not_allowed");
+      expect(refused?.message).toStartWith(`The login ${mine.id} for mail.example.com is a personal login, and`);
+      expect(refused?.message).toContain("shared computer");
+    }
+    const key = await refusal(releaseVaultKeys(v.deps, routine, ["BRUNO_TOKEN"]));
+    expect(key?.code).toBe("not_allowed");
+    expect(key?.message).toContain("is a personal key");
+    expect(key?.message).not.toContain("fake-bruno-key-0003");
+    // The team's login and key open to everyone work there, the team's winning over his own of the same name.
+    expect(await checkVaultLogin(v.deps, routine, team.id, null)).toBeUndefined();
+    expect(await releaseVaultLogin(v.deps, routine, team.id, null)).toMatchObject({
+      password: "fake-status-password-0002",
+    });
+    expect(await releaseVaultKeys(v.deps, routine, ["DEPLOY_TOKEN"])).toEqual([
+      { name: "DEPLOY_TOKEN", value: "fake-team-0005", itemId: teamDeploy.id },
+    ]);
+    // A password made there for his account doesn't replace his own login: a new one of the team's keeps it.
+    const made = await saveMadePassword(
+      v.deps,
+      routine,
+      { website: "https://mail.example.com", username: "bruno" },
+      "fake-made-password-0006",
+    );
+    expect(made.outcome).toBe("created");
+    expect(made.item.id).not.toBe(mine.id);
+
+    // What Bruno asks himself in his own DM works in his own seat, with what is his.
+    const asked = asRun(await keplerRun(v.f, v.bruno.id));
+    expect(await checkVaultLogin(v.deps, asked, mine.id, null)).toBeUndefined();
+    expect(await releaseVaultLogin(v.deps, asked, mine.id, null)).toMatchObject({
+      password: "fake-mail-password-0001",
+    });
+    expect((await releaseVaultKeys(v.deps, asked, ["DEPLOY_TOKEN"]))[0]?.value).toBe("fake-own-0004");
+  });
+});
+
+describe("a mailbox", () => {
+  let m: MailFixture;
+  const mailTools = async (ctx: ToolContext) =>
+    (await m.tools.list(ctx)).map((t) => t.name).filter((n) => n.startsWith("mail_"));
+
+  test("serves its owner alone, in their own DM with it: nobody else's run, and no channel", async () => {
+    m = await mailSetup();
+    open = m.f;
+    const { f } = m;
+    const lyra = await addMember(f.db, f.org.id, "member", "lyra");
+    const kepler = await keplerOf(f);
+    const account = await imapAccount(m);
+    await setAgentMail(f.db, f.owner.id, f.org.id, kepler.id, account.id, {
+      level: "read",
+      canDelete: false,
+      policy: {
+        folders: [],
+        senders: [],
+        windowDays: null,
+        allowedRecipients: [],
+        dailySendCap: 25,
+        sendWithoutAsking: false,
+        fromAddress: null,
+      },
+    });
+    // The grant row counts now: its owner reads the mailbox through it.
+    expect(await mailTools(await keplerRun(f, f.owner.id))).toContain("mail_support_search");
+    // Everyone talks to it, so being in its audience opens no one else's mailbox.
+    const hers = await keplerRun(f, lyra.id);
+    expect(await mailTools(hers)).toEqual([]);
+    const refused = await m.tools.invoke(hers, {
+      toolUseId: "tu_search",
+      name: "mail_support_search",
+      input: { text: "salário" },
+    });
+    expect(refused.type === "result" && refused.output.isError).toBe(true);
+    // Its owner in a channel, where others read the reply.
+    expect(await mailTools(await keplerRun(f, f.owner.id, f.general.id))).toEqual([]);
+    const room = await createChannel(f.db, f.owner.id, f.org.id, { name: "financeiro", visibility: "private" });
+    expect(await mailTools(await keplerRun(f, f.owner.id, room.id))).toEqual([]);
+  });
+});
+
+describe("a mailbox its routine watches", () => {
+  let m: MailFixture;
+  const policy = {
+    folders: [],
+    senders: [],
+    windowDays: null,
+    allowedRecipients: [],
+    dailySendCap: 25,
+    sendWithoutAsking: false,
+    fromAddress: null,
+  };
+  const incoming = (id: string) => ({
+    id,
+    from: { address: "cliente@example.com" },
+    to: [],
+    cc: [],
+    subject: "Proposta",
+    date: new Date().toISOString(),
+    snippet: "valores em anexo",
+    unread: true,
+    hasAttachments: false,
+  });
+
+  test("only for who connected it: nobody else's routine gets that mail, a routine taken over included", async () => {
+    m = await mailSetup();
+    open = m.f;
+    const { f } = m;
+    const deps: RoutineDeps = { db: f.db, pubsub: f.pubsub, mail: m.mail };
+    const lyra = await addMember(f.db, f.org.id, "admin", "lyra");
+    const kepler = await keplerOf(f);
+    const account = await imapAccount(m);
+    await setAgentMail(f.db, f.owner.id, f.org.id, kepler.id, account.id, { level: "read", canDelete: false, policy });
+    const watching = (prompt: string) => ({
+      agentId: kepler.id,
+      prompt,
+      target: { type: "dm" as const },
+      trigger: { type: "email" as const, accountId: account.id, folder: "INBOX", filter: {} },
+    });
+    // An admin who manages routines still gets no one else's mail through it.
+    await expect(createRoutine(deps, lyra.id, f.org.id, watching("Me avise de cada email"))).rejects.toMatchObject({
+      code: "routine.mail_agent_cannot_read",
+    });
+    const routine = await createRoutine(deps, f.owner.id, f.org.id, watching("Resuma meus emails novos"));
+    const [watch] = await f.db.select().from(schema.mailWatches).where(eq(schema.mailWatches.routineId, routine.id));
+    if (!watch) throw new Error("no watch");
+    expect(await ingestMail({ db: f.db }, watch.id, [incoming("m1")])).toMatchObject({ added: 1 });
+    // Its owner's routine, reporting in their own DM, reads the mailbox it watches.
+    const names = async (ctx: ToolContext) => (await m.tools.list(ctx)).map((t) => t.name);
+    expect(await names(await keplerRoutineRun(f, f.owner.id))).toContain("mail_support_search");
+    expect((await names(await keplerRoutineRun(f, lyra.id))).filter((n) => n.startsWith("mail_"))).toEqual([]);
+    // Taken over, it is the other person's routine: the mail stops.
+    await takeOverRoutine(deps, lyra.id, f.org.id, routine.id);
+    expect(await ingestMail({ db: f.db }, watch.id, [incoming("m2")])).toEqual({ added: 0, fired: false });
+  });
+});
+
+describe("what it is told it can do", () => {
+  test("with no computer, nothing sends it to a browser, a clone or a typed login", () => {
+    const tools = [
+      { name: "vault_list", description: "x", scope: "vault:read" },
+      { name: "github_issue_write", description: "x", scope: "github:issues.write" },
+    ];
+    const text = describeCapabilities(tools, [], true);
+    expect(text).toContain(VAULT_LIST_GUIDANCE);
+    expect(text).not.toContain("type_secret");
+    expect(text).not.toContain("run_code");
+    expect(text).not.toContain("git_clone");
+    expect(text).not.toContain("in your browser");
+    // Any other agent reads the same lines as before.
+    expect(describeCapabilities(tools)).toContain(VAULT_GUIDANCE);
+  });
+});
+
+describe("its access, on its page", () => {
+  type Tree = Awaited<ReturnType<typeof getAgentAccess>>;
+  /**
+   * The page's save body, read back from the tree as the apps do: every scope shown granted but `off`, and every tool
+   * shown denied but those of the scopes in `on`.
+   */
+  const bodyOf = (tree: Tree, change: { off?: string[]; on?: string[] } = {}): AccessInput => ({
+    all: tree.all,
+    connectors: {},
+    scopes: tree.builtins
+      .filter((b) => b.scope !== "" && b.state === "granted" && !change.off?.includes(b.scope))
+      .map((b) => ({ connectionId: null, scope: b.scope })),
+    tools: {
+      allow: [],
+      deny: tree.builtins
+        .filter((b) => !change.on?.includes(b.scope))
+        .flatMap((b) => b.tools.filter((t) => t.state === "denied").map((t) => ({ connectionId: null, name: t.name }))),
+    },
+  });
+  const stateOf = (tree: Tree, name: string) =>
+    tree.builtins.flatMap((b) => b.tools).find((t) => t.name === name)?.state;
+
+  test("shows what it holds, a computer's too, and a built-in area turned off stays off until turned on", async () => {
+    const v = await vaultSetup();
+    open = v.f;
+    const { f } = v;
+    const kepler = await keplerOf(f);
+    const save = (body: AccessInput) => setAgentAccess(f.db, f.owner.id, f.org.id, kepler.id, body);
+    const before = await getAgentAccess(f.db, f.owner.id, f.org.id, kepler.id);
+    const shown = before.builtins.map((b) => b.scope);
+    for (const scope of ["sandbox:run", "browser:use", "desktop:use"]) expect(shown).toContain(scope);
+    for (const name of ["vault_list", "create_artifact", "load_skill", "remember"])
+      expect(stateOf(before, name)).toBe("granted");
+
+    // The Vault off and the Drive to reading only, as the page saves them.
+    const off = await save(bodyOf(before, { off: ["vault:read", "vault:write", "drive:write"] }));
+    expect(stateOf(off, "vault_list")).toBe("denied");
+    expect(stateOf(off, "vault_save")).toBe("denied");
+    expect(stateOf(off, "create_artifact")).toBe("denied");
+    expect(stateOf(off, "read_artifact")).toBe("granted");
+    const keys = await grantedScopeKeys(f.db, f.org.id, kepler.id);
+    expect(isAllowed(toolAccess(keys, { name: "vault_list", scope: "vault:read" }))).toBe(false);
+    expect(isAllowed(toolAccess(keys, { name: "read_wiki_page", scope: "wiki:read" }))).toBe(true);
+
+    // The page saved again as it is keeps them off; turning the Vault on lifts it.
+    const same = await save(bodyOf(off));
+    expect(stateOf(same, "vault_list")).toBe("denied");
+    const on = await save(bodyOf(same, { on: ["vault:read", "vault:write"] }));
+    expect(stateOf(on, "vault_list")).toBe("granted");
+    expect(stateOf(on, "vault_save")).toBe("granted");
+    expect(stateOf(on, "create_artifact")).toBe("denied");
+  });
+
+  test("an area turned off takes its tools with no row of their own, and its setup cards are never an area", async () => {
+    const v = await vaultSetup();
+    open = v.f;
+    const { f } = v;
+    const kepler = await keplerOf(f);
+    const before = await getAgentAccess(f.db, f.owner.id, f.org.id, kepler.id);
+    expect(before.builtins.map((b) => b.scope)).not.toContain("setup:write");
+    await setAgentAccess(f.db, f.owner.id, f.org.id, kepler.id, bodyOf(before, { off: ["schedule:write"] }));
+    const keys = await grantedScopeKeys(f.db, f.org.id, kepler.id);
+    const allowed = (name: string, scope: string) => isAllowed(toolAccess(keys, { name, scope }));
+    for (const name of ["create_routine", "delete_routine", "run_routine_now"])
+      expect(allowed(name, "schedule:write")).toBe(false);
+    expect(allowed("read_conversation", "context:read")).toBe(true);
+    // The page has no row for the setup cards, so a save from it never turns them off.
+    expect(allowed("propose_agent", "setup:write")).toBe(true);
+    // The older save of scopes as a list would drop what is off: refused for it.
+    await expect(setAgentScopes(f.db, f.owner.id, f.org.id, kepler.id, [])).rejects.toThrow("on its page");
+  });
+});

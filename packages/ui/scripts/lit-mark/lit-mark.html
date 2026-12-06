@@ -1,0 +1,99 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:transparent;overflow:hidden}canvas{display:block}</style></head><body>
+<!--
+  The Orbit mark, lit: a pale gas giant lit from the top left (per pixel: cloud bands, a night side with the ring's red
+  bounce, a thin blue atmosphere), its red ring passing behind and in front of it with fine grooves and a glow, the lit
+  red satellite at the ring's right end with its halo and a lens flare, over a night sky with nebulae and stars.
+  Query: w, h (canvas), mx, my (planet's middle), r (planet's radius), bg=0 (no sky, transparent), mark=0 (the sky
+  alone), flare=0 (no flare). Drawn by render.mjs beside it.
+-->
+<canvas id="c"></canvas><script>
+const P=new URLSearchParams(location.search);
+const W=+P.get('w')||1024,H=+P.get('h')||1024, BG=P.get('bg')!=='0', MARK=P.get('mark')!=='0';
+const MX=+(P.get('mx')||W/2), MY=+(P.get('my')||H/2), R=+(P.get('r')||W*0.25);
+const cv=document.getElementById('c');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+// value noise
+function rnd(i){const s=Math.sin(i*127.1+311.7)*43758.5453;return s-Math.floor(s)}
+function n2(x,y){const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi;const h=(a,b)=>rnd(a*57+b*131);const s=t=>t*t*(3-2*t);
+ const a=h(xi,yi),b=h(xi+1,yi),c=h(xi,yi+1),d=h(xi+1,yi+1);const u=s(xf),v=s(yf);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function fbm(x,y){let v=0,a=.5,f=1;for(let i=0;i<5;i++){v+=a*n2(x*f,y*f);f*=2.03;a*=.5}return v}
+// background
+if(BG){
+ const b=g.createRadialGradient(W*.5,H*.45,0,W*.5,H*.45,Math.hypot(W,H)*.6);b.addColorStop(0,'#1d1530');b.addColorStop(.5,'#0c0a14');b.addColorStop(1,'#040406');g.fillStyle=b;g.fillRect(0,0,W,H);
+ const neb=(x,y,r,c)=>{const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,c);q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,W,H)};
+ neb(W*.18,H*.2,Math.max(W,H)*.45,'rgba(98,82,240,.28)');neb(W*.86,H*.88,Math.max(W,H)*.5,'rgba(229,50,45,.20)');neb(W*.6,H*.3,Math.max(W,H)*.25,'rgba(60,140,255,.10)');
+ const N=Math.round(Math.min(W*H/2600,1500+W*H/12000));for(let i=0;i<N;i++){const x=rnd(i*3.1)*W,y=rnd(i*7.7+1)*H,big=rnd(i*1.3)>.96,r=(big?1.3+rnd(i)*1.6:.35+rnd(i*5)*.8)*Math.max(1,Math.sqrt(W/1400));
+  g.fillStyle=`rgba(${rnd(i*9)>.75?'255,214,190':'255,255,255'},${.2+rnd(i*2.2)*.75})`;g.beginPath();g.arc(x,y,r,0,7);g.fill();
+  if(big){const q=g.createRadialGradient(x,y,0,x,y,r*6);q.addColorStop(0,'rgba(255,240,230,.25)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(x-r*6,y-r*6,r*12,r*12)}}
+}
+if(!MARK){window.done=true;throw 0}
+const TILT=-0.38; // ring tilt
+const RX=R*1.86, RY=R*0.5, RW=R*0.25; // ring radii and width
+const lightX=MX-R*.55, lightY=MY-R*.6;
+// halo behind
+{const q=g.createRadialGradient(MX,MY,R*.9,MX,MY,R*2.1);q.addColorStop(0,'rgba(255,210,190,.16)');q.addColorStop(.5,'rgba(255,120,90,.07)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.beginPath();g.arc(MX,MY,R*2.1,0,7);g.fill()}
+function ringPath(front){ // half ring band between two ellipses, in rotated frame
+ g.beginPath();const a0=front?0:Math.PI,a1=front?Math.PI:2*Math.PI;
+ g.ellipse(0,0,RX,RY,0,a0,a1,false);g.ellipse(0,0,RX-RW,RY-RW*.42,0,a1,a0,true);g.closePath()}
+function ringFill(front){
+ const lg=g.createLinearGradient(-RX,0,RX,0);
+ if(front){lg.addColorStop(0,'#7a0f0c');lg.addColorStop(.35,'#d8261e');lg.addColorStop(.62,'#ff4a36');lg.addColorStop(.85,'#ff8a6e');lg.addColorStop(1,'#c41c16')}
+ else{lg.addColorStop(0,'#3d0806');lg.addColorStop(.5,'#8e1712');lg.addColorStop(1,'#5a0c09')}
+ return lg}
+function drawRing(front){
+ g.save();g.translate(MX,MY);g.rotate(TILT);
+ if(front){g.shadowColor='rgba(255,70,50,.55)';g.shadowBlur=R*.18}
+ ringPath(front);g.fillStyle=ringFill(front);g.fill();g.shadowBlur=0;
+ // fine grooves
+ g.clip();for(let i=1;i<6;i++){const k=i/6;g.strokeStyle=`rgba(${i%2?'255,200,180':'60,0,0'},${front?.16:.1})`;g.lineWidth=Math.max(1,R*.006);g.beginPath();g.ellipse(0,0,RX-RW*k,RY-RW*.42*k,0,front?0:Math.PI,front?Math.PI:2*Math.PI);g.stroke()}
+ // top edge highlight
+ g.restore();
+}
+drawRing(false);
+// planet: lit per pixel (a sphere's normal against a light from the top left), its own banded clouds
+{const s=Math.ceil(2*R)+2,x0=Math.round(MX-R)-1,y0=Math.round(MY-R)-1,img=g.getImageData(x0,y0,s,s),d=img.data;
+ const L=[-0.55,-0.62,0.56];const ll=Math.hypot(...L);L[0]/=ll;L[1]/=ll;L[2]/=ll;
+ const ct=Math.cos(TILT),st=Math.sin(TILT);
+ for(let y=0;y<s;y++)for(let x=0;x<s;x++){const u=(x+x0+.5-MX)/R,v=(y+y0+.5-MY)/R,rr=u*u+v*v;if(rr>1)continue;
+  const z=Math.sqrt(1-rr);
+  // latitude along the ring's tilt, bands squeezed toward the limb like a sphere
+  const rv=-u*st+v*ct, ru=u*ct+v*st;
+  const turb=fbm(ru*2.6+7,rv*7)*1.1;const band=Math.sin((rv*6.2+turb*1.5)*Math.PI);
+  const fine=fbm(ru*10+3,rv*34)-.5;const storm=fbm(u*4+11,v*4+2);
+  // albedo: cream, warm tan in the bands, pale between
+  let r=243,gg=236,b=224;const k=band*.5+.5;
+  r-=k*k*34;gg-=k*k*46;b-=k*k*62; r+=fine*26;gg+=fine*24;b+=fine*22;
+  if(storm>.7){const q=(storm-.7)*3;r-=q*40;gg-=q*52;b-=q*60}
+  // light
+  const nd=Math.max(0,u*L[0]+v*L[1]+z*L[2]);const dif=Math.pow(nd,0.9);
+  const amb=.06;let lr=amb+dif*1.05,lg=amb+dif*1.02,lb=amb*1.4+dif*.98;
+  // red bounce from the ring on the night side, low right
+  const bounce=Math.max(0,(u*.5+v*.85))*Math.pow(1-z,1.5)*.9;lr+=bounce*.55;lg+=bounce*.12;lb+=bounce*.08;
+  // atmosphere: a pale blue haze thickening at the lit limb
+  const limb=Math.pow(1-z,3)*(.35+.65*dif);
+  let R1=r*lr+limb*170,G1=gg*lg+limb*190,B1=b*lb+limb*235;
+  const i=(y*s+x)*4,a=Math.min(1,(1-Math.sqrt(rr))*R*1.2);
+  const a0=d[i+3]/255,ao=a+a0*(1-a);if(ao>0){d[i]=(Math.min(255,R1)*a+d[i]*a0*(1-a))/ao;d[i+1]=(Math.min(255,G1)*a+d[i+1]*a0*(1-a))/ao;d[i+2]=(Math.min(255,B1)*a+d[i+2]*a0*(1-a))/ao;d[i+3]=ao*255}}
+ g.putImageData(img,x0,y0);}
+g.save();g.beginPath();g.arc(MX,MY,R,0,7);g.clip();
+// the ring's shadow across the planet
+g.save();g.translate(MX,MY);g.rotate(TILT);g.translate(R*.06,R*.2);ringPath(true);g.fillStyle='rgba(6,3,8,.5)';g.filter=`blur(${R*.035}px)`;g.fill();g.restore();g.filter='none';
+// specular sheen
+{const q=g.createRadialGradient(lightX+R*.12,lightY+R*.16,0,lightX+R*.12,lightY+R*.16,R*.5);q.addColorStop(0,'rgba(255,255,255,.35)');q.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=q;g.beginPath();g.arc(lightX+R*.12,lightY+R*.16,R*.5,0,7);g.fill()}
+g.restore();
+// outer atmosphere glow
+{const q=g.createRadialGradient(MX,MY,R*.98,MX,MY,R*1.12);q.addColorStop(0,'rgba(200,215,255,.18)');q.addColorStop(1,'rgba(230,238,255,0)');g.fillStyle=q;g.beginPath();g.arc(MX,MY,R*1.12,0,7);g.fill()}
+// front ring: clip away the part behind? front half drawn fully over planet
+drawRing(true);
+// satellite on the ring at the right end, slightly in front
+const sa=-0.32; // angle on the ellipse
+const sx0=RX*Math.cos(sa)-RW*.5*Math.cos(sa)*0, sy0=RY*Math.sin(sa);
+const SX=MX+sx0*Math.cos(TILT)-sy0*Math.sin(TILT), SY=MY+sx0*Math.sin(TILT)+sy0*Math.cos(TILT);
+const SR=R*.17;
+{const q=g.createRadialGradient(SX,SY,0,SX,SY,SR*4.2);q.addColorStop(0,'rgba(255,80,55,.75)');q.addColorStop(.3,'rgba(255,60,40,.25)');q.addColorStop(1,'rgba(255,40,30,0)');g.fillStyle=q;g.beginPath();g.arc(SX,SY,SR*4.2,0,7);g.fill()}
+{const q=g.createRadialGradient(SX-SR*.4,SY-SR*.45,SR*.05,SX,SY,SR);q.addColorStop(0,'#ffe0d4');q.addColorStop(.25,'#ff6a4e');q.addColorStop(.7,'#d4211a');q.addColorStop(1,'#6e0b08');g.fillStyle=q;g.beginPath();g.arc(SX,SY,SR,0,7);g.fill()}
+{g.strokeStyle='rgba(255,200,190,.5)';g.lineWidth=Math.max(1,SR*.06);g.beginPath();g.arc(SX,SY,SR*.97,3.3,4.6);g.stroke()}
+// flare
+if(P.get('flare')!=='0'){const fl=g.createLinearGradient(SX-R*1.6,0,SX+R*1.6,0);fl.addColorStop(0,'rgba(255,110,80,0)');fl.addColorStop(.5,'rgba(255,225,215,.7)');fl.addColorStop(1,'rgba(255,110,80,0)');g.fillStyle=fl;g.fillRect(SX-R*1.6,SY-Math.max(1,R*.006),R*3.2,Math.max(2,R*.012));
+ const v=g.createLinearGradient(0,SY-R*.5,0,SY+R*.5);v.addColorStop(0,'rgba(255,110,80,0)');v.addColorStop(.5,'rgba(255,225,215,.4)');v.addColorStop(1,'rgba(255,110,80,0)');g.fillStyle=v;g.fillRect(SX-Math.max(1,R*.004),SY-R*.5,Math.max(1.5,R*.008),R)}
+window.done=true;
+</script></body></html>

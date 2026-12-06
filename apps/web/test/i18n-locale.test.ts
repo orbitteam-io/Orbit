@@ -1,0 +1,54 @@
+import { beforeEach, describe, expect, test } from "bun:test";
+import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+
+setupDom();
+
+import { titledWithUnread } from "@cyryx-orbit/client/lib/unread";
+import { chooseLocale, createI18n, detectedLocale, readLocaleState, savedLocale, translateTabTitle } from "../src/i18n";
+
+beforeEach(() => localStorage.clear());
+
+describe("the language to start in (ADR 0122)", () => {
+  test("this browser's pick, else the landing's cookie, else English", () => {
+    expect(savedLocale(["pt-PT"], "orbit_locale=en")).toBe("en");
+    expect(savedLocale(["sv-SE"], "")).toBe("en");
+    expect(savedLocale(["sv-SE", "pt-BR"], "")).toBe("en");
+    expect(savedLocale(["fr-CA", "pt-BR"], "")).toBe("en");
+    expect(savedLocale(["en-US"], "orbit_locale=zh-Hans")).toBe("zh-Hans");
+    expect(savedLocale(["en-US"], "a=1; orbit_locale=pt")).toBe("pt-BR");
+    localStorage.setItem("orbit.locale", "pt-BR");
+    expect(savedLocale(["en-US"], "orbit_locale=en")).toBe("pt-BR");
+    // Automático: the browser's own, whatever the landing said.
+    localStorage.setItem("orbit.locale", "auto");
+    expect(savedLocale(["en-US"], "orbit_locale=pt")).toBe("en");
+    expect(savedLocale(["pt-PT"], "")).toBe("pt-BR");
+  });
+
+  test("a pick made signed out waits for the next sign-in; one made signed in doesn't", () => {
+    const i18n = createI18n("en");
+    chooseLocale("pt-BR", i18n, false);
+    expect(readLocaleState()).toEqual({ stored: "pt-BR", pending: true });
+    chooseLocale("auto", i18n, true);
+    expect(readLocaleState()).toEqual({ stored: "auto", pending: false });
+    expect(detectedLocale(["sv-SE", "en"])).toBe("en");
+    expect(detectedLocale(["zh-TW", "en"])).toBe("zh-Hans");
+  });
+});
+
+describe("the tab's title", () => {
+  test("follows the language, keeps the unread count in front and leaves a page's own title", async () => {
+    const i18n = createI18n("en");
+    translateTabTitle(i18n);
+    expect(document.title).toBe("Orbit · Mission control for your team and its AI agents");
+    document.title = titledWithUnread(document.title, 3).title;
+    await i18n.changeLanguage("pt-BR");
+    expect(document.title).toBe("(3) Orbit · Controle de missão para o seu time e os agentes de IA");
+    document.title = "#general · Example";
+    await i18n.changeLanguage("de");
+    expect(document.title).toBe("#general · Example");
+    // The page goes and puts back the title it found, an earlier language's.
+    document.title = "(3) Orbit · Mission control for your team and its AI agents";
+    await new Promise((done) => setTimeout(done, 0));
+    expect(document.title).toBe("(3) Orbit · Mission Control für dein Team und seine KI-Agenten");
+  });
+});
