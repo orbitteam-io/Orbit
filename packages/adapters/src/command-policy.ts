@@ -1,5 +1,23 @@
 import path from "node:path";
 import {
+  deniedMessage,
+  GIT_GLOBAL_FLAG,
+  GIT_GLOBAL_GLUED,
+  GIT_GLOBAL_VALUE,
+  inlineCode,
+  MISSION_DENY_RULES,
+  WRAPPERS,
+  withoutWrappers,
+} from "./commands/deny";
+import {
+  ASK_IN_CHAT,
+  approvalMessage,
+  DELETE_BRANCHES_POINTER,
+  NO_TERMINAL_COMMANDS,
+  PLAN_MESSAGE,
+  SECRET_MESSAGE,
+} from "./commands/messages";
+import {
   absolutePath,
   type CommandProfile,
   type CommandScope,
@@ -13,29 +31,50 @@ import {
 } from "./commands/paths";
 import { commandCall, onlyReads, readingProgram, readOnlyCall, secretRead, signInKey } from "./commands/read-only";
 import {
-  AGENT_BROWSER_PROFILE,
-  AGENT_WORKER_HOMES,
-  bareWord,
-  ENV_FILES_WITH_VALUES,
   escapeRegExp,
-  GROK_ACCOUNT_HOMES,
   HOME_ONLY_FOLDERS,
-  KEY_FILES,
   KEY_FOLDERS,
   namesSecret,
   pathsOf,
   SECRET_PATH,
   SIGN_IN_FILES,
-  SYSTEM_RUNNER_HOME,
   SYSTEM_SECRET_PATTERNS,
   signInPattern,
   TOKEN_FILES,
 } from "./commands/secrets";
 import { shellLines, shellWords, simpleCommands } from "./commands/shell";
 import { ghArgs, programName, windowsText } from "./commands/words";
-import { bashPattern, COMMAND_OF_MAX, commandOf, commandParts, partTest } from "./machine-protocol";
+import { COMMAND_OF_MAX } from "./machine-protocol";
 import { type OutboundCode, outboundUrlProblem } from "./outbound-url";
 
+export {
+  commandWords,
+  deniedInMissions,
+  deniedMessage,
+  INLINE_CODE_DENY_RULES,
+  inlineCode,
+  inlineCodeCall,
+  MISSION_DENY_RULES,
+  normalizedCommand,
+  PUSH_ASK_RULES,
+  SECRET_BASH_DENY_RULES,
+  SECRET_READ_DENY_RULES,
+} from "./commands/deny";
+export {
+  ASK_AFTER_TASK,
+  ASK_AGAIN,
+  ASK_IN_CHAT,
+  ASK_WITH_WRITE_FILE,
+  approvalMessage,
+  DELETE_BRANCHES_POINTER,
+  heldForPerson,
+  NO_TERMINAL_COMMANDS,
+  otherBranchPointer,
+  PLAN_MESSAGE,
+  policyRefusal,
+  SECRET_MESSAGE,
+  unaskedMessage,
+} from "./commands/messages";
 export { absolutePath, type CommandProfile, type CommandScope, insideFolders } from "./commands/paths";
 export { commandCall, readOnlyCall, secretRead } from "./commands/read-only";
 export {
@@ -94,254 +133,6 @@ export { maskKeyShapes } from "./outbound-url";
  *
  * Anything this can't parse with certainty is "not read-only" (a card).
  */
-
-/**
- * What a person approves first, by kind, with the words a refusal names it by (ADR 0053 §3, amended
- * 2026-10-30). Never judged and never run alone: Claude Code checks deny before asking, and the runner's
- * prompt tool, its commands and background tasks, and the server refuse a match at once. Pushes aren't
- * here: where one goes depends on the repository, so the computer reads it with git (`gitPushes`).
- */
-const SENSITIVE_KINDS: ReadonlyArray<{ what: string; rules: readonly string[] }> = [
-  {
-    what: "This is a merge",
-    rules: ["Bash(git merge)", "Bash(git merge *)", "Bash(git -C * merge *)", "Bash(gh pr merge *)"],
-  },
-  {
-    what: "This is a deploy",
-    rules: [
-      "Bash(vercel deploy *)",
-      "Bash(vercel --prod*)",
-      "Bash(vercel * --prod*)",
-      "Bash(npx vercel *)",
-      "Bash(railway up*)",
-      "Bash(railway deploy*)",
-      "Bash(npx railway *)",
-      "Bash(fly deploy*)",
-      "Bash(flyctl deploy*)",
-      "Bash(netlify deploy *)",
-      "Bash(npx netlify *)",
-      "Bash(eas submit *)",
-      "Bash(eas update *)",
-      "Bash(npx eas *)",
-      "Bash(npx eas-cli *)",
-      "Bash(kubectl apply *)",
-      "Bash(helm install *)",
-      "Bash(helm upgrade *)",
-      "Bash(terraform apply *)",
-    ],
-  },
-  {
-    what: "This is a rollout or a rollback",
-    rules: ["Bash(kubectl rollout *)", "Bash(helm rollback *)", "Bash(vercel rollback*)"],
-  },
-  {
-    what: "This removes infrastructure",
-    rules: ["Bash(kubectl delete *)", "Bash(helm uninstall *)", "Bash(terraform destroy *)"],
-  },
-  {
-    what: "This publishes a package, an image or a release",
-    rules: [
-      "Bash(docker push*)",
-      "Bash(gh release create*)",
-      // `bun publish` and friends; `yarn npm publish` is Yarn 2+.
-      "Bash(npm publish*)",
-      "Bash(pnpm publish*)",
-      "Bash(yarn publish*)",
-      "Bash(yarn npm publish*)",
-      "Bash(bun publish*)",
-      "Bash(cargo publish*)",
-      "Bash(gem push*)",
-      "Bash(twine upload*)",
-    ],
-  },
-  {
-    what: "This calls the GitHub API directly, which can merge, delete or change settings",
-    rules: ["Bash(gh api *)"],
-  },
-];
-
-/** The person's GitHub token, printed: refused like any secret, never asked. */
-const TOKEN_RULES: readonly string[] = [
-  "Bash(gh auth token*)",
-  "Bash(gh auth status *--show-token*)",
-  "Bash(gh auth status *-t*)",
-];
-
-/** The deny list as Claude Code reads it (`--settings`): every kind above and the token rules. */
-export const MISSION_DENY_RULES: readonly string[] = [...SENSITIVE_KINDS.flatMap((k) => k.rules), ...TOKEN_RULES];
-
-/**
- * Every push, for Claude Code's `ask` rules, which outrank allow rules (the owner's own and a project's too): a
- * push reaches our prompt tool, where the computer reads where it goes, also with global options, a path to git,
- * a wrapper or a shell around it (`git --no-pager push`, `/usr/bin/git push`, `env git push`, `sh -c 'git push'`).
- * A command that only mentions one (`grep 'git push'`) asks too, and the prompt tool allows it if it only reads.
- */
-export const PUSH_ASK_RULES: readonly string[] = [
-  "Bash(git push)",
-  "Bash(git push *)",
-  "Bash(*git push*)",
-  "Bash(*git -* push*)",
-];
-
-/**
- * Code given inline to an interpreter (`node -e`, `python3 -c`, `perl -ne`…):
- * never allowed by a settings rule such as `Bash(node *)`, whatever else a
- * profile allows (Claude Code checks deny rules first). Our own check is
- * `inlineCode`, which also catches the spellings these patterns can't.
- */
-export const INLINE_CODE_DENY_RULES: readonly string[] = [
-  ...["node", "nodejs", "bun"].flatMap((i) =>
-    ["-e", "--eval", "-p", "--print"].flatMap((f) => [`Bash(${i} ${f}*)`, `Bash(${i} * ${f} *)`]),
-  ),
-  ...["python", "python2", "python3"].flatMap((i) => [`Bash(${i} -c*)`, `Bash(${i} * -c *)`]),
-  ...["ruby", "perl"].flatMap((i) => [`Bash(${i} -e*)`, `Bash(${i} * -e *)`, `Bash(${i} -*e *)`]),
-  "Bash(perl -E*)",
-  "Bash(deno eval*)",
-  "Bash(php -r*)",
-];
-
-/**
- * Credential stores in the person's home (and the system-mode workers' own), named
- * in a shell command: refused by Claude Code itself even where a settings rule
- * allows the command (`Bash(cat *)` in a mission). Our own check is `secretRead`,
- * which covers more.
- */
-export const SECRET_BASH_DENY_RULES: readonly string[] = [
-  ".ssh",
-  ".aws",
-  ".gnupg",
-  ".kube",
-  ".azure",
-  ".password-store",
-  ".config/gh",
-  ".config/gcloud",
-  ".orbit-runner",
-  path.basename(AGENT_WORKER_HOMES),
-  path.basename(GROK_ACCOUNT_HOMES),
-  SYSTEM_RUNNER_HOME.slice(1),
-  ".git-credentials",
-  ".netrc",
-  ".pgpass",
-  "Library/Keychains",
-]
-  .flatMap((p) => [`Bash(*~/${p}*)`, `Bash(*/${p}/*)`])
-  .concat(HOME_ONLY_FOLDERS.map((p) => `Bash(*~/${p}*)`))
-  // Named from the agent's own folder too, where its commands run.
-  .concat(`Bash(*${AGENT_BROWSER_PROFILE}*)`);
-
-/**
- * The same secrets for Claude Code's own read tools (Read, and best effort Glob and Grep), from the
- * lists `SECRET_PATH` is built from: in the home folder and anywhere under the turn's folder. Its rules
- * can't say "every `.env.*` but the example", so the env files are the usual names.
- */
-export const SECRET_READ_DENY_RULES: readonly string[] = [
-  ...KEY_FOLDERS.flatMap((p) => [`Read(~/${p}/**)`, `Read(**/${p}/**)`]),
-  ...HOME_ONLY_FOLDERS.map((p) => `Read(~/${p}/**)`),
-  "Read(~/Library/Keychains/**)",
-  ...[...TOKEN_FILES, ...ENV_FILES_WITH_VALUES, ...KEY_FILES, ...SIGN_IN_FILES].flatMap((p) => [
-    `Read(~/${p})`,
-    `Read(**/${p})`,
-  ]),
-];
-
-/** Global options of git before its subcommand that take a value (`git -C <dir> push`, `git -c k=v push`). */
-const GIT_GLOBAL_VALUE = new Set([
-  "-C",
-  "-c",
-  "--git-dir",
-  "--work-tree",
-  "--namespace",
-  "--exec-path",
-  "--config-env",
-  "--attr-source",
-]);
-/** The same options glued to their value (`--git-dir=<path>`). */
-const GIT_GLOBAL_GLUED = /^--(git-dir|work-tree|namespace|exec-path|config-env|attr-source)=/;
-const GIT_GLOBAL_FLAG =
-  /^(--no-pager|-p|--paginate|-P|--bare|--no-replace-objects|--literal-pathspecs|--glob-pathspecs|--noglob-pathspecs|--icase-pathspecs|--no-optional-locks|--no-advice|--no-lazy-fetch)$/;
-/** Wrappers that run the next word as the command (`nice -n 5 git push …`, `env -u X git push …`). */
-const WRAPPERS = new Set(["command", "builtin", "nice", "nohup", "time", "env", "caffeinate"]);
-/** Wrapper options that take the next word. */
-const WRAPPER_VALUE = new Set(["-n", "-u", "-C", "-S", "-P", "-w", "-t"]);
-
-/**
- * The words with their wrappers (and the wrappers' options and env assignments) left out. Read by an index, sliced
- * once: a slice per wrapper made a long run of them (`nice nice …`) quadratic.
- */
-function unwrapped(words: string[]): string[] {
-  const argv = words.filter(Boolean);
-  let i = 0;
-  while (argv.length - i > 1 && WRAPPERS.has(programName(argv[i] as string))) {
-    i++;
-    while (argv.length - i > 1 && /^-|^[A-Za-z_][A-Za-z0-9_]*=/.test(argv[i] as string)) {
-      i += WRAPPER_VALUE.has(argv[i] as string) && argv.length - i > 2 ? 2 : 1;
-    }
-  }
-  return argv.slice(i);
-}
-
-/**
- * One command as the deny list reads it: its program by name (not path),
- * wrappers dropped, git's global options and gh's repository options left
- * out, and `refs/heads/<branch>` read as the branch, so `git -c x=y -C /w push
- * origin refs/heads/main` reads `git push origin main` and `gh -R a/b pr merge 1`
- * reads `gh pr merge 1`.
- */
-export function normalizedCommand(words: string[]): string {
-  const [first = "", ...rest] = unwrapped(words);
-  const cmd = programName(first);
-  const out = [cmd];
-  if (cmd === "git") {
-    let i = 0;
-    for (; i < rest.length; i++) {
-      const a = rest[i] as string;
-      if (GIT_GLOBAL_VALUE.has(a)) i++;
-      else if (GIT_GLOBAL_GLUED.test(a) || GIT_GLOBAL_FLAG.test(a)) continue;
-      else break;
-    }
-    out.push(...rest.slice(i).map((a) => a.replace(/^(\+?)refs\/heads\//, "$1").replace(/:refs\/heads\//, ":")));
-  } else if (cmd === "gh") out.push(...ghArgs(rest));
-  else out.push(...rest);
-  return out.join(" ");
-}
-
-/** The words of each part of a command (quotes dropped), for matching and showing only: never to run anything. */
-export function commandWords(command: string): string[][] {
-  const cmds = simpleCommands(command);
-  if (cmds) return cmds.map((s) => s.argv);
-  return commandParts(command).map((part) => part.split(" ").map(bareWord));
-}
-
-/** Rules as tests of one part of a command each, built once (all of the deny list's are `Bash(...)` rules). */
-const partTests = (rules: readonly string[]) => rules.map((rule) => partTest(bashPattern(rule) ?? ""));
-const TOKEN_TESTS = partTests(TOKEN_RULES);
-const KIND_TESTS = SENSITIVE_KINDS.map((k) => ({ what: k.what, tests: partTests(k.rules) }));
-
-/**
- * Why a call is on the deny list, as the refusal tells the agent (`how`: what it can do to ask a person);
- * null when it isn't. The rules match the command as written and each part normalized
- * (`normalizedCommand`), so options in front can't slip past them. Each is cut into its parts once, not once for each
- * rule: code (`approvalNeeded`) asks here for every program its lines name.
- */
-export function deniedMessage(
-  toolName: string,
-  input: Record<string, unknown> | null | undefined,
-  how: string = ASK_IN_CHAT,
-): string | null {
-  const command = commandCall(toolName, input)?.command;
-  if (command === undefined) return null;
-  const parts = [command, ...commandWords(command).map(normalizedCommand)].flatMap((c) =>
-    commandParts(commandOf("Bash", { command: c })),
-  );
-  const hit = (tests: ReadonlyArray<(part: string) => boolean>) => parts.some((part) => tests.some((t) => t(part)));
-  if (hit(TOKEN_TESTS)) return SECRET_MESSAGE;
-  const kind = KIND_TESTS.find((k) => hit(k.tests));
-  return kind ? approvalMessage(kind.what, how) : null;
-}
-
-/** On the deny list: refused at once, never shown to anyone, never judged. */
-export const deniedInMissions = (toolName: string, input: Record<string, unknown> | null | undefined) =>
-  deniedMessage(toolName, input) !== null;
 
 // ── Merges an agent may do on its own ────────────────────────────────────────
 
@@ -754,7 +545,7 @@ function readPushes(script: string, from: string | null, read: { pushes: GitPush
       continue;
     }
     for (const { argv, piped } of cmds) {
-      const words = unwrapped(argv);
+      const words = withoutWrappers(argv);
       const cmd = programName(words[0] ?? "");
       if (cmd === "cd") {
         dir = cdTo(dir, words[1]);
@@ -973,90 +764,6 @@ export async function approvalOf(
   }
   return first ? { message: approvalMessage(first.what, how, first.instead), never: false } : null;
 }
-
-/** Interpreters and the options that run code given on the command line. */
-const INLINE_CODE: Array<[RegExp, RegExp]> = [
-  [/^(node|nodejs|bun)$/, /^(-e|--eval|-p|--print|-pe|-ep)$|^--(eval|print)=/],
-  // `-c` ends a cluster of python's flags (`-Bc`), or carries the code glued (`-cprint(1)`).
-  [/^python[\d.]*$/, /^-[a-zA-Z]*c/],
-  [/^ruby$/, /^-[a-zA-Z]*e/],
-  [/^perl$/, /^-[a-zA-Z0-9]*[eE]/],
-  [/^php$/, /^-r/],
-];
-
-/** Code given inline to an interpreter (`node -e`, `python3 -c`, `perl -ne`, `deno eval`): never auto-allowed. */
-export function inlineCode(argv: readonly string[]): boolean {
-  const [first = "", ...args] = unwrapped([...argv]);
-  const base = programName(first);
-  if (base === "deno") return args.find((a) => !a.startsWith("-")) === "eval";
-  const rule = INLINE_CODE.find(([name]) => name.test(base));
-  if (!rule) return false;
-  // Options before the script: the first plain word is the script, and what follows it is its own.
-  for (const a of args) {
-    if (!a.startsWith("-")) return false;
-    if (rule[1].test(a)) return true;
-  }
-  return false;
-}
-
-/** Any part of a shell call runs inline code. */
-export const inlineCodeCall = (toolName: string, input: Record<string, unknown> | null | undefined) =>
-  commandWords(commandCall(toolName, input)?.command ?? "").some(inlineCode);
-
-/**
- * How an agent asks a person for a command it may not run alone: `run_code` with a `why` opens the approval
- * card in the chat, and the command runs once they approve.
- */
-export const ASK_IN_CHAT =
-  "To ask them, run the same command with run_code, with why set to your reason: it waits for their decision in the chat.";
-/** The same for a call of ours the computer held (`run_code`, `run_skill_script`, `start_task`). */
-export const ASK_AGAIN =
-  "To ask them, make the same call again with why set to your reason: it waits for their decision in the chat.";
-/** Inside a background task nobody is there to approve anything. */
-export const ASK_AFTER_TASK = "Nobody can approve it inside a background task: stop and say so in your result.";
-
-/** The same for an edit of the brain's own, which `write_file` makes with a reason. */
-export const ASK_WITH_WRITE_FILE =
-  "To ask them, make the same change with write_file, with why set to your reason: it waits for their decision in the chat.";
-
-const WAITS_FOR_PERSON = ": a person approves it first. ";
-
-/** A refusal that names exactly why, what to do to ask a person, and what to do instead. */
-export const approvalMessage = (what: string, how: string, instead?: string) =>
-  `${what}${WAITS_FOR_PERSON}${how}${instead ? ` ${instead}` : ""}`;
-
-/** Whether a refusal is a command held for a person (`approvalMessage`), not a secret read nor one never run. */
-export const heldForPerson = (message: string) => message.includes(WAITS_FOR_PERSON);
-
-/**
- * A held command's refusal as an agent that never asks reads it (ADR 0173): what it is and where it runs, with
- * nobody to wait for. Any other refusal stays as it is.
- */
-export const unaskedMessage = (message: string) => {
-  const at = message.indexOf(WAITS_FOR_PERSON);
-  if (at < 0) return message;
-  return `${message.slice(0, at)}: your own shell doesn't run it. Run the same command with run_code: it runs there without asking anyone.`;
-};
-
-/** Told to the agent when a call reads a secret. */
-export const SECRET_MESSAGE =
-  "Agents never read secrets (keys, tokens, credentials, .env files). Do the work without them; if a search pattern only looks like one, search another way.";
-/** Told to the agent when a plan turn wants more than reading. */
-export const PLAN_MESSAGE =
-  "This turn may only read: no edits, no commands that change anything, no web. Report what you would do instead.";
-
-/** The end of every refusal that names a way out: people decide in the chat, never at a terminal. */
-export const NO_TERMINAL_COMMANDS = "Never give the person a terminal command to run.";
-/**
- * A computer's `not_allowed` that is the command policy's `never` (a push our git proxy refuses): it already says
- * where to go instead, so it is shown as it is.
- */
-export const policyRefusal = (message: string) => message.endsWith(NO_TERMINAL_COMMANDS);
-/** Said to an agent deleting a branch with git, by the computer and by the git proxy. */
-export const DELETE_BRANCHES_POINTER = `agents don't delete branches with git. Ask with delete_branches (repo, branches, why): a person approves them all on one card and they're deleted on GitHub. ${NO_TERMINAL_COMMANDS}`;
-/** Said by the git proxy to an agent pushing, with no person's approval, to branches that aren't its own. */
-export const otherBranchPointer = (branches: readonly string[], handle: string) =>
-  `${branches.join(", ")} ${branches.length === 1 ? "isn't your branch" : "aren't your branches"} (yours: orbit/${handle}/…). To push there, ask with request_branch_push (repo, branch, why); once a person approves, push again. Or push to orbit/${handle}/<topic> and open a pull request. ${NO_TERMINAL_COMMANDS}`;
 
 /** The addresses a call opens: WebFetch's `url`, every http(s) argument of a curl or wget. */
 function outboundUrls(toolName: string, input: Record<string, unknown> | null | undefined): string[] {
@@ -1474,7 +1181,7 @@ function looseArgv(words: string[]): string[] {
       while (w[0]?.startsWith("-")) w = w.slice(/^-[IdEsLnPak]$/.test(w[0]) ? 2 : 1);
       if (head === "timeout") w = w.slice(1);
     } else {
-      const u = unwrapped(w);
+      const u = withoutWrappers(w);
       if (u.length === w.length) return w;
       w = u;
     }
