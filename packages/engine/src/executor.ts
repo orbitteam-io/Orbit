@@ -346,6 +346,7 @@ import { routineRunWaitingForComputer, routineRunWaitingForPlan } from "./routin
 import { closeRoutineRun, type RoutineRunEnd, recordRoutineReportMessage, routineFailureEnd } from "./routine-ledger";
 import { backupThinker } from "./run/backup-ai";
 import { COMPUTER_BUSY_RETRY_MS, claimRun, pauseOpen, type RunJobOptions } from "./run/claim";
+import { runToolContext, startRefusal } from "./run/start";
 import {
   ACTIVE_RUN_STATUSES,
   personAmong,
@@ -424,7 +425,7 @@ import {
   spillPlan,
   spillTarget,
 } from "./spill";
-import { billingHold, standingErrorDetail, standingRefusal } from "./standing";
+import { standingErrorDetail, standingRefusal } from "./standing";
 import { personAskedLately, rerootRun, runStretchOf } from "./stretch";
 import { isStuck, noteStep, STUCK_END_NOTE, STUCK_END_REPLY_NOTE, STUCK_NOTE, type StuckState } from "./stuck";
 import { archivedAgentsPrompt, FIND_AGENT_TOOL, renamedAgentsPrompt, teammateMeans } from "./team";
@@ -1804,39 +1805,12 @@ async function executeRunInner(
     await fail(PERSON_LIMIT);
   };
 
-  // A workspace on hold or suspended, or this agent held (`standing.ts`): the run ends here and says why,
-  // before it starts anything.
-  // A billing hold keeps a person's message for after the plan: the agent's card says so, and it can be answered then.
-  // Background work and an agent's call have nobody's message to keep: they end saying why.
-  const refusal = await standingRefusal(db, run.orgId, run.agentId);
-  if (refusal) {
-    const kept =
-      !run.background &&
-      (await billingHold(db, run.orgId)) !== null &&
-      (await getMessage(db, run.orgId, run.triggerMessageId))?.authorType === "person";
-    return kept ? failNoAi("plan_hold") : fail(refusal.message);
-  }
+  // A workspace on hold or suspended, or this agent held: the run ends here and says why, before it starts anything
+  // (`startRefusal`). A billing hold keeps a person's message for after the plan.
+  const refusal = await startRefusal(db, run);
+  if (refusal) return refusal.keep ? failNoAi("plan_hold") : fail(refusal.message);
 
-  const ctx: ToolContext = {
-    db,
-    orgId: run.orgId,
-    agentId: run.agentId,
-    runId: run.id,
-    channelId: run.channelId,
-    threadRootId: run.threadRootId,
-    triggerMessageId: run.triggerMessageId,
-    replyInThread: run.replyInThread,
-    signal,
-    // A resumed run keeps the tools it started with (the list, and the prompt cache, stay the same).
-    loadedGroups: (run.transcript as unknown as Transcript | null)?.toolGroups ?? null,
-    ...(run.background ? { background: true } : {}),
-    ...(sealedAtClaim ? { confidential: true } : {}),
-    // A resumed run says what it thought with before this claim settles it again: an action a person approved runs
-    // before then, and its server is told too (ADR 0181).
-    ...((run.transcript as unknown as Transcript | null)?.thinksWith
-      ? { thinksWith: (run.transcript as unknown as Transcript).thinksWith }
-      : {}),
-  };
+  const ctx: ToolContext = runToolContext(db, run, signal, Boolean(sealedAtClaim));
   /**
    * A code session's conversation (ADR 0215): where the session works, read once for the run's turn (`resolveBrain`)
    * and for the tools it calls (`ctx.codeSession`), and again when the run moves to another conversation.
