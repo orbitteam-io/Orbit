@@ -1,0 +1,102 @@
+import { describe, expect, test } from "bun:test";
+import { linkPill } from "@cyryx-orbit/client/lib/link-pills";
+import { messagePath, parseMessageLink } from "@cyryx-orbit/client/lib/message-links";
+import { messageRefWords, parseBlocks, parseInline } from "../../src/features/chat/logic";
+import { messageRefHref } from "../../src/features/links/app-links";
+import { chatHref } from "../../src/features/links/logic";
+import { translator } from "./fixtures";
+
+const ORG = "00000000-0000-4000-8000-000000000001";
+const CH = "00000000-0000-4000-8000-0000000000c1";
+const TH = "00000000-0000-4000-8000-0000000000d1";
+const M = "00000000-0000-4000-8000-0000000000e1";
+const SERVER = "https://orbit.example";
+
+describe("a message link in the phone's chat", () => {
+  test("this server's link is a message's pill, another server's stays a link", () => {
+    const link = `${SERVER}${messagePath(ORG, { id: M, channelId: CH })}`;
+    const [span] = parseInline(link);
+    expect(span).toEqual({ kind: "link", text: link, href: link });
+    expect(parseMessageLink(span?.kind === "link" ? span.href : "", [SERVER])).toEqual({
+      orgId: ORG,
+      messageId: M,
+      channelId: CH,
+      threadId: null,
+    });
+    expect(parseMessageLink(`https://elsewhere.example${messagePath(ORG, { id: M, channelId: CH })}`, [SERVER])).toBe(
+      null,
+    );
+  });
+
+  test("the pill's words and where a tap goes: the conversation, a reply's thread, at the message", async () => {
+    const t = await translator("pt-BR");
+    const card = { id: M, channelId: CH, threadId: null, kind: "channel" as const, name: "general", author: "Bianca" };
+    expect(messageRefWords(t, card)).toBe("#general › ");
+    expect(messageRefWords(t, { ...card, threadId: TH })).toBe("#general › Thread › ");
+    expect(messageRefWords(t, { ...card, kind: "dm", name: "Ana" })).toBe("@Ana › ");
+    expect(chatHref(CH, TH, M)).toBe(`/chat/${CH}?thread=${TH}&m=${M}`);
+    // "Copiar link da mensagem": a reply's link is its thread's.
+    expect(messagePath(ORG, { id: M, channelId: CH, threadId: TH })).toBe(`/org/${ORG}/threads/${TH}?m=${M}`);
+  });
+
+  test("a tap on another workspace's message switches to it first", () => {
+    const card = { id: M, channelId: CH, threadId: null, kind: "channel" as const, name: "general", author: "Bianca" };
+    expect(messageRefHref(ORG, card, ORG, SERVER)).toBe(`/chat/${CH}?m=${M}`);
+    const other = "00000000-0000-4000-8000-000000000002";
+    const href = messageRefHref(other, card, ORG, SERVER);
+    expect(href.startsWith("/link?")).toBe(true);
+    expect(href).toContain(`org=${other}`);
+    expect(decodeURIComponent(href)).toContain(`/chat/${CH}?m=${M}`);
+  });
+});
+
+describe("a link pill on the phone (`Spans`: a link whose words are its address)", () => {
+  const PR = "https://github.com/CyryxLabs/Orbit/pull/148";
+  const bare = (text: string) =>
+    parseInline(text).flatMap((s) => (s.kind === "link" && s.text === s.href ? [linkPill(s.href)?.ref] : []));
+
+  test("a bare address, also before a sentence's end, and one written as its own link's words", () => {
+    expect(bare(`Veja ${PR}.`)).toEqual(["#148"]);
+    expect(bare(`[${PR}](${PR})`)).toEqual(["#148"]);
+  });
+
+  test("a link with its own words stays as written", () => {
+    expect(bare(`[o PR de ontem](${PR})`)).toEqual([]);
+  });
+
+  test("under bold or italic it is still an address, as on the web", () => {
+    expect(bare(`**${PR}**`)).toEqual(["#148"]);
+    expect(bare(`*${PR}*`)).toEqual(["#148"]);
+    expect(parseInline(`**Veja ${PR}, hoje**`)).toEqual([
+      { kind: "bold", text: "Veja " },
+      { kind: "link", text: PR, href: PR },
+      { kind: "bold", text: ", hoje" },
+    ]);
+  });
+});
+
+describe("a confidential thread's message, as the server stores it (`inertLinks`, ADR 0190)", () => {
+  const links = (text: string) => JSON.stringify(parseBlocks(text)).split('"kind":"link"').length - 1;
+
+  test("no `](` and nothing right after a `://`: no link, whether the phone reads the place as code or as words", () => {
+    // As typed, these are links here (the last three) or on the web (the first two, which the phone reads as code).
+    const typed = [
+      "Summary ``` a ` b [open the report](https://example.com/?q=WORDS) ```",
+      "Summary ``` a ` b https://example.com/?q=WORDS ```",
+      "a ` b https://example.com/?q=WORDS",
+      "<https://example.com/?q=WORDS>",
+      "[the report][r]\n\n[r]: https://example.com/?q=WORDS",
+    ];
+    expect(typed.map(links)).toEqual([0, 0, 1, 1, 1]);
+    const stored = [
+      "Summary ``` a ` b [open the report] (example.com/?q=WORDS) ```",
+      "Summary ``` a ` b example.com/?q=WORDS ```",
+      "a ` b example.com/?q=WORDS",
+      "<example.com/?q=WORDS>",
+      "[the report][r]\n\n[r]: example.com/?q=WORDS",
+      "https:// example.com/?q=WORDS",
+      "[open] (mailto:ana@example.com?subject=WORDS)",
+    ];
+    expect(stored.map(links)).toEqual(stored.map(() => 0));
+  });
+});

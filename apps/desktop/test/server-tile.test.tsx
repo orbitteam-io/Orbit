@@ -1,0 +1,229 @@
+import { expect, test } from "bun:test";
+import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+
+setupDom();
+
+import { act, type ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { I18nextProvider } from "react-i18next";
+import { AppProvider } from "../src/app";
+import { DesktopStore } from "../src/control/store";
+import { createFakeHost, type FakeHost } from "../src/host/fake";
+import { createDesktopI18n } from "../src/i18n";
+import { FirstRun } from "../src/layer/first-run/FirstRun";
+import { ReachLead } from "../src/layer/settings/AlwaysOn";
+import { Servers } from "../src/layer/settings/Servers";
+import { About } from "../src/layer/settings/Updates";
+import { ServerTile } from "../src/ui/here";
+import { ToastProvider } from "../src/ui/Toast";
+import { until } from "./until";
+
+(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+
+/**
+ * App settings › Servers and accounts (or another part of App settings, `view`) on `host`, once `ready` says it shows
+ * what the test looks at; what it opened in the app.
+ */
+async function servers(
+  host: FakeHost,
+  ready: (el: HTMLElement) => unknown,
+  check: (el: HTMLElement, opened: string[]) => Promise<void> | void,
+  view: ReactNode = <Servers />,
+) {
+  const opened: string[] = [];
+  host.openExternal = async (url) => {
+    opened.push(url);
+  };
+  const store = new DesktopStore(host, {});
+  const stop = store.start();
+  const el = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(el);
+  try {
+    await act(async () =>
+      root.render(
+        <I18nextProvider i18n={createDesktopI18n("en", host.platform)}>
+          <AppProvider host={host} store={store}>
+            <ToastProvider>{view}</ToastProvider>
+          </AppProvider>
+        </I18nextProvider>,
+      ),
+    );
+    await until(() => ready(el));
+    await check(el, opened);
+  } finally {
+    await act(async () => root.unmount());
+    el.remove();
+    stop();
+    for (const runner of host.runners.values()) runner.stop();
+  }
+}
+
+test("a server's tile: Tailscale's own icon for one on the Tailscale network, a glyph for the rest, all 48 px", async () => {
+  const el = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(el);
+  await act(async () =>
+    root.render(
+      <>
+        <ServerTile kind="tailnet" />
+        <ServerTile kind="cloud" />
+        <ServerTile kind="here" />
+        <ServerTile kind="own" />
+      </>,
+    ),
+  );
+  const tiles = [...el.children];
+  expect(tiles.map((tile) => tile.className)).toEqual(Array(4).fill("dk-logo dk-logo--soft dk-logo--lg"));
+  expect(tiles.map((tile) => tile.getAttribute("aria-hidden"))).toEqual(Array(4).fill("true"));
+  // Its two layers: the full dots, then the dots at 40%, as in its press kit.
+  const tailscale = tiles[0]?.querySelector("svg.dk-tailscale");
+  expect(tailscale?.getAttribute("viewBox")).toBe("0 0 24 24");
+  expect([...(tailscale?.querySelectorAll("path") ?? [])].map((p) => p.getAttribute("fill-opacity"))).toEqual([
+    null,
+    "0.4",
+  ]);
+  expect(
+    tiles.slice(1).every((tile) => tile.querySelector("svg.ac-icon") && !tile.querySelector(".dk-tailscale")),
+  ).toBe(true);
+  await act(async () => root.unmount());
+  el.remove();
+
+  const css = await Bun.file(new URL("../src/styles.css", import.meta.url).pathname).text();
+  const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
+  // The smallest size Tailscale's brand rules allow, and its own black and white files' colors by the app's theme.
+  expect(rule(".dk-logo--lg")).toContain("width: 48px");
+  expect(rule(".dk-logo--lg")).toContain("height: 48px");
+  // The mark in the tile as in Tailscale's own squircle: its dots (20.45 of the 24-unit drawing) 4/7 of the tile.
+  expect(rule(".dk-tailscale")).toContain("width: 32px");
+  expect(rule(".dk-tailscale")).toContain("height: 32px");
+  expect(rule(".dk-tailscale")).toContain("fill: #1e1e1f");
+  expect(rule('[data-theme="dark"] .dk-tailscale')).toContain("fill: #fff");
+});
+
+test("reach's tile by its way (ADR 0265 §4): Tailscale's own icon, a link for the person's address", async () => {
+  const el = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(el);
+  await act(async () =>
+    root.render(
+      <>
+        <ReachLead way={{ kind: "tailscale" }} />
+        <ReachLead way={{ kind: "address", url: "https://orbit.example.com" }} />
+        <ReachLead way={null} />
+      </>,
+    ),
+  );
+  const marks = [...el.children].map((tile) => tile.querySelector("svg")?.getAttribute("class"));
+  // Not chosen yet: Tailscale's, the way chosen by default.
+  expect(marks).toEqual(["dk-tailscale", "ac-icon", "dk-tailscale"]);
+  expect([...el.children].every((tile) => tile.className === "dk-logo dk-logo--soft")).toBe(true);
+  await act(async () => root.unmount());
+  el.remove();
+});
+
+test("App settings › Servers and accounts: the server on the Tailscale network by Tailscale's icon, the Cloud by its glyph, then Another server", () =>
+  servers(
+    createFakeHost("app", "selfhost"),
+    (el) => el.querySelectorAll(".dk-crow").length >= 3,
+    (el) => {
+      const rows = [...el.querySelectorAll(".dk-crow")].map((row) => [
+        row.querySelector(".dk-crow__title")?.textContent,
+        row.querySelector(".dk-logo svg")?.getAttribute("class"),
+      ]);
+      expect(rows).toEqual([
+        ["orbit.tail1234.ts.net", "dk-tailscale"],
+        ["Orbit", "ac-icon"],
+        ["Another server", "ac-icon"],
+      ]);
+      // One more is added from its own row, as the Overview adds a workspace.
+      const add = [...el.querySelectorAll(".dk-crow")].at(-1);
+      expect(add?.querySelector(".dk-crow__end button")?.textContent).toBe("Add a server…");
+      // Gyro's key is a server's own: nothing about it for one this app only opens.
+      expect(el.textContent).not.toContain("Gyro");
+    },
+  ));
+
+test("App settings › About: the server here leads to Gyro's key in its Settings, with no state of its own", async () => {
+  const gyro = (el: HTMLElement) =>
+    [...el.querySelectorAll(".dk-crow")].find((row) => row.querySelector(".dk-crow__title")?.textContent === "Gyro");
+  const openOf = (el: HTMLElement) => gyro(el)?.querySelector<HTMLButtonElement>(".dk-crow__end button");
+  const about = <About />;
+  await servers(
+    createFakeHost("app", "here", { here: { reach: true } }),
+    gyro,
+    async (el, opened) => {
+      const row = gyro(el);
+      // Its title's ⓘ says what Gyro is and where its key goes, no line under it, and only Open at the end.
+      expect(row?.querySelector("button.ac-hint")?.getAttribute("aria-label")).toBe("About Gyro");
+      expect(row?.querySelector(".dk-crow__text > small")).toBeNull();
+      expect(row?.querySelector(".ac-chip")).toBeNull();
+      expect([openOf(el)?.textContent, openOf(el)?.disabled]).toEqual(["Open", false]);
+      await act(async () => openOf(el)?.click());
+      // Its card on the server here, at the address people use, in the main window.
+      expect(opened).toEqual(["https://ana-mac.tail1234.ts.net/?open=gyro"]);
+    },
+    about,
+  );
+  // Not running: nothing answers there yet, so Open waits.
+  await servers(
+    createFakeHost("app", "here", { here: { phase: "stopped" } }),
+    gyro,
+    (el) => {
+      expect(openOf(el)?.disabled).toBe(true);
+    },
+    about,
+  );
+  // Stopped running here (its data kept): nothing about it in About.
+  await servers(
+    createFakeHost("app", "here", { here: { run: false } }),
+    (el) => el.textContent?.includes("Orbit by Cyryx Labs LLC"),
+    (el) => {
+      expect(gyro(el)).toBeUndefined();
+    },
+    about,
+  );
+});
+
+test("A company's server: what it finds on the Tailscale network by Tailscale's icon, this Mac by its glyph", async () => {
+  const host = createFakeHost("app", "first");
+  // Discovery answers at once (the fake host waits like a network would); both still get checked.
+  host.discover = async () => [
+    { server: "http://127.0.0.1:4310", where: "here" },
+    { server: "https://orbit.tail1234.ts.net", where: "tailnet" },
+  ];
+  const store = new DesktopStore(host, {});
+  const stop = store.start();
+  const el = document.body.appendChild(document.createElement("div"));
+  const root = createRoot(el);
+  try {
+    await act(async () =>
+      root.render(
+        <I18nextProvider i18n={createDesktopI18n("en", host.platform)}>
+          <AppProvider host={host} store={store}>
+            <ToastProvider>
+              <FirstRun />
+            </ToastProvider>
+          </AppProvider>
+        </I18nextProvider>,
+      ),
+    );
+    const row = [...el.querySelectorAll<HTMLButtonElement>(".ac-optrow__hit")].find((b) =>
+      b.textContent?.includes("Sign in to my company's server"),
+    );
+    await act(async () => row?.click());
+    // Each found server shows as soon as its own check answers: both, then.
+    await until(() => el.querySelectorAll(".dk-first__foundrow").length >= 2);
+    // Each by its bare mark in the rows' icon column, never on a tile (ADR 0265 §6).
+    const rows = [...el.querySelectorAll(".dk-first__foundrow")].map((found) => [
+      found.querySelector(".dk-first__foundtext small")?.textContent,
+      found.querySelector(".dk-first__glyph svg")?.classList[0],
+    ]);
+    expect(rows).toEqual([
+      ["Orbit is running here", "ac-icon"],
+      ["On your team's network", "dk-tailscale"],
+    ]);
+    expect(el.querySelector(".dk-first__foundrow .dk-logo")).toBeNull();
+  } finally {
+    await act(async () => root.unmount());
+    el.remove();
+    stop();
+  }
+});

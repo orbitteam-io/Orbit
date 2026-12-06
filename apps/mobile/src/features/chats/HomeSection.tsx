@@ -1,0 +1,291 @@
+import type { ReactNode } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import Animated, {
+  FadeIn,
+  FadeOut,
+  LayoutAnimationConfig,
+  LinearTransition,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from "react-native-reanimated";
+import { TAB_BADGE } from "@/lib/nav";
+import { readValueSync, STORED, writeValue } from "@/lib/storage";
+import {
+  Count,
+  Disclosure,
+  haptics,
+  Icon,
+  IconButton,
+  LIST_INSET,
+  motion,
+  ROW_PRESS_DELAY,
+  RowPressable,
+  SCREEN_X,
+  Text,
+  useReducedMotion,
+} from "@/ui";
+import { useColors } from "../shared/hooks";
+import { HOME_SECTIONS, type HomeSection, parseCollapsed, toggleCollapsed } from "./logic";
+
+/**
+ * The sections the person collapsed, remembered across launches: Conversas' by default (Início's widgets, the pinned
+ * strip, Recentes, the other channels; a key it no longer has is dropped), or another list's (`store`, `keys`: the
+ * Threads list's Missões and Threads; null `keys`: any ids, Agentes' groups).
+ */
+export function useCollapsedSections<K extends string = HomeSection>(
+  store: string = STORED.homeCollapsed,
+  keys: readonly K[] | null = HOME_SECTIONS as unknown as readonly K[],
+) {
+  const [collapsed, setCollapsed] = useState<K[]>(() => parseCollapsed(readValueSync(store), keys));
+  const toggle = useCallback(
+    (key: K) => {
+      setCollapsed((list) => {
+        const next = toggleCollapsed(list, key, keys);
+        void writeValue(store, next.length > 0 ? JSON.stringify(next) : null);
+        return next;
+      });
+    },
+    [store, keys],
+  );
+  return { collapsed, toggle };
+}
+
+/**
+ * What changes place in a list travels there (a conversation that goes to the top with a new message, the sections
+ * under one that closes): a short glide on the ease for things that move on screen, done in `panel` time. A spring
+ * here (its long settle on every row and section a refresh resized) kept the whole home swaying.
+ */
+export const LIST_MOVE = LinearTransition.duration(motion.panel).easing(motion.easeInOut);
+
+/** A list's first rows fade in one after the other, this far apart; from the sixth on, together. */
+const LAND_GAP = 20;
+const LAND_ROWS = 6;
+const LAND_MS = 240;
+
+/**
+ * One row (or block) of a list. With `land` on its first render (the list's first load, `useFirstLoad`) it fades in
+ * where it stands, `index` rows after the first (rising into place too, a list of them read as a wave). It is a value we drive rather than an
+ * `entering`, because the sections skip their rows' entering when the list mounts; a row that mounts later is just
+ * there. With `moves` it travels to its new place when the list reorders or something above it changes size. Give it
+ * the row's key. With reduced motion it is a plain box. Only a row that lands (or comes in fresh) holds a value to
+ * drive (`LandingRow`): the rest, nearly all of a long list once it loaded, are plain boxes with no animation state.
+ */
+export function LandRow({
+  land = false,
+  fresh = false,
+  index = 0,
+  moves = false,
+  children,
+}: {
+  land?: boolean;
+  /** New since the person was last here (a team just made): it fades in once where it stands. */
+  fresh?: boolean;
+  index?: number;
+  moves?: boolean;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  // Decided once, when the row mounts: later renders never replay it.
+  const [arrives] = useState(land && !reduced);
+  const comes = fresh && !reduced;
+  // A row already in place that turns fresh (its team made while Conversas was away) lands from then on: drawn again
+  // from nothing, as it fades in from nothing anyway. Once landing, it stays so (it never draws again for it).
+  const [lands, setLands] = useState(arrives || comes);
+  if (comes && !lands) setLands(true);
+  const layout = moves && !reduced ? LIST_MOVE : undefined;
+  if (lands)
+    return (
+      <LandingRow arrives={arrives} comes={comes} index={index} layout={layout}>
+        {children}
+      </LandingRow>
+    );
+  return <Animated.View layout={layout}>{children}</Animated.View>;
+}
+
+/** A row that lands: it fades in where it stands, `index` rows after the first (`LandRow`). */
+function LandingRow({
+  arrives,
+  comes,
+  index,
+  layout,
+  children,
+}: {
+  arrives: boolean;
+  comes: boolean;
+  index: number;
+  layout: typeof LIST_MOVE | undefined;
+  children: ReactNode;
+}) {
+  const [delay] = useState(Math.min(index, LAND_ROWS) * LAND_GAP);
+  const shown = useSharedValue(arrives || comes ? 0 : 1);
+  useEffect(() => {
+    if (!arrives) return;
+    shown.set(withDelay(delay, withTiming(1, { duration: LAND_MS, easing: motion.easeOut })));
+  }, [arrives, delay, shown]);
+  useEffect(() => {
+    if (!comes) return;
+    shown.set(0);
+    shown.set(withDelay(delay, withTiming(1, { duration: LAND_MS, easing: motion.easeOut })));
+  }, [comes, delay, shown]);
+  const look = useAnimatedStyle(() => ({ opacity: shown.get() }));
+  return (
+    <Animated.View layout={layout} style={look}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/**
+ * A section of Conversas: the title (20, semibold: a step over the rows' 17-point names, so a section reads above its
+ * rows) and a chevron that turns when collapsed; tapping the header collapses or opens it. No count of its rows beside
+ * the title (owner's decision: the titles stand alone); closed, an unread count still says what waits in it.
+ */
+export function CollapsibleSection({
+  title,
+  collapsed,
+  onToggle,
+  menu,
+  mark,
+  kept,
+  unread,
+  children,
+}: {
+  title: string;
+  /** Closed, what still shows under the header (a sector's live agents and unread channels, ADR 0240). */
+  kept?: ReactNode;
+  /** Closed, its unread count beside the title; `hot` in red (a DM or a mention calls on me). */
+  unread?: { count: number; hot: boolean };
+  /** Before the title: a sector's mark (`RoleMark`), in Conversas' Setores. */
+  mark?: ReactNode;
+  collapsed: boolean;
+  onToggle: () => void;
+  /**
+   * A setor's menu, for who may change it: a long press on the header, and a "…" before the chevron, so it is found
+   * without knowing the long press.
+   */
+  menu?: { label: string; onPress: () => void };
+  children: ReactNode;
+}) {
+  const c = useColors();
+  const reduced = useReducedMotion();
+  const chevron = useAnimatedStyle(() => ({
+    transform: [{ rotate: withTiming(collapsed ? "-90deg" : "0deg", { duration: reduced ? 0 : 200 }) }],
+  }));
+  return (
+    // The section travels when one above it closes or opens, instead of jumping there.
+    <Animated.View layout={reduced ? undefined : LIST_MOVE}>
+      {/* A full-width row: it lights a beat after the finger lands, as the list's rows do (not when a scroll starts). */}
+      <Pressable
+        unstable_pressDelay={ROW_PRESS_DELAY}
+        onPress={onToggle}
+        {...(menu
+          ? {
+              // Felt as the hold takes, as a row's menu is.
+              onLongPress: () => {
+                haptics.medium();
+                menu.onPress();
+              },
+              delayLongPress: 380,
+              accessibilityActions: [{ name: "menu", label: menu.label }],
+              onAccessibilityAction: (e: { nativeEvent: { actionName: string } }) => {
+                if (e.nativeEvent.actionName === "menu") menu.onPress();
+              },
+            }
+          : {})}
+        accessibilityRole="button"
+        accessibilityLabel={title}
+        accessibilityState={{ expanded: !collapsed }}
+        style={({ pressed }) => [styles.head, pressed && styles.pressed]}
+      >
+        {mark}
+        <Text variant="title3" tone="ink" style={styles.title} accessibilityRole="header" numberOfLines={1}>
+          {title}
+        </Text>
+        {collapsed && unread && unread.count > 0 ? (
+          <Count
+            value={unread.count}
+            max={99}
+            inverted
+            {...(unread.hot ? { fill: TAB_BADGE.background, color: TAB_BADGE.text } : {})}
+          />
+        ) : null}
+        <View style={styles.grow} />
+        {menu ? (
+          <View style={styles.menu}>
+            <IconButton icon="more" small label={menu.label} onPress={menu.onPress} />
+          </View>
+        ) : null}
+        <Animated.View style={chevron}>
+          <Icon name="chev" size={14} color={c.faint} />
+        </Animated.View>
+      </Pressable>
+      {/* Opened while the list shows, its rows fade in; open when the list mounts, they just show. Closed, they fade
+          out where they were while what is under the section comes up. */}
+      <LayoutAnimationConfig skipEntering>
+        {collapsed ? (
+          (kept ?? null)
+        ) : (
+          <Animated.View
+            entering={reduced ? undefined : FadeIn.duration(160)}
+            exiting={reduced ? undefined : FadeOut.duration(150)}
+          >
+            {children}
+          </Animated.View>
+        )}
+      </LayoutAnimationConfig>
+    </Animated.View>
+  );
+}
+
+/** The hairline between a sector's agents and its channels (ADR 0240), from one side of the screen's margins to the other. */
+export function SectorLine() {
+  const c = useColors();
+  return <View style={[styles.sectorLine, { backgroundColor: c.separator }]} />;
+}
+
+/**
+ * "Ver todas as conversas" under a section's first rows, aligned with the text column (`.more`). A full-width row: it
+ * lights a beat after the finger lands, as the list's rows do, so a scroll starting on it never flashes it.
+ */
+export function SeeAllRow({ label, onPress }: { label: string; onPress: () => void }) {
+  const c = useColors();
+  return (
+    <RowPressable onPress={onPress} hold accessibilityRole="button" style={styles.more}>
+      <Text variant="small" tone="muted" style={styles.medium}>
+        {label}
+      </Text>
+      <Disclosure color={c.muted} />
+    </RowPressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  // The screen's sides (SCREEN_X), 28 above (one step between the home's blocks, from the right hand's field on) and 10
+  // below, over what the section holds.
+  head: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingTop: 28,
+    paddingHorizontal: SCREEN_X,
+    paddingBottom: 10,
+  },
+  pressed: { opacity: 0.6 },
+  title: { fontWeight: "600", flexShrink: 1 },
+  // The toolbar's 32 over the title's 25-point line: the header keeps its height.
+  menu: { marginVertical: -4 },
+  grow: { flex: 1 },
+  more: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 12,
+    paddingLeft: LIST_INSET,
+    paddingRight: 16,
+  },
+  medium: { fontWeight: "500" },
+  sectorLine: { height: StyleSheet.hairlineWidth, marginHorizontal: SCREEN_X, marginVertical: 4 },
+});

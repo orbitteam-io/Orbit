@@ -1,0 +1,430 @@
+import { describe, expect, test } from "bun:test";
+import {
+  type BrowserHandoff,
+  type BrowserInputEvent,
+  browserHandoffOf,
+  browserSiteUrl,
+  controlledBy,
+  createTouchInput,
+  frameView,
+  handoffIsMine,
+  heldTakeoversHere,
+  machineProfiles,
+  pointerInView,
+  pointerShare,
+} from "@cyryx-orbit/client";
+import { hostAndPath } from "@cyryx-orbit/client/lib/browser-card";
+import { siteName } from "@cyryx-orbit/client/lib/sites";
+import { sortWaiting, waitingCardOf } from "../../src/features/activity/logic";
+import {
+  browserGranted,
+  cardStateOf,
+  framesWanted,
+  keyPastDraft,
+  type PageGap,
+  pageNoteOf,
+  skyBehind,
+  stepIcon,
+  touchOnPage,
+  waitsForPage,
+} from "../../src/features/browser/logic";
+import { featureKeysEn } from "../../src/features/i18n/keys.en";
+import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";
+import { handoffHref, hrefForPush, hrefFromUrl, notificationHref } from "../../src/features/links/logic";
+import { readPushData } from "../../src/lib/push-payload";
+import { notification } from "./fixtures";
+
+const card = {
+  id: "h1",
+  agentId: "a1",
+  kind: "ask",
+  instructions: "Entrar no painel com a conta de teste",
+  status: "pending",
+  requestedForUserId: "u1",
+  controllerUserId: null,
+  note: null,
+  expiresAt: "2026-10-19T12:10:00.000Z",
+  createdAt: "2026-10-19T12:00:00.000Z",
+};
+
+describe("the help request card", () => {
+  test("reads the handoff from the message, and nothing malformed", () => {
+    expect(browserHandoffOf({ browserHandoff: card })?.instructions).toBe(card.instructions);
+    expect(browserHandoffOf({ browserHandoff: { status: "pending" } })).toBeNull();
+    expect(browserHandoffOf({})).toBeNull();
+    expect(browserHandoffOf(undefined)).toBeNull();
+  });
+
+  test("its state: waiting, me in control, someone else, or how it ended", () => {
+    expect(cardStateOf({ status: "pending", controllerUserId: null }, "u1")).toBe("waiting");
+    expect(cardStateOf({ status: "active", controllerUserId: "u1" }, "u1")).toBe("mine");
+    expect(cardStateOf({ status: "active", controllerUserId: "u2" }, "u1")).toBe("helping");
+    expect(cardStateOf({ status: "active", controllerUserId: "u2" }, null)).toBe("helping");
+    expect(cardStateOf({ status: "done", controllerUserId: "u1" }, "u1")).toBe("done");
+    expect(cardStateOf({ status: "expired", controllerUserId: null }, "u1")).toBe("expired");
+  });
+
+  test("no word left sends a request on the agent's screen to a laptop", () => {
+    for (const keys of [featureKeysPtBR, featureKeysEn]) expect(keys.browser.card).not.toHaveProperty("computer");
+  });
+
+  test("the site's host and path, as the web's card splits them", () => {
+    expect(hostAndPath("https://painel.acme.example/login?x=1")).toEqual(["painel.acme.example", "/login"]);
+    expect(hostAndPath("https://loja.exemplo/")).toEqual(["loja.exemplo", ""]);
+    expect(hostAndPath(undefined)).toEqual(["", ""]);
+  });
+});
+
+describe("whose help request it is", () => {
+  const asked = (requestedForUserId: string | null, screen?: "browser" | "desktop") => ({ requestedForUserId, screen });
+  const member = { permissions: ["own_browsers"] };
+  const browsers = { permissions: ["own_browsers", "control_browsers"] };
+  const computers = { permissions: ["own_browsers", "own_computers", "control_browsers", "control_computers"] };
+
+  test("the person it was asked of and the agent's responsible person, not everyone else", () => {
+    expect(handoffIsMine(asked("me"), "me", "owner", member)).toBe(true);
+    expect(handoffIsMine(asked("someone"), "me", "me", member)).toBe(true);
+    expect(handoffIsMine(asked("someone"), "me", "owner", member)).toBe(false);
+  });
+
+  test("an admin isn't called for one asked of someone else", () => {
+    expect(handoffIsMine(asked("someone"), "me", "owner", browsers)).toBe(false);
+  });
+
+  test("asked of no one in particular: only who may control every agent's screen", () => {
+    expect(handoffIsMine(asked(null), "me", null, browsers)).toBe(true);
+    expect(handoffIsMine(asked(null), "me", null, member)).toBe(false);
+    expect(handoffIsMine(asked(null, "desktop"), "me", null, browsers)).toBe(false);
+    expect(handoffIsMine(asked(null, "desktop"), "me", null, computers)).toBe(true);
+  });
+
+  test("whose roles don't give them that screen: none, not even their own agent's", () => {
+    expect(handoffIsMine(asked("me"), "me", "me", { permissions: [] })).toBe(false);
+    expect(handoffIsMine(asked("me", "desktop"), "me", "me", member)).toBe(false);
+  });
+});
+
+describe("the browser card", () => {
+  test("names the live page's site, else the last page the agent opened (the web's rule, shared)", () => {
+    const steps = [
+      { id: "s1", tool: "browser_open", detail: "https://www.loja.exemplo/checkout", running: false },
+      { id: "s2", tool: "browser_click", detail: null, running: false },
+    ];
+    expect(hostAndPath(browserSiteUrl("https://painel.acme.example/login", steps))[0]).toBe("painel.acme.example");
+    expect(hostAndPath(browserSiteUrl(null, steps))).toEqual(["www.loja.exemplo", "/checkout"]);
+    // A blank page says nothing: the last page the agent opened does.
+    expect(hostAndPath(browserSiteUrl("about:blank", steps))[0]).toBe("www.loja.exemplo");
+    expect(browserSiteUrl(undefined, [])).toBeNull();
+  });
+
+  test("the site as people say it, for its title and its letter", () => {
+    expect(siteName("www.loja.exemplo")).toBe("loja.exemplo");
+    expect(siteName("web.acme.example")).toBe("acme.example");
+    expect(siteName("painel.acme.example")).toBe("painel.acme.example");
+  });
+
+  test("each step of its history has an icon; one it doesn't know is the browser's", () => {
+    expect(stepIcon("browser_open")).toBe("globe");
+    expect(stepIcon("mcp__orbit__browser_click")).toBe("right");
+    expect(stepIcon("browser_something_new")).toBe("globe");
+    expect(stepIcon("constructor")).toBe("globe");
+  });
+});
+
+describe("the card's browser frames next to the agent's screen (ADR 0058 §7)", () => {
+  const base = { watching: true, profile: false, holding: false, settled: true, desktop: false };
+
+  test("watches the frames when the screen isn't shown", () => {
+    expect(framesWanted(base)).toBe(true);
+    expect(framesWanted({ ...base, watching: false })).toBe(false);
+    expect(framesWanted({ ...base, watching: false, profile: true })).toBe(true);
+  });
+
+  test("watches no frames while it shows the screen, nor before the screen's status answers", () => {
+    expect(framesWanted({ ...base, desktop: true })).toBe(false);
+    expect(framesWanted({ ...base, settled: false })).toBe(false);
+  });
+
+  test("whoever holds the browser always watches: their watch keeps their control", () => {
+    expect(framesWanted({ ...base, holding: true, desktop: true })).toBe(true);
+    expect(framesWanted({ ...base, holding: true, settled: false })).toBe(true);
+  });
+});
+
+describe("the page box with no page to show", () => {
+  test("a closed browser says so, without a spinner, and that it opens again by itself", () => {
+    expect(pageNoteOf("closed", false, false)).toEqual({ say: "closed", spin: false, help: "closedHelp" });
+    expect(pageNoteOf("closed", false, true)).toEqual({ say: "closed", spin: false, help: "closedHelp" });
+  });
+
+  test("someone else in control: the screen stays theirs", () => {
+    expect(pageNoteOf(null, true, false)).toEqual({ say: "hidden", spin: false, help: null });
+    // A reason to show nothing at all wins over who holds it.
+    expect(pageNoteOf("offline", true, false)).toEqual({ say: "offline", spin: false, help: null });
+    // A closed browser is held until a frame, and no frame reaches a hidden view: who holds it is what it says.
+    expect(pageNoteOf("closed", true, false)).toEqual({ say: "hidden", spin: false, help: null });
+    expect(pageNoteOf("ended", true, false)).toEqual({ say: "hidden", spin: false, help: null });
+  });
+
+  test("opening and reconnecting spin; the person in control hears the 2-minute grace", () => {
+    expect(pageNoteOf(null, false, false)).toEqual({ say: "starting", spin: true, help: null });
+    expect(pageNoteOf("reconnecting", false, true)).toEqual({ say: "reconnecting", spin: true, help: "grace" });
+    expect(pageNoteOf("reconnecting", false, false)).toEqual({ say: "reconnecting", spin: true, help: null });
+    for (const gap of ["offline", "no_computer", "unavailable", "forbidden", "ended"] as const)
+      expect(pageNoteOf(gap, false, false)).toEqual({ say: gap, spin: false, help: null });
+  });
+
+  test("a closed, ended or offline browser shows the agent's sky behind its words; a page on its way doesn't", () => {
+    for (const gap of ["closed", "ended", "offline"] as const)
+      expect(skyBehind(pageNoteOf(gap, false, false))).toBe(true);
+    for (const gap of [null, "reconnecting", "no_computer", "unavailable", "forbidden"] as const)
+      expect(skyBehind(pageNoteOf(gap, false, false))).toBe(false);
+    // Someone else in control: their screen stays theirs, no sky.
+    expect(skyBehind(pageNoteOf("closed", true, false))).toBe(false);
+  });
+
+  test("opening, reconnecting or not available for too long says it couldn't open, with Try again; nothing else does", () => {
+    for (const gap of [null, "reconnecting", "unavailable"] as const) {
+      expect(pageNoteOf(gap, false, true, true)).toEqual({ say: "stuck", spin: false, help: "stuckHelp" });
+      expect(waitsForPage(gap)).toBe(true);
+    }
+    // What waiting can't change keeps its own words, and a page someone else holds stays theirs.
+    for (const gap of ["closed", "offline", "no_computer", "forbidden", "ended", "tooMany"] as const) {
+      expect(pageNoteOf(gap, false, false, true).say).toBe(gap);
+      expect(waitsForPage(gap)).toBe(false);
+    }
+    expect(pageNoteOf(null, true, false, true).say).toBe("hidden");
+    expect(skyBehind(pageNoteOf(null, false, false, true))).toBe(false);
+  });
+
+  test("a profile's browser that didn't answer says so at once, with Try again; a hidden page keeps its words", () => {
+    expect(pageNoteOf("unavailable", false, true, false, true)).toEqual({
+      say: "noAnswer",
+      spin: false,
+      help: "stuckHelp",
+    });
+    expect(pageNoteOf("unavailable", false, true, true, true).say).toBe("noAnswer");
+    expect(pageNoteOf("unavailable", true, false, false, true).say).toBe("unavailable");
+  });
+
+  test("every reason has its words in both languages (the key is built from the reason)", () => {
+    const reasons: (PageGap | "stuck" | "noAnswer")[] = [
+      "reconnecting",
+      "offline",
+      "no_computer",
+      "closed",
+      "unavailable",
+      "forbidden",
+      "ended",
+      "tooMany",
+      "stuck",
+      "noAnswer",
+    ];
+    for (const keys of [featureKeysPtBR, featureKeysEn]) {
+      const words = keys.browser.live.unavailable as Record<string, string>;
+      for (const r of reasons) for (const g of ["F", "M"]) expect(words[`${r}${g}`]).toBeTruthy();
+      const live = keys.browser.live as Record<string, unknown>;
+      for (const g of ["F", "M"]) expect(live[`stuckHelp${g}`]).toBeTruthy();
+    }
+    expect(featureKeysPtBR.browser.live.unavailable.stuckF).toBe("Não deu para abrir o navegador da {{name}}.");
+    expect(featureKeysEn.browser.live.stuckHelpM).toBe("Try again restarts the browser. Logins stay saved.");
+  });
+});
+
+describe("whether the agent may use its browser", () => {
+  test("only for an agent granted its browser (all tools doesn't cover it)", () => {
+    const access = (state: "granted" | "inherited" | "denied" | "off") => ({
+      builtins: [{ scope: "browser:use", label: "Navegador", state, tools: [] }],
+    });
+    expect(browserGranted(access("granted"))).toBe(true);
+    expect(browserGranted(access("inherited"))).toBe(false);
+    expect(browserGranted(access("off"))).toBe(false);
+    expect(browserGranted({ builtins: [] })).toBe(false);
+    expect(browserGranted(undefined)).toBe(false);
+  });
+});
+
+describe("where a browser request opens", () => {
+  test("the push opens its conversation with the card in control", () => {
+    const data = readPushData({ orgId: "o1", kind: "browser_handoff", channelId: "c1", handoffId: "h1" });
+    expect(data.handoffId).toBe("h1");
+    expect(hrefForPush(data)).toBe("/chat/c1?handoff=h1");
+    expect(hrefForPush({ kind: "browser_handoff", channelId: "c1", threadId: "t1", handoffId: "h1" })).toBe(
+      "/chat/c1?thread=t1&handoff=h1",
+    );
+    // Without the conversation, the bare route finds it.
+    expect(hrefForPush({ kind: "browser_handoff", handoffId: "h1" })).toBe("/handoff/h1");
+    // Another kind with a stray handoffId still opens its conversation.
+    expect(hrefForPush({ kind: "mention", channelId: "c1", handoffId: "h1" })).toBe("/chat/c1");
+  });
+
+  test("the deep links and the inbox item", () => {
+    expect(hrefFromUrl("orbit://handoff/h1")).toBe("/handoff/h1");
+    expect(hrefFromUrl("orbit://chat/c1?handoff=h1")).toBe("/chat/c1?handoff=h1");
+    expect(handoffHref("h1", "c1", "c1")).toBe("/chat/c1?handoff=h1");
+    const n = notification({
+      id: "n1",
+      kind: "browser_handoff",
+      waiting: true,
+      source: { channelId: "c1", handoffId: "h1" },
+    });
+    expect(notificationHref(n)).toBe("/chat/c1?handoff=h1");
+  });
+
+  test("one sent to someone who can't open its conversation opens the agent's computer", () => {
+    const n = notification({
+      id: "n1",
+      kind: "browser_handoff",
+      waiting: true,
+      source: { handoffId: "h1", agentId: "a1" },
+    });
+    expect(notificationHref(n)).toBe("/computer/a1");
+    // In my DM with the agent: that DM, the card in control.
+    expect(notificationHref({ ...n, source: { dmId: "d1", handoffId: "h1", agentId: "a1" } })).toBe(
+      "/chat/d1?handoff=h1",
+    );
+  });
+
+  test("it is a waiting card that opens, and it comes first", () => {
+    const n = notification({
+      id: "n1",
+      kind: "browser_handoff",
+      waiting: true,
+      latest: { text: "Entrar no painel", expiresAt: "2026-10-19T12:10:00.000Z" },
+    });
+    expect(waitingCardOf(n)).toEqual({
+      kind: "browser",
+      title: "Entrar no painel",
+      expiresAt: "2026-10-19T12:10:00.000Z",
+      action: "open",
+    });
+    const q = notification({ id: "n2", kind: "agent_question", waiting: true });
+    expect(sortWaiting([q, n]).map((x) => x.id)).toEqual(["n1", "n2"]);
+  });
+});
+
+describe("a take over held in the conversation (the card outlives the run's live row)", () => {
+  const takeover: BrowserHandoff = {
+    id: "t1",
+    agentId: "a1",
+    runId: "r1",
+    machineId: "m1",
+    kind: "takeover",
+    instructions: "",
+    status: "active",
+    requestedForUserId: null,
+    controllerUserId: "u1",
+    note: null,
+    expiresAt: null,
+    createdAt: "2026-10-19T12:00:00.000Z",
+    resolvedAt: null,
+  };
+  const here = { runIds: new Set(["r1"]), drawnAgents: new Set<string>() };
+
+  test("an open take over of a run of this conversation gets its row; others don't", () => {
+    expect(heldTakeoversHere([takeover, null, undefined], here)).toEqual([takeover]);
+    // Another conversation's run, an ended one, or the agent's own request (its message is its card).
+    expect(heldTakeoversHere([{ ...takeover, runId: "r9" }], here)).toEqual([]);
+    expect(heldTakeoversHere([{ ...takeover, status: "done" }], here)).toEqual([]);
+    expect(heldTakeoversHere([{ ...takeover, kind: "ask" }], here)).toEqual([]);
+    expect(heldTakeoversHere([{ ...takeover, runId: null }], here)).toEqual([]);
+  });
+
+  test("not while the run's live browser row still draws it, and one per agent", () => {
+    expect(heldTakeoversHere([takeover], { ...here, drawnAgents: new Set(["a1"]) })).toEqual([]);
+    expect(heldTakeoversHere([takeover, { ...takeover, id: "t2" }], here)).toHaveLength(1);
+  });
+
+  test("in control: only the person holding it", () => {
+    expect(controlledBy(takeover, "u1")).toBe(true);
+    expect(controlledBy(takeover, "u2")).toBe(false);
+    expect(controlledBy({ ...takeover, status: "pending" }, "u1")).toBe(false);
+  });
+});
+
+describe("the phone keyboard past the typing field", () => {
+  test("Backspace on an empty draft deletes there; with a draft it only edits the draft", () => {
+    expect(keyPastDraft("", "Backspace")).toBe("Backspace");
+    expect(keyPastDraft("a", "Backspace")).toBeNull();
+  });
+
+  test("Return on an empty draft is Enter there; letters never pass", () => {
+    expect(keyPastDraft("", "Enter")).toBe("Enter");
+    expect(keyPastDraft("oi", "Enter")).toBeNull();
+    expect(keyPastDraft("", "a")).toBeNull();
+  });
+});
+
+describe("fingers on the page in control (ADR 0040 §14)", () => {
+  // A 1280×720 page in the card's 16:10 box (320×200): drawn 320×180, with 10 px of band above and below.
+  const meta = { deviceWidth: 1280, deviceHeight: 720 };
+  const box = { width: 320, height: 200 };
+  const said = (events: BrowserInputEvent[]) =>
+    events.map((e) =>
+      e.kind !== "mouse"
+        ? e.kind
+        : e.type === "mouseWheel"
+          ? `wheel@${e.x},${e.y}:${e.deltaX},${e.deltaY}`
+          : `${e.type}${e.type === "mouseMoved" ? `+${e.button}` : ""}@${e.x},${e.y}`,
+    );
+
+  test("where a finger lands on the page: the band around the picture is off it, a drag past it stays at its edge", () => {
+    expect(touchOnPage({ x: 160, y: 100 }, box, meta, false)).toEqual({ x: 640, y: 360 });
+    expect(touchOnPage({ x: 160, y: 5 }, box, meta, false)).toBeNull();
+    expect(touchOnPage({ x: 160, y: 5 }, box, meta, true)).toEqual({ x: 640, y: 0 });
+    expect(touchOnPage({ x: 400, y: 195 }, box, meta, true)).toEqual({ x: 1280, y: 720 });
+  });
+
+  test("a tap clicks; a finger that moves drags a slider from where it landed; two fingers scroll", () => {
+    const touch = createTouchInput((p, clamp) => touchOnPage(p, box, meta, clamp));
+    touch.down(1, { x: 40, y: 100 });
+    expect(said(touch.up(1, { x: 42, y: 101 }))).toEqual([
+      "mouseMoved+none@160,360",
+      "mousePressed@160,360",
+      "mouseReleased@160,360",
+    ]);
+
+    touch.down(2, { x: 40, y: 100 });
+    expect(said(touch.move(2, { x: 60, y: 100 }))).toEqual([
+      "mouseMoved+none@160,360",
+      "mousePressed@160,360",
+      "mouseMoved+left@240,360",
+    ]);
+    expect(said(touch.move(2, { x: 300, y: 100 }))).toEqual(["mouseMoved+left@1200,360"]);
+    expect(said(touch.up(2, { x: 330, y: 100 }))).toEqual(["mouseMoved+left@1280,360", "mouseReleased@1280,360"]);
+
+    touch.down(3, { x: 100, y: 100 });
+    touch.down(4, { x: 200, y: 100 });
+    expect(said(touch.move(3, { x: 100, y: 80 }))).toEqual(["wheel@600,320:0,40"]);
+  });
+});
+
+test("the computer's screen lists its browser profiles only on a single-mode computer, never the Cloud's", () => {
+  const p = { createdAt: "", agentIds: ["alya"], holder: null, lastUsedAt: null };
+  const profiles = [
+    { ...p, id: "p1", machineId: "m1", name: "Empresa A" },
+    { ...p, id: "p2", machineId: "m2", name: "Empresa B" },
+  ];
+  expect(machineProfiles(profiles, { id: "m1", mode: "single" }).map((x) => x.name)).toEqual(["Empresa A"]);
+  // An older server says no mode: single.
+  expect(machineProfiles(profiles, { id: "m2" }).map((x) => x.name)).toEqual(["Empresa B"]);
+  expect(machineProfiles(profiles, { id: "m1", mode: "system" })).toEqual([]);
+  // The Cloud's computer still being prepared: no hello yet, so its view says single, but it's managed.
+  expect(machineProfiles(profiles, { id: "m1", mode: "single", kind: "managed" })).toEqual([]);
+});
+
+describe("the agent's pointer over the open card's page", () => {
+  test("its tip lands on the drawn page, past the letterbox band above it", () => {
+    const box = { width: 360, height: 300 };
+    const page = { deviceWidth: 1272, deviceHeight: 653 };
+    const view = frameView(box, page);
+    const at = pointerInView(pointerShare({ x: 630, y: 608, width: 1272, height: 653, act: "click" }), view);
+    const scale = 360 / 1272;
+    const band = (300 - 653 * scale) / 2;
+    expect(band).toBeGreaterThan(50);
+    expect(at.x).toBeCloseTo(630 * scale, 6);
+    expect(at.y).toBeCloseTo(band + 608 * scale, 6);
+    // The touch input reads the same picture back to the same page point.
+    expect(touchOnPage(at, box, page, false)).toEqual({ x: 630, y: 608 });
+  });
+});

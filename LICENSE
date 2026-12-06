@@ -1,0 +1,33 @@
+Orbit License
+
+Copyright (c) 2026 Cyryx Labs LLC. All rights reserved.
+
+This software, including its source code, object code, documentation, designs,
+images and every other file in this repository (the "Software"), is the
+proprietary property of Cyryx Labs LLC and is protected by copyright and other
+laws.
+
+1. No license unless granted in writing. Nothing in this repository grants you
+   any right to use, copy, modify, merge, publish, distribute, sublicense, sell,
+   host or offer the Software as a service. Those rights exist only under a
+   written agreement signed by Cyryx Labs LLC, and only within its terms.
+
+2. Orbit Cloud. Using the hosted service at orbitteam.io is governed by its
+   Terms of Service (https://orbitteam.io/terms/), not by this file.
+
+3. Third-party components. Parts of the Software that come from others keep
+   their own licenses, listed in THIRD_PARTY_NOTICES.md and in each component's
+   own notice. This file does not change those licenses.
+
+4. Confidentiality. If you have been given access to this repository, its
+   contents are confidential information of Cyryx Labs LLC. Do not share them
+   with anyone who is not authorized by Cyryx Labs LLC in writing.
+
+5. No warranty. Unless a written agreement says otherwise, the Software is
+   provided "as is", without warranty of any kind, express or implied, and in no
+   event shall Cyryx Labs LLC be liable for any claim, damages or other
+   liability arising from it or its use.
+
+The Orbit name, logo and icons are trademarks of Cyryx Labs LLC (TRADEMARKS.md).
+
+Licensing questions: contact@orbitteam.io

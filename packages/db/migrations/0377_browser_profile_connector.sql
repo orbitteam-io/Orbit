@@ -1,0 +1,1 @@
+ALTER TABLE "browser_profiles" ADD COLUMN "connector" text;

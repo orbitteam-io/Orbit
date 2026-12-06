@@ -1,0 +1,445 @@
+import {
+  CardVia,
+  type Message,
+  proxyTestLine,
+  useAgentProxyMutations,
+  useAgents,
+  useAllInvitations,
+  useAskAdmins,
+  useBrowserProfiles,
+  useCalendarProposal,
+  useCatalog,
+  useChannels,
+  useConnections,
+  useCustomServers,
+  useInstallSpeechLocal,
+  useMembers,
+  useSettings,
+  useSkills,
+  useSpeechLocal,
+} from "@cyryx-orbit/client";
+import {
+  actionCardOf,
+  connectAppItem,
+  connectSignInLine,
+  installSkillDone,
+  installSkillSource,
+  inviteDone,
+  skillUpdateState,
+} from "@cyryx-orbit/client/lib/action-cards";
+import { APP_PAGES, appPagePath } from "@cyryx-orbit/client/lib/app-pages";
+import { slotText } from "@cyryx-orbit/client/lib/calendar";
+import { connectedItems, connectedSummary, itemName, personalServesAgents } from "@cyryx-orbit/client/lib/connected";
+import { errorText } from "@cyryx-orbit/client/lib/errors";
+import { formatBytes } from "@cyryx-orbit/client/lib/files";
+import { joinNames } from "@cyryx-orbit/client/lib/format";
+import { hostOf } from "@cyryx-orbit/client/lib/import/shared";
+import { can } from "@cyryx-orbit/client/lib/permissions";
+import { connectorName } from "@cyryx-orbit/client/lib/scopes";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { useOrg } from "@/providers/org";
+import { EventPillAction, EventPillText, Text, useToast } from "@/ui";
+import { router } from "@/ui/navigation";
+import { AskDone, AskWaiting } from "../chat/asks";
+import { openWebPath } from "../links/open-web";
+import { openedFromCard } from "../settings/install-from-card";
+import { useDirectory, useMeId } from "../shared/hooks";
+import { PersonLimitNote } from "../usage/people";
+import { OfferApprovals } from "./OfferApprovals";
+import { OfferPeople } from "./OfferPeople";
+import { OfferShell } from "./OfferShell";
+
+/**
+ * The web's cards to connect an app or an MCP server (`offer_connect_app`) and to invite people (`offer_invites`) in
+ * place of their text, as waiting pills: the tinted action opens the app's own screen, filled in (Conectores at the
+ * service or at connecting by address with the address typed in; Convidar pessoas with the addresses), the agent's why
+ * and the address under the pill. Done from live data, a decided request's pill.
+ * The right hand's approvals, people and "Abrir" cards (ADR 0137 §4) open the matching screen here (an approval, the
+ * members), or the page on the website where the phone has none.
+ */
+export function OfferCard({ message: m }: { message: Message }) {
+  const card = actionCardOf(m.meta);
+  if (m.author.type !== "agent" || !card) return null;
+  if (card.kind === "connect_app") return <ConnectApp card={card} messageId={m.id} />;
+  if (card.kind === "invite_people") return <Invite card={card} />;
+  if (card.kind === "proxy_setup") return <ProxyOffer card={card} messageId={m.id} />;
+  if (card.kind === "install_skill") return <InstallSkill card={card} agentId={m.author.id} />;
+  if (card.kind === "update_skills") return <UpdateSkills card={card} postedAt={m.createdAt} />;
+  if (card.kind === "approvals")
+    return (
+      <CardVia messageId={m.id}>
+        <OfferApprovals card={card} />
+      </CardVia>
+    );
+  if (card.kind === "member_changes") return <OfferPeople card={card} message={m} />;
+  if (card.kind === "open_page") return <OpenScreen card={card} />;
+  if (card.kind === "voice_setup") return <VoiceSetupOffer card={card} />;
+  if (card.kind === "person_limit") return <PersonLimitNote card={card} />;
+  if (card.kind === "calendar_proposal") return <CalendarProposalOffer message={m} card={card} />;
+  return null;
+}
+
+type Card = NonNullable<ReturnType<typeof actionCardOf>>;
+
+function ConnectApp({ card, messageId }: { card: Extract<Card, { kind: "connect_app" }>; messageId: string }) {
+  const { t } = useTranslation();
+  const { orgId, org } = useOrg();
+  const dir = useDirectory();
+  const toast = useToast();
+  const ask = useAskAdmins(orgId);
+  const catalog = useCatalog();
+  const connections = useConnections(orgId);
+  const servers = useCustomServers(orgId);
+  const profiles = useBrowserProfiles(orgId);
+  const defs = catalog.data?.connectors ?? [];
+  const def = defs.find((d) => d.id === card.connector);
+  const name = def ? connectorName(t, def) : card.url ? hostOf(card.url) : "";
+  const title = name ? t("actionCard.connect_app.title", { name }) : t("actionCard.connect_app.mcp");
+  const item = connectAppItem(card, connectedItems(connections.data ?? [], servers.data ?? [], defs));
+  const query = def ? `connect=${encodeURIComponent(def.id)}` : `mcp=${encodeURIComponent(card.url ?? "")}`;
+  // Every member connects it, as their own when they may not add the team's; GitHub only for the team.
+  // Only through the browser here (ADR 0272): its page offers that way, to who manages connectors.
+  const viaBrowser = Boolean(def && !def.available && def.browserSignIn);
+  const byBrowser = def ? profiles.data?.find((p) => p.connector === def.id) : undefined;
+  const may = viaBrowser
+    ? can(org, "manage_connectors")
+    : can(org, "manage_connectors") || personalServesAgents(card.connector);
+  const deciders = joinNames(
+    (card.deciderIds ?? []).map((id) => dir.nameOf({ type: "person", id })).filter(Boolean),
+    t,
+  );
+  const signIn = connectSignInLine(t, card);
+  return (
+    <OfferShell
+      icon="globe"
+      title={title}
+      why={card.why}
+      detail={[card.url, signIn].filter(Boolean).join("\n") || undefined}
+      done={
+        item
+          ? `${t("actionCard.connected")}: ${itemName(t, item)}`
+          : byBrowser
+            ? `${t("actionCard.connected")}: ${byBrowser.name}`
+            : null
+      }
+      doneNote={
+        item
+          ? item.ownerUserId
+            ? t("connectors.personal.done")
+            : connectedSummary(t, item)
+          : byBrowser
+            ? t("connectors.browser.done")
+            : undefined
+      }
+      action={may ? (viaBrowser ? t("connectors.browser.use") : t("actionCard.connect")) : null}
+      onAction={() =>
+        router.push(
+          (viaBrowser && def ? `/connectors/service/${encodeURIComponent(def.id)}` : `/connectors?${query}`) as never,
+        )
+      }
+      blocked={
+        deciders ? t("actionCard.connect_app.whoCan", { names: deciders }) : t("actionCard.connect_app.adminOnly")
+      }
+      ask={{
+        label: t("adminAsk.ask"),
+        disabled: ask.isPending || ask.isSuccess,
+        loading: ask.isPending,
+        onPress: () =>
+          ask.mutate(
+            { what: "connector", messageId },
+            {
+              onSuccess: () => toast({ title: t("adminAsk.sent"), icon: "check" }),
+              onError: (e) => toast({ title: errorText(t, e), icon: "x" }),
+            },
+          ),
+      }}
+    />
+  );
+}
+
+/** The web's "Use this proxy" (`offer_proxy`): Save for who may set it; saved, where agents come out. */
+function ProxyOffer({ card, messageId }: { card: Extract<Card, { kind: "proxy_setup" }>; messageId: string }) {
+  const { t, i18n } = useTranslation();
+  const { orgId, org } = useOrg();
+  const toast = useToast();
+  const act = useAgentProxyMutations(orgId);
+  const where = card.machineName ?? t("actionCard.proxy.everyComputer");
+  const exit = card.exit
+    ? proxyTestLine(
+        t,
+        "ip" in card.exit ? { ok: true, ...card.exit } : { ok: false, reason: card.exit.failed },
+        i18n.language,
+      )
+    : "";
+  const may = card.machineId === null ? can(org, "configure") : true;
+  return (
+    <OfferShell
+      icon="globe"
+      title={t("actionCard.proxy.title", { proxy: card.label })}
+      why={card.why}
+      detail={`${t("actionCard.proxy.for", { where })}${card.hasAuth ? ` · ${t("agentProxy.withSignIn")}` : ""}`}
+      done={
+        card.savedAt
+          ? [t("actionCard.proxy.saved", { proxy: card.label, where }), exit].filter(Boolean).join(" · ")
+          : null
+      }
+      action={may && !act.fromCard.isPending ? t("actionCard.proxy.save") : null}
+      onAction={() => act.fromCard.mutate(messageId, { onError: (e) => toast({ title: errorText(t, e), icon: "x" }) })}
+      blocked={t("actionCard.proxy.adminOnly")}
+    />
+  );
+}
+
+function Invite({ card }: { card: Extract<Card, { kind: "invite_people" }> }) {
+  const { t } = useTranslation();
+  const { orgId, org } = useOrg();
+  const may = can(org, "invite_people");
+  const invitations = useAllInvitations(orgId, may);
+  const members = useMembers(orgId);
+  const known = [
+    ...(invitations.data ?? []).filter((i) => i.status === "pending").map((i) => i.email),
+    ...(members.data ?? []).map((p) => p.email),
+  ];
+  const emails = card.emails.join(", ");
+  return (
+    <OfferShell
+      icon="person"
+      title={t("actionCard.invite.title", { count: card.emails.length })}
+      why={card.why}
+      detail={emails}
+      done={inviteDone(card, known) ? `${t("actionCard.invite.done")}: ${emails}` : null}
+      action={may ? t("actionCard.invite.open") : null}
+      onAction={() => router.push(`/invite-people?emails=${encodeURIComponent(card.emails.join(","))}` as never)}
+      blocked={t("actionCard.invite.adminOnly")}
+    />
+  );
+}
+
+/**
+ * Its screen's check row turns what installs on for the agent that posted the card (`agentId`), as on the web. Anyone
+ * opens it: who doesn't manage agents installs it as their own personal skill.
+ */
+function InstallSkill({ card, agentId }: { card: Extract<Card, { kind: "install_skill" }>; agentId: string | null }) {
+  const { t } = useTranslation();
+  const { orgId } = useOrg();
+  const skills = useSkills(orgId);
+  return (
+    <OfferShell
+      icon="brain"
+      title={t("actionCard.install_skill.title")}
+      why={card.why}
+      detail={installSkillSource(card)}
+      done={
+        installSkillDone(card, skills.data ?? [])
+          ? `${t("actionCard.install_skill.done")}: ${installSkillSource(card)}`
+          : null
+      }
+      action={t("actionCard.install_skill.open")}
+      onAction={() => {
+        // The card's link, or its .zip's Drive id: what the route names to keep its agent (`routeAgent`).
+        const source = card.file?.id ?? card.url ?? "";
+        if (agentId) openedFromCard({ url: source, agentId });
+        const agent = agentId ? `&agent=${encodeURIComponent(agentId)}` : "";
+        router.push(
+          (card.file
+            ? `/settings/skills/new?file=${encodeURIComponent(card.file.id)}&name=${encodeURIComponent(card.file.name)}${agent}`
+            : `/settings/skills/new?url=${encodeURIComponent(source)}${agent}`) as never,
+        );
+      }}
+      blocked=""
+    />
+  );
+}
+
+/** The web's update card: the skills by name, Revisar opening the first one not done (its waiting update first). */
+function UpdateSkills({ card, postedAt }: { card: Extract<Card, { kind: "update_skills" }>; postedAt: string }) {
+  const { t } = useTranslation();
+  const { orgId, org } = useOrg();
+  const skills = useSkills(orgId, true);
+  const rows = card.skillIds.map((id) => {
+    const skill = skills.data?.find((s) => s.id === id);
+    return { id, name: skill?.name ?? "", state: skillUpdateState(skill, postedAt) };
+  });
+  const next = rows.find((r) => r.state === "waiting") ?? rows.find((r) => r.state === "open");
+  const names = rows
+    .map((r) => r.name)
+    .filter(Boolean)
+    .join(", ");
+  return (
+    <OfferShell
+      icon="brain"
+      title={t("actionCard.update_skills.title", { count: rows.length })}
+      why={card.why}
+      detail={names}
+      done={skills.data && !next ? `${t("actionCard.update_skills.done")}: ${names}` : null}
+      action={can(org, "manage_agents") ? t("actionCard.update_skills.review") : null}
+      onAction={() => router.push(`/settings/skills/${next?.id ?? ""}` as never)}
+      blocked={t("actionCard.update_skills.adminOnly")}
+    />
+  );
+}
+
+/**
+ * The web's `VoiceSetupCardView`: the server's owner downloads the speech model to the server's computer in one tap
+ * when it fits there (anything else: Settings › Voice on a computer), anyone else asks the owner.
+ */
+function VoiceSetupOffer({ card }: { card: Extract<Card, { kind: "voice_setup" }> }) {
+  const { t, i18n } = useTranslation();
+  const { orgId } = useOrg();
+  const toast = useToast();
+  const me = useMeId();
+  const settings = useSettings(orgId).data;
+  const owner = settings?.speechOwner ?? null;
+  const isOwner = owner !== null && owner.userId === me;
+  const local = useSpeechLocal(isOwner).data;
+  const install = useInstallSpeechLocal();
+  const ask = useAskAdmins(orgId);
+  const fits = local?.fit === "fits" && local.status.state === "off";
+  const installing = settings?.speechState === "installing";
+  const fail = (e: unknown) => toast({ title: errorText(t, e), icon: "x" });
+  return (
+    <OfferShell
+      icon="mic"
+      title={t("voice.offer.title")}
+      why={card.why}
+      done={settings?.speechState === "ready" ? t("voice.offer.on") : null}
+      action={
+        installing
+          ? null
+          : isOwner && fits
+            ? t("voice.offer.download", { size: formatBytes(i18n.language, local.sizeBytes) })
+            : !isOwner && owner
+              ? t("voice.setup.ask", { name: owner.name })
+              : null
+      }
+      onAction={() =>
+        isOwner
+          ? install.mutate(undefined, {
+              onSuccess: () => toast({ title: t("voice.local.downloadingPhone"), icon: "check" }),
+              onError: fail,
+            })
+          : ask.mutate(
+              { what: "voice" },
+              {
+                onSuccess: () => toast({ title: t("voice.setup.asked", { name: owner?.name ?? "" }), icon: "check" }),
+                onError: fail,
+              },
+            )
+      }
+      blocked={t(
+        installing ? "voice.local.downloading" : isOwner ? "voice.setup.ownerPhone" : "voice.setup.memberTextNoName",
+      )}
+    />
+  );
+}
+
+function OpenScreen({ card }: { card: Extract<Card, { kind: "open_page" }> }) {
+  const { t } = useTranslation();
+  const { orgId, org } = useOrg();
+  const agents = useAgents(orgId);
+  const channels = useChannels(orgId);
+  const page = APP_PAGES[card.page];
+  const title =
+    card.page === "agent"
+      ? (agents.data?.find((a) => a.id === card.agentId)?.name ?? "")
+      : card.page === "channel"
+        ? `#${channels.data?.find((c) => c.id === card.channelId)?.name ?? ""}`
+        : t(page.label as never);
+  const here = appPagePath(page.phone, card);
+  const web = appPagePath(page.web, card);
+  const allowed = !page.may || can(org, page.may);
+  return (
+    <OfferShell
+      icon="out"
+      title={title}
+      why={card.why}
+      done={null}
+      action={allowed && (here || web) ? t(here ? "rightHand.open.open" : "rightHand.open.web") : null}
+      onAction={() => (here ? router.push(here as never) : openWebPath(`/org/${orgId}${web ?? ""}`))}
+      blocked={t("rightHand.open.notAllowed")}
+    />
+  );
+}
+
+/**
+ * An agent's event proposal, as the web's card: who asked (or who configures the workspace) confirms it here, which
+ * creates the event and invites the people, or asks for another time; anyone else reads who confirms it.
+ */
+function CalendarProposalOffer({
+  message,
+  card,
+}: {
+  message: Message;
+  card: Extract<Card, { kind: "calendar_proposal" }>;
+}) {
+  const { t, i18n } = useTranslation();
+  const { orgId, org } = useOrg();
+  const meId = useMeId();
+  const dir = useDirectory();
+  const toast = useToast();
+  const decide = useCalendarProposal(orgId, { channelId: message.channelId, messageId: message.id });
+  const p = card.proposal;
+  if (p.status !== "pending") {
+    const how = t(p.status === "confirmed" ? "calendar.confirmed" : "calendar.proposalDismissed");
+    return (
+      <View>
+        <AskDone done={p.status === "confirmed"} words={`${p.title} · ${how}`} />
+      </View>
+    );
+  }
+  const mine = p.requesterUserId === meId || can(org, "configure");
+  const run = (decision: "confirm" | "dismiss") =>
+    decide.mutate(
+      { proposal: p, decision },
+      { onError: (error) => toast({ title: errorText(t, error, i18n.language), icon: "x" }) },
+    );
+  const requester = p.requesterUserId ? dir.nameOf({ type: "person", id: p.requesterUserId }) : "";
+  return (
+    <AskWaiting
+      forMe={mine}
+      mark="clock"
+      words={p.title}
+      actions={
+        mine ? (
+          <>
+            <EventPillAction
+              primary
+              label={t("calendar.confirm")}
+              disabled={decide.isPending}
+              onPress={() => run("confirm")}
+            />
+            <EventPillAction
+              label={t("calendar.otherTime")}
+              disabled={decide.isPending}
+              onPress={() => run("dismiss")}
+            />
+          </>
+        ) : null
+      }
+      below={
+        <EventPillText>
+          <Text variant="footnote">
+            {t("calendar.proposalDetail", {
+              when: slotText(i18n.language, p.start, p.end),
+              people: joinNames(
+                p.participants.map((a) => dir.nameOf(a)),
+                t,
+              ),
+            })}
+          </Text>
+          {p.note ? (
+            <Text variant="footnote" tone="muted">
+              {p.note}
+            </Text>
+          ) : null}
+          {!mine && requester ? (
+            <Text variant="footnote" tone="muted">
+              {t("calendar.proposalWaits", { name: requester })}
+            </Text>
+          ) : null}
+        </EventPillText>
+      }
+    />
+  );
+}

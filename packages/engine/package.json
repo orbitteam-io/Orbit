@@ -1,0 +1,39 @@
+{
+  "name": "@cyryx-orbit/engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cyryx-orbit/adapters": "workspace:*",
+    "@cyryx-orbit/db": "workspace:*",
+    "@cyryx-orbit/i18n": "workspace:*",
+    "@cyryx-orbit/live": "workspace:*",
+    "@cyryx-orbit/providers": "workspace:*",
+    "@cyryx-orbit/tokens": "workspace:*",
+    "@cyryx-orbit/ui": "workspace:*",
+    "@modelcontextprotocol/sdk": "^1.32.1",
+    "@modelcontextprotocol/server": "2.3.1",
+    "@resvg/resvg-wasm": "2.6.2",
+    "@xmldom/xmldom": "0.9.12",
+    "lib0": "0.2.120",
+    "libpg-query": "17",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "y-protocols": "1.0.7",
+    "yjs": "13.6.33",
+    "yoga-layout": "3.2.1",
+    "zod": "^4.6.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8"
+  },
+  "license": "UNLICENSED"
+}

@@ -1,0 +1,3 @@
+ALTER TABLE "early_access_invitations" ADD COLUMN "invited_by_user_id" text;--> statement-breakpoint
+ALTER TABLE "early_access_invitations" ADD CONSTRAINT "early_access_invitations_invited_by_user_id_users_id_fk" FOREIGN KEY ("invited_by_user_id") REFERENCES "public"."users"("id") ON DELETE set null ON UPDATE no action;--> statement-breakpoint
+CREATE INDEX "early_access_invitations_invited_by" ON "early_access_invitations" USING btree ("invited_by_user_id");

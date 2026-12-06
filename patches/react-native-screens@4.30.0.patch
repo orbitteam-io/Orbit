@@ -1,0 +1,285 @@
+diff --git a/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt b/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt
+index 885c2b0..edbf92f 100644
+--- a/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt
++++ b/android/src/main/java/com/swmansion/rnscreens/bottomsheet/DimmingViewManager.kt
+@@ -17,7 +17,8 @@ class DimmingViewManager(
+     screen: Screen,
+ ) {
+     internal val dimmingView: DimmingView = createDimmingView(screen)
+-    internal val maxAlpha: Float = 0.3f
++    // orbit: a darker scrim than the library's 0.3, so a sheet stands apart from the screen behind it (dark theme).
++    internal val maxAlpha: Float = 0.45f
+     private var dimmingViewCallback: BottomSheetCallback? = null
+ 
+     /**
+diff --git a/common/cpp/react/renderer/components/rnscreens/RNSModalScreenComponentDescriptor.h b/common/cpp/react/renderer/components/rnscreens/RNSModalScreenComponentDescriptor.h
+index bd3decd..3d3a58d 100644
+--- a/common/cpp/react/renderer/components/rnscreens/RNSModalScreenComponentDescriptor.h
++++ b/common/cpp/react/renderer/components/rnscreens/RNSModalScreenComponentDescriptor.h
+@@ -17,18 +17,13 @@ class RNSModalScreenComponentDescriptor final
+     auto &screenShadowNode =
+         static_cast<RNSModalScreenShadowNode &>(shadowNode);
+ 
+-    react_native_assert(
+-        dynamic_cast<YogaLayoutableShadowNode *>(&screenShadowNode));
+-    auto &layoutableShadowNode =
+-        dynamic_cast<YogaLayoutableShadowNode &>(screenShadowNode);
+-
+     auto state =
+         std::static_pointer_cast<const RNSModalScreenShadowNode::ConcreteState>(
+             shadowNode.getState());
+     auto stateData = state->getData();
+ 
+     if (stateData.frameSize.width != 0 && stateData.frameSize.height != 0) {
+-      layoutableShadowNode.setSize(
++      screenShadowNode.setSizeIfChanged(
+           Size{stateData.frameSize.width, stateData.frameSize.height});
+     }
+ 
+diff --git a/common/cpp/react/renderer/components/rnscreens/RNSModalScreenShadowNode.h b/common/cpp/react/renderer/components/rnscreens/RNSModalScreenShadowNode.h
+index af1a193..e0d153c 100644
+--- a/common/cpp/react/renderer/components/rnscreens/RNSModalScreenShadowNode.h
++++ b/common/cpp/react/renderer/components/rnscreens/RNSModalScreenShadowNode.h
+@@ -20,6 +20,25 @@ class JSI_EXPORT RNSModalScreenShadowNode final
+  public:
+   using ConcreteViewShadowNode::ConcreteViewShadowNode;
+ 
++  /**
++   * `setSize`, unless the Yoga style already has this width and height.
++   * `setSize` always marks the Yoga node dirty, and the component descriptor
++   * calls it from `adopt()`, which runs on every clone: every commit under a
++   * screen (a scroll offset, an animated style) would lay out the whole tree
++   * again. An undefined size compares equal to an undefined one, so resetting
++   * it dirties the node only the first time.
++   */
++  void setSizeIfChanged(Size size) const {
++    const auto &style = yogaNode_.style();
++    if (style.dimension(yoga::Dimension::Width) ==
++            yoga::StyleSizeLength::points(size.width) &&
++        style.dimension(yoga::Dimension::Height) ==
++            yoga::StyleSizeLength::points(size.height)) {
++      return;
++    }
++    setSize(size);
++  }
++
+   Point getContentOriginOffset(bool includeTransform) const override;
+   static ShadowNodeTraits BaseTraits() {
+     auto traits = ConcreteViewShadowNode::BaseTraits();
+diff --git a/common/cpp/react/renderer/components/rnscreens/RNSScreenComponentDescriptor.h b/common/cpp/react/renderer/components/rnscreens/RNSScreenComponentDescriptor.h
+index 2389f94..3e4d42f 100644
+--- a/common/cpp/react/renderer/components/rnscreens/RNSScreenComponentDescriptor.h
++++ b/common/cpp/react/renderer/components/rnscreens/RNSScreenComponentDescriptor.h
+@@ -36,11 +36,6 @@ class RNSScreenComponentDescriptor final
+     react_native_assert(dynamic_cast<RNSScreenShadowNode *>(&shadowNode));
+     auto &screenShadowNode = static_cast<RNSScreenShadowNode &>(shadowNode);
+ 
+-    react_native_assert(
+-        dynamic_cast<YogaLayoutableShadowNode *>(&screenShadowNode));
+-    auto &layoutableShadowNode =
+-        static_cast<YogaLayoutableShadowNode &>(screenShadowNode);
+-
+     auto state =
+         std::static_pointer_cast<const RNSScreenShadowNode::ConcreteState>(
+             shadowNode.getState());
+@@ -99,7 +94,7 @@ class RNSScreenComponentDescriptor final
+           FrameCorrectionModes::Mode::FrameHeightCorrection);
+       screenShadowNode.getFrameCorrectionModes().unset(
+           FrameCorrectionModes::Mode::FrameOriginCorrection);
+-      layoutableShadowNode.setSize(
++      screenShadowNode.setSizeIfChanged(
+           Size{stateData.frameSize.width, stateData.frameSize.height});
+     } else if (
+         stateData.frameSize.width == 0 && stateData.frameSize.height == 0) {
+@@ -107,11 +102,11 @@ class RNSScreenComponentDescriptor final
+       // when native orientation changes and react has not been notified yet.
+       // The if condition holds true on first render and when it is reset inside
+       // RNSScreenShadowNodeCommitHook.
+-      layoutableShadowNode.setSize({YGUndefined, YGUndefined});
++      screenShadowNode.setSizeIfChanged({YGUndefined, YGUndefined});
+     }
+ #else
+     if (stateData.frameSize.width != 0 && stateData.frameSize.height != 0) {
+-      layoutableShadowNode.setSize(
++      screenShadowNode.setSizeIfChanged(
+           Size{stateData.frameSize.width, stateData.frameSize.height});
+     }
+ #endif // ANDROID
+diff --git a/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.h b/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.h
+index 93c9f4b..53addf6 100644
+--- a/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.h
++++ b/common/cpp/react/renderer/components/rnscreens/RNSScreenShadowNode.h
+@@ -24,6 +24,25 @@ class JSI_EXPORT RNSScreenShadowNode final : public ConcreteViewShadowNode<
+   using ConcreteViewShadowNode::ConcreteViewShadowNode;
+   using StateData = ConcreteViewShadowNode::ConcreteStateData;
+ 
++  /**
++   * `setSize`, unless the Yoga style already has this width and height.
++   * `setSize` always marks the Yoga node dirty, and the component descriptor
++   * calls it from `adopt()`, which runs on every clone: every commit under a
++   * screen (a scroll offset, an animated style) would lay out the whole tree
++   * again. An undefined size compares equal to an undefined one, so resetting
++   * it dirties the node only the first time.
++   */
++  void setSizeIfChanged(Size size) const {
++    const auto &style = yogaNode_.style();
++    if (style.dimension(yoga::Dimension::Width) ==
++            yoga::StyleSizeLength::points(size.width) &&
++        style.dimension(yoga::Dimension::Height) ==
++            yoga::StyleSizeLength::points(size.height)) {
++      return;
++    }
++    setSize(size);
++  }
++
+ #pragma mark - ShadowNode overrides
+ 
+   Point getContentOriginOffset(bool includeTransform) const override;
+diff --git a/common/cpp/react/renderer/components/rnscreens/RNSStackScreenComponentDescriptor.h b/common/cpp/react/renderer/components/rnscreens/RNSStackScreenComponentDescriptor.h
+index 299e7ba..abab3db 100644
+--- a/common/cpp/react/renderer/components/rnscreens/RNSStackScreenComponentDescriptor.h
++++ b/common/cpp/react/renderer/components/rnscreens/RNSStackScreenComponentDescriptor.h
+@@ -20,18 +20,13 @@ class RNSStackScreenComponentDescriptor final
+     react_native_assert(dynamic_cast<RNSStackScreenShadowNode *>(&shadowNode));
+     auto &screenShadowNode =
+         static_cast<RNSStackScreenShadowNode &>(shadowNode);
+-    react_native_assert(
+-        dynamic_cast<YogaLayoutableShadowNode *>(&screenShadowNode));
+-    auto &layoutableShadowNode =
+-        static_cast<YogaLayoutableShadowNode &>(screenShadowNode);
+-
+     auto state =
+         std::static_pointer_cast<const RNSStackScreenShadowNode::ConcreteState>(
+             shadowNode.getState());
+     auto stateData = state->getData();
+ 
+     if (stateData.frameSize.width != 0 && stateData.frameSize.height != 0) {
+-      layoutableShadowNode.setSize(
++      screenShadowNode.setSizeIfChanged(
+           Size{stateData.frameSize.width, stateData.frameSize.height});
+     }
+ #endif // ANDROID
+diff --git a/common/cpp/react/renderer/components/rnscreens/RNSStackScreenShadowNode.h b/common/cpp/react/renderer/components/rnscreens/RNSStackScreenShadowNode.h
+index 8e64c48..986885e 100644
+--- a/common/cpp/react/renderer/components/rnscreens/RNSStackScreenShadowNode.h
++++ b/common/cpp/react/renderer/components/rnscreens/RNSStackScreenShadowNode.h
+@@ -20,6 +20,25 @@ class JSI_EXPORT RNSStackScreenShadowNode final
+   using ConcreteViewShadowNode::ConcreteViewShadowNode;
+   using StateData = ConcreteViewShadowNode::ConcreteStateData;
+ 
++  /**
++   * `setSize`, unless the Yoga style already has this width and height.
++   * `setSize` always marks the Yoga node dirty, and the component descriptor
++   * calls it from `adopt()`, which runs on every clone: every commit under a
++   * screen (a scroll offset, an animated style) would lay out the whole tree
++   * again. An undefined size compares equal to an undefined one, so resetting
++   * it dirties the node only the first time.
++   */
++  void setSizeIfChanged(Size size) const {
++    const auto &style = yogaNode_.style();
++    if (style.dimension(yoga::Dimension::Width) ==
++            yoga::StyleSizeLength::points(size.width) &&
++        style.dimension(yoga::Dimension::Height) ==
++            yoga::StyleSizeLength::points(size.height)) {
++      return;
++    }
++    setSize(size);
++  }
++
+ #pragma mark - ShadowNode overrides
+ 
+ #ifdef ANDROID
+diff --git a/ios/RNSScreenStack.mm b/ios/RNSScreenStack.mm
+index 5da1196..7769932 100644
+--- a/ios/RNSScreenStack.mm
++++ b/ios/RNSScreenStack.mm
+@@ -597,8 +597,10 @@ RNS_IGNORE_SUPER_CALL_END
+ 
+   // This check is for external modals that are not owned by this stack. They can prevent the dismissal of the modal by
+   // extending RNSDismissibleModalProtocol and returning NO from isDismissible method.
+-  if (![firstModalToBeDismissed conformsToProtocol:@protocol(RNSDismissibleModalProtocol)] ||
+-      [(id<RNSDismissibleModalProtocol>)firstModalToBeDismissed isDismissible]) {
++  BOOL shouldDismissFirstModal = ![firstModalToBeDismissed conformsToProtocol:@protocol(RNSDismissibleModalProtocol)] ||
++      [(id<RNSDismissibleModalProtocol>)firstModalToBeDismissed isDismissible];
++
++  if (shouldDismissFirstModal) {
+     if (firstModalToBeDismissed != nil) {
+       const BOOL firstModalToBeDismissedIsOwned = [firstModalToBeDismissed isKindOfClass:RNSScreen.class];
+       const BOOL firstModalToBeDismissedIsOwnedByThisStack =
+@@ -656,6 +658,33 @@ RNS_IGNORE_SUPER_CALL_END
+         return;
+       }
+     }
++  } else {
++    // Modal is non-dismissible (e.g., third-party modal like TrueSheet)
++    // Check if the external modal provides a presenting controller
++    if (firstModalToBeDismissed != nil) {
++      id<RNSDismissibleModalProtocol> dismissibleModal = (id<RNSDismissibleModalProtocol>)firstModalToBeDismissed;
++      UIViewController *presentingController = nil;
++
++      // Check if the external modal implements the optional method
++      if ([dismissibleModal respondsToSelector:@selector(newPresentingViewController)]) {
++        presentingController = [dismissibleModal newPresentingViewController];
++      }
++
++      // Only handle the non-dismissible modal if it provides a presenting controller
++      if (presentingController != nil) {
++        changeRootController = presentingController;
++
++        // Check if the presenting controller has presented modals that need to be dismissed
++        UIViewController *modalPresentedByController = presentingController.presentedViewController;
++        if (modalPresentedByController != nil && ![modalPresentedByController isBeingDismissed] &&
++            [_presentedModals containsObject:modalPresentedByController]) {
++          // The presenting controller has presented one of our modals
++          // We need to dismiss it before presenting new ones
++          [presentingController dismissViewControllerAnimated:YES completion:finish];
++          return;
++        }
++      }
++    }
+   }
+ 
+   // We didn't detect any controllers for dismissal, thus we start presenting new VCs
+diff --git a/ios/RNSScreenStackHeaderConfig.mm b/ios/RNSScreenStackHeaderConfig.mm
+index e217b24..dfe1117 100644
+--- a/ios/RNSScreenStackHeaderConfig.mm
++++ b/ios/RNSScreenStackHeaderConfig.mm
+@@ -212,7 +212,11 @@ RNS_IGNORE_SUPER_CALL_END
+   [self updateShadowStateWithSize:navigationBar.frame.size
+                        edgeInsets:[self computeEdgeInsetsOfNavigationBar:navigationBar]
+                       frameOrigin:navBarFrameInScreenView.origin];
+-  for (RNSScreenStackHeaderSubview *subview in self.reactSubviews) {
++  // orbit: iterate over a copy, as upstream does after 4.30.1. Updating a subview's shadow state can trigger a
++  // synchronous commit that mounts or unmounts header subviews, which mutates `reactSubviews` while it is still being
++  // enumerated (an NSGenericException that aborts the app). Remove when the dependency carries the fix.
++  // See: https://github.com/software-mansion/react-native-screens/issues/4811
++  for (RNSScreenStackHeaderSubview *subview in [self.reactSubviews copy]) {
+     [subview updateShadowStateInContextOfAncestorView:navigationBar];
+   }
+ }
+diff --git a/ios/integrations/RNSDismissibleModalProtocol.h b/ios/integrations/RNSDismissibleModalProtocol.h
+index dd08f3a..d9f4c94 100644
+--- a/ios/integrations/RNSDismissibleModalProtocol.h
++++ b/ios/integrations/RNSDismissibleModalProtocol.h
+@@ -1,5 +1,7 @@
+ #pragma once
+ 
++#import <UIKit/UIKit.h>
++
+ NS_ASSUME_NONNULL_BEGIN
+ 
+ @protocol RNSDismissibleModalProtocol <NSObject>
+@@ -8,6 +10,13 @@ NS_ASSUME_NONNULL_BEGIN
+ // Use it on your own responsibility, as it can lead to unexpected behavior.
+ - (BOOL)isDismissible;
+ 
++@optional
++// If the modal is non-dismissible, it can optionally provide a view controller
++// that should be used as the presenting controller for subsequent modals.
++// This gives the external modal implementation control over the presentation chain.
++// If not implemented or returns nil, the non-dismissible modal itself will be used.
++- (nullable UIViewController *)newPresentingViewController;
++
+ @end
+ 
+ NS_ASSUME_NONNULL_END

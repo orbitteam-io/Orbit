@@ -1,0 +1,265 @@
+/* The side panel in Orbit's look: the kit's colors (packages/tokens), its 4-step spacing, controls 32/40 high. */
+:root {
+  color-scheme: light dark;
+  --bg: #fbfbfa;
+  --raised: #ffffff;
+  --sunken: #f3f3f0;
+  --line: rgba(23, 23, 22, 0.07);
+  --ink: #151514;
+  --muted: #5c5c58;
+  --agent: #2453cc;
+  --on-agent: #ffffff;
+  --ok: #1f7a45;
+  --danger: #b42a20;
+  font:
+    14px / 1.45 "Geist",
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f0f0e;
+    --raised: #1c1c1b;
+    --sunken: #0a0a09;
+    --line: rgba(255, 255, 255, 0.1);
+    --ink: #efefec;
+    --muted: #a3a39e;
+    --agent: #7fa8ff;
+    --on-agent: #0a1433;
+    --ok: #5fc48a;
+    --danger: #f08a80;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 16px 24px;
+  min-height: 100vh;
+}
+h1 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+p {
+  margin: 0;
+  color: var(--muted);
+}
+.mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  animation: drift 6s ease-in-out infinite;
+}
+@keyframes drift {
+  50% {
+    transform: translateY(-3px) rotate(-3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mark,
+  .dot.on::after {
+    animation: none;
+  }
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 8px;
+}
+.card {
+  background: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: rise 0.24s ease-out;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+.label {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin: 0 0 -4px;
+}
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.grow {
+  flex: 1;
+  min-width: 0;
+}
+.title {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.host {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 16px;
+  overflow-wrap: anywhere;
+}
+button {
+  font: inherit;
+  font-weight: 600;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    transform 0.1s;
+}
+button:hover {
+  background: color-mix(in srgb, var(--ink) 6%, var(--sunken));
+}
+button:active {
+  transform: scale(0.98);
+}
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 2px;
+}
+button.primary {
+  background: var(--agent);
+  color: var(--on-agent);
+  border-color: transparent;
+  width: 100%;
+}
+button.primary:hover {
+  background: color-mix(in srgb, var(--agent) 88%, var(--ink));
+}
+button.small {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 10px;
+  font-size: 13px;
+}
+.link {
+  background: none;
+  border: none;
+  padding: 0;
+  height: auto;
+  color: var(--agent);
+  font-weight: 500;
+}
+.link:hover {
+  background: none;
+  text-decoration: underline;
+}
+.quiet {
+  color: var(--muted);
+}
+input {
+  font: inherit;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--sunken);
+  color: var(--ink);
+  width: 100%;
+}
+.status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--muted);
+  position: relative;
+  flex: none;
+}
+.dot.on {
+  background: var(--ok);
+}
+.dot.on::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid var(--ok);
+  opacity: 0;
+  animation: ping 2.4s ease-out infinite;
+}
+@keyframes ping {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+.problem {
+  color: var(--danger);
+}
+.working {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--agent);
+  font-weight: 600;
+}
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+.foot {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}

@@ -1,0 +1,113 @@
+{
+  "name": {
+    "message": "Orbit for your browser"
+  },
+  "description": {
+    "message": "Let your Orbit agents work in the tabs you share, signed in as you."
+  },
+  "actionTitle": {
+    "message": "Orbit"
+  },
+  "title": {
+    "message": "Let agents use this browser"
+  },
+  "lead": {
+    "message": "Agents work only in tabs you share, signed in as you. You see every step."
+  },
+  "connect": {
+    "message": "Connect to Orbit"
+  },
+  "server": {
+    "message": "Server"
+  },
+  "change": {
+    "message": "Change"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "connectedTo": {
+    "message": "Connected to $A$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "connecting": {
+    "message": "Connecting…"
+  },
+  "offline": {
+    "message": "Not connected"
+  },
+  "reconnect": {
+    "message": "Connect again"
+  },
+  "thisTab": {
+    "message": "This tab"
+  },
+  "share": {
+    "message": "Share this tab"
+  },
+  "stopSharing": {
+    "message": "Stop sharing"
+  },
+  "shared": {
+    "message": "Shared with agents"
+  },
+  "sharedTabs": {
+    "message": "Shared tabs"
+  },
+  "none": {
+    "message": "No tab shared yet. Open a site and share it here."
+  },
+  "stop": {
+    "message": "Stop"
+  },
+  "working": {
+    "message": "$A$ is working in this tab",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      }
+    }
+  },
+  "workingIn": {
+    "message": "$A$ is working in $B$",
+    "placeholders": {
+      "a": {
+        "content": "$1"
+      },
+      "b": {
+        "content": "$2"
+      }
+    }
+  },
+  "unlink": {
+    "message": "Disconnect this browser"
+  },
+  "cantShare": {
+    "message": "Agents can't use this page. Open a website to share it."
+  },
+  "problemUnlinked": {
+    "message": "This browser was removed in Orbit. Connect again to use it."
+  },
+  "problemClosed": {
+    "message": "This workspace can't use agents right now."
+  },
+  "problemCode": {
+    "message": "The connect code expired. Connect again."
+  },
+  "problemServer": {
+    "message": "Can't reach the server. Check the address and your connection."
+  },
+  "problemAddress": {
+    "message": "Type a full https address, like app.orbitteam.io"
+  },
+  "problemNotWeb": {
+    "message": "Agents can only use web pages (https)."
+  }
+}

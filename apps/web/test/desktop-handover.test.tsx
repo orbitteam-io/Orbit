@@ -1,0 +1,181 @@
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
+import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+
+setupDom();
+
+import type { AppNotification } from "@cyryx-orbit/client";
+import { act, cleanup, fireEvent } from "@testing-library/react";
+import { createI18n } from "@/i18n";
+import { desktopNotice } from "@/lib/desktop";
+import { createFakeApi, seedState } from "./fake-api";
+import { createFakeAuth } from "./fake-auth";
+import { renderApp, screen, settle } from "./render";
+
+/**
+ * The desktop app's window, opened on a server by a connect link with a one-time sign-in (ADR 0066): the page
+ * takes the token out of the address at once and trades it for a session of the window's own.
+ */
+
+const TOKEN = "Qm9vdHN0cmFwLXRva2VuLTEyMzQ1Njc4OTBhYmNkZWY";
+
+afterEach(() => {
+  cleanup();
+  window.history.replaceState(null, "", "/");
+});
+
+function recordAssign() {
+  const urls: string[] = [];
+  const spy = spyOn(window.location, "assign").mockImplementation((url: string | URL) => {
+    urls.push(String(url));
+  });
+  return { urls, restore: () => spy.mockRestore() };
+}
+
+describe("/desktop/handover", () => {
+  test("the token is traded once and leaves the address; then the app opens signed in", async () => {
+    const assign = recordAssign();
+    const { auth, calls } = createFakeAuth();
+    try {
+      window.history.replaceState(null, "", `/desktop/handover#token=${TOKEN}`);
+      await renderApp(`/desktop/handover#token=${TOKEN}`, { api: createFakeApi(seedState({ me: null })), auth });
+      await settle(6);
+      expect(calls.filter((c) => c.method === "signInOneTime")).toEqual([{ method: "signInOneTime", args: [TOKEN] }]);
+      expect(window.location.hash).toBe("");
+      expect(assign.urls).toEqual(["/"]);
+    } finally {
+      assign.restore();
+    }
+  });
+
+  test("an expired or used code says so, and leads to the sign-in", async () => {
+    const assign = recordAssign();
+    const { auth } = createFakeAuth({ oneTime: { ok: false, status: 401, message: "expired" } });
+    try {
+      window.history.replaceState(null, "", `/desktop/handover#token=${TOKEN}`);
+      await renderApp(`/desktop/handover#token=${TOKEN}`, { api: createFakeApi(seedState({ me: null })), auth });
+      await settle(6);
+      expect(screen().getByRole("heading").textContent).toBe("O código expirou ou já foi usado.");
+      await act(async () => fireEvent.click(screen().getByRole("button", { name: "Continuar" })));
+      expect(assign.urls).toEqual(["/login"]);
+    } finally {
+      assign.restore();
+    }
+  });
+
+  test("after the app signed the window in again from a page, it goes back there once, and notes the sign-in", async () => {
+    const assign = recordAssign();
+    const { auth } = createFakeAuth();
+    const back = (to: string, at = Date.now()) =>
+      sessionStorage.setItem("orbit.thisMac.return", JSON.stringify({ to, at }));
+    try {
+      back("/org/acme/settings/general?delete=1");
+      window.history.replaceState(null, "", `/desktop/handover#token=${TOKEN}`);
+      await renderApp(`/desktop/handover#token=${TOKEN}`, { api: createFakeApi(seedState({ me: null })), auth });
+      await settle(6);
+      expect(assign.urls).toEqual(["/org/acme/settings/general?delete=1"]);
+      expect(sessionStorage.getItem("orbit.thisMac.return")).toBeNull();
+      expect(Date.now() - Number(sessionStorage.getItem("orbit.thisMac.signedInAt"))).toBeLessThan(60_000);
+
+      // Older than the app's sign-in lasts, or another site's: the app's first page.
+      for (const stale of [
+        () => back("/org/acme/settings?delete=1", Date.now() - 4 * 60_000),
+        () => back("//evil.example.com"),
+      ]) {
+        cleanup();
+        stale();
+        window.history.replaceState(null, "", `/desktop/handover#token=${TOKEN}`);
+        await renderApp(`/desktop/handover#token=${TOKEN}`, { api: createFakeApi(seedState({ me: null })), auth });
+        await settle(6);
+      }
+      expect(assign.urls.slice(1)).toEqual(["/", "/"]);
+    } finally {
+      assign.restore();
+      sessionStorage.clear();
+    }
+  });
+
+  test("no token, or not one: nothing is traded", async () => {
+    const { auth, calls } = createFakeAuth();
+    window.history.replaceState(null, "", "/desktop/handover#token=<script>");
+    await renderApp("/desktop/handover#token=<script>", { api: createFakeApi(seedState({ me: null })), auth });
+    await settle(6);
+    expect(calls.some((c) => c.method === "signInOneTime")).toBe(false);
+    expect(screen().getByRole("heading").textContent).toBe("O código expirou ou já foi usado.");
+  });
+});
+
+describe("the desktop app's notifications", () => {
+  const t = createI18n("en").t;
+  const n = (over: Partial<AppNotification>): AppNotification =>
+    ({
+      id: "n1",
+      kind: "mention",
+      waiting: false,
+      actors: [],
+      count: 1,
+      source: {},
+      latest: { text: "Can you  look at\nthe report?" },
+      readAt: null,
+      doneAt: null,
+      snoozedUntil: null,
+      createdAt: "",
+      updatedAt: "",
+      ...over,
+    }) as AppNotification;
+
+  test("its click opens the message itself, where the inbox would open it", () => {
+    const fromAgent = { actors: [{ type: "agent" as const, id: "ag_kepler" }] };
+    expect(
+      desktopNotice(t, "o1", n({ kind: "agent_reply", ...fromAgent, source: { dmId: "d1", messageId: "m9" } }))?.path,
+    ).toBe("/org/o1/c/d1?m=m9");
+    expect(desktopNotice(t, "o1", n({ source: { channelId: "c1", threadId: "t1", messageId: "m9" } }))?.path).toBe(
+      "/org/o1/threads/t1?m=m9",
+    );
+    expect(desktopNotice(t, "o1", n({ source: { channelId: "c1", messageId: "m9" } }))?.path).toBe("/org/o1/c/c1?m=m9");
+    expect(desktopNotice(t, "o1", n({ kind: "approval", source: { approvalId: "ap1" } }))?.path).toBe(
+      "/org/o1/approvals?open=ap1",
+    );
+  });
+
+  test("what a phone would get pushed, new and unread; with no page of its own, the inbox", () => {
+    expect(desktopNotice(t, "o1", n({}))).toEqual({
+      title: "You were mentioned",
+      body: "Can you look at the report?",
+      path: "/org/o1/notifications",
+    });
+    expect(
+      desktopNotice(t, "o1", n({ kind: "approval", latest: { title: "Deploy to production", text: "why" } })),
+    ).toMatchObject({ title: "An approval is waiting for you", body: "Deploy to production" });
+    expect(desktopNotice(t, "o1", n({ kind: "issue_status", waiting: true }))).toMatchObject({
+      title: "Something is waiting for you",
+    });
+    expect(desktopNotice(t, "o1", n({ latest: { text: "x".repeat(400) } }))?.body).toHaveLength(180);
+  });
+
+  test("someone's agent on a phone of mine: who, what for whom, the phone's page and its Stop", () => {
+    const inUse = n({
+      kind: "device.in_use",
+      actors: [{ type: "agent", id: "ag_lyra" }],
+      source: { phoneId: "p-1", machineId: "m-1", userId: "u_rigel", label: "Pixel 8" },
+      latest: { title: "Rigel Tanaka", text: "Recording a test video" },
+    });
+    expect(desktopNotice(t, "o1", inUse, (id) => (id === "ag_lyra" ? "Lyra" : undefined))).toEqual({
+      title: "Lyra is using Pixel 8",
+      body: "Recording a test video for Rigel",
+      path: "/org/o1/settings/devices/phones/p-1",
+      phoneId: "p-1",
+    });
+    // An agent this page doesn't know yet, and nothing said about what it does.
+    expect(desktopNotice(t, "o1", n({ ...inUse, latest: { title: "Rigel Tanaka" } }))).toMatchObject({
+      title: "An agent is using Pixel 8",
+      body: "For Rigel",
+    });
+  });
+
+  test("merged into one already shown, read, done, or not worth a notification: none", () => {
+    expect(desktopNotice(t, "o1", n({ count: 2 }))).toBeNull();
+    expect(desktopNotice(t, "o1", n({ readAt: "2026-10-25T10:00:00Z" }))).toBeNull();
+    expect(desktopNotice(t, "o1", n({ doneAt: "2026-10-25T10:00:00Z" }))).toBeNull();
+    expect(desktopNotice(t, "o1", n({ kind: "thread_reply" }))).toBeNull();
+  });
+});

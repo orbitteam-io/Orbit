@@ -1,0 +1,132 @@
+/* A CLI its computer fetches (CliFetchLine, ADR 0228 §6): the words, the kit's meter under them, then "Tentar de novo".
+   Its own sheet: the line shows in the agent's brain settings and in Contas de IA, which load different sheets. */
+.cli-fetch {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.cli-fetch .ac-meter {
+  width: 100%;
+}
+/* Under the meter: why it downloads, that it's once, and that the next step waits for it. */
+.cli-fetch__why {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: var(--text-sm);
+}
+/* The download as an Orbit crossing (CliTrip): Overview's night band, its sun and dashed orbit; the agent rides from
+   the sun to its computer carrying the maker's mark. */
+.cli-trip {
+  position: relative;
+  width: 100%;
+  height: 112px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: #fff;
+  background:
+    radial-gradient(50% 120% at 8% 110%, color-mix(in oklab, #ffb547 30%, transparent), transparent 62%),
+    radial-gradient(60% 120% at 92% 100%, color-mix(in oklab, var(--agent) 34%, transparent), transparent 70%), #0b0b14;
+}
+.cli-trip__stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0.8;
+  --stars: #fff;
+}
+.cli-trip__ring {
+  position: absolute;
+  left: 50%;
+  top: 132%;
+  width: 80%;
+  height: 210%;
+  translate: -50% -50%;
+  border: 1px dashed rgb(255 255 255 / 0.2);
+  border-radius: 50%;
+}
+.cli-trip__sun,
+.cli-trip__home {
+  position: absolute;
+  bottom: -14px;
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+.cli-trip__sun {
+  left: calc(10% - 32px);
+  background: radial-gradient(circle at 40% 35%, #ffe0a0, #ffb547 55%, #e8771f);
+  box-shadow: 0 0 48px 10px rgb(255 181 71 / 0.32);
+  animation: cli-trip-glow 3.2s ease-in-out infinite;
+}
+.cli-trip__home {
+  right: calc(10% - 32px);
+  display: grid;
+  place-items: start center;
+  padding-top: 12px;
+  background: radial-gradient(circle at 36% 30%, rgb(255 255 255 / 0.4), transparent 45%), var(--agent);
+  box-shadow: 0 0 40px color-mix(in oklab, var(--agent) 55%, transparent);
+}
+.cli-trip__rider {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 0;
+  height: 0;
+}
+.cli-trip__rider > .ac-avatar,
+.cli-trip__comet {
+  position: absolute;
+  translate: -50% -50%;
+  animation: cli-trip-bob 2.4s ease-in-out infinite;
+}
+.cli-trip__comet {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 0 14px 4px color-mix(in oklab, var(--agent) 70%, transparent),
+    -14px 4px 18px 2px rgb(255 255 255 / 0.18);
+}
+.cli-trip__cargo {
+  position: absolute;
+  left: 8px;
+  top: -26px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+  animation: cli-trip-bob 2.4s ease-in-out infinite reverse;
+}
+.cli-trip__tag {
+  position: absolute;
+  left: 0;
+  top: 22px;
+  translate: -50% 0;
+  padding: 1px 8px;
+  border: 1px solid rgb(255 181 71 / 0.45);
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.55);
+  color: #ffc56b;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@keyframes cli-trip-glow {
+  50% {
+    box-shadow: 0 0 64px 16px rgb(255 181 71 / 0.42);
+  }
+}
+@keyframes cli-trip-bob {
+  50% {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cli-trip__sun,
+  .cli-trip__rider > .ac-avatar,
+  .cli-trip__comet,
+  .cli-trip__cargo {
+    animation: none;
+  }
+}

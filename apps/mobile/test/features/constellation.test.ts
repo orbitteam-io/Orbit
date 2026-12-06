@@ -1,0 +1,245 @@
+import { describe, expect, test } from "bun:test";
+import type { Memory, WikiGraph } from "@cyryx-orbit/client";
+import {
+  aroundStar,
+  fitStars,
+  frameStars,
+  linkCount,
+  linksOutOf,
+  MAP_MEMORIES,
+  memoryMap,
+  mostLinked,
+  namedStars,
+  pagesMap,
+  pixelsAlong,
+  placeStars,
+  ringAround,
+  strongest,
+  wikiMap,
+} from "../../src/features/constellation/logic";
+import { agentFilters, justLearned, mostUsed, searchMemories } from "../../src/features/memory/logic";
+
+const NOW = Date.UTC(2026, 10, 1, 12);
+const agents = [
+  { id: "alya", name: "Alya" },
+  { id: "argo", name: "Argo" },
+];
+
+function memory(over: Partial<Memory> & { id: string; agentId: string }): Memory {
+  return {
+    kind: "fact",
+    text: `Text of ${over.id}`,
+    source: "",
+    uses: 0,
+    lastUsedAt: null,
+    pinned: false,
+    archived: false,
+    lowTrust: false,
+    verified: false,
+    supersedes: null,
+    editedByUserId: null,
+    updatedAt: "2026-10-30T10:00:00.000Z",
+    ...over,
+  };
+}
+
+describe("the memory sky", () => {
+  test("each agent tied to what it knows; archived and gone agents stay out; a link used today is lit", () => {
+    const map = memoryMap(
+      [
+        memory({ id: "m1", agentId: "alya", uses: 3, lastUsedAt: new Date(NOW - 3_600_000).toISOString() }),
+        memory({ id: "m2", agentId: "alya", archived: true }),
+        memory({ id: "m3", agentId: "gone" }),
+        memory({ id: "m4", agentId: "argo", lastUsedAt: new Date(NOW - 3 * 86_400_000).toISOString() }),
+      ],
+      agents,
+      NOW,
+    );
+    expect(map.stars.map((s) => s.id).sort()).toEqual(["alya", "argo", "m1", "m4"]);
+    expect(map.links).toEqual([
+      { from: "alya", to: "m1", recent: true },
+      { from: "argo", to: "m4", recent: false },
+    ]);
+  });
+
+  test("draws only the most used when there are many", () => {
+    const many = Array.from({ length: MAP_MEMORIES + 5 }, (_, i) => memory({ id: `m${i}`, agentId: "alya", uses: i }));
+    const map = memoryMap(many, agents, NOW);
+    expect(map.stars.filter((s) => s.kind === "memory")).toHaveLength(MAP_MEMORIES);
+    expect(map.stars.some((s) => s.id === "m0")).toBe(false);
+  });
+});
+
+describe("the wiki sky", () => {
+  const graph: WikiGraph = {
+    nodes: [
+      { slug: "a", title: "A", folder: "Eng", tags: [] },
+      { slug: "b", title: "B", folder: "", tags: [] },
+    ],
+    edges: [
+      { from: "a", to: "b" },
+      { from: "a", to: "deleted" },
+    ],
+  };
+
+  test("pages, their links, and who read them", () => {
+    const map = wikiMap(graph, [{ slug: "a", total: 4, agents: [{ agentId: "alya", count: 4 }] }], agents);
+    expect(map.stars.map((s) => s.id)).toEqual(["alya", "a", "b"]);
+    expect(map.stars.find((s) => s.id === "a")?.weight).toBe(4);
+    expect(map.links).toEqual([
+      { from: "a", to: "b", recent: false },
+      { from: "alya", to: "a", recent: true },
+    ]);
+  });
+
+  test("around a page: only what touches it", () => {
+    const map = wikiMap(graph, [{ slug: "a", total: 1, agents: [{ agentId: "alya", count: 1 }] }], agents);
+    expect(aroundStar(map, "b").stars.map((s) => s.id)).toEqual(["a", "b"]);
+  });
+});
+
+describe("drawing it", () => {
+  const map = memoryMap(
+    Array.from({ length: 12 }, (_, i) => memory({ id: `m${i}`, agentId: i % 2 ? "alya" : "argo", uses: i })),
+    agents,
+    NOW,
+  );
+
+  test("the same map always lands the same way, inside the world", () => {
+    const at = placeStars(map);
+    expect(placeStars(map)).toEqual(at);
+    expect(at.size).toBe(map.stars.length);
+  });
+
+  test("names never cover each other and the selected always shows", () => {
+    const at = new Map([
+      ["alya", { x: 100, y: 100 }],
+      ["argo", { x: 400, y: 400 }],
+      ["m0", { x: 110, y: 110 }],
+      ["m1", { x: 400, y: 100 }],
+    ]);
+    const small = {
+      stars: map.stars.filter((s) => at.has(s.id)),
+      links: [],
+    };
+    const named = namedStars(small, at, "m0");
+    expect(named.has("m0")).toBe(true);
+    expect(named.has("alya")).toBe(false);
+    expect(named.has("m1")).toBe(true);
+  });
+
+  test("a sky only to look at frames every star", () => {
+    const at = new Map([
+      ["a", { x: 56, y: 56 }],
+      ["b", { x: 284, y: 284 }],
+    ]);
+    const { zoom, center } = frameStars(at, 343, 170);
+    expect(center).toEqual({ x: 170, y: 170 });
+    expect(228 * zoom).toBeLessThanOrEqual(170 - 96);
+  });
+
+  test("the ring has twelve squares around the star", () => {
+    const ring = ringAround({ x: 100, y: 100 }, 14);
+    expect(ring).toHaveLength(12);
+    expect(ring[0]).toEqual({ x: 113, y: 99 });
+  });
+
+  test("a line is small squares on a 2-point grid", () => {
+    const line = pixelsAlong({ x: 0, y: 0 }, { x: 40, y: 0 });
+    expect(line.length).toBeGreaterThan(5);
+    expect(line.every((p) => p.x % 2 === 0)).toBe(true);
+  });
+});
+
+describe("the lists under the sky", () => {
+  const list = [
+    memory({
+      id: "m1",
+      agentId: "alya",
+      uses: 2,
+      text: "Deploy depois das 18h",
+      updatedAt: "2026-10-30T10:00:00.000Z",
+    }),
+    memory({ id: "m2", agentId: "alya", uses: 0, updatedAt: "2026-10-31T10:00:00.000Z" }),
+    memory({ id: "m3", agentId: "argo", uses: 9, updatedAt: "2026-10-29T10:00:00.000Z" }),
+  ];
+
+  test("a filter per agent that knows something, who knows most first", () => {
+    expect(agentFilters(list, [...agents, { id: "tycho", name: "Tycho" }], "Tudo")).toEqual([
+      { key: "all", label: "Tudo" },
+      { key: "alya", label: "Alya", count: 2 },
+      { key: "argo", label: "Argo", count: 1 },
+    ]);
+  });
+
+  test("newest, most used (what was never used stays out), and search", () => {
+    expect(justLearned(list).map((m) => m.id)).toEqual(["m2", "m1", "m3"]);
+    expect(mostUsed(list).map((m) => m.id)).toEqual(["m3", "m1"]);
+    expect(searchMemories(list, "DEPLOY").map((m) => m.id)).toEqual(["m1"]);
+  });
+
+  test("search finds a memory by its plain summary too", () => {
+    const summed = memory({
+      id: "m9",
+      agentId: "alya",
+      text: "supabase secrets set KEY",
+      summary: "Gravar senhas sem expô-las",
+    });
+    expect(searchMemories([...list, summed], "senhas").map((m) => m.id)).toEqual(["m9"]);
+  });
+});
+
+describe("the wiki's graph, as the web draws it", () => {
+  const graph: WikiGraph = {
+    nodes: [
+      { slug: "a", title: "Alpha", folder: "Produto", tags: [], agentId: "alya" },
+      { slug: "b", title: "Beta", folder: "", tags: [] },
+      { slug: "c", title: "Gama", folder: "Produto/Vendas", tags: [] },
+      { slug: "d", title: "Delta", folder: "", tags: [] },
+    ],
+    edges: [
+      { from: "a", to: "b" },
+      { from: "a", to: "c" },
+      { from: "c", to: "a" },
+      { from: "b", to: "b" },
+      { from: "a", to: "gone" },
+    ],
+  };
+
+  test("only pages and their links, each as heavy as it is linked, an agent's page with its agent", () => {
+    const map = pagesMap(graph);
+    expect(map.stars.every((s) => s.kind === "page")).toBe(true);
+    expect(map.links).toHaveLength(3);
+    expect(map.stars.find((s) => s.id === "a")).toMatchObject({ weight: 3, agentId: "alya" });
+    expect(map.stars.find((s) => s.id === "b")?.agentId).toBeUndefined();
+    expect(mostLinked(map)).toBe("a");
+    expect(linkCount(map, "c")).toBe(2);
+    expect(mostLinked({ stars: [], links: [] })).toBeNull();
+  });
+
+  test("what a page links to, each once, never itself", () => {
+    expect(linksOutOf(graph, "a")).toEqual(["b", "c", "gone"]);
+    expect(linksOutOf(graph, "b")).toEqual([]);
+  });
+
+  test("a big wiki's small sky keeps its most linked pages and only their links", () => {
+    const map = strongest(pagesMap(graph), 2);
+    expect(map.stars.map((s) => s.id).sort()).toEqual(["a", "c"]);
+    expect(map.links.every((l) => ["a", "c"].includes(l.from) && ["a", "c"].includes(l.to))).toBe(true);
+    expect(strongest(pagesMap(graph), 10).stars).toHaveLength(4);
+  });
+
+  test("a still sky spreads over its window, room for names at the edges, a lone star in the middle", () => {
+    const at = fitStars(
+      new Map([
+        ["a", { x: 0, y: 0 }],
+        ["b", { x: 100, y: 50 }],
+      ]),
+      360,
+      220,
+    );
+    expect(at.get("a")).toEqual({ x: 60, y: 28 });
+    expect(at.get("b")).toEqual({ x: 300, y: 180 });
+    expect(fitStars(new Map([["a", { x: 7, y: 7 }]]), 360, 220).get("a")).toEqual({ x: 180, y: 104 });
+  });
+});

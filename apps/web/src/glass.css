@@ -1,0 +1,452 @@
+/*
+ * Orbit glass: the app floats over deep space. The frame's big surfaces (bars, both sides, the work area) are panes of
+ * glass, blurred and lit along their rim; cards are a thinner pane; the composer is the thickest lens. Look only: no
+ * size, place or control changes. Unlayered and one class stronger than a page's own sheet, so it wins there too.
+ * A system that asks for less transparency gets solid surfaces.
+ */
+:root {
+  --lg-blur: blur(28px) saturate(170%);
+  --lg-blur-thin: blur(14px) saturate(150%);
+}
+[data-theme="dark"] {
+  /* Deep space's two tones, never the kit's spacing tokens (`--space-*`, tokens.css). */
+  --deep-0: #05060d;
+  --deep-1: #0a0c1a;
+  --lg-pane: rgba(14, 16, 28, 0.46);
+  --lg-side: rgba(6, 7, 16, 0.42);
+  --lg-card: rgba(255, 255, 255, 0.055);
+  --lg-card-2: rgba(255, 255, 255, 0.085);
+  --lg-well: rgba(0, 0, 0, 0.28);
+  --lg-rim: rgba(255, 255, 255, 0.13);
+  --lg-rim-soft: rgba(255, 255, 255, 0.07);
+  --lg-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  --lg-drop: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0) 42%);
+  --lg-float: rgba(17, 19, 36, 0.8);
+  --lg-float-rim: rgba(255, 255, 255, 0.14);
+  --lg-float-drop: 0 32px 72px -24px rgba(0, 0, 0, 0.85);
+  --lg-float-light: radial-gradient(120% 90px at 50% 0%, rgba(122, 104, 255, 0.16), transparent);
+  --lg-scrim: radial-gradient(120% 100% at 50% 30%, rgba(10, 14, 34, 0.5), rgba(3, 4, 10, 0.72));
+}
+[data-theme="light"] {
+  --deep-0: #eef1fb;
+  --deep-1: #f7f5fb;
+  --lg-pane: rgba(255, 255, 255, 0.58);
+  --lg-side: rgba(255, 255, 255, 0.38);
+  --lg-card: rgba(255, 255, 255, 0.62);
+  --lg-card-2: rgba(255, 255, 255, 0.8);
+  --lg-well: rgba(20, 24, 60, 0.05);
+  --lg-rim: rgba(255, 255, 255, 0.9);
+  --lg-rim-soft: rgba(20, 24, 60, 0.08);
+  --lg-shine: inset 0 1px 0 rgba(255, 255, 255, 0.95), inset 0 0 0 1px rgba(20, 24, 60, 0.06);
+  --lg-drop: 0 18px 40px -22px rgba(30, 40, 90, 0.28);
+  --lg-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 42%);
+  --lg-float: rgba(255, 255, 255, 0.84);
+  --lg-float-rim: rgba(20, 24, 60, 0.1);
+  --lg-float-drop: 0 32px 72px -28px rgba(30, 40, 90, 0.4);
+  --lg-float-light: radial-gradient(120% 90px at 50% 0%, rgba(106, 88, 240, 0.09), transparent);
+  --lg-scrim: radial-gradient(120% 100% at 50% 30%, rgba(40, 48, 110, 0.18), rgba(14, 18, 50, 0.34));
+}
+
+/* Space itself: two nebulae in the workspace's accent, a far glow, and three sizes of stars. */
+html {
+  background-color: var(--deep-0);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255, 255, 255, 0.75) 50%, transparent 51%),
+    radial-gradient(1px 1px at 71% 9%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 38% 62%, rgba(255, 255, 255, 0.7) 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 47%, rgba(255, 255, 255, 0.55) 50%, transparent 51%),
+    radial-gradient(1px 1px at 55% 84%, rgba(255, 255, 255, 0.6) 50%, transparent 51%),
+    radial-gradient(2px 2px at 24% 88%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 78%, rgba(255, 255, 255, 0.65) 50%, transparent 51%),
+    radial-gradient(1px 1px at 5% 55%, rgba(255, 255, 255, 0.5) 50%, transparent 51%),
+    linear-gradient(160deg, var(--deep-1), var(--deep-0) 60%);
+  background-size:
+    420px 380px,
+    510px 430px,
+    370px 460px,
+    610px 520px,
+    450px 390px,
+    700px 640px,
+    530px 470px,
+    390px 350px,
+    auto;
+  background-attachment: fixed;
+}
+html body {
+  background: transparent;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: -12vh -12vw;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(60vw 46vh at 76% 4%, color-mix(in srgb, var(--agent) 52%, transparent), transparent 70%),
+    radial-gradient(52vw 50vh at 12% 96%, color-mix(in srgb, #b06cff 42%, transparent), transparent 70%),
+    radial-gradient(40vw 34vh at 52% 58%, color-mix(in srgb, #2fd6c8 14%, transparent), transparent 72%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  body::before {
+    animation: lg-drift 48s ease-in-out infinite alternate;
+  }
+}
+@keyframes lg-drift {
+  from {
+    transform: translate3d(-3vw, -2vh, 0) scale(1);
+  }
+  to {
+    transform: translate3d(4vw, 3vh, 0) scale(1.08);
+  }
+}
+[data-theme="light"] body::before {
+  opacity: 0.55;
+}
+html[data-theme="light"] {
+  background-image: linear-gradient(160deg, var(--deep-1), var(--deep-0) 60%);
+  background-size: auto;
+}
+
+/* The frame: bars and both sides are the darkest glass, the work area a lighter pane floating on it. */
+:root .shell,
+:root .shell__work {
+  background: transparent;
+}
+:root .shell__top,
+:root .titlebar,
+:root .sidebar,
+:root .needs {
+  background: var(--lg-side);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+:root .shell__top {
+  box-shadow: inset 0 -1px 0 var(--lg-rim-soft);
+}
+/*
+ * The top bar is a strip of night sky: two layers of tiny stars that drift slowly sideways at different speeds and
+ * twinkle, behind the bar's contents and never over them. Look only: nothing to press, no size change. Light theme:
+ * the same sky, faint. Still under reduced motion.
+ */
+:root .shell__top {
+  --top-star: rgba(255, 255, 255, 0.85);
+  --top-star-dim: rgba(255, 255, 255, 0.45);
+  isolation: isolate;
+}
+[data-theme="light"] .shell__top {
+  --top-star: rgba(48, 58, 140, 0.32);
+  --top-star-dim: rgba(48, 58, 140, 0.18);
+}
+:root .shell__top::before,
+:root .shell__top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+:root .shell__top::before {
+  background-image:
+    radial-gradient(1px 1px at 8% 30%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 72%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 46% 22%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 64%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 38%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 94% 80%, var(--top-star) 50%, transparent 51%);
+  background-size: 360px 100%;
+  background-repeat: repeat-x;
+}
+:root .shell__top::after {
+  background-image:
+    radial-gradient(1px 1px at 15% 55%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 15%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 57% 85%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 25%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 89% 60%, var(--top-star-dim) 50%, transparent 51%);
+  background-size: 240px 100%;
+  background-repeat: repeat-x;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .shell__top::before {
+    animation:
+      top-stars-near 160s linear infinite,
+      top-stars-twinkle 5.5s ease-in-out infinite alternate;
+  }
+  :root .shell__top::after {
+    animation:
+      top-stars-far 260s linear infinite,
+      top-stars-twinkle 8s ease-in-out 1.5s infinite alternate-reverse;
+  }
+}
+@keyframes top-stars-near {
+  to {
+    background-position: -360px 0;
+  }
+}
+@keyframes top-stars-far {
+  to {
+    background-position: -240px 0;
+  }
+}
+@keyframes top-stars-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+:root .shell__pages {
+  background: var(--lg-pane);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine),
+    var(--lg-drop);
+}
+:root .shell__main,
+:root .members-side,
+:root .cal-page {
+  background: transparent;
+}
+:root .channel__header {
+  background: var(--lg-sheen);
+  box-shadow: inset 0 -1px 0 var(--lg-rim-soft);
+}
+:root .members-side {
+  box-shadow: inset 1px 0 0 var(--lg-rim-soft);
+}
+
+/*
+ * A channel's header: its mark on a small lit planet, the topic a quiet pill of glass beside the name, and the header's
+ * glyphs held together in one capsule of glass. Look only: the boxes keep their sizes and gaps.
+ */
+:root .channel__title-hash.ac-icon {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 5px;
+  border-radius: 50%;
+  color: #fff;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.45), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--agent) 80%, #fff), color-mix(in srgb, var(--orbit-glow) 85%, #000));
+  box-shadow:
+    inset 0 -2px 3px rgba(0, 0, 0, 0.25),
+    0 4px 12px -4px color-mix(in srgb, var(--orbit-glow) 70%, transparent);
+}
+:root .channel__head-text .channel__topic > span {
+  align-self: center;
+  margin-left: 2px;
+  padding: 0 10px;
+  line-height: 24px;
+  border-radius: 999px;
+  background: var(--lg-card);
+  box-shadow:
+    inset 0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine);
+  font-size: 12.5px;
+}
+:root .channel__acts {
+  padding: 2px var(--space-1);
+  border-radius: 999px;
+  background: var(--lg-card);
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine);
+}
+:root .channel__acts > .channel__icon.ac-btn:last-child {
+  margin-right: 0;
+}
+:root .channel__icon.ac-btn:hover {
+  color: var(--ink);
+}
+
+/* "Your call": its signal a small radar while something waits, each row a thin pane. */
+:root .needs__head {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+:root .needs__dot[data-on] {
+  background: var(--orbit-glow);
+  box-shadow: 0 0 8px var(--orbit-glow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .needs__dot[data-on] {
+    animation: needs-radar 2.4s ease-out infinite;
+  }
+}
+@keyframes needs-radar {
+  0% {
+    box-shadow:
+      0 0 8px var(--orbit-glow),
+      0 0 0 0 color-mix(in srgb, var(--orbit-glow) 55%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 8px var(--orbit-glow),
+      0 0 0 9px transparent;
+  }
+}
+:root .needs__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  text-align: center;
+  line-height: 20px;
+  color: #fff;
+  background: color-mix(in srgb, var(--orbit-glow) 70%, transparent);
+}
+:root .needs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+:root .needs__list .home-row {
+  border-top: 0;
+  border-radius: 12px;
+  background: var(--lg-sheen), var(--lg-card);
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine);
+}
+
+/* The command bar and a sidebar's open row: pills of glass. */
+:root .shell__command {
+  background: var(--lg-card);
+  border-color: var(--lg-rim);
+  border-radius: 999px;
+  box-shadow: var(--lg-shine);
+}
+:root .sidebar__item.active {
+  background: var(--lg-card-2);
+  box-shadow:
+    var(--lg-shine),
+    0 0 0 1px var(--lg-rim-soft);
+}
+
+/* Cards: a thin pane with a lit top edge. */
+:root .rq,
+:root .setup-cl,
+:root .ac-card,
+:root .list-card,
+:root .home-continue,
+:root .home-gauge,
+:root .team-star,
+:root .wb-pill {
+  background: var(--lg-sheen), var(--lg-card);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine),
+    var(--lg-drop);
+}
+:root .tp-agent,
+:root .ac-input {
+  background: var(--lg-well);
+}
+
+/* The composer: the thickest lens on the page. */
+:root .ac-composer {
+  background: var(--lg-sheen), var(--lg-card-2);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+  border-radius: 22px;
+  box-shadow:
+    0 0 0 1px var(--lg-rim),
+    var(--lg-shine),
+    0 24px 48px -20px rgba(0, 0, 0, 0.6),
+    0 0 40px -12px color-mix(in srgb, var(--agent) 40%, transparent);
+}
+
+/*
+ * Everything that opens (dialogs, menus, popovers, selects, toasts) is the thickest glass: night blue under a
+ * soft violet light at its top, lit along its rim, floating high. Its size, place and controls are the kit's own.
+ * The full-screen workspace menu draws its own glass (MenuOverlay).
+ */
+:root .ac-dialog,
+:root :is(.ac-menu, .ac-toast, .ac-glass):not(.ac-mo__group) {
+  background: var(--lg-float-light), var(--lg-sheen), var(--lg-float);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border-color: transparent;
+  box-shadow:
+    0 0 0 1px var(--lg-float-rim),
+    var(--lg-shine),
+    var(--lg-float-drop);
+}
+:root .ac-dialog {
+  box-shadow:
+    0 0 0 1px var(--lg-float-rim),
+    var(--lg-shine),
+    var(--lg-float-drop),
+    0 0 80px -30px color-mix(in srgb, var(--orbit-glow) 55%, transparent);
+}
+:root .ac-dialog__foot--bar {
+  border-top-color: var(--lg-rim-soft);
+}
+/* Behind a dialog the app sinks into the night, a little blurred. */
+:root .ac-dialog__scrim {
+  background: var(--lg-scrim);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  backdrop-filter: blur(6px) saturate(120%);
+}
+/* What sits inside them: fields are wells pressed into the glass, buttons are small lenses of it, notes thin panes. */
+:root :is(.ac-select__trigger, .ac-chipfield) {
+  background: var(--lg-well);
+  box-shadow: inset 0 0 0 1px var(--lg-rim-soft);
+}
+:root .ac-btn:not(.ac-btn--primary, .ac-btn--agent, .ac-btn--danger, .ac-btn--ghost, [aria-pressed="true"]) {
+  background: var(--lg-sheen), var(--lg-card-2);
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine),
+    0 4px 12px -6px rgba(0, 0, 0, 0.5);
+}
+:root .ac-btn:not(.ac-btn--primary, .ac-btn--agent, .ac-btn--danger, .ac-btn--ghost, [aria-pressed="true"]):hover {
+  background: var(--lg-sheen), var(--lg-card-2);
+  box-shadow:
+    0 0 0 1px var(--lg-rim),
+    var(--lg-shine),
+    0 6px 18px -6px color-mix(in srgb, var(--orbit-glow) 45%, transparent);
+}
+:root .ac-dialog .ac-alert,
+:root .ac-menu .ac-alert {
+  background: var(--lg-card);
+  box-shadow: inset 0 0 0 1px var(--lg-rim-soft);
+}
+/* A menu's chosen or hovered row: a pill of light with the brand's violet at its start. */
+:root .ac-menu:not(.ac-mo__group) .ac-menu__item:not(.ac-menu__item--danger):is(:hover, [data-highlighted]) {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--orbit-glow) 16%, transparent), var(--lg-card) 80%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orbit-glow) 18%, transparent);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root .ac-dialog,
+  :root :is(.ac-menu, .ac-toast, .ac-glass):not(.ac-mo__group),
+  :root .ac-dialog__scrim {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  :root .ac-dialog,
+  :root :is(.ac-menu, .ac-toast, .ac-glass):not(.ac-mo__group) {
+    background: var(--glass-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .shell__top,
+  :root .titlebar,
+  :root .sidebar,
+  :root .needs,
+  :root .shell__pages,
+  :root .ac-composer {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--glass-solid);
+  }
+}

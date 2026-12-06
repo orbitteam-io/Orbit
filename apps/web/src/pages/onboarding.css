@@ -1,0 +1,306 @@
+/*
+ * The onboarding's step bodies (ADR 0162), inside the box of its frame (onboarding/shell.css): the name's field and
+ * logo, the answers' entrance and the workspace mode's drawings (`PurposeScene`). Unlayered, so these win over
+ * layout.css's base layer.
+ */
+.onb__say {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  background: var(--raised);
+  box-shadow: var(--e1);
+  color: var(--ink);
+  font-size: 13.5px;
+  line-height: 1.38;
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  transition:
+    opacity 0.3s var(--out),
+    transform 0.3s var(--out);
+}
+@starting-style {
+  .onb__say {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* A transition from the starting style, played once on insertion: a keyframe entrance replays whenever something
+   resets its `animation`, as password managers do to an input's container (see .auth__step in auth.css). */
+@starting-style {
+  .onb__answer {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+}
+/* Reduced motion: each step fades in where it stands. */
+@media (prefers-reduced-motion: reduce) {
+  @starting-style {
+    .onb__answer,
+    .onb__say {
+      transform: none;
+    }
+  }
+}
+.onb__answer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  transition:
+    opacity 0.36s var(--out) 0.12s,
+    transform 0.36s var(--out) 0.12s;
+}
+.onb__ws {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.onb__big.ac-input {
+  height: var(--control-h-lg);
+  font-size: 17px;
+}
+.onb__help {
+  margin: 0;
+  padding: 0 var(--space-1);
+  font-size: 13px;
+  color: var(--faint);
+}
+/* The zone under the name: flush with the logo's edge, close under the field it belongs to. */
+.onb__help.onb__zone {
+  margin-top: -4px;
+  padding: 0;
+  line-height: 18px;
+}
+/* An `.ac-link` in a line of help ("trocar"): muted until hovered, the kit's faint while it can't be used. */
+.onb__link:where(:not(:disabled)) {
+  color: var(--muted);
+}
+.onb__link:hover:not(:disabled) {
+  color: var(--ink);
+}
+.onb__link:disabled {
+  cursor: default;
+  text-decoration-color: var(--line2);
+}
+/* Side by side, one height: the logo's tile as tall as the name's field. */
+.onb__logo {
+  flex: none;
+  width: var(--control-h-lg);
+  height: var(--control-h-lg);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1.5px dashed var(--line2);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  overflow: hidden;
+}
+.onb__logo:hover {
+  background: var(--plate);
+}
+html:not([data-pointer]) .onb__logo:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.onb__logo-letter {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(180deg, #5249a6, #363a8a);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 700;
+}
+/* A workspace that waits for its first plan elsewhere: a well sunk into the step, in both themes. */
+.onb__status {
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-sunken);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+/* Its agent bobs gently while it works (the box's own translate: it is placed by left and top). */
+.onb-scene__face.is-bob {
+  animation: onb-scene-bob 0.8s ease-in-out 2;
+}
+@keyframes onb-scene-bob {
+  50% {
+    translate: 0 -2px;
+  }
+}
+/* A sleeping z popping off an agent as it wakes. */
+.onb-zpop {
+  position: absolute;
+  top: -6px;
+  right: -8px;
+  color: var(--ink2);
+  font-family: var(--font-dot, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+  opacity: 0;
+  animation: onb-zpop 0.7s var(--out) both;
+}
+/* The z is drawn, not written: a mark, not words. */
+.onb-zpop::before {
+  content: "z";
+}
+@keyframes onb-zpop {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(6px, -14px) scale(0.6);
+  }
+}
+/* What the agent at work does (`SceneSay`), in the right hand's bubble: over its face, or under it on the bottom row;
+   from its outer edge near the stage's sides (its corner there a step rounder), centered elsewhere. Inside the scaled
+   stage, so every size is divided by the stage's scale. */
+.onb-scene__say {
+  --say-s: var(--scene-scale, 1);
+  position: absolute;
+  z-index: 2;
+  padding: calc(3px / var(--say-s)) calc(8px / var(--say-s));
+  border-radius: calc(var(--radius-lg) / var(--say-s));
+  background: var(--raised);
+  box-shadow:
+    var(--e1),
+    inset 0 0 0 calc(1px / var(--say-s)) var(--line);
+  color: var(--ink);
+  font-size: calc(11.5px / var(--say-s));
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  animation: onb-say-in 0.24s var(--out);
+}
+.onb-scene__say[data-place="above"] {
+  bottom: 100%;
+}
+.onb-scene__say[data-place="below"] {
+  top: 100%;
+}
+.onb-scene__say[data-side="center"] {
+  left: 50%;
+  translate: -50% 0;
+}
+.onb-scene__say[data-side="start"] {
+  left: 0;
+}
+.onb-scene__say[data-side="end"] {
+  right: 0;
+}
+.onb-scene__say[data-side="start"][data-place="above"] {
+  border-bottom-left-radius: calc(var(--radius-xs) / var(--say-s));
+}
+.onb-scene__say[data-side="end"][data-place="above"] {
+  border-bottom-right-radius: calc(var(--radius-xs) / var(--say-s));
+}
+@keyframes onb-say-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+  }
+}
+.onb-scene {
+  /* The ground the horizon rises from: the card, as it is chosen or not. */
+  --scene-surface: var(--raised);
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 196px;
+}
+.ac-optrow[data-state="checked"] .onb-scene {
+  --scene-surface: var(--chosen-bg);
+}
+/* The horizon's box: the drawing's foot, under its last faces. */
+.onb-scene__sky {
+  position: absolute;
+  inset: auto 0 0;
+  height: 72px;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.onb-scene__room {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+/* The drawing's own 240 × 172 stage, centered (scaled down on a phone). */
+.onb-scene__stage {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 240px;
+  height: 172px;
+  translate: -50% -50%;
+}
+.onb-scene__lines {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+/* The org chart's lines (Team › Org chart); resting, a step lighter. */
+.onb-scene__line {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.onb-scene:not([data-chosen]) .onb-scene__line {
+  stroke: color-mix(in srgb, var(--line-strong) 45%, transparent);
+}
+/* Chosen, its lines draw out from whoever leads, one after another. */
+.onb-scene[data-chosen] .onb-scene__line {
+  animation: onb-scene-draw 0.5s var(--out) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes onb-scene-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+.onb-scene__face {
+  position: absolute;
+  display: grid;
+}
+.onb-scene__face > .ac-avatar {
+  width: 100%;
+  height: 100%;
+}
+/* A phone's width: the drawing a step smaller. */
+@media (max-width: 520px) {
+  .onb-scene {
+    height: 128px;
+  }
+  .onb-scene__stage {
+    scale: 0.64;
+  }
+  .onb-scene__sky {
+    height: 48px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onb-scene[data-chosen] .onb-scene__line,
+  .onb-scene__say,
+  .onb-scene__face.is-bob,
+  .onb-zpop {
+    transition: none;
+    animation: none;
+  }
+}
+/* The plan just bought, over the AI step's question (an `.ac-iconline`, its check on the first line however long the
+   plan's name): the check in the ok color, the words the eyebrow's. */
+.onb-active .ac-icon {
+  color: var(--ok);
+}

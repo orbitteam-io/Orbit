@@ -1,0 +1,99 @@
+/**
+ * Text to speech behind one interface (ADR 0273): an agent's reply read aloud. One adapter speaks the OpenAI format
+ * (`POST <base>/audio/speech`), which a server of one's own answers for free (Kokoro, in the speech profile) and so do
+ * paid providers. Off unless `READ_ALOUD_URL` is set.
+ */
+
+export interface ReadAloudInput {
+  text: string;
+  /** The language of the words (`pt`, `en`…), which picks a voice that speaks it. */
+  language: string;
+}
+
+export interface ReadAloudVoice {
+  readonly model: string;
+  /** Whether a voice of this server speaks the language: the apps offer the button only then. */
+  speaks(language: string): boolean;
+  /** MP3 bytes of the words. */
+  speak(input: ReadAloudInput): Promise<Uint8Array>;
+}
+
+/** A refused or failed answer. Never carries the key. */
+export class ReadAloudError extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ReadAloudError";
+  }
+}
+
+/**
+ * Kokoro's voices by language (its v1.0 voice set, Apache-2.0): a voice per language it speaks, a woman's where it
+ * has one. Languages missing here get no button on a Kokoro server.
+ */
+export const KOKORO_VOICES: Record<string, string> = {
+  en: "af_heart",
+  pt: "pf_dora",
+  es: "ef_dora",
+  fr: "ff_siwis",
+  it: "if_sara",
+  ja: "jf_alpha",
+  zh: "zf_xiaobei",
+  hi: "hf_alpha",
+};
+
+/** OpenAI's voices speak every language the model reads. */
+const OPENAI_VOICE = "alloy";
+
+/** The base language of a tag: `pt-BR` → `pt`, `zh-Hans` → `zh`. */
+export const baseLanguage = (tag: string) => tag.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+
+/** Characters read at most: a long reply is read to this length (about four minutes of speech). */
+export const READ_ALOUD_MAX_CHARS = 4000;
+
+export function createReadAloudVoice(options: {
+  /** The OpenAI-format base, e.g. the speech profile's `http://kokoro:8880/v1` or `https://api.openai.com/v1`. */
+  baseUrl: string;
+  apiKey?: string;
+  /** `kokoro` (default) or a provider's model, e.g. `gpt-4o-mini-tts`. */
+  model?: string;
+  fetch?: typeof fetch;
+  timeoutMs?: number;
+}): ReadAloudVoice {
+  const base = options.baseUrl.replace(/\/+$/, "");
+  const model = options.model?.trim() || "kokoro";
+  const kokoro = model.toLowerCase().startsWith("kokoro");
+  const http = options.fetch ?? fetch;
+  const voiceOf = (language: string) => (kokoro ? KOKORO_VOICES[baseLanguage(language)] : OPENAI_VOICE);
+  return {
+    model,
+    speaks: (language) => Boolean(voiceOf(language)),
+    async speak({ text, language }) {
+      const voice = voiceOf(language);
+      if (!voice) throw new ReadAloudError(422, `no voice for ${language}`);
+      const res = await http(`${base}/audio/speech`, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          ...(options.apiKey ? { authorization: `Bearer ${options.apiKey}` } : {}),
+        },
+        body: JSON.stringify({
+          model,
+          input: text.slice(0, READ_ALOUD_MAX_CHARS),
+          voice,
+          response_format: "mp3",
+          // Kokoro reads the language from its voice's first letter; giving it keeps numbers and names right.
+          ...(kokoro ? { lang_code: voice[0] } : {}),
+        }),
+        signal: AbortSignal.timeout(options.timeoutMs ?? 120_000),
+      });
+      if (!res.ok) {
+        const detail = (await res.text().catch(() => "")).slice(0, 200);
+        throw new ReadAloudError(res.status, `the voice server answered ${res.status}: ${detail}`);
+      }
+      return new Uint8Array(await res.arrayBuffer());
+    },
+  };
+}

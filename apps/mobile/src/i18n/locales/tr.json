@@ -1,0 +1,167 @@
+{
+  "common": {
+    "back": "Geri",
+    "cancel": "İptal",
+    "close": "Kapat",
+    "continue": "Devam et",
+    "done": "Tamam",
+    "retry": "Tekrar deneyin",
+    "openSettings": "Ayarları aç",
+    "loading": "Yükleniyor",
+    "or": "veya"
+  },
+  "flybys": {
+    "title": "Hedefler ve fly-by'lar",
+    "off": "Fly-by'lar kapalı",
+    "goals_one": "{{count}} hedef",
+    "goals_other": "{{count}} hedef",
+    "today": "Bugün"
+  },
+  "auth": {
+    "skyLabel": "Ajanlarla dolu gökyüzü",
+    "social": {
+      "failed": "Şu anda giriş yapılamadı. Tekrar deneyin.",
+      "unfinished": "Giriş tamamlanmadı. Tekrar deneyin ya da e-postanızı kullanın."
+    },
+    "errors": {
+      "network": "Bağlantı yok. İnternetinizi kontrol edip tekrar deneyin.",
+      "generic": "Bir şeyler ters gitti. Tekrar deneyin.",
+      "offlineRetry": "Şu an internet yok. Geri gelir gelmez devam ederim."
+    },
+    "flow": {
+      "email": "E-postanız nedir?",
+      "emailLead": "Giriş yapmak ya da hesabınızı oluşturmak için.",
+      "signUp": "Tanıştığımıza memnun oldum. Ekip size nasıl hitap ediyor?"
+    },
+    "server": {
+      "line": "Sunucu: {{host}} ·",
+      "change": "Değiştir",
+      "title": "Orbit'iniz nerede?",
+      "subtitle": "Ekibinizin tarayıcıda açtığı adres.",
+      "label": "Sunucu adresi",
+      "placeholder": "orbit.ekibiniz.ts.net",
+      "use": "Bu sunucuyu kullan",
+      "checking": "Kontrol ediliyor…",
+      "scan": "QR kodu tara",
+      "backTo": "{{host}} sunucusuna dön",
+      "footChange": "Değiştir",
+      "footChoose": "Sunucu ve dil",
+      "footServer": "Başka bir sunucu",
+      "footLanguage": "Dil",
+      "footCloud": "Orbit Cloud hesabına giriliyor",
+      "footOn": "{{host}} sunucusuna giriş yapıyorsunuz",
+      "footSwitch": "Değiştir",
+      "now": "Şu an {{host}} sunucusundasınız",
+      "invalid": "Adresi kontrol edin, orbit.ekibiniz.ts.net gibi bir şey olmalı.",
+      "unreachable": "{{host}} sunucusuna ulaşamıyoruz. Adresi ve bağlantınızı kontrol edip tekrar deneyin.",
+      "unreachableTailscale": "{{host}} adresine ulaşamıyoruz. Tailscale üzerinde: Tailscale uygulamasını açın, bağlanın ve tekrar deneyin. Zaten bağlı mısınız? Sunucunun bilgisayarı uykuda ya da uygulaması kapalı olabilir.",
+      "certificate": "{{host}} sertifikası geçerli değil. Sunucuyu yöneten kişiyle konuşun.",
+      "notOrbit": "{{host}} bir Orbit sunucusu değil. Adresi kontrol edin.",
+      "serverTooOld": "{{host}} bu uygulamayla çalışmak için güncellenmeli.",
+      "appTooOld": "{{host}} sunucusunu kullanmak için Orbit uygulamasını güncelleyin.",
+      "down": {
+        "line": "{{host}} yanıt vermedi.",
+        "text": "Sunucu kapalı ya da ağınızın dışında olabilir. Tekrar açıldığında uygulama kendiliğinden açılır.",
+        "tryNow": "Şimdi dene",
+        "switchServer": "Sunucuyu değiştir",
+        "retryIn_one": "{{count}} sn sonra yeniden denenecek",
+        "retryIn_other": "{{count}} sn sonra yeniden denenecek"
+      }
+    },
+    "connect": {
+      "title": "Bu sunucuya bağlanılsın mı?",
+      "titleSignIn": "Bilgisayardaki hesapla giriş yapılsın mı?",
+      "on": "Sunucu: {{host}}",
+      "leave": "Bu telefondaki mevcut hesabınızdan çıkış yapılır.",
+      "confirm": "Bağlan",
+      "notNow": "Şimdi değil",
+      "checking": "Sunucu kontrol ediliyor…",
+      "notALink": "Bu bağlantı bir Orbit sunucusuna ait değil.",
+      "tokenFailed": "Kodun süresi doldu ya da kod zaten kullanıldı. E-postanızla giriş yapın veya bilgisayarda yeni bir kod gösterin.",
+      "signInSlow": "Giriş beklenenden uzun sürüyor. E-postanızla giriş yapın veya bilgisayarda yeni bir kod gösterin."
+    },
+    "scan": {
+      "hint": "Kamerayı bilgisayardaki QR koda tutun",
+      "typeAddress": "Adresi yaz",
+      "notOurs": "Bu QR kod bir Orbit sunucusuna ait değil.",
+      "cameraTitle": "Kamerayı kullanın",
+      "cameraText": "Yalnızca QR kodu okumak için kullanılır.",
+      "allow": "Kameraya izin ver",
+      "settings": "Ayarlar'ı aç"
+    }
+  },
+  "org": {
+    "noneTitle": "Henüz bir çalışma alanında değilsiniz",
+    "noneSubtitle": "Ekibinizden birinden davet isteyin ya da çalışma alanını web sitesinden oluşturun.",
+    "openSite": "Web sitesini aç",
+    "signOut": "Çıkış yap"
+  },
+  "account": {
+    "deleteFailed": "Hesabınız şu anda silinemedi. Tekrar deneyin.",
+    "deleted": "Hesabınız {{date}} tarihinde kalıcı olarak kaybolur. Geri yüklemek için bundan önce giriş yapın.",
+    "signedOut": "Çıkış yaptınız."
+  },
+  "theme": {
+    "system": "Telefonla aynı",
+    "light": "Açık",
+    "dark": "Koyu"
+  },
+  "push": {
+    "channel": "Uyarılar",
+    "channelDescription": "Sizi bekleyenler, bahsetmeler ve sohbetler.",
+    "offer": {
+      "line": "{{name}} bitirince haber verelim mi?",
+      "action": "Haber ver"
+    },
+    "ask": {
+      "title": "Bir ajanın size ihtiyacı olduğunda haberiniz olsun",
+      "text": "Siz başka bir şeyle uğraşırken onlar çalışır. Onayınızı istediklerinde, istediğinizi bitirdiklerinde ya da sizi çağırdıklarında haber veririz.",
+      "on": "Bildirimleri aç",
+      "later": "Şimdi değil",
+      "done": "Bildirimler açık",
+      "failed": "Bu telefonda bildirimler açılamadı.",
+      "someone": "Bir ajan",
+      "examples": "Bildirim örnekleri",
+      "now": "şimdi",
+      "minutes": "{{n}} dk",
+      "approval": {
+        "title": "{{name}} onayınızı bekliyor",
+        "body": "İstediğiniz işe devam edebilir miyim?"
+      },
+      "finished": {
+        "title": "{{name}} işini bitirdi",
+        "body": "İstediğiniz şey hazır."
+      },
+      "mention": {
+        "title": "{{name}} sizi çağırdı",
+        "body": "Bir dakikanız olduğunda göz atabilir misiniz?"
+      }
+    }
+  },
+  "a11y": {
+    "agent": "{{name}}, ajan",
+    "agentWorking": "{{name}}, ajan, çalışıyor",
+    "agentPlain": "Ajan",
+    "person": "{{name}}",
+    "loading": "Yükleniyor",
+    "grabber": "Kapatmak için aşağı sürükleyin",
+    "closeSheet": "Kapat",
+    "send": "Gönder",
+    "attach": "Ekle ve daha fazlası",
+    "hold": "Onaylamak için basılı tutun",
+    "clearSearch": "Aramayı temizle"
+  },
+  "composer": {
+    "placeholder": "Bir mesaj yazın",
+    "join": "Devam eden göreve ekle",
+    "now": "Durdur ve gönder",
+    "choice": "Ajan çalışırken nasıl gönderilsin",
+    "holdToStop": "Durdurup göndermek için basılı tutun"
+  },
+  "search": {
+    "placeholder": "Ara"
+  },
+  "picker": {
+    "none": "“{{text}}” ile eşleşen bir şey yok."
+  }
+}
