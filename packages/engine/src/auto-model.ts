@@ -1,6 +1,7 @@
 import { and, type Database, desc, type Executor, eq, isNull, schema } from "@cyryx-orbit/db";
 import {
   endpointModelId,
+  ensureOpenRouterModels,
   isAutoModel,
   MODEL_TIERS,
   type ModelTier,
@@ -478,6 +479,27 @@ export async function autoLine(db: Executor, agent: Pick<Agent, "orgId" | "crede
   if (provider !== "custom") return { provider };
   const endpoint = endpointOf(await orgEndpointKey(db, agent.orgId));
   return { provider, ...(endpoint ? { endpoint } : {}) };
+}
+
+/**
+ * Where a run's Automático choice lands (`autoApplied`): on the line its `auto` API model comes from (`autoLine`, kept
+ * Anthropic's when the choice already names its API model or the agent's model isn't Automático), with the tiers the
+ * workspace set for that provider. OpenRouter's line is its list, read before a tier maps onto it.
+ */
+export async function applyAutoChoice(
+  db: Executor,
+  agent: AutoAgent & Pick<Agent, "orgId" | "credentialId">,
+  plan: Pick<BrainPlan, "kind" | "model">,
+  choice: Pick<AutoModelRecord, "tier" | "effort" | "apiModel">,
+): Promise<{ provider: string; applied: AutoApplied }> {
+  const line: AutoLine =
+    isAutoModel(agent.model) && !choice.apiModel
+      ? await autoLine(db, agent).catch((): AutoLine => ({ provider: "anthropic" }))
+      : { provider: "anthropic" };
+  const { provider, endpoint } = line;
+  if (provider === "openrouter") await ensureOpenRouterModels();
+  const tiers = (await orgAutoModels(db, agent.orgId).catch((): AutoModels => ({})))[provider];
+  return { provider, applied: autoApplied(agent, plan, choice, provider, tiers, endpoint) };
 }
 
 /**

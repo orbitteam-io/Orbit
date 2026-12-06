@@ -28,7 +28,6 @@ import {
 import {
   agentOutputTokens,
   type ContentBlock,
-  ensureOpenRouterModels,
   isAutoModel,
   type ModelMessage,
   type ModelResult,
@@ -56,16 +55,13 @@ import { withFileFacts } from "./artifacts";
 import { accountablePerson, fedByRoutine, fromApp, personOfMessage, runAuthority } from "./authority";
 import {
   type AutoChoice,
-  type AutoLine,
   type AutoModelRecord,
-  type AutoModels,
+  applyAutoChoice,
   autoApplied,
-  autoLine,
   autoWanted,
   fallbackChoice,
   keptAutoChoice,
   needsAutoChoice,
-  orgAutoModels,
   withAuto,
 } from "./auto-model";
 import type { BlockSpecReader } from "./block-state";
@@ -3250,15 +3246,7 @@ async function executeRunInner(
     const kept = t.autoModel;
     const choice: AutoModelRecord =
       kept ?? (await (autoAsked ?? (needsContext ? askAuto() : Promise.resolve(fallbackChoice("kept")))));
-    const line: AutoLine =
-      isAutoModel(agent.model) && !choice.apiModel
-        ? await autoLine(db, agent).catch((): AutoLine => ({ provider: "anthropic" }))
-        : { provider: "anthropic" };
-    const { provider, endpoint } = line;
-    // OpenRouter's line is its list: in place before a tier maps onto it.
-    if (provider === "openrouter") await ensureOpenRouterModels();
-    const tiers = (await orgAutoModels(db, run.orgId).catch((): AutoModels => ({})))[provider];
-    const applied = autoApplied(agent, brainPlan, choice, provider, tiers, endpoint);
+    const { provider, applied } = await applyAutoChoice(db, agent, brainPlan, choice);
     // No model for the tier: OpenRouter's list couldn't be read, or an endpoint offers none (never a call on the
     // wrong provider's line). Waited out like a provider outage, with the choice kept for the next attempt.
     if (brainPlan.kind === "model" && isAutoModel(agent.model) && !applied.apiModel) {
