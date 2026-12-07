@@ -10,9 +10,7 @@ import { setSvgRasterizer } from "./svg";
  */
 export async function enableSvgRasterizer(): Promise<boolean> {
   try {
-    const resvg = await import("@resvg/resvg-wasm");
-    const require = createRequire(import.meta.url);
-    await resvg.initWasm(readFileSync(require.resolve("@resvg/resvg-wasm/index_bg.wasm")));
+    const resvg = await loadResvg();
     const brand = brandFontFiles();
     setSvgRasterizer(async (svg, opts) => {
       const fontBuffers = opts?.fonts?.length ? [...brand, ...opts.fonts] : brand;
@@ -30,4 +28,22 @@ export async function enableSvgRasterizer(): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+type Resvg = typeof import("@resvg/resvg-wasm");
+let loading: Promise<Resvg> | null = null;
+
+/** resvg's WebAssembly, started once per process: a second `initWasm` throws, so turning it on again reuses it. */
+function loadResvg(): Promise<Resvg> {
+  loading ??= (async () => {
+    const resvg = await import("@resvg/resvg-wasm");
+    const require = createRequire(import.meta.url);
+    await resvg.initWasm(readFileSync(require.resolve("@resvg/resvg-wasm/index_bg.wasm")));
+    return resvg;
+  })().catch((error: unknown) => {
+    // A failed start can be tried again.
+    loading = null;
+    throw error;
+  });
+  return loading;
 }
