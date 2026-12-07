@@ -216,6 +216,8 @@ describe("readForModel", () => {
     expect(read("foto.heic", new Uint8Array([0, 0, 0, 0x18, 0x66, 0x74]), "image/heic").note).toContain(
       "a picture in a format AIs can't open (.heic)",
     );
+    // An extension named like an Object property is no older Office file.
+    expect(read("x.constructor", new Uint8Array([0, 1, 2, 3])).note).toStartWith("It is a binary file (.constructor,");
     const bin = read("dados.bin", new Uint8Array([0, 1, 2, 3]));
     expect(bin.note).toBe(
       "It is a binary file (.bin, application/octet-stream, 4 bytes) that can't be shown to you as it is. Tell the person exactly that. With a computer, import_file copies it there to open with your own tools.",
