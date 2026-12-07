@@ -84,6 +84,7 @@ import {
   mailChoiceName,
   mailChoices,
 } from "@/components/MailConnect";
+import { MailVoiceDialog, voiceLine } from "@/components/MailVoice";
 import { type OwnerTab, OwnerTabs, PersonalOf } from "@/components/OwnerScope";
 import { useOrg } from "@/components/org-context";
 import { ServerAppsPanel } from "@/components/ServerAppsPanel";
@@ -185,6 +186,7 @@ export function ConnectorsSection({
   const [mailFlow, setMailFlow] = useState<MailFlowState | null>(null);
   const [reconnecting, setReconnecting] = useState<MailAccount | null>(null);
   const [addressesOf, setAddressesOf] = useState<MailAccount | null>(null);
+  const [voiceOf, setVoiceOf] = useState<MailAccount | null>(null);
   const [removingMail, setRemovingMail] = useState<MailAccount | null>(null);
   // People's Postgres databases (ADR 0039): rows of the same list, the same kind of flow.
   const databases = useDatabases(org.id);
@@ -464,6 +466,21 @@ export function ConnectorsSection({
             setAddressesOf(box),
           ),
         },
+        // How its person writes (ADR 0284): theirs alone to see, learn or forget.
+        ...(box.ownerUserId === me.user.id
+          ? [
+              {
+                id: "voice",
+                title: t("mail.voice.title"),
+                text: voiceLine(t, i18n.language, box),
+                action: act(
+                  box.voice ? t("connectors.store.see") : t("mail.voice.learnShort"),
+                  t("mail.voice.buttonName", { name: box.address }),
+                  () => setVoiceOf(box),
+                ),
+              },
+            ]
+          : []),
         {
           id: "account",
           title: t("connectors.store.account"),
@@ -832,6 +849,10 @@ export function ConnectorsSection({
       <MailConnectFlow flow={mailFlow} onChange={setMailFlow} onClose={() => setMailFlow(null)} />
       <MailReconnectDialog account={reconnecting} onClose={() => setReconnecting(null)} />
       <MailAddressesDialog account={addressesOf} onClose={() => setAddressesOf(null)} />
+      <MailVoiceDialog
+        account={voiceOf && (mailAccounts.data?.find((a) => a.id === voiceOf.id) ?? voiceOf)}
+        onClose={() => setVoiceOf(null)}
+      />
       <MailDisconnectDialog account={removingMail} onClose={() => setRemovingMail(null)} />
       <DatabaseConnectFlow flow={dbFlow} onChange={setDbFlow} onClose={() => setDbFlow(null)} />
       <DatabaseReconnectDialog connection={reconnectingDb} onClose={() => setReconnectingDb(null)} />

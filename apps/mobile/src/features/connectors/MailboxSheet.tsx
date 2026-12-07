@@ -2,6 +2,7 @@ import { keys, useApi, useMailAccounts, useMailAction } from "@cyryx-orbit/clien
 import type { Level } from "@cyryx-orbit/client/lib/access-levels";
 import { managesAgent } from "@cyryx-orbit/client/lib/audience";
 import { connectionActs } from "@cyryx-orbit/client/lib/connected";
+import { relativeTime } from "@cyryx-orbit/client/lib/format";
 import {
   choiceOf,
   fromMailLevel,
@@ -34,6 +35,7 @@ import { SheetTitle } from "../shared/PromptForm";
 import { errorHaptic, successHaptic } from "../shared/parts";
 import { useSheet } from "../shared/SheetHost";
 import { ConnectorIcon } from "./ConnectorIcon";
+import { MailVoiceSheet } from "./MailVoiceSheet";
 import { Problem } from "./Problem";
 import { pickLevel } from "./pick-level";
 import { MailReview } from "./ToolReview";
@@ -44,7 +46,7 @@ import { MailReview } from "./ToolReview";
  * confirmation. Mailboxes connect on the web.
  */
 export function MailboxSheet({ accountId }: { accountId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const orgId = useOrgId();
   const { org } = useOrg();
   const sheet = useSheet();
@@ -112,6 +114,25 @@ export function MailboxSheet({ accountId }: { accountId: string }) {
             value={String(mailReviewTools(t, account).length)}
             chevron
             onPress={openTools}
+          />
+        </GroupedList>
+      ) : null}
+      {/* How its person writes (ADR 0284): theirs alone to see, learn or forget. */}
+      {account.ownerUserId === me ? (
+        <GroupedList>
+          <GroupedRow
+            icon="pen"
+            label={t("mail.voice.title")}
+            sub={
+              account.voice
+                ? t("mail.voice.learnedLine", {
+                    count: account.voice.samples,
+                    when: relativeTime(t, i18n.language, account.voice.learnedAt),
+                  })
+                : t("mail.voice.notYet")
+            }
+            chevron
+            onPress={() => sheet.push(<MailVoiceSheet accountId={account.id} />)}
           />
         </GroupedList>
       ) : null}

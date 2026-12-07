@@ -75,6 +75,8 @@ export interface MailAccountView {
   defaultFrom: string | null;
   /** Who connected it: the only person who gives agents access to it (ADR 0038). */
   ownerUserId: string | null;
+  /** How its person writes, learned from its sent mail (ADR 0284); only its person reads it. */
+  voice: { text: string; samples: number; learnedAt: string } | null;
   agents: { agentId: string; level: "read" | "read_write"; canDelete: boolean }[];
 }
 
@@ -179,6 +181,7 @@ export function mailAccountView(row: MailAccountRow, grants?: Map<string, Set<st
     aliases: row.aliases,
     defaultFrom: row.defaultFrom,
     ownerUserId: row.createdByUserId,
+    voice: row.voice ? { text: row.voice.text, samples: row.voice.samples, learnedAt: row.voice.learnedAt } : null,
     agents,
   };
 }
@@ -248,7 +251,7 @@ function mailAccountViewFor(
   if (!r.createdByUserId || r.createdByUserId === actorId) return v;
   // A label defaults to the address: one that holds it is left out too.
   const label = r.address && v.label.toLowerCase().includes(r.address.toLowerCase()) ? "" : v.label;
-  return { ...v, label, address: "", lastError: null, preset: null, aliases: [], defaultFrom: null };
+  return { ...v, label, address: "", lastError: null, preset: null, aliases: [], defaultFrom: null, voice: null };
 }
 
 /** Who may change or remove a mailbox: who connected it, or who manages connectors (ADR 0099 addendum). */

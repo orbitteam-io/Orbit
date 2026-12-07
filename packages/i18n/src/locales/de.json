@@ -16172,6 +16172,26 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Schreibstil",
+      "lead": "Wie du von {{address}} schreibst, damit Agenten E-Mails verfassen, die nach dir klingen.",
+      "how": "Orbit liest deine letzten gesendeten E-Mails aus diesem Postfach, bis zu 25, und notiert, wie du schreibst: Sprache, Anrede, Grußformel, Länge und Ton. Agenten, die aus diesem Postfach schreiben, folgen dem.",
+      "privacy": "Nur du siehst das. Gespeichert wird dein Stil, nie der Inhalt deiner E-Mails, und du kannst ihn jederzeit vergessen lassen.",
+      "learn": "Aus meinen gesendeten E-Mails lernen",
+      "learnShort": "Lernen",
+      "again": "Neu lernen",
+      "forget": "Vergessen",
+      "reading": "Deine gesendeten E-Mails werden gelesen…",
+      "learned": "Agenten schreiben jetzt wie du von {{address}}",
+      "forgotten": "Agenten haben deinen Schreibstil vergessen",
+      "learnedLine_one": "Aus {{count}} gesendeten E-Mail gelernt · {{when}}",
+      "learnedLine_other": "Aus {{count}} gesendeten E-Mails gelernt · {{when}}",
+      "notYet": "Agenten wissen noch nicht, wie du schreibst",
+      "tooFew": "Aus diesem Postfach wurden noch nicht genug E-Mails gesendet. Sende ein paar und versuche es erneut.",
+      "unavailable": "Es gibt noch keine KI zum Lernen. Füge in den Einstellungen einen KI-Schlüssel hinzu.",
+      "failed": "Dein Schreibstil konnte nicht gelernt werden. Versuche es gleich noch einmal.",
+      "buttonName": "Schreibstil von {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",

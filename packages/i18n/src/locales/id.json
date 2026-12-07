@@ -15604,6 +15604,25 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Gaya menulis",
+      "lead": "Cara Anda menulis dari {{address}}, agar agen menulis email yang terdengar seperti Anda.",
+      "how": "Orbit membaca email terkirim terakhir Anda dari kotak ini, hingga 25, dan mencatat cara Anda menulis: bahasa, salam pembuka, penutup, panjang, dan nada. Agen yang menulis dari kotak ini mengikutinya.",
+      "privacy": "Hanya Anda yang melihat ini. Yang disimpan hanya gaya Anda, bukan isi email, dan Anda bisa menghapusnya kapan saja.",
+      "learn": "Pelajari dari email terkirim saya",
+      "learnShort": "Pelajari",
+      "again": "Pelajari lagi",
+      "forget": "Lupakan",
+      "reading": "Membaca email terkirim Anda…",
+      "learned": "Agen sekarang menulis seperti Anda dari {{address}}",
+      "forgotten": "Agen melupakan gaya menulis Anda",
+      "learnedLine_other": "Dipelajari dari {{count}} email terkirim · {{when}}",
+      "notYet": "Agen belum tahu cara Anda menulis",
+      "tooFew": "Belum cukup email yang dikirim dari kotak ini. Kirim beberapa lalu coba lagi.",
+      "unavailable": "Belum ada AI untuk belajar. Tambahkan kunci AI di Pengaturan.",
+      "failed": "Gaya menulis Anda tidak dapat dipelajari. Coba lagi sebentar lagi.",
+      "buttonName": "Gaya menulis {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",

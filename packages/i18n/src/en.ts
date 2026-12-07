@@ -16784,6 +16784,27 @@ export const en = {
     },
   },
   mail: {
+    /** "Writing style" on a connected mailbox (ADR 0284): how its person writes, learned from their sent mail. */
+    voice: {
+      title: "Writing style",
+      lead: "How you write from {{address}}, so agents draft emails that sound like you.",
+      how: "Orbit reads your last sent emails from this mailbox, up to 25, and writes down how you write: language, greeting, sign-off, length and tone. Agents writing from this mailbox follow it.",
+      privacy: "Only you see this. It keeps your style, never what your emails say, and you can forget it at any time.",
+      learn: "Learn from my sent emails",
+      learnShort: "Learn",
+      again: "Learn again",
+      forget: "Forget",
+      reading: "Reading your sent emails…",
+      learned: "Agents now write like you from {{address}}",
+      forgotten: "Agents forgot your writing style",
+      learnedLine_one: "Learned from {{count}} sent email · {{when}}",
+      learnedLine_other: "Learned from {{count}} sent emails · {{when}}",
+      notYet: "Agents don't know how you write yet",
+      tooFew: "There aren't enough emails you sent from this mailbox yet. Send a few and try again.",
+      unavailable: "There is no AI to learn with yet. Add an AI key in Settings.",
+      failed: "Couldn't learn your writing style. Try again in a moment.",
+      buttonName: "Writing style of {{name}}",
+    },
     choice: {
       gmail: { name: "Gmail", text: "Read, organize and answer Gmail email." },
       outlook: { name: "Outlook", text: "Outlook and Microsoft 365 email." },
