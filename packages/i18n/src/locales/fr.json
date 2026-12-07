@@ -2616,6 +2616,8 @@
     "soundSky": "Nébuleuse",
     "soundPixel": "Signal",
     "soundOff": "Désactivés",
+    "focusMode": "Mode concentration",
+    "focusModeHelp": "Dans une conversation, le reste de l'espace de travail passe au second plan jusqu'à ce que vous le pointiez.",
     "browserNoticesHint": "Même onglet fermé",
     "browserNoticesBlocked": "Votre navigateur les a bloquées. Pour les autoriser, cliquez sur l'icône à côté de l'adresse du site et activez les notifications.",
     "browserNoticesFailed": "Impossible d'activer les notifications pour l'instant. Réessayez.",
@@ -2738,6 +2740,7 @@
     "more_other": "{{count}} messages de plus",
     "emptyTitle": "Vous êtes à jour",
     "emptyText": "Les nouveaux messages et ce qui vous attend apparaissent ici.",
+    "emptyAction": "Revenir à la vue d'ensemble",
     "markedAll": "Tout est marqué comme lu"
   },
   "appsDownload": {
@@ -23657,6 +23660,13 @@
     },
     "approvals": "Ce qui part vers les clients attend ton accord. Tu pourras le libérer plus tard, quand tu leur feras confiance.",
     "approvalsPersonal": "Tout ce qui est envoyé, payé ou réservé en ton nom attend ton accord. Tu pourras le libérer plus tard, quand tu leur feras confiance."
+  },
+  "firstArrival": {
+    "title": "Bienvenue à bord, {{first}}",
+    "titleNoName": "Bienvenue à bord",
+    "text": "L'équipage de {{org}} est là pour travailler avec vous. Demandez ce qu'il vous faut depuis la vue d'ensemble ou en message direct.",
+    "textAlone": "Voici {{org}}. Votre équipage apparaît ici au fil de l'arrivée des agents.",
+    "go": "C'est parti"
   },
   "paidMoment": {
     "on": "Votre abonnement est actif",

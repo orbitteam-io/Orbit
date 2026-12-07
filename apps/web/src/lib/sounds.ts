@@ -1,5 +1,5 @@
-import { type SoundName, setSoundPlayer } from "@cyryx-orbit/client/lib/sounds";
-import { DEFAULT_SOUND_STYLE, isSoundStyle, renderSound, SAMPLE_RATE, type SoundStyle } from "@cyryx-orbit/ui/sfx";
+import { DEFAULT_SOUND_CHOICE, type SoundName, setSoundPlayer, soundGain } from "@cyryx-orbit/client/lib/sounds";
+import { isSoundStyle, renderSound, SAMPLE_RATE, type SoundStyle } from "@cyryx-orbit/ui/sfx";
 import { STORAGE_KEYS, sessionStore, storage } from "./storage";
 
 /**
@@ -16,7 +16,7 @@ const REPEAT_MS = 150;
 
 const read = (): SoundChoice => {
   const saved = storage.get(STORAGE_KEYS.sounds);
-  return saved === "off" || isSoundStyle(saved) ? saved : DEFAULT_SOUND_STYLE;
+  return saved === "off" || isSoundStyle(saved) ? saved : DEFAULT_SOUND_CHOICE;
 };
 let choice: SoundChoice = read();
 
@@ -95,7 +95,14 @@ function play(name: SoundName) {
     if (!out || c.state !== "running" || performance.now() - now > LATE_MS) return;
     const source = c.createBufferSource();
     source.buffer = sound;
-    source.connect(out);
+    const gain = soundGain(name);
+    if (gain === 1) source.connect(out);
+    else {
+      const level = c.createGain();
+      level.gain.value = gain;
+      source.connect(level);
+      level.connect(out);
+    }
     source.start();
     playingUntil = Math.max(playingUntil, c.currentTime + sound.duration);
     releaseLater(c);

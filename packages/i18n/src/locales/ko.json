@@ -2461,6 +2461,8 @@
     "soundSky": "성운",
     "soundPixel": "신호",
     "soundOff": "끄기",
+    "focusMode": "집중 모드",
+    "focusModeHelp": "대화 중에는 포인터를 가져가기 전까지 워크스페이스의 나머지 부분이 뒤로 물러납니다.",
     "browserNoticesHint": "탭을 닫아도 받아요",
     "browserNoticesBlocked": "브라우저에서 차단했어요. 허용하려면 사이트 주소 옆 아이콘을 클릭하고 알림을 켜세요.",
     "browserNoticesFailed": "지금은 알림을 켤 수 없어요. 다시 시도해 주세요.",
@@ -2563,6 +2565,7 @@
     "more_other": "메시지 {{count}}개 더",
     "emptyTitle": "모두 확인했습니다",
     "emptyText": "새 메시지와 나를 기다리는 일이 여기에 표시됩니다.",
+    "emptyAction": "개요로 돌아가기",
     "markedAll": "모두 읽음으로 표시했습니다"
   },
   "appsDownload": {
@@ -22117,6 +22120,13 @@
     },
     "approvals": "고객에게 나가는 것은 승인을 기다려요. 믿을 수 있게 되면 나중에 맡길 수 있어요.",
     "approvalsPersonal": "내 이름으로 보내거나 결제하거나 예약하는 건 모두 승인을 기다려요. 믿을 수 있게 되면 나중에 맡길 수 있어요."
+  },
+  "firstArrival": {
+    "title": "탑승을 환영해요, {{first}}님",
+    "titleNoName": "탑승을 환영해요",
+    "text": "{{org}}의 크루가 함께 일하려고 기다리고 있어요. 개요나 다이렉트 메시지에서 무엇이든 요청하세요.",
+    "textAlone": "여기는 {{org}}입니다. 에이전트가 합류하면 여기에 크루가 나타나요.",
+    "go": "시작하기"
   },
   "paidMoment": {
     "on": "요금제가 활성화됐어요",

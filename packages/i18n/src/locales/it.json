@@ -2611,6 +2611,8 @@
     "soundSky": "Nebulosa",
     "soundPixel": "Segnale",
     "soundOff": "Disattivati",
+    "focusMode": "Modalità concentrazione",
+    "focusModeHelp": "In una conversazione il resto dello spazio di lavoro passa in secondo piano finché non ci punti sopra.",
     "browserNoticesHint": "Anche con la scheda chiusa",
     "browserNoticesBlocked": "Il browser le ha bloccate. Per consentirle, fai clic sull'icona accanto all'indirizzo del sito e attiva le notifiche.",
     "browserNoticesFailed": "Al momento non è stato possibile attivare le notifiche. Riprova.",
@@ -2733,6 +2735,7 @@
     "more_other": "Ancora {{count}} messaggi",
     "emptyTitle": "Tutto letto",
     "emptyText": "I nuovi messaggi e ciò che ti aspetta compaiono qui.",
+    "emptyAction": "Torna alla panoramica",
     "markedAll": "Tutto segnato come letto"
   },
   "appsDownload": {
@@ -23668,6 +23671,13 @@
     },
     "approvals": "Ciò che va ai clienti aspetta la tua approvazione. Puoi lasciarlo andare più avanti, quando ti fiderai di loro.",
     "approvalsPersonal": "Tutto ciò che viene inviato, pagato o prenotato a tuo nome aspetta la tua approvazione. Puoi lasciarlo andare più avanti, quando ti fiderai di loro."
+  },
+  "firstArrival": {
+    "title": "Ti diamo il benvenuto a bordo, {{first}}",
+    "titleNoName": "Ti diamo il benvenuto a bordo",
+    "text": "L'equipaggio di {{org}} è qui per lavorare con te. Chiedi quello che ti serve dalla panoramica o in un messaggio diretto.",
+    "textAlone": "Questo è {{org}}. Il tuo equipaggio compare qui man mano che arrivano gli agenti.",
+    "go": "Andiamo"
   },
   "paidMoment": {
     "on": "Il tuo piano è attivo",

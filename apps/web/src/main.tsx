@@ -16,6 +16,7 @@ import {
 import { ErrorBoundary } from "@cyryx-orbit/client/lib/error-boundary";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { holdSkies, installTitleTips, trackInput, watchSight } from "@cyryx-orbit/ui";
+import { installFocusMode } from "@/lib/focus-mode";
 import { AppProviders, type AppServices } from "./app/providers";
 import { createQueryClient } from "./app/query-client";
 import { backToSignIn } from "./app/unauthorized";
@@ -134,6 +135,7 @@ installTitleTips();
 const toasts = createToastStore();
 // The app's sounds (ADR 0070): a click or a key switches audio on; the person's choice is in Sua conta.
 installSounds();
+installFocusMode();
 // The app icon this device picked (ADR 0179): the tab's, or the desktop app's Dock.
 startAppIcon();
 

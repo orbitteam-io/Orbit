@@ -74,6 +74,7 @@ import { isReturnLine } from "@cyryx-orbit/client/lib/notices";
 import { playSound } from "@cyryx-orbit/client/lib/sounds";
 import { type QueryClient, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { orbiMoods } from "@/agent/moods";
 import { useConnection, useMeId } from "../shared/hooks";
 import { withContinued } from "./turn";
 
@@ -350,6 +351,8 @@ function applyToCache(qc: QueryClient, orgId: string, channelId: string, event: 
       break;
     case "agent.run":
     case "run.finished":
+      // Its face: a task done is celebrated, one failed is a sad moment (ADR 0280 addendum of 2026-12-07).
+      orbiMoods.onEvent(event);
       // "Working now" on Home, and the task manager (an agent's DM header counts its tasks here too), paced with the
       // same run's `agent.status` on the workspace's topic (`applyWorkspaceEvent`).
       readList(qc, `${orgId}:working`, { queryKey: keys.working(orgId) });
@@ -380,6 +383,8 @@ function applyToCache(qc: QueryClient, orgId: string, channelId: string, event: 
     case "approval.created":
     case "approval.decided":
       cacheApproval(qc, orgId, event.approval);
+      if (event.type === "approval.decided" && event.approval.status === "approved")
+        orbiMoods.approved(event.approval.agentId, event.approval.id);
       break;
     case "thread.updated":
       // The thread lists, which hold the links under their roots (`linkThreads`): a thread made or opened by a reply

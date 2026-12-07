@@ -2535,6 +2535,8 @@
     "soundSky": "Bulutsu",
     "soundPixel": "Sinyal",
     "soundOff": "Kapalı",
+    "focusMode": "Odak modu",
+    "focusModeHelp": "Bir konuşmada, üzerine gelene kadar çalışma alanının geri kalanı geri çekilir.",
     "browserNoticesHint": "Sekme kapalıyken bile",
     "browserNoticesBlocked": "Tarayıcınız bunları engelledi. İzin vermek için sitenin adresinin yanındaki simgeye tıklayın ve bildirimleri açın.",
     "browserNoticesFailed": "Bildirimler şu anda açılamadı. Yeniden deneyin.",
@@ -2647,6 +2649,7 @@
     "more_other": "{{count}} mesaj daha",
     "emptyTitle": "Hepsi okundu",
     "emptyText": "Yeni mesajlar ve seni bekleyenler burada görünür.",
+    "emptyAction": "Genel bakışa dön",
     "markedAll": "Tümü okundu olarak işaretlendi"
   },
   "appsDownload": {
@@ -22778,6 +22781,13 @@
     },
     "approvals": "Müşterilere gidenler onayını bekler. Onlara güvendiğinde daha sonra serbest bırakabilirsin.",
     "approvalsPersonal": "Senin adına gönderilen, ödenen veya rezerve edilen her şey onayını bekler. Onlara güvendiğinde daha sonra serbest bırakabilirsin."
+  },
+  "firstArrival": {
+    "title": "Gemiye hoş geldin, {{first}}",
+    "titleNoName": "Gemiye hoş geldin",
+    "text": "{{org}} mürettebatı seninle çalışmak için burada. Genel bakıştan ya da doğrudan mesajla istediğini iste.",
+    "textAlone": "Burası {{org}}. Ajanlar katıldıkça mürettebatın burada görünür.",
+    "go": "Başlayalım"
   },
   "paidMoment": {
     "on": "Planınız etkin",

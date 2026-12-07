@@ -51,7 +51,7 @@ export const STORED = {
   invite: "invite",
   /** The request this phone made through a link, with the key that signs in once approved (features/auth/invite.ts). */
   joinAsked: "join-asked",
-  /** The app's sounds on this phone: "tactile" (default), "sky", "pixel" or "off" (lib/sounds.ts). */
+  /** The app's sounds on this phone: "tactile", "sky", "pixel" or "off" (the default, lib/sounds.ts). */
   sounds: "sounds",
   /** Offline-computer notices the person closed, by outage (JSON list; features/outages). */
   outagesDismissed: "outages-dismissed",

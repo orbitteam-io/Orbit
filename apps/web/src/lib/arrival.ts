@@ -14,3 +14,35 @@ export const welcomeSeenKey = (userId: string, orgId: string) => `${STORAGE_KEYS
 
 /** Whether this browser already showed the welcome wizard to this person in this workspace: it opens once. */
 export const welcomeSeen = (userId: string, orgId: string) => storage.get(welcomeSeenKey(userId, orgId)) !== null;
+
+/** Where this browser keeps that the crew greeted a person in a workspace on their first visit (ADR 0280 addendum). */
+export const firstArrivalKey = (userId: string, orgId: string) => `${STORAGE_KEYS.firstArrival}.${userId}.${orgId}`;
+
+/** A member who joined this long ago or more is no newcomer: the crew's hello is for a first visit only. */
+export const NEWCOMER_DAYS = 14;
+
+/**
+ * Whether the crew greets this person now (`greet`), never again (`settled`: seen, or no newcomer), or not yet
+ * (`wait`: something else is on screen first, as the welcome tour).
+ */
+export function firstArrivalPlan({
+  seen,
+  joinedAt,
+  welcomeShown,
+  dialogOpen,
+  now = Date.now(),
+}: {
+  seen: boolean;
+  joinedAt: string | undefined;
+  welcomeShown: boolean;
+  dialogOpen: boolean;
+  now?: number;
+}): "greet" | "settled" | "wait" {
+  if (seen) return "settled";
+  const joined = joinedAt ? Date.parse(joinedAt) : Number.NaN;
+  if (!Number.isFinite(joined) || now - joined > NEWCOMER_DAYS * 86_400_000) return "settled";
+  // The welcome tour after the onboarding opens with the crew already: it is this person's arrival.
+  if (welcomeShown) return "settled";
+  if (dialogOpen) return "wait";
+  return "greet";
+}

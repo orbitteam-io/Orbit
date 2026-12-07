@@ -4,6 +4,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   type RefObject,
+  useCallback,
   useEffect,
   useId,
   useImperativeHandle,
@@ -11,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { setGaze } from "../agent/live";
 import { channelQuery, insertChannelRef } from "../channel-refs";
 import { cx } from "../cx";
 import { composes, onScreenKeyboard } from "../device";
@@ -597,6 +599,38 @@ function useWideText(ref: RefObject<HTMLTextAreaElement | null>, value: string):
   return wide;
 }
 
+/** How long the Orbis keep looking at the box after the last key (ms), before their eyes wander again. */
+const TYPING_GAZE_MS = 2500;
+
+/**
+ * While a person types, the Orbis on the page (inside `[data-gaze]`, the conversation) look at the words being
+ * written (ADR 0280 addendum of 2026-12-07); a moment after the last key, or when the box loses focus, they wander
+ * again. Each face turns toward the point from where it stands, so the header's look down and the list's look on.
+ */
+function useTypingGaze() {
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const looking = useRef(false);
+  const stop = useCallback(() => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+    if (looking.current) setGaze(null);
+    looking.current = false;
+  }, []);
+  useEffect(() => stop, [stop]);
+  const look = useCallback(
+    (el: HTMLTextAreaElement) => {
+      if (!el.value) return stop();
+      const r = el.getBoundingClientRect();
+      setGaze({ x: r.left + Math.min(r.width * 0.3, 240), y: r.top + r.height / 2 });
+      looking.current = true;
+      clearTimeout(timer.current);
+      timer.current = setTimeout(stop, TYPING_GAZE_MS);
+    },
+    [stop],
+  );
+  return { look, stop };
+}
+
 /**
  * The chat message box, one row: attach and emoji, the text, the microphone and send (primary, icon only). The row
  * grows with the text, its buttons staying at the bottom. Formatting floats over selected text. Focus on the whole box.
@@ -638,6 +672,7 @@ export function Composer({
   voicePending = false,
 }: ComposerProps) {
   const locked = useLocked();
+  const typingGaze = useTypingGaze();
   const disabled = off || locked;
   const ref = useRef<HTMLTextAreaElement>(null);
   const shownPlaceholder = useOneLinePlaceholder(ref, placeholder);
@@ -1094,6 +1129,7 @@ export function Composer({
       onChange={(e) => {
         if (dismissed === -1 && !e.target.value.startsWith("/")) setDismissed(null);
         onChange(e.target.value);
+        typingGaze.look(e.target);
         track(e.target.value, e.target.selectionStart ?? e.target.value.length);
         notePicked(e.target.selectionStart ?? 0, e.target.selectionEnd ?? 0);
       }}
@@ -1109,6 +1145,7 @@ export function Composer({
       // To the formatting bar (the Tab key): the selection is still what it formats.
       onBlur={(e) => {
         setInField(false);
+        typingGaze.stop();
         if (!(e.relatedTarget instanceof Node && bar.current?.contains(e.relatedTarget))) setSelected(null);
       }}
       onKeyDown={onKeyDown}

@@ -113,6 +113,7 @@ import {
 } from "@/pages/ApprovalsPage";
 import { useLiveStore } from "@/realtime/context";
 import "./notifications.css";
+import { useRightHandLook } from "@/hooks/useRightHandLook";
 
 /** Where the screen shows the list or the open item, one at a time (notifications.css). */
 const NARROW = "(max-width: 900px)";
@@ -1250,6 +1251,7 @@ export function NotificationsPage({
   approvalId?: string;
 }) {
   const { t } = useTranslation();
+  const look = useRightHandLook();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
   const channels = useChannels(org.id);
@@ -1778,7 +1780,9 @@ export function NotificationsPage({
           <>
             {approvals.isPending && <LoadingCards count={3} />}
             {approvals.isSuccess && decided.length === 0 && (
-              <EmptyState size="panel">{t("notifications.noneRequests")}</EmptyState>
+              <EmptyState size="panel" agent={look}>
+                {t("notifications.noneRequests")}
+              </EmptyState>
             )}
             <ApprovalLinesProvider list={approvals.data ?? []}>
               {decidedGroups(decided).map(([day, rows]) => (

@@ -22,6 +22,7 @@ import { playSound, soundForEvent } from "@cyryx-orbit/client/lib/sounds";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 import { AppState } from "react-native";
+import { orbiMoods } from "@/agent/moods";
 import { countReconnect } from "@/lib/perf";
 import { feedIsland, island } from "../island/island";
 import { useConnection, useOrgId } from "./hooks";
@@ -41,6 +42,9 @@ export function useUserEvents() {
     const offUser = connection.onUserEvent((event) => {
       if ((event.type === "approval.created" || event.type === "approval.decided") && "approval" in event) {
         cacheApproval(qc, orgId, event.approval as Approval);
+        const approval = event.approval as Approval;
+        if (event.type === "approval.decided" && approval.status === "approved")
+          orbiMoods.approved(approval.agentId, approval.id);
         void qc.invalidateQueries({ queryKey: keys.approvals(orgId) });
       }
       if (isNotificationEvent(event)) {

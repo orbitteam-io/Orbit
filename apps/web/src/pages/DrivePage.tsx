@@ -638,6 +638,7 @@ export function DrivePage({
               {list.isSuccess && rows.length === 0 && subfolders.length === 0 && !filtered && folder && (
                 <EmptyState
                   size="panel"
+                  agent={look}
                   title={t("drive.folderEmptyTitle")}
                   actions={
                     uploads && (

@@ -24,6 +24,7 @@ import { useReducedMotion, useTheme } from "@/ui/theme";
 import { frameClock } from "./clock";
 import { useFacesAwake, useLivePaused } from "./live";
 import type { AgentLookInput } from "./looks";
+import { useOrbiMoodFace } from "./moods";
 import { loadPaintedOrbis } from "./painted-images";
 import { type AgentMode, agentLayout, framedByDefault, framedLayout, poseFor, STILL_T, seedOf } from "./poses";
 import { asCtx, compile, RecordingContext } from "./recorder";
@@ -227,12 +228,15 @@ function AgentAvatarView({
   live = true,
   name,
   framed,
-  expression,
   gaze,
   bodyless = false,
   radius,
+  expression: held,
 }: AgentAvatarProps) {
   const reduced = useReducedMotion();
+  // A moment of its work (an approval, a task done or failed) wins over a held face for its second or two.
+  const mood = useOrbiMoodFace(agent.id);
+  const expression = mood ?? held;
   const { scheme, colors: c } = useTheme();
   // Which painted Orbis are in: a face recorded before its pictures came is drawn again with them.
   const painted = useSyncExternalStore(subscribePainted, paintedVersion, paintedVersion);
