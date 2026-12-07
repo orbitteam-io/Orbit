@@ -4257,15 +4257,19 @@ async function executeRunInner(
     }
     // Only the computer that cut the turn may finish it, so the run waits for it.
     const onlyThisComputer = turnStaysOnItsComputer(t.interruptedTurn?.executed.length ?? 0, t.interruptedTurn?.cause);
+    // A person waiting on this reply never waits for room (ADR 0279 addendum of 2026-12-07): before its first turn ran
+    // on the computer, the right hand's key or the agent's backup AI answers now instead of the line.
+    const personNow =
+      (u.code === "busy" || u.queued === true) && (personWaiting || Boolean(t.roomPeople)) && computerTurns === 0;
+    const mayStandIn = personNow || (u.code !== "busy" && !u.queued);
     // The team's right hand on a plan (ADR 0137 §7, amended 2026-11-15): with no next account of the person it answers
     // (above), the workspace's key takes the turn over when it can (its reply gets one line saying so); else one line
     // says why. Only waiting its turn for room stays a wait.
     const rightHandKey =
       isRightHand(agent) &&
-      u.code !== "busy" &&
+      mayStandIn &&
       // Its CLI killed for tools of its own: the turn stops there, nothing takes it over.
       u.code !== "tools_not_locked" &&
-      !u.queued &&
       !onlyThisComputer &&
       !t.standInRefused
         ? await rightHandStandIn({ db, gateway: deps.gateway }, agent, thinksFor, u.code, { keyOnly: true }).catch(
@@ -4288,9 +4292,8 @@ async function executeRunInner(
       !isRightHand(agent) &&
       !keyAfterPlans &&
       agent.backupModel &&
-      u.code !== "busy" &&
+      mayStandIn &&
       u.code !== "tools_not_locked" &&
-      !u.queued &&
       !onlyThisComputer &&
       !plan.missionId &&
       !t.standInRefused &&

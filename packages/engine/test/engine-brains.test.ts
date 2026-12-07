@@ -5142,7 +5142,7 @@ test("the right hand never waits behind the line: its turn goes to the computer 
   expect(own?.transcript).not.toHaveProperty("waitingForBrain");
 });
 
-test("the right hand refused for room goes first in the line, past the people already in it", async () => {
+test("the right hand refused for room answers at once on its key, without joining the line (ADR 0233 addendum)", async () => {
   f = await setup();
   const machineId = await computerAgent(f, { builtin: "right_hand" });
   const [plan] = await f.db
@@ -5178,8 +5178,10 @@ test("the right hand refused for room goes first in the line, past the people al
   await post(f, "@deimos o que está rodando?");
   await drainOutbox(f.db, handlers);
   const own = (await f.db.select().from(schema.agentRuns)).find((r) => r.id !== ahead.id);
-  expect(own?.transcript).toMatchObject({ waitingForBrain: { code: "busy" } });
-  expect((await roomHead(f.db, machineId))?.id).toBe(own?.id);
+  expect(own?.status).toBe("done");
+  expect(own?.transcript).not.toHaveProperty("waitingForBrain");
+  expect(own?.transcript).toMatchObject({ fallback: { code: "busy" } });
+  expect((await roomHead(f.db, machineId))?.id).toBe(ahead.id);
 });
 
 /** A person's run already waiting for room on this computer, ahead of anything that comes now. */
