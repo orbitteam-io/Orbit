@@ -20,6 +20,12 @@ function knownZone(timezone: string) {
   }
 }
 
+/** Whether every item passes, walked as a loop does: a list that came as text is checked letter by letter. */
+function allOf<T>(items: Iterable<T>, test: (item: T) => unknown) {
+  for (const item of items) if (!test(item)) return false;
+  return true;
+}
+
 function checkWeekdays(rule: ScheduleRule) {
   const byMonth = rule.freq === "monthly" || rule.freq === "yearly";
   for (const spec of rule.byWeekday ?? []) {
@@ -66,13 +72,13 @@ export function normalizeRule(input: ScheduleRule, now = new Date()): ScheduleRu
   delete rule.time;
 
   checkWeekdays(rule);
-  if (!(rule.byMonthDay ?? []).every(signedDay)) {
+  if (!allOf(rule.byMonthDay ?? [], signedDay)) {
     throw new ValidationError("Invalid day of the month", "schedule.invalid_month_day");
   }
-  if (!(rule.byMonth ?? []).every((month) => wholeIn(month, 1, 12))) {
+  if (!allOf(rule.byMonth ?? [], (month) => wholeIn(month, 1, 12))) {
     throw new ValidationError("Invalid month", "schedule.invalid_month");
   }
-  if (!positionsOf(rule).every(signedDay)) throw new ValidationError("Invalid position", "schedule.invalid_position");
+  if (!allOf(positionsOf(rule), signedDay)) throw new ValidationError("Invalid position", "schedule.invalid_position");
 
   checkDates(rule, now);
   if (rule.count !== undefined && !wholeIn(rule.count as number, 1, 10_000)) {

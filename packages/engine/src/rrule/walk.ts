@@ -14,11 +14,17 @@ function dayMatcher(rule: ScheduleRule, startDay: number) {
   const start = dateOf(startDay);
   const interval = rule.interval ?? 1;
   const untilDay = rule.until ? readDay(rule.until) : null;
-  const plainWeekdays = rule.byWeekday?.map((spec) => dayIndex(spec.slice(-2)));
+  // The weekdays are read on the first day inside the rule's range, so a rule that holds no day reads none.
+  let weekdaysRead: { days: number[] | undefined } | null = null;
+  const readWeekdays = () => {
+    weekdaysRead ??= { days: rule.byWeekday?.map((spec) => dayIndex(spec.slice(-2))) };
+    return weekdaysRead.days;
+  };
   const monthDays = monthDaysMemo(rule, start.d);
   return (day: number): boolean => {
     if (day < startDay) return false;
     if (untilDay !== null && day > untilDay) return false;
+    const plainWeekdays = readWeekdays();
     const { y, m, d, weekday } = dateOf(day);
     switch (rule.freq) {
       case "hourly":
