@@ -136,7 +136,7 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
       throw error;
     }
   });
-  // Direct messages to this server's Instagram account (ADR 0282). Meta checks the address once with a GET carrying
+  // Direct messages to this server's Instagram account (ADR 0283). Meta checks the address once with a GET carrying
   // the verify token, then posts each batch of events signed with the app's secret.
   api.get("/webhooks/instagram", (c) => {
     const instagram = deps.extras?.instagram;

@@ -3199,6 +3199,7 @@
     "on": "Aktif",
     "codeText": "Kirim pesan yang terbuka di sana, lalu kembali ke sini.",
     "openFailed": "Tidak bisa membuka {{surface}} di ponsel ini. Kirim kode di bawah ke sana.",
-    "orType": "Atau kirim kode ini di sana"
+    "orType": "Atau kirim kode ini di sana",
+    "instagramCodeText": "Kirim pesan apa saja di chat Instagram yang terbuka, lalu kembali ke sini."
   }
 }

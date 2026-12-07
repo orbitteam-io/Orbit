@@ -92,9 +92,12 @@ test("Connect is everyone's for Kepler, and its own AI has no Atende outras pess
 test("another AI answered for its plan: a quiet pill with Change, and its dimmed plans with why (ADR 0137 §7, amended)", () => {
   const card = source("NoAiCard.tsx");
   // The stand-in line: neutral (never `waiting`), its words in the reader's language, Change opens its settings.
-  expect(card).toContain("if (card.standIn) return <StandInLine standIn={card.standIn} />;");
+  expect(card).toContain("if (card.standIn) return <StandInLine standIn={card.standIn} agentId={card.agentId} />;");
   expect(card).toContain("t(standInKey(standIn.why), { via: standIn.via, plan: standIn.plan })");
-  expect(card).toContain('router.push("/settings/right-hand" as never)');
+  // The right hand's Change opens its settings, another agent's backup AI (ADR 0279) its own page.
+  expect(card).toContain("`/agent-edit?id=");
+  expect(card).toContain(': "/settings/right-hand";');
+  expect(card).toContain("router.push(to as never)");
   // The row's words, worked out once per message (`row-text.ts`): none above the stand-in line's pill.
   const row = readFileSync(join(import.meta.dir, "../../src/features/chat/row-text.ts"), "utf8");
   expect(row).toContain('isStandInLine(meta) ? ""');

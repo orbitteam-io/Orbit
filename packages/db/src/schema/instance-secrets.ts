@@ -7,7 +7,7 @@ import { users } from "./auth";
  * TypeSafe key for Gyro (ADR 0073), the GIPHY key for GIFs (ADR 0091), the speech provider's key (ADR 0100) and the
  * GitHub App made from Settings (ADR 0156; its `key_hint` is the app's public slug) and the server's own apps at the
  * services people sign in to (ADR 0271; its `key_hint` lists the services) and the refreshed token of the server's
- * Instagram account (ADR 0282). Not a tenant's, so no `org_id`.
+ * Instagram account (ADR 0283). Not a tenant's, so no `org_id`.
  * They travel with backups and open only with the same `ORBIT_SECRET`.
  */
 export const instanceSecrets = pgTable(

@@ -137,7 +137,7 @@ export async function createTestServer(
      * addendum 2026-11-22), and most tests are about what comes after.
      */
     unconfirmedSignUps?: boolean;
-    /** Meta's Instagram API (ADR 0282), for a server set up with `INSTAGRAM_*` in `env`. */
+    /** Meta's Instagram API (ADR 0283), for a server set up with `INSTAGRAM_*` in `env`. */
     instagram?: import("@cyryx-orbit/adapters").InstagramMessaging;
     /** The built web app to serve, as `WEB_DIR` does (`scripts/geometry/shifts.ts` opens it in Chrome). */
     webDir?: string;

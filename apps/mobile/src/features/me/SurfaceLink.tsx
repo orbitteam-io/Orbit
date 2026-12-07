@@ -1,4 +1,5 @@
 import {
+  type CodeSurface,
   keys,
   type SurfaceLink,
   type SurfaceLinkCode,
@@ -54,13 +55,14 @@ import {
 /**
  * The outside chat surface's row in Notificações (ADR 0187), only where this account may link it: none opens the
  * sheet, pending opens it at the confirm, active shows the sender with Unlink, and a row under it to choose the PIN
- * (ADR 0226), which only the signed-in app can do.
+ * (ADR 0226), which only the signed-in app can do. `surface`: Instagram's direct messages (ADR 0283), linked the
+ * same way, without the unread nudge.
  */
-export function SurfaceLinkRow() {
+export function SurfaceLinkRow({ surface: kind }: { surface?: CodeSurface } = {}) {
   const { t } = useTranslation();
   const toast = useToast();
   const { orgId } = useOrg();
-  const links = useSurfaceLinks();
+  const links = useSurfaceLinks(kind);
   const agents = useAgents(orgId);
   const remove = useRemoveSurfaceLink();
   const [open, setOpen] = useState(false);
@@ -109,11 +111,11 @@ export function SurfaceLinkRow() {
             onPress={() => setPinOpen(true)}
           />
         ) : null}
-        {row.kind === "active" && (
+        {row.kind === "active" && !kind && (
           <NudgeRows link={row.link} surface={row.surface} assistant={assistant ?? t("rightHand.labelCapitalized")} />
         )}
       </GroupedList>
-      <SurfaceLinkSheet open={open} onClose={() => setOpen(false)} row={row} />
+      <SurfaceLinkSheet open={open} onClose={() => setOpen(false)} row={row} kind={kind} />
       <SurfacePinSheet
         open={pinOpen}
         onClose={() => setPinOpen(false)}
@@ -125,7 +127,7 @@ export function SurfaceLinkRow() {
 }
 
 /** Choosing the PIN, typed twice: the signed-in app is what lets it be chosen; a link from the chat never can. */
-function SurfacePinSheet({
+export function SurfacePinSheet({
   open,
   onClose,
   linkId,
@@ -282,12 +284,14 @@ function SurfaceLinkSheet({
   open,
   onClose,
   row,
+  kind,
 }: {
   open: boolean;
   onClose: () => void;
   row: Exclude<SurfaceRow, { kind: "hidden" }>;
+  kind: CodeSurface | undefined;
 }) {
-  const { data } = useSurfaceLinks();
+  const { data } = useSurfaceLinks(kind);
   const [linked, setLinked] = useState<SurfaceLink | null>(null);
   // The active links when the sheet opened: one more, confirmed on another device, ends it as linked.
   const [before, setBefore] = useState<string[] | null>(null);
@@ -305,25 +309,27 @@ function SurfaceLinkSheet({
         setBefore(null);
       }}
     >
-      <LinkSteps row={row} linked={done} onLinked={setLinked} onClose={onClose} />
+      <LinkSteps row={row} linked={done} onLinked={setLinked} onClose={onClose} kind={kind} />
     </Sheet>
   );
 }
 
 function LinkSteps({
   row,
+  kind,
   linked,
   onLinked,
   onClose,
 }: {
   row: Exclude<SurfaceRow, { kind: "hidden" }>;
+  kind: CodeSurface | undefined;
   linked: SurfaceLink | null;
   onLinked: (link: SurfaceLink) => void;
   onClose: () => void;
 }) {
   const { t } = useTranslation();
   const { orgId } = useOrg();
-  const links = useSurfaceLinks();
+  const links = useSurfaceLinks(kind);
   const step = linkStep(row, Boolean(linked));
   // The link answers in its own workspace, which may not be the one the phone is in (a code made elsewhere).
   const linkOrg = (linked ?? (row.kind === "pending" ? row.link : null))?.orgId ?? orgId;
@@ -362,6 +368,7 @@ function LinkSteps({
     return (
       <ConfirmStep
         surface={row.surface}
+        kind={kind}
         link={row.link}
         assistant={assistant}
         error={error}
@@ -369,16 +376,18 @@ function LinkSteps({
         onLinked={onLinked}
       />
     );
-  return <CodeStep surface={row.surface} assistant={assistant} error={error} setError={setError} />;
+  return <CodeStep surface={row.surface} kind={kind} assistant={assistant} error={error} setError={setError} />;
 }
 
 function CodeStep({
   surface,
+  kind,
   assistant,
   error,
   setError,
 }: {
   surface: string;
+  kind: CodeSurface | undefined;
   assistant: string | null;
   error: string | null;
   setError: (error: string | null) => void;
@@ -386,7 +395,7 @@ function CodeStep({
   const { t } = useTranslation();
   const c = useColors();
   const { orgId } = useOrg();
-  const mint = useMintSurfaceCode();
+  const mint = useMintSurfaceCode(kind);
   const [code, setCode] = useState<{ made: SurfaceLinkCode; deadline: number } | null>(null);
   const [failed, setFailed] = useState(false);
   // A repaint every second for the countdown; the time itself is read just below.
@@ -414,7 +423,7 @@ function CodeStep({
         {t("surface.link.title", { assistant: assistant ?? t("rightHand.labelCapitalized"), surface })}
       </Text>
       <Text variant="body" tone="muted">
-        {t("mobile.surface.codeText")}
+        {t(kind === "instagram" ? "mobile.surface.instagramCodeText" : "mobile.surface.codeText")}
       </Text>
       {error ? (
         <Text variant="small" tone="danger" accessibilityLiveRegion="polite">
@@ -472,6 +481,7 @@ function CodeStep({
 
 function ConfirmStep({
   surface,
+  kind,
   link,
   assistant,
   error,
@@ -479,6 +489,7 @@ function ConfirmStep({
   onLinked,
 }: {
   surface: string;
+  kind: CodeSurface | undefined;
   link: SurfaceLink;
   assistant: string | null;
   error: string | null;
@@ -508,7 +519,7 @@ function ConfirmStep({
   const notMe = () => {
     const fresh = () => {
       qc.setQueryData<SurfaceLinks>(
-        keys.surfaceLinks,
+        keys.surfaceLinksOf(kind),
         (d) => d && { ...d, links: d.links.filter((l) => l.id !== link.id) },
       );
       setError(null);
@@ -547,7 +558,9 @@ function ConfirmStep({
       ) : null}
       {assistant ? (
         <Text variant="small" tone="muted">
-          {t("surface.link.consent", { assistant, surface })}
+          {kind === "instagram"
+            ? t("instagram.link.consent", { assistant, surface })
+            : t("surface.link.consent", { assistant, surface })}
         </Text>
       ) : (
         <ActivityIndicator color={c.muted} />

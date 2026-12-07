@@ -3340,6 +3340,7 @@
     "on": "Aan",
     "codeText": "Stuur het bericht dat daar opent en kom dan hier terug.",
     "openFailed": "{{surface}} kon niet openen op deze telefoon. Stuur de code hieronder er zelf heen.",
-    "orType": "Of stuur deze code daar"
+    "orType": "Of stuur deze code daar",
+    "instagramCodeText": "Stuur een willekeurig bericht in de Instagram-chat die opent en kom daarna hier terug."
   }
 }

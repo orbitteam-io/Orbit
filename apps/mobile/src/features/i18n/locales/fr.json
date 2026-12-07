@@ -3469,6 +3469,7 @@
     "on": "Activé",
     "codeText": "Envoyez le message qui s'ouvre là-bas, puis revenez ici.",
     "openFailed": "Impossible d'ouvrir {{surface}} sur ce téléphone. Envoyez-lui plutôt le code ci-dessous.",
-    "orType": "Ou envoyez ce code là-bas"
+    "orType": "Ou envoyez ce code là-bas",
+    "instagramCodeText": "Envoyez n'importe quel message dans la conversation Instagram qui s'ouvre, puis revenez ici."
   }
 }

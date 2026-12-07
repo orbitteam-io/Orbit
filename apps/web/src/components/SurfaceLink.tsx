@@ -99,7 +99,7 @@ export function useAssistantName(orgId: string): string | null {
  * Settings › Notifications › Where they arrive (ADR 0187): the outside chat surface, only for an account the server
  * lets link it. None: Link. A sender waiting on the person's confirm: the line opens the dialog at that step. Linked:
  * the sender as the surface shows it, with its PIN (ADR 0226; `?pin=1`, where the page from the chat sends people,
- * opens it) and Unlink. `surface`: Instagram's direct messages (ADR 0282), linked the same way, without the nudge.
+ * opens it) and Unlink. `surface`: Instagram's direct messages (ADR 0283), linked the same way, without the nudge.
  */
 export function SurfacePrefRow({ surface: kind }: { surface?: CodeSurface } = {}) {
   const { t } = useTranslation();
@@ -305,7 +305,7 @@ const STEP_WORDS = {
 /**
  * Linking the surface, in three steps like the desktop hand-over: a code to send from it (a QR of the surface's own
  * link with the code typed in), the wait for it to arrive, then the person checks the sender that sent it and
- * confirms. The code answers in the workspace these settings are in. `surface`: Instagram's (ADR 0282).
+ * confirms. The code answers in the workspace these settings are in. `surface`: Instagram's (ADR 0283).
  */
 export function SurfaceLinkDialog({
   open,

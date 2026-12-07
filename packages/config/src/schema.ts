@@ -1394,7 +1394,7 @@ export const envVars = {
   INSTAGRAM_ACCESS_TOKEN: {
     schema: z.string().trim().min(20).optional(),
     description:
-      "People may talk to their workspace's assistant by direct message to this server's Instagram account (ADR 0282). The long-lived access token of that professional account, from the Meta app's Instagram API with Instagram login, with `instagram_business_basic` and `instagram_business_manage_messages`. The server refreshes it before its 60 days run out and keeps the refreshed one sealed; a new value here starts over from it. On only with `INSTAGRAM_APP_SECRET`, `INSTAGRAM_VERIFY_TOKEN` and `INSTAGRAM_USERNAME`. Meta sends messages to `<PUBLIC_URL>/api/webhooks/instagram`. Unset (default): no Instagram row in the apps.",
+      "People may talk to their workspace's assistant by direct message to this server's Instagram account (ADR 0283). The long-lived access token of that professional account, from the Meta app's Instagram API with Instagram login, with `instagram_business_basic` and `instagram_business_manage_messages`. The server refreshes it before its 60 days run out and keeps the refreshed one sealed; a new value here starts over from it. On only with `INSTAGRAM_APP_SECRET`, `INSTAGRAM_VERIFY_TOKEN` and `INSTAGRAM_USERNAME`. Meta sends messages to `<PUBLIC_URL>/api/webhooks/instagram`. Unset (default): no Instagram row in the apps.",
     section: "Chat surfaces",
     example: "IGAA…",
     secret: true,

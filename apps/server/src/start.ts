@@ -177,7 +177,7 @@ export function whatsappAgentsOn(config: Config, log?: Logger): boolean {
 }
 
 /**
- * Instagram's direct messages (ADR 0282) store links as `instagram`: a bridge (ADR 0187) of that name keeps the name,
+ * Instagram's direct messages (ADR 0283) store links as `instagram`: a bridge (ADR 0187) of that name keeps the name,
  * and they stay off.
  */
 export function instagramSurfaceOf(config: Config, log?: Logger) {

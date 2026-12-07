@@ -1,7 +1,7 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Direct messages to one Instagram professional account, this server's own (ADR 0282), through Meta's Instagram API
+ * Direct messages to one Instagram professional account, this server's own (ADR 0283), through Meta's Instagram API
  * with Instagram login: the webhook's events in, text and attachments out. Meta signs each webhook body with the
  * app's secret (`X-Hub-Signature-256`). It knows nothing of Orbit: the engine decides what a message means and who
  * sent it.

@@ -68,7 +68,7 @@ export function normalizeLinkCode(input: string): string | null {
 }
 
 /**
- * A surface linked with a code: the bridge's, or Instagram's when `surfaceId` names it (ADR 0282). `surface.off` (404)
+ * A surface linked with a code: the bridge's, or Instagram's when `surfaceId` names it (ADR 0283). `surface.off` (404)
  * when that one is off.
  */
 export function requireSurface(surfaceId?: string | null) {

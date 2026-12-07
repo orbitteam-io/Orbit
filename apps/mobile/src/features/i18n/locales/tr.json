@@ -3340,6 +3340,7 @@
     "on": "Açık",
     "codeText": "Orada açılan mesajı gönderin, sonra buraya dönün.",
     "openFailed": "{{surface}} bu telefonda açılamadı. Bunun yerine aşağıdaki kodu oraya gönderin.",
-    "orType": "Ya da bu kodu oraya gönderin"
+    "orType": "Ya da bu kodu oraya gönderin",
+    "instagramCodeText": "Açılan Instagram sohbetinde herhangi bir mesaj gönderin, sonra buraya dönün."
   }
 }

@@ -2914,7 +2914,7 @@ export const en = {
       "In the Orbit app on that computer, turn on Reach it from your phone and teammates in Settings › Server on this {{device}}. Then come back here.",
     localOnlyHere: "Turn on Reach it from your phone and teammates. Then come back here.",
   },
-  /** Instagram's direct messages (ADR 0282), linked like the bridge's chat app. */
+  /** Instagram's direct messages (ADR 0283), linked like the bridge's chat app. */
   instagram: {
     link: {
       qr: "QR code that opens your chat with Orbit on Instagram",
@@ -21431,7 +21431,7 @@ export const en = {
         "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you.",
       /** On a reply sent to an outside chat (WhatsApp's agents, ADR 0281): a card there opens in the app. */
       surfaceOpenInApp: "Open in Orbit: {{url}}",
-      /** Instagram's direct messages (ADR 0282): a linking code arrived; the person confirms in the app. */
+      /** Instagram's direct messages (ADR 0283): a linking code arrived; the person confirms in the app. */
       instagramConfirm: "Got it. Open Orbit and confirm it's you to finish linking.",
       /** Instagram: sent once the person confirmed. {{assistant}} is the workspace's assistant by name. */
       instagramLinked: "You're linked. Write here any time to talk to {{assistant}}. Write stop to unlink.",

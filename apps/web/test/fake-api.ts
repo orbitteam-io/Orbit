@@ -231,7 +231,7 @@ export interface FakeState {
    */
   /** WhatsApp's agents (ADR 0281): on, my link, and the refusal the next link answers with. */
   whatsapp?: { link: WhatsAppLink | null; linkError?: ApiError };
-  /** Instagram's direct messages (ADR 0282): linked with a code, like the bridge's surface. */
+  /** Instagram's direct messages (ADR 0283): linked with a code, like the bridge's surface. */
   instagram?: { links: SurfaceLink[] };
   surface?: {
     name: string;

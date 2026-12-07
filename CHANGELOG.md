@@ -22,7 +22,7 @@ its page under GitHub Releases that repeats its section here. How a version is c
 - Talk to your workspace's assistant from Instagram: Link in Settings › Notifications opens the
   chat with Orbit's Instagram account carrying your code, you send any message and confirm it's you,
   and the assistant answers there within Instagram's 24 hours, the app taking over after. Off unless
-  the server sets the four `INSTAGRAM_*` settings (ADR 0282).
+  the server sets the four `INSTAGRAM_*` settings (ADR 0283).
 
 ### Changed
 

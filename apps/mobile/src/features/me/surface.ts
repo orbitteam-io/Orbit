@@ -1,4 +1,4 @@
-import type { Agent, SurfaceLink, SurfaceLinks } from "@cyryx-orbit/client";
+import type { Agent, SurfaceLink, SurfaceLinks, WhatsAppLink } from "@cyryx-orbit/client";
 import { formatTimeLeft } from "@cyryx-orbit/client/lib/actions";
 import { rightHandName } from "@cyryx-orbit/client/lib/right-hand";
 import {
@@ -96,3 +96,12 @@ export function surfaceTagText(
 /** The quiet hours as the nudge row shows them: "22:00 to 8:00" on the reader's clock (ADR 0234). */
 export const quietHoursText = (t: TFunction, locale: string, nudge: SurfaceLink["nudge"]) =>
   t("surface.nudge.quietRange", { from: hourLabel(locale, nudge.quietFrom), to: hourLabel(locale, nudge.quietTo) });
+
+/** WhatsApp's row (ADR 0281), the line under it: why it waits, that WhatsApp stopped taking the key, or who WhatsApp says wrote. */
+export function whatsAppLine(t: TFunction, link: WhatsAppLink | null, assistant: string): string | undefined {
+  if (!link) return undefined;
+  if (link.failure === "auth") return t("whatsapp.row.refused");
+  if (link.waitingFirstMessage) return t("whatsapp.row.waiting", { assistant });
+  const sender = [link.display && formatPhone(link.display), link.profileName].filter(Boolean);
+  return sender.length > 0 ? sender.join(" · ") : undefined;
+}
