@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { cleanTerms, createSpeechEngine, SpeechError, type SpeechFetch, silentWav } from "../src/speech";
+import {
+  audioExtensionOf,
+  cleanTerms,
+  createSpeechEngine,
+  SpeechError,
+  type SpeechFetch,
+  silentWav,
+} from "../src/speech";
 
 type Call = { url: string; init?: RequestInit };
 
@@ -210,4 +217,13 @@ describe("errors", () => {
 test("cleanTerms drops repeats, long phrases and refused characters", () => {
   expect(cleanTerms(["Alya", "alya", "x", "a b c d e f g", "<Tycho>"], 10, 6)).toEqual(["Alya", "Tycho"]);
   expect(cleanTerms(["Alya", "Tycho", "Lyra"], 2, 6)).toEqual(["Alya", "Tycho"]);
+});
+
+test("audioExtensionOf knows the recordings people send, whatever the case or parameters, and nothing else", () => {
+  expect(audioExtensionOf("audio/ogg; codecs=opus")).toBe("ogg");
+  expect(audioExtensionOf(" AUDIO/MPEG ")).toBe("mp3");
+  expect(audioExtensionOf("audio/x-wav")).toBe("wav");
+  expect(audioExtensionOf("audio/amr")).toBe("amr");
+  // A type sent from outside is only ever looked up, never read as a property of anything.
+  for (const odd of ["video/mp4", "", "constructor", "__proto__", "toString"]) expect(audioExtensionOf(odd)).toBeNull();
 });
