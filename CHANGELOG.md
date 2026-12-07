@@ -20,6 +20,8 @@ its page under GitHub Releases that repeats its section here. How a version is c
   its arrival (ADR 0280).
 - Kepler is born with a decision rules extractor.
 - A plan signed in on the cloud computer takes its owner's agents there.
+- X posts always go through the person's own browser while it is connected.
+- The person's own computer goes first, and nobody waits in line for room.
 
 ### Changed
 
