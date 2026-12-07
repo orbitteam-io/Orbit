@@ -17740,7 +17740,11 @@
       "undoForbidden": "Solo la persona per cui l'agente ha lavorato, il suo responsabile o un admin può annullarlo.",
       "undoSkillsAdmins": "Solo chi può modificare l'agente può annullare o ripetere una modifica alle sue skill.",
       "ownerBoth": "Il proprietario è una persona o un ruolo, non entrambi. Scegline uno.",
-      "ownerRoleUnknown": "Questo ruolo non esiste più in questo workspace. Scegli un altro proprietario."
+      "ownerRoleUnknown": "Questo ruolo non esiste più in questo workspace. Scegli un altro proprietario.",
+      "backupNoModel": "Scegli un modello di riserva prima della sua chiave.",
+      "backupAuto": "L'IA di riserva è un solo modello. Scegli un modello, non Automatico.",
+      "backupModel": "Questo modello di riserva non è disponibile. Scegline un altro.",
+      "backupKeyProvider": "Questa chiave è di un altro fornitore, non del modello di riserva. Scegli una chiave del fornitore del modello."
     },
     "account": {
       "notRestorable": "Questo account non si può più ripristinare.",

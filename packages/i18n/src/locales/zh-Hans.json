@@ -16568,7 +16568,11 @@
       "undoForbidden": "只有智能体为其工作的人、智能体负责人或管理员可以撤销此操作。",
       "undoSkillsAdmins": "只有能编辑该智能体的人能撤销或重做对其技能的更改。",
       "ownerBoth": "所有者只能是一个人或一个角色，不能两者都是。请选择其一。",
-      "ownerRoleUnknown": "该角色已不在此工作区中。请选择其他所有者。"
+      "ownerRoleUnknown": "该角色已不在此工作区中。请选择其他所有者。",
+      "backupNoModel": "请先选择备用模型，再选它的密钥。",
+      "backupAuto": "备用 AI 是一个模型。请选择一个模型，而不是自动。",
+      "backupModel": "该备用模型不可用。请选择另一个。",
+      "backupKeyProvider": "此密钥来自与备用模型不同的提供商。请选择该模型提供商的密钥。"
     },
     "account": {
       "notRestorable": "这个账号已无法恢复。",

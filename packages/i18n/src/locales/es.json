@@ -17641,7 +17641,11 @@
       "undoForbidden": "Solo la persona para quien trabajó el agente, su dueño o un admin puede deshacer esto.",
       "undoSkillsAdmins": "Solo quien puede editar el agente puede deshacer o rehacer un cambio en sus habilidades.",
       "ownerBoth": "El responsable es una persona o un rol, no ambos. Elige uno.",
-      "ownerRoleUnknown": "Ese rol ya no existe en este espacio de trabajo. Elige otro responsable."
+      "ownerRoleUnknown": "Ese rol ya no existe en este espacio de trabajo. Elige otro responsable.",
+      "backupNoModel": "Elige un modelo de respaldo antes de su clave.",
+      "backupAuto": "La IA de respaldo es un solo modelo. Elige un modelo, no Automático.",
+      "backupModel": "Ese modelo de respaldo no está disponible. Elige otro.",
+      "backupKeyProvider": "Esta clave es de otro proveedor, no del modelo de respaldo. Elige una clave del proveedor del modelo."
     },
     "account": {
       "notRestorable": "Esta cuenta ya no se puede restaurar.",

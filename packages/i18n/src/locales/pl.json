@@ -18318,7 +18318,11 @@
       "undoForbidden": "Cofnąć to może tylko osoba, dla której agent pracował, jego właściciel albo administrator.",
       "undoSkillsAdmins": "Cofnąć lub ponowić zmianę umiejętności agenta może tylko ktoś, kto może go edytować.",
       "ownerBoth": "Właścicielem jest osoba albo rola, nie obie naraz. Wybierz jedno.",
-      "ownerRoleUnknown": "Tej roli nie ma już w tej przestrzeni roboczej. Wybierz innego właściciela."
+      "ownerRoleUnknown": "Tej roli nie ma już w tej przestrzeni roboczej. Wybierz innego właściciela.",
+      "backupNoModel": "Najpierw wybierz model zapasowy, potem jego klucz.",
+      "backupAuto": "Zapasowa AI to jeden model. Wybierz model, nie Automatycznie.",
+      "backupModel": "Ten model zapasowy jest niedostępny. Wybierz inny.",
+      "backupKeyProvider": "Ten klucz jest od innego dostawcy niż model zapasowy. Wybierz klucz od dostawcy modelu."
     },
     "account": {
       "notRestorable": "Tego konta nie da się już przywrócić.",

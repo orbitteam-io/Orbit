@@ -42015,6 +42015,18 @@
   "errors.agent.ownerRoleUnknown": {
     "value": "That role no longer exists in this workspace. Pick another owner."
   },
+  "errors.agent.backupNoModel": {
+    "value": "Pick a backup model before its key."
+  },
+  "errors.agent.backupAuto": {
+    "value": "The backup AI is one model. Pick a model, not Automatic."
+  },
+  "errors.agent.backupModel": {
+    "value": "That backup model isn't available. Pick another one."
+  },
+  "errors.agent.backupKeyProvider": {
+    "value": "This key is from another provider than the backup model. Pick a key from the model's provider."
+  },
   "errors.account.notRestorable": {
     "value": "This account can't be restored anymore."
   },
