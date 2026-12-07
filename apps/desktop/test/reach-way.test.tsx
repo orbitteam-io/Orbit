@@ -273,7 +273,9 @@ describe("through Tailscale", () => {
         },
       },
     );
-  });
+    // Two 2 s polls and the wait for the read that turns it on: past Bun's 5 s default, which the db preload
+    // raises only for a run's first file.
+  }, 15_000);
 
   test("on from the start (Settings): it says so, and onReady isn't called", () =>
     picker(
