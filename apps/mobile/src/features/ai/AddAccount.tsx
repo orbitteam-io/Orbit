@@ -38,6 +38,9 @@ import { Note, OpenPage, openPage, PasteField, Step, StepsCard, StepText, Waitin
  * (`loginRead`).
  */
 
+/** ChatGPT's own security settings, where device code sign-in for Codex is turned on. */
+const CHATGPT_SECURITY = "https://chatgpt.com/#settings/Security";
+
 /** How long "Copied" stays beside a device code before it says "Copy" again (as the invitation screens). */
 const COPIED_MS = 1800;
 
@@ -602,10 +605,19 @@ function AddAccountFlow({
       </>
     );
   } else if (kind === "codex") {
+    // From the phone the sign-in is always by device code, which ChatGPT allows only once its security settings say so.
     steps = (
       <>
         <Step
           n={1}
+          title={t("connectAi.chatgptCode.title")}
+          side={<OpenPage href={CHATGPT_SECURITY} label={t("connectAi.chatgptCode.open")} />}
+        >
+          <StepText>{t("connectAi.chatgptCode.text")}</StepText>
+        </Step>
+        <Step
+          n={2}
+          divider
           state={login ? "done" : "now"}
           title={t("agentPage.work.brain.add.stepOne.codex")}
           hint={signInHint}
@@ -613,7 +625,7 @@ function AddAccountFlow({
         >
           {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
         </Step>
-        {login?.userCode ? deviceCode(2, t("agentPage.work.brain.add.deviceCode"), login.userCode) : null}
+        {login?.userCode ? deviceCode(3, t("agentPage.work.brain.add.deviceCode"), login.userCode) : null}
       </>
     );
   } else {

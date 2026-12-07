@@ -4037,6 +4037,11 @@
       "any": "Je AI verbinden",
       "text": "We vragen de computer om de inlogpagina. Die opent hier over een paar seconden."
     },
+    "chatgptCode": {
+      "title": "Sta inloggen met een code toe in ChatGPT",
+      "text": "Zet in Instellingen › Beveiliging inloggen met apparaatcode aan voor Codex. Bij Business of Enterprise doet een beheerder dat.",
+      "open": "ChatGPT-instellingen openen"
+    },
     "zaiTeam": "Gebruik bij een teamabonnement de sleutel van je Team Plan-pagina.",
     "who": {
       "key": "API-sleutel · {{provider}}",

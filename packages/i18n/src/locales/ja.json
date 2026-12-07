@@ -3857,6 +3857,11 @@
       "any": "AI に接続しています",
       "text": "コンピューターにサインインページを問い合わせています。数秒でここに開きます。"
     },
+    "chatgptCode": {
+      "title": "ChatGPTでコードによるログインを許可",
+      "text": "設定 › セキュリティで、Codexのデバイスコードによるログインをオンにします。BusinessまたはEnterpriseでは管理者が行います。",
+      "open": "ChatGPTの設定を開く"
+    },
     "zaiTeam": "チームプランでは、Team Planページのキーを使ってください。",
     "who": {
       "key": "APIキー · {{provider}}",

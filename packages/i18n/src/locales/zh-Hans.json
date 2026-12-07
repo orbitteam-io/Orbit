@@ -3858,6 +3858,11 @@
       "any": "正在连接你的 AI",
       "text": "正在向电脑请求登录页面，几秒后会在这里打开。"
     },
+    "chatgptCode": {
+      "title": "在 ChatGPT 中允许用代码登录",
+      "text": "在“设置 › 安全”中，为 Codex 开启设备代码登录。Business 或 Enterprise 套餐需由管理员开启。",
+      "open": "打开 ChatGPT 设置"
+    },
     "zaiTeam": "如果是团队套餐，请使用 Team Plan 页面上的密钥。",
     "who": {
       "key": "API 密钥 · {{provider}}",

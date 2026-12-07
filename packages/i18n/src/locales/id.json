@@ -3873,6 +3873,11 @@
       "any": "Menghubungkan AI kamu",
       "text": "Kami sedang meminta halaman masuk ke komputer. Halaman itu terbuka di sini dalam beberapa detik."
     },
+    "chatgptCode": {
+      "title": "Izinkan masuk dengan kode di ChatGPT",
+      "text": "Di Settings › Security, aktifkan device code sign-in untuk Codex. Di Business atau Enterprise, Admin yang melakukannya.",
+      "open": "Buka pengaturan ChatGPT"
+    },
     "zaiTeam": "Di paket tim, pakai kunci dari halaman Team Plan-mu.",
     "who": {
       "key": "Kunci API · {{provider}}",
