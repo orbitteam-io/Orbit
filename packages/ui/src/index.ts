@@ -47,9 +47,12 @@ export {
 export {
   type AgentReaction,
   addLiveAgent,
+  agentMoodKey,
   agentReactionOf,
   getGaze,
+  playAgentMood,
   playAgentReaction,
+  REACTION_LENGTH,
   REACTION_SECONDS,
   reactionPose,
   setGaze,

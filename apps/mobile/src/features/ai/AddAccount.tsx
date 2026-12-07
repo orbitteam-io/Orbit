@@ -38,6 +38,11 @@ import { Note, OpenPage, openPage, PasteField, Step, StepsCard, StepText, Waitin
  * (`loginRead`).
  */
 
+/** ChatGPT's own security settings, where device code sign-in for Codex is turned on. */
+const CHATGPT_SECURITY = "https://chatgpt.com/#settings/Security";
+/** How long a ChatGPT sign-in may wait on its page before the steps say what usually holds it there. */
+export const codexStuck = { ms: 45_000 };
+
 /** How long "Copied" stays beside a device code before it says "Copy" again (as the invitation screens). */
 const COPIED_MS = 1800;
 
@@ -171,6 +176,15 @@ function AddAccountFlow({
   // Why the sign-in didn't start, in the person's language.
   const [startFailed, setStartFailed] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
+  // Waiting on the provider's page past `codexStuck`: the steps say what usually holds a sign-in there, and the way on.
+  const [stuck, setStuck] = useState(false);
+  const stuckOn = login && opened ? login.loginId : null;
+  useEffect(() => {
+    setStuck(false);
+    if (!stuckOn) return;
+    const timer = setTimeout(() => setStuck(true), codexStuck.ms);
+    return () => clearTimeout(timer);
+  }, [stuckOn]);
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -422,7 +436,7 @@ function AddAccountFlow({
   const signInHint = t("agentPage.work.brain.add.stepOneHint", { computer, brand: t(`aiAccounts.connect.${kind}`) });
   let steps: ReactNode;
   // A device sign-in's one-time code (ChatGPT's, Grok's), to type on the provider's page.
-  const deviceCode = (n: number, label: string, code: string) => (
+  const deviceCode = (n: number, label: string, code: string, text = t("agentPage.work.brain.add.deviceCodeText")) => (
     <Step n={n} divider title={label} side={waiting}>
       <View style={styles.code}>
         <Text variant="title2" selectable accessibilityLabel={label} style={styles.codeText}>
@@ -436,7 +450,7 @@ function AddAccountFlow({
           onPress={() => void copy()}
         />
       </View>
-      <StepText>{t("agentPage.work.brain.add.deviceCodeText")}</StepText>
+      <StepText>{text}</StepText>
     </Step>
   );
   if (plan) {
@@ -602,10 +616,19 @@ function AddAccountFlow({
       </>
     );
   } else if (kind === "codex") {
+    // From the phone the sign-in is always by device code, which ChatGPT allows only once its security settings say so.
     steps = (
       <>
         <Step
           n={1}
+          title={t("connectAi.chatgptCode.title")}
+          side={<OpenPage href={CHATGPT_SECURITY} label={t("connectAi.chatgptCode.open")} />}
+        >
+          <StepText>{t("connectAi.chatgptCode.text")}</StepText>
+        </Step>
+        <Step
+          n={2}
+          divider
           state={login ? "done" : "now"}
           title={t("agentPage.work.brain.add.stepOne.codex")}
           hint={signInHint}
@@ -613,7 +636,19 @@ function AddAccountFlow({
         >
           {starting ? <StepText>{t("agentPage.work.brain.add.starting", { computer })}</StepText> : null}
         </Step>
-        {login?.userCode ? deviceCode(2, t("agentPage.work.brain.add.deviceCode"), login.userCode) : null}
+        {login?.userCode
+          ? deviceCode(
+              3,
+              t("agentPage.work.brain.add.deviceCode"),
+              login.userCode,
+              t("agentPage.work.brain.add.codexCodeText"),
+            )
+          : null}
+        {stuck && login?.userCode ? (
+          <Note icon="info" live>
+            {t("agentPage.work.brain.add.codexStuck")}
+          </Note>
+        ) : null}
       </>
     );
   } else {
@@ -648,6 +683,11 @@ function AddAccountFlow({
             ) : null}
             {local && !busy ? <StepText>{t("agentPage.work.brain.add.local", { computer })}</StepText> : null}
           </Step>
+        ) : null}
+        {stuck && login && opened && !busy && !key ? (
+          <Note icon="info" live>
+            {t("agentPage.work.brain.add.pasteStuck", { brand: t(`aiAccounts.connect.${kind}`) })}
+          </Note>
         ) : null}
       </>
     );

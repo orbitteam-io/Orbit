@@ -2687,6 +2687,8 @@
     "soundSky": "Mgławica",
     "soundPixel": "Sygnał",
     "soundOff": "Wyłączone",
+    "focusMode": "Tryb skupienia",
+    "focusModeHelp": "W rozmowie reszta przestrzeni roboczej schodzi na drugi plan, dopóki na nią nie wskażesz.",
     "browserNoticesHint": "Nawet przy zamkniętej karcie",
     "browserNoticesBlocked": "Twoja przeglądarka je zablokowała. Aby na nie pozwolić, kliknij ikonę obok adresu strony i włącz powiadomienia.",
     "browserNoticesFailed": "Nie udało się teraz włączyć powiadomień. Spróbuj ponownie.",
@@ -2819,6 +2821,7 @@
     "more_other": "Jeszcze {{count}} wiadomości",
     "emptyTitle": "Wszystko przeczytane",
     "emptyText": "Tu pojawiają się nowe wiadomości i to, co na ciebie czeka.",
+    "emptyAction": "Wróć do przeglądu",
     "markedAll": "Wszystko oznaczone jako przeczytane"
   },
   "appsDownload": {
@@ -4336,6 +4339,11 @@
       "title": "Łączenie z {{name}}",
       "any": "Łączenie z Twoją AI",
       "text": "Prosimy komputer o stronę logowania. Otworzy się tutaj za kilka sekund."
+    },
+    "chatgptCode": {
+      "title": "Zezwól na logowanie kodem w ChatGPT",
+      "text": "W Settings › Security włącz device code sign-in dla Codex. W planach Business i Enterprise robi to administrator.",
+      "open": "Otwórz ustawienia ChatGPT"
     },
     "zaiTeam": "W planie zespołowym użyj klucza ze strony Team Plan.",
     "who": {
@@ -7001,6 +7009,11 @@
           "grokFinish": "Zaloguj się na stronie Grok, a logowanie na komputerze {{computer}} zakończy się samo.",
           "codexFinish": "Zaloguj się na otwartej stronie ChatGPT, a logowanie zakończy się samo na {{computer}}.",
           "codexByCode": "Nie jesteś przy {{computer}}? Użyj kodu",
+          "waitingOnPage": "Czekamy na ciebie na stronie {{brand}}",
+          "codexCodeText": "Wpisz ten kod na stronie ChatGPT i kliknij Continue. Tutaj zakończy się samo.",
+          "codexStuck": "Utknąłeś na stronie ChatGPT? Jeśli Continue jest szare, krok 1 jest nadal wyłączony. Włącz go i kliknij tam ponownie Continue.",
+          "codexStuckPage": "Strona ChatGPT się nie otworzyła albo otworzyła się w innej przeglądarce? Zaloguj się tam, gdzie się otworzyła, albo użyj kodu.",
+          "pasteStuck": "Zalogowano na stronie {{brand}}? Na końcu pokaże kod. Skopiuj go i wklej powyżej. Jeśli strona się zamknęła, otwórz ją ponownie.",
           "geminiEnterprise": "Użyj zamiast tego Gemini Enterprise",
           "geminiPersonal": "Użyj zamiast tego prywatnego konta Google",
           "cursorKey": "Użyj zamiast tego klucza API Cursor",
@@ -7038,6 +7051,7 @@
             "status_unknown": "{{brand}} nie potwierdził, czy konto jest zalogowane. Spróbuj ponownie.",
             "no_token": "{{brand}} zakończył bez pokazania tokenu konta. Spróbuj ponownie.",
             "not_kept": "Konto jest zalogowane, ale komputer {{computer}} nie mógł zapisać logowania. Spróbuj ponownie.",
+            "cpu": "{{brand}} nie działa na {{computer}}: procesorowi brakuje potrzebnego zestawu instrukcji (AVX2). Zaloguj się na własnym komputerze workspace’u albo użyj tu ChatGPT.",
             "sandbox": "{{brand}} jest zalogowany, ale jego sandbox nie uruchamia się na komputerze {{computer}}, więc żaden agent nie mógłby go używać. Użyj zamiast tego klucza API."
           },
           "geminiNotShared": "Gemini zalogował się, ale {{computer}} nie może udostępnić tego logowania wszystkim agentom. Użyj zamiast tego klucza API Gemini.",
@@ -24314,6 +24328,13 @@
     },
     "approvals": "To, co trafia do klientów, czeka na twoją zgodę. Możesz to puścić później, gdy im zaufasz.",
     "approvalsPersonal": "Wszystko, co jest wysyłane, opłacane lub rezerwowane w twoim imieniu, czeka na twoją zgodę. Możesz to puścić później, gdy im zaufasz."
+  },
+  "firstArrival": {
+    "title": "Witaj na pokładzie, {{first}}",
+    "titleNoName": "Witaj na pokładzie",
+    "text": "Załoga {{org}} jest tu, by z tobą pracować. Poproś o cokolwiek w przeglądzie albo w wiadomości bezpośredniej.",
+    "textAlone": "To jest {{org}}. Twoja załoga pojawi się tutaj, gdy dołączą agenci.",
+    "go": "Zaczynamy"
   },
   "paidMoment": {
     "on": "Twój plan jest aktywny",

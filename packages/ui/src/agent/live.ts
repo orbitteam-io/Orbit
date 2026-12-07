@@ -58,26 +58,88 @@ export interface LiveAgent {
     seed: number;
     /** Plays the transient face started by `playAgentReaction` with this key (e.g. a message id). */
     reactionKey?: string;
+    /** The agent's own key (`agentMoodKey`): plays its moments, `playAgentMood`, on this face too. */
+    moodKey?: string;
     /** Stands in its tile: its own pixel sky fills the box and the agent stands inside it. */
     framed?: boolean;
   };
 }
 
-/** A person's 👍 (`up`) or 👎 (`down`) on what this agent wrote. */
-export type AgentReaction = "up" | "down";
+/**
+ * A person's 👍 (`up`) or 👎 (`down`) on what this agent wrote, and the moments of its own work it shows on its face
+ * (ADR 0280 addendum of 2026-12-07): `approved` when a person approves what it asked, `done` when a task ends,
+ * `failed` when one fails.
+ */
+export type AgentReaction = "up" | "down" | "approved" | "done" | "failed";
 /** How long the face lasts before the agent goes back to idle. */
 export const REACTION_SECONDS = 1.6;
+/** Each reaction's length (seconds): a task's end is a longer moment than a thumb. */
+export const REACTION_LENGTH: Record<AgentReaction, number> = {
+  up: REACTION_SECONDS,
+  down: REACTION_SECONDS,
+  approved: REACTION_SECONDS,
+  done: 2.4,
+  failed: 2.2,
+};
+/** When each reaction's face changes (seconds in), for a page that stands still and draws only at the changes. */
+const FACE_CHANGES: Record<AgentReaction, number[]> = {
+  up: [0.65],
+  down: [0.55, 0.95],
+  approved: [0.65],
+  done: [0.9, 1.7],
+  failed: [0.45, 1.6],
+};
 const reactions = new Map<string, { kind: AgentReaction; t0: number }>();
 const clock = () => (typeof performance === "object" ? performance.now() : Date.now());
 
+/** The key every face of one agent answers to, whatever message or list it stands in (`moodKey` on an avatar). */
+export const agentMoodKey = (agentId: string) => `agent:${agentId}`;
+
+/** Every face of this agent on the page makes the moment's face (see `AgentReaction`). */
+export function playAgentMood(agentId: string, kind: AgentReaction) {
+  playAgentReaction(agentMoodKey(agentId), kind);
+}
+
 /**
- * The face for a reaction `e` seconds in: 👍 is
+ * The face for a reaction `e` seconds in: 👍 (and an approval) is
  * happy, then hearts, with a small hop at the start; 👎 is surprised, then sad
- * for a moment, then a thoughtful look up and aside. With reduced motion only the expression
- * changes (no hop, no turn). `hop` is a fraction of the body's size.
+ * for a moment, then a thoughtful look up and aside. A task done is a celebration: three hops, happy, then hearts,
+ * then a satisfied look. A task failed is a moment of surprise, then sad eyes looking down, then it looks up again.
+ * With reduced motion only the expression changes (no hop, no turn). `hop` is a fraction of the body's size.
  */
 export function reactionPose(kind: AgentReaction, e: number, still: boolean): { pose: Pose; hop: number } {
-  if (kind === "up") {
+  if (kind === "done") {
+    const expression = e < 0.9 ? "happy" : e < 1.7 ? "heart" : "happy";
+    if (still) return { pose: { expression, blink: false, turn: [0, 0], squash: 0 }, hop: 0 };
+    // Three hops, each lower than the one before, and the head tipped up while it jumps.
+    const hopping = e < 1.2;
+    return {
+      pose: {
+        expression,
+        blink: false,
+        turn: hopping ? [Math.sin(e * 6) * 0.25, -0.25] : [0, -0.1],
+        squash: hopping ? Math.sin(e * 15.7) * 0.9 * (1 - e / 1.2) : 0,
+      },
+      hop: hopping ? Math.abs(Math.sin((e * Math.PI) / 0.4)) * 0.1 * (1 - e / 1.5) : 0,
+    };
+  }
+  if (kind === "failed") {
+    if (e < 0.45)
+      return {
+        pose: { expression: "surprised", blink: false, turn: still ? [0, 0] : [0, -0.1], squash: still ? 0 : -0.5 },
+        hop: 0,
+      };
+    if (e < 1.6)
+      return {
+        pose: { expression: "sad", blink: false, look: [0, 0.12], turn: still ? [0, 0] : [0, 0.3], squash: 0 },
+        hop: 0,
+      };
+    return {
+      pose: { expression: undefined, blink: false, look: [0, -0.1], turn: still ? [0, 0] : [0, -0.15], squash: 0 },
+      hop: 0,
+    };
+  }
+  if (kind === "up" || kind === "approved") {
     const expression = e < 0.65 ? "happy" : "heart";
     if (still) return { pose: { expression, blink: false, turn: [0, 0], squash: 0 }, hop: 0 };
     return {
@@ -113,7 +175,7 @@ export function agentReactionOf(key: string | undefined): { kind: AgentReaction;
   const r = reactions.get(key);
   if (!r) return null;
   const elapsed = (clock() - r.t0) / 1000;
-  if (elapsed > REACTION_SECONDS) {
+  if (elapsed > REACTION_LENGTH[r.kind]) {
     reactions.delete(key);
     return null;
   }
@@ -128,11 +190,14 @@ export function agentReactionOf(key: string | undefined): { kind: AgentReaction;
 export function playAgentReaction(key: string, kind: AgentReaction) {
   reactions.set(key, { kind, t0: clock() });
   const redraw = () => {
-    for (const a of agents) if (a.look().reactionKey === key) drawLive(a, clock() / 1000);
+    for (const a of agents) {
+      const look = a.look();
+      if (look.reactionKey === key || look.moodKey === key) drawLive(a, clock() / 1000);
+    }
   };
   redraw();
   if (reduced()) {
-    for (const ms of [600, 700, (REACTION_SECONDS + 0.05) * 1000]) setTimeout(redraw, ms);
+    for (const at of [...FACE_CHANGES[kind], REACTION_LENGTH[kind] + 0.05]) setTimeout(redraw, at * 1000 + 50);
   } else wakeLiveAgents();
 }
 
@@ -427,7 +492,8 @@ function livePose(agent: LiveAgent, t: number, still: boolean): { pose: Pose; ho
   const look = agent.look();
   const gazing = !!gaze && !!agent.box.closest("[data-gaze]");
   const pose = poseFor(agent, still ? 0 : t, gazing, still);
-  const playing = agentReactionOf(look.reactionKey);
+  // A message's own reaction first, then the agent's moment (`moodKey`), on every face of it.
+  const playing = agentReactionOf(look.reactionKey) ?? agentReactionOf(look.moodKey);
   if (!playing) return { pose, hop: 0 };
   const face = reactionPose(playing.kind, playing.elapsed, still);
   return { pose: { ...pose, ...face.pose }, hop: face.hop };
@@ -558,7 +624,10 @@ const motionOf = (a: LiveAgent): AgentMotion => {
     sight: sight(),
     reduced: reduced(),
     reacting:
-      Boolean(look.reactionKey && reactions.has(look.reactionKey)) || celebrating(a) || justEnded(a, look.state),
+      Boolean(look.reactionKey && reactions.has(look.reactionKey)) ||
+      Boolean(look.moodKey && reactions.has(look.moodKey)) ||
+      celebrating(a) ||
+      justEnded(a, look.state),
     gazing: Boolean(gaze && a.box.closest("[data-gaze]")),
     hovered: hovered.has(a.box),
   });

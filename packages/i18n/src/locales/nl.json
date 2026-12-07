@@ -2540,6 +2540,8 @@
     "soundSky": "Nevel",
     "soundPixel": "Signaal",
     "soundOff": "Uit",
+    "focusMode": "Focusmodus",
+    "focusModeHelp": "In een gesprek treedt de rest van de werkruimte terug tot je ernaar wijst.",
     "browserNoticesHint": "Ook als het tabblad dicht is",
     "browserNoticesBlocked": "Je browser heeft ze geblokkeerd. Klik op het icoon naast het adres van de site en zet meldingen aan om ze toe te staan.",
     "browserNoticesFailed": "Kon meldingen nu niet aanzetten. Probeer het opnieuw.",
@@ -2652,6 +2654,7 @@
     "more_other": "Nog {{count}} berichten",
     "emptyTitle": "Helemaal bij",
     "emptyText": "Nieuwe berichten en wat op je wacht, verschijnen hier.",
+    "emptyAction": "Terug naar het overzicht",
     "markedAll": "Alles gemarkeerd als gelezen"
   },
   "appsDownload": {
@@ -4033,6 +4036,11 @@
       "title": "{{name}} verbinden",
       "any": "Je AI verbinden",
       "text": "We vragen de computer om de inlogpagina. Die opent hier over een paar seconden."
+    },
+    "chatgptCode": {
+      "title": "Sta inloggen met een code toe in ChatGPT",
+      "text": "Zet in Instellingen › Beveiliging inloggen met apparaatcode aan voor Codex. Bij Business of Enterprise doet een beheerder dat.",
+      "open": "ChatGPT-instellingen openen"
     },
     "zaiTeam": "Gebruik bij een teamabonnement de sleutel van je Team Plan-pagina.",
     "who": {
@@ -6528,6 +6536,11 @@
           "grokFinish": "Log in op de pagina van Grok, dan rondt {{computer}} het inloggen vanzelf af.",
           "codexFinish": "Meld je aan op de geopende ChatGPT-pagina, dan rondt {{computer}} de aanmelding vanzelf af.",
           "codexByCode": "Niet bij {{computer}}? Gebruik een code",
+          "waitingOnPage": "Wacht op jou op de pagina van {{brand}}",
+          "codexCodeText": "Typ deze code op de pagina van ChatGPT en klik op Continue. Hier rondt het vanzelf af.",
+          "codexStuck": "Vast op de pagina van ChatGPT? Blijft Continue grijs, dan staat stap 1 nog uit. Zet hem aan en klik daar opnieuw op Continue.",
+          "codexStuckPage": "Ging de pagina van ChatGPT niet open, of in een andere browser? Log in waar hij openging, of gebruik een code.",
+          "pasteStuck": "Ingelogd op de pagina van {{brand}}? Aan het eind toont die een code. Kopieer die en plak hem hierboven. Is de pagina gesloten, open hem dan opnieuw.",
           "geminiEnterprise": "Gebruik liever Gemini Enterprise",
           "geminiPersonal": "Gebruik liever een persoonlijk Google-account",
           "cursorKey": "Gebruik liever een Cursor-API-sleutel",
@@ -6565,6 +6578,7 @@
             "status_unknown": "{{brand}} liet niet weten of het account is ingelogd. Probeer het opnieuw.",
             "no_token": "{{brand}} was klaar zonder het token van het account te tonen. Probeer het opnieuw.",
             "not_kept": "Het account is ingelogd, maar {{computer}} kon de login niet bewaren. Probeer het opnieuw.",
+            "cpu": "{{brand}} kan niet draaien op {{computer}}: de processor mist een instructieset die nodig is (AVX2). Log in op de eigen computer van je workspace, of gebruik hier ChatGPT.",
             "sandbox": "{{brand}} is ingelogd, maar de sandbox start niet op {{computer}}, dus geen enkele agent kan het gebruiken. Gebruik liever een API-sleutel."
           },
           "geminiNotShared": "Gemini is ingelogd, maar {{computer}} kan die login niet met alle agents delen. Gebruik liever een Gemini-API-sleutel.",
@@ -23043,6 +23057,13 @@
     },
     "approvals": "Wat naar klanten gaat, wacht op je goedkeuring. Je kunt het later vrijgeven, als je ze vertrouwt.",
     "approvalsPersonal": "Alles wat in jouw naam wordt verstuurd, betaald of geboekt, wacht op je goedkeuring. Je kunt het later vrijgeven, als je ze vertrouwt."
+  },
+  "firstArrival": {
+    "title": "Welkom aan boord, {{first}}",
+    "titleNoName": "Welkom aan boord",
+    "text": "De crew van {{org}} is er om met je samen te werken. Vraag wat je nodig hebt vanuit het overzicht of in een direct bericht.",
+    "textAlone": "Dit is {{org}}. Je crew verschijnt hier zodra er agents bijkomen.",
+    "go": "Aan de slag"
   },
   "paidMoment": {
     "on": "Je abonnement is actief",

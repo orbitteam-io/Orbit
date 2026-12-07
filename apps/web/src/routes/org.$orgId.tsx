@@ -12,6 +12,7 @@ import { ServerUpdateNotice } from "@/components/AboutSettings";
 import { useFollowPickedAgent } from "@/components/AppIconPicker";
 import { Arrival } from "@/components/arrival/Arrival";
 import { FeedbackHost } from "@/components/arrival/FeedbackDialog";
+import { FirstArrival } from "@/components/arrival/FirstArrival";
 import { ArtifactViewerProvider } from "@/components/artifacts/viewer-context";
 import { CommandMenu } from "@/components/CommandMenu";
 import { ConfirmEmailBanner } from "@/components/ConfirmEmail";
@@ -202,6 +203,7 @@ function OrgLayout() {
                                 {/* What reaches me while I'm here, at the top of the work area (ADR 0071 §9). */}
                                 {!focused && <NoticeIsland />}
                                 <Arrival />
+                                <FirstArrival />
                                 <FeedbackHost />
                                 <ServerUpdateNotice />
                                 <Outlet />

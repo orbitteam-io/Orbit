@@ -10,6 +10,7 @@ import { AgentAvatar } from "@/components/AgentAvatar";
 import { ErrorState, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
+import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
 
 /** What a bulk delete reaches, for its confirmation: a folder, an import or a selection. */
@@ -190,6 +191,7 @@ export function WikiBulkAgentsDialog({
  */
 export function WikiTrash() {
   const { t, i18n } = useTranslation();
+  const look = useRightHandLook();
   const { org } = useOrg();
   const toast = useToast();
   const trash = useWikiTrash(org.id);
@@ -248,7 +250,7 @@ export function WikiTrash() {
       ) : trash.isLoading ? (
         <LoadingList count={4} avatar={false} />
       ) : pages.length === 0 ? (
-        <EmptyState size="panel" icon="trash" title={t("wiki.trash.none")} />
+        <EmptyState size="panel" agent={look} title={t("wiki.trash.none")} />
       ) : (
         <>
           {writes && (

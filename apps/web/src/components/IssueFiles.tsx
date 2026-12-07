@@ -12,6 +12,7 @@ import { DrivePreview } from "@/components/drive/DrivePreview";
 import { useOrg } from "@/components/org-context";
 import { type PendingFile, useComposerFiles } from "@/hooks/useComposerFiles";
 import { useFileDrop } from "@/hooks/useFileDrop";
+import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
 
 /** A file of the task and where it came from ("Na criação · ontem às 17:40", "Comentário de Ana · …"). */
@@ -137,6 +138,7 @@ export function IssueFiles({
   adding: ReturnType<typeof useIssueFileAdd>;
 }) {
   const { t } = useTranslation();
+  const look = useRightHandLook();
   const entries = useIssueFileEntries(issue, activity);
   const [view, setView] = useState<"grid" | "list">("grid");
   const picker = useRef<HTMLInputElement>(null);
@@ -167,7 +169,7 @@ export function IssueFiles({
       {empty ? (
         <EmptyState
           size="panel"
-          icon="upload"
+          agent={look}
           title={t("issues.files.emptyTitle")}
           actions={
             <Button variant="primary" icon="upload" onClick={pick} loading={adding.uploading}>

@@ -5,7 +5,7 @@ import "./entry.css";
 
 /*
  * Entering a workspace: the brand's own moment between signing in and the shell. One scene serves the wait while the
- * workspace opens (`BootSplash`) and the short arrival played once a tab session over the shell (`WorkspaceArrival`):
+ * workspace opens (`BootSplash`) and the short arrival played once in a browser over the shell (`WorkspaceArrival`):
  * stars come out of a jump and settle, the planet mark grows out of its glow with its ring drawing round it, and the
  * word and the workspace's name follow. Decoration only: hidden from screen readers (the splash says what happens in
  * its own status line); with reduced motion everything stands still and the arrival is skipped.
@@ -121,9 +121,11 @@ const ARRIVED = "orbit.arrived";
 const HOLD_MS = 2100;
 const LEAVE_MS = 650;
 
+// Once in this browser, not once a tab (ADR 0280 addendum of 2026-12-07): an arrival is a first visit's moment, and
+// every new tab opening with it again made it a wait.
 function arrivedIn(orgId: string): boolean {
   try {
-    return (sessionStorage.getItem(ARRIVED) ?? "").split(",").includes(orgId);
+    return (localStorage.getItem(ARRIVED) ?? "").split(",").includes(orgId);
   } catch {
     return true;
   }
@@ -131,15 +133,15 @@ function arrivedIn(orgId: string): boolean {
 
 function markArrived(orgId: string) {
   try {
-    const seen = (sessionStorage.getItem(ARRIVED) ?? "").split(",").filter(Boolean);
-    if (!seen.includes(orgId)) sessionStorage.setItem(ARRIVED, [...seen, orgId].join(","));
+    const seen = (localStorage.getItem(ARRIVED) ?? "").split(",").filter(Boolean);
+    if (!seen.includes(orgId)) localStorage.setItem(ARRIVED, [...seen, orgId].join(","));
   } catch {
     // Without storage the arrival plays at each full load, which is harmless.
   }
 }
 
 /**
- * The arrival over the shell the first time a workspace opens in this tab: the scene holds a moment, then flies
+ * The arrival over the shell the first time a workspace opens in this browser: the scene holds a moment, then flies
  * through into the page. A click or a key ends it at once; with reduced motion it never plays.
  */
 export function WorkspaceArrival({ orgId, name }: { orgId: string; name: string }) {

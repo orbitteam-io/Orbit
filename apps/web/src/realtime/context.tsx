@@ -117,6 +117,7 @@ import { useApi } from "@/api/context";
 import { checkAppVersion } from "@/lib/app-version";
 import { desktopNotice, inDesktopApp, thisMac } from "@/lib/desktop";
 import { feedIsland, island } from "@/lib/island";
+import { moodOfApproval, orbiMoods } from "@/lib/orbi-moods";
 import { notificationAudience } from "@/lib/sounds";
 import { useToast } from "@/lib/toast";
 import { countReconnect } from "@/lib/vitals";
@@ -500,6 +501,7 @@ export function RealtimeProvider({
     const offUser = conn.onUserEvent((event) => {
       if ((event.type === "approval.created" || event.type === "approval.decided") && "approval" in event) {
         cacheApproval(qc, orgId, event.approval);
+        moodOfApproval(event);
         void qc.invalidateQueries({ queryKey: keys.approvals(orgId) });
         void qc.invalidateQueries({ queryKey: keys.overview(orgId) });
       }
@@ -849,9 +851,11 @@ export function useChannelRealtime(orgId: string, channelId: string, enabled: bo
       if (handledEvents.has(event)) return;
       handledEvents.add(event);
       streams.apply(event);
+      orbiMoods.onEvent(event);
       applyMembershipEvent(qc, orgId, event);
       if (event.type === "approval.created" || event.type === "approval.decided") {
         cacheApproval(qc, orgId, event.approval);
+        moodOfApproval(event);
       }
       // A file's cards and viewer, an agent's memory list.
       applyConversationEvent(qc, orgId, event, api);

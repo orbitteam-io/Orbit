@@ -2461,6 +2461,8 @@
     "soundSky": "성운",
     "soundPixel": "신호",
     "soundOff": "끄기",
+    "focusMode": "집중 모드",
+    "focusModeHelp": "대화 중에는 포인터를 가져가기 전까지 워크스페이스의 나머지 부분이 뒤로 물러납니다.",
     "browserNoticesHint": "탭을 닫아도 받아요",
     "browserNoticesBlocked": "브라우저에서 차단했어요. 허용하려면 사이트 주소 옆 아이콘을 클릭하고 알림을 켜세요.",
     "browserNoticesFailed": "지금은 알림을 켤 수 없어요. 다시 시도해 주세요.",
@@ -2563,6 +2565,7 @@
     "more_other": "메시지 {{count}}개 더",
     "emptyTitle": "모두 확인했습니다",
     "emptyText": "새 메시지와 나를 기다리는 일이 여기에 표시됩니다.",
+    "emptyAction": "개요로 돌아가기",
     "markedAll": "모두 읽음으로 표시했습니다"
   },
   "appsDownload": {
@@ -3851,6 +3854,11 @@
       "title": "{{name}} 연결 중",
       "any": "AI 연결 중",
       "text": "컴퓨터에 로그인 페이지를 요청하고 있어요. 몇 초 안에 여기에서 열립니다."
+    },
+    "chatgptCode": {
+      "title": "ChatGPT에서 코드 로그인 허용하기",
+      "text": "설정 › 보안에서 Codex의 기기 코드 로그인을 켜세요. Business나 Enterprise에서는 관리자가 켜요.",
+      "open": "ChatGPT 설정 열기"
     },
     "zaiTeam": "팀 요금제라면 Team Plan 페이지의 키를 사용하세요.",
     "who": {
@@ -6234,6 +6242,11 @@
           "grokFinish": "Grok 페이지에서 로그인하면 {{computer}}에서 로그인이 자동으로 완료돼요.",
           "codexFinish": "열린 ChatGPT 페이지에서 로그인하면 {{computer}}에서 로그인이 자동으로 완료됩니다.",
           "codexByCode": "{{computer}} 앞에 있지 않나요? 대신 코드 사용",
+          "waitingOnPage": "{{brand}} 페이지에서 기다리고 있어요",
+          "codexCodeText": "ChatGPT 페이지에 이 코드를 입력하고 Continue를 클릭하세요. 여기서는 자동으로 끝나요.",
+          "codexStuck": "ChatGPT 페이지에서 멈췄나요? Continue가 회색이면 1단계가 아직 꺼져 있어요. 켠 다음 그곳에서 Continue를 다시 클릭하세요.",
+          "codexStuckPage": "ChatGPT 페이지가 열리지 않았거나 다른 브라우저에서 열렸나요? 열린 곳에서 로그인하거나 코드를 사용하세요.",
+          "pasteStuck": "{{brand}} 페이지에서 로그인했나요? 마지막에 코드가 표시돼요. 복사해서 위에 붙여 넣으세요. 페이지가 닫혔다면 다시 여세요.",
           "geminiEnterprise": "대신 Gemini Enterprise 사용",
           "geminiPersonal": "대신 개인 Google 계정 사용",
           "cursorKey": "대신 Cursor API 키 사용",
@@ -6271,6 +6284,7 @@
             "status_unknown": "{{brand}}에서 계정 로그인 여부를 알려 주지 않았어요. 다시 시도해 주세요.",
             "no_token": "{{brand}}에서 계정 토큰을 보여 주지 않고 끝났어요. 다시 시도해 주세요.",
             "not_kept": "계정은 로그인됐지만 {{computer}}에 로그인을 저장하지 못했어요. 다시 시도해 주세요.",
+            "cpu": "{{computer}}에서는 {{brand}}을(를) 실행할 수 없어요. 프로세서에 필요한 명령어 세트(AVX2)가 없어요. 워크스페이스 전용 컴퓨터에서 로그인하거나 여기서는 ChatGPT를 사용하세요.",
             "sandbox": "{{brand}}에 로그인했지만 {{computer}}에서 샌드박스를 시작할 수 없어 어떤 에이전트도 쓸 수 없어요. 대신 API 키를 사용하세요."
           },
           "geminiNotShared": "Gemini에 로그인했지만 {{computer}}에서는 이 로그인을 모든 에이전트와 공유할 수 없어요. 대신 Gemini API 키를 사용하세요.",
@@ -22117,6 +22131,13 @@
     },
     "approvals": "고객에게 나가는 것은 승인을 기다려요. 믿을 수 있게 되면 나중에 맡길 수 있어요.",
     "approvalsPersonal": "내 이름으로 보내거나 결제하거나 예약하는 건 모두 승인을 기다려요. 믿을 수 있게 되면 나중에 맡길 수 있어요."
+  },
+  "firstArrival": {
+    "title": "탑승을 환영해요, {{first}}님",
+    "titleNoName": "탑승을 환영해요",
+    "text": "{{org}}의 크루가 함께 일하려고 기다리고 있어요. 개요나 다이렉트 메시지에서 무엇이든 요청하세요.",
+    "textAlone": "여기는 {{org}}입니다. 에이전트가 합류하면 여기에 크루가 나타나요.",
+    "go": "시작하기"
   },
   "paidMoment": {
     "on": "요금제가 활성화됐어요",

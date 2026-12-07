@@ -22,6 +22,7 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useToast } from "@/lib/toast";
 import { InboxItemRow } from "./NotificationsPage";
 import "./unreads.css";
+import { useRightHandLook } from "@/hooks/useRightHandLook";
 
 /** How many of a conversation's unread messages show; the rest are one line ("Mais 3 mensagens"). */
 const SHOWN = 5;
@@ -46,6 +47,7 @@ interface Unread {
  */
 export function UnreadsPage() {
   const { t } = useTranslation();
+  const look = useRightHandLook();
   const { org } = useOrg();
   const orgId = org.id;
   const navigate = useNavigate();
@@ -127,7 +129,17 @@ export function UnreadsPage() {
       {!loaded && !failed && <LoadingCards count={3} />}
       {failed && <ErrorState error={failed.error} onRetry={() => void failed.refetch()} />}
       {nothing && (
-        <EmptyState size="page" mood="wave" title={t("unreads.emptyTitle")}>
+        <EmptyState
+          size="page"
+          agent={look}
+          mood="wave"
+          title={t("unreads.emptyTitle")}
+          actions={
+            <Button onClick={() => void navigate({ to: "/org/$orgId/home", params: { orgId } })}>
+              {t("unreads.emptyAction")}
+            </Button>
+          }
+        >
           {t("unreads.emptyText")}
         </EmptyState>
       )}

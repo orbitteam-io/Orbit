@@ -133,7 +133,7 @@ export const STORAGE_KEYS = {
   accountChanged: "orbit.accountChanged",
   /** The app icon this browser's tabs show (lib/app-icon.ts, ADR 0179); the desktop app keeps its own. */
   appIcon: "orbit.appIcon",
-  /** The app's sounds on this device: "tactile" (default), "sky", "pixel" or "off" (lib/sounds.ts). */
+  /** The app's sounds on this device: "tactile", "sky", "pixel" or "off" (the default, lib/sounds.ts). */
   sounds: "orbit.sounds",
   /** In `sessionStore`, this tab's id; in `storage`, the tab the person used last (it plays sounds while hidden). */
   soundTab: "orbit.sounds.tab",
@@ -157,6 +157,10 @@ export const STORAGE_KEYS = {
    * 2026-11-26), so it opens once per person and workspace in this browser, whatever the address asks again.
    */
   welcomeSeen: "orbit.welcome.seen",
+  /** Prefix (`.<user id>.<org id>`): the crew already greeted this person here, on their first visit (ADR 0280). */
+  firstArrival: "orbit.arrival.first",
+  /** Focus mode on this device: "on", or nothing (`lib/focus-mode.ts`, ADR 0280 addendum). */
+  focusMode: "orbit.focus",
   /** Prefix (`.<user id>.<org id>`): that person's recent searches there, newest first (JSON array, ADR 0123). */
   searchRecent: "orbit.search.recent",
   /**

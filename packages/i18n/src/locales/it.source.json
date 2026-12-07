@@ -6289,6 +6289,12 @@
   "shell.soundOff": {
     "value": "Off"
   },
+  "shell.focusMode": {
+    "value": "Focus mode"
+  },
+  "shell.focusModeHelp": {
+    "value": "In a conversation, the rest of the workspace steps back until you point at it."
+  },
   "shell.browserNoticesHint": {
     "value": "Even with the tab closed"
   },
@@ -6576,6 +6582,9 @@
   },
   "unreads.emptyText": {
     "value": "New messages and what waits for you show up here."
+  },
+  "unreads.emptyAction": {
+    "value": "Back to the Overview"
   },
   "unreads.markedAll": {
     "value": "Everything marked as read"
@@ -55802,6 +55811,21 @@
   },
   "teamTemplates.approvalsPersonal": {
     "value": "Anything sent, paid or booked in your name waits for your approval. You can let it go later, once you trust them."
+  },
+  "firstArrival.title": {
+    "value": "Welcome aboard, {{first}}"
+  },
+  "firstArrival.titleNoName": {
+    "value": "Welcome aboard"
+  },
+  "firstArrival.text": {
+    "value": "The crew of {{org}} is here to work with you. Ask for anything from the Overview or in a direct message."
+  },
+  "firstArrival.textAlone": {
+    "value": "This is {{org}}. Your crew shows up here as agents join."
+  },
+  "firstArrival.go": {
+    "value": "Let's go"
   },
   "paidMoment.on": {
     "value": "Your plan is on"

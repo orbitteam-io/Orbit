@@ -2535,6 +2535,8 @@
     "soundSky": "Bulutsu",
     "soundPixel": "Sinyal",
     "soundOff": "Kapalı",
+    "focusMode": "Odak modu",
+    "focusModeHelp": "Bir konuşmada, üzerine gelene kadar çalışma alanının geri kalanı geri çekilir.",
     "browserNoticesHint": "Sekme kapalıyken bile",
     "browserNoticesBlocked": "Tarayıcınız bunları engelledi. İzin vermek için sitenin adresinin yanındaki simgeye tıklayın ve bildirimleri açın.",
     "browserNoticesFailed": "Bildirimler şu anda açılamadı. Yeniden deneyin.",
@@ -2647,6 +2649,7 @@
     "more_other": "{{count}} mesaj daha",
     "emptyTitle": "Hepsi okundu",
     "emptyText": "Yeni mesajlar ve seni bekleyenler burada görünür.",
+    "emptyAction": "Genel bakışa dön",
     "markedAll": "Tümü okundu olarak işaretlendi"
   },
   "appsDownload": {
@@ -4008,6 +4011,11 @@
       "title": "{{name}} bağlanıyor",
       "any": "Yapay zekan bağlanıyor",
       "text": "Bilgisayardan giriş sayfasını istiyoruz. Birkaç saniye içinde burada açılacak."
+    },
+    "chatgptCode": {
+      "title": "ChatGPT'de kodla girişe izin verin",
+      "text": "Ayarlar › Güvenlik bölümünde Codex için cihaz koduyla girişi açın. Business veya Enterprise planında bunu bir yönetici yapar.",
+      "open": "ChatGPT ayarlarını aç"
     },
     "zaiTeam": "Ekip planındaysanız Team Plan sayfanızdaki anahtarı kullanın.",
     "who": {
@@ -6476,6 +6484,11 @@
           "grokFinish": "Grok sayfasında giriş yapın, giriş {{computer}} üzerinde kendiliğinden tamamlanır.",
           "codexFinish": "Açılan ChatGPT sayfasında oturum açın, oturum açma {{computer}} üzerinde kendiliğinden tamamlanır.",
           "codexByCode": "{{computer}} başında değil misiniz? Bunun yerine kod kullanın",
+          "waitingOnPage": "{{brand}} sayfasında seni bekliyor",
+          "codexCodeText": "Bu kodu ChatGPT sayfasına yaz ve Continue'ya tıkla. Burada kendiliğinden biter.",
+          "codexStuck": "ChatGPT sayfasında mı takıldın? Continue gri kalıyorsa 1. adım hâlâ kapalı. Aç ve orada Continue'ya yeniden tıkla.",
+          "codexStuckPage": "ChatGPT sayfası açılmadı mı, ya da başka bir tarayıcıda mı açıldı? Açıldığı yerde oturum aç ya da kod kullan.",
+          "pasteStuck": "{{brand}} sayfasında oturum açtın mı? Sonunda bir kod gösterir. Kopyala ve yukarıya yapıştır. Sayfa kapandıysa yeniden aç.",
           "geminiEnterprise": "Bunun yerine Gemini Enterprise kullan",
           "geminiPersonal": "Bunun yerine kişisel bir Google hesabı kullan",
           "cursorKey": "Bunun yerine Cursor API anahtarı kullan",
@@ -6513,6 +6526,7 @@
             "status_unknown": "{{brand}}, hesabın giriş yapıp yapmadığını bildirmedi. Tekrar deneyin.",
             "no_token": "{{brand}}, hesabın belirtecini göstermeden bitti. Tekrar deneyin.",
             "not_kept": "Hesap giriş yaptı ama {{computer}} girişi saklayamadı. Tekrar deneyin.",
+            "cpu": "{{brand}}, {{computer}} üzerinde çalışamıyor: işlemcisinde gereken bir komut seti (AVX2) yok. Çalışma alanının kendi bilgisayarında oturum aç ya da burada ChatGPT kullan.",
             "sandbox": "{{brand}} giriş yaptı ama sandbox'ı {{computer}} üzerinde başlamıyor, bu yüzden hiçbir ajan onu kullanamaz. Bunun yerine bir API anahtarı kullanın."
           },
           "geminiNotShared": "Gemini'ye giriş yapıldı, ancak {{computer}} bu girişi tüm ajanlarla paylaşamıyor. Bunun yerine bir Gemini API anahtarı kullanın.",
@@ -22778,6 +22792,13 @@
     },
     "approvals": "Müşterilere gidenler onayını bekler. Onlara güvendiğinde daha sonra serbest bırakabilirsin.",
     "approvalsPersonal": "Senin adına gönderilen, ödenen veya rezerve edilen her şey onayını bekler. Onlara güvendiğinde daha sonra serbest bırakabilirsin."
+  },
+  "firstArrival": {
+    "title": "Gemiye hoş geldin, {{first}}",
+    "titleNoName": "Gemiye hoş geldin",
+    "text": "{{org}} mürettebatı seninle çalışmak için burada. Genel bakıştan ya da doğrudan mesajla istediğini iste.",
+    "textAlone": "Burası {{org}}. Ajanlar katıldıkça mürettebatın burada görünür.",
+    "go": "Başlayalım"
   },
   "paidMoment": {
     "on": "Planınız etkin",

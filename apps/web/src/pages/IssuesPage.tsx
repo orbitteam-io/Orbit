@@ -380,6 +380,7 @@ export function IssuesPage() {
             {emptyProject && (
               <EmptyState
                 size="panel"
+                agent={look}
                 actions={
                   adds &&
                   presetProject && (

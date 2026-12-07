@@ -11,6 +11,7 @@ import {
   useReactions,
   useSteerState,
 } from "@cyryx-orbit/client";
+import { useCalmReceipt } from "@cyryx-orbit/client/lib/computer-queue";
 import { errorText, runFailureLine } from "@cyryx-orbit/client/lib/errors";
 import { joinNames, sentAtLine } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
@@ -146,7 +147,11 @@ export function MessageReceipts({ message, part }: { message: Message; part: "ch
   const held = usePlanHold() !== null;
   const steerId = useId();
   const [retrying, setRetrying] = useState(false);
-  const receipt = useLive((s) => s.receipts[message.id]);
+  // In line for under `QUEUE_CALM_MS`: answering, as most waits end in seconds.
+  const receipt = useCalmReceipt(
+    message.id,
+    useLive((s) => s.receipts[message.id]),
+  );
   // The pills' list (live through `message.reactions`), else the message's: an agent's reaction is its answer.
   const reactions = useReactions(org.id, message.id, false).data ?? message.reactions;
   const steer = useSteerState(org.id, message.channelId, part === "check" ? message.id : "");

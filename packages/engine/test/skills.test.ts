@@ -402,11 +402,12 @@ describe("import", () => {
         name: "relatorio-semanal",
       });
     expect(await on()).toEqual(["deploy", "review"]);
-    expect(await on(kepler?.id)).toEqual([]);
+    // The right hand has only the skills it is born with (ADR 0137 addendum of 2026-12-07).
+    expect(await on(kepler?.id)).toEqual(["decision-rules-extractor"]);
     expect(told).toEqual([]);
     // The right hand loads skills like any agent: from its own card, what installs goes on for it.
     await importSkillFromUrl(deps, f.owner.id, f.org.id, url, { forAgentId: kepler?.id });
-    expect(await on(kepler?.id)).toEqual(["relatorio-semanal"]);
+    expect(await on(kepler?.id)).toEqual(["decision-rules-extractor", "relatorio-semanal"]);
     expect(told).toEqual(["agents.changed"]);
   });
 

@@ -67,3 +67,34 @@ computer could take other people's agents, whose commands run there as its owner
   (as before).
 - Phase 2 (not built): isolation on personal computers (other people's agents there), and the wait line naming where a
   run will think.
+
+## Addendum (2026-12-07): the chosen computer first, and short waits read as thinking
+
+People who moved their agents' home to the team's computer in the cloud, with their own PC chosen for their agents'
+work, saw their replies wait in the cloud computer's line ("In line · starts soon") while the PC sat idle: the chosen
+computer took asks, routines and long work first, but a person's reply went home first and reached the PC only once home
+had refused it.
+
+1. **A person's reply starts on the chosen computer too.** Any fresh turn of an agent whose owner chose a computer for
+   their agents' work (`spill_first`) starts there while it is free (online, unpaused, nothing in its line, the plan's
+   CLI and sign-in there), before lining up at home (`executor.ts`). Gone or busy, the reply thinks at home as before,
+   and every rule of point 3 still holds (repositories, missions, code sessions, the right hand stay home).
+2. **A short wait reads as thinking.** The conversation's waiting row says "Thinking…" for its first `QUEUE_CALM_MS`
+   (15 s, `useQueueShown` in `@cyryx-orbit/client/lib/computer-queue`, web `ComputerQueue.tsx`, phone
+   `features/queue/parts.tsx`), without "You go first" or "See queue": most waits end within seconds, on that computer
+   or on one that helps. Past it the row reads as the line, as before. The computer's queue dialog is unchanged.
+   The receipt under the person's message keeps the same calm: in those seconds an agent in line reads as answering
+   (`useCalmReceipt`, web `MessageReceipts.tsx`, phone `features/chat/AgentReceipts.tsx`).
+
+## Addendum (2026-12-07): the cloud as home, the PC still first
+
+A workspace given its own computer in the cloud (ADR 0056 §10) after its people connected their PCs kept every agent on
+those PCs: each person had to move Kepler and every agent by hand, and their plan answered only while the PC was on.
+
+1. **A plan signed in on the cloud computer takes its owner's agents there** (`followPlanToCloud` in
+   `packages/engine/src/plan-to-cloud.ts`, called as the sign-in finishes in `settleAccount`). Each agent of that person
+   that thinks with a plan of the same kind on one of their own computers gets the cloud computer as its home, on the new
+   sign-in. Agents with repositories stay where their checkouts are; an agent pinned to its account keeps it; other
+   people's agents and other kinds of plan are not touched.
+2. **The computer they leave is chosen for their work** (`spill_first`, where its owner lets it help): the addendum
+   above still starts a reply there while it is free, so the PC stays first and the cloud answers when it is off or busy.

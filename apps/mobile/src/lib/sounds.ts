@@ -1,5 +1,5 @@
-import { type SoundName, setSoundPlayer } from "@cyryx-orbit/client/lib/sounds";
-import { DEFAULT_SOUND_STYLE, isSoundStyle, renderSound, SOUNDS, type SoundStyle, wavBytes } from "@cyryx-orbit/ui/sfx";
+import { DEFAULT_SOUND_CHOICE, type SoundName, setSoundPlayer, soundGain } from "@cyryx-orbit/client/lib/sounds";
+import { isSoundStyle, renderSound, SOUNDS, type SoundStyle, wavBytes } from "@cyryx-orbit/ui/sfx";
 import { type AudioPlayer, createAudioPlayer } from "expo-audio";
 import { File, Paths } from "expo-file-system";
 import { useEffect, useSyncExternalStore } from "react";
@@ -22,7 +22,7 @@ const REPEAT_MS = 150;
 
 const read = (): SoundChoice => {
   const saved = readValueSync(STORED.sounds);
-  return saved === "off" || isSoundStyle(saved) ? saved : DEFAULT_SOUND_STYLE;
+  return saved === "off" || isSoundStyle(saved) ? saved : DEFAULT_SOUND_CHOICE;
 };
 let choice: SoundChoice = read();
 const listeners = new Set<() => void>();
@@ -58,7 +58,9 @@ function fileFor(style: SoundStyle, name: SoundName, system = false) {
   const file = new File(Paths.cache, `sound-${VERSION}-${style}-${name}${system ? "-system" : ""}.wav`);
   if (!file.exists) {
     const samples = renderSound(style, name);
-    file.write(wavBytes(system ? samples.map((v) => v * VOLUME) : samples));
+    file.write(
+      wavBytes(system ? samples.map((v) => Math.max(-1, Math.min(1, v * VOLUME * soundGain(name)))) : samples),
+    );
   }
   return file;
 }
@@ -74,7 +76,7 @@ function playerFor(style: SoundStyle, name: SoundName) {
   let player = players.get(key);
   if (!player) {
     player = createAudioPlayer({ uri: fileFor(style, name).uri });
-    player.volume = VOLUME;
+    player.volume = Math.min(1, VOLUME * soundGain(name));
     players.set(key, player);
   }
   return player;

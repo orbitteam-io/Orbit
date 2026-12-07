@@ -10,6 +10,7 @@ import {
   createRole,
   createSetupToolSource,
   createToolGateway,
+  DECISION_RULES_SKILL,
   decideProposal,
   decideWorkspaceAction,
   deleteSkill,
@@ -751,6 +752,8 @@ describe("an agent's skills on the card, as on its page", () => {
 
   test("clear refusals: a skill not installed, one it already has, one removed since", async () => {
     f = await setup({ rightHand: true });
+    // A workspace whose people removed the right hand's own skills (ADR 0137 addendum of 2026-12-07): none left.
+    await f.db.delete(schema.skills).where(sql`${schema.skills.metadata}->>'rightHand' is not null`);
     const ctx = await keplerRun(f, f.owner.id, "dá a skill excel pro dev");
     const none = await call(f, ctx, { changes: [{ agent: "@deimos", add_skills: ["excel"] }], reason: "pediu" });
     expect(none).toMatchObject({ isError: true });
@@ -783,10 +786,14 @@ describe("an agent's skills on the card, as on its page", () => {
     expect(own.content).toContain("it goes through a quick review that applies each row in a moment if it makes sense");
     const [row] = (await cardRows(f, f.owner.id)).rows;
     expect(row).toMatchObject({ status: "pending", agentId: ctx.agentId });
-    expect(await enabledSkills(f.db, f.org.id, ctx.agentId)).toEqual([]);
+    // Beside the skills it is born with (ADR 0137 addendum of 2026-12-07).
+    const fx = f;
+    const added = async () =>
+      (await enabledSkills(fx.db, fx.org.id, ctx.agentId)).filter((k) => k.name !== DECISION_RULES_SKILL.id);
+    expect(await added()).toEqual([]);
     expect(await queuedReviews(f)).toEqual([{ ids: [row?.id ?? ""], origin: "asked" }]);
     await settleQueued(f);
-    expect((await enabledSkills(f.db, f.org.id, ctx.agentId)).map((k) => k.id)).toEqual([pdf.id]);
+    expect((await added()).map((k) => k.id)).toEqual([pdf.id]);
   });
 
   test("a name finds its own skill before one that differs only by a hyphen", async () => {
@@ -1103,8 +1110,10 @@ describe("an agent asks for its own settings on the same card (request_settings_
       content: "Each skill goes on or off, not both: skill-00 is in add_skills and remove_skills.",
     });
     const unknown = await ask(f, ctx, { add_skills: ["planilhas"], reason: "pediu" });
-    expect(unknown.content).toContain("skill-19, +5 more.");
-    expect(unknown.content).not.toContain("skill-20");
+    // The right hand's own extractor comes first by name (ADR 0137 addendum of 2026-12-07).
+    expect(unknown.content).toContain("Skills here: decision-rules-extractor, skill-00,");
+    expect(unknown.content).toContain("skill-18, +6 more.");
+    expect(unknown.content).not.toContain("skill-19");
   });
 
   /** What @deimos spent this month, as the gateway counts it. */

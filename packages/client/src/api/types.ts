@@ -7551,6 +7551,7 @@ export type AccountLoginFailure =
   | "no_token"
   | "not_kept"
   | "sandbox"
+  | "cpu"
   | "timeout"
   | "canceled";
 

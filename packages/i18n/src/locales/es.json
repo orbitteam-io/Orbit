@@ -2611,6 +2611,8 @@
     "soundSky": "Nebulosa",
     "soundPixel": "Señal",
     "soundOff": "Desactivados",
+    "focusMode": "Modo enfoque",
+    "focusModeHelp": "En una conversación, el resto del espacio de trabajo pasa a segundo plano hasta que lo señalas.",
     "browserNoticesHint": "Incluso con la pestaña cerrada",
     "browserNoticesBlocked": "Tu navegador las bloqueó. Para permitirlas, haz clic en el ícono junto a la dirección del sitio y activa las notificaciones.",
     "browserNoticesFailed": "No se pudieron activar las notificaciones ahora. Inténtalo de nuevo.",
@@ -2733,6 +2735,7 @@
     "more_other": "{{count}} mensajes más",
     "emptyTitle": "Todo al día",
     "emptyText": "Los mensajes nuevos y lo que te espera aparecen aquí.",
+    "emptyAction": "Volver a la visión general",
     "markedAll": "Todo marcado como leído"
   },
   "appsDownload": {
@@ -4174,6 +4177,11 @@
       "title": "Conectando {{name}}",
       "any": "Conectando tu IA",
       "text": "Estamos pidiendo la página de inicio de sesión a la computadora. Se abre aquí en unos segundos."
+    },
+    "chatgptCode": {
+      "title": "Permite iniciar sesión con un código en ChatGPT",
+      "text": "En Configuración › Seguridad, activa el inicio de sesión con código de dispositivo para Codex. En Business o Enterprise, lo hace un admin.",
+      "open": "Abrir la configuración de ChatGPT"
     },
     "zaiTeam": "En un plan de equipo, usa la clave de tu página Team Plan.",
     "who": {
@@ -6719,6 +6727,11 @@
           "grokFinish": "Inicia sesión en la página de Grok y el inicio de sesión termina solo en {{computer}}.",
           "codexFinish": "Inicia sesión en la página de ChatGPT que se abrió y el inicio de sesión termina solo en {{computer}}.",
           "codexByCode": "¿No estás en {{computer}}? Usa un código",
+          "waitingOnPage": "Esperándote en la página de {{brand}}",
+          "codexCodeText": "Escribe este código en la página de ChatGPT y haz clic en Continue. Aquí termina solo.",
+          "codexStuck": "¿Atascado en la página de ChatGPT? Si Continue sigue gris, el paso 1 aún está desactivado. Actívalo y vuelve a hacer clic en Continue allí.",
+          "codexStuckPage": "¿La página de ChatGPT no se abrió, o se abrió en otro navegador? Inicia sesión donde se abrió, o usa un código.",
+          "pasteStuck": "¿Ya iniciaste sesión en la página de {{brand}}? Al final muestra un código. Cópialo y pégalo arriba. Si la página se cerró, ábrela de nuevo.",
           "geminiEnterprise": "Usar Gemini Enterprise",
           "geminiPersonal": "Usar una cuenta personal de Google",
           "cursorKey": "Usar una clave de API de Cursor",
@@ -6756,6 +6769,7 @@
             "status_unknown": "{{brand}} no indicó si la cuenta inició sesión. Inténtalo de nuevo.",
             "no_token": "{{brand}} terminó sin mostrar el token de la cuenta. Inténtalo de nuevo.",
             "not_kept": "La cuenta inició sesión, pero {{computer}} no pudo guardarla. Inténtalo de nuevo.",
+            "cpu": "{{brand}} no funciona en {{computer}}: a su procesador le falta un conjunto de instrucciones que necesita (AVX2). Inicia sesión en el ordenador propio de tu espacio de trabajo o usa ChatGPT aquí.",
             "sandbox": "{{brand}} inició sesión, pero su sandbox no arranca en {{computer}}, así que ningún agente podría usarlo. Usa una clave de API."
           },
           "geminiNotShared": "Gemini inició sesión, pero {{computer}} no puede compartir ese inicio de sesión con todos los agentes. Usa una clave de API de Gemini.",
@@ -23501,6 +23515,13 @@
     },
     "approvals": "Lo que sale para los clientes espera tu aprobación. Puedes liberarlo después, cuando confíes en ellos.",
     "approvalsPersonal": "Todo lo que se envíe, se pague o se reserve a tu nombre espera tu aprobación. Puedes liberarlo después, cuando confíes en ellos."
+  },
+  "firstArrival": {
+    "title": "Te damos la bienvenida a bordo, {{first}}",
+    "titleNoName": "Te damos la bienvenida a bordo",
+    "text": "La tripulación de {{org}} está aquí para trabajar contigo. Pide lo que necesites desde la visión general o en un mensaje directo.",
+    "textAlone": "Esto es {{org}}. Tu tripulación aparece aquí a medida que llegan los agentes.",
+    "go": "Vamos"
   },
   "paidMoment": {
     "on": "Tu plan está activo",

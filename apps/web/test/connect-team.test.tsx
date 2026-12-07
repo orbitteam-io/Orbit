@@ -330,7 +330,8 @@ describe("one login per agent, one instruction at a time", () => {
       await pickPlan(dialog, "ChatGPT");
       const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
       await signIn(dialog, "Entrar no ChatGPT");
-      expect([...panel.querySelectorAll(".agp-addacct__step > i")].map((i) => i.textContent)).toEqual(["1"]);
+      // The code's step follows ChatGPT's own switch, which stays in view: without it the code goes nowhere.
+      expect([...panel.querySelectorAll(".agp-addacct__step > i")].map((i) => i.textContent)).toEqual(["1", "2"]);
     } finally {
       (LOGIN_PER_AGENT as { codex: boolean }).codex = was;
     }

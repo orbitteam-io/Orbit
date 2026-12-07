@@ -66,6 +66,7 @@ import { localePatch, rememberLocale } from "@/i18n";
 import { picksAppIcon } from "@/lib/app-icon";
 import { type MenuLook, menuLook, onMenuLookChange, setMenuLook } from "@/lib/context-menu";
 import { inDesktopApp } from "@/lib/desktop";
+import { setFocusMode, useFocusMode } from "@/lib/focus-mode";
 import { useOpenParam } from "@/lib/open-param";
 import { ownPlanLines, planMeterText } from "@/lib/plan-usage";
 import { onSoundChoiceChange, type SoundChoice, setSoundChoice, soundChoice } from "@/lib/sounds";
@@ -98,6 +99,7 @@ export function AccountSection() {
   const theme = useTheme();
   const look = useSyncExternalStore(onMenuLookChange, menuLook, () => "ours" as const);
   const sounds = useSyncExternalStore(onSoundChoiceChange, soundChoice, soundChoice);
+  const focus = useFocusMode();
   const [profile, setProfile] = useState<"name" | "timezone" | null>(null);
   const [phone, setPhone] = useState(false);
   const icon = useAppIcon();
@@ -294,6 +296,19 @@ export function AccountSection() {
                   { value: "pixel", label: t("shell.soundPixel") },
                   { value: "off", label: t("shell.soundOff") },
                 ]}
+              />
+            }
+          />
+          <PrefRow
+            id="account-focus"
+            icon="eye"
+            label={t("shell.focusMode")}
+            hint={t("shell.focusModeHelp")}
+            control={
+              <Switch
+                checked={focus}
+                onCheckedChange={(next) => setFocusMode(next)}
+                aria-label={t("shell.focusMode")}
               />
             }
           />

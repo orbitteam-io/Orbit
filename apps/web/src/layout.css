@@ -17484,6 +17484,44 @@ html:not([data-pointer]) .shell__command:focus-visible {
   --stars: var(--muted);
   opacity: 0.6;
 }
+/*
+ * The hour's light (ADR 0280 addendum of 2026-12-07): dawn warms the low left, the day is a clear blue haze, dusk
+ * burns low on the right into violet, the night is deep and has more stars. Only the light changes: the words and
+ * their contrast stay the page's own, and in the light theme the light is half as strong. It fades in as the hour turns.
+ */
+.home__light {
+  position: absolute;
+  inset: 0;
+  transition: background 1.2s var(--out);
+}
+:root[data-theme="light"] .home__light {
+  opacity: 0.55;
+}
+.home__sky[data-hour="dawn"] .home__light {
+  background:
+    radial-gradient(70% 120% at 8% 100%, #ff9a6b73, transparent 70%),
+    radial-gradient(60% 90% at 35% 0%, #ffcf8f38, transparent 70%);
+}
+.home__sky[data-hour="day"] .home__light {
+  background:
+    radial-gradient(80% 120% at 72% 0%, #6fb1ff59, transparent 70%),
+    radial-gradient(50% 80% at 15% 15%, #bfe3ff2e, transparent 70%);
+}
+.home__sky[data-hour="dusk"] .home__light {
+  background:
+    radial-gradient(65% 120% at 92% 100%, #ff6f3d6b, transparent 70%),
+    radial-gradient(70% 100% at 55% 10%, #8a5cff47, transparent 70%);
+}
+.home__sky[data-hour="night"] .home__light {
+  background:
+    radial-gradient(80% 120% at 82% 0%, #3b4bff3d, transparent 70%),
+    radial-gradient(60% 90% at 8% 30%, #1d2a7a4d, transparent 70%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .home__light {
+    transition: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
   .shell__work .page {
     animation: page-orbit-in 280ms var(--out) backwards;
@@ -17751,5 +17789,29 @@ html:not([data-pointer]) .shell__command:focus-visible {
 @keyframes sbx-float {
   50% {
     transform: translateY(-4px);
+  }
+}
+
+/*
+ * Focus mode (ADR 0280 addendum of 2026-12-07), only when the person turned it on (`lib/focus-mode.ts`): in a
+ * conversation the sidebar, the top band and the corner card of what waits step back, and come back at once under the
+ * pointer or the keyboard. Nothing moves or hides, so every way in stays where it was.
+ */
+:root[data-focus="on"] body:has(.shell__main--chat) :is(.shell > .sidebar, .shell__top, .needs) {
+  opacity: 0.32;
+  filter: saturate(0.6);
+  transition:
+    opacity 320ms var(--out),
+    filter 320ms var(--out);
+}
+:root[data-focus="on"]
+  body:has(.shell__main--chat)
+  :is(.shell > .sidebar, .shell__top, .needs):is(:hover, :focus-within) {
+  opacity: 1;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-focus="on"] body:has(.shell__main--chat) :is(.shell > .sidebar, .shell__top, .needs) {
+    transition: none;
   }
 }
