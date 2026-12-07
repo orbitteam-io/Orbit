@@ -3626,6 +3626,32 @@
       "messageNoAgent": "{{steps}} adımlarının #{{on}} için beklemesi gerekmiyor. Paralel ilerleyebilirler.",
       "done": "Mesaj gönderildi"
     },
+    "meetings": {
+      "title_one": "Bugün kimsenin hazırlanmadığı {{count}} toplantı",
+      "title_other": "Bugün kimsenin hazırlanmadığı {{count}} toplantı",
+      "action": "{{name}} ajanından hazırlamasını iste",
+      "message_one": "Beni bugünkü toplantıya hazırla: {{list}}. Kiminle, işler ne durumda, açık sorular ve ne istemeliyim.",
+      "message_other": "Beni bugünkü toplantılara hazırla: {{list}}. Her biri için: kiminle, işler ne durumda, açık sorular ve ne istemeliyim.",
+      "done": "{{name}} ajanına soruldu"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} durdu",
+      "line_one": "{{name}} {{count}} gündür ilerletmedi.",
+      "line_other": "{{name}} {{count}} gündür ilerletmedi.",
+      "lineMine_one": "Senin, {{count}} gündür hareketsiz.",
+      "lineMine_other": "Senin, {{count}} gündür hareketsiz.",
+      "item_one": "{{count}} gündür hareketsiz",
+      "item_other": "{{count}} gündür hareketsiz",
+      "action": "Sonraki adımı iste",
+      "open": "Görevi aç",
+      "message_one": "@{{handle}} bu görev {{count}} gündür hareketsiz. İlerlet ya da gözden geçirmem için sonraki adımı taslak olarak yaz.",
+      "message_other": "@{{handle}} bu görev {{count}} gündür hareketsiz. İlerlet ya da gözden geçirmem için sonraki adımı taslak olarak yaz.",
+      "done": "Mesaj gönderildi"
+    },
+    "drift": {
+      "title": "{{name}} rotadan çıktı: {{goal}}",
+      "action": "Hedefleri gör"
+    },
     "waiting": {
       "title_one": "{{count}} şey seni bekliyor",
       "title_other": "{{count}} şey seni bekliyor",
@@ -6256,7 +6282,9 @@
         "task_other": "{{label}} üzerinde {{count}} güncelleme",
         "approval_one": "{{count}} onay karara bağlandı",
         "approval_other": "{{count}} onay karara bağlandı",
-        "goal": "Okunacak hedef: {{label}}"
+        "goal": "Okunacak hedef: {{label}}",
+        "meeting": "Yaklaşan toplantı: {{label}}",
+        "quiet": "Hareketsiz: {{label}}"
       },
       "today": "Bugün: {{cap}} düşünen fly-by'dan {{used}} · {{hours}}",
       "hours": {

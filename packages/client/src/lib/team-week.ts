@@ -57,7 +57,13 @@ export type TeamWeekRow =
   /** An agent idle for four weeks, with no routine and no open task: a settings proposal to archive it. */
   | { id: string; kind: "retire"; agentId: string; proposalId: string }
   /** An agent on a large model whose work is light: a settings proposal for the next model down. */
-  | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string };
+  | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string }
+  /** The reader's meetings today that no agent attends (so none prepares it): "Pedir para preparar" asks the right hand. */
+  | { id: string; kind: "meetings"; date: string; items: { eventId: string; title: string; start: string }[] }
+  /** An open task of the reader's or of their agent's with no move for `days`: asks its agent, or opens the task. */
+  | { id: string; kind: "quiet"; issueId: string; number: number; title: string; days: number; agentId: string | null }
+  /** A goal of the reader's agent read as drifting on its last fly-by: opens the agent's goals. */
+  | { id: string; kind: "drift"; agentId: string; goalId: string; title: string; reading: string };
 
 /** The causes of a stuck row this build words. */
 export const STUCK_CAUSES = ["budget", "plan", "computer", "key", "ai", "other"] as const;
@@ -101,10 +107,16 @@ const ROW_KINDS: readonly TeamWeekRow["kind"][] = [
   "stuck",
   "retire",
   "model",
+  "meetings",
+  "quiet",
+  "drift",
 ];
 
 /** What waits on the reader and what is stuck lead the card, whichever list they came in. */
 const LEADS: readonly TeamWeekRow["kind"][] = ["approvals", "waiting", "stuck"];
+
+/** Rows that open where they are without leading the card: a quiet task nobody's agent holds, a drifting goal. */
+const opensOnly = (row: TeamWeekRow) => (row.kind === "quiet" && !row.agentId) || row.kind === "drift";
 const rank = (r: TeamWeekRow) => (LEADS.includes(r.kind) ? LEADS.indexOf(r.kind) : LEADS.length);
 
 const knownRows = (rows: unknown): TeamWeekRow[] =>
@@ -168,7 +180,8 @@ export function teamWeekRowState(
  * Rows "Aplicar as N" runs: open ones that apply in one click. Approvals are read and decided one by one, what waits
  * or is stuck is opened where it is, and archiving an agent is its own tap.
  */
-export const appliesInBulk = (row: TeamWeekRow) => !LEADS.includes(row.kind) && row.kind !== "retire";
+export const appliesInBulk = (row: TeamWeekRow) =>
+  !LEADS.includes(row.kind) && row.kind !== "retire" && !opensOnly(row);
 
 /** Rows with "Dispensar": a suggestion its reader can put away for good, alone. */
 export const skipsAlone = (row: TeamWeekRow) =>
@@ -178,7 +191,7 @@ export const skipsAlone = (row: TeamWeekRow) =>
  * Rows that open where they are instead of applying (approvals to decide, what waits on the reader, an agent that
  * stopped): a row with a chevron, never marked.
  */
-export const opensPlace = (row: TeamWeekRow) => LEADS.includes(row.kind);
+export const opensPlace = (row: TeamWeekRow) => LEADS.includes(row.kind) || opensOnly(row);
 
 /**
  * Marked as the card shows: what its one button applies unless the reader unmarks it. Archiving an agent starts
@@ -213,10 +226,13 @@ export type TeamWeekPlace =
   | { to: "waiting" }
   | { to: "task"; number: number }
   | { to: "dm"; agentId: string; channelId: string }
-  | { to: "channel"; channelId: string };
+  | { to: "channel"; channelId: string }
+  | { to: "goals"; agentId: string };
 
 export function teamWeekRowPlace(row: TeamWeekRow): TeamWeekPlace | null {
   if (row.kind === "waiting") return { to: "waiting" };
+  if (row.kind === "quiet") return row.agentId ? null : { to: "task", number: row.number };
+  if (row.kind === "drift") return { to: "goals", agentId: row.agentId };
   if (row.kind !== "stuck") return null;
   if (row.issueNumber != null) return { to: "task", number: row.issueNumber };
   return row.dm
@@ -264,6 +280,10 @@ export interface TeamWeekNames {
   since: (iso: string) => string;
   /** A model's name from its id. Absent: the id as it is. */
   model?: (id: string) => string;
+  /** "14:00" / "2:00 PM": a time of the reader's day. */
+  time: (iso: string) => string;
+  /** The right hand's name ("Kepler"). */
+  rightHand: string;
 }
 
 /** A row's title, its line and its button, in the reader's language. */
@@ -334,6 +354,26 @@ export function teamWeekRowText(t: TFunction, locale: string, row: TeamWeekRow, 
         line: say("teamWeek.waiting.line", { count: row.count, since: n.since(row.since) }),
         action: say("teamWeek.waiting.action"),
       };
+    case "meetings":
+      return {
+        title: say("teamWeek.meetings.title", { count: row.items.length }),
+        line: n.join(row.items.map((m) => `${n.time(m.start)} ${m.title}`)),
+        action: say("teamWeek.meetings.action", agentGrammar(n.rightHand)),
+      };
+    case "quiet":
+      return {
+        title: say("teamWeek.quiet.title", { number: row.number, title: row.title }),
+        line: row.agentId
+          ? say("teamWeek.quiet.line", { ...named(row.agentId), count: row.days })
+          : say("teamWeek.quiet.lineMine", { count: row.days }),
+        action: say(row.agentId ? "teamWeek.quiet.action" : "teamWeek.quiet.open"),
+      };
+    case "drift":
+      return {
+        title: say("teamWeek.drift.title", { ...named(row.agentId), goal: row.title }),
+        line: row.reading,
+        action: say("teamWeek.drift.action"),
+      };
     case "stuck": {
       const cause = (STUCK_CAUSES as readonly string[]).includes(row.code) ? row.code : "other";
       return {
@@ -383,6 +423,11 @@ export function teamWeekItemText(t: TFunction, locale: string, row: TeamWeekRow,
       };
     case "retire":
       return { title: say("teamWeek.retire.item"), line: say("teamWeek.retire.line") };
+    case "quiet":
+      return {
+        title: say("teamWeek.quiet.title", { number: row.number, title: row.title }),
+        line: say("teamWeek.quiet.item", { count: row.days }),
+      };
     case "model":
       return {
         title: say("teamWeek.model.item", { to: keepWhole(n.model?.(row.to) ?? row.to) }),
@@ -407,6 +452,15 @@ export function teamWeekApplyLabel(t: TFunction, marked: readonly TeamWeekRow[])
 export function teamWeekRowMessage(t: TFunction, row: TeamWeekRow, n: TeamWeekNames): string | undefined {
   const say = t as unknown as Say;
   if (row.kind === "unanswered") return say("teamWeek.unanswered.message", { channel: n.channel(row.channelId) });
+  if (row.kind === "meetings")
+    return say("teamWeek.meetings.message", {
+      count: row.items.length,
+      list: n.join(row.items.map((m) => `${m.title} (${n.time(m.start)})`)),
+    });
+  if (row.kind === "quiet") {
+    const handle = n.handle(row.agentId);
+    return handle ? say("teamWeek.quiet.message", { handle, count: row.days }) : undefined;
+  }
   if (row.kind !== "stalled") return undefined;
   const handle = n.handle(row.agentId);
   const steps = n.join(row.steps.map((s) => `#${s}`));
@@ -421,6 +475,8 @@ export function teamWeekDoneText(t: TFunction, row: TeamWeekRow, rightHandName: 
   if (row.kind === "routine") return say("teamWeek.routine.done");
   if (row.kind === "unanswered") return say("teamWeek.unanswered.done", agentGrammar(rightHandName));
   if (row.kind === "stalled") return say("teamWeek.stalled.done");
+  if (row.kind === "meetings") return say("teamWeek.meetings.done", agentGrammar(rightHandName));
+  if (row.kind === "quiet") return say("teamWeek.quiet.done");
   if (row.kind === "howto") return say("teamWeek.howto.done");
   if (row.kind === "waiting") return say("teamWeek.waiting.done");
   return say("teamWeek.applied");

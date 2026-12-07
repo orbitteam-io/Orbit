@@ -3481,6 +3481,26 @@
       "messageNoAgent": "Langkah {{steps}} tidak perlu menunggu #{{on}}. Bisa berjalan paralel.",
       "done": "Pesan terkirim"
     },
+    "meetings": {
+      "title_other": "{{count}} rapat hari ini tanpa ada yang menyiapkan",
+      "action": "Minta {{name}} menyiapkan",
+      "message_other": "Siapkan saya untuk rapat hari ini: {{list}}. Untuk masing-masing: dengan siapa, sejauh mana perkembangannya, pertanyaan terbuka, dan apa yang perlu diminta.",
+      "done": "Sudah diminta ke {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} terhenti",
+      "line_other": "{{name}} belum menggerakkannya selama {{count}} hari.",
+      "lineMine_other": "Milik Anda, tanpa gerak selama {{count}} hari.",
+      "item_other": "Tanpa gerak selama {{count}} hari",
+      "action": "Minta langkah berikutnya",
+      "open": "Buka tugas",
+      "message_other": "@{{handle}} tugas ini tidak bergerak selama {{count}} hari. Majukan, atau tulis draf langkah berikutnya untuk saya tinjau.",
+      "done": "Pesan terkirim"
+    },
+    "drift": {
+      "title": "{{name}} keluar jalur: {{goal}}",
+      "action": "Lihat tujuan"
+    },
     "waiting": {
       "title_other": "{{count}} hal menunggumu",
       "line_other": "Menunggu sejak {{since}}.",
@@ -6044,7 +6064,9 @@
         "channel": "{{count}} baru di #{{label}}",
         "task_other": "{{count}} pembaruan di {{label}}",
         "approval_other": "{{count}} persetujuan diputuskan",
-        "goal": "Tujuan untuk dibaca: {{label}}"
+        "goal": "Tujuan untuk dibaca: {{label}}",
+        "meeting": "Rapat mendatang: {{label}}",
+        "quiet": "Terhenti: {{label}}"
       },
       "today": "Hari ini: {{used}} dari {{cap}} fly-by yang berpikir · {{hours}}",
       "hours": {

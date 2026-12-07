@@ -3780,6 +3780,38 @@
       "messageNoAgent": "Los pasos {{steps}} no necesitan esperar a #{{on}}. Pueden seguir en paralelo.",
       "done": "Mensaje enviado"
     },
+    "meetings": {
+      "title_one": "{{count}} reunión hoy sin nadie preparándola",
+      "title_many": "{{count}} reuniones hoy sin nadie preparándolas",
+      "title_other": "{{count}} reuniones hoy sin nadie preparándolas",
+      "action": "Pedir a {{name}} que la prepare",
+      "message_one": "Prepárame para la reunión de hoy: {{list}}. Con quién es, cómo están las cosas, las dudas abiertas y qué pedir.",
+      "message_many": "Prepárame para las reuniones de hoy: {{list}}. Para cada una: con quién es, cómo están las cosas, las dudas abiertas y qué pedir.",
+      "message_other": "Prepárame para las reuniones de hoy: {{list}}. Para cada una: con quién es, cómo están las cosas, las dudas abiertas y qué pedir.",
+      "done": "Pedido a {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} se detuvo",
+      "line_one": "{{name}} no la mueve desde hace {{count}} día.",
+      "line_many": "{{name}} no la mueve desde hace {{count}} días.",
+      "line_other": "{{name}} no la mueve desde hace {{count}} días.",
+      "lineMine_one": "Tuya, sin movimiento desde hace {{count}} día.",
+      "lineMine_many": "Tuya, sin movimiento desde hace {{count}} días.",
+      "lineMine_other": "Tuya, sin movimiento desde hace {{count}} días.",
+      "item_one": "Sin movimiento desde hace {{count}} día",
+      "item_many": "Sin movimiento desde hace {{count}} días",
+      "item_other": "Sin movimiento desde hace {{count}} días",
+      "action": "Pedir el siguiente paso",
+      "open": "Abrir tarea",
+      "message_one": "@{{handle}} esta tarea lleva {{count}} día sin movimiento. Hazla avanzar o redacta el siguiente paso para que yo lo revise.",
+      "message_many": "@{{handle}} esta tarea lleva {{count}} días sin movimiento. Hazla avanzar o redacta el siguiente paso para que yo lo revise.",
+      "message_other": "@{{handle}} esta tarea lleva {{count}} días sin movimiento. Hazla avanzar o redacta el siguiente paso para que yo lo revise.",
+      "done": "Mensaje enviado"
+    },
+    "drift": {
+      "title": "{{name}} se salió del rumbo: {{goal}}",
+      "action": "Ver objetivos"
+    },
     "waiting": {
       "title_one": "{{count}} cosa te espera",
       "title_many": "{{count}} cosas te esperan",
@@ -6493,7 +6525,9 @@
         "approval_one": "{{count}} aprobación decidida",
         "approval_many": "{{count}} aprobaciones decididas",
         "approval_other": "{{count}} aprobaciones decididas",
-        "goal": "Objetivo por leer: {{label}}"
+        "goal": "Objetivo por leer: {{label}}",
+        "meeting": "Reunión próxima: {{label}}",
+        "quiet": "Sin movimiento: {{label}}"
       },
       "today": "Hoy: {{used}} de {{cap}} fly-bys que piensan · {{hours}}",
       "hours": {

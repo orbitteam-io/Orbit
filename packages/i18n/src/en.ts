@@ -3987,6 +3987,40 @@ export const en = {
       messageNoAgent: "Steps {{steps}} don't need to wait for #{{on}}. They can go on in parallel.",
       done: "Message sent",
     },
+    meetings: {
+      title_one: "{{count}} meeting today with no one preparing it",
+      title_other: "{{count}} meetings today with no one preparing them",
+      action: "Ask {{name}} to prepare",
+      /** Sent as the person to the right hand, in their DM with it. `{{list}}`: "Acme call (2:00 PM), Board prep (4:00 PM)". */
+      message_one:
+        "Prepare me for today's meeting: {{list}}. Who it's with, where things stand, open questions and what to ask for.",
+      message_other:
+        "Prepare me for today's meetings: {{list}}. For each: who it's with, where things stand, open questions and what to ask for.",
+      done: "Asked {{name}}",
+    },
+    quiet: {
+      /** `{{number}}` is the task's number, `{{title}}` its title. */
+      title: "#{{number}} {{title}} went quiet",
+      line_one: "{{name}} hasn't moved it in {{count}} day.",
+      line_other: "{{name}} hasn't moved it in {{count}} days.",
+      lineMine_one: "Yours, with no move in {{count}} day.",
+      lineMine_other: "Yours, with no move in {{count}} days.",
+      item_one: "No move in {{count}} day",
+      item_other: "No move in {{count}} days",
+      action: "Ask for the next step",
+      open: "Open task",
+      /** Posted as the person in the task's conversation, mentioning its agent. Keep `@{{handle}}` first. */
+      message_one:
+        "@{{handle}} this task has had no move in {{count}} day. Move it forward, or draft the next step for me to review.",
+      message_other:
+        "@{{handle}} this task has had no move in {{count}} days. Move it forward, or draft the next step for me to review.",
+      done: "Message sent",
+    },
+    drift: {
+      /** `{{goal}}`: the goal's title, as its people wrote it. */
+      title: "{{name}} is off course: {{goal}}",
+      action: "See goals",
+    },
     /** What waits on the reader besides approvals: `{{count}}` items, `{{since}}` when the oldest began ("Mon, 9:41"). */
     waiting: {
       title_one: "{{count}} thing waits for you",

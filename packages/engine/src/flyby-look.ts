@@ -186,7 +186,14 @@ export async function flybyChanges(
         ),
       ),
     // A first look sees every meeting in its window; later ones only what came into view since.
-    meetingsInView(db, orgId, agentId, opts.firstLook ? new Date(now.getTime() - meetingAheadMs) : since, now, meetingAheadMs),
+    meetingsInView(
+      db,
+      orgId,
+      agentId,
+      opts.firstLook ? new Date(now.getTime() - meetingAheadMs) : since,
+      now,
+      meetingAheadMs,
+    ),
     // Its open tasks whose last move (theirs or anyone's) crossed three days ago since the last look.
     db.execute(sql`
       select '#' || i.number || ' ' || i.title as label, q.moved as at

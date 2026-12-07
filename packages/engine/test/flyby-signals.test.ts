@@ -65,7 +65,10 @@ test("the window: what came into view since the last look, never what already st
   const ahead = FLYBY_MEETING_AHEAD_MS.thrice;
   const now = new Date();
   // A first look sees the whole window.
-  const firstLook = await flybyChanges(f.db, f.org.id, f.agent.id, now, now, { meetingAheadMs: ahead, firstLook: true });
+  const firstLook = await flybyChanges(f.db, f.org.id, f.agent.id, now, now, {
+    meetingAheadMs: ahead,
+    firstLook: true,
+  });
   expect(firstLook.filter((c) => c.kind === "meeting").map((c) => c.label)).toEqual(["Standup"]);
   // Looked 4 hours ago: only what entered since (after 2 h from now).
   const later = await flybyChanges(f.db, f.org.id, f.agent.id, hours(-4), now, { meetingAheadMs: ahead });
@@ -91,7 +94,8 @@ test("an open task of its own with no move for three days goes quiet once; a don
   expect(fresh.id).toBeTruthy();
 
   const now = new Date();
-  const quiet = (r: Awaited<ReturnType<typeof flybyChanges>>) => r.filter((c) => c.kind === "quiet").map((c) => c.label);
+  const quiet = (r: Awaited<ReturnType<typeof flybyChanges>>) =>
+    r.filter((c) => c.kind === "quiet").map((c) => c.label);
   // A first look, or one from before it crossed, sees it.
   expect(quiet(await flybyChanges(f.db, f.org.id, f.agent.id, now, now, { firstLook: true }))).toEqual([
     `#${stale.number} Send Acme the proposal`,

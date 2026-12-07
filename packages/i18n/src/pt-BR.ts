@@ -3864,6 +3864,38 @@ export const ptBR = {
       messageNoAgent: "Os passos {{steps}} não precisam esperar o #{{on}}. Podem seguir em paralelo.",
       done: "Mensagem enviada",
     },
+    meetings: {
+      title_one: "{{count}} reunião hoje sem ninguém preparando",
+      title_other: "{{count}} reuniões hoje sem ninguém preparando",
+      action: "Pedir ao {{name}} para preparar",
+      action_female: "Pedir à {{name}} para preparar",
+      message_one:
+        "Me prepare para a reunião de hoje: {{list}}. Com quem é, como estão as coisas, as dúvidas em aberto e o que pedir.",
+      message_other:
+        "Me prepare para as reuniões de hoje: {{list}}. Para cada uma: com quem é, como estão as coisas, as dúvidas em aberto e o que pedir.",
+      done: "Pedido ao {{name}}",
+      done_female: "Pedido à {{name}}",
+    },
+    quiet: {
+      title: "#{{number}} {{title}} parou",
+      line_one: "{{name}} não mexe nela há {{count}} dia.",
+      line_other: "{{name}} não mexe nela há {{count}} dias.",
+      lineMine_one: "Sua, sem movimento há {{count}} dia.",
+      lineMine_other: "Sua, sem movimento há {{count}} dias.",
+      item_one: "Sem movimento há {{count}} dia",
+      item_other: "Sem movimento há {{count}} dias",
+      action: "Pedir o próximo passo",
+      open: "Abrir tarefa",
+      message_one:
+        "@{{handle}} esta tarefa está sem movimento há {{count}} dia. Faça ela andar, ou escreva o próximo passo para eu revisar.",
+      message_other:
+        "@{{handle}} esta tarefa está sem movimento há {{count}} dias. Faça ela andar, ou escreva o próximo passo para eu revisar.",
+      done: "Mensagem enviada",
+    },
+    drift: {
+      title: "{{name}} saiu do rumo: {{goal}}",
+      action: "Ver objetivos",
+    },
     waiting: {
       title_one: "{{count}} coisa espera você",
       title_other: "{{count}} coisas esperam você",

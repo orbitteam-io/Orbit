@@ -92,7 +92,9 @@ test("today's meetings no agent prepares lead the day; asking Kepler sends the p
   const [asked] = await f.db
     .select()
     .from(schema.messages)
-    .where(eq(schema.messages.body, "Prepare me for today's meetings: Board prep at 11:00, Acme renewal call at 14:00."));
+    .where(
+      eq(schema.messages.body, "Prepare me for today's meetings: Board prep at 11:00, Acme renewal call at 14:00."),
+    );
   expect(asked?.authorUserId).toBe(f.owner.id);
 });
 
