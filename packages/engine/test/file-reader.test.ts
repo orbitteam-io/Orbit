@@ -229,6 +229,12 @@ describe("readForModel", () => {
     expect(decodeXmlEntities("a &amp; b &lt;c&gt; &#233; &#xE9; &bogus;")).toBe("a & b <c> é é &bogus;");
   });
 
+  test("an entity named like an object's own property stays as written", () => {
+    expect(decodeXmlEntities("&constructor; &toString; &__proto__; &AMP;")).toBe(
+      "&constructor; &toString; &__proto__; &AMP;",
+    );
+  });
+
   // Uploads are untrusted: a file built to make a pattern backtrack must still read in linear time.
   test("files crafted against the parsers read fast (no super-linear pattern)", () => {
     const MB = 2_000_000;
