@@ -94,8 +94,8 @@ test("another AI answered for its plan: a quiet pill with Change, and its dimmed
   // The stand-in line: neutral (never `waiting`), its words in the reader's language, Change opens its settings.
   expect(card).toContain("if (card.standIn) return <StandInLine standIn={card.standIn} agentId={card.agentId} />;");
   expect(card).toContain("t(standInKey(standIn.why), { via: standIn.via, plan: standIn.plan })");
-  // The right hand's Change opens its settings, another agent's backup AI (ADR 0279) its own page.
-  expect(card).toContain("`/agent-edit?id=");
+  // Change: the right hand's settings, or another agent's own page for its backup AI (ADR 0279).
+  expect(card).toContain("const to = agent && !isRightHand(agent) ? `/agent-edit?id=");
   expect(card).toContain(': "/settings/right-hand";');
   expect(card).toContain("router.push(to as never)");
   // The row's words, worked out once per message (`row-text.ts`): none above the stand-in line's pill.
