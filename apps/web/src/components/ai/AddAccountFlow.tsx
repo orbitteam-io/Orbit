@@ -1003,8 +1003,9 @@ function AddAccountFlow({
     );
   } else if (kind === "codex") {
     // A sign-in by device code works only once the account allows it in ChatGPT's security settings, which is off by
-    // default: said first whenever the code is the way (another computer, or "by code" here), never for the browser's.
-    const codeFirst = !inBrowser;
+    // default: said first whenever the code is the way (another computer, or "by code" here), never for the browser's,
+    // nor once the sign-in started with no code: the computer opened ChatGPT's page in its own browser.
+    const codeFirst = !inBrowser && !(login && !login.userCode);
     steps = (
       <>
         {codeFirst && (
