@@ -17638,6 +17638,15 @@ export const en = {
       ownerBoth: "The owner is a person or a role, not both. Pick one.",
       /** `agent.owner_role_unknown`: the role picked as owner is gone. */
       ownerRoleUnknown: "That role no longer exists in this workspace. Pick another owner.",
+      /** `agent.backup_no_model` (ADR 0279): a backup key was sent without a backup model. */
+      backupNoModel: "Pick a backup model before its key.",
+      /** `agent.backup_auto`: the backup AI is one model, never Automatic. */
+      backupAuto: "The backup AI is one model. Pick a model, not Automatic.",
+      /** `agent.backup_model`: the backup model is neither in the catalog nor on a list the server reads. */
+      backupModel: "That backup model isn't available. Pick another one.",
+      /** `agent.backup_key_provider`: the backup key is from another provider than its model. */
+      backupKeyProvider:
+        "This key is from another provider than the backup model. Pick a key from the model's provider.",
     },
     account: {
       notRestorable: "This account can't be restored anymore.",

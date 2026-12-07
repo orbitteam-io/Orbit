@@ -16941,7 +16941,11 @@
       "undoForbidden": "Bunu yalnızca ajanın çalıştığı kişi, sahibi veya bir yönetici geri alabilir.",
       "undoSkillsAdmins": "Becerilerindeki bir değişikliği yalnızca ajanı düzenleyebilenler geri alabilir veya yineleyebilir.",
       "ownerBoth": "Sahip bir kişi ya da bir roldür, ikisi birden olamaz. Birini seçin.",
-      "ownerRoleUnknown": "Bu rol artık bu çalışma alanında yok. Başka bir sahip seçin."
+      "ownerRoleUnknown": "Bu rol artık bu çalışma alanında yok. Başka bir sahip seçin.",
+      "backupNoModel": "Anahtardan önce bir yedek model seçin.",
+      "backupAuto": "Yedek yapay zekâ tek bir modeldir. Otomatik değil, bir model seçin.",
+      "backupModel": "Bu yedek model kullanılamıyor. Başka birini seçin.",
+      "backupKeyProvider": "Bu anahtar yedek modelden farklı bir sağlayıcıya ait. Modelin sağlayıcısından bir anahtar seçin."
     },
     "account": {
       "notRestorable": "Bu hesap artık geri yüklenemez.",
