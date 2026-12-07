@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterAll, afterEach, beforeAll, describe, expect, test } from "bun:test";
 import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 
 setupDom();
 
 import type { ActiveRun, Agent, ComputerQueue, Message } from "@cyryx-orbit/client";
+import { queueCalm } from "@cyryx-orbit/client/lib/computer-queue";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { STORAGE_KEYS } from "@/lib/storage";
 import { atRule, builtCss, declarations, topLevel } from "./built-css";
@@ -104,6 +105,14 @@ const said = (over: Partial<Message>) =>
     createdAt: new Date().toISOString(),
     ...over,
   }) as Message;
+
+// These read the line itself: a short wait's calm (it reads as thinking first) has its own test below.
+beforeAll(() => {
+  queueCalm.ms = 0;
+});
+afterAll(() => {
+  queueCalm.ms = 15_000;
+});
 
 describe("a computer's line", () => {
   test("an agent's picture in it opens its details beside the conversation, and the dialog closes", async () => {
@@ -749,4 +758,34 @@ test("a narrow header fits: the waiting count alone beside the computer, the nam
   expect(value(narrow, ".channel__title", "overflow-wrap")).toBe("anywhere");
   expect(value(narrow, ".channel__title", "min-width")).toBe("0");
   expect(value(narrow, ".channel__topic", "text-overflow")).toBeUndefined();
+});
+
+describe("a short wait reads as thinking", () => {
+  test("for its first seconds the turn says thinking and the receipt says nothing of a line", async () => {
+    queueCalm.ms = 15_000;
+    try {
+      const { api, state, me } = setup();
+      state.messages.push(
+        said({
+          author: { type: "person", id: me },
+          receipts: {
+            seenBy: [ARGO_ID],
+            pickedBy: [ARGO_ID],
+            handled: [{ agentId: ARGO_ID, runId: "r-calm", status: "waiting_input", computer: "queued" }],
+            blocked: [],
+          },
+        }),
+      );
+      await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
+      await settle(10);
+      const foot = row("m-ask").querySelector(".ac-msg__foot") as HTMLElement;
+      expect(foot.textContent).not.toContain("na fila");
+      const [turn] = turns();
+      expect(turn?.textContent).toContain("Pensando");
+      expect(turn?.textContent).not.toContain("Na fila");
+      expect(turn?.textContent).not.toContain("Você vai primeiro");
+    } finally {
+      queueCalm.ms = 0;
+    }
+  });
 });
