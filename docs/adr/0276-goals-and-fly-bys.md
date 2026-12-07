@@ -28,3 +28,27 @@ People want their agents to keep working while they are away, without asking for
 - **A routine the person writes ("check every 2 hours").** Already possible; it calls the model every slot and has no goals. Kept, and fly-bys reuse its engine.
 - **A cheap model decides whether to think.** Still a call every slot, and a second place to judge what matters. Rejected for stored facts.
 - **Agents pick up any open task on their own.** Wider than goals and harder to bound; a later step (a queue agents take from) can build on fly-bys.
+
+## Addendum (2026-12-07): what is coming and what stopped
+
+### Context
+
+A fly-by looked only at what moved since its last look. Two things that most need someone ahead of time never move on their own: a meeting coming up, and work nobody touched. People had to ask to be prepared for a meeting, and a task that went quiet stayed quiet until someone noticed. The day card (ADR 0137 §9) looked only back at the day before.
+
+### Decision
+
+1. **Two more kinds in the look, still from stored rows and no model** (`flybyChanges` in `flyby-look.ts`):
+   - `meeting`: an occurrence of a calendar event the agent is part of (an attendee that didn't decline, or a member of the event's channel) whose start came into view since the last look. The window is past the next slot by cadence (`FLYBY_MEETING_AHEAD_MS`: 26 h daily, 6 h three times a day, 2 h hourly), so each meeting is seen once, at the slot before it, never after it started. A first look sees its whole window.
+   - `quiet`: an open task (to do, in progress, in review) assigned to the agent whose last move (its row or any activity) crossed three days (`FLYBY_QUIET_AFTER_MS`) since the last look. A first look sees every task already quiet, up to eight.
+   Each carries `at` (the meeting's start, the task's last move). The brief tells the run to prepare the people going to the meeting (what it is about, where things stand, open questions, what to ask for) and to unstick a quiet task or draft its next step for a person to review; nothing goes outside the workspace without asking, as before.
+2. **The day card's day ahead** (`dayAhead` in `team-week.ts`), rows in `moreRows` only, so builds from before leave them off:
+   - `meetings`: the reader's timed meetings from the slot to the end of their day that they didn't decline and that no agent attends (an agent that attends prepares it on its own fly-by), up to four. New every day, so a day with one posts the card. "Ask Kepler to prepare" sends the person's own words to the right hand in their DM, listing them.
+   - `quiet`: open tasks of the reader's or of an agent they own (`ownsAgentSql`) that they can see (`taskSeenSql`), with no move for three days, up to two. With an agent: a message as the person in the task's conversation asks it to move it or draft the next step. With none: the row opens the task.
+   - `drift`: goals of agents the reader owns last read as drifting, up to two, keyed by the reading's time so the same reading is said once. The row opens the agent's page.
+   Quiet and drifting rows join `seen`: the next day's card says nothing when it would only say them again.
+
+### Consequences
+
+- Preparing for meetings and noticing stalled work cost nothing on a day with neither: a few queries per slot.
+- The day card can now post on a day with nothing behind it but meetings ahead.
+- Mail threads waiting on a reply and deals in an outside CRM are not in the look: their state lives at the provider. They can join later as stored sources, as §3 of the decision says.
