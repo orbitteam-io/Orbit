@@ -23,6 +23,7 @@
     },
     "./agent/aura": "./src/agent/aura.ts",
     "./agent/painted": "./src/agent/painted.ts",
+    "./agent/orbi-of": "./src/agent/orbi-of.ts",
     "./agent/look": "./src/components/AgentLook.ts",
     "./agent/orbit": "./src/agent/orbit-rings.ts",
     "./agent/stickers": "./src/agent/stickers.ts",

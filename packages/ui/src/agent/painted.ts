@@ -8,9 +8,11 @@
  * picture that failed) does the drawn planet stand in.
  */
 import type { Pose } from "./engine.js";
-import { type AgentColorName, bodyFrame, gradientOf, hexToHsv, idlePose, isHexColor, mixHex } from "./engine.js";
+import { type AgentColorName, bodyFrame, gradientOf, idlePose, mixHex } from "./engine.js";
+import { type OrbiName, orbiOf } from "./orbi-of.js";
 
-export type OrbiName = "kepler" | "argo" | "vega" | "lyra" | "orion" | "nova" | "cosmo";
+export { type OrbiName, orbiOf };
+
 export const ORBI_NAMES: readonly OrbiName[] = ["kepler", "argo", "vega", "lyra", "orion", "nova", "cosmo"];
 
 /**
@@ -89,50 +91,6 @@ export const ORBI_GLOW: Record<OrbiName, string> = {
   nova: "#ff6b9a",
   cosmo: "#c9d3e6",
 };
-
-/** The painting for each preset color: the colors people already picked keep their feel. */
-const OF_COLOR: Record<string, OrbiName> = {
-  teal: "kepler",
-  sky: "argo",
-  violet: "vega",
-  green: "lyra",
-  indigo: "orion",
-  rose: "nova",
-  amber: "nova",
-  graphite: "cosmo",
-};
-
-/** The painting nearest a custom color, by hue (grey for an unsaturated one). */
-const HUES: [number, OrbiName][] = [
-  [0, "nova"],
-  [170, "lyra"],
-  [188, "kepler"],
-  [220, "argo"],
-  [250, "orion"],
-  [285, "vega"],
-  [330, "nova"],
-  [360, "nova"],
-];
-
-/** Which painted Orbi an agent of this color is. */
-export function orbiOf(color?: string | readonly [string, string]): OrbiName {
-  if (!color || typeof color !== "string") return "argo";
-  const preset = OF_COLOR[color];
-  if (preset) return preset;
-  if (!isHexColor(color)) return "argo";
-  const [h, s, v] = hexToHsv(color);
-  if (s < 0.18 || v < 0.2) return "cosmo";
-  let best: OrbiName = "argo";
-  let gap = 999;
-  for (const [hue, name] of HUES) {
-    const d = Math.abs(h - hue);
-    if (d < gap) {
-      gap = d;
-      best = name;
-    }
-  }
-  return best;
-}
 
 /**
  * Each Orbi's own ways at rest (ADR 0280): the faces it makes now and then, how often (seconds), and how it moves.

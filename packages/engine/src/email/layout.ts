@@ -1,14 +1,8 @@
 import type { InlinePart } from "@cyryx-orbit/adapters";
 import type { AppLocale } from "@cyryx-orbit/i18n/locale";
 import { dark, light } from "@cyryx-orbit/tokens";
-import {
-  type AccessoryName,
-  AGENT_GRADIENTS,
-  type AgentColorName,
-  type EyeStyle,
-  nearestPreset,
-} from "@cyryx-orbit/ui/agent/engine";
-import { COMPUTER_ART, COMPUTER_ROWS } from "@cyryx-orbit/ui/computer/portrait";
+import { type AccessoryName, AGENT_GRADIENTS, type AgentColorName, type EyeStyle } from "@cyryx-orbit/ui/agent/engine";
+import { orbiOf } from "@cyryx-orbit/ui/agent/orbi-of";
 import { initialsOf } from "@cyryx-orbit/ui/names";
 
 /** The recipient's language: every language of the app (`@cyryx-orbit/i18n/locale`). */
@@ -127,10 +121,8 @@ export const WHOLE_LOOKS = [...ONBOARDING_CREW, ASSISTANT_LOOK];
 export const WHOLE = { width: 36, height: 46, x: 3, y: 17, body: 26 } as const;
 export const wholeFile = (look: Required<Look>) => `agent-${look.color}-${look.eyes}-${look.accessory}.png`;
 /**
- * The crown across the card's top, the same in light and dark: the official Orbit mark and its wordmark centred on the
- * mark's own night sky, drawn at twice this size by `docs/design/brand/email-masthead.mjs` from the official mark's
- * source (packages/ui/scripts/lit-mark), never redrawn. Its cell has the sky's colour, so with the pictures off its
- * alt text still reads on night. The pictures the emails showed before stay in `email/` for the emails already sent.
+ * The crown the card wore before the hero (ADR 0069, revised 2026-12-06): no email shows it now, and its file stays
+ * for the emails already sent.
  */
 export const MASTHEAD = { file: "crown-v4.jpg", width: 550, height: 184, sky: "#060c18", alt: "Orbit" } as const;
 /**
@@ -138,19 +130,32 @@ export const MASTHEAD = { file: "crown-v4.jpg", width: 550, height: 184, sky: "#
  * this size: no email shows it now, and its file stays for the emails already sent.
  */
 export const SPACE_BAND = { file: "space-band.png", width: 552, height: 27 } as const;
+/**
+ * The card's hero (ADR 0069 addendum of 2026-12-07): the official Orbit picture whole, its planet, red orbit, three
+ * Orbis, wordmark and horizon, cut by `docs/design/brand/email-space.mjs` and never redrawn, set in the card as the
+ * app sets its crew's night panel. Its cell has the picture's own night, so with the pictures off its alt text reads.
+ */
+export const HERO = { file: "hero-v1.jpg", width: 526, height: 286, night: "#02040b", alt: "Orbit" } as const;
+/** The official picture's horizon, the floor the crew floats over in the night panel (`email-space.mjs`). */
+export const HORIZON = { file: "horizon-v1.jpg", width: 486, height: 44 } as const;
+/** The night panel's sky and the page's stars, tiles drawn by `email-space.mjs`, only where a client draws them. */
+export const STARS = { dark: "stars-dark-v1.png", light: "stars-light-v1.png", tile: 400 } as const;
+/**
+ * The painted Orbis as the app shows them (ADR 0280), each with its glad digital eyes, cut by `email-space.mjs` from
+ * `apps/web/public/orbis/`: an agent's colour picks its painting as the app does (`orbiOf`), amber is Nova in gold.
+ */
+export const ORBI = { size: 56, face: 36 } as const;
+export const ORBI_FILES = ["kepler", "argo", "vega", "lyra", "orion", "nova", "cosmo", "gold"].map(
+  (name) => `orbi-${name}-v1.png`,
+);
+const orbiFile = (color = "sky") => `orbi-${color === "amber" ? "gold" : orbiOf(color)}-v1.png`;
 /** The official Orbit icon, signing the footer (`docs/design/brand/email-masthead.mjs`). */
 export const FOOTER_MARK = { file: "icon-v3.png", size: 32 } as const;
-/** Every picture an email may show, as the web app serves them (`apps/web/public/email/`). */
-export const EMAIL_PICTURES = [
-  MASTHEAD.file,
-  FOOTER_MARK.file,
-  COMPUTER.file,
-  ...AGENT_FACES.map(faceFile),
-  ...ONBOARDING_CREW.map(wholeFile),
-  HANDSET.on,
-  HANDSET.off,
-  wholeFile(ASSISTANT_LOOK),
-];
+/**
+ * Every picture an email may show, as the web app serves them (`apps/web/public/email/`). The drawn faces, computer
+ * and phones the emails showed before stay there for the emails already sent.
+ */
+export const EMAIL_PICTURES = [HERO.file, HORIZON.file, FOOTER_MARK.file, ...ORBI_FILES, STARS.dark, STARS.light];
 const FONT = "geist-latin.woff2";
 /**
  * The site's display face (Unbounded, OFL) for the headline, in the subsets our languages use, each loaded only when
@@ -167,32 +172,22 @@ const DISPLAY_FONTS = [
   ],
   ["unbounded-cyrillic.woff2", "U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116"],
 ] as const;
-/** An agent's face for its colour: a custom "#rrggbb" is the closest preset's, an unknown one is sky, as the app draws it. */
-const faceOf = (color: string) => faceFile(nearestPreset(color));
-/** A look's picture: drawn whole when it is one of `WHOLE_LOOKS`, else its colour's face. */
-function pictureOf({ color = "sky", eyes = "round", accessory = "none" }: Look) {
-  const whole = WHOLE_LOOKS.find((o) => o.color === color && o.eyes === eyes && o.accessory === accessory);
-  return whole
-    ? { file: wholeFile(whole), width: WHOLE.width, height: WHOLE.height }
-    : { file: faceOf(color), width: 32, height: 32 };
-}
-
 /**
- * The emails' own colours, in two themes under one crown: a bright card on a soft lilac page in light, a night card in
- * dark. The signal red of the mark's ring is the primary button and numbers the steps, alike in both, its cream label
- * 4.8:1 on the deeper red. Solid colours only: classic Outlook has no rgba. Text keeps at least 4.5:1 on what it
- * sits on.
+ * The emails' own colours are the workspace's (ADR 0069 addendum of 2026-12-07), as the app paints its overview: a
+ * white card on a cool page in light, a graphite card on the night in dark, and the crew's night panel in both. The
+ * signal red of the mark's ring is the primary button and numbers the steps, alike in both, its cream label 4.8:1 on
+ * the deeper red. Solid colours only: classic Outlook has no rgba. Text keeps at least 4.5:1 on what it sits on.
  */
 const L = {
-  page: "#f3f2f8",
+  page: "#f4f5fa",
   card: "#ffffff",
-  border: "#e4e2ec",
-  well: "#f6f5fa",
-  wellHair: "#e8e6ef",
-  ink: "#14121c",
-  text: "#2f2c3a",
-  muted: "#5f5c6d",
-  faint: "#62606e",
+  border: "#e5e6ee",
+  well: "#f5f6fa",
+  wellHair: "#e6e7ee",
+  ink: "#151514",
+  text: "#2a2a28",
+  muted: "#5c5c58",
+  faint: "#62625e",
   action: "#d42a25",
   actionTop: "#e5322d",
   onAction: "#fffaf5",
@@ -204,15 +199,15 @@ const L = {
   danger: light.danger,
 };
 const D: typeof L = {
-  page: "#05060f",
-  card: "#0e1026",
-  border: "#262a55",
-  well: "#151838",
-  wellHair: "#262a55",
-  ink: "#f6f3ec",
-  text: "#c3c6e0",
-  muted: "#9a9ec2",
-  faint: "#8286ab",
+  page: "#0b0c11",
+  card: "#17181d",
+  border: "#2a2b32",
+  well: "#202127",
+  wellHair: "#2e2f36",
+  ink: "#f2f2ef",
+  text: "#cfd0d3",
+  muted: "#a3a39e",
+  faint: "#93938d",
   action: "#d42a25",
   actionTop: "#e5322d",
   onAction: "#fffaf5",
@@ -223,19 +218,22 @@ const D: typeof L = {
   warn: dark.warn,
   danger: dark.danger,
 };
+/** The crew's night panel and the code's well, the same in both themes, as the app's crew panel is. */
+const NIGHT = { sky: "#03050c", hair: "#1c2033", ink: "#f6f3ec", muted: "#a9adc2", on: "#5fc48a", off: "#71716c" };
 /**
- * The light over the page and down the card, only where a client reads the colour scheme (the button's gradient's
- * rule): the Gmail apps, which read none, may recolour a fill but leave a gradient as drawn.
+ * The light over the page, only where a client reads the colour scheme (the button's gradient's rule): the Gmail
+ * apps, which read none, may recolour a fill but leave a gradient as drawn. Dark is the workspace's night, a violet
+ * and a teal nebula over graphite.
  */
 const GLOW = {
-  light: "radial-gradient(1200px 600px at 50% -10%,#e4e1f6 0%,#efeef7 45%,#f3f2f8 100%)",
-  dark: "radial-gradient(1200px 600px at 50% -10%,#1d1f4a 0%,#0a0b1e 45%,#05060f 100%)",
+  light: "radial-gradient(900px 520px at 50% -8%,#e6e3fa 0%,#eeeff9 48%,#f4f5fa 100%)",
+  dark: "radial-gradient(700px 420px at 18% 0%,#231a44 0%,rgba(11,12,17,0) 70%),radial-gradient(640px 420px at 86% 18%,#0f2b33 0%,rgba(11,12,17,0) 70%),linear-gradient(#0b0c11,#0b0c11)",
 };
 const CARD_FALL = {
-  light: "linear-gradient(180deg,#fbfaff 0%,#ffffff 30%)",
-  dark: "linear-gradient(180deg,#151838 0%,#0e1026 38%,#0b0d20 100%)",
+  light: "linear-gradient(180deg,#fbfbff 0%,#ffffff 40%)",
+  dark: "linear-gradient(180deg,#1b1c22 0%,#17181d 45%,#15161b 100%)",
 };
-/** The card's lift off the page: a soft shadow on light, a faint red-violet glow on night. */
+/** The card's lift off the page: a soft shadow on light, a faint violet glow on night. */
 const LIFT_CARD = "0 28px 60px -32px rgba(24,20,60,.35)";
 
 /** Japanese, Chinese and Korean fall back to each system's own fonts before the generic one. */
@@ -263,6 +261,7 @@ const DARK = [
   `.bg{background-color:${D.page}!important}`,
   `.card{background:${D.card}!important;border-color:${D.border}!important}`,
   `.pad{background-color:${D.card}!important}`,
+  `.padh{background-color:${D.card}!important}`,
   `.ink{color:${D.ink}!important}`,
   `.tx{color:${D.text}!important}`,
   `.mu{color:${D.muted}!important}`,
@@ -283,7 +282,8 @@ const DARK = [
 
 const PHONE = [
   ".px{padding-left:16px!important;padding-right:16px!important}",
-  ".pad{padding:24px 20px!important}",
+  ".pad{padding:22px 20px 24px!important}",
+  ".padh{padding:8px 8px 0!important}",
   ".h1{font-size:20px!important;line-height:28px!important}",
   ".mast{width:100%!important;height:auto!important}",
 ];
@@ -363,13 +363,19 @@ const LIFT =
 const cidOf = (file: string) => `${file.replace(/\.(png|jpg)$/, "")}@orbitteam.io`;
 const typeOf = (file: string) => (file.endsWith(".jpg") ? "image/jpeg" : "image/png");
 
+/** A picture's address in this email; `linked` when they come from the server, not attached. */
+type Src = ((file: string) => string) & { linked: boolean };
+
 /** The pictures one email shows: linked, or attached (only those its HTML names). */
 function pictures(art: EmailArt) {
   const used = new Set<string>();
-  const src = (file: string) => {
-    used.add(file);
-    return art.base ? `${art.base}${file}` : `cid:${cidOf(file)}`;
-  };
+  const src: Src = Object.assign(
+    (file: string) => {
+      used.add(file);
+      return art.base ? `${art.base}${file}` : `cid:${cidOf(file)}`;
+    },
+    { linked: art.base !== null },
+  );
   const inline = (): InlinePart[] =>
     EMAIL_PICTURES.flatMap((file) => {
       const content = art.base || !used.has(file) ? undefined : art.files?.get(file);
@@ -378,7 +384,7 @@ function pictures(art: EmailArt) {
   return { src, inline };
 }
 
-function block(b: Block, src: (file: string) => string, last: boolean): string {
+function block(b: Block, src: Src, last: boolean): string {
   const gap = (between: number, ink: keyof typeof END = "text") => (last ? END[ink] : between);
   // In a block of rows, the last block's last row keeps no room of its own: the block's margin is the room under it.
   const under = (i: number, rows: unknown[], between: number) => (last && i === rows.length - 1 ? 0 : between);
@@ -387,7 +393,8 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
   if ("small" in b)
     return `<p class="mu" style="margin:0 0 ${gap(12)}px;${P};font-size:14px;line-height:20px;color:${L.muted}">${html(b.small)}</p>`;
   if ("h2" in b)
-    return `<h2 class="ink" style="margin:24px 0 12px;${P};font-size:16px;line-height:22px;font-weight:600;color:${L.ink}">${esc(b.h2)}</h2>`;
+    // The app's section label (its overview's "Your crew in orbit"): small capitals, spaced, muted.
+    return `<h2 class="mu" style="margin:28px 0 14px;${P};font-size:12px;line-height:16px;font-weight:600;letter-spacing:0.09em;text-transform:uppercase;color:${L.muted}">${esc(b.h2)}</h2>`;
   if ("steps" in b)
     return `<table width="100%" ${T(`margin:0 0 ${gap(4)}px`)}>${b.steps
       .map(
@@ -419,9 +426,9 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
     return `<table width="100%" ${T(`margin:0 0 ${gap(8)}px`)}>${b.people
       .map(
         (p, i) => `<tr>
-<td width="44" valign="top" style="width:44px;padding:5px 0 ${under(i, b.people, 12)}px">${
+<td width="48" valign="top" style="width:48px;padding:${p.agent ? 2 : 5}px 0 ${under(i, b.people, 12)}px">${
           p.agent
-            ? `<img src="${esc(src(faceOf(p.agent)))}" width="32" height="32" alt="" style="display:block;border:0;outline:none;width:32px;height:32px">`
+            ? `<img src="${esc(src(orbiFile(p.agent)))}" width="${ORBI.face}" height="${ORBI.face}" alt="" style="display:block;border:0;outline:none;width:${ORBI.face}px;height:${ORBI.face}px">`
             : `<table ${T("")}><tr><td class="avp" width="30" height="30" align="center" valign="middle" style="width:30px;height:30px;border:1px solid ${L.border};border-radius:10px;background:${L.well};color:${L.text};${P};font-size:13px;line-height:30px;font-weight:700">${esc(initialsOf(p.name))}</td></tr></table>`
         }</td>
 <td valign="top" style="padding:0 0 ${under(i, b.people, 12)}px">
@@ -431,8 +438,9 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
       .join("")}</table>`;
   if ("code" in b)
     // Letter spacing trails the last digit too: 8 px more on the left keeps the digits centred.
-    return `<table width="100%" class="well" ${T(`background:${L.well};border-radius:12px;margin:0 0 ${gap(20, "box")}px`)}><tr>
-<td class="ink" align="center" style="padding:16px 16px 16px 24px;${P};font-size:32px;line-height:40px;font-weight:700;letter-spacing:8px;font-variant-numeric:tabular-nums;color:${L.ink};text-align:center">${esc(b.code)}</td></tr></table>`;
+    // On the crew's night, in both themes: the code reads as the one thing to carry.
+    return `<table width="100%" ${T(`background:${NIGHT.sky};border:1px solid ${NIGHT.hair};border-radius:14px;margin:0 0 ${gap(20, "box")}px`)}><tr>
+<td class="sky" align="center" style="padding:20px 16px 20px 24px;background-color:${NIGHT.sky};${skyArt(src)}border-radius:14px;${P};font-size:32px;line-height:40px;font-weight:700;letter-spacing:8px;font-variant-numeric:tabular-nums;color:${NIGHT.ink};text-align:center">${esc(b.code)}</td></tr></table>`;
   if ("button" in b) {
     // A link button, clickable everywhere; classic Outlook gets its own spacers, in em at the 15 px label (20 px of padding: 133%), and draws
     // it square and flat. Its gradient comes only from the colour-scheme blocks in the head: the Gmail apps darken a
@@ -451,40 +459,41 @@ function block(b: Block, src: (file: string) => string, last: boolean): string {
 }
 
 /**
- * The scene at the card's top. With the computer or a phone, a stage in a well, as the app's onboarding scene: the
- * object in the middle whatever the crew's size (two cells split the rest), the faces standing 2 px up so their bodies
- * end where the object's does, above its shadow. Without one, the faces in a row over the headline, the first at the
- * text's edge. With the pictures off, the object's alt says what is missing, set as a caption.
+ * The scene at the card's top (ADR 0069 addendum of 2026-12-07): the crew's night panel as the app's overview draws
+ * it, the painted Orbis floating at their own heights over the official picture's horizon. An email about the
+ * workspace's computer or a phone says so in a chip under them, its light on (green) or off (grey): the words the
+ * pictures of the computer and the phone said before. The faces have no alt text; the words never depend on them.
  */
-function scene(s: Scene, src: (file: string) => string): string {
-  const img = (file: string, width: number, height: number, alt: string) =>
-    `<img src="${esc(src(file))}" width="${width}" height="${height}" alt="${esc(alt)}" style="display:block;border:0;outline:none;width:${width}px;height:${height}px;${P};font-size:11px;line-height:14px;color:${L.muted}">`;
-  // A look drawn whole is wider on the right, for its accessory: that much less room after it keeps the bodies' spacing.
-  const faces = (crew: readonly Look[], left: number, right: number, bottom: number) =>
-    crew
-      .map((look) => {
-        const p = pictureOf(look);
-        return `<td valign="bottom" style="padding:0 ${right - (p.width - 32)}px ${bottom}px ${left}px">${img(p.file, p.width, p.height, "")}</td>`;
-      })
-      .join("");
-  const centre = s.phone
-    ? { file: s.phone.on ? HANDSET.on : HANDSET.off, kind: HANDSET.kind, alt: s.phone.alt }
+function scene(s: Scene, src: Src): string {
+  // Each at its own height, as the crew orbits on the overview: the row reads as an arc, never a line-up.
+  const LIFTS = [12, 0, 16, 4];
+  const faces = s.crew
+    .map(
+      (look, i) =>
+        `<td valign="bottom" style="padding:0 5px ${LIFTS[i % LIFTS.length]}px"><img src="${esc(src(orbiFile(look.color)))}" width="${ORBI.size}" height="${ORBI.size}" alt="" style="display:block;border:0;outline:none;width:${ORBI.size}px;height:${ORBI.size}px"></td>`,
+    )
+    .join("");
+  const chip = s.phone
+    ? { text: s.phone.alt, on: s.phone.on }
     : s.computer === undefined
       ? null
-      : { file: COMPUTER.file, kind: COMPUTER.kind, alt: s.computer };
-  if (!centre) return `<table ${T("margin:0 0 20px")}><tr>${faces(s.crew, 0, 8, 0)}</tr></table>`;
-  const side = (crew: readonly Look[]) =>
-    crew.length ? `<table ${T("")}><tr>${faces(crew, 4, 4, 2)}</tr></table>` : "";
-  const half = Math.ceil(s.crew.length / 2);
-  const width = (COMPUTER_ART[centre.kind][1] + 2 * COMPUTER.margin) * COMPUTER.cell;
-  const height = COMPUTER_ROWS[centre.kind][1] * COMPUTER.cell;
-  return `<table width="100%" class="well" ${T(`background:${L.well};border-radius:14px 14px 14px 3px;margin:0 0 24px`)}><tr><td style="padding:20px 8px 16px">
-<table width="100%" ${T("")}><tr>
-<td width="50%" align="right" valign="bottom">${side(s.crew.slice(0, half))}</td>
-<td valign="bottom" style="padding:0 2px">${img(centre.file, width, height, centre.alt)}</td>
-<td width="50%" align="left" valign="bottom">${side(s.crew.slice(half))}</td>
-</tr></table></td></tr></table>`;
+      : { text: s.computer, on: true };
+  const caption = chip
+    ? `<table align="center" ${T("margin:14px auto 0")}><tr><td style="padding:5px 12px 5px 10px;border:1px solid ${NIGHT.hair};border-radius:999px;background:${NIGHT.sky};${PW};font-size:13px;line-height:18px;font-weight:600;color:${NIGHT.ink}"><span style="color:${chip.on ? NIGHT.on : NIGHT.off}">&#9679;</span>&nbsp; ${esc(chip.text)}</td></tr></table>`
+    : "";
+  return `<table width="100%" ${T(`background:${NIGHT.sky};border:1px solid ${NIGHT.hair};border-radius:14px;margin:0 0 24px`)}>
+<tr><td class="sky" align="center" style="padding:26px 12px 4px;background-color:${NIGHT.sky};${skyArt(src)}border-radius:14px 14px 0 0">
+<table align="center" ${T("margin:0 auto")}><tr>${faces}</tr></table>${caption}</td></tr>
+<tr><td style="font-size:0;line-height:0;background:${NIGHT.sky};border-radius:0 0 14px 14px"><img class="fill" src="${esc(src(HORIZON.file))}" width="${HORIZON.width}" height="${HORIZON.height}" alt="" style="display:block;border:0;outline:none;width:100%;max-width:${HORIZON.width}px;height:auto;border-radius:0 0 13px 13px"></td></tr>
+</table>`;
 }
+
+/**
+ * The night's stars behind a panel, only with the pictures linked: a background picture can't be attached, and a client
+ * that drops it keeps the night's colour.
+ */
+const skyArt = (src: Src) =>
+  src.linked ? `background-image:url('${esc(src(STARS.dark))}');background-size:${STARS.tile}px ${STARS.tile}px;` : "";
 
 /** The plain-text part of a block: the same words, a button as `Label: url`. */
 function text(b: Block): string {
@@ -521,10 +530,10 @@ export const EMAIL_DARK_HEAD = `<meta name="color-scheme" content="light dark">
 ${DARK.map((r) => `[data-ogsc] ${r}[data-ogsb] ${r}`).join("\n")}
 </style>
 <style>
-@media (prefers-color-scheme:light){.btn{background-image:linear-gradient(180deg,${L.actionTop} 0%,${L.action} 100%)!important}.bg{background-image:${GLOW.light}!important}.pad{background-image:${CARD_FALL.light}!important}}
+@media (prefers-color-scheme:light){.btn{background-image:linear-gradient(180deg,${L.actionTop} 0%,${L.action} 100%)!important}.bgt{background-image:${GLOW.light}!important}.pad{background-image:${CARD_FALL.light}!important}}
 </style>
 <style>
-@media (prefers-color-scheme:dark){.btn{background-image:linear-gradient(180deg,${D.actionTop} 0%,${D.action} 100%)!important}.bg{background-image:${GLOW.dark}!important}.pad{background-image:${CARD_FALL.dark}!important}}
+@media (prefers-color-scheme:dark){.btn{background-image:linear-gradient(180deg,${D.actionTop} 0%,${D.action} 100%)!important}.bgt{background-image:${GLOW.dark}!important}.pad{background-image:${CARD_FALL.dark}!important}}
 </style>`;
 
 /** After the preheader, so the body's first words don't trail into the inbox preview (iOS and Yahoo need the last two). */
@@ -543,7 +552,16 @@ export function renderDoc(doc: EmailDoc, art: EmailArt): { html: string; text: s
   const fonts = art.base;
   const lang = doc.lang;
   const body = doc.blocks.map((b, i) => block(b, src, i === doc.blocks.length - 1)).join("\n");
-  const mast = `<img class="mast" src="${esc(src(MASTHEAD.file))}" width="${MASTHEAD.width}" height="${MASTHEAD.height}" alt="${MASTHEAD.alt}" style="display:block;border:0;outline:none;width:${MASTHEAD.width}px;max-width:100%;height:auto;border-radius:15px 15px 0 0;${DISPLAY_P};font-size:28px;line-height:${MASTHEAD.height}px;font-weight:600;color:#f4f1ea;text-align:center">`;
+  const hero = `<img class="mast" src="${esc(src(HERO.file))}" width="${HERO.width}" height="${HERO.height}" alt="${HERO.alt}" style="display:block;border:0;outline:none;width:${HERO.width}px;max-width:100%;height:auto;border-radius:14px;${DISPLAY_P};font-size:28px;line-height:${HERO.height}px;font-weight:600;color:#f4f1ea;text-align:center">`;
+  // The page's stars, under the light: a picture of this server's, so only with the pictures linked.
+  const stars = src.linked
+    ? `<style>
+@media (prefers-color-scheme:light){.bgt{background-image:url('${esc(src(STARS.light))}'),${GLOW.light}!important;background-size:${STARS.tile}px ${STARS.tile}px,auto!important}}
+</style>
+<style>
+@media (prefers-color-scheme:dark){.bgt{background-image:url('${esc(src(STARS.dark))}'),${GLOW.dark}!important;background-size:${STARS.tile}px ${STARS.tile}px,auto,auto,auto!important}}
+</style>`
+    : "";
   const display = fonts
     ? DISPLAY_FONTS.map(
         ([file, range]) =>
@@ -558,7 +576,7 @@ export function renderDoc(doc: EmailDoc, art: EmailArt): { html: string; text: s
 <meta name="x-apple-disable-message-reformatting">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no,url=no">
 ${EMAIL_DARK_HEAD}
-<title>${esc(doc.subject)}</title>
+${stars}<title>${esc(doc.subject)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>body,table,td,p,a,span,b,h1,h2{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
 <style>
 body{margin:0!important;padding:0!important;width:100%!important}
@@ -570,14 +588,14 @@ ${fonts ? `<!--[if !mso]><!--><style>@font-face{font-family:'Geist';font-style:n
 <body class="body bg" style="margin:0;padding:0;width:100%;background:${L.page};-webkit-text-size-adjust:100%;-ms-text-size-adjust:100%">
 <div style="display:none;max-height:0;max-width:0;overflow:hidden;mso-hide:all">${esc(doc.preheader)}${FILLER}</div>
 <div role="article" aria-roledescription="email" aria-label="${esc(doc.subject)}" lang="${lang}" dir="ltr">
-<table role="presentation" class="bg" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${L.page}">
+<table role="presentation" class="bg bgt" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:${L.page}">
 <tr><td align="center" class="px" style="padding:32px 24px 0">
 <!--[if mso]><table role="presentation" width="552" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:552px;margin:0 auto">
-<tr><td class="card" style="background:${L.card};border:1px solid ${L.border};border-radius:16px;padding:0;box-shadow:${LIFT_CARD}">
+<tr><td class="card" style="background:${L.card};border:1px solid ${L.border};border-radius:20px;padding:0;box-shadow:${LIFT_CARD}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td style="background:${MASTHEAD.sky};border-radius:15px 15px 0 0"><a href="${esc(art.home)}" target="_blank" style="display:block;text-decoration:none">${mast}</a></td></tr>
-<tr><td class="pad" style="background:${L.card};border-radius:0 0 15px 15px;padding:32px">
+<tr><td class="padh" style="background:${L.card};border-radius:19px 19px 0 0;padding:12px 12px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:${HERO.night};border-radius:14px"><a href="${esc(art.home)}" target="_blank" style="display:block;text-decoration:none">${hero}</a></td></tr></table></td></tr>
+<tr><td class="pad" style="background:${L.card};border-radius:0 0 19px 19px;padding:28px 32px 32px">
 ${doc.scene ? scene(doc.scene, src) : ""}<h1 class="h1 ink" style="margin:0 0 16px;${DISPLAY_P};font-size:22px;line-height:30px;font-weight:600;letter-spacing:-0.01em;color:${L.ink}">${html(doc.headline)}</h1>
 ${body}
 </td></tr>
