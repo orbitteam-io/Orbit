@@ -3779,6 +3779,38 @@
       "messageNoAgent": "I passi {{steps}} non devono aspettare #{{on}}. Possono andare avanti in parallelo.",
       "done": "Messaggio inviato"
     },
+    "meetings": {
+      "title_one": "{{count}} riunione oggi che nessuno prepara",
+      "title_many": "{{count}} riunioni oggi che nessuno prepara",
+      "title_other": "{{count}} riunioni oggi che nessuno prepara",
+      "action": "Chiedi a {{name}} di prepararle",
+      "message_one": "Preparami per la riunione di oggi: {{list}}. Con chi è, a che punto sono le cose, le domande aperte e cosa chiedere.",
+      "message_many": "Preparami per le riunioni di oggi: {{list}}. Per ognuna: con chi è, a che punto sono le cose, le domande aperte e cosa chiedere.",
+      "message_other": "Preparami per le riunioni di oggi: {{list}}. Per ognuna: con chi è, a che punto sono le cose, le domande aperte e cosa chiedere.",
+      "done": "Chiesto a {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} si è fermata",
+      "line_one": "{{name}} non la muove da {{count}} giorno.",
+      "line_many": "{{name}} non la muove da {{count}} giorni.",
+      "line_other": "{{name}} non la muove da {{count}} giorni.",
+      "lineMine_one": "Tua, ferma da {{count}} giorno.",
+      "lineMine_many": "Tua, ferma da {{count}} giorni.",
+      "lineMine_other": "Tua, ferma da {{count}} giorni.",
+      "item_one": "Ferma da {{count}} giorno",
+      "item_many": "Ferma da {{count}} giorni",
+      "item_other": "Ferma da {{count}} giorni",
+      "action": "Chiedi il prossimo passo",
+      "open": "Apri attività",
+      "message_one": "@{{handle}} questa attività è ferma da {{count}} giorno. Falla avanzare o scrivi il prossimo passo da farmi rivedere.",
+      "message_many": "@{{handle}} questa attività è ferma da {{count}} giorni. Falla avanzare o scrivi il prossimo passo da farmi rivedere.",
+      "message_other": "@{{handle}} questa attività è ferma da {{count}} giorni. Falla avanzare o scrivi il prossimo passo da farmi rivedere.",
+      "done": "Messaggio inviato"
+    },
+    "drift": {
+      "title": "{{name}} è fuori rotta: {{goal}}",
+      "action": "Vedi obiettivi"
+    },
     "waiting": {
       "title_one": "{{count}} cosa ti aspetta",
       "title_many": "{{count}} cose ti aspettano",
@@ -6516,7 +6548,9 @@
         "approval_one": "{{count}} approvazione decisa",
         "approval_many": "{{count}} approvazioni decise",
         "approval_other": "{{count}} approvazioni decise",
-        "goal": "Obiettivo da rileggere: {{label}}"
+        "goal": "Obiettivo da rileggere: {{label}}",
+        "meeting": "Riunione in arrivo: {{label}}",
+        "quiet": "Ferma: {{label}}"
       },
       "today": "Oggi: {{used}} su {{cap}} fly-by che pensano · {{hours}}",
       "hours": {

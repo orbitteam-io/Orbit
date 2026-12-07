@@ -9052,6 +9052,66 @@
   "teamWeek.stalled.done": {
     "value": "Message sent"
   },
+  "teamWeek.meetings.title": {
+    "value": {
+      "one": "{{count}} meeting today with no one preparing it",
+      "other": "{{count}} meetings today with no one preparing them"
+    }
+  },
+  "teamWeek.meetings.action": {
+    "value": "Ask {{name}} to prepare"
+  },
+  "teamWeek.meetings.message": {
+    "value": {
+      "one": "Prepare me for today's meeting: {{list}}. Who it's with, where things stand, open questions and what to ask for.",
+      "other": "Prepare me for today's meetings: {{list}}. For each: who it's with, where things stand, open questions and what to ask for."
+    }
+  },
+  "teamWeek.meetings.done": {
+    "value": "Asked {{name}}"
+  },
+  "teamWeek.quiet.title": {
+    "value": "#{{number}} {{title}} went quiet"
+  },
+  "teamWeek.quiet.line": {
+    "value": {
+      "one": "{{name}} hasn't moved it in {{count}} day.",
+      "other": "{{name}} hasn't moved it in {{count}} days."
+    }
+  },
+  "teamWeek.quiet.lineMine": {
+    "value": {
+      "one": "Yours, with no move in {{count}} day.",
+      "other": "Yours, with no move in {{count}} days."
+    }
+  },
+  "teamWeek.quiet.item": {
+    "value": {
+      "one": "No move in {{count}} day",
+      "other": "No move in {{count}} days"
+    }
+  },
+  "teamWeek.quiet.action": {
+    "value": "Ask for the next step"
+  },
+  "teamWeek.quiet.open": {
+    "value": "Open task"
+  },
+  "teamWeek.quiet.message": {
+    "value": {
+      "one": "@{{handle}} this task has had no move in {{count}} day. Move it forward, or draft the next step for me to review.",
+      "other": "@{{handle}} this task has had no move in {{count}} days. Move it forward, or draft the next step for me to review."
+    }
+  },
+  "teamWeek.quiet.done": {
+    "value": "Message sent"
+  },
+  "teamWeek.drift.title": {
+    "value": "{{name}} is off course: {{goal}}"
+  },
+  "teamWeek.drift.action": {
+    "value": "See goals"
+  },
   "teamWeek.waiting.title": {
     "value": {
       "one": "{{count}} thing waits for you",
@@ -15447,6 +15507,12 @@
   },
   "agentPage.missions.changes.goal": {
     "value": "Goal to read: {{label}}"
+  },
+  "agentPage.missions.changes.meeting": {
+    "value": "Meeting coming up: {{label}}"
+  },
+  "agentPage.missions.changes.quiet": {
+    "value": "Gone quiet: {{label}}"
   },
   "agentPage.missions.today": {
     "value": "Today: {{used}} of {{cap}} thinking fly-bys · {{hours}}"

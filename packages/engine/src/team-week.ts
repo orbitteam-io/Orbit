@@ -15,9 +15,9 @@ import {
 } from "@cyryx-orbit/db";
 import { modelForTier, modelInfo } from "@cyryx-orbit/providers";
 import { listApprovals } from "./approvals";
-import { type CalendarEventView, calendarRange } from "./calendar";
 import { DIGEST_FROM, digestWaitingOn } from "./approvals-digest";
 import { ownsAgentSql } from "./audience";
+import { type CalendarEventView, calendarRange } from "./calendar";
 import { editContextItem, howToSql } from "./context/items";
 import { LEARN_DEFAULTS } from "./context/learn";
 import {
@@ -32,8 +32,8 @@ import {
   queueSettle,
 } from "./context/proposals";
 import { personAgentDmKey } from "./dms";
-import { dayStart } from "./flyby-look";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
+import { dayStart } from "./flyby-look";
 import { cutText, stringsOf } from "./format";
 import { commentIssue } from "./issues";
 import { getMessage, postPersonMessage } from "./messages";

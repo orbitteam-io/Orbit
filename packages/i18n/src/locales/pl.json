@@ -3933,6 +3933,44 @@
       "messageNoAgent": "Kroki {{steps}} nie muszą czekać na #{{on}}. Mogą iść równolegle.",
       "done": "Wiadomość wysłana"
     },
+    "meetings": {
+      "title_one": "{{count}} spotkanie dziś, którego nikt nie przygotowuje",
+      "title_few": "{{count}} spotkania dziś, których nikt nie przygotowuje",
+      "title_many": "{{count}} spotkań dziś, których nikt nie przygotowuje",
+      "title_other": "{{count}} spotkania dziś, których nikt nie przygotowuje",
+      "action": "Poproś o przygotowanie: {{name}}",
+      "message_one": "Przygotuj mnie do dzisiejszego spotkania: {{list}}. Z kim, jak stoją sprawy, otwarte pytania i o co prosić.",
+      "message_few": "Przygotuj mnie do dzisiejszych spotkań: {{list}}. Dla każdego: z kim, jak stoją sprawy, otwarte pytania i o co prosić.",
+      "message_many": "Przygotuj mnie do dzisiejszych spotkań: {{list}}. Dla każdego: z kim, jak stoją sprawy, otwarte pytania i o co prosić.",
+      "message_other": "Przygotuj mnie do dzisiejszych spotkań: {{list}}. Dla każdego: z kim, jak stoją sprawy, otwarte pytania i o co prosić.",
+      "done": "Poproszono: {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} stoi w miejscu",
+      "line_one": "{{name}}: bez ruchu od {{count}} dnia.",
+      "line_few": "{{name}}: bez ruchu od {{count}} dni.",
+      "line_many": "{{name}}: bez ruchu od {{count}} dni.",
+      "line_other": "{{name}}: bez ruchu od {{count}} dnia.",
+      "lineMine_one": "Twoje, bez ruchu od {{count}} dnia.",
+      "lineMine_few": "Twoje, bez ruchu od {{count}} dni.",
+      "lineMine_many": "Twoje, bez ruchu od {{count}} dni.",
+      "lineMine_other": "Twoje, bez ruchu od {{count}} dnia.",
+      "item_one": "Bez ruchu od {{count}} dnia",
+      "item_few": "Bez ruchu od {{count}} dni",
+      "item_many": "Bez ruchu od {{count}} dni",
+      "item_other": "Bez ruchu od {{count}} dnia",
+      "action": "Poproś o kolejny krok",
+      "open": "Otwórz zadanie",
+      "message_one": "@{{handle}} to zadanie stoi od {{count}} dnia. Popchnij je dalej albo napisz szkic kolejnego kroku do mojej oceny.",
+      "message_few": "@{{handle}} to zadanie stoi od {{count}} dni. Popchnij je dalej albo napisz szkic kolejnego kroku do mojej oceny.",
+      "message_many": "@{{handle}} to zadanie stoi od {{count}} dni. Popchnij je dalej albo napisz szkic kolejnego kroku do mojej oceny.",
+      "message_other": "@{{handle}} to zadanie stoi od {{count}} dnia. Popchnij je dalej albo napisz szkic kolejnego kroku do mojej oceny.",
+      "done": "Wiadomość wysłana"
+    },
+    "drift": {
+      "title": "{{name}} zboczył z kursu: {{goal}}",
+      "action": "Zobacz cele"
+    },
     "waiting": {
       "title_one": "{{count}} rzecz czeka na ciebie",
       "title_few": "{{count}} rzeczy czekają na ciebie",
@@ -6758,7 +6796,9 @@
         "approval_few": "{{count}} decyzje w zatwierdzeniach",
         "approval_many": "{{count}} decyzji w zatwierdzeniach",
         "approval_other": "{{count}} decyzji w zatwierdzeniach",
-        "goal": "Cel do odczytu: {{label}}"
+        "goal": "Cel do odczytu: {{label}}",
+        "meeting": "Nadchodzi spotkanie: {{label}}",
+        "quiet": "Stoi w miejscu: {{label}}"
       },
       "today": "Dziś: {{used}} z {{cap}} myślących fly-by · {{hours}}",
       "hours": {

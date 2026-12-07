@@ -3789,6 +3789,38 @@
       "messageNoAgent": "Les étapes {{steps}} n’ont pas besoin d’attendre #{{on}}. Elles peuvent avancer en parallèle.",
       "done": "Message envoyé"
     },
+    "meetings": {
+      "title_one": "{{count}} réunion aujourd’hui que personne ne prépare",
+      "title_many": "{{count}} réunions aujourd’hui que personne ne prépare",
+      "title_other": "{{count}} réunions aujourd’hui que personne ne prépare",
+      "action": "Demander à {{name}} de préparer",
+      "message_one": "Prépare-moi pour la réunion d’aujourd’hui : {{list}}. Avec qui, où en sont les choses, les questions ouvertes et quoi demander.",
+      "message_many": "Prépare-moi pour les réunions d’aujourd’hui : {{list}}. Pour chacune : avec qui, où en sont les choses, les questions ouvertes et quoi demander.",
+      "message_other": "Prépare-moi pour les réunions d’aujourd’hui : {{list}}. Pour chacune : avec qui, où en sont les choses, les questions ouvertes et quoi demander.",
+      "done": "Demandé à {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} est à l’arrêt",
+      "line_one": "{{name}} ne l’a pas fait avancer depuis {{count}} jour.",
+      "line_many": "{{name}} ne l’a pas fait avancer depuis {{count}} jours.",
+      "line_other": "{{name}} ne l’a pas fait avancer depuis {{count}} jours.",
+      "lineMine_one": "La vôtre, sans mouvement depuis {{count}} jour.",
+      "lineMine_many": "La vôtre, sans mouvement depuis {{count}} jours.",
+      "lineMine_other": "La vôtre, sans mouvement depuis {{count}} jours.",
+      "item_one": "Sans mouvement depuis {{count}} jour",
+      "item_many": "Sans mouvement depuis {{count}} jours",
+      "item_other": "Sans mouvement depuis {{count}} jours",
+      "action": "Demander l’étape suivante",
+      "open": "Ouvrir la tâche",
+      "message_one": "@{{handle}} cette tâche n’a pas bougé depuis {{count}} jour. Fais-la avancer, ou rédige l’étape suivante pour que je la relise.",
+      "message_many": "@{{handle}} cette tâche n’a pas bougé depuis {{count}} jours. Fais-la avancer, ou rédige l’étape suivante pour que je la relise.",
+      "message_other": "@{{handle}} cette tâche n’a pas bougé depuis {{count}} jours. Fais-la avancer, ou rédige l’étape suivante pour que je la relise.",
+      "done": "Message envoyé"
+    },
+    "drift": {
+      "title": "{{name}} dévie de son cap : {{goal}}",
+      "action": "Voir les objectifs"
+    },
     "waiting": {
       "title_one": "{{count}} chose vous attend",
       "title_many": "{{count}} choses vous attendent",
@@ -6511,7 +6543,9 @@
         "approval_one": "{{count}} approbation décidée",
         "approval_many": "{{count}} approbations décidées",
         "approval_other": "{{count}} approbations décidées",
-        "goal": "Objectif à relire : {{label}}"
+        "goal": "Objectif à relire : {{label}}",
+        "meeting": "Réunion à venir : {{label}}",
+        "quiet": "À l’arrêt : {{label}}"
       },
       "today": "Aujourd'hui : {{used}} sur {{cap}} fly-bys qui réfléchissent · {{hours}}",
       "hours": {

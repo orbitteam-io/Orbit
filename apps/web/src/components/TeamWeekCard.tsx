@@ -12,7 +12,7 @@ import {
   useWaitingOnMe,
 } from "@cyryx-orbit/client";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
-import { clockAt, formatUsd, joinNames } from "@cyryx-orbit/client/lib/format";
+import { clockAt, formatTime, formatUsd, joinNames } from "@cyryx-orbit/client/lib/format";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { isRightHand, RIGHT_HAND_DEFAULT } from "@cyryx-orbit/client/lib/right-hand";
 import { type TeamWeekPeriod, teamWeekOn, teamWeekWhen } from "@cyryx-orbit/client/lib/right-hand-prefs";
@@ -68,6 +68,8 @@ export function useTeamWeekNames(): TeamWeekNames {
     join: (names) => joinNames(names, t),
     since: (iso) => clockAt(i18n.language, iso),
     model: (id) => modelLabel(id) ?? id,
+    time: (iso) => formatTime(i18n.language, iso),
+    rightHand: dir.agents.find(isRightHand)?.name ?? RIGHT_HAND_DEFAULT.name,
   };
 }
 
@@ -115,7 +117,9 @@ export function TeamWeekCardView({ message, card }: { message: Message; card: Te
         ? navigate({ to: "/org/$orgId/issues/$number", params: { ...params, number: String(place.number) } })
         : place.to === "dm"
           ? navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { ...params, agentId: place.agentId } })
-          : navigate({ to: "/org/$orgId/c/$channelId", params: { ...params, channelId: place.channelId } });
+          : place.to === "goals"
+            ? navigate({ to: "/org/$orgId/agents/$agentId", params: { ...params, agentId: place.agentId } })
+            : navigate({ to: "/org/$orgId/c/$channelId", params: { ...params, channelId: place.channelId } });
   const apply = (row: TeamWeekRow) =>
     act.mutateAsync({
       messageId: message.id,
@@ -291,11 +295,13 @@ function Stat({ value, label, warn = false }: { value: string; label: string; wa
 const kindIcon = (row: TeamWeekRow): IconName =>
   row.kind === "unanswered" || row.kind === "waiting"
     ? "question"
-    : row.kind === "stalled"
-      ? "issues"
-      : row.kind === "howto"
-        ? "book"
-        : "routines";
+    : row.kind === "meetings"
+      ? "calendar"
+      : row.kind === "stalled" || row.kind === "quiet"
+        ? "issues"
+        : row.kind === "howto"
+          ? "book"
+          : "routines";
 
 /** The kind's icon where a row about no agent has no face: loose, in the face's room. */
 function KindIcon({ row }: { row: TeamWeekRow }) {

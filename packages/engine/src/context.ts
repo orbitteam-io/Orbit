@@ -1961,7 +1961,11 @@ export function flybyBrief(
   };
   const changeLines = changes
     .map((c) => {
-      const when = c.at ? (c.kind === "quiet" ? `, last move ${ago(new Date(c.at), now.getTime())}` : `, ${clockTime(new Date(c.at), zone, now)}`) : "";
+      const when = c.at
+        ? c.kind === "quiet"
+          ? `, last move ${ago(new Date(c.at), now.getTime())}`
+          : `, ${clockTime(new Date(c.at), zone, now)}`
+        : "";
       return `- ${what[c.kind] ?? c.kind}: ${c.label} (${c.count}${when})`;
     })
     .join("\n");

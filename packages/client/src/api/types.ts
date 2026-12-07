@@ -9835,7 +9835,12 @@ export interface FlybyPass {
   at: string;
   kind: "quiet" | "acted" | "capped" | "working" | "failed" | "skipped";
   summary: string;
-  changes: { kind: "channel" | "task" | "approval" | "goal" | "meeting" | "quiet"; label: string; count: number; at?: string }[];
+  changes: {
+    kind: "channel" | "task" | "approval" | "goal" | "meeting" | "quiet";
+    label: string;
+    count: number;
+    at?: string;
+  }[];
   told: boolean;
   code: string | null;
 }

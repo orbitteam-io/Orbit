@@ -3634,6 +3634,32 @@
       "messageNoAgent": "De stappen {{steps}} hoeven niet op #{{on}} te wachten. Ze kunnen parallel verder.",
       "done": "Bericht verstuurd"
     },
+    "meetings": {
+      "title_one": "{{count}} vergadering vandaag die niemand voorbereidt",
+      "title_other": "{{count}} vergaderingen vandaag die niemand voorbereidt",
+      "action": "Vraag {{name}} om voor te bereiden",
+      "message_one": "Bereid me voor op de vergadering van vandaag: {{list}}. Met wie, hoe het ervoor staat, open vragen en wat ik moet vragen.",
+      "message_other": "Bereid me voor op de vergaderingen van vandaag: {{list}}. Per vergadering: met wie, hoe het ervoor staat, open vragen en wat ik moet vragen.",
+      "done": "Gevraagd aan {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} staat stil",
+      "line_one": "{{name}} heeft er {{count}} dag niets aan gedaan.",
+      "line_other": "{{name}} heeft er {{count}} dagen niets aan gedaan.",
+      "lineMine_one": "Van jou, {{count}} dag zonder beweging.",
+      "lineMine_other": "Van jou, {{count}} dagen zonder beweging.",
+      "item_one": "{{count}} dag zonder beweging",
+      "item_other": "{{count}} dagen zonder beweging",
+      "action": "Vraag de volgende stap",
+      "open": "Taak openen",
+      "message_one": "@{{handle}} deze taak staat al {{count}} dag stil. Breng hem verder, of schrijf de volgende stap uit zodat ik die kan nakijken.",
+      "message_other": "@{{handle}} deze taak staat al {{count}} dagen stil. Breng hem verder, of schrijf de volgende stap uit zodat ik die kan nakijken.",
+      "done": "Bericht verstuurd"
+    },
+    "drift": {
+      "title": "{{name}} is uit koers: {{goal}}",
+      "action": "Doelen bekijken"
+    },
     "waiting": {
       "title_one": "{{count}} ding wacht op jou",
       "title_other": "{{count}} dingen wachten op jou",
@@ -6297,7 +6323,9 @@
         "task_other": "{{count}} updates op {{label}}",
         "approval_one": "{{count}} goedkeuring beslist",
         "approval_other": "{{count}} goedkeuringen beslist",
-        "goal": "Doel opnieuw meten: {{label}}"
+        "goal": "Doel opnieuw meten: {{label}}",
+        "meeting": "Vergadering komt eraan: {{label}}",
+        "quiet": "Staat stil: {{label}}"
       },
       "today": "Vandaag: {{used}} van {{cap}} denkende fly-bys · {{hours}}",
       "hours": {

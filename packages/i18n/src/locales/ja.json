@@ -3481,6 +3481,26 @@
       "messageNoAgent": "ステップ {{steps}} は #{{on}} を待つ必要はありません。並行して進められます。",
       "done": "メッセージを送信しました"
     },
+    "meetings": {
+      "title_other": "今日、誰も準備していない会議が {{count}} 件",
+      "action": "{{name}} に準備を頼む",
+      "message_other": "今日の会議の準備をして: {{list}}。それぞれについて、相手、現状、未解決の疑問、何を求めるか。",
+      "done": "{{name}} に依頼しました"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} が止まっています",
+      "line_other": "{{name}} が {{count}} 日間動かしていません。",
+      "lineMine_other": "あなたの担当、{{count}} 日間動きなし。",
+      "item_other": "{{count}} 日間動きなし",
+      "action": "次の一手を頼む",
+      "open": "タスクを開く",
+      "message_other": "@{{handle}} このタスクは {{count}} 日間動いていません。進めるか、私が確認できるよう次の一手を下書きしてください。",
+      "done": "メッセージを送信しました"
+    },
+    "drift": {
+      "title": "{{name}} が目標から外れています: {{goal}}",
+      "action": "目標を見る"
+    },
     "waiting": {
       "title_other": "{{count}} 件があなたを待っています",
       "line_other": "{{since}} から待っています。",
@@ -6022,7 +6042,9 @@
         "channel": "#{{label}} に新着 {{count}} 件",
         "task_other": "{{label}} の更新 {{count}} 件",
         "approval_other": "決定された承認 {{count}} 件",
-        "goal": "読み取る目標：{{label}}"
+        "goal": "読み取る目標：{{label}}",
+        "meeting": "もうすぐ会議: {{label}}",
+        "quiet": "停止中: {{label}}"
       },
       "today": "今日：考えるフライバイ {{used}} / {{cap}} · {{hours}}",
       "hours": {

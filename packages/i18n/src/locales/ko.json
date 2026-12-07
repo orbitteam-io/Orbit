@@ -3481,6 +3481,26 @@
       "messageNoAgent": "단계 {{steps}}는 #{{on}}을 기다릴 필요가 없어요. 동시에 진행할 수 있어요.",
       "done": "메시지를 보냈어요"
     },
+    "meetings": {
+      "title_other": "오늘 아무도 준비하지 않는 회의 {{count}}개",
+      "action": "{{name}} 님에게 준비 요청하기",
+      "message_other": "오늘 회의를 준비해 주세요: {{list}}. 회의마다 누구와 하는지, 진행 상황, 남은 질문, 무엇을 요청할지요.",
+      "done": "{{name}} 님에게 요청했어요"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}}이(가) 멈췄어요",
+      "line_other": "{{name}} 님이 {{count}}일째 진행하지 않았어요.",
+      "lineMine_other": "내 작업, {{count}}일째 움직임 없음.",
+      "item_other": "{{count}}일째 움직임 없음",
+      "action": "다음 단계 요청하기",
+      "open": "작업 열기",
+      "message_other": "@{{handle}} 이 작업이 {{count}}일째 움직임이 없어요. 진행하거나, 제가 검토할 수 있게 다음 단계를 초안으로 써 주세요.",
+      "done": "메시지를 보냈어요"
+    },
+    "drift": {
+      "title": "{{name}} 님이 목표에서 벗어났어요: {{goal}}",
+      "action": "목표 보기"
+    },
     "waiting": {
       "title_other": "{{count}}개가 기다리고 있어요",
       "line_other": "{{since}}부터 기다리는 중이에요.",
@@ -6020,7 +6040,9 @@
         "channel": "#{{label}}에 새 메시지 {{count}}개",
         "task_other": "{{label}} 업데이트 {{count}}개",
         "approval_other": "결정된 승인 {{count}}개",
-        "goal": "측정할 목표: {{label}}"
+        "goal": "측정할 목표: {{label}}",
+        "meeting": "곧 있을 회의: {{label}}",
+        "quiet": "멈춤: {{label}}"
       },
       "today": "오늘: 생각한 플라이바이 {{used}}/{{cap}} · {{hours}}",
       "hours": {

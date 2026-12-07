@@ -3638,6 +3638,32 @@
       "messageNoAgent": "Die Schritte {{steps}} müssen nicht auf #{{on}} warten. Sie können parallel weiterlaufen.",
       "done": "Nachricht gesendet"
     },
+    "meetings": {
+      "title_one": "{{count}} Meeting heute, das niemand vorbereitet",
+      "title_other": "{{count}} Meetings heute, die niemand vorbereitet",
+      "action": "{{name}} um Vorbereitung bitten",
+      "message_one": "Bereite mich auf das heutige Meeting vor: {{list}}. Mit wem es ist, wo die Dinge stehen, offene Fragen und worum ich bitten sollte.",
+      "message_other": "Bereite mich auf die heutigen Meetings vor: {{list}}. Für jedes: mit wem es ist, wo die Dinge stehen, offene Fragen und worum ich bitten sollte.",
+      "done": "{{name}} gefragt"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} steht still",
+      "line_one": "{{name}} hat sie seit {{count}} Tag nicht bewegt.",
+      "line_other": "{{name}} hat sie seit {{count}} Tagen nicht bewegt.",
+      "lineMine_one": "Deine, seit {{count}} Tag ohne Bewegung.",
+      "lineMine_other": "Deine, seit {{count}} Tagen ohne Bewegung.",
+      "item_one": "Seit {{count}} Tag ohne Bewegung",
+      "item_other": "Seit {{count}} Tagen ohne Bewegung",
+      "action": "Nächsten Schritt anfragen",
+      "open": "Aufgabe öffnen",
+      "message_one": "@{{handle}} diese Aufgabe steht seit {{count}} Tag still. Bring sie voran oder entwirf den nächsten Schritt, damit ich ihn prüfe.",
+      "message_other": "@{{handle}} diese Aufgabe steht seit {{count}} Tagen still. Bring sie voran oder entwirf den nächsten Schritt, damit ich ihn prüfe.",
+      "done": "Nachricht gesendet"
+    },
+    "drift": {
+      "title": "{{name}} ist vom Kurs abgekommen: {{goal}}",
+      "action": "Ziele ansehen"
+    },
     "waiting": {
       "title_one": "{{count}} Sache wartet auf dich",
       "title_other": "{{count}} Sachen warten auf dich",
@@ -6290,7 +6316,9 @@
         "task_other": "{{count}} Änderungen an {{label}}",
         "approval_one": "{{count}} Freigabe entschieden",
         "approval_other": "{{count}} Freigaben entschieden",
-        "goal": "Ziel neu messen: {{label}}"
+        "goal": "Ziel neu messen: {{label}}",
+        "meeting": "Meeting steht an: {{label}}",
+        "quiet": "Steht still: {{label}}"
       },
       "today": "Heute: {{used}} von {{cap}} denkenden Fly-bys · {{hours}}",
       "hours": {
