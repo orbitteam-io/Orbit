@@ -186,10 +186,10 @@ describe("the look", () => {
     expect(html).toContain(".pad{background-color:#0e1026!important}");
     // The crown across the card's top, on the sky's colour with the pictures off, linking home.
     expect(html).toContain(
-      '<tr><td style="background:#110e1f;border-radius:15px 15px 0 0"><a href="https://x.test" target="_blank" style="display:block;text-decoration:none"><img class="mast" src="https://x.test/email/crown-v3.jpg" width="550" height="184" alt="Orbit"',
+      '<tr><td style="background:#060c18;border-radius:15px 15px 0 0"><a href="https://x.test" target="_blank" style="display:block;text-decoration:none"><img class="mast" src="https://x.test/email/crown-v4.jpg" width="550" height="184" alt="Orbit"',
     );
     // The official icon signs the footer.
-    expect(html).toContain('<img src="https://x.test/email/icon-v2.png" width="32" height="32" alt=""');
+    expect(html).toContain('<img src="https://x.test/email/icon-v3.png" width="32" height="32" alt=""');
     // No logo row over the card, no space band under it.
     expect(html).not.toContain("logo-ink");
     expect(html).not.toContain("logo-bone");
@@ -667,8 +667,8 @@ describe("where the pictures come from", () => {
     expect(html).toContain('src="cid:server@orbitteam.io"');
     expect(html).toContain('src="cid:agent-rose-dots-rocket@orbitteam.io"');
     expect(inline.map((p) => p.filename)).toEqual([
-      "crown-v3.jpg",
-      "icon-v2.png",
+      "crown-v4.jpg",
+      "icon-v3.png",
       "server.png",
       "agent-rose.png",
       "agent-teal.png",
@@ -678,7 +678,7 @@ describe("where the pictures come from", () => {
 
   test("linked from this server's /email/, with the web font", () => {
     const { html, inline } = renderEmail(EMAIL_SAMPLES["verify_email.en"] as EmailTemplate, art);
-    expect(html).toContain('src="https://x.test/email/crown-v3.jpg"');
+    expect(html).toContain('src="https://x.test/email/crown-v4.jpg"');
     expect(html).toContain("src:url('https://x.test/email/geist-latin.woff2')");
     expect(html).toContain('<a href="https://x.test" target="_blank"');
     expect(inline).toEqual([]);
@@ -743,11 +743,11 @@ describe("where the pictures come from", () => {
       },
       attached,
     );
-    expect(html).toContain('src="cid:crown-v3@orbitteam.io"');
-    expect(inline.map((p) => p.filename)).toEqual(["crown-v3.jpg", "icon-v2.png", "agent-rose.png"]);
-    expect(inline[0]).toMatchObject({ cid: "crown-v3@orbitteam.io", contentType: "image/jpeg" });
+    expect(html).toContain('src="cid:crown-v4@orbitteam.io"');
+    expect(inline.map((p) => p.filename)).toEqual(["crown-v4.jpg", "icon-v3.png", "agent-rose.png"]);
+    expect(inline[0]).toMatchObject({ cid: "crown-v4@orbitteam.io", contentType: "image/jpeg" });
     expect([...(inline[0]?.content ?? []).slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
-    expect(inline[1]).toMatchObject({ cid: "icon-v2@orbitteam.io", contentType: "image/png" });
+    expect(inline[1]).toMatchObject({ cid: "icon-v3@orbitteam.io", contentType: "image/png" });
     expect([...(inline[1]?.content ?? []).slice(1, 4)].map((c) => String.fromCharCode(c)).join("")).toBe("PNG");
   });
 
@@ -888,7 +888,7 @@ describe("outbox delivery", () => {
     const sender = createFakeEmailSender();
     const attached: EmailArt = await emailArtFor("http://localhost:3000", WEB_DIR, "attach");
     await sendQueuedEmail(sender, { key: "k", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, attached);
-    expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual(["crown-v3@orbitteam.io", "icon-v2@orbitteam.io"]);
+    expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual(["crown-v4@orbitteam.io", "icon-v3@orbitteam.io"]);
     await sendQueuedEmail(sender, { key: "k2", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, art);
     expect(sender.sent[1]).not.toHaveProperty("inline");
   });

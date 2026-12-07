@@ -24,7 +24,7 @@ const { IOSConfig, withAndroidManifest, withDangerousMod, withXcodeProject } = r
 
 const ICONS = ["night", "moon", "sky", "peekNight", "peekSky"];
 /** The icon the phone ships with (packages/client's `PHONE_APP_ICON`): the app's own (`AppIcon`, `ic_launcher`). */
-const SHIPPED = "peekNight";
+const SHIPPED = "night";
 /** The others a person may pick. */
 const OTHERS = ICONS.filter((id) => id !== SHIPPED);
 const ASSETS = "assets/app-icons";
