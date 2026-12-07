@@ -15,6 +15,11 @@ its page under GitHub Releases that repeats its section here. How a version is c
 - Stickers, the small scenes of runs, tools, approvals and search, the engines' portraits, the
   agent app and tab icons and the team photo draw the painted Orbis too.
 - The top bar is a live night sky band of six scenes.
+- A person's reply starts on the computer they chose, and short waits read as thinking.
+- An answering workspace: Orbis react, empty screens invite the first step, and a first visit gets
+  its arrival (ADR 0280).
+- Kepler is born with a decision rules extractor.
+- A plan signed in on the cloud computer takes its owner's agents there.
 
 ### Changed
 
@@ -23,6 +28,9 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ### Fixed
 
+- ChatGPT and Claude sign-ins say what each wait is, where it usually sticks, where the code is
+  and, after a crash on the processor, where to go instead; ChatGPT's code switch stays as the
+  first step of the team's sign-in until the browser signs in.
 - The phone's sticker test draws the engine planet whatever loader another test file left behind.
 
 ## Foundation
