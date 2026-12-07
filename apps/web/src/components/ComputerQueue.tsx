@@ -21,6 +21,7 @@ import {
   queueView,
   queueWaitText,
   queueWhereText,
+  useQueueShown,
   waitingFor,
 } from "@cyryx-orbit/client/lib/computer-queue";
 import { SPILL_USES, spillDeviceText, spillOfUse, spillUseOf } from "@cyryx-orbit/client/lib/devices";
@@ -381,6 +382,8 @@ function QueueWaitTurn({ wait: { agentId, runId }, channelId }: { wait: Conversa
   const w = waitingFor(queue, runId ? { runOf: { [agentId]: runId } } : undefined, agentId, channelId);
   const name = dir.agentById.get(agentId)?.name ?? t("channel.unknownAgent");
   const first = w?.people && w.purpose.kind === "person" && w.purpose.userId === me.user.id;
+  // A short wait reads as thinking: most end in seconds (`QUEUE_CALM_MS`).
+  const shown = useQueueShown(runId ?? agentId);
   return (
     <MessageRow
       agent
@@ -392,12 +395,14 @@ function QueueWaitTurn({ wait: { agentId, runId }, channelId }: { wait: Conversa
     >
       <p className="cq-turn__say ac-iconline" aria-live="polite">
         <Icon name="waiting" size={14} />
-        <span>{queueWaitText(t, queue, w, (id) => dir.agentById.get(id)?.name)}</span>
+        <span>{shown ? queueWaitText(t, queue, w, (id) => dir.agentById.get(id)?.name) : t("chat.wait.thinking")}</span>
       </p>
-      <span className="cq-turn__acts">
-        {first && <Chip className="cq-first">{t("queue.youFirst")}</Chip>}
-        {machineId && <SeeQueue machineId={machineId} />}
-      </span>
+      {shown && (
+        <span className="cq-turn__acts">
+          {first && <Chip className="cq-first">{t("queue.youFirst")}</Chip>}
+          {machineId && <SeeQueue machineId={machineId} />}
+        </span>
+      )}
     </MessageRow>
   );
 }

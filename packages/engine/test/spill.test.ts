@@ -365,7 +365,7 @@ test("turning its help on starts installing the CLIs its owner's agents think wi
   expect(await installHelpClis({ db: f.db, hub }, rigel.id, f.org.id, laptop)).toEqual([]);
 });
 
-test("a computer its owner uses for their agents' work takes their routine at once, while a person's reply stays home", async () => {
+test("a computer its owner uses for their agents' work takes their routine and a person's reply at once", async () => {
   f = await setup();
   const home = await pair(f.owner.id, "Team computer");
   await f.db
@@ -385,10 +385,17 @@ test("a computer its owner uses for their agents' work takes their routine at on
   expect(seen.map((t) => t.session?.machineId)).toEqual([pc]);
   expect((await runOf(id))?.transcript).toMatchObject({ spill: { from: home, to: pc, cause: "chosen" } });
 
-  // A person's reply starts on the agent's own computer while it has room.
+  // A person's reply starts there too, while it is free (ADR 0233 addendum of 2026-12-07).
   const reply = await ask();
   expect(reply.run?.status).toBe("done");
-  expect(reply.seen.map((t) => t.session?.machineId)).toEqual([home]);
+  expect(reply.seen.map((t) => t.session?.machineId)).toEqual([pc]);
+  expect(reply.run?.transcript).toMatchObject({ spill: { from: home, to: pc, cause: "chosen" } });
+
+  // Gone from it, the reply thinks at home as before.
+  await f.db.update(schema.machines).set({ online: false }).where(eq(schema.machines.id, pc));
+  const back = await ask();
+  expect(back.run?.status).toBe("done");
+  expect(back.seen.map((t) => t.session?.machineId)).toEqual([home]);
 });
 
 test("a computer used for its owner's agents' work that can't take the routine never keeps it from a computer that helps", async () => {

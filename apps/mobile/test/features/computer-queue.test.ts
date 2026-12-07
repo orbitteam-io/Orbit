@@ -109,7 +109,9 @@ describe("a shared computer's line on the phone", () => {
     expect(queueWaitText(pt, queue, waitingFor(queue, undefined, "rio", "dev"), name)).toBe("Na fila, depois da Nova");
     expect(queueWaitText(en, queue, waitingFor(queue, undefined, "nova", "dm1"), name)).toBe("In line · starts soon");
     const row = await Bun.file(new URL("../../src/features/queue/parts.tsx", import.meta.url)).text();
-    expect(row).toContain("{queueWaitText(t, queue, w, name)}");
+    expect(row).toContain("queueWaitText(t, queue, w, name)");
+    // A short wait reads as thinking, as on the web (`QUEUE_CALM_MS`).
+    expect(row).toContain("useQueueShown(runId ?? agentId)");
   });
 
   test("a computer's plan in the line's spill-over list: its own sign-in, else an account of mine there", async () => {

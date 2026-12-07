@@ -6,6 +6,7 @@ import {
   fanOutText,
   fanShows,
   queueWaitText,
+  useQueueShown,
   waitingFor,
 } from "@cyryx-orbit/client/lib/computer-queue";
 import { memo } from "react";
@@ -42,6 +43,8 @@ export const QueueWaitRow = memo(function QueueWaitRow({
   const name = (id: string) => dir.anyAgent(id)?.name;
   const w = waitingFor(queue, runId ? { runOf: { [agentId]: runId } } : undefined, agentId, channelId);
   const first = w?.people && w.purpose.kind === "person" && w.purpose.userId === meId;
+  // A short wait reads as thinking: most end in seconds (`QUEUE_CALM_MS`).
+  const shown = useQueueShown(runId ?? agentId);
   const c = useColors();
   return (
     <View style={[styles.turn, rowFrame(rhythm.block, rhythm.turn)]} accessibilityLiveRegion="polite">
@@ -57,15 +60,17 @@ export const QueueWaitRow = memo(function QueueWaitRow({
         <View style={styles.say}>
           <LineIcon name="wait" size={13} color={c.muted} variant="footnote" />
           <Text variant="footnote" tone="muted" style={styles.grow}>
-            {queueWaitText(t, queue, w, name)}
+            {shown ? queueWaitText(t, queue, w, name) : t("chat.wait.thinking")}
           </Text>
         </View>
-        <View style={styles.acts}>
-          {first ? <Chip icon="person" label={t("queue.youFirst")} /> : null}
-          {machineId ? (
-            <Button variant="ghost" size="sm" label={t("queue.see")} onPress={() => openQueue(machineId)} />
-          ) : null}
-        </View>
+        {shown ? (
+          <View style={styles.acts}>
+            {first ? <Chip icon="person" label={t("queue.youFirst")} /> : null}
+            {machineId ? (
+              <Button variant="ghost" size="sm" label={t("queue.see")} onPress={() => openQueue(machineId)} />
+            ) : null}
+          </View>
+        ) : null}
       </View>
     </View>
   );

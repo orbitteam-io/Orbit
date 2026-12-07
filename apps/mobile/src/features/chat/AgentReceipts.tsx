@@ -10,6 +10,7 @@ import {
 } from "@cyryx-orbit/client";
 import { listNames } from "@cyryx-orbit/client/lib/activity";
 import { managesAgent } from "@cyryx-orbit/client/lib/audience";
+import { useCalmReceipt } from "@cyryx-orbit/client/lib/computer-queue";
 import { failedRunFix, filesTextOnlyOf, runFailureLine } from "@cyryx-orbit/client/lib/errors";
 import { sentAtLine } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
@@ -88,7 +89,7 @@ export function FilesTextOnlyFix({ message: m }: { message: Message }) {
  */
 export const AgentReceiptLine = memo(function AgentReceiptLine({
   message: m,
-  receipt,
+  receipt: heard,
   mine,
   connectInline,
   onRetry,
@@ -102,6 +103,8 @@ export const AgentReceiptLine = memo(function AgentReceiptLine({
   onRetry: (m: Message) => Promise<unknown> | undefined;
 }) {
   const { t, language } = useRowEnv();
+  // In line for under `QUEUE_CALM_MS`: answering, as most waits end in seconds.
+  const receipt = useCalmReceipt(m.id, heard);
   const { orgId, org } = useOrg();
   const meId = useRowMeId();
   const dir = useRowDirectory();
@@ -423,7 +426,7 @@ const RULE_ICON: Record<Exclude<Extract<DecidedBy, { step: "rule" }>["rule"], "c
  */
 function ReceiptsSheet({
   message: m,
-  receipt,
+  receipt: heard,
   action,
   onAction,
 }: {
@@ -432,6 +435,7 @@ function ReceiptsSheet({
   action: "retry" | "connect" | null;
   onAction: () => void;
 }) {
+  const receipt = useCalmReceipt(m.id, heard);
   const { t, language } = useRowEnv();
   const { orgId, org } = useOrg();
   const dir = useRowDirectory();
