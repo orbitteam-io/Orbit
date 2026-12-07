@@ -116,6 +116,12 @@ export interface AddAccountProps {
   endActions?: ReactNode;
 }
 
+/**
+ * How long a ChatGPT sign-in waits on its page before the steps say what usually holds it there: Continue greyed out
+ * while device code sign-in is off in ChatGPT, or a page that opened in another browser. Tests set it to 0.
+ */
+export const codexStuck = { ms: 45_000 };
+
 /** ChatGPT's own security settings, where device code sign-in for Codex is turned on. */
 const CHATGPT_SECURITY = "https://chatgpt.com/#settings/Security";
 
@@ -319,9 +325,18 @@ function AddAccountFlow({
   // when they sit at another one.
   const [withCode, setWithCode] = useState(false);
   const inBrowser = kind === "codex" && local === true && !withCode;
+  // Waiting on ChatGPT's page past `codexStuck`: the steps say what usually holds a sign-in there, and the way on.
+  const [stuck, setStuck] = useState(false);
   // Why the sign-in didn't start, in the person's language.
   const [startFailed, setStartFailed] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
+  const stuckOn = kind === "codex" && login && opened ? `${login.loginId}:${inBrowser ? "page" : "code"}` : null;
+  useEffect(() => {
+    setStuck(false);
+    if (!stuckOn) return;
+    const timer = setTimeout(() => setStuck(true), codexStuck.ms);
+    return () => clearTimeout(timer);
+  }, [stuckOn]);
   const [code, setCode] = useState("");
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
@@ -591,6 +606,15 @@ function AddAccountFlow({
         : t("agentPage.work.brain.add.waiting")}
     </span>
   );
+  // A device code's wait is the person's, on the provider's page: said so, never a bare "Waiting".
+  const waitingOnPage = (
+    <span className="agp-addacct__wait" role="status">
+      <Icon name="spinner" size={14} />
+      {reads.includes("reconnecting")
+        ? t("agentPage.work.brain.add.reconnecting")
+        : t("agentPage.work.brain.add.waitingOnPage", { brand: t(`aiAccounts.connect.${kind}`) })}
+    </span>
+  );
   const keyHintId = `${codeId}-hint`;
   const busyLine = (
     <p ref={line} tabIndex={-1} role="status" className="agp-addacct__busy ac-iconline">
@@ -826,8 +850,8 @@ function AddAccountFlow({
   const after = (n: number) => (quiet ? n - 1 : n);
   let steps: ReactNode;
   // A device sign-in's one-time code (ChatGPT's, Grok's), to type on the provider's page.
-  const deviceCode = (n: number, label: string, code: string) => (
-    <Step n={n} side={waiting}>
+  const deviceCode = (n: number, label: string, code: string, text = t("agentPage.work.brain.add.deviceCodeText")) => (
+    <Step n={n} side={waitingOnPage}>
       <b>{label}</b>
       <span className="agp-addacct__code">
         <output aria-label={label}>{code}</output>
@@ -835,7 +859,7 @@ function AddAccountFlow({
           <SwapLabel icon="copy" altIcon="check" label={t("common.copy")} alt={t("common.copied")} showAlt={copied} />
         </Button>
       </span>
-      <span>{t("agentPage.work.brain.add.deviceCodeText")}</span>
+      <span>{text}</span>
     </Step>
   );
   if (plan) {
@@ -995,16 +1019,35 @@ function AddAccountFlow({
           codeFirst ? 2 : 1,
         )}
         {login?.userCode
-          ? deviceCode(after(codeFirst ? 3 : 2), t("agentPage.work.brain.add.deviceCode"), login.userCode)
+          ? deviceCode(
+              after(codeFirst ? 3 : 2),
+              t("agentPage.work.brain.add.deviceCode"),
+              login.userCode,
+              t("agentPage.work.brain.add.codexCodeText"),
+            )
           : login &&
             opened && (
-              <Step side={waiting}>
+              <Step side={waitingOnPage}>
                 {t("agentPage.work.brain.add.codexFinish", { computer })}
                 <Button size="sm" variant="ghost" onClick={useCode}>
                   {t("agentPage.work.brain.add.codexByCode", { computer })}
                 </Button>
               </Step>
             )}
+        {stuck && login?.userCode && (
+          <SettingNote
+            icon="info"
+            live
+            action={<OpenPage href={CHATGPT_SECURITY}>{t("connectAi.chatgptCode.open")}</OpenPage>}
+          >
+            {t("agentPage.work.brain.add.codexStuck")}
+          </SettingNote>
+        )}
+        {stuck && !login?.userCode && (
+          <SettingNote icon="info" live>
+            {t("agentPage.work.brain.add.codexStuckPage", { computer })}
+          </SettingNote>
+        )}
       </>
     );
   } else {

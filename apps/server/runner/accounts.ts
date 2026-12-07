@@ -1485,7 +1485,8 @@ export function parseCodexStatus(status: number | null, output: string): Omit<Ru
  * either sign) and a shell's 128 + SIGILL. Claude Code's native build needs AVX2, which some older processors lack.
  */
 const CPU_CRASH_CODES = new Set([3221225501, -1073741795, 132]);
-const CPU_CRASH = /illegal instruction|\bSIGILL\b|lacks? (?:the )?AVX|requires? (?:a )?CPU with AVX|AVX2? (?:is )?(?:not supported|required)/i;
+const CPU_CRASH =
+  /illegal instruction|\bSIGILL\b|lacks? (?:the )?AVX|requires? (?:a )?CPU with AVX|AVX2? (?:is )?(?:not supported|required)/i;
 
 /**
  * Why a sign-in's CLI stopped with an error, by what it printed. A pasted code the provider refused reads like
