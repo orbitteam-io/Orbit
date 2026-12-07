@@ -336,8 +336,11 @@ export function HoldToApprove({
   tip,
   pending,
   onGo,
+  holdLabel,
 }: {
   label: string;
+  /** What a held button says, when not the usual "Segure para liberar". */
+  holdLabel?: string;
   high: boolean;
   block?: boolean;
   id: string;
@@ -436,7 +439,7 @@ export function HoldToApprove({
       }}
     >
       {/* One label: a shorter one while held would shrink the button out from under the pointer. */}
-      {t("approvals.hold")}
+      {holdLabel ?? t("approvals.hold")}
     </Button>,
   );
 }

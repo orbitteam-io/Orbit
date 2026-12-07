@@ -5471,6 +5471,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Bewerken",
+      "send": "Versturen met mijn wijzigingen",
+      "hold": "Ingedrukt houden om jouw versie te versturen",
+      "cancel": "Annuleren",
+      "hint": "{{name}} leert van hoe jij schrijft.",
+      "editedLine": "Bewerkt door {{name}} voor verzending",
+      "editedYou": "Door jou bewerkt voor verzending",
+      "editedSomeone": "Door een persoon bewerkt voor verzending",
+      "empty": "Mag niet leeg zijn",
+      "field": {
+        "subject": "Onderwerp",
+        "title": "Titel",
+        "body": "Tekst",
+        "text": "Tekst",
+        "message": "Bericht",
+        "content": "Tekst",
+        "caption": "Bijschrift",
+        "comment": "Opmerking",
+        "description": "Beschrijving"
+      }
+    },
     "expiredChip": "Verlopen · {{when}}",
     "canceledChip": "Geannuleerd · {{when}}",
     "line": {

@@ -3457,7 +3457,14 @@ export function useApprovalsDeciding(orgId: string, ids: readonly string[]) {
   return deciding > 0;
 }
 
-type ApprovalDecision = { id: string; decision: "approve" | "refuse"; reason?: string; always?: boolean };
+type ApprovalDecision = {
+  id: string;
+  decision: "approve" | "refuse";
+  reason?: string;
+  always?: boolean;
+  /** "Editar antes de enviar" (ADR 0282): the person's words, by field. */
+  edits?: Record<string, string>;
+};
 
 /** `always` ("Aprovar sempre"): approves this one and the agent's next calls of its kind. */
 export function useDecideApproval(orgId: string) {
@@ -3466,9 +3473,9 @@ export function useDecideApproval(orgId: string) {
   const via = useCardVia();
   return useMutation({
     mutationKey: decidingKey(orgId),
-    mutationFn: ({ id, decision, reason, always }: ApprovalDecision) =>
+    mutationFn: ({ id, decision, reason, always, edits }: ApprovalDecision) =>
       decision === "approve"
-        ? api.approvals.approve(orgId, id, reason, always, via)
+        ? api.approvals.approve(orgId, id, reason, always, via, edits)
         : api.approvals.refuse(orgId, id, reason, via),
     // The card takes its decision at once (its buttons go, so it can't be decided twice); a refusal brings it back.
     ...optimistic(qc, ({ id, decision, reason }: ApprovalDecision) =>

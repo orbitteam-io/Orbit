@@ -1039,3 +1039,20 @@ html:not([data-pointer]) .ap-li:focus-visible {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* "Editar antes de enviar" (ADR 0282): the agent's words in boxes, in the preview's place, then the hint. */
+.ap-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+.ap-edit__hint {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+.ap-ask__edited {
+  margin: 8px 0 0;
+}

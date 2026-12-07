@@ -39,6 +39,7 @@ import { Button } from "@cyryx-orbit/ui";
 import type { TFunction } from "i18next";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { type ApprovalDraft, ApprovalEditor, draftOf, SendEditedButton } from "@/components/ApprovalEdit";
 import { AheadLine, ApproveAlways, CancelAhead } from "@/components/ApprovalItem";
 import { WhenAsksLink } from "@/components/ApprovalsLevelDialog";
 import { useOrg } from "@/components/org-context";
@@ -107,6 +108,10 @@ export function ApprovalAsk({
   const approval: Approval = expired && row.status === "pending" ? { ...row, status: "expired" } : row;
   const pending = approval.status === "pending";
   const [refusing, setRefusing] = useState(false);
+  // "Editar antes de enviar" (ADR 0282): the words being rewritten, in the preview's place until sent or canceled.
+  const [draft, setDraft] = useState<ApprovalDraft | null>(null);
+  const editable = pending && approval.canDecide ? (approval.editable ?? []) : [];
+  const editing = draft !== null && pending && approval.canDecide;
   const why = approvalWords(approval);
   const origin = approvalOriginShort(approval);
   const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
@@ -148,7 +153,7 @@ export function ApprovalAsk({
       }
       lead={why ?? (summary ? undefined : approvalAskLine(t, pending && approval.canDecide))}
       headless={summary}
-      preview={previewed ? <ApprovalPreview approval={approval} /> : undefined}
+      preview={previewed && !editing ? <ApprovalPreview approval={approval} /> : undefined}
       object={{
         logo: <ConnectorMark approval={approval} />,
         title,
@@ -165,13 +170,34 @@ export function ApprovalAsk({
           )}
         </>
       }
-      body={<AheadLine approval={approval} className="ap-ask__ahead" />}
+      body={
+        editing ? (
+          <ApprovalEditor agent={agent} draft={draft} onChange={setDraft} />
+        ) : (
+          <>
+            <EditedLine approval={approval} members={members} meId={me.user.id} />
+            <AheadLine approval={approval} className="ap-ask__ahead" />
+          </>
+        )
+      }
       actions={
-        !pending || !approval.canDecide ? undefined : refusing ? (
+        !pending || !approval.canDecide ? undefined : editing ? (
+          <>
+            <SendEditedButton approval={approval} draft={draft} onSent={() => setDraft(null)} />
+            <Button size="sm" onClick={() => setDraft(null)}>
+              {t("approval.edit.cancel")}
+            </Button>
+          </>
+        ) : refusing ? (
           <RefuseBox approval={approval} agent={agent} onCancel={() => setRefusing(false)} />
         ) : (
           <>
             <ApproveButton approval={approval} />
+            {editable.length > 0 && (
+              <Button size="sm" icon="edit" onClick={() => setDraft(draftOf(approval))}>
+                {t("approval.edit.start")}
+              </Button>
+            )}
             <ApproveAlways approval={approval} agent={agent} />
             <Button size="sm" onClick={() => setRefusing(true)}>
               {t("approval.notNow")}
@@ -197,6 +223,23 @@ export function ApprovalAsk({
       what={title}
       locked={deciding}
     />
+  );
+}
+
+/** "Editado por você antes de sair": an approval whose words the person who approved rewrote (ADR 0282). */
+function EditedLine({ approval, members, meId }: { approval: Approval; members: Map<string, Member>; meId: string }) {
+  const { t } = useTranslation();
+  if (!approval.edited?.length || approval.status !== "approved") return null;
+  const by = approval.decidedByUserId;
+  const name = by ? members.get(by)?.name : undefined;
+  return (
+    <p className="rq__origin ap-ask__edited">
+      {by === meId
+        ? t("approval.edit.editedYou")
+        : name
+          ? t("approval.edit.editedLine", { name })
+          : t("approval.edit.editedSomeone")}
+    </p>
   );
 }
 

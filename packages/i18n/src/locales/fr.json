@@ -5652,6 +5652,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Modifier",
+      "send": "Envoyer avec mes modifications",
+      "hold": "Maintenez pour envoyer votre version",
+      "cancel": "Annuler",
+      "hint": "{{name}} apprendra de votre façon d’écrire.",
+      "editedLine": "Modifié par {{name}} avant l’envoi",
+      "editedYou": "Modifié par vous avant l’envoi",
+      "editedSomeone": "Modifié par une personne avant l’envoi",
+      "empty": "Ne peut pas être vide",
+      "field": {
+        "subject": "Objet",
+        "title": "Titre",
+        "body": "Texte",
+        "text": "Texte",
+        "message": "Message",
+        "content": "Texte",
+        "caption": "Légende",
+        "comment": "Commentaire",
+        "description": "Description"
+      }
+    },
     "expiredChip": "Expirée · {{when}}",
     "canceledChip": "Annulée · {{when}}",
     "line": {

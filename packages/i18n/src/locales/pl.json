@@ -5866,6 +5866,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Edytuj",
+      "send": "Wyślij z moimi zmianami",
+      "hold": "Przytrzymaj, aby wysłać swoją wersję",
+      "cancel": "Anuluj",
+      "hint": "{{name}} nauczy się, jak piszesz.",
+      "editedLine": "Edytowane przez: {{name}} przed wysłaniem",
+      "editedYou": "Edytowane przez Ciebie przed wysłaniem",
+      "editedSomeone": "Edytowane przez osobę przed wysłaniem",
+      "empty": "Nie może być puste",
+      "field": {
+        "subject": "Temat",
+        "title": "Tytuł",
+        "body": "Tekst",
+        "text": "Tekst",
+        "message": "Wiadomość",
+        "content": "Tekst",
+        "caption": "Podpis",
+        "comment": "Komentarz",
+        "description": "Opis"
+      }
+    },
     "expiredChip": "Wygasło · {{when}}",
     "canceledChip": "Anulowano · {{when}}",
     "line": {

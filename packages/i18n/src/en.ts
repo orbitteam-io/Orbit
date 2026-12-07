@@ -6005,6 +6005,29 @@ export const en = {
     },
   },
   approval: {
+    /** "Edit before sending" (ADR 0282): the person rewrites the words, then approves them as theirs. */
+    edit: {
+      start: "Edit",
+      send: "Send with my edits",
+      hold: "Hold to send my version",
+      cancel: "Cancel",
+      hint: "{{name}} will learn from how you write.",
+      editedLine: "Edited by {{name}} before it went out",
+      editedYou: "Edited by you before it went out",
+      editedSomeone: "Edited by a person before it went out",
+      empty: "This can't be empty",
+      field: {
+        subject: "Subject",
+        title: "Title",
+        body: "Text",
+        text: "Text",
+        message: "Message",
+        content: "Text",
+        caption: "Caption",
+        comment: "Comment",
+        description: "Description",
+      },
+    },
     expiredChip: "Expired · {{when}}",
     canceledChip: "Canceled · {{when}}",
     /** After an approved request's outcome on a shared card: it runs in the order asked. */

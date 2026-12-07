@@ -5856,6 +5856,29 @@ export const ptBR = {
     },
   },
   approval: {
+    /** "Editar antes de enviar" (ADR 0282): a pessoa reescreve as palavras e aprova como suas. */
+    edit: {
+      start: "Editar",
+      send: "Enviar com minhas edições",
+      hold: "Segure para enviar sua versão",
+      cancel: "Cancelar",
+      hint: "{{name}} vai aprender com o seu jeito de escrever.",
+      editedLine: "Editado por {{name}} antes de sair",
+      editedYou: "Editado por você antes de sair",
+      editedSomeone: "Editado por uma pessoa antes de sair",
+      empty: "Não pode ficar vazio",
+      field: {
+        subject: "Assunto",
+        title: "Título",
+        body: "Texto",
+        text: "Texto",
+        message: "Mensagem",
+        content: "Texto",
+        caption: "Legenda",
+        comment: "Comentário",
+        description: "Descrição",
+      },
+    },
     expiredChip: "Expirou · {{when}}",
     canceledChip: "Cancelado · {{when}}",
     /** After an approved request's outcome on a shared card: it runs in the order asked. */

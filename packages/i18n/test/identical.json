@@ -690,6 +690,8 @@
       "skills.agentTab.expert.field.personal"
     ],
     "fr": [
+      "approval.edit.field.message",
+      "approval.edit.field.description",
       "settings.station.agents",
       "team.view.constellation",
       "look.accessories.halo",
@@ -1242,6 +1244,9 @@
       "skills.agentTab.expert.field.marketing"
     ],
     "de": [
+      "approval.edit.field.body",
+      "approval.edit.field.text",
+      "approval.edit.field.content",
       "settings.serverApps.field.optional",
       "connectors.browser.computer",
       "look.accessories.halo",
@@ -3502,6 +3507,7 @@
       "sidebarDms.agentTag"
     ],
     "id": [
+      "approval.edit.start",
       "look.accessories.halo",
       "look.accessories.aurora",
       "newAgentCard.names.agenda",
