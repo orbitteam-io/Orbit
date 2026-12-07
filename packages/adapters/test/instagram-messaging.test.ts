@@ -119,3 +119,52 @@ test("a send goes to /me/messages with the bearer; files are fetched only from I
   await expect(client.download("https://evil.example.com/a.jpg", 1000)).rejects.toThrow(InstagramError);
   await expect(client.download("http://scontent.cdninstagram.com/a.jpg", 1000)).rejects.toThrow(InstagramError);
 });
+
+test("Unified login: graph.facebook.com, the account by its id, a subscription and no refresh", async () => {
+  const calls: { url: string; method: string; auth: string | null }[] = [];
+  const client = createInstagramMessaging({
+    accountId: "17841400000000001",
+    fetch: async (url, init) => {
+      calls.push({
+        url,
+        method: init?.method ?? "GET",
+        auth: new Headers(init?.headers).get("authorization"),
+      });
+      const body = url.includes("/messages")
+        ? { message_id: "mid.1" }
+        : url.includes("subscribed_apps")
+          ? { success: true }
+          : { id: "17841400000000001", username: "orbit" };
+      return new Response(JSON.stringify(body), { status: 200 });
+    },
+  });
+  expect(client.unified).toBe(true);
+  expect(await client.sendText("SUAT", { to: "111", text: "hi" })).toBe("mid.1");
+  expect(await client.me("SUAT")).toEqual({ id: "17841400000000001", username: "orbit" });
+  await client.subscribe?.("SUAT");
+  expect(calls.map((c) => `${c.method} ${c.url}`)).toEqual([
+    "POST https://graph.facebook.com/v25.0/17841400000000001/messages",
+    "GET https://graph.facebook.com/v25.0/17841400000000001?fields=id,username",
+    "POST https://graph.facebook.com/v25.0/17841400000000001/subscribed_apps?subscribed_fields=messages,messaging_referrals",
+  ]);
+  expect(calls.every((c) => c.auth === "Bearer SUAT")).toBe(true);
+  await expect(client.refresh("SUAT")).rejects.toBeInstanceOf(InstagramError);
+  expect(() => createInstagramMessaging({ accountId: "../me" })).toThrow();
+});
+
+test("Instagram login keeps graph.instagram.com and /me, and subscribes there", async () => {
+  const urls: string[] = [];
+  const client = createInstagramMessaging({
+    fetch: async (url) => {
+      urls.push(url);
+      return new Response(JSON.stringify({ message_id: "mid.2", success: true }), { status: 200 });
+    },
+  });
+  expect(client.unified).toBeUndefined();
+  await client.sendText("IGAA", { to: "111", text: "hi" });
+  await client.subscribe?.("IGAA");
+  expect(urls).toEqual([
+    "https://graph.instagram.com/v25.0/me/messages",
+    "https://graph.instagram.com/v25.0/me/subscribed_apps?subscribed_fields=messages,messaging_referrals",
+  ]);
+});

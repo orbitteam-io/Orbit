@@ -300,3 +300,18 @@ test("the account's token refreshes once a week and keeps the refreshed one seal
   // The operator set a new token: the stored one grew from the old, so the new one is used.
   expect(await make("IGAA-second").current()).toBe("IGAA-second");
 });
+
+test("Unified login's system-user token never refreshes and stays as the environment set it", async () => {
+  const before = ig.refreshed.length;
+  const token = createInstagramToken({
+    db: f.db,
+    keyWrapper: f.keyWrapper,
+    keyWrappers: [f.keyWrapper],
+    envToken: "EAAG-system-user",
+    instagram: { ...ig.api, unified: true },
+  });
+  expect(await token.refreshIfDue()).toBe(false);
+  expect(await token.refreshIfDue(new Date(Date.now() + 90 * 86_400_000))).toBe(false);
+  expect(await token.current()).toBe("EAAG-system-user");
+  expect(ig.refreshed.length).toBe(before);
+});

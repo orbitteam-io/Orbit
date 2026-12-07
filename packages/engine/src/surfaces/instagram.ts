@@ -50,7 +50,7 @@ const STOP_WORDS = new Set(["stop", "parar", "pare"]);
 /**
  * The account's long-lived token: `INSTAGRAM_ACCESS_TOKEN` first, then each refreshed one, sealed in
  * `instance_secrets` with a digest of the token it grew from, so a new value in the environment starts over from it.
- * Refreshed once a week (Meta's tokens last 60 days and refresh from a day old).
+ * Refreshed once a week (Meta's tokens last 60 days and refresh from a day old). Unified login's never expires.
  */
 export interface InstagramToken {
   current(): Promise<string>;
@@ -68,7 +68,7 @@ export function createInstagramToken(deps: {
   keyWrapper: KeyWrapper;
   keyWrappers: KeyWrapper[];
   envToken: string;
-  instagram: Pick<InstagramMessaging, "refresh">;
+  instagram: Pick<InstagramMessaging, "refresh" | "unified">;
   now?: () => number;
 }): InstagramToken {
   const now = deps.now ?? Date.now;
@@ -98,6 +98,8 @@ export function createInstagramToken(deps: {
       return (await read()).token;
     },
     async refreshIfDue(at = new Date(now())) {
+      // Unified login's system-user token never expires: there is nothing to refresh.
+      if (deps.instagram.unified) return false;
       const { token, at: refreshedAt } = await read();
       if (refreshedAt && at.getTime() - refreshedAt.getTime() < REFRESH_AFTER_MS) return false;
       const fresh = await deps.instagram.refresh(token);

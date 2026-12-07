@@ -1046,7 +1046,9 @@ export function buildEngine(o: EngineOptions) {
     log: o.log,
   };
   // Direct messages to this server's Instagram account (ADR 0283): in by Meta's webhook, replies sent by the job below.
-  const instagramClient = o.instagramMessaging ?? createInstagramMessaging();
+  const instagramClient =
+    o.instagramMessaging ??
+    createInstagramMessaging(config.INSTAGRAM_ACCOUNT_ID ? { accountId: config.INSTAGRAM_ACCOUNT_ID } : {});
   const instagram: InstagramDeps | null =
     instagramFromConfig(config) && config.INSTAGRAM_ACCESS_TOKEN
       ? {
