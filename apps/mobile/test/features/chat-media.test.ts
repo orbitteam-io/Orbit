@@ -1,7 +1,8 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import type { DirectMessage, Message } from "@cyryx-orbit/client";
 import { isMediaAlone, mediaTabsOf, shownMediaSettings } from "@cyryx-orbit/client/lib/media";
 import { previewBody } from "@cyryx-orbit/client/lib/message-body";
+import { setPaintedLoader } from "@cyryx-orbit/ui/agent/painted";
 import { STICKER_MOODS } from "@cyryx-orbit/ui/agent/stickers";
 import { createFrameClock } from "../../src/agent/clock";
 import { stickerFrame } from "../../src/agent/sticker";
@@ -124,6 +125,10 @@ describe("the sticker or GIF an agent adds after its reply", () => {
 });
 
 describe("stickers on Skia", () => {
+  // The engine's own drawing, as where no painting can come (ADR 0280): another file's loader may leave a painting
+  // on its way, which draws nothing yet.
+  beforeEach(() => setPaintedLoader(() => false));
+  afterEach(() => setPaintedLoader(null));
   test("every mood draws the agent at its still frame", () => {
     for (const mood of STICKER_MOODS) {
       const ops = stickerFrame({ color: "sky", eyes: "round" }, mood, 110);
