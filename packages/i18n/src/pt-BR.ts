@@ -17701,6 +17701,15 @@ export const ptBR = {
       ownerBoth: "O responsável é uma pessoa ou um cargo, não os dois. Escolha um.",
       /** `agent.owner_role_unknown`: the role picked as owner is gone. */
       ownerRoleUnknown: "Esse cargo não existe mais neste workspace. Escolha outro responsável.",
+      /** `agent.backup_no_model` (ADR 0279): a backup key was sent without a backup model. */
+      backupNoModel: "Escolha um modelo reserva antes da chave dele.",
+      /** `agent.backup_auto`: the backup AI is one model, never Automatic. */
+      backupAuto: "A IA reserva é um modelo só. Escolha um modelo, não Automático.",
+      /** `agent.backup_model`: the backup model is neither in the catalog nor on a list the server reads. */
+      backupModel: "Esse modelo reserva não está disponível. Escolha outro.",
+      /** `agent.backup_key_provider`: the backup key is from another provider than its model. */
+      backupKeyProvider:
+        "Essa chave é de outro provedor, não do modelo reserva. Escolha uma chave do provedor do modelo.",
     },
     account: {
       notRestorable: "Esta conta não pode mais ser restaurada.",

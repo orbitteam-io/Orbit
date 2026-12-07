@@ -17140,7 +17140,11 @@
       "undoForbidden": "Nur die Person, für die der Agent gearbeitet hat, sein Inhaber oder ein Admin kann das rückgängig machen.",
       "undoSkillsAdmins": "Nur wer den Agenten bearbeiten darf, kann eine Änderung an seinen Skills rückgängig machen oder wiederholen.",
       "ownerBoth": "Inhaber ist eine Person oder eine Rolle, nicht beides. Wähle eins aus.",
-      "ownerRoleUnknown": "Diese Rolle gibt es in diesem Workspace nicht mehr. Wähle einen anderen Inhaber."
+      "ownerRoleUnknown": "Diese Rolle gibt es in diesem Workspace nicht mehr. Wähle einen anderen Inhaber.",
+      "backupNoModel": "Wähle zuerst ein Ersatzmodell, dann seinen Schlüssel.",
+      "backupAuto": "Die Ersatz-KI ist ein einzelnes Modell. Wähle ein Modell, nicht Automatisch.",
+      "backupModel": "Dieses Ersatzmodell ist nicht verfügbar. Wähle ein anderes.",
+      "backupKeyProvider": "Dieser Schlüssel gehört zu einem anderen Anbieter als das Ersatzmodell. Wähle einen Schlüssel vom Anbieter des Modells."
     },
     "account": {
       "notRestorable": "Dieses Konto kann nicht mehr wiederhergestellt werden.",

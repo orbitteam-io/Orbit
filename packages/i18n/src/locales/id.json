@@ -16559,7 +16559,11 @@
       "undoForbidden": "Hanya orang yang dibantu agen, pemiliknya, atau Admin yang bisa membatalkan ini.",
       "undoSkillsAdmins": "Hanya yang bisa mengedit agen yang bisa membatalkan atau mengulang perubahan pada skill-nya.",
       "ownerBoth": "Pemiliknya orang atau peran, bukan keduanya. Pilih salah satu.",
-      "ownerRoleUnknown": "Peran itu sudah tidak ada di ruang kerja ini. Pilih pemilik lain."
+      "ownerRoleUnknown": "Peran itu sudah tidak ada di ruang kerja ini. Pilih pemilik lain.",
+      "backupNoModel": "Pilih model cadangan sebelum kuncinya.",
+      "backupAuto": "AI cadangan adalah satu model. Pilih model, bukan Otomatis.",
+      "backupModel": "Model cadangan itu tidak tersedia. Pilih yang lain.",
+      "backupKeyProvider": "Kunci ini dari penyedia lain, bukan penyedia model cadangan. Pilih kunci dari penyedia model itu."
     },
     "account": {
       "notRestorable": "Akun ini sudah tidak bisa dipulihkan.",
