@@ -3855,6 +3855,11 @@
       "any": "AI 연결 중",
       "text": "컴퓨터에 로그인 페이지를 요청하고 있어요. 몇 초 안에 여기에서 열립니다."
     },
+    "chatgptCode": {
+      "title": "ChatGPT에서 코드 로그인 허용하기",
+      "text": "설정 › 보안에서 Codex의 기기 코드 로그인을 켜세요. Business나 Enterprise에서는 관리자가 켜요.",
+      "open": "ChatGPT 설정 열기"
+    },
     "zaiTeam": "팀 요금제라면 Team Plan 페이지의 키를 사용하세요.",
     "who": {
       "key": "API 키 · {{provider}}",

@@ -4039,6 +4039,11 @@
       "any": "Deine KI wird verbunden",
       "text": "Wir fragen den Computer nach der Anmeldeseite. Sie öffnet sich hier in wenigen Sekunden."
     },
+    "chatgptCode": {
+      "title": "Anmeldung mit Code in ChatGPT erlauben",
+      "text": "Aktiviere unter Einstellungen › Sicherheit die Anmeldung per Gerätecode für Codex. Bei Business oder Enterprise macht das ein Admin.",
+      "open": "ChatGPT-Einstellungen öffnen"
+    },
     "zaiTeam": "Nutze bei einem Team-Abo den Schlüssel von der Seite deines Team-Abos.",
     "who": {
       "key": "API-Schlüssel · {{provider}}",

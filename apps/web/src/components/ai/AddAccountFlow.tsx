@@ -116,6 +116,9 @@ export interface AddAccountProps {
   endActions?: ReactNode;
 }
 
+/** ChatGPT's own security settings, where device code sign-in for Codex is turned on. */
+const CHATGPT_SECURITY = "https://chatgpt.com/#settings/Security";
+
 /** The computer's refusals said in its own words (`computerRefusalWords`). */
 const REFUSALS = new Set(["machine.internal", "machine.not_found", "machine.bad_request", "machine.unsupported"]);
 export function AddAccount(props: AddAccountProps) {
@@ -975,15 +978,24 @@ function AddAccountFlow({
       </>
     );
   } else if (kind === "codex") {
+    // A sign-in by device code works only once the account allows it in ChatGPT's security settings, which is off by
+    // default: said first whenever the code is the way (another computer, or "by code" here), never for the browser's.
+    const codeFirst = !inBrowser;
     steps = (
       <>
+        {codeFirst && (
+          <Step n={1} side={<OpenPage href={CHATGPT_SECURITY}>{t("connectAi.chatgptCode.open")}</OpenPage>}>
+            <b>{t("connectAi.chatgptCode.title")}</b>
+            <span>{t("connectAi.chatgptCode.text")}</span>
+          </Step>
+        )}
         {firstStep(
           signInLabel ?? t("agentPage.work.brain.add.open.codex"),
           <StepTitle title={t("agentPage.work.brain.add.stepOne.codex")} hint={signInHint} />,
-          1,
+          codeFirst ? 2 : 1,
         )}
         {login?.userCode
-          ? deviceCode(after(2), t("agentPage.work.brain.add.deviceCode"), login.userCode)
+          ? deviceCode(after(codeFirst ? 3 : 2), t("agentPage.work.brain.add.deviceCode"), login.userCode)
           : login &&
             opened && (
               <Step side={waiting}>

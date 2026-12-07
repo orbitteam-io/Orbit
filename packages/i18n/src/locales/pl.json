@@ -4340,6 +4340,11 @@
       "any": "Łączenie z Twoją AI",
       "text": "Prosimy komputer o stronę logowania. Otworzy się tutaj za kilka sekund."
     },
+    "chatgptCode": {
+      "title": "Zezwól na logowanie kodem w ChatGPT",
+      "text": "W Settings › Security włącz device code sign-in dla Codex. W planach Business i Enterprise robi to administrator.",
+      "open": "Otwórz ustawienia ChatGPT"
+    },
     "zaiTeam": "W planie zespołowym użyj klucza ze strony Team Plan.",
     "who": {
       "key": "Klucz API · {{provider}}",

@@ -4444,6 +4444,11 @@ export const en = {
       any: "Connecting your AI",
       text: "We're asking the computer for the sign-in page. It opens here in a few seconds.",
     },
+    chatgptCode: {
+      title: "Allow sign-in with a code in ChatGPT",
+      text: "In Settings\u00a0›\u00a0Security, turn on device code sign-in for Codex. On Business or Enterprise, an admin\u00a0does\u00a0it.",
+      open: "Open ChatGPT settings",
+    },
     zaiTeam: "On a team plan, use the key from your Team\u00a0Plan\u00a0page.",
     who: {
       key: "API key · {{provider}}",

@@ -4012,6 +4012,11 @@
       "any": "Yapay zekan bağlanıyor",
       "text": "Bilgisayardan giriş sayfasını istiyoruz. Birkaç saniye içinde burada açılacak."
     },
+    "chatgptCode": {
+      "title": "ChatGPT'de kodla girişe izin verin",
+      "text": "Ayarlar › Güvenlik bölümünde Codex için cihaz koduyla girişi açın. Business veya Enterprise planında bunu bir yönetici yapar.",
+      "open": "ChatGPT ayarlarını aç"
+    },
     "zaiTeam": "Ekip planındaysanız Team Plan sayfanızdaki anahtarı kullanın.",
     "who": {
       "key": "API anahtarı · {{provider}}",

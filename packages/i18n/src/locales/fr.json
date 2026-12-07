@@ -4187,6 +4187,11 @@
       "any": "Connexion à votre IA",
       "text": "Nous demandons la page de connexion à l'ordinateur. Elle s'ouvre ici dans quelques secondes."
     },
+    "chatgptCode": {
+      "title": "Autoriser la connexion par code dans ChatGPT",
+      "text": "Dans Paramètres › Sécurité, activez la connexion par code d'appareil pour Codex. Sur Business ou Enterprise, c'est un admin qui s'en charge.",
+      "open": "Ouvrir les paramètres de ChatGPT"
+    },
     "zaiTeam": "Avec un abonnement d'équipe, utilisez la clé de votre page Team Plan.",
     "who": {
       "key": "Clé API · {{provider}}",
