@@ -108,6 +108,17 @@ describe("GIPHY", () => {
     expect(giphy.api()).toHaveLength(before);
   });
 
+  test("pages kept: a search that differs only in case or spacing is the same page; another rating is its own", async () => {
+    const giphy = fakeGiphy();
+    const gifs = createGiphyGifs({ apiKey: "k", fetch: giphy.fetch });
+    await gifs.search({ query: "Happy dance", rating: "g", lang: "PT", limit: 4, offset: 0 });
+    await gifs.search({ query: " happy  DANCE ", rating: "g", lang: "pt", limit: 4, offset: 0 });
+    expect(giphy.api()).toHaveLength(1);
+    await gifs.search({ query: "happy dance", rating: "pg", lang: "pt", limit: 4, offset: 0 });
+    expect(giphy.api()).toHaveLength(2);
+    expect(giphy.api()[1]?.searchParams.get("rating")).toBe("pg");
+  });
+
   test("get: from what a page brought without a call, else GIPHY; null when missing or above the rating", async () => {
     const giphy = fakeGiphy();
     const gifs = createGiphyGifs({ apiKey: "k", fetch: giphy.fetch });
@@ -279,6 +290,11 @@ describe("GIPHY with the installation's key (ADR 0091, amended 2026-10-31)", () 
     await expect(gifs.search({ query: "dance", rating: "g", limit: 4, offset: 0 })).rejects.toBeInstanceOf(
       GifProviderError,
     );
+
+    // A key removed and saved again starts afresh: nothing kept from before it was removed.
+    key = "second-key";
+    await gifs.search({ query: "dance", rating: "g", limit: 4, offset: 0 });
+    expect(giphy.api()).toHaveLength(3);
   });
 
   test("a key's check: one trending GIF with it; only a refusal says the key is wrong", async () => {
