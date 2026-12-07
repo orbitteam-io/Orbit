@@ -13,8 +13,8 @@ export type AppIconId = (typeof APP_ICONS)[number];
 /** The icon the web and desktop apps ship with. */
 export const DEFAULT_APP_ICON: AppIconId = APP_ICONS[0];
 
-/** The icon the phone app ships with: the agent leaning in from the corner (Espiando) on the night sky. */
-export const PHONE_APP_ICON: AppIconId = "peekNight";
+/** The icon the phone app ships with: the official mark whole on its night sky, as the web and desktop (ADR 0280 addendum of 2026-12-07). */
+export const PHONE_APP_ICON: AppIconId = "night";
 
 export const isAppIcon = (value: unknown): value is AppIconId =>
   typeof value === "string" && (APP_ICONS as readonly string[]).includes(value);

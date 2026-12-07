@@ -39,8 +39,9 @@ const RING = "M6 60a54 17 0 1 0 108 0a54 17 0 1 0-108 0ZM11 58.5a49 12.5 0 1 0 9
 
 /**
  * The Orbit mark: a planet, its ring passing behind and in front of it, and the satellite on the ring (the dot of the
- * wordmark's "i"). Shown lit, the Google Play icon's mark (`LIT_MARK`, drawn by packages/ui/scripts/lit-mark): a banded
- * gas giant, the glowing red ring and satellite. The flat shapes under it are the mono logo's, where all three take
+ * wordmark's "i"). Shown as the official mark (`LIT_MARK`, cut from the official logo picture by
+ * packages/ui/scripts/lit-mark, ADR 0280 addendum of 2026-12-07): the painted planet, its glowing red orbit and three
+ * Orbis. The flat shapes under it are the mono logo's, where all three take
  * the text's color, and a workspace's, where `sky` (its pair) tints the planet.
  */
 export function LogoMark({

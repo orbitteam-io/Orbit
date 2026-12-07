@@ -9,7 +9,7 @@
  *   Android before 8; the picker's previews.
  * - Desktop: nothing here. Its build draws its own from the same scenes (apps/desktop/scripts/icons.ts: the bundle's
  *   master and each icon's Dock and window pictures), as its icons folder is never committed.
- * - Web (apps/web/public/): favicon.ico, apple-touch-icon.png, icon-512.png and the web app manifest's icon-192.png
+ * - Web (apps/web/public/): favicon.ico, favicon.svg (the logo other apps show), apple-touch-icon.png, icon-512.png and the web app manifest's icon-192.png
  *   and icon-maskable-512.png (ADR 0249), app-icons/<id>.ico/.png for the
  *   pick (the tab's icon and the picker's preview), and app-icons/night-sky.png, the Night's sky without its agent,
  *   on which the web draws a workspace's agent picked as the icon.
@@ -93,6 +93,16 @@ for (const id of APP_ICON_IDS) {
     const sky = backLayers(scene.light());
     write("apps/web/public/app-icons/night-sky.png", png(render(512, sky, { k: 2 }), { opaque: true }));
     write("apps/web/public/favicon.ico", favicon);
+    // The logo other apps show for Orbit (a connector's icon, apps/urls.ts): the shipped icon on its tile, a picture
+    // inside an SVG, since the official mark is a painting, never redrawn as shapes (ADR 0280 addendum of 2026-12-07).
+    const tile256 = png(resize(tile, 256));
+    write(
+      "apps/web/public/favicon.svg",
+      Buffer.from(
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 256 256">' +
+          `<title>Orbit</title><image width="256" height="256" href="data:image/png;base64,${tile256.toString("base64")}"/></svg>\n`,
+      ),
+    );
     write("apps/web/public/apple-touch-icon.png", png(resize(light, 180), { opaque: true }));
     write("apps/web/public/icon-512.png", png(resize(light, 512), { opaque: true }));
     // The web app manifest's other two: the same at 192, and the maskable one, Android's back and front layers as one.

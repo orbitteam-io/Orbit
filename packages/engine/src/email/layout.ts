@@ -127,19 +127,19 @@ export const WHOLE_LOOKS = [...ONBOARDING_CREW, ASSISTANT_LOOK];
 export const WHOLE = { width: 36, height: 46, x: 3, y: 17, body: 26 } as const;
 export const wholeFile = (look: Required<Look>) => `agent-${look.color}-${look.eyes}-${look.accessory}.png`;
 /**
- * The crown across the card's top, the same in light and dark: the lit Orbit mark and its wordmark centred on the
+ * The crown across the card's top, the same in light and dark: the official Orbit mark and its wordmark centred on the
  * mark's own night sky, drawn at twice this size by `docs/design/brand/email-masthead.mjs` from the official mark's
  * source (packages/ui/scripts/lit-mark), never redrawn. Its cell has the sky's colour, so with the pictures off its
  * alt text still reads on night. The pictures the emails showed before stay in `email/` for the emails already sent.
  */
-export const MASTHEAD = { file: "crown-v3.jpg", width: 550, height: 184, sky: "#110e1f", alt: "Orbit" } as const;
+export const MASTHEAD = { file: "crown-v4.jpg", width: 550, height: 184, sky: "#060c18", alt: "Orbit" } as const;
 /**
  * The band of space the footer showed before the masthead, drawn by `packages/engine/scripts/email-art.ts` at twice
  * this size: no email shows it now, and its file stays for the emails already sent.
  */
 export const SPACE_BAND = { file: "space-band.png", width: 552, height: 27 } as const;
 /** The official Orbit icon, signing the footer (`docs/design/brand/email-masthead.mjs`). */
-export const FOOTER_MARK = { file: "icon-v2.png", size: 32 } as const;
+export const FOOTER_MARK = { file: "icon-v3.png", size: 32 } as const;
 /** Every picture an email may show, as the web app serves them (`apps/web/public/email/`). */
 export const EMAIL_PICTURES = [
   MASTHEAD.file,
