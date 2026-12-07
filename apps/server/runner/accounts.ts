@@ -1481,10 +1481,18 @@ export function parseCodexStatus(status: number | null, output: string): Omit<Ru
 }
 
 /**
+ * A CLI that crashed on an instruction this processor lacks: Windows' STATUS_ILLEGAL_INSTRUCTION (as an exit code,
+ * either sign) and a shell's 128 + SIGILL. Claude Code's native build needs AVX2, which some older processors lack.
+ */
+const CPU_CRASH_CODES = new Set([3221225501, -1073741795, 132]);
+const CPU_CRASH = /illegal instruction|\bSIGILL\b|lacks? (?:the )?AVX|requires? (?:a )?CPU with AVX|AVX2? (?:is )?(?:not supported|required)/i;
+
+/**
  * Why a sign-in's CLI stopped with an error, by what it printed. A pasted code the provider refused reads like
  * Antigravity CLI 1.5.0's `couldn't log in: token exchange failed: oauth2: "invalid_grant" "Bad Request"`.
  */
-export function loginFailureOf(output: string): AccountLoginFailure {
+export function loginFailureOf(output: string, code: number | null = null): AccountLoginFailure {
+  if ((code !== null && CPU_CRASH_CODES.has(code)) || CPU_CRASH.test(output)) return "cpu";
   if (/no controlling terminal|cannot open \/dev\/tty|not a (?:tty|terminal)\b/i.test(output)) return "no_tty";
   if (
     /dial tcp|no such host|connection (?:refused|reset)|network is unreachable|i\/o timeout|tls handshake|timeout awaiting|context deadline exceeded|getaddrinfo|could not resolve|\bE(?:CONNREFUSED|CONNRESET|NOTFOUND|TIMEDOUT|AI_AGAIN)\b/i.test(
@@ -2609,7 +2617,7 @@ export class AccountManager {
           this.failWith(
             login,
             "failed",
-            loginFailureOf(printed),
+            loginFailureOf(printed, code),
             `${LABEL[login.kind]} couldn't sign in${login.code ? " with that code" : ""}${said ? `: ${said}` : ""}`,
             said,
           );

@@ -6302,6 +6302,7 @@
             "status_unknown": "{{brand}} 没有说明账号是否已登录，请重试。",
             "no_token": "{{brand}} 结束时没有显示账号的令牌，请重试。",
             "not_kept": "账号已登录，但 {{computer}} 无法保存登录状态，请重试。",
+            "cpu": "{{brand}} 无法在 {{computer}} 上运行：处理器缺少所需的指令集 (AVX2)。请在工作区自己的电脑上登录，或在这里使用 ChatGPT。",
             "sandbox": "{{brand}} 已登录，但它的沙盒无法在 {{computer}} 上启动，所以没有智能体能使用它。请改用 API 密钥。"
           },
           "geminiNotShared": "Gemini 已登录，但 {{computer}} 无法把这个登录共享给所有智能体。请改用 Gemini API 密钥。",

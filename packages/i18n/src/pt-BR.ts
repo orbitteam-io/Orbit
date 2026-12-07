@@ -7007,6 +7007,8 @@ export const ptBR = {
             status_unknown: "O {{brand}} não respondeu se a conta entrou. Tente de novo.",
             no_token: "O {{brand}} terminou sem mostrar o token da conta. Tente de novo.",
             not_kept: "A conta entrou, mas o {{computer}} não conseguiu guardar o login. Tente de novo.",
+            cpu:
+              "O {{brand}} não roda no {{computer}}: o processador dele não tem um conjunto de instruções de que ele precisa (AVX2). Entre pelo computador do próprio workspace, ou use o ChatGPT aqui.",
             /** Grok Build signed in, but its sandbox doesn't start on the computer for an agent (runner `sandbox`). */
             sandbox:
               "O {{brand}} entrou, mas a sandbox dele não abre no {{computer}}, então nenhum agente conseguiria usá-lo. Use uma chave de API.",

@@ -6798,6 +6798,7 @@
             "status_unknown": "{{brand}} non ha indicato se l'account ha effettuato l'accesso. Riprova.",
             "no_token": "{{brand}} ha finito senza mostrare il token dell'account. Riprova.",
             "not_kept": "L'account ha effettuato l'accesso, ma {{computer}} non è riuscito a conservarlo. Riprova.",
+            "cpu": "{{brand}} non può funzionare su {{computer}}: al suo processore manca un set di istruzioni necessario (AVX2). Accedi sul computer del tuo workspace, oppure usa ChatGPT qui.",
             "sandbox": "{{brand}} ha effettuato l'accesso, ma la sua sandbox non si avvia su {{computer}}, quindi nessun agente potrebbe usarlo. Usa invece una chiave API."
           },
           "geminiNotShared": "Gemini ha effettuato l'accesso, ma su {{computer}} questo accesso non si può condividere con tutti gli agenti. Usa invece una chiave API di Gemini.",

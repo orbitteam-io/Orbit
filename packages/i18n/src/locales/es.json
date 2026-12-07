@@ -6764,6 +6764,7 @@
             "status_unknown": "{{brand}} no indicó si la cuenta inició sesión. Inténtalo de nuevo.",
             "no_token": "{{brand}} terminó sin mostrar el token de la cuenta. Inténtalo de nuevo.",
             "not_kept": "La cuenta inició sesión, pero {{computer}} no pudo guardarla. Inténtalo de nuevo.",
+            "cpu": "{{brand}} no funciona en {{computer}}: a su procesador le falta un conjunto de instrucciones que necesita (AVX2). Inicia sesión en el ordenador propio de tu espacio de trabajo o usa ChatGPT aquí.",
             "sandbox": "{{brand}} inició sesión, pero su sandbox no arranca en {{computer}}, así que ningún agente podría usarlo. Usa una clave de API."
           },
           "geminiNotShared": "Gemini inició sesión, pero {{computer}} no puede compartir ese inicio de sesión con todos los agentes. Usa una clave de API de Gemini.",

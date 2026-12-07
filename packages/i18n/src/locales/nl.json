@@ -6573,6 +6573,7 @@
             "status_unknown": "{{brand}} liet niet weten of het account is ingelogd. Probeer het opnieuw.",
             "no_token": "{{brand}} was klaar zonder het token van het account te tonen. Probeer het opnieuw.",
             "not_kept": "Het account is ingelogd, maar {{computer}} kon de login niet bewaren. Probeer het opnieuw.",
+            "cpu": "{{brand}} kan niet draaien op {{computer}}: de processor mist een instructieset die nodig is (AVX2). Log in op de eigen computer van je workspace, of gebruik hier ChatGPT.",
             "sandbox": "{{brand}} is ingelogd, maar de sandbox start niet op {{computer}}, dus geen enkele agent kan het gebruiken. Gebruik liever een API-sleutel."
           },
           "geminiNotShared": "Gemini is ingelogd, maar {{computer}} kan die login niet met alle agents delen. Gebruik liever een Gemini-API-sleutel.",

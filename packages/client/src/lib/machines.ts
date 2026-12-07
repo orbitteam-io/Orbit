@@ -578,6 +578,7 @@ const WORDED_LOGIN_FAILURES = [
   "no_token",
   "not_kept",
   "sandbox",
+  "cpu",
 ] as const satisfies readonly AccountLoginFailure[];
 
 /**
