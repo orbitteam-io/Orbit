@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, expect, setDefaultTimeout, spyOn, test } from "bun:test";
 import fs, {
   type Mode,
   mkdirSync,
@@ -30,6 +30,9 @@ import {
   syncFolder,
 } from "../src/pglite";
 import { users } from "../src/schema";
+
+// Migrating a folder on disk: past Bun's 5 s default on a busy machine when this isn't a run's first file.
+setDefaultTimeout(30_000);
 
 let root = "";
 let db = "";
