@@ -6760,6 +6760,7 @@
           "codexCodeText": "Saisis ce code sur la page de ChatGPT et clique sur Continue. Ici, la suite se fait toute seule.",
           "codexStuck": "Bloqué sur la page de ChatGPT ? Si Continue reste grisé, l’étape 1 est encore désactivée. Active-la, puis clique de nouveau sur Continue là-bas.",
           "codexStuckPage": "La page de ChatGPT ne s’est pas ouverte, ou dans un autre navigateur ? Connecte-toi là où elle s’est ouverte, ou utilise un code.",
+          "pasteStuck": "Connecté sur la page de {{brand}} ? À la fin, elle affiche un code. Copie-le et colle-le ci-dessus. Si la page s’est fermée, ouvre-la de nouveau.",
           "geminiEnterprise": "Utiliser plutôt Gemini Enterprise",
           "geminiPersonal": "Utiliser plutôt un compte Google personnel",
           "cursorKey": "Utiliser plutôt une clé API Cursor",

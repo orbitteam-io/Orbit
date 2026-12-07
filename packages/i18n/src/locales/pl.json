@@ -7013,6 +7013,7 @@
           "codexCodeText": "Wpisz ten kod na stronie ChatGPT i kliknij Continue. Tutaj zakończy się samo.",
           "codexStuck": "Utknąłeś na stronie ChatGPT? Jeśli Continue jest szare, krok 1 jest nadal wyłączony. Włącz go i kliknij tam ponownie Continue.",
           "codexStuckPage": "Strona ChatGPT się nie otworzyła albo otworzyła się w innej przeglądarce? Zaloguj się tam, gdzie się otworzyła, albo użyj kodu.",
+          "pasteStuck": "Zalogowano na stronie {{brand}}? Na końcu pokaże kod. Skopiuj go i wklej powyżej. Jeśli strona się zamknęła, otwórz ją ponownie.",
           "geminiEnterprise": "Użyj zamiast tego Gemini Enterprise",
           "geminiPersonal": "Użyj zamiast tego prywatnego konta Google",
           "cursorKey": "Użyj zamiast tego klucza API Cursor",

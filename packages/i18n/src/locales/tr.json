@@ -6488,6 +6488,7 @@
           "codexCodeText": "Bu kodu ChatGPT sayfasına yaz ve Continue'ya tıkla. Burada kendiliğinden biter.",
           "codexStuck": "ChatGPT sayfasında mı takıldın? Continue gri kalıyorsa 1. adım hâlâ kapalı. Aç ve orada Continue'ya yeniden tıkla.",
           "codexStuckPage": "ChatGPT sayfası açılmadı mı, ya da başka bir tarayıcıda mı açıldı? Açıldığı yerde oturum aç ya da kod kullan.",
+          "pasteStuck": "{{brand}} sayfasında oturum açtın mı? Sonunda bir kod gösterir. Kopyala ve yukarıya yapıştır. Sayfa kapandıysa yeniden aç.",
           "geminiEnterprise": "Bunun yerine Gemini Enterprise kullan",
           "geminiPersonal": "Bunun yerine kişisel bir Google hesabı kullan",
           "cursorKey": "Bunun yerine Cursor API anahtarı kullan",

@@ -7083,6 +7083,8 @@ export const en = {
             "Stuck on ChatGPT's page? If Continue stays grey, step 1 is still off. Turn it on, then click Continue there again.",
           codexStuckPage:
             "ChatGPT's page didn't open, or it opened in another browser? Sign in where it opened, or use a code instead.",
+          pasteStuck:
+            "Signed in on {{brand}}'s page? At the end it shows a code. Copy it and paste it above. If that page closed, open it again.",
           /** Under the Gemini sign-in: the other kind of Google account. */
           geminiEnterprise: "Use Gemini Enterprise instead",
           geminiPersonal: "Use a personal Google account instead",

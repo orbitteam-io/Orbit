@@ -6270,6 +6270,7 @@
           "codexCodeText": "Ketik kode ini di halaman ChatGPT lalu klik Continue. Di sini selesai sendiri.",
           "codexStuck": "Tertahan di halaman ChatGPT? Kalau Continue tetap abu-abu, langkah 1 masih mati. Nyalakan, lalu klik Continue lagi di sana.",
           "codexStuckPage": "Halaman ChatGPT tidak terbuka, atau terbuka di browser lain? Masuk di tempat halaman itu terbuka, atau pakai kode.",
+          "pasteStuck": "Sudah masuk di halaman {{brand}}? Di akhir halaman itu menampilkan kode. Salin dan tempel di atas. Kalau halamannya tertutup, buka lagi.",
           "geminiEnterprise": "Pakai Gemini Enterprise saja",
           "geminiPersonal": "Pakai akun Google pribadi saja",
           "cursorKey": "Pakai kunci API Cursor saja",

@@ -6966,6 +6966,8 @@ export const ptBR = {
             "Travou na página do ChatGPT? Se o Continue fica cinza, o passo 1 ainda está desligado. Ligue e clique em Continue de novo lá.",
           codexStuckPage:
             "A página do ChatGPT não abriu, ou abriu em outro navegador? Entre onde ela abriu, ou use um código.",
+          pasteStuck:
+            "Já entrou na página do {{brand}}? No fim ela mostra um código. Copie e cole aqui em cima. Se a página fechou, abra de novo.",
           geminiEnterprise: "Usar o Gemini Enterprise",
           geminiPersonal: "Usar uma conta pessoal do Google",
           cursorKey: "Usar uma chave de API do Cursor",

@@ -176,9 +176,9 @@ function AddAccountFlow({
   // Why the sign-in didn't start, in the person's language.
   const [startFailed, setStartFailed] = useState<string | null>(null);
   const [opened, setOpened] = useState(false);
-  // Waiting on ChatGPT's page past `codexStuck`: the steps say what usually holds a sign-in there, and the way on.
+  // Waiting on the provider's page past `codexStuck`: the steps say what usually holds a sign-in there, and the way on.
   const [stuck, setStuck] = useState(false);
-  const stuckOn = kind === "codex" && login?.userCode && opened ? login.loginId : null;
+  const stuckOn = login && opened ? login.loginId : null;
   useEffect(() => {
     setStuck(false);
     if (!stuckOn) return;
@@ -644,7 +644,7 @@ function AddAccountFlow({
               t("agentPage.work.brain.add.codexCodeText"),
             )
           : null}
-        {stuck ? (
+        {stuck && login?.userCode ? (
           <Note icon="info" live>
             {t("agentPage.work.brain.add.codexStuck")}
           </Note>
@@ -683,6 +683,11 @@ function AddAccountFlow({
             ) : null}
             {local && !busy ? <StepText>{t("agentPage.work.brain.add.local", { computer })}</StepText> : null}
           </Step>
+        ) : null}
+        {stuck && login && opened && !busy && !key ? (
+          <Note icon="info" live>
+            {t("agentPage.work.brain.add.pasteStuck", { brand: t(`aiAccounts.connect.${kind}`) })}
+          </Note>
         ) : null}
       </>
     );

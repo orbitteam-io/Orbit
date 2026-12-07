@@ -578,6 +578,28 @@ describe("Conectar uma IA: one picker, plans first", () => {
     }
   });
 
+  test("Claude: a sign-in left with nothing pasted says where the code is and how to get back to the page", async () => {
+    const wait = codexStuck.ms;
+    codexStuck.ms = 5;
+    try {
+      const { dialog, choose } = await connect();
+      await choose("Claude");
+      const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
+      await withPopup(() => click(within(panel).getByRole("button", { name: "Entrar com Claude" })));
+      await settle(6);
+      await waitFor(() =>
+        expect(shownText(panel)).toContain(
+          "Já entrou na página do Claude? No fim ela mostra um código. Copie e cole aqui em cima.",
+        ),
+      );
+      fireEvent.change(within(panel).getByRole("textbox"), { target: { value: "abc" } });
+      await settle(2);
+      expect(shownText(panel)).not.toContain("No fim ela mostra um código");
+    } finally {
+      codexStuck.ms = wait;
+    }
+  });
+
   test("ChatGPT on a computer that fetches Codex: the download starts as the plan turns ready, once, with its progress", async () => {
     const { state, dialog, choose } = await connect({ machine: { cliFetchable: ["claude", "codex"] } });
     await choose("ChatGPT");
