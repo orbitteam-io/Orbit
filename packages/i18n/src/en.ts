@@ -7077,6 +7077,12 @@ export const en = {
           grokFinish: "Sign in on Grok's page, and the sign-in finishes on {{computer}} by itself.",
           codexFinish: "Sign in on ChatGPT's page that opened, and the sign-in finishes on {{computer}} by itself.",
           codexByCode: "Not at {{computer}}? Use a code instead",
+          waitingOnPage: "Waiting for you on {{brand}}'s page",
+          codexCodeText: "Type this code on ChatGPT's page and click Continue. It finishes here by itself.",
+          codexStuck:
+            "Stuck on ChatGPT's page? If Continue stays grey, step 1 is still off. Turn it on, then click Continue there again.",
+          codexStuckPage:
+            "ChatGPT's page didn't open, or it opened in another browser? Sign in where it opened, or use a code instead.",
           /** Under the Gemini sign-in: the other kind of Google account. */
           geminiEnterprise: "Use Gemini Enterprise instead",
           geminiPersonal: "Use a personal Google account instead",
@@ -7119,8 +7125,7 @@ export const en = {
             status_unknown: "{{brand}} didn't say whether the account signed in. Try again.",
             no_token: "{{brand}} finished without showing the account's token. Try again.",
             not_kept: "The account signed in, but {{computer}} couldn't keep the sign-in. Try again.",
-            cpu:
-              "{{brand}} can't run on {{computer}}: its processor lacks an instruction set it needs (AVX2). Sign in on your workspace's own computer, or use ChatGPT here.",
+            cpu: "{{brand}} can't run on {{computer}}: its processor lacks an instruction set it needs (AVX2). Sign in on your workspace's own computer, or use ChatGPT here.",
             /**
              * Grok Build signed in, but its sandbox doesn't start on the computer for an agent (runner `sandbox`). No
              * "update the computer": on Cloud nobody in the workspace can.

@@ -6960,6 +6960,12 @@ export const ptBR = {
           grokFinish: "Entre na página do Grok. O {{computer}} termina sozinho.",
           codexFinish: "Entre na página do ChatGPT que abriu. O {{computer}} termina sozinho.",
           codexByCode: "Não está no {{computer}}? Use um código",
+          waitingOnPage: "Esperando você na página do {{brand}}",
+          codexCodeText: "Digite este código na página do ChatGPT e clique em Continue. Aqui termina sozinho.",
+          codexStuck:
+            "Travou na página do ChatGPT? Se o Continue fica cinza, o passo 1 ainda está desligado. Ligue e clique em Continue de novo lá.",
+          codexStuckPage:
+            "A página do ChatGPT não abriu, ou abriu em outro navegador? Entre onde ela abriu, ou use um código.",
           geminiEnterprise: "Usar o Gemini Enterprise",
           geminiPersonal: "Usar uma conta pessoal do Google",
           cursorKey: "Usar uma chave de API do Cursor",
@@ -7007,8 +7013,7 @@ export const ptBR = {
             status_unknown: "O {{brand}} não respondeu se a conta entrou. Tente de novo.",
             no_token: "O {{brand}} terminou sem mostrar o token da conta. Tente de novo.",
             not_kept: "A conta entrou, mas o {{computer}} não conseguiu guardar o login. Tente de novo.",
-            cpu:
-              "O {{brand}} não roda no {{computer}}: o processador dele não tem um conjunto de instruções de que ele precisa (AVX2). Entre pelo computador do próprio workspace, ou use o ChatGPT aqui.",
+            cpu: "O {{brand}} não roda no {{computer}}: o processador dele não tem um conjunto de instruções de que ele precisa (AVX2). Entre pelo computador do próprio workspace, ou use o ChatGPT aqui.",
             /** Grok Build signed in, but its sandbox doesn't start on the computer for an agent (runner `sandbox`). */
             sandbox:
               "O {{brand}} entrou, mas a sandbox dele não abre no {{computer}}, então nenhum agente conseguiria usá-lo. Use uma chave de API.",
