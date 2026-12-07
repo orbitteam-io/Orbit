@@ -2543,6 +2543,8 @@
     "soundSky": "Nebel",
     "soundPixel": "Signal",
     "soundOff": "Aus",
+    "focusMode": "Fokusmodus",
+    "focusModeHelp": "In einem Gespräch tritt der Rest des Workspace zurück, bis du darauf zeigst.",
     "browserNoticesHint": "Auch bei geschlossenem Tab",
     "browserNoticesBlocked": "Dein Browser hat sie blockiert. Um sie zu erlauben, klick auf das Symbol neben der Adresse der Website und schalte Benachrichtigungen ein.",
     "browserNoticesFailed": "Benachrichtigungen konnten gerade nicht eingeschaltet werden. Versuch es noch einmal.",
@@ -2655,6 +2657,7 @@
     "more_other": "{{count}} weitere Nachrichten",
     "emptyTitle": "Alles erledigt",
     "emptyText": "Neue Nachrichten und was auf dich wartet, erscheinen hier.",
+    "emptyAction": "Zurück zur Übersicht",
     "markedAll": "Alles als gelesen markiert"
   },
   "appsDownload": {
@@ -22864,6 +22867,13 @@
     },
     "approvals": "Was an Kunden rausgeht, wartet auf deine Freigabe. Du kannst es später freigeben, wenn du ihnen vertraust.",
     "approvalsPersonal": "Alles, was in deinem Namen gesendet, bezahlt oder gebucht wird, wartet auf deine Freigabe. Du kannst es später freigeben, wenn du ihnen vertraust."
+  },
+  "firstArrival": {
+    "title": "Willkommen an Bord, {{first}}",
+    "titleNoName": "Willkommen an Bord",
+    "text": "Die Crew von {{org}} ist hier, um mit dir zu arbeiten. Bitte um alles, was du brauchst, in der Übersicht oder in einer Direktnachricht.",
+    "textAlone": "Das ist {{org}}. Deine Crew erscheint hier, sobald Agenten dazukommen.",
+    "go": "Los geht's"
   },
   "paidMoment": {
     "on": "Dein Tarif ist aktiv",

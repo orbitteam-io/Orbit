@@ -7,6 +7,7 @@ import {
   type AgentState,
   Avatar,
   type AvatarProps,
+  agentMoodKey,
   PixelSpinner,
   type PixelSpinnerSize,
 } from "@cyryx-orbit/ui";
@@ -183,6 +184,7 @@ function LiveAgentAvatar({
       appearance={appearance ?? lookOf(known ?? agent)}
       initials={dir.agentInitials(agentId)}
       presence={presence}
+      moodKey={agentMoodKey(agentId)}
       {...rest}
     />
   );

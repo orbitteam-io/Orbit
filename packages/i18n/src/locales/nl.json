@@ -2540,6 +2540,8 @@
     "soundSky": "Nevel",
     "soundPixel": "Signaal",
     "soundOff": "Uit",
+    "focusMode": "Focusmodus",
+    "focusModeHelp": "In een gesprek treedt de rest van de werkruimte terug tot je ernaar wijst.",
     "browserNoticesHint": "Ook als het tabblad dicht is",
     "browserNoticesBlocked": "Je browser heeft ze geblokkeerd. Klik op het icoon naast het adres van de site en zet meldingen aan om ze toe te staan.",
     "browserNoticesFailed": "Kon meldingen nu niet aanzetten. Probeer het opnieuw.",
@@ -2652,6 +2654,7 @@
     "more_other": "Nog {{count}} berichten",
     "emptyTitle": "Helemaal bij",
     "emptyText": "Nieuwe berichten en wat op je wacht, verschijnen hier.",
+    "emptyAction": "Terug naar het overzicht",
     "markedAll": "Alles gemarkeerd als gelezen"
   },
   "appsDownload": {
@@ -23043,6 +23046,13 @@
     },
     "approvals": "Wat naar klanten gaat, wacht op je goedkeuring. Je kunt het later vrijgeven, als je ze vertrouwt.",
     "approvalsPersonal": "Alles wat in jouw naam wordt verstuurd, betaald of geboekt, wacht op je goedkeuring. Je kunt het later vrijgeven, als je ze vertrouwt."
+  },
+  "firstArrival": {
+    "title": "Welkom aan boord, {{first}}",
+    "titleNoName": "Welkom aan boord",
+    "text": "De crew van {{org}} is er om met je samen te werken. Vraag wat je nodig hebt vanuit het overzicht of in een direct bericht.",
+    "textAlone": "Dit is {{org}}. Je crew verschijnt hier zodra er agents bijkomen.",
+    "go": "Aan de slag"
   },
   "paidMoment": {
     "on": "Je abonnement is actief",

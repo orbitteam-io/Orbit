@@ -2461,6 +2461,8 @@
     "soundSky": "Nebula",
     "soundPixel": "Sinyal",
     "soundOff": "Mati",
+    "focusMode": "Mode fokus",
+    "focusModeHelp": "Dalam percakapan, bagian lain ruang kerja mundur ke belakang sampai kamu mengarahkan penunjuk ke sana.",
     "browserNoticesHint": "Bahkan saat tab ditutup",
     "browserNoticesBlocked": "Browsermu memblokirnya. Untuk mengizinkan, klik ikon di samping alamat situs dan aktifkan notifikasi.",
     "browserNoticesFailed": "Notifikasi tidak bisa diaktifkan sekarang. Coba lagi.",
@@ -2563,6 +2565,7 @@
     "more_other": "{{count}} pesan lagi",
     "emptyTitle": "Semua sudah dibaca",
     "emptyText": "Pesan baru dan yang menunggu Anda muncul di sini.",
+    "emptyAction": "Kembali ke Ikhtisar",
     "markedAll": "Semua ditandai sudah dibaca"
   },
   "appsDownload": {
@@ -22231,6 +22234,13 @@
     },
     "approvals": "Yang dikirim ke pelanggan menunggu persetujuanmu. Kamu bisa melepasnya nanti, saat sudah percaya pada mereka.",
     "approvalsPersonal": "Apa pun yang dikirim, dibayar, atau dipesan atas namamu menunggu persetujuanmu. Kamu bisa melepasnya nanti, saat sudah percaya pada mereka."
+  },
+  "firstArrival": {
+    "title": "Selamat datang di kapal, {{first}}",
+    "titleNoName": "Selamat datang di kapal",
+    "text": "Kru {{org}} ada di sini untuk bekerja bersamamu. Minta apa saja dari Ikhtisar atau lewat pesan langsung.",
+    "textAlone": "Ini {{org}}. Krumu akan muncul di sini saat agen bergabung.",
+    "go": "Ayo mulai"
   },
   "paidMoment": {
     "on": "Paketmu sudah aktif",

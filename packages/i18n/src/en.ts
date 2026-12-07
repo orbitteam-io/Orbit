@@ -2732,6 +2732,9 @@ export const en = {
     soundSky: "Nebula",
     soundPixel: "Signal",
     soundOff: "Off",
+    /** A switch in the account settings, off unless the person turns it on (ADR 0280 addendum of 2026-12-07). */
+    focusMode: "Focus mode",
+    focusModeHelp: "In a conversation, the rest of the workspace steps back until you point at it.",
     browserNoticesHint: "Even with the tab closed",
     browserNoticesBlocked:
       "Your browser blocked them. To allow them, click the icon next to the site's address and turn notifications on.",
@@ -2870,6 +2873,8 @@ export const en = {
     more_other: "{{count}} more messages",
     emptyTitle: "All caught up",
     emptyText: "New messages and what waits for you show up here.",
+    /** The all-caught-up page's next step (ADR 0280 addendum of 2026-12-07). */
+    emptyAction: "Back to the Overview",
     markedAll: "Everything marked as read",
   },
   /** Settings › Orbit apps (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
@@ -24036,6 +24041,16 @@ export const en = {
     approvals: "What goes out to customers waits for your approval. You can let it go later, once you trust them.",
     approvalsPersonal:
       "Anything sent, paid or booked in your name waits for your approval. You can let it go later, once you trust them.",
+  },
+  /** A person's first visit to a workspace: the crew waves on the sky (`FirstArrival.tsx`, ADR 0280 addendum). */
+  firstArrival: {
+    /** `{{first}}`: the person's first name; `titleNoName` when it isn't known. */
+    title: "Welcome aboard, {{first}}",
+    titleNoName: "Welcome aboard",
+    /** `{{org}}`: the workspace's name. */
+    text: "The crew of {{org}} is here to work with you. Ask for anything from the Overview or in a direct message.",
+    textAlone: "This is {{org}}. Your crew shows up here as agents join.",
+    go: "Let's go",
   },
   /**
    * Right after a paid Checkout (ADR 0079): the plan on, the team awake on its sky, and one way on. Only what is true

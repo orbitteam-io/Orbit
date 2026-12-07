@@ -2659,6 +2659,9 @@ export const ptBR = {
     soundSky: "Nébula",
     soundPixel: "Sinal",
     soundOff: "Sem som",
+    /** A switch in the account settings, off unless the person turns it on (ADR 0280 addendum of 2026-12-07). */
+    focusMode: "Modo foco",
+    focusModeHelp: "Numa conversa, o resto do workspace fica em segundo plano até você apontar para ele.",
     browserNoticesHint: "Mesmo com a aba fechada",
     browserNoticesBlocked:
       "O navegador bloqueou os avisos. Para permitir, clique no ícone ao lado do endereço do site e ligue as notificações.",
@@ -2784,6 +2787,8 @@ export const ptBR = {
     more_other: "Mais {{count}} mensagens",
     emptyTitle: "Tudo em dia",
     emptyText: "Mensagens novas e o que espera por você aparecem aqui.",
+    /** The all-caught-up page's next step (ADR 0280 addendum of 2026-12-07). */
+    emptyAction: "Voltar para a Visão geral",
     markedAll: "Tudo marcado como lido",
   },
   /** Configurações › Apps do Orbit (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
@@ -23840,6 +23845,16 @@ export const ptBR = {
     approvals: "O que sai para os clientes espera a sua aprovação. Dá para liberar depois, quando você confiar neles.",
     approvalsPersonal:
       "O que for enviado, pago ou reservado em seu nome espera a sua aprovação. Dá para liberar depois, quando você confiar neles.",
+  },
+  /** A person's first visit to a workspace: the crew waves on the sky (`FirstArrival.tsx`, ADR 0280 addendum). */
+  firstArrival: {
+    /** `{{first}}`: the person's first name; `titleNoName` when it isn't known. */
+    title: "Boas-vindas a bordo, {{first}}",
+    titleNoName: "Boas-vindas a bordo",
+    /** `{{org}}`: the workspace's name. */
+    text: "A tripulação de {{org}} está aqui para trabalhar com você. Peça o que precisar na Visão geral ou numa conversa direta.",
+    textAlone: "Este é o {{org}}. Sua tripulação aparece aqui conforme os agentes chegam.",
+    go: "Vamos lá",
   },
   /**
    * Right after a paid Checkout (ADR 0079): the plan on, the team awake on its sky, and one way on. Only what is true

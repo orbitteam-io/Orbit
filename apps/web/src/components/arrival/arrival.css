@@ -1299,3 +1299,41 @@ html:not([data-pointer]) .arrival-have__link:focus-visible {
       ". desc desc .";
   }
 }
+
+/* ---------- a first visit: the crew waves (ADR 0280 addendum of 2026-12-07) ---------- */
+.first-arrival__hero {
+  height: 188px;
+}
+.first-arrival__crew {
+  position: absolute;
+  inset: auto 0 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+}
+.first-arrival__one {
+  display: block;
+  flex: none;
+  line-height: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* One after another, from below the sky's edge, the one in the middle last. */
+  .first-arrival__one {
+    animation: first-arrival-rise 620ms cubic-bezier(0.2, 0.9, 0.25, 1.15) both;
+    animation-delay: calc(160ms + var(--i, 0) * 110ms);
+  }
+  .first-arrival__one[data-lead] {
+    animation-delay: calc(160ms + 5 * 110ms);
+  }
+}
+@keyframes first-arrival-rise {
+  from {
+    opacity: 0;
+    transform: translateY(36px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

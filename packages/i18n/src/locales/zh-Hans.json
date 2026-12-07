@@ -2461,6 +2461,8 @@
     "soundSky": "星云",
     "soundPixel": "信号",
     "soundOff": "关闭",
+    "focusMode": "专注模式",
+    "focusModeHelp": "在对话中，工作区的其他部分会退到后面，直到你把指针移过去。",
     "browserNoticesHint": "即使关闭了标签页",
     "browserNoticesBlocked": "你的浏览器阻止了通知。要允许通知，请点击网址旁边的图标并开启通知。",
     "browserNoticesFailed": "暂时无法开启通知，请重试。",
@@ -2563,6 +2565,7 @@
     "more_other": "还有 {{count}} 条消息",
     "emptyTitle": "全部看完了",
     "emptyText": "新消息和等你处理的事项会显示在这里。",
+    "emptyAction": "返回概览",
     "markedAll": "已全部标为已读"
   },
   "appsDownload": {
@@ -22308,6 +22311,13 @@
     },
     "approvals": "发给客户的内容需要你批准。等你信任它们后，可以再放开。",
     "approvalsPersonal": "凡是以你的名义发送、付款或预订的内容，都要等你批准。等你信任它们后，可以再放开。"
+  },
+  "firstArrival": {
+    "title": "欢迎登船，{{first}}",
+    "titleNoName": "欢迎登船",
+    "text": "{{org}} 的船员在这里和你一起工作。在概览或私信里提出任何需求。",
+    "textAlone": "这里是 {{org}}。智能体加入后，你的船员会出现在这里。",
+    "go": "出发吧"
   },
   "paidMoment": {
     "on": "你的套餐已生效",

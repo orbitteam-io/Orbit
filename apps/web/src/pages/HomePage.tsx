@@ -26,7 +26,7 @@ import { latestText } from "@cyryx-orbit/client/lib/message-body";
 import { waitingParts, waitingText } from "@cyryx-orbit/client/lib/missions";
 import { allItems, waitingCardOf, widgetNoticeOf } from "@cyryx-orbit/client/lib/notifications";
 import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
-import { dayPart } from "@cyryx-orbit/client/lib/welcome";
+import { dayPart, skyHour } from "@cyryx-orbit/client/lib/welcome";
 import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@cyryx-orbit/client/lib/working";
 import { modeKey } from "@cyryx-orbit/client/lib/workspace-mode";
 import { Composer, EmptyState, GroupHeading, Icon, OrbitGlyph, PageHeader, Select, Starfield } from "@cyryx-orbit/ui";
@@ -116,10 +116,14 @@ export function HomePage() {
           .filter(Boolean)
           .join(" · ");
 
+  const hour = skyHour(new Date(now).getHours());
+
   return (
     <div className="page page--list home">
-      <div className="home__sky" aria-hidden="true">
-        <Starfield stars={64} orbits={[150, 260, 400]} center={[0.86, 0.12]} />
+      {/* The sky follows the person's hour, on this page alone (ADR 0280 addendum of 2026-12-07). */}
+      <div className="home__sky" data-hour={hour} aria-hidden="true">
+        <span className="home__light" />
+        <Starfield stars={hour === "night" ? 92 : 64} orbits={[150, 260, 400]} center={[0.86, 0.12]} />
       </div>
       <PageHeader
         title={t(`home.greeting.${dayPart(new Date(now).getHours())}`, { name: firstName(me.user.name) })}

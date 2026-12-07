@@ -2611,6 +2611,8 @@
     "soundSky": "Nebulosa",
     "soundPixel": "Señal",
     "soundOff": "Desactivados",
+    "focusMode": "Modo enfoque",
+    "focusModeHelp": "En una conversación, el resto del espacio de trabajo pasa a segundo plano hasta que lo señalas.",
     "browserNoticesHint": "Incluso con la pestaña cerrada",
     "browserNoticesBlocked": "Tu navegador las bloqueó. Para permitirlas, haz clic en el ícono junto a la dirección del sitio y activa las notificaciones.",
     "browserNoticesFailed": "No se pudieron activar las notificaciones ahora. Inténtalo de nuevo.",
@@ -2733,6 +2735,7 @@
     "more_other": "{{count}} mensajes más",
     "emptyTitle": "Todo al día",
     "emptyText": "Los mensajes nuevos y lo que te espera aparecen aquí.",
+    "emptyAction": "Volver a la visión general",
     "markedAll": "Todo marcado como leído"
   },
   "appsDownload": {
@@ -23501,6 +23504,13 @@
     },
     "approvals": "Lo que sale para los clientes espera tu aprobación. Puedes liberarlo después, cuando confíes en ellos.",
     "approvalsPersonal": "Todo lo que se envíe, se pague o se reserve a tu nombre espera tu aprobación. Puedes liberarlo después, cuando confíes en ellos."
+  },
+  "firstArrival": {
+    "title": "Te damos la bienvenida a bordo, {{first}}",
+    "titleNoName": "Te damos la bienvenida a bordo",
+    "text": "La tripulación de {{org}} está aquí para trabajar contigo. Pide lo que necesites desde la visión general o en un mensaje directo.",
+    "textAlone": "Esto es {{org}}. Tu tripulación aparece aquí a medida que llegan los agentes.",
+    "go": "Vamos"
   },
   "paidMoment": {
     "on": "Tu plan está activo",
