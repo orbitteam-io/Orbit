@@ -194,6 +194,19 @@ describe("HTTP client (real endpoints)", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]?.url).toBe(`${org}/credentials`);
   });
+
+  test("the web client says the language the page shows, so a code or request mailed signed out comes in it", async () => {
+    const { fetch, calls } = fakeFetch({
+      [`POST ${org}/credentials`]: { status: 201, body: { id: "k", keyHint: "7f2a" } },
+    });
+    let shown = "pt-BR";
+    const api = createApiClient({ fetch, language: () => shown });
+    await api.agents.addCredential("o1", { provider: "anthropic", label: "x", apiKey: "k" });
+    shown = "es";
+    await api.agents.addCredential("o1", { provider: "anthropic", label: "x", apiKey: "k" });
+    const said = calls.map((c) => (c.init.headers as Record<string, string> | undefined)?.["accept-language"]);
+    expect(said).toEqual(["pt-BR", "es"]);
+  });
 });
 
 describe("HTTP client: approvals, connectors, scopes (phases 2 and 3)", () => {
