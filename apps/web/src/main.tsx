@@ -76,7 +76,9 @@ if (onUnknownHost()) {
 catchEarlyErrors();
 tolerateForeignDomEdits();
 dropKeylessKeyEvents();
-const api = createApiClient();
+// Each request says the language the page shows (`<html lang>`, kept by `setLocale`): what the server mails someone
+// signed out goes in the language picked on the site.
+const api = createApiClient({ language: () => document.documentElement.lang });
 const authConfig = api.account.authConfig();
 // The session and the server's facts are asked now, beside the language's file, instead of after it, the snapshot
 // and the first route: each answer is a round trip the opening no longer waits for in turn. Not while the desktop app

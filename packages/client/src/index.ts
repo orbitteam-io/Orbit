@@ -535,7 +535,22 @@ export type {
   VaultUseAction,
 } from "./vault/types";
 
-/** The client the web app uses: the real backend on the same origin (`/api/health`, `/api/app/*`). */
-export function createApiClient(options: { fetch?: FetchLike } = {}): ApiClient {
-  return createHttpApi({ fetch: options.fetch });
+/**
+ * The client the web app uses: the real backend on the same origin (`/api/health`, `/api/app/*`). With `language`,
+ * every request says the language the app shows in `Accept-Language`, as its sign-in does: what the server mails a
+ * person who isn't signed in (a code to join, a request to join) goes in the language picked on the site.
+ */
+export function createApiClient(options: { fetch?: FetchLike; language?: () => string } = {}): ApiClient {
+  const { language } = options;
+  return createHttpApi({
+    fetch: options.fetch,
+    ...(language
+      ? {
+          headers: (): Record<string, string> => {
+            const shown = language();
+            return shown ? { "accept-language": shown } : {};
+          },
+        }
+      : {}),
+  });
 }

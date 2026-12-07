@@ -149,6 +149,8 @@ export function useSessionCookie(place: string = placeKey()): string | undefined
 export function appHeaders(currentCookie: string): Record<string, string> {
   const headers: Record<string, string> = { "X-Orbit-Client": "mobile" };
   if (currentCookie) headers.Cookie = currentCookie;
+  // The app's language, as its sign-in says it: what the server mails from a request goes in the language picked here.
+  if (i18n.language) headers["Accept-Language"] = i18n.language;
   return headers;
 }
 
