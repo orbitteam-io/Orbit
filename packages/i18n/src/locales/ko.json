@@ -5242,6 +5242,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "편집",
+      "send": "내 수정본으로 보내기",
+      "hold": "길게 눌러 내 버전 보내기",
+      "cancel": "취소",
+      "hint": "{{name}}이(가) 당신의 글쓰기 방식을 배웁니다.",
+      "editedLine": "보내기 전에 {{name}}님이 편집함",
+      "editedYou": "보내기 전에 내가 편집함",
+      "editedSomeone": "보내기 전에 사람이 편집함",
+      "empty": "비워 둘 수 없습니다",
+      "field": {
+        "subject": "제목",
+        "title": "제목",
+        "body": "본문",
+        "text": "본문",
+        "message": "메시지",
+        "content": "본문",
+        "caption": "캡션",
+        "comment": "댓글",
+        "description": "설명"
+      }
+    },
     "expiredChip": "만료됨 · {{when}}",
     "canceledChip": "취소됨 · {{when}}",
     "line": {

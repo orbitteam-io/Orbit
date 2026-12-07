@@ -2718,6 +2718,13 @@ export interface Approval {
    * decides it only as an approver by role (`requesterDecides`). Null or absent: any other approval.
    */
   approvers?: { label: string; requestedByUserId: string | null; requesterDecides: boolean } | null;
+  /**
+   * "Editar antes de enviar" (ADR 0282): the fields of `params` whose words you may rewrite before approving (an
+   * email's subject and text, a post's text); absent or empty: approved or refused as asked.
+   */
+  editable?: string[];
+  /** The fields the person who approved rewrote before it went out. */
+  edited?: string[];
 }
 
 /** A kind of call the agent runs without asking, approved for good by someone who decides its approvals. */

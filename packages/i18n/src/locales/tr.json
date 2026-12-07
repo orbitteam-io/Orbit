@@ -5443,6 +5443,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Düzenle",
+      "send": "Düzenlemelerimle gönder",
+      "hold": "Kendi sürümünü göndermek için basılı tut",
+      "cancel": "İptal",
+      "hint": "{{name}} senin yazma tarzından öğrenecek.",
+      "editedLine": "Gönderilmeden önce {{name}} tarafından düzenlendi",
+      "editedYou": "Gönderilmeden önce senin tarafından düzenlendi",
+      "editedSomeone": "Gönderilmeden önce bir kişi tarafından düzenlendi",
+      "empty": "Boş olamaz",
+      "field": {
+        "subject": "Konu",
+        "title": "Başlık",
+        "body": "Metin",
+        "text": "Metin",
+        "message": "Mesaj",
+        "content": "Metin",
+        "caption": "Açıklama yazısı",
+        "comment": "Yorum",
+        "description": "Açıklama"
+      }
+    },
     "expiredChip": "Süresi doldu · {{when}}",
     "canceledChip": "İptal edildi · {{when}}",
     "line": {

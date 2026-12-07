@@ -13386,6 +13386,60 @@
   "ask.bar.see": {
     "value": "See"
   },
+  "approval.edit.start": {
+    "value": "Edit"
+  },
+  "approval.edit.send": {
+    "value": "Send with my edits"
+  },
+  "approval.edit.hold": {
+    "value": "Hold to send my version"
+  },
+  "approval.edit.cancel": {
+    "value": "Cancel"
+  },
+  "approval.edit.hint": {
+    "value": "{{name}} will learn from how you write."
+  },
+  "approval.edit.editedLine": {
+    "value": "Edited by {{name}} before it went out"
+  },
+  "approval.edit.editedYou": {
+    "value": "Edited by you before it went out"
+  },
+  "approval.edit.editedSomeone": {
+    "value": "Edited by a person before it went out"
+  },
+  "approval.edit.empty": {
+    "value": "This can't be empty"
+  },
+  "approval.edit.field.subject": {
+    "value": "Subject"
+  },
+  "approval.edit.field.title": {
+    "value": "Title"
+  },
+  "approval.edit.field.body": {
+    "value": "Text"
+  },
+  "approval.edit.field.text": {
+    "value": "Text"
+  },
+  "approval.edit.field.message": {
+    "value": "Message"
+  },
+  "approval.edit.field.content": {
+    "value": "Text"
+  },
+  "approval.edit.field.caption": {
+    "value": "Caption"
+  },
+  "approval.edit.field.comment": {
+    "value": "Comment"
+  },
+  "approval.edit.field.description": {
+    "value": "Description"
+  },
   "approval.expiredChip": {
     "value": "Expired · {{when}}"
   },

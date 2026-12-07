@@ -21,6 +21,7 @@ export * from "./ai-intent";
 export * from "./ai-status";
 export * from "./appearance";
 export * from "./approval-covers";
+export * from "./approval-edits";
 export * from "./approval-requests";
 export * from "./approval-rules";
 export * from "./approvals";

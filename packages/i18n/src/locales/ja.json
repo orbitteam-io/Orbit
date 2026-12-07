@@ -5244,6 +5244,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "編集",
+      "send": "編集内容で送信",
+      "hold": "長押しで自分の版を送信",
+      "cancel": "キャンセル",
+      "hint": "{{name}} はあなたの書き方から学びます。",
+      "editedLine": "送信前に {{name}} が編集",
+      "editedYou": "送信前にあなたが編集",
+      "editedSomeone": "送信前に人が編集",
+      "empty": "空にはできません",
+      "field": {
+        "subject": "件名",
+        "title": "タイトル",
+        "body": "本文",
+        "text": "本文",
+        "message": "メッセージ",
+        "content": "本文",
+        "caption": "キャプション",
+        "comment": "コメント",
+        "description": "説明"
+      }
+    },
     "expiredChip": "期限切れ · {{when}}",
     "canceledChip": "キャンセル済み · {{when}}",
     "line": {

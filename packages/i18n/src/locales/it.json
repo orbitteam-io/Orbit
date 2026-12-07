@@ -5655,6 +5655,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Modifica",
+      "send": "Invia con le mie modifiche",
+      "hold": "Tieni premuto per inviare la tua versione",
+      "cancel": "Annulla",
+      "hint": "{{name}} imparerà dal tuo modo di scrivere.",
+      "editedLine": "Modificato da {{name}} prima dell’invio",
+      "editedYou": "Modificato da te prima dell’invio",
+      "editedSomeone": "Modificato da una persona prima dell’invio",
+      "empty": "Non può essere vuoto",
+      "field": {
+        "subject": "Oggetto",
+        "title": "Titolo",
+        "body": "Testo",
+        "text": "Testo",
+        "message": "Messaggio",
+        "content": "Testo",
+        "caption": "Didascalia",
+        "comment": "Commento",
+        "description": "Descrizione"
+      }
+    },
     "expiredChip": "Scaduta · {{when}}",
     "canceledChip": "Annullata · {{when}}",
     "line": {

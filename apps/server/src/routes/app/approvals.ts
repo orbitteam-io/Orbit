@@ -160,6 +160,13 @@ export const Approval = z
       description:
         "Still waiting, and plain enough to approve along with others in one tap: a connected app's named action that is no merge, deploy, send, delete or payment and runs nothing its input says. The server alone decides it (`…/approvals/decide` with `only`).",
     }),
+    editable: z.array(z.string()).openapi({
+      description:
+        "Fields of `params` whose words the caller may rewrite before approving (`edits` on approve, ADR 0282): an email's subject and text, a post's text. Empty: approved or refused as asked.",
+    }),
+    edited: z.array(z.string()).openapi({
+      description: "Fields the person who approved rewrote before it went out (ADR 0282).",
+    }),
   })
   .openapi("Approval");
 
@@ -223,6 +230,10 @@ const Approve = Decision.extend({
   always: z.boolean().optional().openapi({
     description:
       "Also approve this kind for good (only where `approveAlways` is set, else 409 `approval.always_unavailable`).",
+  }),
+  edits: z.record(z.string(), z.string().max(100_000)).optional().openapi({
+    description:
+      "The person's words in place of the agent's, by field (only fields in `editable`, else 400 `approval.not_editable`): the action runs with them (ADR 0282).",
   }),
 });
 
@@ -342,7 +353,8 @@ export function approvalRoutes(deps: AppDeps) {
       }),
       async (c) => {
         const { orgId, approvalId } = c.req.valid("param");
-        const input: { reason?: string; always?: boolean; via?: string } = c.req.valid("json");
+        const input: { reason?: string; always?: boolean; via?: string; edits?: Record<string, string> } =
+          c.req.valid("json");
         const view = await decideApproval(
           {
             db,
@@ -352,7 +364,13 @@ export function approvalRoutes(deps: AppDeps) {
           c.get("user").id,
           orgId,
           approvalId,
-          { decision, reason: input.reason, always: decision === "approve" && input.always === true, via: input.via },
+          {
+            decision,
+            reason: input.reason,
+            always: decision === "approve" && input.always === true,
+            via: input.via,
+            ...(decision === "approve" && input.edits ? { edits: input.edits } : {}),
+          },
         );
         deps.wakeWorkers?.();
         return c.json(view, 200);

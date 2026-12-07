@@ -5243,6 +5243,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "编辑",
+      "send": "按我的修改发送",
+      "hold": "按住以发送你的版本",
+      "cancel": "取消",
+      "hint": "{{name}} 会学习你的写作方式。",
+      "editedLine": "发送前由 {{name}} 编辑",
+      "editedYou": "发送前由你编辑",
+      "editedSomeone": "发送前由一个人编辑",
+      "empty": "不能为空",
+      "field": {
+        "subject": "主题",
+        "title": "标题",
+        "body": "正文",
+        "text": "正文",
+        "message": "消息",
+        "content": "正文",
+        "caption": "说明文字",
+        "comment": "评论",
+        "description": "描述"
+      }
+    },
     "expiredChip": "已过期 · {{when}}",
     "canceledChip": "已取消 · {{when}}",
     "line": {

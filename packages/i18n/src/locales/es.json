@@ -5643,6 +5643,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Editar",
+      "send": "Enviar con mis cambios",
+      "hold": "Mantén pulsado para enviar tu versión",
+      "cancel": "Cancelar",
+      "hint": "{{name}} aprenderá de tu forma de escribir.",
+      "editedLine": "Editado por {{name}} antes de enviarse",
+      "editedYou": "Editado por ti antes de enviarse",
+      "editedSomeone": "Editado por una persona antes de enviarse",
+      "empty": "No puede quedar vacío",
+      "field": {
+        "subject": "Asunto",
+        "title": "Título",
+        "body": "Texto",
+        "text": "Texto",
+        "message": "Mensaje",
+        "content": "Texto",
+        "caption": "Pie de foto",
+        "comment": "Comentario",
+        "description": "Descripción"
+      }
+    },
     "expiredChip": "Vencida · {{when}}",
     "canceledChip": "Cancelada · {{when}}",
     "line": {

@@ -5262,6 +5262,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Edit",
+      "send": "Kirim dengan editan saya",
+      "hold": "Tahan untuk mengirim versi Anda",
+      "cancel": "Batal",
+      "hint": "{{name}} akan belajar dari cara Anda menulis.",
+      "editedLine": "Diedit oleh {{name}} sebelum dikirim",
+      "editedYou": "Diedit oleh Anda sebelum dikirim",
+      "editedSomeone": "Diedit oleh seseorang sebelum dikirim",
+      "empty": "Tidak boleh kosong",
+      "field": {
+        "subject": "Subjek",
+        "title": "Judul",
+        "body": "Teks",
+        "text": "Teks",
+        "message": "Pesan",
+        "content": "Teks",
+        "caption": "Keterangan",
+        "comment": "Komentar",
+        "description": "Deskripsi"
+      }
+    },
     "expiredChip": "Kedaluwarsa · {{when}}",
     "canceledChip": "Dibatalkan · {{when}}",
     "line": {

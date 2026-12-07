@@ -20,6 +20,7 @@ import {
   sql,
 } from "@cyryx-orbit/db";
 import { type ActiveCover, activeCoversFrom, activeCoversTo } from "./approval-covers";
+import { applyEdits, editableFields } from "./approval-edits";
 import { resumeHeldRuns, wakeLine } from "./approval-order";
 import { addApprovalRules, addRoutineOwnActions, type RememberedKind, rememberedKindOf } from "./approval-rules";
 import { queueApprovalsDigest } from "./approvals-digest";
@@ -41,9 +42,9 @@ import { toolPrefixOfConnection } from "./connectors/connections";
 import { isCustom } from "./connectors/custom";
 import { exposedToolName } from "./connectors/mcp";
 import { auditLabel } from "./connectors/personal";
-import { learnFromRefusal } from "./context/feedback";
+import { learnFromEdits, learnFromRefusal } from "./context/feedback";
 import type { MemoryJudging } from "./context/items";
-import { ConflictError, ForbiddenError, NotFoundError } from "./errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishChannelEvent, publishUserEvent } from "./events";
 import { type MailPreview, parseMailDetail, withoutReplyPrefix } from "./mail/preview";
 import { notifyApproval, notifyNewcomers, resolveApprovalNotifications } from "./notification-producers";
@@ -53,7 +54,16 @@ import { quietEnd, withMootRequest } from "./parked-asks";
 import { maySql, type RolePermission } from "./permissions";
 import { accountInUse } from "./standing";
 import { fileConversationReaderSql, taskReaderSql } from "./task-access";
-import { AHEAD_GRACE_MS, type Approval, asksByChoice, isSensitive, readsSqlOnly, routineCall } from "./tools/gateway";
+import {
+  AHEAD_GRACE_MS,
+  APPROVAL_DETAIL_CHARS,
+  type Approval,
+  actionHash,
+  asksByChoice,
+  isSensitive,
+  readsSqlOnly,
+  routineCall,
+} from "./tools/gateway";
 import { canonicalJson } from "./tools/json-schema";
 import { REQUEST_PERMISSION_TOOL } from "./tools/permission";
 import type { ApprovalOrigin } from "./tools/run-policy";
@@ -162,6 +172,12 @@ export interface ApprovalView {
    * so: `decideApprovals` with `only: "routine"` decides nothing else.
    */
   routine: boolean;
+  /**
+   * "Editar antes de enviar" (ADR 0282): the fields whose words the person asking may rewrite before approving
+   * (empty: approved or refused as asked), and the ones the person who approved rewrote.
+   */
+  editable: string[];
+  edited: string[];
 }
 
 /** What the approval row alone doesn't say: the connector, the issue (and, for one, the trail). */
@@ -574,6 +590,8 @@ export const approvalView = (a: Approval, canDecide = false, routine = false): A
       }
     : null,
   routine,
+  editable: canDecide ? editableFields(a) : [],
+  edited: a.edits ? Object.keys(a.edits.fields) : [],
 });
 
 /** What "Aprovar sempre" would keep for an approval: the kind the gateway offered on it (`rememberKinds`). */
@@ -1042,9 +1060,19 @@ export async function decideApproval(
   orgId: string,
   approvalId: string,
   /** `via`: the card message it was decided from (the audit's "via", `approvalCardVia`). */
-  input: { decision: "approve" | "refuse"; reason?: string; always?: boolean; via?: string },
+  /** `edits`: the words the person rewrote before approving, by field (`editableFields`, ADR 0282). */
+  input: {
+    decision: "approve" | "refuse";
+    reason?: string;
+    always?: boolean;
+    via?: string;
+    edits?: Record<string, unknown>;
+  },
 ): Promise<ApprovalView> {
   const { db } = deps;
+  const hasEdits = !!input.edits && Object.keys(input.edits).length > 0;
+  if (hasEdits && input.decision !== "approve")
+    throw new ValidationError("Only an approval goes out with edits", "approval.edit_invalid");
   const at = deps.now?.() ?? new Date();
   const [current] = await db
     .select()
@@ -1082,12 +1110,27 @@ export async function decideApproval(
     const [row] = await tx.select().from(approvals).where(eq(approvals.id, approvalId)).for("update");
     if (row?.status !== "pending") return { error: "This request was already decided" as const };
     const expired = row.expiresAt <= at;
+    // The person's words go out in place of the agent's: the action is bound to them from here (its hash).
+    const edited = !expired && hasEdits ? applyEdits(row, input.edits ?? {}, actorId, at, APPROVAL_DETAIL_CHARS) : null;
     const [updated] = await tx
       .update(approvals)
       .set(
         expired
           ? { status: "expired" }
           : {
+              ...(edited
+                ? {
+                    params: edited.params,
+                    detail: edited.detail,
+                    edits: edited.edits,
+                    actionHash: actionHash({
+                      tool: row.tool,
+                      scope: row.scope,
+                      connectionId: row.connectionId,
+                      params: edited.params,
+                    }),
+                  }
+                : {}),
               status: input.decision === "approve" ? "approved" : "refused",
               decidedByUserId: actorId,
               decidedForUserId: forUserId,
@@ -1140,6 +1183,8 @@ export async function decideApproval(
   if (outcome.error || !outcome.row) throw new ConflictError(outcome.error ?? "approval vanished");
   // A refusal (with its reason) becomes an outcome and a lesson for the agent.
   if (outcome.row.status === "refused") await learnFromRefusal(deps, outcome.row).catch(() => null);
+  // An edit teaches it how this person writes.
+  if (outcome.row.edits) await learnFromEdits(deps, outcome.row).catch(() => null);
   // The person who decided may decide it: an action they approved ahead, they may still withdraw.
   const [view = approvalView(outcome.row, true)] = await viewsOf(db, [outcome.row], () => true, false, actorId);
   return view;
