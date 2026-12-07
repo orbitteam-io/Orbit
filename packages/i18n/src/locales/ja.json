@@ -6248,6 +6248,7 @@
           "codexCodeText": "ChatGPT のページでこのコードを入力し、Continue をクリックしてください。ここは自動で完了します。",
           "codexStuck": "ChatGPT のページで止まっていますか？Continue がグレーのままなら、手順 1 がまだオフです。オンにして、もう一度 Continue をクリックしてください。",
           "codexStuckPage": "ChatGPT のページが開かない、または別のブラウザーで開きましたか？開いた場所でサインインするか、コードを使ってください。",
+          "pasteStuck": "{{brand}} のページでサインインしましたか？最後にコードが表示されます。コピーして上に貼り付けてください。ページが閉じた場合は、もう一度開いてください。",
           "geminiEnterprise": "代わりにGemini Enterpriseを使う",
           "geminiPersonal": "代わりに個人のGoogleアカウントを使う",
           "cursorKey": "代わりにCursorのAPIキーを使う",

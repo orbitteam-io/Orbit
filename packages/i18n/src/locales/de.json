@@ -6522,6 +6522,7 @@
           "codexCodeText": "Gib diesen Code auf der Seite von ChatGPT ein und klicke auf Continue. Hier geht es dann von selbst weiter.",
           "codexStuck": "Hängst du auf der Seite von ChatGPT fest? Bleibt Continue grau, ist Schritt 1 noch aus. Schalte ihn ein und klicke dort erneut auf Continue.",
           "codexStuckPage": "Die Seite von ChatGPT hat sich nicht geöffnet, oder in einem anderen Browser? Melde dich dort an, wo sie aufging, oder nutze einen Code.",
+          "pasteStuck": "Auf der Seite von {{brand}} angemeldet? Am Ende zeigt sie einen Code. Kopiere ihn und füge ihn oben ein. Wurde die Seite geschlossen, öffne sie erneut.",
           "geminiEnterprise": "Stattdessen Gemini Enterprise verwenden",
           "geminiPersonal": "Stattdessen ein privates Google-Konto verwenden",
           "cursorKey": "Stattdessen einen Cursor-API-Schlüssel verwenden",

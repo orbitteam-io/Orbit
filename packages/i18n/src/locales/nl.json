@@ -6540,6 +6540,7 @@
           "codexCodeText": "Typ deze code op de pagina van ChatGPT en klik op Continue. Hier rondt het vanzelf af.",
           "codexStuck": "Vast op de pagina van ChatGPT? Blijft Continue grijs, dan staat stap 1 nog uit. Zet hem aan en klik daar opnieuw op Continue.",
           "codexStuckPage": "Ging de pagina van ChatGPT niet open, of in een andere browser? Log in waar hij openging, of gebruik een code.",
+          "pasteStuck": "Ingelogd op de pagina van {{brand}}? Aan het eind toont die een code. Kopieer die en plak hem hierboven. Is de pagina gesloten, open hem dan opnieuw.",
           "geminiEnterprise": "Gebruik liever Gemini Enterprise",
           "geminiPersonal": "Gebruik liever een persoonlijk Google-account",
           "cursorKey": "Gebruik liever een Cursor-API-sleutel",
