@@ -157,8 +157,12 @@ describe("the look's pieces", () => {
   });
 
   test("the installers' end and title wrap beside their mark on a narrow terminal", () => {
+    // A terminal that draws the frame's lines: on a Linux console (TERM=linux) the frame is ASCII, its own test.
     const run = (call: string) =>
-      spawnSync("sh", ["-c", `${TERM_SH}\nt_init 1; T_FRAME=1 T_COLS=40 T_FOLD=1; ${call}`], { encoding: "utf8" });
+      spawnSync("sh", ["-c", `${TERM_SH}\nt_init 1; T_FRAME=1 T_COLS=40 T_FOLD=1; ${call}`], {
+        encoding: "utf8",
+        env: { ...process.env, TERM: "xterm-256color" },
+      });
     const intro = run('t_intro "install plan (--plan: nothing runs)"');
     expect(intro.stdout).toBe("┌  Orbit install plan (--plan:\n│  nothing runs)\n│\n");
     const said = "Nothing ran. For the setup's own plan, run its command above with --dry-run.";
