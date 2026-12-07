@@ -2597,6 +2597,28 @@
     "localOnlyHow": "그 컴퓨터의 Orbit 앱에서 설정 › 이 {{device}}의 서버의 휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요.",
     "localOnlyHere": "휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "WhatsApp의 나만의 채팅에서 {{assistant}}와 대화하세요.",
+      "connect": "연결",
+      "waiting": "마치려면 WhatsApp에서 {{assistant}}에게 메시지를 보내세요",
+      "refused": "WhatsApp이 더 이상 키를 받지 않아요. 새 키를 붙여 넣으세요.",
+      "newKey": "새 키 붙여 넣기"
+    },
+    "link": {
+      "stepCreate": "WhatsApp에서 설정 › 에이전트를 열고 에이전트를 추가하세요. 이름은 {{assistant}}(으)로 하세요.",
+      "stepKey": "에이전트 채팅을 열고 이름을 탭한 뒤 API 키를 복사하세요.",
+      "stepPaste": "여기에 키를 붙여 넣으세요.",
+      "keyLabel": "API 키",
+      "keyPlaceholder": "키 붙여 넣기",
+      "privacy": "이 에이전트에는 나만 쓸 수 있어요. WhatsApp은 에이전트와의 채팅을 종단 간 암호화하지 않아요.",
+      "help": "WhatsApp 에이전트 작동 방식",
+      "connect": "연결",
+      "taken": "이 WhatsApp 에이전트는 다른 Orbit 계정에 연결되어 있어요. 먼저 그쪽에서 연결을 해제하세요.",
+      "doneTitle": "WhatsApp이 연결되었어요",
+      "doneText": "거기서 {{assistant}}에게 메시지를 보내세요. 이제부터 WhatsApp으로 답해요."
+    }
+  },
   "surface": {
     "link": {
       "consent": "Orbit의 {{assistant}}이(가) {{surface}}에서 워크스페이스에 관한 메시지를 보낼 수 있고, 급한 일이 있고 허락했을 때만 전화해요. 끄려면 stop이라고 보내세요.",
@@ -15992,6 +16014,12 @@
       "targetHasPlan": "그 워크스페이스에는 이미 요금제가 있어요. 새로고침해서 지금 상태를 확인하세요.",
       "targetDeleting": "그 워크스페이스는 삭제 중이에요. 먼저 복원하거나 다른 곳을 고르세요."
     },
+    "whatsapp": {
+      "keyShape": "WhatsApp 에이전트 키가 아니에요. 에이전트 채팅 정보에서 다시 복사하세요.",
+      "keyRefused": "WhatsApp이 이 키를 받지 않았어요. 에이전트 채팅 정보에서 새 키를 만들어 붙여 넣으세요.",
+      "keyInUse": "다른 앱이 이 WhatsApp 에이전트를 읽고 있어요. 그쪽에서 멈추거나 새 키를 만드세요.",
+      "unreachable": "WhatsApp이 응답하지 않았어요. 1분 뒤에 다시 시도하세요."
+    },
     "surface": {
       "off": "채팅 앱 연결이 꺼졌어요. 새로고침해서 지금 설정을 확인하세요.",
       "notAllowed": "채팅 앱 연결은 아직 내 계정에 열리지 않았어요. 열릴 때까지 여기 앱을 계속 사용하세요.",
@@ -19683,6 +19711,7 @@
       "issue_work_start": "작업 #{{number}}을(를) 진행해 주세요.",
       "issue_taken": "작업 #{{number}}을(를) 맡았어요.",
       "surfaceUnlinked": "{{surface}}은(는) 신원이 바뀌어 연결이 해제되었습니다. 본인이라면 설정에서 다시 연결하세요.",
+      "surfaceOpenInApp": "Orbit에서 열기: {{url}}",
       "surfaceVoiceDropped": "그 음성 메시지를 알아듣지 못했어요. 다시 보내거나 글로 써 주실래요?",
       "done": "완료했어요.",
       "no_reply": "AI가 답장을 쓰지 않고 차례를 끝냈어요. 바뀐 내용은 아래에 있어요. 답을 다시 요청하세요.",

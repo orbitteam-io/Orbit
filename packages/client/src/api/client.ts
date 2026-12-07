@@ -402,6 +402,8 @@ import type {
   WaitingList,
   WebhookProvider,
   WebhookSetup,
+  WhatsAppLink,
+  WhatsAppStatus,
   WifiIphones,
   WifiPairing,
   WikiBulkFailed,
@@ -615,6 +617,14 @@ export interface ApiClient {
     setNudge(linkId: string, input: Partial<SurfaceNudge>): Promise<SurfaceNudge>;
     /** Chooses my PIN (ADR 0226), replacing any. `surface.pin_shape` (400), `surface.link_gone` (404), `rate_limited`. */
     setPin(linkId: string, pin: string): Promise<void>;
+    /** Whether the server carries WhatsApp's agents (ADR 0281), and my link there. */
+    whatsapp(): Promise<WhatsAppStatus>;
+    /**
+     * Links the WhatsApp agent whose key I pasted, answering in `orgId`, replacing my earlier one.
+     * `whatsapp.key_shape` or `whatsapp.key_refused` (400), `surface.off` (404), `whatsapp.key_in_use`,
+     * `whatsapp.unreachable`, `surface.taken` or `surface.no_assistant` (409), `rate_limited` (429).
+     */
+    linkWhatsApp(orgId: string, apiKey: string): Promise<WhatsAppLink>;
     /** "Not you? Unlink it" from the "linked" email: no session needed. `surface.undo_gone` (404), `rate_limited` (429). */
     undo(token: string): Promise<{ unlinked: boolean; surface: string; display: string | null }>;
     /**

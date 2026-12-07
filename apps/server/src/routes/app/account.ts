@@ -86,6 +86,7 @@ import {
   WORKSPACE_MODES,
   waitingInvitations,
   wallpaperPhotoFile,
+  whatsappOn,
   workspaceContents,
   workspaceDeletions,
   workspaceMode,
@@ -490,6 +491,10 @@ export function accountRoutes(deps: AppDeps) {
               description:
                 "An outside chat surface is bridged (`SURFACE_BRIDGE_TOKEN`, ADR 0187). Whether this account may link it is `GET /api/app/me/surface-links`'s `allowed`.",
             }),
+            whatsapp: z.boolean().openapi({
+              description:
+                "People may talk to their workspace's assistant from WhatsApp's own agents (`WHATSAPP_AGENTS`, ADR 0281): `GET /api/app/me/whatsapp`.",
+            }),
             host: z
               .object({
                 name: z.string(),
@@ -537,6 +542,7 @@ export function accountRoutes(deps: AppDeps) {
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),
           surface: surfaceOn() !== null,
+          whatsapp: whatsappOn(),
           localOnly: localOnly(config),
           host: look && {
             name: look.name,

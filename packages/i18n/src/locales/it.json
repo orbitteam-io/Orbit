@@ -2769,6 +2769,28 @@
     "localOnlyHow": "Nell'app Orbit di quel computer, attiva Raggiungilo dal telefono e dai colleghi in Impostazioni › Server su questo {{device}}. Poi torna qui.",
     "localOnlyHere": "Attiva Raggiungilo dal telefono e dai colleghi. Poi torna qui."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "Parla con {{assistant}} da WhatsApp, in una chat tutta tua.",
+      "connect": "Collega",
+      "waiting": "Scrivi a {{assistant}} su WhatsApp per finire",
+      "refused": "WhatsApp non accetta più la chiave. Incollane una nuova.",
+      "newKey": "Incolla una nuova chiave"
+    },
+    "link": {
+      "stepCreate": "In WhatsApp, apri Impostazioni › Agenti e aggiungi un agente. Chiamalo {{assistant}}.",
+      "stepKey": "Apri la chat dell'agente, tocca il suo nome e copia la chiave API.",
+      "stepPaste": "Incolla qui la chiave.",
+      "keyLabel": "Chiave API",
+      "keyPlaceholder": "Incolla la chiave",
+      "privacy": "Solo tu puoi scrivere a questo agente. WhatsApp non cifra end-to-end le chat con gli agenti.",
+      "help": "Come funzionano gli agenti di WhatsApp",
+      "connect": "Collega",
+      "taken": "Questo agente WhatsApp è collegato a un altro account Orbit. Scollegalo prima lì.",
+      "doneTitle": "WhatsApp è collegato",
+      "doneText": "Scrivi a {{assistant}} lì. Da ora ti risponde su WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} di Orbit può scriverti su {{surface}} riguardo ai tuoi spazi di lavoro, e chiamarti solo quando qualcosa è urgente e tu lo permetti. Scrivi stop per disattivarlo.",
@@ -17237,6 +17259,12 @@
       "targetHasPlan": "Quello spazio di lavoro ha già un piano. Ricarica per vedere i tuoi spazi di lavoro come sono ora.",
       "targetDeleting": "Quello spazio di lavoro è in fase di eliminazione. Ripristinalo prima, o scegline un altro."
     },
+    "whatsapp": {
+      "keyShape": "Questa non è una chiave di un agente WhatsApp. Copiala di nuovo dalle info della chat dell'agente.",
+      "keyRefused": "WhatsApp non ha accettato questa chiave. Creane una nuova nelle info della chat dell'agente e incollala.",
+      "keyInUse": "Un'altra app sta leggendo questo agente WhatsApp. Fermala lì o crea una nuova chiave.",
+      "unreachable": "WhatsApp non ha risposto. Riprova tra un minuto."
+    },
     "surface": {
       "off": "Il collegamento delle app di chat è stato disattivato. Ricarica per vedere le impostazioni come sono ora.",
       "notAllowed": "Collegare un'app di chat non è ancora disponibile per il tuo account. Continua a usare l'app qui finché non si apre.",
@@ -21052,6 +21080,7 @@
       "issue_work_start": "Per favore, fai l'attività #{{number}}.",
       "issue_taken": "Ho preso l'attività #{{number}}.",
       "surfaceUnlinked": "{{surface}} è stato scollegato perché la sua identità è cambiata. Collegalo di nuovo nelle Impostazioni se sei stato tu.",
+      "surfaceOpenInApp": "Apri in Orbit: {{url}}",
       "surfaceVoiceDropped": "Non sono riuscito a capire quel vocale. Puoi rimandarlo o scriverlo?",
       "done": "Fatto.",
       "no_reply": "L'IA ha chiuso il suo turno senza scrivere una risposta. Quello che ha cambiato è qui sotto. Chiedile di nuovo la risposta.",

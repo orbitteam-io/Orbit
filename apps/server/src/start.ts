@@ -58,6 +58,7 @@ import {
   composioUsageHook,
   createGifKey,
   createLocalKeyWrapper,
+  createWhatsAppPoller,
   defaultEmailFrom,
   drainLocalRuns,
   EMAIL_PICTURES,
@@ -96,12 +97,14 @@ import {
   setServerLending,
   setSurface,
   setWakeAtRunStart,
+  setWhatsAppAgents,
   setWorkspaceComputers,
   shareCacheInvalidations,
   surfaceFromConfig,
   surfaceRoomFiles,
   vapidKeys,
   vapidSubject,
+  WHATSAPP_SURFACE,
   widenDmHowTos,
 } from "@cyryx-orbit/engine";
 import { type Edition, type ModuleContext, type OrbitModule, resolveAdapters } from "@cyryx-orbit/modules";
@@ -160,6 +163,17 @@ export interface StartOptions {
 }
 
 /**
+ * WhatsApp's agent chats (ADR 0281) store links as `whatsapp`: a bridge (ADR 0187) of that name keeps the name, and
+ * they stay off.
+ */
+export function whatsappAgentsOn(config: Config, log?: Logger): boolean {
+  if (config.WHATSAPP_AGENTS !== "on") return false;
+  if (surfaceFromConfig(config)?.id !== WHATSAPP_SURFACE.id) return true;
+  log?.warn("WHATSAPP_AGENTS stays off: SURFACE_NAME is WhatsApp, whose links it would share");
+  return false;
+}
+
+/**
  * The engine's process-wide switches this config sets, every one of them here: `startServer` sets them at boot, and a
  * test that boots like a given setup (the Cloud) sets them the same way.
  */
@@ -170,7 +184,9 @@ export function applyBootSwitches(config: Config, log?: Logger) {
   setMessageLinkBase(config.PUBLIC_URL);
   // The operator API's events feed records only while that API is on (ADR 0056).
   enableOperatorEvents(Boolean(config.OPERATOR_API_TOKEN));
-  setSurface(surfaceFromConfig(config));
+  const bridge = surfaceFromConfig(config);
+  setSurface(bridge);
+  setWhatsAppAgents(whatsappAgentsOn(config, log));
   // Where each workspace gets its own computer, the computers people bring are targets, never agents' homes.
   setWorkspaceComputers(config.MACHINE_PROVISIONING === "external");
   setWakeAtRunStart(config.WAKE_AT_RUN_START);
@@ -652,6 +668,7 @@ async function boot(
     approvalDigest: { publicUrl: config.PUBLIC_URL, afterHours: config.APPROVAL_REMINDER_HOURS },
     mail: { deps: engine.mail, pollSeconds: config.MAIL_POLL_SECONDS },
     connectors: engine.connectorDeps,
+    ...(whatsappAgentsOn(config) ? { whatsapp: createWhatsAppPoller(engine.whatsapp) } : {}),
     browserLive: engine.browserLive,
     desktops: engine.desktops,
     machines: engine.machineHub,
@@ -706,6 +723,7 @@ async function boot(
       chromeHub: engine.chromeHub,
       streams: engine.streams,
       talker: engine.talker,
+      whatsapp: engine.whatsapp,
       router: engine.router,
       gyroKey: engine.gyroKey,
       gifKey: gifKey ?? undefined,

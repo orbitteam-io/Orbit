@@ -10,7 +10,7 @@ import { recordOperatorEvent } from "../operator-events";
 import { getMembership } from "../organizations";
 import { personLocale } from "../requester";
 import { keplerFor, postFromKepler } from "../right-hand-proactive";
-import { surfaceOn } from "./config";
+import { anySurfaceOn, surfaceNamed, surfaceOn } from "./config";
 import { type NudgeSettings, nudgeOf } from "./nudge";
 
 /**
@@ -67,6 +67,11 @@ export function requireSurface() {
   const surface = surfaceOn();
   if (!surface) throw new NotFoundError("Outside chat surfaces are off on this server", "surface.off");
   return surface;
+}
+
+/** Some surface is on: the bridge or WhatsApp's agents. `surface.off` (404) otherwise. For a link's own settings. */
+export function requireAnySurface() {
+  if (!anySurfaceOn()) throw new NotFoundError("Outside chat surfaces are off on this server", "surface.off");
 }
 
 const changed = (deps: LinkDeps, link: Pick<SurfaceLinkRow, "id" | "orgId" | "userId">, status: SurfaceLinkStatus) =>
@@ -320,14 +325,21 @@ export async function undoSurfaceLink(
     .returning();
   for (const link of gone) await changed(deps, link, "gone");
   // What the email named, kept with the token: the link may have ended before the undo.
-  return { unlinked: gone.length > 0, surface: surfaceOn()?.name ?? "", display: undo.display };
+  return { unlinked: gone.length > 0, surface: undo.surface ?? surfaceOn()?.name ?? "", display: undo.display };
 }
 
-function undoValue(value: string): { userId: string; linkId: string; display: string | null } | null {
+function undoValue(
+  value: string,
+): { userId: string; linkId: string; display: string | null; surface: string | null } | null {
   try {
     const v = JSON.parse(value) as Record<string, unknown>;
     return typeof v.userId === "string" && typeof v.linkId === "string"
-      ? { userId: v.userId, linkId: v.linkId, display: typeof v.display === "string" ? v.display : null }
+      ? {
+          userId: v.userId,
+          linkId: v.linkId,
+          display: typeof v.display === "string" ? v.display : null,
+          surface: typeof v.surface === "string" ? v.surface : null,
+        }
       : null;
   } catch {
     return null;
@@ -338,8 +350,9 @@ function undoValue(value: string): { userId: string; linkId: string; display: st
 const shownAs = (link: SurfaceLinkRow) => link.display ?? link.profileName ?? link.externalId;
 
 /** The "linked" email with its single-use undo token, in the confirming transaction. */
-async function queueLinkedEmail(tx: Executor, publicUrl: string, link: SurfaceLinkRow) {
-  const surface = requireSurface();
+export async function queueLinkedEmail(tx: Executor, publicUrl: string, link: SurfaceLinkRow) {
+  const surface = surfaceNamed(link.surface);
+  if (!surface) return;
   const [row] = await tx
     .select({ email: users.email, locale: users.locale, orgName: organizations.name })
     .from(users)
@@ -351,7 +364,7 @@ async function queueLinkedEmail(tx: Executor, publicUrl: string, link: SurfaceLi
   await tx.insert(verifications).values({
     id: randomUUID(),
     identifier: undoId(token),
-    value: JSON.stringify({ userId: link.userId, linkId: link.id, display: shownAs(link) }),
+    value: JSON.stringify({ userId: link.userId, linkId: link.id, display: shownAs(link), surface: surface.name }),
     expiresAt: new Date(now.getTime() + SURFACE_UNDO_MS),
     createdAt: now,
     updatedAt: now,
@@ -409,9 +422,13 @@ export async function listLinks(db: Database, userId: string): Promise<SurfaceLi
   return viewsOf(db, and(eq(surfaceLinks.userId, userId), eq(surfaceLinks.surface, surface.id)));
 }
 
-/** The sender's active link on this server's surface. */
-export async function activeLink(db: Executor, externalId: string): Promise<SurfaceLinkRow | null> {
-  const surface = surfaceOn();
+/** The sender's active link on surface `surfaceId` (the bridge's by default). */
+export async function activeLink(
+  db: Executor,
+  externalId: string,
+  surfaceId: string | null = surfaceOn()?.id ?? null,
+): Promise<SurfaceLinkRow | null> {
+  const surface = surfaceNamed(surfaceId);
   if (!surface) return null;
   const [row] = await db
     .select()
@@ -426,9 +443,13 @@ export async function activeLink(db: Executor, externalId: string): Promise<Surf
   return row ?? null;
 }
 
-/** The account's active link on this server's surface. */
-export async function activeLinkOf(db: Executor, userId: string): Promise<SurfaceLinkRow | null> {
-  const surface = surfaceOn();
+/** The account's active link on surface `surfaceId` (the bridge's by default). */
+export async function activeLinkOf(
+  db: Executor,
+  userId: string,
+  surfaceId: string | null = surfaceOn()?.id ?? null,
+): Promise<SurfaceLinkRow | null> {
+  const surface = surfaceNamed(surfaceId);
   if (!surface) return null;
   const [row] = await db
     .select()
@@ -437,6 +458,18 @@ export async function activeLinkOf(db: Executor, userId: string): Promise<Surfac
       and(eq(surfaceLinks.surface, surface.id), eq(surfaceLinks.userId, userId), eq(surfaceLinks.status, "active")),
     );
   return row ?? null;
+}
+
+/**
+ * The link a message or a run names (`meta.via.linkId`), while it is active and its surface is on. What a delivery
+ * follows: the link decides which surface the reply goes out on.
+ */
+export async function activeLinkById(db: Executor, linkId: string): Promise<SurfaceLinkRow | null> {
+  const [row] = await db
+    .select()
+    .from(surfaceLinks)
+    .where(and(eq(surfaceLinks.id, linkId), eq(surfaceLinks.status, "active")));
+  return row && surfaceNamed(row.surface) ? row : null;
 }
 
 /** Caps across every sender on the surface (ADR 0187): past one, the bridge answers `surface.busy`. */

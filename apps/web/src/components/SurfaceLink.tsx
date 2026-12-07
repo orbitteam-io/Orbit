@@ -88,7 +88,7 @@ export function SurfaceMark({ name, size = 16 }: { name: string; size?: 14 | 16 
  * The built-in assistant of workspace `orgId` by name, the generic words only once its agents loaded without one, null
  * while they load: the consent line records this name, so it never shows a stand-in that may change.
  */
-function useAssistantName(orgId: string): string | null {
+export function useAssistantName(orgId: string): string | null {
   const { t } = useTranslation();
   const agents = useAgents(orgId).data;
   return agents ? (rightHandName(agents) ?? t("rightHand.labelCapitalized")) : null;
@@ -521,12 +521,12 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
 }
 
 /** Choosing the PIN in the app (ADR 0226): the signed-in session is what lets it, so a link from the chat never can. */
-function SurfacePinDialog({
+export function SurfacePinDialog({
   link,
   surface,
   onClose,
 }: {
-  link: SurfaceLink | null;
+  link: Pick<SurfaceLink, "id"> | null;
   surface: string;
   onClose: () => void;
 }) {

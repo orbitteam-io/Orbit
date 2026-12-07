@@ -167,3 +167,41 @@ export const surfacePageLinks = pgTable(
     index().on(t.createdAt),
   ],
 );
+
+/**
+ * A person's WhatsApp agent (ADR 0281): the API key they made in WhatsApp (Settings › Agents) and pasted in Orbit,
+ * sealed with the server's key wrapper and bound to its link, so ending the link ends the key. The surface link's
+ * `external_id` is a digest of the key: one chat, one person, since WhatsApp lets an agent talk only to its maker.
+ * `poll_until` is a lease: whichever process holds it polls this key, as WhatsApp allows one poller per key.
+ */
+export const whatsappAgentKeys = pgTable(
+  "whatsapp_agent_keys",
+  {
+    linkId: uuid()
+      .primaryKey()
+      .references(() => surfaceLinks.id, { onDelete: "cascade" }),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    keyCiphertext: text().notNull(),
+    keyWrappedDataKey: text().notNull(),
+    keyKekId: text().notNull(),
+    /** The key's last four characters, to tell which one is in use. */
+    keyHint: text().notNull(),
+    /** WhatsApp's cursor of the next update; null until the first poll found the head. */
+    nextOffset: integer(),
+    /** The maker's opaque `user:` id from their latest message: where replies go. Null until they first write. */
+    creatorId: text(),
+    pollUntil: timestamp({ withTimezone: true }),
+    /** Polling waits until then: after a refusal, another poller on the key, or WhatsApp asking to slow down. */
+    pausedUntil: timestamp({ withTimezone: true }),
+    /** Why the last poll failed, as the client's class (`auth`, `conflict`…), for the settings row. Null when well. */
+    lastFailure: text(),
+    failures: integer().notNull().default(0),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index().on(t.pollUntil), index().on(t.userId)],
+);

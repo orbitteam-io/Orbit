@@ -2915,6 +2915,32 @@ export const en = {
     localOnlyHere: "Turn on Reach it from your phone and teammates. Then come back here.",
   },
   /** An outside chat app linked to a person's account (ADR 0187). {{surface}} is that app's name, as the server sets it. */
+  /** WhatsApp's own agents (ADR 0281): the person makes an agent in WhatsApp and pastes its key in Orbit. */
+  whatsapp: {
+    /** Settings › Notifications › Where they arrive: WhatsApp's row. {{assistant}} is the built-in assistant by name. */
+    row: {
+      hint: "Talk with {{assistant}} from WhatsApp, in a chat of your own.",
+      connect: "Connect",
+      /** Under the row once linked, until the person's first message there: replies need it. */
+      waiting: "Send {{assistant}} a message on WhatsApp to finish",
+      refused: "WhatsApp stopped accepting the key. Paste a new one.",
+      newKey: "Paste a new key",
+    },
+    link: {
+      /** The steps follow WhatsApp's own menus: Settings › Agents, then the agent's chat info › API key. */
+      stepCreate: "In WhatsApp, open Settings › Agents and add an agent. Call it {{assistant}}.",
+      stepKey: "Open the agent's chat, tap its name and copy the API key.",
+      stepPaste: "Paste the key here.",
+      keyLabel: "API key",
+      keyPlaceholder: "Paste the key",
+      privacy: "Only you can write to this agent. WhatsApp doesn't encrypt agent chats end to end.",
+      help: "How WhatsApp agents work",
+      connect: "Connect",
+      taken: "This WhatsApp agent is linked to another Orbit account. Unlink it there first.",
+      doneTitle: "WhatsApp is connected",
+      doneText: "Send {{assistant}} a message there. It answers you on WhatsApp from now on.",
+    },
+  },
   surface: {
     link: {
       /**
@@ -17194,6 +17220,13 @@ export const en = {
       targetDeleting: "That workspace is being deleted. Restore it first, or pick another one.",
     },
     /** Linking an outside chat app (ADR 0187). The server's refusals carry no app name, so none is said. */
+    /** Linking WhatsApp's own agent with its key (ADR 0281). */
+    whatsapp: {
+      keyShape: "That isn't a WhatsApp agent key. Copy it again from the agent's chat info.",
+      keyRefused: "WhatsApp didn't accept this key. Make a new one in the agent's chat info and paste it.",
+      keyInUse: "Another app is reading this WhatsApp agent. Stop it there, or make a new key.",
+      unreachable: "WhatsApp didn't answer. Try again in a minute.",
+    },
     surface: {
       off: "Linking chat apps was turned off. Reload to see your settings as they are now.",
       notAllowed: "Linking a chat app isn't open to your account yet. Keep using the app here until it opens.",
@@ -21384,6 +21417,8 @@ export const en = {
       surfaceUnlinked:
         "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you.",
       /** A voice note sent from an outside chat surface had no words to post; the line goes back out there. */
+      /** On a reply sent to an outside chat (WhatsApp's agents, ADR 0281): a card there opens in the app. */
+      surfaceOpenInApp: "Open in Orbit: {{url}}",
       surfaceVoiceDropped: "I couldn't make out that voice note. Could you send it again, or type it?",
       /** Older messages only: a run no longer stands in for a reply the model didn't write. */
       done: "Done.",

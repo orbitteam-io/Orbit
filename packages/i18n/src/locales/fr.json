@@ -2774,6 +2774,28 @@
     "localOnlyHow": "Dans l'app Orbit de cet ordinateur, activez Y accéder depuis votre téléphone et vos collègues dans Paramètres › Serveur sur ce {{device}}. Puis revenez ici.",
     "localOnlyHere": "Activez Y accéder depuis votre téléphone et vos collègues. Puis revenez ici."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "Discute avec {{assistant}} depuis WhatsApp, dans une discussion rien qu'à toi.",
+      "connect": "Connecter",
+      "waiting": "Envoie un message à {{assistant}} sur WhatsApp pour terminer",
+      "refused": "WhatsApp n'accepte plus la clé. Colles-en une nouvelle.",
+      "newKey": "Coller une nouvelle clé"
+    },
+    "link": {
+      "stepCreate": "Dans WhatsApp, ouvre Paramètres › Agents et ajoute un agent. Appelle-le {{assistant}}.",
+      "stepKey": "Ouvre la discussion de l'agent, touche son nom et copie la clé d'API.",
+      "stepPaste": "Colle la clé ici.",
+      "keyLabel": "Clé d'API",
+      "keyPlaceholder": "Colle la clé",
+      "privacy": "Toi seul peux écrire à cet agent. WhatsApp ne chiffre pas de bout en bout les discussions avec les agents.",
+      "help": "Comment fonctionnent les agents WhatsApp",
+      "connect": "Connecter",
+      "taken": "Cet agent WhatsApp est lié à un autre compte Orbit. Dissocie-le d'abord là-bas.",
+      "doneTitle": "WhatsApp est connecté",
+      "doneText": "Envoie un message à {{assistant}} là-bas. Désormais, il te répond sur WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} d'Orbit peut vous écrire sur {{surface}} à propos de vos espaces de travail, et vous appeler seulement en cas d'urgence si vous l'autorisez. Écrivez stop pour désactiver.",
@@ -17217,6 +17239,12 @@
       "targetHasPlan": "Cet espace de travail a déjà un abonnement. Recharge pour voir tes espaces de travail tels qu'ils sont.",
       "targetDeleting": "Cet espace de travail est en cours de suppression. Restaure-le d'abord, ou choisis-en un autre."
     },
+    "whatsapp": {
+      "keyShape": "Ce n'est pas une clé d'agent WhatsApp. Copie-la à nouveau depuis les infos de la discussion de l'agent.",
+      "keyRefused": "WhatsApp n'a pas accepté cette clé. Crées-en une nouvelle dans les infos de la discussion de l'agent et colle-la.",
+      "keyInUse": "Une autre app lit cet agent WhatsApp. Arrête-la là-bas ou crée une nouvelle clé.",
+      "unreachable": "WhatsApp n'a pas répondu. Réessaie dans une minute."
+    },
     "surface": {
       "off": "La liaison des apps de chat a été désactivée. Rechargez pour voir vos paramètres tels qu'ils sont maintenant.",
       "notAllowed": "Relier une app de chat n'est pas encore ouvert à votre compte. Continuez à utiliser l'app ici en attendant.",
@@ -21041,6 +21069,7 @@
       "issue_work_start": "Merci de faire la tâche #{{number}}.",
       "issue_taken": "A pris la tâche #{{number}}.",
       "surfaceUnlinked": "{{surface}} a été délié parce que son identité a changé. Lie-le à nouveau dans les Paramètres si c'était toi.",
+      "surfaceOpenInApp": "Ouvrir dans Orbit : {{url}}",
       "surfaceVoiceDropped": "Je n'ai pas compris ce message vocal. Tu peux le renvoyer ou l'écrire ?",
       "done": "C'est fait.",
       "no_reply": "L'IA a terminé son tour sans écrire de réponse. Ce qu'elle a modifié est ci-dessous. Redemandez-lui sa réponse.",

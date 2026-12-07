@@ -57,6 +57,7 @@ export { createOnePasswordSource } from "./vault/onepassword";
 export * from "./vault/site";
 export * from "./vault/source";
 export * from "./web-push";
+export * from "./whatsapp-agents";
 
 /**
  * Infrastructure the core talks to through interfaces, so each edition can

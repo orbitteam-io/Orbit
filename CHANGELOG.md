@@ -15,6 +15,10 @@ its page under GitHub Releases that repeats its section here. How a version is c
 - Stickers, the small scenes of runs, tools, approvals and search, the engines' portraits, the
   agent app and tab icons and the team photo draw the painted Orbis too.
 - The top bar is a live night sky band of six scenes.
+- Talk to your workspace's assistant from WhatsApp: make an agent in WhatsApp (Settings › Agents),
+  paste its API key in Settings › Notifications, and the assistant reads and answers you there,
+  with files, voice notes, a PIN for sensitive acts and the app as fallback. Off unless the
+  server sets `WHATSAPP_AGENTS=on` (ADR 0281).
 
 ### Changed
 

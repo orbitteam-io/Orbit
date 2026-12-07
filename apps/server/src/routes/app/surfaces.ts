@@ -2,10 +2,12 @@ import {
   confirmLink,
   decideOnSurfacePage,
   emailPinLink,
+  linkWhatsApp,
   listLinks,
   mintLinkCode,
   openSurfacePage,
   removeLink,
+  requireAnySurface,
   requireSurface,
   type SurfacePageView,
   setMySurfacePin,
@@ -15,6 +17,8 @@ import {
   surfaceAllowed,
   surfaceOn,
   undoSurfaceLink,
+  whatsappOn,
+  whatsappStatus,
 } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
@@ -252,7 +256,7 @@ export function surfaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { id } = c.req.valid("param");
-      requireSurface();
+      requireAnySurface();
       return c.json(await setNudge(db, c.get("user").id, id, c.req.valid("json")), 200);
     },
   );
@@ -273,7 +277,7 @@ export function surfaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { id } = c.req.valid("param");
-      requireSurface();
+      requireAnySurface();
       await removeLink(linkDeps, c.get("user").id, id);
       return c.body(null, 204);
     },
@@ -299,7 +303,7 @@ export function surfaceRoutes(deps: AppDeps) {
     async (c) => {
       const { id } = c.req.valid("param");
       const user = c.get("user");
-      requireSurface();
+      requireAnySurface();
       if (!(await adapters.rateLimiter.consume(`surface-pin-set:${user.id}`, PIN_SETS_PER_USER)).allowed) {
         return apiError(c, 429, "rate_limited", "Too many tries. Try again later.");
       }
@@ -474,6 +478,77 @@ export function surfaceRoutes(deps: AppDeps) {
       }
       const { token, pin } = c.req.valid("json");
       return c.json(await setPinFromEmail(db, token, pin), 200);
+    },
+  );
+
+  const WhatsAppLink = z
+    .object({
+      id: z.uuid(),
+      orgId: z.uuid().nullable(),
+      orgName: z.string().nullable(),
+      keyHint: z.string().openapi({ description: "The pasted key's last four characters." }),
+      display: z
+        .string()
+        .nullable()
+        .openapi({ description: "The number WhatsApp shows, once the person wrote. Shown only." }),
+      profileName: z.string().nullable().openapi({ description: "The person's WhatsApp name. Untrusted." }),
+      waitingFirstMessage: z.boolean().openapi({ description: "True until the person first writes: replies need it." }),
+      failure: z
+        .string()
+        .nullable()
+        .openapi({ description: "The last poll's failure: `auth` means WhatsApp no longer accepts the key." }),
+      confirmedAt: z.string().nullable(),
+      lastSeenAt: z.string().nullable(),
+      pinSet: z.boolean(),
+    })
+    .openapi("WhatsAppLink");
+
+  app.use("/me/whatsapp", requireSession(deps.auth));
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/me/whatsapp",
+      tags,
+      security,
+      summary: "Whether this server carries WhatsApp's agent chats, and my link there",
+      description: "ADR 0281. `on` false: no WhatsApp row in the apps.",
+      responses: {
+        200: json(z.object({ on: z.boolean(), link: WhatsAppLink.nullable() })),
+        401: errors[401],
+      },
+    }),
+    async (c) => c.json(await whatsappStatus(db, c.get("user").id), 200),
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/whatsapp",
+      tags,
+      security,
+      summary: "Link my WhatsApp agent: the API key I made in WhatsApp, answering in this workspace",
+      description:
+        "ADR 0281. WhatsApp is asked once that the key works; it then replaces my earlier WhatsApp link. The key is sealed and never shown again, only its last four characters. 10 tries an hour.",
+      request: { params: OrgParams, body: body(z.object({ apiKey: z.string().min(1).max(600) })) },
+      responses: {
+        201: json(WhatsAppLink),
+        400: errorResponse("Not a key's shape (`whatsapp.key_shape`), or WhatsApp refused it (`whatsapp.key_refused`)"),
+        401: errors[401],
+        403: errorResponse("Not a member (`forbidden`)"),
+        404: off,
+        409: errorResponse("`whatsapp.key_in_use`, `whatsapp.unreachable`, `surface.taken` or `surface.no_assistant`"),
+        429: errorResponse("Too many tries (`rate_limited`)"),
+      },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      const user = c.get("user");
+      const whatsapp = deps.extras?.whatsapp;
+      if (!whatsapp || !whatsappOn()) return apiError(c, 404, "surface.off", "WhatsApp is off on this server");
+      if (!(await adapters.rateLimiter.consume(`whatsapp-link:${user.id}`, CODES_PER_HOUR)).allowed) {
+        return apiError(c, 429, "rate_limited", "Too many tries. Try again later.");
+      }
+      return c.json(await linkWhatsApp(whatsapp, user.id, orgId, c.req.valid("json").apiKey), 201);
     },
   );
 

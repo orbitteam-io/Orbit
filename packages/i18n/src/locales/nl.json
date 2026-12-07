@@ -2687,6 +2687,28 @@
     "localOnlyHow": "Zet in de Orbit-app op die computer Bereik het vanaf je telefoon en je teamgenoten aan bij Instellingen › Server op deze {{device}}. Kom daarna hier terug.",
     "localOnlyHere": "Zet Bereik het vanaf je telefoon en je teamgenoten aan. Kom daarna hier terug."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "Praat met {{assistant}} via WhatsApp, in een eigen chat.",
+      "connect": "Koppelen",
+      "waiting": "Stuur {{assistant}} een bericht op WhatsApp om af te ronden",
+      "refused": "WhatsApp accepteert de sleutel niet meer. Plak een nieuwe.",
+      "newKey": "Nieuwe sleutel plakken"
+    },
+    "link": {
+      "stepCreate": "Open in WhatsApp Instellingen › Agents en voeg een agent toe. Noem hem {{assistant}}.",
+      "stepKey": "Open de chat van de agent, tik op zijn naam en kopieer de API-sleutel.",
+      "stepPaste": "Plak de sleutel hier.",
+      "keyLabel": "API-sleutel",
+      "keyPlaceholder": "Plak de sleutel",
+      "privacy": "Alleen jij kunt deze agent schrijven. WhatsApp versleutelt chats met agents niet end-to-end.",
+      "help": "Zo werken WhatsApp-agents",
+      "connect": "Koppelen",
+      "taken": "Deze WhatsApp-agent is gekoppeld aan een ander Orbit-account. Ontkoppel hem daar eerst.",
+      "doneTitle": "WhatsApp is gekoppeld",
+      "doneText": "Stuur {{assistant}} daar een bericht. Vanaf nu antwoordt hij je op WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} van Orbit mag je via {{surface}} berichten sturen over je werkruimtes, en je alleen bellen als iets dringend is en jij dat toestaat. Schrijf stop om dit uit te zetten.",
@@ -16703,6 +16725,12 @@
       "targetHasPlan": "Die werkruimte heeft al een abonnement. Herlaad om je werkruimtes te zien zoals ze nu zijn.",
       "targetDeleting": "Die werkruimte wordt verwijderd. Zet hem eerst terug of kies een andere."
     },
+    "whatsapp": {
+      "keyShape": "Dat is geen sleutel van een WhatsApp-agent. Kopieer hem opnieuw uit de chatinfo van de agent.",
+      "keyRefused": "WhatsApp heeft deze sleutel niet geaccepteerd. Maak een nieuwe in de chatinfo van de agent en plak hem.",
+      "keyInUse": "Een andere app leest deze WhatsApp-agent. Stop die daar of maak een nieuwe sleutel.",
+      "unreachable": "WhatsApp gaf geen antwoord. Probeer het over een minuut opnieuw."
+    },
     "surface": {
       "off": "Het koppelen van chat-apps is uitgezet. Laad opnieuw om je instellingen te zien zoals ze nu zijn.",
       "notAllowed": "Een chat-app koppelen is nog niet open voor je account. Gebruik de app hier tot het opengaat.",
@@ -20463,6 +20491,7 @@
       "issue_work_start": "Wil je taak #{{number}} doen?",
       "issue_taken": "Taak #{{number}} opgepakt.",
       "surfaceUnlinked": "{{surface}} is ontkoppeld omdat de identiteit is veranderd. Koppel het opnieuw in Instellingen als jij het was.",
+      "surfaceOpenInApp": "Openen in Orbit: {{url}}",
       "surfaceVoiceDropped": "Ik kon dat spraakbericht niet verstaan. Kun je het opnieuw sturen of typen?",
       "done": "Klaar.",
       "no_reply": "De AI beëindigde zijn beurt zonder een antwoord te schrijven. Wat hij veranderde staat hieronder. Vraag opnieuw om zijn antwoord.",

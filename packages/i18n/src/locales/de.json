@@ -2690,6 +2690,28 @@
     "localOnlyHow": "Schalte in der Orbit-App auf diesem Computer unter Einstellungen › Server auf diesem {{device}} die Option Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück.",
     "localOnlyHere": "Schalte Von deinem Handy und deinem Team erreichbar ein. Komm dann hierher zurück."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "Sprich mit {{assistant}} über WhatsApp, in einem eigenen Chat.",
+      "connect": "Verbinden",
+      "waiting": "Schreib {{assistant}} auf WhatsApp, um es abzuschließen",
+      "refused": "WhatsApp nimmt den Schlüssel nicht mehr an. Füge einen neuen ein.",
+      "newKey": "Neuen Schlüssel einfügen"
+    },
+    "link": {
+      "stepCreate": "Öffne in WhatsApp Einstellungen › Agenten und füge einen Agenten hinzu. Nenne ihn {{assistant}}.",
+      "stepKey": "Öffne den Chat des Agenten, tippe auf seinen Namen und kopiere den API-Schlüssel.",
+      "stepPaste": "Füge den Schlüssel hier ein.",
+      "keyLabel": "API-Schlüssel",
+      "keyPlaceholder": "Schlüssel einfügen",
+      "privacy": "Nur du kannst diesem Agenten schreiben. WhatsApp verschlüsselt Chats mit Agenten nicht Ende-zu-Ende.",
+      "help": "So funktionieren WhatsApp-Agenten",
+      "connect": "Verbinden",
+      "taken": "Dieser WhatsApp-Agent ist mit einem anderen Orbit-Konto verbunden. Trenne ihn dort zuerst.",
+      "doneTitle": "WhatsApp ist verbunden",
+      "doneText": "Schreib {{assistant}} dort eine Nachricht. Ab jetzt antwortet er dir auf WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} von Orbit darf dir auf {{surface}} zu deinen Workspaces schreiben und dich nur anrufen, wenn etwas dringend ist und du es erlaubst. Schreib stop, um das auszuschalten.",
@@ -16638,6 +16660,12 @@
       "targetHasPlan": "Dieser Workspace hat schon einen Tarif. Lade neu, um deine Workspaces aktuell zu sehen.",
       "targetDeleting": "Dieser Workspace wird gerade gelöscht. Stell ihn zuerst wieder her oder wähle einen anderen."
     },
+    "whatsapp": {
+      "keyShape": "Das ist kein Schlüssel eines WhatsApp-Agenten. Kopiere ihn erneut aus den Chat-Infos des Agenten.",
+      "keyRefused": "WhatsApp hat diesen Schlüssel nicht angenommen. Erstelle in den Chat-Infos des Agenten einen neuen und füge ihn ein.",
+      "keyInUse": "Eine andere App liest diesen WhatsApp-Agenten. Stoppe sie dort oder erstelle einen neuen Schlüssel.",
+      "unreachable": "WhatsApp hat nicht geantwortet. Versuch es in einer Minute noch einmal."
+    },
     "surface": {
       "off": "Das Verknüpfen von Chat-Apps wurde ausgeschaltet. Lade neu, um deine Einstellungen im aktuellen Stand zu sehen.",
       "notAllowed": "Das Verknüpfen einer Chat-App ist für dein Konto noch nicht freigegeben. Nutze bis dahin die App hier.",
@@ -20391,6 +20419,7 @@
       "issue_work_start": "Bitte erledige Aufgabe #{{number}}.",
       "issue_taken": "Aufgabe #{{number}} übernommen.",
       "surfaceUnlinked": "{{surface}} wurde getrennt, weil sich die Identität geändert hat. Verknüpfe es in den Einstellungen neu, wenn du das warst.",
+      "surfaceOpenInApp": "In Orbit öffnen: {{url}}",
       "surfaceVoiceDropped": "Ich konnte die Sprachnachricht nicht verstehen. Kannst du sie noch mal schicken oder es schreiben?",
       "done": "Fertig.",
       "no_reply": "Die KI hat ihren Zug beendet, ohne eine Antwort zu schreiben. Was sie geändert hat, steht unten. Frag noch einmal nach ihrer Antwort.",

@@ -2856,6 +2856,28 @@
     "localOnlyHow": "W aplikacji Orbit na tamtym komputerze włącz Dostęp z telefonu i dla zespołu w Ustawienia › Serwer na tym urządzeniu ({{device}}). Potem wróć tutaj.",
     "localOnlyHere": "Włącz Dostęp z telefonu i dla zespołu. Potem wróć tutaj."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "Rozmawiaj z {{assistant}} na WhatsAppie, we własnym czacie.",
+      "connect": "Połącz",
+      "waiting": "Wyślij wiadomość do {{assistant}} na WhatsAppie, aby zakończyć",
+      "refused": "WhatsApp przestał akceptować klucz. Wklej nowy.",
+      "newKey": "Wklej nowy klucz"
+    },
+    "link": {
+      "stepCreate": "W WhatsAppie otwórz Ustawienia › Agenci i dodaj agenta. Nazwij go {{assistant}}.",
+      "stepKey": "Otwórz czat agenta, dotknij jego nazwy i skopiuj klucz API.",
+      "stepPaste": "Wklej tu klucz.",
+      "keyLabel": "Klucz API",
+      "keyPlaceholder": "Wklej klucz",
+      "privacy": "Tylko ty możesz pisać do tego agenta. WhatsApp nie szyfruje czatów z agentami end-to-end.",
+      "help": "Jak działają agenci WhatsAppa",
+      "connect": "Połącz",
+      "taken": "Ten agent WhatsAppa jest połączony z innym kontem Orbit. Najpierw go tam odłącz.",
+      "doneTitle": "WhatsApp połączony",
+      "doneText": "Wyślij tam wiadomość do {{assistant}}. Od teraz odpowiada ci na WhatsAppie."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} od Orbit może pisać do ciebie na {{surface}} w sprawie twoich przestrzeni roboczych i dzwonić tylko wtedy, gdy coś jest pilne i na to pozwolisz. Napisz stop, aby to wyłączyć.",
@@ -17814,6 +17836,12 @@
       "targetHasPlan": "Ta przestrzeń robocza ma już plan. Odśwież, aby zobaczyć aktualny stan swoich przestrzeni.",
       "targetDeleting": "Ta przestrzeń robocza jest usuwana. Najpierw ją przywróć albo wybierz inną."
     },
+    "whatsapp": {
+      "keyShape": "To nie jest klucz agenta WhatsAppa. Skopiuj go ponownie z informacji o czacie agenta.",
+      "keyRefused": "WhatsApp nie przyjął tego klucza. Utwórz nowy w informacjach o czacie agenta i wklej go.",
+      "keyInUse": "Inna aplikacja odczytuje tego agenta WhatsAppa. Zatrzymaj ją tam albo utwórz nowy klucz.",
+      "unreachable": "WhatsApp nie odpowiedział. Spróbuj ponownie za minutę."
+    },
     "surface": {
       "off": "Łączenie aplikacji czatu zostało wyłączone. Odśwież stronę, aby zobaczyć aktualne ustawienia.",
       "notAllowed": "Łączenie aplikacji czatu nie jest jeszcze dostępne dla twojego konta. Do tego czasu korzystaj z aplikacji tutaj.",
@@ -21696,6 +21724,7 @@
       "issue_work_start": "Zrób proszę zadanie #{{number}}.",
       "issue_taken": "Biorę zadanie #{{number}}.",
       "surfaceUnlinked": "{{surface}} odłączono, bo zmieniła się tożsamość. Połącz ponownie w Ustawieniach, jeśli to Ty.",
+      "surfaceOpenInApp": "Otwórz w Orbit: {{url}}",
       "surfaceVoiceDropped": "Nie udało mi się zrozumieć tej wiadomości głosowej. Wyślesz ją jeszcze raz albo napiszesz?",
       "done": "Gotowe.",
       "no_reply": "AI zakończyło swoją turę bez napisania odpowiedzi. To, co zmieniło, jest poniżej. Poproś ponownie o odpowiedź.",

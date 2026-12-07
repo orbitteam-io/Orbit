@@ -54,6 +54,11 @@ const KNOWN = {
   "surface.email_unverified": "errors.surface.emailUnverified",
   "surface.pin_reset_gone": "errors.surface.pinResetGone",
   "surface.code_gone": "errors.surface.codeGone",
+  // Linking WhatsApp's own agent with its key (ADR 0281).
+  "whatsapp.key_shape": "errors.whatsapp.keyShape",
+  "whatsapp.key_refused": "errors.whatsapp.keyRefused",
+  "whatsapp.key_in_use": "errors.whatsapp.keyInUse",
+  "whatsapp.unreachable": "errors.whatsapp.unreachable",
   // A new-password link an owner can't make (ADR 0158).
   "password_link.email": "errors.passwordLink.email",
   "password_link.server_owner": "errors.passwordLink.serverOwner",

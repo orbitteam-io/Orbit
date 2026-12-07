@@ -294,6 +294,8 @@ import type {
   UsageReport,
   WaitingList,
   WebhookSetup,
+  WhatsAppLink,
+  WhatsAppStatus,
   WifiIphones,
   WifiPairing,
   WikiGraph,
@@ -754,6 +756,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<SurfaceNudge>(`/api/app/me/surface-links/${enc(linkId)}/nudge`, { method: "PATCH", json: input }),
       setPin: (linkId, pin) =>
         request<void>(`/api/app/me/surface-links/${enc(linkId)}/pin`, { method: "PUT", json: { pin } }),
+      whatsapp: () => request<WhatsAppStatus>("/api/app/me/whatsapp"),
+      linkWhatsApp: (orgId, apiKey) => request<WhatsAppLink>(`${org(orgId)}/whatsapp`, { json: { apiKey } }),
       undo: (token) =>
         request<{ unlinked: boolean; surface: string; display: string | null }>("/api/app/surface-undo", {
           json: { token },
