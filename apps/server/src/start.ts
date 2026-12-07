@@ -531,6 +531,17 @@ async function boot(
   // Set up here before: the helper again, without waiting for it.
   void engine.speechLocal?.resume();
   log.info("voice messages", { engines: engine.speech.chain().map((e) => e.id) });
+  // Meta sends the account's messages only to an app subscribed to them (ADR 0283): asked at every boot, it changes
+  // nothing once done, and a refusal is logged without stopping the server.
+  const instagramDeps = instagramSurfaceOf(config, log) ? engine.instagram : null;
+  if (instagramDeps?.instagram.subscribe) {
+    const subscribe = instagramDeps.instagram.subscribe;
+    void instagramDeps.token
+      .current()
+      .then((token) => subscribe(token))
+      .then(() => log.info("instagram messages subscribed"))
+      .catch((error: unknown) => log.warn("instagram subscription refused", { error: String(error) }));
+  }
   const vectors = engine.embeddings;
   if (config.EMBEDDINGS_PROVIDER !== "none" && !vectors) {
     const missing = config.EMBEDDINGS_PROVIDER === "voyage" ? "VOYAGE_API_KEY" : "EMBEDDINGS_URL";

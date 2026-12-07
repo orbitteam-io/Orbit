@@ -63,3 +63,14 @@ ADR 0187 already links an outside sender to an account with a code made in the a
   write to the account.
 - Instagram direct messages to a business account are not end-to-end encrypted, and the person's @username and name
   are stored on the link, as the bridge stores a sender's.
+
+## Addendum, 2026-12-07: Unified login
+
+Meta no longer offers Instagram login to new apps: an app made now gets "API setup with Unified login", whose token is
+a system-user access token for `graph.facebook.com` that never expires. With `INSTAGRAM_ACCOUNT_ID` set (the
+account's Instagram id) the client calls that host and names the account in every path (`/{id}/messages`,
+`/{id}?fields=id,username`), since `/me` there is the system user; the token refreshes nothing
+(`InstagramMessaging.unified`, `createInstagramToken` returns at once). Without it nothing changes. The webhook, its
+signature (the Meta app's secret) and the linking stay as they were. At every boot the server asks Meta to send the
+account's `messages` and `messaging_referrals` to this app (`subscribe`, `POST …/subscribed_apps`): it changes nothing
+once done, and a refusal is logged without stopping the server.

@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 /**
- * Direct messages to one Instagram professional account, this server's own (ADR 0283), through Meta's Instagram API
- * with Instagram login: the webhook's events in, text and attachments out. Meta signs each webhook body with the
+ * Direct messages to one Instagram professional account, this server's own (ADR 0283), through Meta's Instagram API:
+ * with Instagram login (`graph.instagram.com`, the account as `/me`, a token refreshed every 60 days), or with Unified
+ * login, the only way Meta offers to apps made since late 2026 (`graph.facebook.com`, the account by its id, a
+ * system-user token that never expires). The webhook's events in, text and attachments out. Meta signs each webhook body with the
  * app's secret (`X-Hub-Signature-256`). It knows nothing of Orbit: the engine decides what a message means and who
  * sent it.
  *
@@ -11,6 +13,10 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  */
 
 export const INSTAGRAM_GRAPH_URL = "https://graph.instagram.com/v25.0";
+/** Unified login's host: a system-user token works only here. */
+export const INSTAGRAM_UNIFIED_GRAPH_URL = "https://graph.facebook.com/v25.0";
+/** The webhook fields Orbit reads: messages and opened `ig.me` links. */
+export const INSTAGRAM_WEBHOOK_FIELDS = "messages,messaging_referrals";
 /** One message's longest text, in bytes of UTF-8. */
 export const INSTAGRAM_TEXT_MAX_BYTES = 1000;
 /** Where Instagram serves a received file. Nothing else is fetched from a webhook's address. */
@@ -68,8 +74,12 @@ export interface InstagramMessaging {
   me(token: string): Promise<{ id: string; username: string | null }>;
   /** A person's username and name as Instagram shows them, when Meta tells. */
   profile(token: string, igsid: string): Promise<{ username: string | null; name: string | null }>;
-  /** A fresh long-lived token for one at least a day old: its 60 days start again. */
+  /** A fresh long-lived token for one at least a day old: its 60 days start again. Instagram login only. */
   refresh(token: string): Promise<{ token: string; expiresInS: number | null }>;
+  /** Subscribes this app to the account's messages and opened links, which Meta sends only once asked. */
+  subscribe?(token: string): Promise<void>;
+  /** True with Unified login: the token never expires, so nothing refreshes it. */
+  readonly unified?: boolean;
   download(url: string, maxBytes: number): Promise<{ bytes: Uint8Array; type: string }>;
 }
 
@@ -164,10 +174,18 @@ async function errorOf(res: Response, write: boolean): Promise<InstagramError> {
   return new InstagramError("rejected", status, code, subcode);
 }
 
-/** The real client. `base` may point at a test server. */
-export function createInstagramMessaging(options: { fetch?: FetchLike; base?: string } = {}): InstagramMessaging {
+/**
+ * The real client. `accountId`: the account's Instagram id, for Unified login (on `graph.facebook.com`, where `/me` is
+ * the system user, so every path names the account). `base` may point at a test server.
+ */
+export function createInstagramMessaging(
+  options: { fetch?: FetchLike; base?: string; accountId?: string } = {},
+): InstagramMessaging {
   const doFetch: FetchLike = options.fetch ?? ((input, init) => fetch(input, init));
-  const base = (options.base ?? INSTAGRAM_GRAPH_URL).replace(/\/$/, "");
+  const account = options.accountId ?? null;
+  if (account !== null && !/^\d{1,32}$/.test(account)) throw new Error("Instagram account id must be digits");
+  const base = (options.base ?? (account ? INSTAGRAM_UNIFIED_GRAPH_URL : INSTAGRAM_GRAPH_URL)).replace(/\/$/, "");
+  const self = account ? `/${account}` : "/me";
   const call = async (
     token: string,
     path: string,
@@ -190,8 +208,9 @@ export function createInstagramMessaging(options: { fetch?: FetchLike; base?: st
     return rec(await res.json().catch(() => null));
   };
   const send = async (token: string, body: Record<string, unknown>) =>
-    str((await call(token, "/me/messages", { method: "POST", body, write: true }))?.message_id);
+    str((await call(token, `${self}/messages`, { method: "POST", body, write: true }))?.message_id);
   return {
+    ...(account ? { unified: true } : {}),
     sendText: (token, input) => send(token, { recipient: { id: input.to }, message: { text: input.text } }),
     sendAttachment: (token, input) =>
       send(token, {
@@ -199,14 +218,15 @@ export function createInstagramMessaging(options: { fetch?: FetchLike; base?: st
         message: { attachment: { type: input.type, payload: { url: input.url } } },
       }),
     async action(token, input) {
-      await call(token, "/me/messages", {
+      await call(token, `${self}/messages`, {
         method: "POST",
         body: { recipient: { id: input.to }, sender_action: input.action },
         write: true,
       });
     },
     async me(token) {
-      const body = await call(token, "/me?fields=user_id,username", { method: "GET", write: false });
+      const fields = account ? "id,username" : "user_id,username";
+      const body = await call(token, `${self}?fields=${fields}`, { method: "GET", write: false });
       const id = str(body?.user_id) ?? str(body?.id);
       if (!id) throw new InstagramError("rejected", 200, null);
       return { id, username: str(body?.username) };
@@ -216,7 +236,14 @@ export function createInstagramMessaging(options: { fetch?: FetchLike; base?: st
       const body = await call(token, `/${igsid}?fields=username,name`, { method: "GET", write: false });
       return { username: str(body?.username), name: str(body?.name) };
     },
+    async subscribe(token) {
+      await call(token, `${self}/subscribed_apps?subscribed_fields=${INSTAGRAM_WEBHOOK_FIELDS}`, {
+        method: "POST",
+        write: false,
+      });
+    },
     async refresh(token) {
+      if (account) throw new InstagramError("rejected", 400, null);
       const params = new URLSearchParams({ grant_type: "ig_refresh_token", access_token: token });
       const res = await doFetch(`${new URL(base).origin}/refresh_access_token?${params}`, {
         method: "GET",
