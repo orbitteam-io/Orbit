@@ -160,6 +160,10 @@ export async function ensureRightHand(db: Executor, orgId: string): Promise<stri
     .returning({ id: agents.id });
   if (!made) return null;
   await followOwner(db, orgId);
+  // Born with its own skills (ADR 0137 addendum of 2026-12-07), written as its owner, the system when it has none yet.
+  const { ensureRightHandSkills } = await import("./right-hand-skills");
+  const [owner] = await db.select({ id: agents.ownerUserId }).from(agents).where(eq(agents.id, made.id));
+  await ensureRightHandSkills(db, orgId, made.id, owner?.id ?? null);
   await db
     .insert(agentBudgetPeriods)
     // The month's counter exists from the start, as for any new agent (`resyncBudgetCounter`): nothing spent yet.

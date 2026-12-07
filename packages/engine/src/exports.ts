@@ -1,4 +1,17 @@
-import { and, arrayContained, asc, type Database, desc, eq, inArray, isNull, ne, or, schema } from "@cyryx-orbit/db";
+import {
+  and,
+  arrayContained,
+  asc,
+  type Database,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  ne,
+  or,
+  schema,
+  sql,
+} from "@cyryx-orbit/db";
 import { managesAgent } from "./audience";
 import { type BundleRoutine, type BundleRule, IMPORT_LIMITS, type MigrationBundle, NOTE_KINDS } from "./imports";
 import { requirePermission } from "./organizations";
@@ -110,8 +123,16 @@ export async function exportBundle(db: Database, actorId: string, orgId: string)
     db
       .select()
       .from(skills)
-      // Personal skills are their people's: they stay, as private channels do.
-      .where(and(eq(skills.orgId, orgId), isNull(skills.deletedAt), isNull(skills.ownerUserId)))
+      // Personal skills are their people's: they stay, as private channels do. The right hand's own (ADR 0137
+      // addendum of 2026-12-07) too: every workspace writes its own.
+      .where(
+        and(
+          eq(skills.orgId, orgId),
+          isNull(skills.deletedAt),
+          isNull(skills.ownerUserId),
+          sql`${skills.metadata}->>'rightHand' is null`,
+        ),
+      )
       .orderBy(asc(skills.createdAt)),
     // Private channels stay: an import would make them public, with what they're about.
     db
@@ -227,6 +248,7 @@ export async function exportBundle(db: Database, actorId: string, orgId: string)
     // A paused or finished one-off has no moment left to bring.
     else if (r.triggerType !== "once") leftOut.push({ kind: "routine", label: r.name, reason: entry });
   }
+  const exported = new Set(skillRows.map((s) => s.id));
   const versionOf = new Map(skillRows.map((s) => [s.id, s.version]));
   const nameOf = new Map(skillRows.map((s) => [s.id, s.name]));
   for (const f of files) {
@@ -250,7 +272,7 @@ export async function exportBundle(db: Database, actorId: string, orgId: string)
       instructions: a.instructions,
       model: a.model,
       appearance: a.appearance ?? {},
-      skills: skillsOn.filter((s) => s.agentId === a.id).map((s) => s.skillId),
+      skills: skillsOn.filter((s) => s.agentId === a.id && exported.has(s.skillId)).map((s) => s.skillId),
     })),
     skills: skillRows.map((s) => ({ key: s.id, markdown: skillMarkdown(s) })),
     channels: channelRows.map((c) => ({

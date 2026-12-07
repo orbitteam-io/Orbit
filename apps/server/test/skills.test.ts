@@ -65,6 +65,8 @@ test("a link holding several skills answers with them, the picked ones install, 
   };
   // Its expert playbook (ADR 0275) is on from birth beside what was installed.
   expect(its.skills.map((s) => [s.name, s.enabled])).toEqual([
+    // The right hand's own (ADR 0137 addendum of 2026-12-07), a team skill, off for this agent.
+    ["decision-rules-extractor", false],
     ["expert-generalist", true],
     ["review", true],
   ]);
@@ -115,6 +117,8 @@ test("a .zip sent in a conversation (an agent's card) installs from Drive by its
   };
   // Its expert playbook (ADR 0275) is on from birth beside what was installed.
   expect(its.skills.map((s) => [s.name, s.enabled])).toEqual([
+    // The right hand's own (ADR 0137 addendum of 2026-12-07), a team skill, off for this agent.
+    ["decision-rules-extractor", false],
     ["deploy", true],
     ["expert-generalist", true],
   ]);
