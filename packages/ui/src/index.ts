@@ -389,6 +389,7 @@ export {
   skeletonOnScreen,
   useDelayed,
 } from "./components/Skeleton";
+export { SpaceSky } from "./components/SpaceSky";
 export { PlanetOrbit, type Star, Starfield, type StarfieldProps, starRandom, starsOf } from "./components/Starfield";
 export { StepTrack, type StepTrackState, type StepTrackStep } from "./components/StepTrack";
 export {
@@ -558,6 +559,7 @@ export {
 } from "./sky/engine";
 export { FORMING_LOOP_S, formingField } from "./sky/forming";
 export { selectionSkyUrl } from "./sky/selection";
+export { createSpaceBand, SPACE_SCENES, type SpaceBand, type SpaceScene, sceneOrder, scenesAt } from "./sky/space-band";
 export { teamSky } from "./sky/team";
 export {
   agentTones,

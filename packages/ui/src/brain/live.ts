@@ -5,6 +5,7 @@
  * again when what it shows changes).
  */
 
+import { drawOrbi, onPaintedReady } from "../agent/painted";
 import { onThemeChange } from "../theme";
 import {
   BRAIN_GRID,
@@ -12,7 +13,12 @@ import {
   type BrainPortraitKind,
   type BrainPortraitState,
   drawBrain,
+  setPortraitOrbi,
 } from "./portrait.js";
+
+// The agent beside its tool is its painting (ADR 0280); portrait.js stays plain JavaScript for plain pages, so the
+// painter is handed to it here.
+setPortraitOrbi(drawOrbi);
 
 export interface LiveBrain {
   canvas: HTMLCanvasElement;
@@ -89,6 +95,10 @@ export function addLiveBrain(b: LiveBrain): () => void {
   if (!themeWatched) {
     themeWatched = true;
     onThemeChange(() => {
+      for (const one of brains) drawLiveBrain(one);
+    });
+    // And a painting coming in.
+    onPaintedReady(() => {
       for (const one of brains) drawLiveBrain(one);
     });
   }

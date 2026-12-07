@@ -26,9 +26,11 @@ import {
   WAVE_SECONDS,
 } from "../src";
 import type { Ctx2D } from "../src/agent/engine.js";
+import { setPaintedLoader } from "../src/agent/painted";
 
 afterEach(() => {
   cleanup();
+  setPaintedLoader(null);
   try {
     localStorage.clear();
   } catch {}
@@ -99,6 +101,8 @@ function recorder() {
 
 describe("the agents' stickers (ADR 0091)", () => {
   test("seven moods, each drawn with the engine's subset only, the same frame for the same moment", () => {
+    // Where no painting can come (ADR 0280) the sticker is the engine's planet, drawn whole.
+    setPaintedLoader(() => false);
     expect([...STICKER_MOODS]).toEqual(["celebrate", "love", "deal", "thinking", "wow", "dizzy", "wave"]);
     const look = { color: "amber", eyes: "round", accessory: "aurora" };
     for (const mood of STICKER_MOODS) {

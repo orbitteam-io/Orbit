@@ -837,8 +837,9 @@ html:not([data-pointer]) .team-star__link:focus-visible {
     transform: translateY(8px);
   }
 }
+/* At work the light behind the painted Orbi breathes (ADR 0280): a ring round it would read as a second orbit. */
 @keyframes team-star-pulse {
   50% {
-    box-shadow: 0 0 0 8px color-mix(in oklab, var(--tone) 14%, transparent);
+    box-shadow: 0 0 36px 2px color-mix(in oklab, var(--tone) 26%, transparent);
   }
 }

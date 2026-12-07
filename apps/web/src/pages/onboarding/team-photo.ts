@@ -1,5 +1,6 @@
 import { initialsOf, personCropFor, recipeOfUrl, renderPerson, starsOf, teamSky } from "@cyryx-orbit/ui";
-import { accessoryTop, drawAccessory, drawAgent } from "@cyryx-orbit/ui/agent/engine";
+import { drawAgent } from "@cyryx-orbit/ui/agent/engine";
+import { drawOrbi, whenPainted } from "@cyryx-orbit/ui/agent/painted";
 import { mix } from "@cyryx-orbit/ui/sky/math";
 import { fileSaver } from "@/components/artifacts/fileSaver";
 import { confettiBits, type ShellFace } from "./Shell";
@@ -250,16 +251,21 @@ function castSizes(others: number, lead: boolean) {
   return { ...sizes, width: width() };
 }
 
-/** An agent standing with its box at (x, y), side `s`, happy, in its own look: as `Avatar` draws it unframed. */
+/** An agent standing with its box at (x, y), side `s`, glad: its painting, as `Avatar` draws it unframed. */
 function drawFace(g: Ctx, face: ShellFace, x: number, y: number, s: number) {
-  const look = face.look;
-  const accessory = look?.accessory && look.accessory !== "none" ? look.accessory : undefined;
-  drawAgent(g, x, y, s, {
-    color: look?.color,
-    eyes: look?.eyes,
-    pose: { expression: "happy" },
-    cells: 16,
-    after: accessory ? (ctx, side, frame) => drawAccessory(ctx, side, accessory, frame) : undefined,
+  const color = face.look?.color;
+  const pose = { expression: "happy" as const };
+  drawOrbi(g, x, y, s, { color, pose }, () => drawAgent(g, x, y, s, { color, eyes: face.look?.eyes, pose, cells: 16 }));
+}
+
+/** The product's mark (`/logo-mark.png`, the official one): null where it can't load, and the name stands alone. */
+function markImage(): Promise<HTMLImageElement | null> {
+  if (typeof Image !== "function") return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = "/logo-mark.png";
   });
 }
 
@@ -346,6 +352,14 @@ export async function drawTeamPhoto(input: TeamPhotoInput): Promise<Blob> {
     words,
   );
   await loadFonts([fontOf(300, BRAND, fonts.brand)], WORD);
+  // The paintings come in before anything is drawn: a photo is drawn once.
+  const [mark] = await Promise.all([
+    markImage(),
+    whenPainted(
+      input.cast.map((f) => f.look?.color),
+      "l",
+    ),
+  ]);
 
   const canvas = canvasOf(W * DPR, H * DPR);
   const g = context(canvas);
@@ -353,13 +367,11 @@ export async function drawTeamPhoto(input: TeamPhotoInput): Promise<Blob> {
   g.fillStyle = RAISED;
   g.fillRect(0, 0, W, H);
 
-  // The sky holds at least the team and the bubble over the right hand and what it wears on its head, 24 under the
-  // picture's top.
+  // The sky holds at least the team and the bubble over the right hand, 24 under the picture's top.
   const [lead, ...rest] = input.cast;
   const sizes = castSizes(rest.length, Boolean(lead));
   const say = lead && input.say ? sayBox(g, fonts, input.say) : null;
-  const worn = lead ? Math.round(sizes.lead * accessoryTop(lead.look?.accessory)) : 0;
-  const least = Math.ceil((22 * K + (lead ? sizes.lead + worn : sizes.me) + (say ? 8 * K + say.h : 0) + 24) / SKY_PX);
+  const least = Math.ceil((22 * K + (lead ? sizes.lead : sizes.me) + (say ? 8 * K + say.h : 0) + 24) / SKY_PX);
   // The words, measured: 64 under the sky, 48 over the product's name. Where even the least sky leaves them too
   // little room, the lead gives up a line; the sky takes what they leave, in whole sky pixels.
   const markTop = H - 56 - MARK;
@@ -416,8 +428,8 @@ export async function drawTeamPhoto(input: TeamPhotoInput): Promise<Blob> {
     drawFace(g, face, x, ground - sizes.agent, sizes.agent);
     x += sizes.agent + sizes.gap;
   }
-  // The bubble over what the right hand wears (a halo, a beacon), never over its accessory.
-  if (leadAt && say) drawSay(g, fonts, say, leadAt.x, leadAt.y - worn, leadAt.s);
+  // The bubble right over the right hand.
+  if (leadAt && say) drawSay(g, fonts, say, leadAt.x, leadAt.y, leadAt.s);
 
   // The words under it.
   let top = skyH + 64;
@@ -432,8 +444,13 @@ export async function drawTeamPhoto(input: TeamPhotoInput): Promise<Blob> {
     }
   });
 
-  // The product's name, small: the mark and the wordmark.
-  drawAgent(g, PAD, markTop, MARK, { cells: 16 });
+  // The product's name, small: the mark and the wordmark. The mark's picture has room round its ring, so it is drawn
+  // larger than its box, centred on it.
+  if (mark) {
+    g.imageSmoothingEnabled = true;
+    const side = MARK * 1.6;
+    g.drawImage(mark, PAD + (MARK - side) / 2, markTop + (MARK - side) / 2, side, side);
+  }
   g.font = fontOf(300, BRAND, fonts.brand);
   g.fillStyle = INK;
   const nameX = PAD + MARK + 8;

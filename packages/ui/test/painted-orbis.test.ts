@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import {
+  drawOrbi,
   drawPainted,
   EYE_FACES,
   eyeLids,
@@ -9,11 +10,14 @@ import {
   orbiOf,
   orbiWayOf,
   paintedLoaded,
+  paintedPending,
   paintedReady,
   restPose,
   type Sprites,
   setPaintedLoader,
+  whenPainted,
 } from "../src/agent/painted";
+import { FADE_SECONDS, SCENE_SECONDS, SPACE_SCENES, sceneOrder, scenesAt } from "../src/sky/space-band";
 
 afterEach(() => setPaintedLoader(null));
 
@@ -146,6 +150,52 @@ describe("painted Orbis (ADR 0280)", () => {
   });
 });
 
+describe("only the painting (ADR 0280)", () => {
+  const quiet = new Proxy(
+    {},
+    { get: (_t, key) => (key === "filter" ? "none" : () => undefined), set: () => true, has: () => true },
+  ) as unknown as CanvasRenderingContext2D;
+
+  test("while a painting loads the square stays empty; the planet only where none can come", () => {
+    let state: Sprites | null | false = null;
+    const pic = {} as CanvasImageSource;
+    setPaintedLoader(() => state);
+    let planet = 0;
+    expect(paintedPending("teal")).toBe(true);
+    expect(drawOrbi(quiet, 0, 0, 40, { color: "teal" }, () => planet++)).toBe(false);
+    expect(planet).toBe(0);
+    state = false;
+    paintedLoaded();
+    expect(paintedPending("teal")).toBe(false);
+    drawOrbi(quiet, 0, 0, 40, { color: "teal" }, () => planet++);
+    expect(planet).toBe(1);
+    state = { body: pic, eyes: [pic, pic] };
+    paintedLoaded();
+    expect(drawOrbi(quiet, 0, 0, 40, { color: "teal" }, () => planet++)).toBe(true);
+    expect(planet).toBe(1);
+  });
+
+  test("a picture drawn once waits for its paintings, and never forever", async () => {
+    let state: Sprites | null = null;
+    const pic = {} as CanvasImageSource;
+    setPaintedLoader(() => state);
+    let done = false;
+    const waiting = whenPainted(["teal", "rose"]).then(() => {
+      done = true;
+    });
+    await Promise.resolve();
+    expect(done).toBe(false);
+    state = { body: pic, eyes: [pic, pic] };
+    paintedLoaded();
+    await waiting;
+    expect(done).toBe(true);
+    setPaintedLoader(() => null);
+    const start = Date.now();
+    await whenPainted(["teal"], "s", 30);
+    expect(Date.now() - start).toBeGreaterThanOrEqual(25);
+  });
+});
+
 describe("each Orbi's own ways (ADR 0280)", () => {
   test("every Orbi has faces of its own at rest, and a different rhythm", () => {
     const rhythms = new Set<number>();
@@ -163,5 +213,25 @@ describe("each Orbi's own ways (ADR 0280)", () => {
     const seen = new Set<string | undefined>();
     for (let t = 0; t < 400; t += 0.5) seen.add(restPose(t, 0.3, ORBI_WAYS.nova).expression);
     for (const face of ORBI_WAYS.nova.faces) expect(seen).toContain(face);
+  });
+});
+
+describe("the space band's scenes (ADR 0280)", () => {
+  test("the order never shows the same scene twice in a row, and every scene comes round", () => {
+    for (const seed of [1, 7, 42, 999]) {
+      const order = sceneOrder(seed, 6);
+      for (let i = 1; i < order.length; i++) expect(order[i]).not.toBe(order[i - 1]);
+      for (const scene of SPACE_SCENES) expect(order).toContain(scene);
+    }
+  });
+
+  test("one scene holds, then the next fades in over the fade", () => {
+    const order = sceneOrder(3, 4);
+    const hold = scenesAt(order, 1);
+    expect(hold.reduce((a, s) => a + s.weight, 0)).toBeCloseTo(1);
+    expect(hold.find((s) => s.weight === 1)?.scene).toBe(order[0]);
+    const mid = scenesAt(order, SCENE_SECONDS - FADE_SECONDS / 2);
+    expect(mid.length).toBe(2);
+    for (const s of mid) expect(s.weight).toBeGreaterThan(0);
   });
 });

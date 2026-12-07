@@ -30,7 +30,17 @@ import {
   SATELLITE_COLORS,
   sleepPose,
 } from "./engine.js";
-import { drawPainted, type OrbiWay, onPaintedReady, orbiWayOf, paintedReady, restPose } from "./painted";
+import {
+  drawOrbi,
+  drawPainted,
+  type OrbiWay,
+  onPaintedReady,
+  orbiWayOf,
+  paintedPending,
+  paintedReady,
+  paintedTile,
+  restPose,
+} from "./painted";
 
 export interface LiveAgent {
   canvas: HTMLCanvasElement;
@@ -342,30 +352,36 @@ export function drawLive(agent: LiveAgent, t: number) {
   const x = R.left * s;
   const y = R.top * s - hop;
   const aura = size >= AURA_MIN_SIZE;
-  if (aura && !paintedReady(typeof look.color === "string" ? look.color : undefined))
-    drawHalo(ctx, x, y, s, look.color, look.state);
-  const satellite = satelliteFor(look.state, look.seed, t, still, isDark(box));
-  const painted = drawPainted(ctx, x, y, s, {
-    color: typeof look.color === "string" ? look.color : undefined,
-    pose,
-    sleeping: look.state === "sleeping",
-    working: look.state === "thinking" || look.state === "writing",
-    satellite,
-    after: decorate(agent, t, still),
-  });
-  if (!painted)
-    drawAgent(ctx, x, y, s, {
-      color: look.color,
-      eyes: look.eyes,
-      world: look.world,
+  // A painted Orbi is the painting alone (ADR 0280): the drawn planet's halo, satellite, accessory, zz, twinkles and
+  // sparks belong to the planet, drawn only where no painting can come.
+  drawOrbi(
+    ctx,
+    x,
+    y,
+    s,
+    {
+      color: typeof look.color === "string" ? look.color : undefined,
       pose,
-      satellite: satellite && !still ? { ...satellite, trail: trailOf(look.state) } : satellite,
-      spin: still ? 0 : spinOf(t, look.seed),
-      drift: still ? 0 : t * 0.006 + look.seed,
-      after: decorate(agent, t, still),
-    });
-  if (aura && !still && look.state === "thinking") drawTwinkle(ctx, x, y, s, t + look.seed, isDark(box));
-  if (aura) drawDone(ctx, x, y, s, e);
+      sleeping: look.state === "sleeping",
+      working: look.state === "thinking" || look.state === "writing",
+    },
+    () => {
+      if (aura) drawHalo(ctx, x, y, s, look.color, look.state);
+      const satellite = satelliteFor(look.state, look.seed, t, still, isDark(box));
+      drawAgent(ctx, x, y, s, {
+        color: look.color,
+        eyes: look.eyes,
+        world: look.world,
+        pose,
+        satellite: satellite && !still ? { ...satellite, trail: trailOf(look.state) } : satellite,
+        spin: still ? 0 : spinOf(t, look.seed),
+        drift: still ? 0 : t * 0.006 + look.seed,
+        after: decorate(agent, t, still),
+      });
+      if (aura && !still && look.state === "thinking") drawTwinkle(ctx, x, y, s, t + look.seed, isDark(box));
+      if (aura) drawDone(ctx, x, y, s, e);
+    },
+  );
 }
 
 /** Each agent's last state, and when its work last ended (seconds on `clock`). */
@@ -438,6 +454,23 @@ function drawFramed(
   }
   ctx.clearRect(0, 0, s, s);
   const look = agent.look();
+  const color = typeof look.color === "string" ? look.color : undefined;
+  const { pose, hop } = livePose(agent, t, still);
+  if (paintedReady(color) || paintedPending(color)) {
+    // A painted Orbi's tile is a smooth night in its own light (the pixel sky belongs to the drawn planet), and the
+    // painting fills it, with no accessory or satellite.
+    paintedTile(ctx, s, color);
+    const inner = s * 0.8;
+    const x = (s - inner) / 2;
+    const y = (s - inner) / 2;
+    drawPainted(ctx, x, y - hop * inner, inner, {
+      color,
+      pose,
+      sleeping: look.state === "sleeping",
+      working: look.state === "thinking" || look.state === "writing",
+    });
+    return;
+  }
   const sky = avatarSky(look.color, s, isDark(box));
   if (sky) {
     ctx.imageSmoothingEnabled = false;
@@ -447,26 +480,16 @@ function drawFramed(
   const inner = s * (look.accessory ? 0.54 : 0.64);
   const x = (s - inner) / 2;
   const y = (s - inner) / 2 + (look.accessory ? s * 0.12 : 0);
-  const { pose, hop } = livePose(agent, t, still);
   const satellite = satelliteFor(look.state, look.seed, t, still, isDark(box));
-  const painted = drawPainted(ctx, x, y - hop * inner, inner, {
-    color: typeof look.color === "string" ? look.color : undefined,
+  drawAgent(ctx, x, y - hop * inner, inner, {
+    color: look.color,
+    eyes: look.eyes,
+    world: look.world,
     pose,
-    sleeping: look.state === "sleeping",
-    working: look.state === "thinking" || look.state === "writing",
     satellite,
+    drift: still ? 0 : t * 0.006 + look.seed,
     after: decorate(agent, t, still),
   });
-  if (!painted)
-    drawAgent(ctx, x, y - hop * inner, inner, {
-      color: look.color,
-      eyes: look.eyes,
-      world: look.world,
-      pose,
-      satellite,
-      drift: still ? 0 : t * 0.006 + look.seed,
-      after: decorate(agent, t, still),
-    });
 }
 
 /** What sits on the body: its accessory, then a sleeping agent's zz (the body's darkest tone on a light page). */

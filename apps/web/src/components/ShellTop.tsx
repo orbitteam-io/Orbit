@@ -1,6 +1,6 @@
 import { useOverview } from "@cyryx-orbit/client";
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
-import { Icon, Kbd, LogoMark, modKey } from "@cyryx-orbit/ui";
+import { Icon, Kbd, LogoMark, modKey, SpaceSky } from "@cyryx-orbit/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { COMPACT_QUERY, useMediaQuery } from "./NavDrawer";
@@ -29,7 +29,8 @@ export function ShellTop() {
     : null;
   if (compact) return null;
   return (
-    <header className="shell__top">
+    <header className="shell__top shell__top--sky">
+      <SpaceSky className="shell__sky" />
       <Link to="/org/$orgId/home" params={{ orgId: org.id }} className="shell__brand" aria-label={t("shell.home")}>
         <LogoMark size={22} />
         <span className="shell__wordmark" aria-hidden="true">

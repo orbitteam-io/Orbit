@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, test } from "bun:test";
 import type { BrainCtx } from "../src/brain/portrait";
 import { setupDom } from "../testing/dom";
 
@@ -6,7 +6,12 @@ setupDom();
 
 import { render } from "@testing-library/react";
 import { BRAIN_KINDS, BRAIN_STATES, BrainIcon, BrainPortrait, bodyTones, drawBrain, OptionList } from "../src";
+import { type Sprites, setPaintedLoader } from "../src/agent/painted";
 import { liveBrainCount } from "../src/brain/live";
+
+afterEach(() => setPaintedLoader(null));
+/** Where no painting can come (ADR 0280): the engine's planet is drawn, as plain pages draw it. */
+const noPaintings = () => setPaintedLoader(() => false);
 
 /** Records what is drawn: the colors filled or stroked and the box every unclipped, untransformed shape covers. */
 function fakeCtx() {
@@ -88,6 +93,7 @@ const colors = (draw: (ctx: ReturnType<typeof fakeCtx>["ctx"]) => void) => {
 
 describe("engine portraits", () => {
   test("every kind and state draws inside the 48×48 grid", () => {
+    noPaintings();
     for (const kind of BRAIN_KINDS)
       for (const state of BRAIN_STATES) {
         const { ctx, box, shapes } = fakeCtx();
@@ -100,7 +106,8 @@ describe("engine portraits", () => {
       }
   });
 
-  test("the small agent wears the agent's own color and accessory; the default is sky", () => {
+  test("where no painting can come, the small agent is the planet in its own color and accessory; the default is sky", () => {
+    noPaintings();
     const rose = bodyTones("rose");
     const sky = bodyTones("sky");
     const own = colors((ctx) =>
@@ -111,6 +118,21 @@ describe("engine portraits", () => {
     const plain = colors((ctx) => drawBrain(ctx, "codex", "idle"));
     expect(sky.some((c) => plain.has(c))).toBe(true);
     expect(rose.some((c) => plain.has(c))).toBe(false);
+  });
+
+  test("in the app the small agent is its painting alone (ADR 0280): no accessory, nothing while it loads", () => {
+    const img = {} as unknown as HTMLImageElement;
+    const sprites: Sprites = { body: img, eyes: [img, img] };
+    setPaintedLoader(() => sprites);
+    const drawn: unknown[] = [];
+    const { ctx, seen } = fakeCtx();
+    Object.assign(ctx, { drawImage: (...a: unknown[]) => drawn.push(a[0]), imageSmoothingEnabled: false });
+    drawBrain(ctx, "claude_code", "idle", { agentLook: { color: "rose", accessory: "corona" } });
+    expect(drawn.length).toBeGreaterThanOrEqual(3);
+    expect(seen.has("#f2c14e")).toBe(false);
+    setPaintedLoader(() => null);
+    const waiting = colors((c) => drawBrain(c, "agent", "idle", { agentLook: { color: "rose" } }));
+    expect(bodyTones("rose").some((c) => waiting.has(c))).toBe(false);
   });
 
   test("Codex's screen shows the code when on and goes dark when off; the agent's bubble only while awake", () => {

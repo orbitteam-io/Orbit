@@ -1,5 +1,6 @@
 import { type AppIconId, DEFAULT_APP_ICON, isAppIcon } from "@cyryx-orbit/client/lib/app-icons";
 import { normalizeAppearance } from "@cyryx-orbit/ui";
+import { paintedPending, whenPainted } from "@cyryx-orbit/ui/agent/painted";
 import { type AgentIcon, agentDesktopPictures, agentFavicon, sameAgent } from "./agent-app-icon";
 import { desktopPicksAppIcon, inDesktopApp, thisMac } from "./desktop";
 import { STORAGE_KEYS, storage } from "./storage";
@@ -74,6 +75,11 @@ function show(pick: AppIconPick) {
       : agentFavicon(pick.agent.look) || faviconOf(DEFAULT_APP_ICON);
   if (link && link.getAttribute("href") !== href) link.setAttribute("href", href);
   window.dispatchEvent(new Event(CHANGE_EVENT));
+  // An agent's painting still loading: the tab's icon is drawn again once it is in (ADR 0280).
+  if (typeof pick !== "string" && paintedPending(pick.agent.look.color))
+    void whenPainted([pick.agent.look.color]).then(() => {
+      if (current === pick) show(pick);
+    });
 }
 
 /** Changes the icon. In the desktop app the app keeps it (an agent with the pictures drawn here); a refusal rejects. */

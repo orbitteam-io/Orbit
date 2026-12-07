@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { bodyTones, drawAgent, idlePose, mixHex } from "../agent/engine.js";
+import { drawOrbi } from "../agent/painted";
 import { cx } from "../cx";
 import type { AgentColor, AgentEyes } from "./AgentLook";
 import { blend, reduced, roundBox, token, unitCanvas, useCanvas } from "./RunPixels";
@@ -242,7 +243,7 @@ export function AskPixels({
       pose.blink = false;
       pose.expression = undefined;
     }
-    drawAgent(ctx, 0, N - as, as, { color, eyes, pose });
+    drawOrbi(ctx, 0, N - as, as, { color, pose }, () => drawAgent(ctx, 0, N - as, as, { color, eyes, pose }));
     // A round speech bubble with a "?", bobbing gently above-right of the agent.
     drawAskBubble(ctx, 12.5, 0.5 + (still ? 0 : (Math.sin(t * 3) + 1) / 2), tn);
   }, true);
@@ -274,7 +275,8 @@ export function HappyAgent({
     pose.expression = "happy";
     pose.blink = false;
     const inner = s * 0.82;
-    drawAgent(ctx, (s - inner) / 2, s - inner - s * 0.04, inner, { color, eyes, pose, cells: 16 });
+    const [x, y] = [(s - inner) / 2, s - inner - s * 0.04];
+    drawOrbi(ctx, x, y, inner, { color, pose }, () => drawAgent(ctx, x, y, inner, { color, eyes, pose, cells: 16 }));
   }, true);
   return <canvas ref={ref} className={cx("ac-toolpx-agent", className)} width={size} height={size} />;
 }

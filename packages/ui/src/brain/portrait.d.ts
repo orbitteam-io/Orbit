@@ -26,3 +26,6 @@ export function drawBrain(
   state: BrainPortraitState,
   options?: { dark?: boolean; t?: number; agentLook?: BrainAgentLook },
 ): void;
+
+/** Hands in the painter of agents (`drawOrbi` from agent/painted, ADR 0280); without one the engine's planet is drawn. */
+export function setPortraitOrbi(fn: typeof import("../agent/painted").drawOrbi): void;

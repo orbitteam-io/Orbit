@@ -7,8 +7,10 @@ import {
   type EyeStyle,
   gradientOf,
   mixHex,
+  type Pose,
   spriteGrid,
 } from "../agent/engine.js";
+import { drawOrbi } from "../agent/painted";
 import { cx } from "../cx";
 import { PAINT_ATTRS } from "../theme";
 import type { AgentColor, AgentEyes } from "./AgentLook";
@@ -357,11 +359,11 @@ export function RunLane({
     const hop = !running && !still ? Math.max(0, Math.sin(((t * 1.3 + seed) % 3) * Math.PI * 2.8)) * 1.2 : 0;
     const blink = !still && (t + seed * 0.7) % 4.2 < 0.14;
     const side = 9;
-    drawAgent(ctx, cx0 - side / 2, BASE - side + 0.5 - hop, side, {
-      color: color as AgentColorName,
-      eyes: eyes as EyeStyle,
-      pose: { look: running ? [0, 0.05] : [0.04, 0], blink, writing: running },
-    });
+    const pose: Pose = { look: running ? [0, 0.05] : [0.04, 0], blink, writing: running };
+    const [ax, ay] = [cx0 - side / 2, BASE - side + 0.5 - hop];
+    drawOrbi(ctx, ax, ay, side, { color, pose, working: running }, () =>
+      drawAgent(ctx, ax, ay, side, { color: color as AgentColorName, eyes: eyes as EyeStyle, pose }),
+    );
   }, true);
   return <canvas ref={ref} className={cx("ac-run-lane", className)} />;
 }

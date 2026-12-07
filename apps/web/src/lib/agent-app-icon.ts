@@ -1,11 +1,12 @@
 import type { AgentAppearance } from "@cyryx-orbit/ui";
-import { bodyTones, drawAccessory, drawAgent, inBody, toneAt } from "@cyryx-orbit/ui/agent/engine";
+import { bodyTones, drawAgent, inBody, toneAt } from "@cyryx-orbit/ui/agent/engine";
+import { drawPainted, paintedReady, paintedTile, whenPainted } from "@cyryx-orbit/ui/agent/painted";
 
 /**
  * A workspace's agent as the app icon (ADR 0179): the Night icon's sky (`/app-icons/night-sky.png`, written by
- * packages/ui/scripts/app-icons.mjs without its agent) with the agent drawn by the agent engine in its own look, on
- * the sky's cells as the shipped icon's. The tab's icon is drawn pixel by pixel like the shipped favicons, without
- * the accessory (at 16 px it is noise). The desktop app can't draw: it is sent the Dock's and the windows' pictures.
+ * packages/ui/scripts/app-icons.mjs without its agent) with the agent's painting (ADR 0280), or where none can come the
+ * agent engine's planet on the sky's cells as the shipped icon's. The tab's icon is the painting shrunk, or drawn pixel
+ * by pixel like the shipped favicons. The desktop app can't draw: it is sent the Dock's and the windows' pictures.
  */
 export interface AgentIcon {
   orgId: string;
@@ -33,11 +34,26 @@ function canvas(px: number) {
   return c;
 }
 
-/** The icon's square scene at `px`: the sky, then the agent (with an accessory, smaller and lower so it fits). */
+/**
+ * The icon's square scene at `px`: the agent's painting on its own night (ADR 0280), glad. Where no painting can come,
+ * the Night icon's sky with the drawn planet on its cells, as the shipped icon.
+ */
 async function scene(px: number, look: AgentAppearance) {
   const c = canvas(px);
   const g = c.getContext("2d");
   if (!g) return c;
+  const size = px > 200 ? "l" : "s";
+  await whenPainted([look.color], size);
+  if (paintedReady(look.color, size)) {
+    paintedTile(g, px, look.color);
+    const inner = px * 0.8;
+    drawPainted(g, (px - inner) / 2, (px - inner) / 2, inner, {
+      color: look.color,
+      pose: { expression: "happy" },
+      size,
+    });
+    return c;
+  }
   g.imageSmoothingEnabled = false;
   const img = await nightSky();
   if (img) g.drawImage(img, 0, 0, px, px);
@@ -46,15 +62,8 @@ async function scene(px: number, look: AgentAppearance) {
     g.fillRect(0, 0, px, px);
   }
   const u = px / 1024;
-  const accessory = look.accessory && look.accessory !== "none" ? look.accessory : undefined;
-  // On the sky's 32 cells: 576 (18 cells) from (224, 192) as the shipped icon; with an accessory 512 (16) from (256, 416).
-  const [x, y, s, cells] = accessory ? [256, 416, 512, 16] : [224, 192, 576, 18];
-  drawAgent(g, x * u, y * u, s * u, {
-    color: look.color,
-    eyes: look.eyes,
-    cells,
-    after: accessory ? (ctx, side, frame) => drawAccessory(ctx, side, accessory, frame) : undefined,
-  });
+  // On the sky's 32 cells: 576 (18 cells) from (224, 192) as the shipped icon.
+  drawAgent(g, 224 * u, 192 * u, 576 * u, { color: look.color, eyes: look.eyes, cells: 18 });
   return c;
 }
 
@@ -68,9 +77,24 @@ export function agentFavicon(look: AgentAppearance, N: 16 | 32 = 32) {
   const c = canvas(N);
   const g = c.getContext("2d");
   if (!g) return "";
-  g.fillStyle = NAVY_TILE;
   g.beginPath();
   g.roundRect(0, 0, N, N, N === 16 ? 3.5 : 7);
+  // Its painting once it is in (the app asks again when it comes): drawn four times larger, then shrunk, so the eyes
+  // stay bright at 16 or 32.
+  if (paintedReady(look.color)) {
+    g.clip();
+    const big = canvas(N * 4);
+    const b = big.getContext("2d");
+    if (b) {
+      paintedTile(b, N * 4, look.color);
+      drawPainted(b, 0, 0, N * 4, { color: look.color, pose: { expression: "happy" } });
+      g.imageSmoothingEnabled = true;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(big, 0, 0, N, N);
+      return c.toDataURL("image/png");
+    }
+  }
+  g.fillStyle = NAVY_TILE;
   g.fill();
   const tones = bodyTones(look.color);
   const [at, side] = N === 16 ? [2, 12] : [5, 22];
