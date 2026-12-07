@@ -100,6 +100,7 @@ import {
 } from "./machines";
 import { recordAccountFailure } from "./operator-events";
 import { can, requirePermission } from "./organizations";
+import { followPlanToCloud } from "./plan-to-cloud";
 import { runState } from "./run-state";
 import { runnerUpdateWay } from "./runner-update";
 import { scrubSignIns } from "./tool-detail";
@@ -888,6 +889,9 @@ async function settleAccount(
       target: { type: "machine_account", id: row.id },
       details: { machineId: machine.id, kind: row.kind, plan, ...(row.provider ? { provider: row.provider } : {}) },
     });
+    // On the workspace's computer in the cloud, its owner's agents on their own computers' plans follow it there.
+    if (done.status === "active" && done.createdBy)
+      await followPlanToCloud(db, orgId, machine.id, { id: done.id, kind: done.kind, createdBy: done.createdBy }, now);
     return { row: done, released: [], changed: true };
   }
   const same =
