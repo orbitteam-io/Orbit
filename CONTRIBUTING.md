@@ -55,6 +55,25 @@ tests (`packages/*`, `apps/server`) and the phone and desktop tests (`apps/mobil
 (`bun test packages/engine/test/router.test.ts`). A pull request that touches the server, the web
 app, a package or the Docker files also boots the image with `docker-compose.yml`.
 
+## Commits, versions and releases
+
+- **History is never rewritten.** `main` grows by ordinary commits on top of the first one, "Orbit:
+  the foundation". Nobody force-pushes or resets `main`; a mistake is undone by a new commit.
+- **One change per commit**, its subject a short sentence in the present tense saying what it does
+  ("Add the PC-first reply route", "Fix the setup's exit button"), its body why, citing the ADR
+  when there is one.
+- **Work happens on a branch** that is merged into `main` and then deleted. `main` is the only
+  long-lived branch.
+- **Every change a person can notice** gets a line under "Unreleased" in
+  [CHANGELOG.md](CHANGELOG.md), in Added, Changed, Fixed or Removed.
+- **A version** is cut from `main`: the "Unreleased" section becomes `## X.Y.Z (YYYY-MM-DD)`, that
+  commit is tagged `vX.Y.Z` (annotated: `git tag -a vX.Y.Z -m "Orbit X.Y.Z"`), and a GitHub Release
+  is made from the tag with that section as its notes. A fix bumps PATCH, anything new MINOR, a
+  change that breaks a self-hosted install or the public API MAJOR. The first public version is
+  `v1.0.0`.
+- The desktop app, the setup CLI and the speech helper keep their own tags (`desktop-v*`,
+  `setup-v*`, `speech-helper-v*`), cut by their workflows. Pushing a `v*` tag runs CI on it.
+
 ## Conventions that matter
 
 - **Migrations are immutable.** Change the schema in `packages/db/src/schema`, then run
