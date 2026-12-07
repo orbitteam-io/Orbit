@@ -2597,6 +2597,28 @@
     "localOnlyHow": "在那台电脑的 Orbit 应用中，打开设置 › 这台 {{device}} 上的服务器里的“从你的手机和队友那里访问”，然后回到这里。",
     "localOnlyHere": "打开“从你的手机和队友那里访问”，然后回到这里。"
   },
+  "whatsapp": {
+    "row": {
+      "hint": "在 WhatsApp 上属于你自己的聊天中与 {{assistant}} 对话。",
+      "connect": "连接",
+      "waiting": "在 WhatsApp 上给 {{assistant}} 发一条消息即可完成",
+      "refused": "WhatsApp 不再接受这个密钥。请粘贴新的密钥。",
+      "newKey": "粘贴新密钥"
+    },
+    "link": {
+      "stepCreate": "在 WhatsApp 中打开“设置”›“智能体”，添加一个智能体，命名为 {{assistant}}。",
+      "stepKey": "打开该智能体的聊天，点按它的名字，复制 API 密钥。",
+      "stepPaste": "将密钥粘贴到这里。",
+      "keyLabel": "API 密钥",
+      "keyPlaceholder": "粘贴密钥",
+      "privacy": "只有你能给这个智能体发消息。WhatsApp 不会对与智能体的聊天进行端到端加密。",
+      "help": "WhatsApp 智能体如何运作",
+      "connect": "连接",
+      "taken": "这个 WhatsApp 智能体已关联到另一个 Orbit 账号。请先在那里取消关联。",
+      "doneTitle": "WhatsApp 已连接",
+      "doneText": "在那里给 {{assistant}} 发消息。从现在起它会在 WhatsApp 上回复你。"
+    }
+  },
   "surface": {
     "link": {
       "consent": "Orbit 的 {{assistant}} 可能会在 {{surface}} 上给你发关于你的工作区的消息，只有在事情紧急且你允许时才会给你打电话。发送 stop 即可关闭。",
@@ -16067,6 +16089,12 @@
       "targetHasPlan": "那个工作区已经有套餐了。刷新页面查看工作区的最新状态。",
       "targetDeleting": "那个工作区正在删除。请先恢复它，或选择另一个。"
     },
+    "whatsapp": {
+      "keyShape": "这不是 WhatsApp 智能体的密钥。请从智能体的聊天信息中重新复制。",
+      "keyRefused": "WhatsApp 没有接受这个密钥。请在智能体的聊天信息中生成新密钥并粘贴。",
+      "keyInUse": "另一个应用正在读取这个 WhatsApp 智能体。请在那里停止它，或生成新密钥。",
+      "unreachable": "WhatsApp 没有响应。请一分钟后再试。"
+    },
     "surface": {
       "off": "聊天应用关联已关闭。刷新页面即可查看当前设置。",
       "notAllowed": "你的账号暂时还不能关联聊天应用。在开放之前，请继续在这里使用应用。",
@@ -19767,6 +19795,7 @@
       "issue_work_start": "请完成任务 #{{number}}。",
       "issue_taken": "接手了任务 #{{number}}。",
       "surfaceUnlinked": "{{surface}} 因身份变更已解除关联。如果是你，请在设置中重新关联。",
+      "surfaceOpenInApp": "在 Orbit 中打开：{{url}}",
       "surfaceVoiceDropped": "我没听清那条语音消息。可以再发一次，或者打字告诉我吗？",
       "done": "完成。",
       "no_reply": "AI 结束了这一轮，但没有写回复。它所做的更改在下方。请再次向它要回复。",

@@ -6661,6 +6661,54 @@
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
   },
+  "whatsapp.row.hint": {
+    "value": "Talk with {{assistant}} from WhatsApp, in a chat of your own."
+  },
+  "whatsapp.row.connect": {
+    "value": "Connect"
+  },
+  "whatsapp.row.waiting": {
+    "value": "Send {{assistant}} a message on WhatsApp to finish"
+  },
+  "whatsapp.row.refused": {
+    "value": "WhatsApp stopped accepting the key. Paste a new one."
+  },
+  "whatsapp.row.newKey": {
+    "value": "Paste a new key"
+  },
+  "whatsapp.link.stepCreate": {
+    "value": "In WhatsApp, open Settings › Agents and add an agent. Call it {{assistant}}."
+  },
+  "whatsapp.link.stepKey": {
+    "value": "Open the agent's chat, tap its name and copy the API key."
+  },
+  "whatsapp.link.stepPaste": {
+    "value": "Paste the key here."
+  },
+  "whatsapp.link.keyLabel": {
+    "value": "API key"
+  },
+  "whatsapp.link.keyPlaceholder": {
+    "value": "Paste the key"
+  },
+  "whatsapp.link.privacy": {
+    "value": "Only you can write to this agent. WhatsApp doesn't encrypt agent chats end to end."
+  },
+  "whatsapp.link.help": {
+    "value": "How WhatsApp agents work"
+  },
+  "whatsapp.link.connect": {
+    "value": "Connect"
+  },
+  "whatsapp.link.taken": {
+    "value": "This WhatsApp agent is linked to another Orbit account. Unlink it there first."
+  },
+  "whatsapp.link.doneTitle": {
+    "value": "WhatsApp is connected"
+  },
+  "whatsapp.link.doneText": {
+    "value": "Send {{assistant}} a message there. It answers you on WhatsApp from now on."
+  },
   "surface.link.consent": {
     "value": "{{assistant}} by Orbit may message you on {{surface}} about your workspaces, and call you only when something is urgent and you allow it. Write stop to turn this off."
   },
@@ -40785,6 +40833,18 @@
   "errors.planMove.targetDeleting": {
     "value": "That workspace is being deleted. Restore it first, or pick another one."
   },
+  "errors.whatsapp.keyShape": {
+    "value": "That isn't a WhatsApp agent key. Copy it again from the agent's chat info."
+  },
+  "errors.whatsapp.keyRefused": {
+    "value": "WhatsApp didn't accept this key. Make a new one in the agent's chat info and paste it."
+  },
+  "errors.whatsapp.keyInUse": {
+    "value": "Another app is reading this WhatsApp agent. Stop it there, or make a new key."
+  },
+  "errors.whatsapp.unreachable": {
+    "value": "WhatsApp didn't answer. Try again in a minute."
+  },
   "errors.surface.off": {
     "value": "Linking chat apps was turned off. Reload to see your settings as they are now."
   },
@@ -50310,6 +50370,9 @@
   },
   "chat.body.surfaceUnlinked": {
     "value": "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you."
+  },
+  "chat.body.surfaceOpenInApp": {
+    "value": "Open in Orbit: {{url}}"
   },
   "chat.body.surfaceVoiceDropped": {
     "value": "I couldn't make out that voice note. Could you send it again, or type it?"

@@ -2825,6 +2825,29 @@ export const ptBR = {
       "No app do Orbit desse computador, ligue Acessar pelo celular e pela equipe em Configurações › Servidor neste {{device}}. Depois volte aqui.",
     localOnlyHere: "Ligue Acessar pelo celular e pela equipe. Depois volte aqui.",
   },
+  whatsapp: {
+    row: {
+      hint: "Converse com {{assistant}} pelo WhatsApp, num chat só seu.",
+      connect: "Conectar",
+      waiting: "Mande uma mensagem para {{assistant}} no WhatsApp para terminar",
+      refused: "O WhatsApp parou de aceitar a chave. Cole uma nova.",
+      newKey: "Colar uma chave nova",
+    },
+    link: {
+      stepCreate: "No WhatsApp, abra Configurações › Agentes e adicione um agente. Dê o nome {{assistant}}.",
+      stepKey: "Abra o chat do agente, toque no nome dele e copie a chave de API.",
+      stepPaste: "Cole a chave aqui.",
+      keyLabel: "Chave de API",
+      keyPlaceholder: "Cole a chave",
+      privacy:
+        "Só você pode escrever para esse agente. O WhatsApp não criptografa de ponta a ponta os chats com agentes.",
+      help: "Como funcionam os agentes do WhatsApp",
+      connect: "Conectar",
+      taken: "Esse agente do WhatsApp está ligado a outra conta do Orbit. Desligue lá primeiro.",
+      doneTitle: "WhatsApp conectado",
+      doneText: "Mande uma mensagem para {{assistant}} lá. A partir de agora ele responde você pelo WhatsApp.",
+    },
+  },
   surface: {
     link: {
       /** A recorded consent: keep the meaning, and "parar" as the word the service recognises. */
@@ -17141,6 +17164,12 @@ export const ptBR = {
       targetHasPlan: "Esse workspace já tem um plano. Recarregue para ver seus workspaces como estão agora.",
       targetDeleting: "Esse workspace está sendo apagado. Restaure antes, ou escolha outro.",
     },
+    whatsapp: {
+      keyShape: "Isso não é uma chave de agente do WhatsApp. Copie de novo nas informações do chat do agente.",
+      keyRefused: "O WhatsApp não aceitou essa chave. Gere uma nova nas informações do chat do agente e cole aqui.",
+      keyInUse: "Outro app está lendo esse agente do WhatsApp. Pare ele lá ou gere uma chave nova.",
+      unreachable: "O WhatsApp não respondeu. Tente de novo em um minuto.",
+    },
     surface: {
       off: "A vinculação de apps de chat foi desligada. Recarregue para ver suas configurações como estão agora.",
       notAllowed: "Vincular um app de chat ainda não está aberto para sua conta. Continue usando o app aqui até abrir.",
@@ -21150,6 +21179,7 @@ export const ptBR = {
       issue_taken: "Peguei a tarefa #{{number}}.",
       surfaceUnlinked:
         "{{surface}} foi desvinculado porque a identidade mudou. Vincule de novo em Configurações se foi você.",
+      surfaceOpenInApp: "Abrir no Orbit: {{url}}",
       surfaceVoiceDropped: "Não consegui entender esse áudio. Pode mandar de novo ou escrever?",
       done: "Pronto.",
       no_reply:

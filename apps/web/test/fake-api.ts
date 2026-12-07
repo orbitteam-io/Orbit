@@ -117,6 +117,7 @@ import type {
   TeamTemplate,
   UnreadTask,
   UsageQueue,
+  WhatsAppLink,
   WorkspaceLimits,
 } from "@cyryx-orbit/client";
 import { ApiError, codeSuggestionOf } from "@cyryx-orbit/client";
@@ -228,6 +229,8 @@ export interface FakeState {
    * The outside chat surface (`surfaces.*`, ADR 0187); unset: the server bridges none. Set, `authConfig.surface` is
    * true. `undo` is what `surfaces.undo` answers, or the error it throws.
    */
+  /** WhatsApp's agents (ADR 0281): on, my link, and the refusal the next link answers with. */
+  whatsapp?: { link: WhatsAppLink | null; linkError?: ApiError };
   surface?: {
     name: string;
     allowed?: boolean;
@@ -1825,6 +1828,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         signupOpen: true,
         firstRun: false,
         ...(state.surface ? { surface: true } : {}),
+        ...(state.whatsapp ? { whatsapp: true } : {}),
         ...state.authConfig,
       }),
       referralsLink: async (returnTo) => {
@@ -1959,6 +1963,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       remove: async (linkId) => {
         log("surfaces.remove", linkId);
+        if (state.whatsapp?.link?.id === linkId) {
+          state.whatsapp.link = null;
+          return;
+        }
         const sf = state.surface;
         if (sf?.removeError) throw sf.removeError;
         if (!sf?.links.some((l) => l.id === linkId)) throw new ApiError(404, "surface.link_gone", "This link is gone");
@@ -2013,6 +2021,30 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         const sf = state.surface;
         if (!sf?.links.some((l) => l.id === linkId)) throw new ApiError(404, "surface.link_gone", "This link is gone");
         sf.links = sf.links.map((l) => (l.id === linkId ? { ...l, pinSet: true } : l));
+      },
+      whatsapp: async () => {
+        log("surfaces.whatsapp");
+        return state.whatsapp ? { on: true, link: state.whatsapp.link } : { on: false, link: null };
+      },
+      linkWhatsApp: async (orgId, apiKey) => {
+        log("surfaces.linkWhatsApp", { orgId, apiKey });
+        const wa = state.whatsapp;
+        if (!wa) throw new ApiError(404, "surface.off", "WhatsApp is off on this server");
+        if (wa.linkError) throw wa.linkError;
+        wa.link = {
+          id: crypto.randomUUID(),
+          orgId,
+          orgName: "Acme",
+          keyHint: apiKey.slice(-4),
+          display: null,
+          profileName: null,
+          waitingFirstMessage: true,
+          failure: null,
+          confirmedAt: new Date().toISOString(),
+          lastSeenAt: null,
+          pinSet: false,
+        };
+        return wa.link;
       },
     },
     push: {

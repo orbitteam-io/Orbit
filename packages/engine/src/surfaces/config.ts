@@ -46,3 +46,41 @@ export function surfaceFromConfig(config: {
     only: config.SURFACE_ONLY?.length ? config.SURFACE_ONLY : null,
   };
 }
+
+/**
+ * WhatsApp's own agent chats (ADR 0281): a surface the server carries itself, each person with the key of the agent
+ * they made in WhatsApp. Rows and `meta.via` store its id. Off unless `WHATSAPP_AGENTS=on`.
+ */
+export const WHATSAPP_SURFACE = { id: "whatsapp", name: "WhatsApp" } as const;
+
+let whatsapp = false;
+
+export function setWhatsAppAgents(on: boolean): void {
+  whatsapp = on;
+}
+
+export function whatsappOn(): boolean {
+  return whatsapp;
+}
+
+/**
+ * A surface by its stored id: the bridge's (ADR 0187) or WhatsApp's (ADR 0281), while it is on. The bridge wins a
+ * clash of names, since its links were there first.
+ */
+export function surfaceNamed(id: string | null | undefined): { id: string; name: string } | null {
+  if (!id) return null;
+  if (current && current.id === id) return { id: current.id, name: current.name };
+  if (whatsapp && id === WHATSAPP_SURFACE.id) return WHATSAPP_SURFACE;
+  return null;
+}
+
+/** Whether any surface is on: the bridge or WhatsApp. */
+export function anySurfaceOn(): boolean {
+  return current !== null || whatsapp;
+}
+
+/** Whether `email` may use surface `id`: the bridge's tryout list, or everyone on WhatsApp. */
+export function surfaceAllowedFor(id: string, email: string): boolean {
+  if (current && current.id === id) return surfaceAllowed(email);
+  return whatsapp && id === WHATSAPP_SURFACE.id;
+}

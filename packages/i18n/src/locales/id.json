@@ -2597,6 +2597,28 @@
     "localOnlyHow": "Di aplikasi Orbit pada komputer itu, nyalakan Akses dari ponselmu dan rekan tim di Pengaturan › Server di {{device}} ini. Lalu kembali ke sini.",
     "localOnlyHere": "Nyalakan Akses dari ponselmu dan rekan tim. Lalu kembali ke sini."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "Ngobrol dengan {{assistant}} dari WhatsApp, di chat milikmu sendiri.",
+      "connect": "Hubungkan",
+      "waiting": "Kirim pesan ke {{assistant}} di WhatsApp untuk menyelesaikan",
+      "refused": "WhatsApp tidak lagi menerima kunci ini. Tempel kunci baru.",
+      "newKey": "Tempel kunci baru"
+    },
+    "link": {
+      "stepCreate": "Di WhatsApp, buka Setelan › Agen lalu tambahkan agen. Beri nama {{assistant}}.",
+      "stepKey": "Buka chat agen, ketuk namanya, lalu salin kunci API.",
+      "stepPaste": "Tempel kuncinya di sini.",
+      "keyLabel": "Kunci API",
+      "keyPlaceholder": "Tempel kunci",
+      "privacy": "Hanya kamu yang bisa menulis ke agen ini. WhatsApp tidak mengenkripsi chat dengan agen secara end-to-end.",
+      "help": "Cara kerja agen WhatsApp",
+      "connect": "Hubungkan",
+      "taken": "Agen WhatsApp ini terhubung ke akun Orbit lain. Putuskan dulu di sana.",
+      "doneTitle": "WhatsApp terhubung",
+      "doneText": "Kirim pesan ke {{assistant}} di sana. Mulai sekarang ia membalasmu di WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} dari Orbit boleh mengirimimu pesan di {{surface}} tentang ruang kerjamu, dan meneleponmu hanya saat ada yang mendesak dan kamu mengizinkannya. Tulis stop untuk mematikannya.",
@@ -16058,6 +16080,12 @@
       "targetHasPlan": "Ruang kerja itu sudah punya paket. Muat ulang untuk melihat ruang kerjamu yang terbaru.",
       "targetDeleting": "Ruang kerja itu sedang dihapus. Pulihkan dulu, atau pilih yang lain."
     },
+    "whatsapp": {
+      "keyShape": "Itu bukan kunci agen WhatsApp. Salin lagi dari info chat agen.",
+      "keyRefused": "WhatsApp tidak menerima kunci ini. Buat yang baru di info chat agen lalu tempel.",
+      "keyInUse": "Aplikasi lain sedang membaca agen WhatsApp ini. Hentikan di sana atau buat kunci baru.",
+      "unreachable": "WhatsApp tidak merespons. Coba lagi dalam satu menit."
+    },
     "surface": {
       "off": "Penautan aplikasi chat sudah dimatikan. Muat ulang untuk melihat pengaturanmu yang sekarang.",
       "notAllowed": "Menautkan aplikasi chat belum dibuka untuk akunmu. Tetap pakai aplikasi di sini sampai dibuka.",
@@ -19751,6 +19779,7 @@
       "issue_work_start": "Tolong kerjakan tugas #{{number}}.",
       "issue_taken": "Mengambil tugas #{{number}}.",
       "surfaceUnlinked": "Tautan {{surface}} diputus karena identitasnya berubah. Tautkan lagi di Pengaturan kalau itu kamu.",
+      "surfaceOpenInApp": "Buka di Orbit: {{url}}",
       "surfaceVoiceDropped": "Aku tidak bisa menangkap pesan suara itu. Bisa kirim lagi atau ketik saja?",
       "done": "Selesai.",
       "no_reply": "AI mengakhiri gilirannya tanpa menulis balasan. Yang diubahnya ada di bawah. Minta lagi jawabannya.",

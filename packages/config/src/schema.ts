@@ -1382,6 +1382,15 @@ export const envVars = {
     section: "Chat surfaces",
     example: "you@example.com",
   },
+  WHATSAPP_AGENTS: {
+    schema: z
+      .stringbool()
+      .transform((on) => (on ? "on" : "off") as "on" | "off")
+      .default("off"),
+    description:
+      "`on`: people may talk to their workspace's assistant from WhatsApp (ADR 0281). Each person creates an agent in WhatsApp (Settings › Agents), pastes its API key in Orbit, and this server polls `https://api.whatsapp.com/agent/v1` with it (an outbound call, no public URL needed) and sends the assistant's replies back. The keys are sealed with the server's key wrapper. Independent of `SURFACE_BRIDGE_TOKEN`. Off (default): no WhatsApp row in the apps and nothing is called.",
+    section: "Chat surfaces",
+  },
   SUPPORT_EMAIL: {
     schema: z.email().optional(),
     description:

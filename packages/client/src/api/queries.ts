@@ -598,14 +598,40 @@ export function useMintSurfaceCode() {
   return useMutation({ mutationFn: (orgId: string) => api.surfaces.mintCode(orgId), meta: { silent: true } });
 }
 
-/** A refusal often means the link changed elsewhere, so the list reads again whatever the answer. */
+/** A refusal often means the link changed elsewhere, so the lists read again whatever the answer. */
 function useSurfaceLinkMutation<T, R>(run: (input: T) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: run,
     meta: { silent: true },
-    onSettled: () => void qc.invalidateQueries({ queryKey: keys.surfaceLinks }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.surfaceLinks });
+      void qc.invalidateQueries({ queryKey: keys.whatsapp });
+    },
   });
+}
+
+/**
+ * My WhatsApp agent (ADR 0281), asked only where the server carries WhatsApp's agents. Read again while it waits for
+ * my first message there, so the row shows the moment it arrives.
+ */
+export function useWhatsApp() {
+  const api = useApi();
+  const on = useAuthConfig().data?.whatsapp === true;
+  return useQuery({
+    queryKey: keys.whatsapp,
+    queryFn: () => api.surfaces.whatsapp(),
+    enabled: on,
+    refetchInterval: (q) => (q.state.data?.link?.waitingFirstMessage ? 5_000 : false),
+  });
+}
+
+/** Links the pasted key in `orgId`. Unlinking and the PIN are the surface links' (`useRemoveSurfaceLink`, `useSetSurfacePin`). */
+export function useLinkWhatsApp() {
+  const api = useApi();
+  return useSurfaceLinkMutation((input: { orgId: string; apiKey: string }) =>
+    api.surfaces.linkWhatsApp(input.orgId, input.apiKey),
+  );
 }
 
 /** "This is me": the pending link becomes active. */
@@ -9346,7 +9372,10 @@ export function applyUnreadEvent(qc: QueryClient, orgId: string, event: { type: 
   else if (e.type === "thread.read") {
     clearThreadUnread(qc, orgId, e.threadId);
     refreshThreadUnread(qc, orgId);
-  } else if (e.type === "surface_link.changed") void qc.invalidateQueries({ queryKey: keys.surfaceLinks });
+  } else if (e.type === "surface_link.changed") {
+    void qc.invalidateQueries({ queryKey: keys.surfaceLinks });
+    void qc.invalidateQueries({ queryKey: keys.whatsapp });
+  }
 }
 
 /**

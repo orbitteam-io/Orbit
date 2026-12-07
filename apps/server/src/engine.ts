@@ -2,10 +2,12 @@ import { dirname, join } from "node:path";
 import {
   type Adapters,
   type BrainTurnRequest,
+  createWhatsAppAgents,
   type ErrorReporter,
   type S3Fetch,
   type SpeechFetch,
   STREAM_CLOSE,
+  type WhatsAppAgents,
 } from "@cyryx-orbit/adapters";
 import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@cyryx-orbit/config";
 import type { Database } from "@cyryx-orbit/db";
@@ -141,6 +143,7 @@ import {
   prepareAgentCode,
   probeMcpServer,
   publishUserEvent,
+  pushWhatsAppDelivery,
   queueBudgetEmail,
   type ResolveHost,
   RIGHT_HAND_TURN,
@@ -155,6 +158,7 @@ import {
   type ScheduleReader,
   type SkillDeps,
   type StorageDeps,
+  SURFACE_PUSH_JOB,
   setLiveExporter,
   settleConnectCards,
   setWorkOrgCap,
@@ -166,6 +170,7 @@ import {
   type ToolSource,
   type VaultDeps,
   type VoiceDeps,
+  type WhatsAppDeps,
   warmAgentBrowser,
   warmWhileTyping,
   withComposio,
@@ -232,6 +237,8 @@ export interface EngineOptions {
   errors?: ErrorReporter;
   /** Tests: where integration apps' webhooks are sent (default: `outboundFetch`). */
   integrationFetch?: typeof fetch;
+  /** Tests: WhatsApp's agent API (ADR 0281; default: the real one at api.whatsapp.com). */
+  whatsappAgents?: WhatsAppAgents;
 }
 
 /**
@@ -1015,6 +1022,24 @@ export function buildEngine(o: EngineOptions) {
     if (!job.orgId) return;
     await deliverToApp(integrationDelivery, job.orgId, String(job.payload.appId), String(job.payload.messageId));
   };
+  // WhatsApp's own agent chats (ADR 0281): the server polls each person's key and sends the right hand's replies.
+  const whatsapp: WhatsAppDeps = {
+    db,
+    pubsub: adapters.pubsub,
+    judge: context.judge,
+    talker,
+    gifs: adapters.gifs,
+    artifacts,
+    voice,
+    rateLimiter: adapters.rateLimiter,
+    keyWrappers,
+    whatsapp: o.whatsappAgents ?? createWhatsAppAgents(),
+    publicUrl: adapters.email.delivers === true ? config.PUBLIC_URL : null,
+    log: o.log,
+  };
+  handlers[SURFACE_PUSH_JOB] = async (job) => {
+    await pushWhatsAppDelivery(whatsapp, String(job.payload.deliveryId));
+  };
   // A failing block of one of the right hand's lanes is left out of its prompt: it shows here.
   reportKeplerLaneErrors((lane, error) => {
     o.log?.warn("right hand lane failed", { lane, error: String(error) });
@@ -1060,6 +1085,8 @@ export function buildEngine(o: EngineOptions) {
     desktops,
     mail,
     talker,
+    /** WhatsApp's agent chats (ADR 0281): the poller's and the linking route's deps. */
+    whatsapp,
     /** Awaited before the server serves (`ready()`), and the owner's routes read and change it. */
     gyroKey,
     /** Likewise: the server's GitHub App (ADR 0156). */

@@ -186,6 +186,7 @@ test("the turn follows the latest person message the run read: a steered surface
     userId: f.owner.id,
     messageId: steered.id,
     linkId,
+    surface: "example chat",
   });
   expect(await queueSurfaceDelivery(f.db, f.org.id, (await reply(appRun, "Done.")).id)).toBe(true);
 

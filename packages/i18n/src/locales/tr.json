@@ -2682,6 +2682,28 @@
     "localOnlyHow": "O bilgisayardaki Orbit uygulamasında Ayarlar › Bu {{device}} üzerindeki sunucu bölümünden Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün.",
     "localOnlyHere": "Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün."
   },
+  "whatsapp": {
+    "row": {
+      "hint": "WhatsApp'ta sana özel bir sohbette {{assistant}} ile konuş.",
+      "connect": "Bağla",
+      "waiting": "Bitirmek için WhatsApp'ta {{assistant}} adlı asistana mesaj gönder",
+      "refused": "WhatsApp artık anahtarı kabul etmiyor. Yeni bir anahtar yapıştır.",
+      "newKey": "Yeni anahtar yapıştır"
+    },
+    "link": {
+      "stepCreate": "WhatsApp'ta Ayarlar › Ajanlar'ı aç ve bir ajan ekle. Adını {{assistant}} koy.",
+      "stepKey": "Ajanın sohbetini aç, adına dokun ve API anahtarını kopyala.",
+      "stepPaste": "Anahtarı buraya yapıştır.",
+      "keyLabel": "API anahtarı",
+      "keyPlaceholder": "Anahtarı yapıştır",
+      "privacy": "Bu ajana yalnızca sen yazabilirsin. WhatsApp ajanlarla sohbetleri uçtan uca şifrelemez.",
+      "help": "WhatsApp ajanları nasıl çalışır",
+      "connect": "Bağla",
+      "taken": "Bu WhatsApp ajanı başka bir Orbit hesabına bağlı. Önce oradan bağlantısını kaldır.",
+      "doneTitle": "WhatsApp bağlandı",
+      "doneText": "Orada {{assistant}} adlı asistana mesaj gönder. Artık sana WhatsApp'tan yanıt verecek."
+    }
+  },
   "surface": {
     "link": {
       "consent": "Orbit'ten {{assistant}}, çalışma alanlarınız hakkında size {{surface}} üzerinden mesaj gönderebilir ve sizi yalnızca acil bir durum olduğunda ve siz izin verdiğinizde arar. Kapatmak için stop yazın.",
@@ -16558,6 +16580,12 @@
       "targetHasPlan": "O çalışma alanının zaten bir planı var. Çalışma alanlarını şimdiki hâliyle görmek için yenile.",
       "targetDeleting": "O çalışma alanı siliniyor. Önce geri yükle ya da başka birini seç."
     },
+    "whatsapp": {
+      "keyShape": "Bu bir WhatsApp ajan anahtarı değil. Ajanın sohbet bilgilerinden tekrar kopyala.",
+      "keyRefused": "WhatsApp bu anahtarı kabul etmedi. Ajanın sohbet bilgilerinden yeni bir anahtar oluştur ve yapıştır.",
+      "keyInUse": "Başka bir uygulama bu WhatsApp ajanını okuyor. Onu orada durdur veya yeni bir anahtar oluştur.",
+      "unreachable": "WhatsApp yanıt vermedi. Bir dakika sonra tekrar dene."
+    },
     "surface": {
       "off": "Sohbet uygulamalarını bağlama kapatıldı. Ayarlarınızın şu anki halini görmek için sayfayı yenileyin.",
       "notAllowed": "Sohbet uygulaması bağlama hesabınıza henüz açık değil. Açılana kadar buradaki uygulamayı kullanmaya devam edin.",
@@ -20305,6 +20333,7 @@
       "issue_work_start": "Lütfen #{{number}} görevini yap.",
       "issue_taken": "#{{number}} görevini aldım.",
       "surfaceUnlinked": "{{surface}} kimliği değiştiği için ayrıldı. Sensen Ayarlar'dan yeniden bağla.",
+      "surfaceOpenInApp": "Orbit'te aç: {{url}}",
       "surfaceVoiceDropped": "O sesli mesajı anlayamadım. Tekrar gönderebilir ya da yazabilir misin?",
       "done": "Bitti.",
       "no_reply": "Yapay zeka yanıt yazmadan sırasını bitirdi. Değiştirdikleri aşağıda. Yanıtını yeniden isteyin.",

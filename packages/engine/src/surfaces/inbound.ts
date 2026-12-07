@@ -10,7 +10,7 @@ import { getMembership } from "../organizations";
 import { personLocale } from "../requester";
 import { keplerFor } from "../right-hand-proactive";
 import { acceptVoiceClip, type VoiceDeps } from "../voice";
-import { surfaceAllowed, surfaceOn } from "./config";
+import { surfaceAllowedFor, surfaceNamed, surfaceOn } from "./config";
 import { activeLink, takeSurfaceCap } from "./links";
 
 /**
@@ -41,6 +41,8 @@ const VOICE_AS_FILE_CODES = new Set([
   "voice.bad_type",
 ]);
 export interface SurfacePost {
+  /** The surface it came through: the bridge's when absent (ADR 0187), `whatsapp` from WhatsApp's agents (ADR 0281). */
+  surfaceId?: string;
   externalId: string;
   inboundId: string;
   text?: string | null;
@@ -82,13 +84,13 @@ async function takeLimit(rateLimiter: RateLimiter, key: string, rule: typeof PER
 /** Order and answers: the bridge contract's `POST /messages`. */
 export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePost): Promise<SurfacePosted> {
   const { db } = deps;
-  const surface = surfaceOn();
-  const link = surface ? await activeLink(db, input.externalId) : null;
+  const surface = surfaceNamed(input.surfaceId ?? surfaceOn()?.id);
+  const link = surface ? await activeLink(db, input.externalId, surface.id) : null;
   if (!surface || !link) throw new NotFoundError("This sender is not linked", "surface.unlinked");
   const { userId } = link;
   // Taken off the list of who may use it while it is tried: the link stays, but no longer carries messages.
   const [person] = await db.select({ email: users.email }).from(users).where(eq(users.id, userId));
-  if (!person || !surfaceAllowed(person.email))
+  if (!person || !surfaceAllowedFor(surface.id, person.email))
     throw new NotFoundError("This sender is not linked", "surface.unlinked");
   const orgId = link.orgId;
   const membership = orgId ? await getMembership(db, userId, orgId) : null;
