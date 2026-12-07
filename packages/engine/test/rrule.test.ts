@@ -217,3 +217,38 @@ describe("rules", () => {
     expect(read({ kind: "unreadable" })).toBeNull();
   });
 });
+
+describe("lists that arrive as something else", () => {
+  const now = new Date("2026-06-01T12:00:00Z");
+  test("a list sent as text is checked letter by letter and refused like a bad day", () => {
+    expect(() => normalizeRule({ freq: "monthly", byMonthDay: "1" as never, timezone: "UTC" }, now)).toThrow(
+      "Invalid day of the month",
+    );
+    expect(() => normalizeRule({ freq: "yearly", byMonth: "6" as never, timezone: "UTC" }, now)).toThrow(
+      "Invalid month",
+    );
+  });
+
+  test("weekdays sent as text fail only once a day is inside the rule's range", () => {
+    const rule = {
+      freq: "weekly",
+      byWeekday: "MO" as never,
+      timezone: "UTC",
+      start: "2026-01-01",
+      times: ["09:00"],
+    } as const;
+    expect(ruleOccurrences({ ...rule, until: "2025-01-01" }, now, new Date("2026-07-01T00:00:00Z"))).toEqual([]);
+    expect(() => ruleOccurrences(rule, now, new Date("2026-07-01T00:00:00Z"))).toThrow(TypeError);
+  });
+
+  test("an empty text for month days is read, and fails as a list would", () => {
+    const rule = {
+      freq: "monthly",
+      byMonthDay: "" as never,
+      timezone: "UTC",
+      start: "2026-01-01",
+      times: ["09:00"],
+    } as const;
+    expect(() => nextOccurrence(rule, now)).toThrow(TypeError);
+  });
+});

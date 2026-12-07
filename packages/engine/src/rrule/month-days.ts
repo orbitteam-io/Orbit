@@ -30,7 +30,8 @@ const sortedUnique = (days: readonly number[]) => [...new Set(days)].sort((a, b)
 /** Days of month (year, month) a monthly or yearly rule picks, in order. `startDay` stands in when it names none. */
 export function monthDays(rule: ScheduleRule, year: number, month: number, startDay: number): number[] {
   const length = monthLength(year, month);
-  const byDate = rule.byMonthDay ? monthDaysIn(rule.byMonthDay, length) : null;
+  // Any list but a missing one is read, an empty text too (it fails as a list would).
+  const byDate = rule.byMonthDay != null ? monthDaysIn(rule.byMonthDay, length) : null;
   const byWeekday = rule.byWeekday ? weekdaySpecDays(rule.byWeekday, year, month, length) : null;
   let days: number[];
   if (byDate && byWeekday) days = byDate.filter((day) => byWeekday.includes(day));
