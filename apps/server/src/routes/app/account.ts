@@ -28,6 +28,7 @@ import {
   hasPassword,
   hostLook,
   INVITE_CHOICES_MAX,
+  instagramOn,
   invitationLogoFile,
   invitationState,
   invitedOrgId,
@@ -495,6 +496,10 @@ export function accountRoutes(deps: AppDeps) {
               description:
                 "People may talk to their workspace's assistant from WhatsApp's own agents (`WHATSAPP_AGENTS`, ADR 0281): `GET /api/app/me/whatsapp`.",
             }),
+            instagram: z.boolean().openapi({
+              description:
+                "People may talk to their workspace's assistant by direct message to this server's Instagram account (`INSTAGRAM_*`, ADR 0282): `GET /api/app/me/surface-links?surface=instagram`.",
+            }),
             host: z
               .object({
                 name: z.string(),
@@ -543,6 +548,7 @@ export function accountRoutes(deps: AppDeps) {
           mobileErrorReports: reportsTo(config.SENTRY_MOBILE_DSN ?? config.SENTRY_WEB_DSN),
           surface: surfaceOn() !== null,
           whatsapp: whatsappOn(),
+          instagram: instagramOn() !== null,
           localOnly: localOnly(config),
           host: look && {
             name: look.name,

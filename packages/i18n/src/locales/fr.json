@@ -2774,6 +2774,13 @@
     "localOnlyHow": "Dans l'app Orbit de cet ordinateur, activez Y accéder depuis votre téléphone et vos collègues dans Paramètres › Serveur sur ce {{device}}. Puis revenez ici.",
     "localOnlyHere": "Activez Y accéder depuis votre téléphone et vos collègues. Puis revenez ici."
   },
+  "instagram": {
+    "link": {
+      "qr": "QR code qui ouvre ta conversation avec Orbit sur Instagram",
+      "stepSend": "Envoie n'importe quel message, comme salut",
+      "consent": "{{assistant}} d'Orbit peut t'écrire sur Instagram au sujet de tes workspaces, dans la journée qui suit ton dernier message là-bas. Écris stop pour désactiver."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "Discute avec {{assistant}} depuis WhatsApp, dans une discussion rien qu'à toi.",
@@ -21070,6 +21077,12 @@
       "issue_taken": "A pris la tâche #{{number}}.",
       "surfaceUnlinked": "{{surface}} a été délié parce que son identité a changé. Lie-le à nouveau dans les Paramètres si c'était toi.",
       "surfaceOpenInApp": "Ouvrir dans Orbit : {{url}}",
+      "instagramConfirm": "Bien reçu. Ouvre Orbit et confirme que c'est toi pour terminer la liaison.",
+      "instagramLinked": "C'est lié. Écris ici quand tu veux pour parler à {{assistant}}. Écris stop pour délier.",
+      "instagramCodeGone": "Ce code est faux ou a expiré. Crée-en un nouveau dans Orbit et renvoie-le.",
+      "instagramTaken": "Ce compte Instagram est déjà lié à un autre compte Orbit.",
+      "instagramIntro": "Salut ! Pour parler ici avec ton assistant Orbit, ouvre Orbit, puis Paramètres › Notifications › Instagram.",
+      "instagramStopped": "Délié. Tu ne recevras plus de messages d'Orbit ici.",
       "surfaceVoiceDropped": "Je n'ai pas compris ce message vocal. Tu peux le renvoyer ou l'écrire ?",
       "done": "C'est fait.",
       "no_reply": "L'IA a terminé son tour sans écrire de réponse. Ce qu'elle a modifié est ci-dessous. Redemandez-lui sa réponse.",

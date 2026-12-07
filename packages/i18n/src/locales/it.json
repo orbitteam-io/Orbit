@@ -2769,6 +2769,13 @@
     "localOnlyHow": "Nell'app Orbit di quel computer, attiva Raggiungilo dal telefono e dai colleghi in Impostazioni › Server su questo {{device}}. Poi torna qui.",
     "localOnlyHere": "Attiva Raggiungilo dal telefono e dai colleghi. Poi torna qui."
   },
+  "instagram": {
+    "link": {
+      "qr": "Codice QR che apre la tua chat con Orbit su Instagram",
+      "stepSend": "Invia un messaggio qualsiasi, come ciao",
+      "consent": "{{assistant}} di Orbit può scriverti su Instagram riguardo ai tuoi workspace, entro un giorno dal tuo ultimo messaggio lì. Scrivi stop per disattivarlo."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "Parla con {{assistant}} da WhatsApp, in una chat tutta tua.",
@@ -21081,6 +21088,12 @@
       "issue_taken": "Ho preso l'attività #{{number}}.",
       "surfaceUnlinked": "{{surface}} è stato scollegato perché la sua identità è cambiata. Collegalo di nuovo nelle Impostazioni se sei stato tu.",
       "surfaceOpenInApp": "Apri in Orbit: {{url}}",
+      "instagramConfirm": "Ricevuto. Apri Orbit e conferma che sei tu per completare il collegamento.",
+      "instagramLinked": "Collegato. Scrivi qui quando vuoi per parlare con {{assistant}}. Scrivi stop per scollegare.",
+      "instagramCodeGone": "Questo codice è sbagliato o scaduto. Creane uno nuovo in Orbit e invialo di nuovo.",
+      "instagramTaken": "Questo account Instagram è già collegato a un altro account Orbit.",
+      "instagramIntro": "Ciao! Per parlare qui con il tuo assistente Orbit, apri Orbit e poi Impostazioni › Notifiche › Instagram.",
+      "instagramStopped": "Scollegato. Non riceverai più messaggi di Orbit qui.",
       "surfaceVoiceDropped": "Non sono riuscito a capire quel vocale. Puoi rimandarlo o scriverlo?",
       "done": "Fatto.",
       "no_reply": "L'IA ha chiuso il suo turno senza scrivere una risposta. Quello che ha cambiato è qui sotto. Chiedile di nuovo la risposta.",

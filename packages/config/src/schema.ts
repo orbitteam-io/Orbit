@@ -1391,6 +1391,41 @@ export const envVars = {
       "`on`: people may talk to their workspace's assistant from WhatsApp (ADR 0281). Each person creates an agent in WhatsApp (Settings › Agents), pastes its API key in Orbit, and this server polls `https://api.whatsapp.com/agent/v1` with it (an outbound call, no public URL needed) and sends the assistant's replies back. The keys are sealed with the server's key wrapper. Independent of `SURFACE_BRIDGE_TOKEN`. Off (default): no WhatsApp row in the apps and nothing is called.",
     section: "Chat surfaces",
   },
+  INSTAGRAM_ACCESS_TOKEN: {
+    schema: z.string().trim().min(20).optional(),
+    description:
+      "People may talk to their workspace's assistant by direct message to this server's Instagram account (ADR 0282). The long-lived access token of that professional account, from the Meta app's Instagram API with Instagram login, with `instagram_business_basic` and `instagram_business_manage_messages`. The server refreshes it before its 60 days run out and keeps the refreshed one sealed; a new value here starts over from it. On only with `INSTAGRAM_APP_SECRET`, `INSTAGRAM_VERIFY_TOKEN` and `INSTAGRAM_USERNAME`. Meta sends messages to `<PUBLIC_URL>/api/webhooks/instagram`. Unset (default): no Instagram row in the apps.",
+    section: "Chat surfaces",
+    example: "IGAA…",
+    secret: true,
+  },
+  INSTAGRAM_APP_SECRET: {
+    schema: z.string().trim().min(16).optional(),
+    description:
+      "The Instagram app secret of the Meta app (App settings › Basic or the Instagram API setup): checks the signature of every message Meta sends to `/api/webhooks/instagram`. Only with `INSTAGRAM_ACCESS_TOKEN`.",
+    section: "Chat surfaces",
+    example: "<the app's Instagram app secret>",
+    secret: true,
+  },
+  INSTAGRAM_VERIFY_TOKEN: {
+    schema: z.string().trim().min(16).optional(),
+    description:
+      "A secret you choose and type in the Meta app's webhook settings too: Meta sends it once when the webhook is set up, and this server answers only to it. Only with `INSTAGRAM_ACCESS_TOKEN`.",
+    section: "Chat surfaces",
+    example: "<output of openssl rand -hex 24>",
+    secret: true,
+  },
+  INSTAGRAM_USERNAME: {
+    schema: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9._]{1,30}$/, "must be an Instagram username, without @")
+      .optional(),
+    description:
+      "The Instagram username of that account, without @: the apps open `https://ig.me/m/<username>` with the person's linking code. Only with `INSTAGRAM_ACCESS_TOKEN`.",
+    section: "Chat surfaces",
+    example: "orbitteam",
+  },
   SUPPORT_EMAIL: {
     schema: z.email().optional(),
     description:

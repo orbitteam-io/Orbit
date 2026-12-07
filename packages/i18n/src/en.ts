@@ -2914,7 +2914,19 @@ export const en = {
       "In the Orbit app on that computer, turn on Reach it from your phone and teammates in Settings › Server on this {{device}}. Then come back here.",
     localOnlyHere: "Turn on Reach it from your phone and teammates. Then come back here.",
   },
-  /** An outside chat app linked to a person's account (ADR 0187). {{surface}} is that app's name, as the server sets it. */
+  /** Instagram's direct messages (ADR 0282), linked like the bridge's chat app. */
+  instagram: {
+    link: {
+      qr: "QR code that opens your chat with Orbit on Instagram",
+      stepSend: "Send any message, like hi",
+      /**
+       * A recorded consent: a change of meaning needs a new key. {{assistant}} is the workspace's built-in assistant by
+       * name. "stop" stays in English in every language: Orbit also takes "parar".
+       */
+      consent:
+        "{{assistant}} by Orbit may message you on Instagram about your workspaces, within a day of your last message there. Write stop to turn this off.",
+    },
+  },
   /** WhatsApp's own agents (ADR 0281): the person makes an agent in WhatsApp and pastes its key in Orbit. */
   whatsapp: {
     /** Settings › Notifications › Where they arrive: WhatsApp's row. {{assistant}} is the built-in assistant by name. */
@@ -2941,6 +2953,7 @@ export const en = {
       doneText: "Send {{assistant}} a message there. It answers you on WhatsApp from now on.",
     },
   },
+  /** An outside chat app linked to a person's account (ADR 0187). {{surface}} is that app's name, as the server sets it. */
   surface: {
     link: {
       /**
@@ -21416,9 +21429,22 @@ export const en = {
       /** An outside chat surface (ADR 0187) unlinked the account on its own; the surface no longer reaches them. */
       surfaceUnlinked:
         "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you.",
-      /** A voice note sent from an outside chat surface had no words to post; the line goes back out there. */
       /** On a reply sent to an outside chat (WhatsApp's agents, ADR 0281): a card there opens in the app. */
       surfaceOpenInApp: "Open in Orbit: {{url}}",
+      /** Instagram's direct messages (ADR 0282): a linking code arrived; the person confirms in the app. */
+      instagramConfirm: "Got it. Open Orbit and confirm it's you to finish linking.",
+      /** Instagram: sent once the person confirmed. {{assistant}} is the workspace's assistant by name. */
+      instagramLinked: "You're linked. Write here any time to talk to {{assistant}}. Write stop to unlink.",
+      /** Instagram: the code was wrong, used or expired. The sender isn't known, so this goes in English. */
+      instagramCodeGone: "That code is wrong or expired. Make a new one in Orbit and send it again.",
+      /** Instagram: this account is already linked to another Orbit account. */
+      instagramTaken: "This Instagram account is already linked to another Orbit account.",
+      /** Instagram: someone with no link wrote, at most once a day. In English: the sender isn't known. */
+      instagramIntro:
+        "Hi! To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram.",
+      /** Instagram: the person wrote stop and the link ended. */
+      instagramStopped: "Unlinked. You won't get messages from Orbit here anymore.",
+      /** A voice note sent from an outside chat surface had no words to post; the line goes back out there. */
       surfaceVoiceDropped: "I couldn't make out that voice note. Could you send it again, or type it?",
       /** Older messages only: a run no longer stands in for a reply the model didn't write. */
       done: "Done.",

@@ -126,6 +126,7 @@ import type {
   CliFetch,
   CliInstall,
   CodeSent,
+  CodeSurface,
   CommandApproval,
   ComposioUsage,
   ComputerDevice,
@@ -603,12 +604,12 @@ export interface ApiClient {
   /** Linking an outside chat surface to my account (ADR 0187). Per person, not per organization. */
   surfaces: {
     /** The surface, whether I may link it, and my links; the "off" shape when the server bridges none. */
-    list(): Promise<SurfaceLinks>;
+    list(surface?: CodeSurface): Promise<SurfaceLinks>;
     /**
      * A code to type on the surface, answering in `orgId` once confirmed. `surface.off` (404), `surface.not_allowed`
      * or `forbidden` (403), `surface.no_assistant` (409), `rate_limited` (429).
      */
-    mintCode(orgId: string): Promise<SurfaceLinkCode>;
+    mintCode(orgId: string, surface?: CodeSurface): Promise<SurfaceLinkCode>;
     /** The pending link's sender is me. `surface.link_gone` (404), `surface.taken` and the workspace's refusals (409). */
     confirm(linkId: string): Promise<SurfaceLink>;
     /** Cancels a pending link or unlinks an active one. `surface.link_gone` (404). */

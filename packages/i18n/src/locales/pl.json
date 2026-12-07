@@ -2856,6 +2856,13 @@
     "localOnlyHow": "W aplikacji Orbit na tamtym komputerze włącz Dostęp z telefonu i dla zespołu w Ustawienia › Serwer na tym urządzeniu ({{device}}). Potem wróć tutaj.",
     "localOnlyHere": "Włącz Dostęp z telefonu i dla zespołu. Potem wróć tutaj."
   },
+  "instagram": {
+    "link": {
+      "qr": "Kod QR, który otwiera Twój czat z Orbit na Instagramie",
+      "stepSend": "Wyślij dowolną wiadomość, na przykład cześć",
+      "consent": "{{assistant}} z Orbit może pisać do Ciebie na Instagramie o Twoich workspace'ach w ciągu doby od Twojej ostatniej wiadomości tam. Napisz stop, aby to wyłączyć."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "Rozmawiaj z {{assistant}} na WhatsAppie, we własnym czacie.",
@@ -21725,6 +21732,12 @@
       "issue_taken": "Biorę zadanie #{{number}}.",
       "surfaceUnlinked": "{{surface}} odłączono, bo zmieniła się tożsamość. Połącz ponownie w Ustawieniach, jeśli to Ty.",
       "surfaceOpenInApp": "Otwórz w Orbit: {{url}}",
+      "instagramConfirm": "Otrzymano. Otwórz Orbit i potwierdź, że to Ty, aby dokończyć łączenie.",
+      "instagramLinked": "Połączono. Pisz tutaj, kiedy chcesz, aby rozmawiać z {{assistant}}. Napisz stop, aby rozłączyć.",
+      "instagramCodeGone": "Ten kod jest błędny lub wygasł. Utwórz nowy w Orbit i wyślij go ponownie.",
+      "instagramTaken": "To konto na Instagramie jest już połączone z innym kontem Orbit.",
+      "instagramIntro": "Cześć! Aby rozmawiać tutaj ze swoim asystentem Orbit, otwórz Orbit, a potem Ustawienia › Powiadomienia › Instagram.",
+      "instagramStopped": "Rozłączono. Nie będziesz już tu dostawać wiadomości od Orbit.",
       "surfaceVoiceDropped": "Nie udało mi się zrozumieć tej wiadomości głosowej. Wyślesz ją jeszcze raz albo napiszesz?",
       "done": "Gotowe.",
       "no_reply": "AI zakończyło swoją turę bez napisania odpowiedzi. To, co zmieniło, jest poniżej. Poproś ponownie o odpowiedź.",

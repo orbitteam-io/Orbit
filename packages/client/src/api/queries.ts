@@ -145,6 +145,7 @@ import type {
   ChannelEvent,
   ChannelInput,
   ChannelOverride,
+  CodeSurface,
   ComputerSetup,
   Connection,
   CustomServer,
@@ -586,16 +587,20 @@ export const useAuthConfig = () => useQuery(authConfigQuery(useApi()));
  * My outside chat surface and links (ADR 0187), asked only where the server bridges one. Live through
  * `surface_link.changed` (`applyUnreadEvent`). `surfaceRowOf` (lib/surface-links) turns it into what the row shows.
  */
-export function useSurfaceLinks() {
+export function useSurfaceLinks(surface?: CodeSurface) {
   const api = useApi();
-  const bridged = useAuthConfig().data?.surface === true;
-  return useQuery({ queryKey: keys.surfaceLinks, queryFn: () => api.surfaces.list(), enabled: bridged });
+  const config = useAuthConfig().data;
+  const on = surface === "instagram" ? config?.instagram === true : config?.surface === true;
+  return useQuery({ queryKey: keys.surfaceLinksOf(surface), queryFn: () => api.surfaces.list(surface), enabled: on });
 }
 
 /** A code to type on the surface, answering in `orgId` once confirmed. Changes no link, so nothing reads again. */
-export function useMintSurfaceCode() {
+export function useMintSurfaceCode(surface?: CodeSurface) {
   const api = useApi();
-  return useMutation({ mutationFn: (orgId: string) => api.surfaces.mintCode(orgId), meta: { silent: true } });
+  return useMutation({
+    mutationFn: (orgId: string) => api.surfaces.mintCode(orgId, surface),
+    meta: { silent: true },
+  });
 }
 
 /** A refusal often means the link changed elsewhere, so the lists read again whatever the answer. */

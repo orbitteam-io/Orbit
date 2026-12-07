@@ -2769,6 +2769,13 @@
     "localOnlyHow": "En la app de Orbit de esa computadora, activa Accede desde tu teléfono y tu equipo en Configuración › Servidor en esta {{device}}. Luego vuelve aquí.",
     "localOnlyHere": "Activa Accede desde tu teléfono y tu equipo. Luego vuelve aquí."
   },
+  "instagram": {
+    "link": {
+      "qr": "Código QR que abre tu chat con Orbit en Instagram",
+      "stepSend": "Envía cualquier mensaje, como hola",
+      "consent": "{{assistant}} de Orbit puede escribirte en Instagram sobre tus workspaces, dentro de un día desde tu último mensaje allí. Escribe stop para desactivarlo."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "Habla con {{assistant}} desde WhatsApp, en un chat solo tuyo.",
@@ -20975,6 +20982,12 @@
       "issue_taken": "Tomé la tarea #{{number}}.",
       "surfaceUnlinked": "{{surface}} se desvinculó porque su identidad cambió. Vincúlalo de nuevo en Configuración si fuiste tú.",
       "surfaceOpenInApp": "Abrir en Orbit: {{url}}",
+      "instagramConfirm": "Recibido. Abre Orbit y confirma que eres tú para terminar de vincular.",
+      "instagramLinked": "Vinculado. Escribe aquí cuando quieras para hablar con {{assistant}}. Escribe stop para desvincular.",
+      "instagramCodeGone": "Ese código es incorrecto o venció. Crea uno nuevo en Orbit y envíalo otra vez.",
+      "instagramTaken": "Esta cuenta de Instagram ya está vinculada a otra cuenta de Orbit.",
+      "instagramIntro": "¡Hola! Para hablar aquí con tu asistente de Orbit, abre Orbit y luego Configuración › Notificaciones › Instagram.",
+      "instagramStopped": "Desvinculado. Ya no recibirás mensajes de Orbit aquí.",
       "surfaceVoiceDropped": "No pude entender esa nota de voz. ¿Puedes enviarla de nuevo o escribirlo?",
       "done": "Listo.",
       "no_reply": "La IA terminó su turno sin escribir una respuesta. Lo que cambió está abajo. Pídele de nuevo la respuesta.",

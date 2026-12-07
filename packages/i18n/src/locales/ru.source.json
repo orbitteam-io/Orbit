@@ -6661,6 +6661,15 @@
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
   },
+  "instagram.link.qr": {
+    "value": "QR code that opens your chat with Orbit on Instagram"
+  },
+  "instagram.link.stepSend": {
+    "value": "Send any message, like hi"
+  },
+  "instagram.link.consent": {
+    "value": "{{assistant}} by Orbit may message you on Instagram about your workspaces, within a day of your last message there. Write stop to turn this off."
+  },
   "whatsapp.row.hint": {
     "value": "Talk with {{assistant}} from WhatsApp, in a chat of your own."
   },
@@ -50373,6 +50382,24 @@
   },
   "chat.body.surfaceOpenInApp": {
     "value": "Open in Orbit: {{url}}"
+  },
+  "chat.body.instagramConfirm": {
+    "value": "Got it. Open Orbit and confirm it's you to finish linking."
+  },
+  "chat.body.instagramLinked": {
+    "value": "You're linked. Write here any time to talk to {{assistant}}. Write stop to unlink."
+  },
+  "chat.body.instagramCodeGone": {
+    "value": "That code is wrong or expired. Make a new one in Orbit and send it again."
+  },
+  "chat.body.instagramTaken": {
+    "value": "This Instagram account is already linked to another Orbit account."
+  },
+  "chat.body.instagramIntro": {
+    "value": "Hi! To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram."
+  },
+  "chat.body.instagramStopped": {
+    "value": "Unlinked. You won't get messages from Orbit here anymore."
   },
   "chat.body.surfaceVoiceDropped": {
     "value": "I couldn't make out that voice note. Could you send it again, or type it?"
