@@ -277,7 +277,13 @@ export async function setup(
     context: "Acme builds rockets.",
   });
   // Every workspace comes with its right hand (ADR 0137); the tests about it keep it, the others count only theirs.
-  if (!options.rightHand) await db.delete(schema.agents).where(eq(schema.agents.orgId, org.id));
+  // Its own skills (ADR 0137 addendum of 2026-12-07) go with it, so a workspace without it starts with no skill.
+  if (!options.rightHand) {
+    await db.delete(schema.agents).where(eq(schema.agents.orgId, org.id));
+    await db
+      .delete(schema.skills)
+      .where(and(eq(schema.skills.orgId, org.id), sql`${schema.skills.metadata}->>'rightHand' is not null`));
+  }
   const credential = await createCredential(db, keyWrapper, owner.id, org.id, {
     provider: "anthropic",
     label: "main",
