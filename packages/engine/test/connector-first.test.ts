@@ -306,6 +306,35 @@ test("the person's browser connected: a site of their account goes to its tools"
   expect(await open(ctx, "https://www.instagram.com/")).toBe("opened");
 });
 
+test("X refuses a browser on a server: with theirs connected it goes there every time, a profile notwithstanding", async () => {
+  const ctx = await world({ chrome: true });
+  await xProfile();
+  for (const url of ["https://x.com/home", "https://x.com/i/flow/login"]) {
+    const answer = await open(ctx, url);
+    expect(answer).toContain("Their own browser is connected: use it.");
+    expect(answer).toContain("X refuses sign-ins from your browser, so it always goes through theirs.");
+  }
+});
+
+test("X with a browser profile and no browser of theirs yet: how to connect it first, then the profile opens", async () => {
+  const ctx = await world();
+  await xProfile();
+  expect(await open(ctx, "https://x.com/home")).toContain("install Orbit's browser extension");
+  expect(await open(ctx, "https://x.com/home")).toBe("opened");
+});
+
+/** The agent signed in to X through a browser profile on a computer (ADR 0272). */
+async function xProfile() {
+  const [machine] = await f.db.insert(schema.machines).values({ orgId: f.org.id, name: "orbit-1" }).returning();
+  const [profile] = await f.db
+    .insert(schema.browserProfiles)
+    .values({ orgId: f.org.id, machineId: machine?.id ?? "", name: "X", connector: "x", createdBy: f.owner.id })
+    .returning();
+  await f.db
+    .insert(schema.browserProfileGrants)
+    .values({ orgId: f.org.id, profileId: profile?.id ?? "", agentId: f.agent.id, grantedBy: f.owner.id });
+}
+
 test("a service's sites and other names find its connector", () => {
   expect(connectorsForUrl("https://business.facebook.com/latest/home")).toEqual(["meta-ads", "facebook"]);
   expect(connectorsForUrl("https://adsmanager.facebook.com/adsmanager")).toEqual(["meta-ads"]);

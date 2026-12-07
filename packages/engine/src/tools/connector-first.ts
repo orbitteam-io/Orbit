@@ -277,6 +277,12 @@ export async function browserFirst(
 export const PERSON_BROWSER_FIRST = "browser.person_browser_first";
 /** The person's own browser through Orbit's extension (ADR 0277): its tools, offered only while it is connected. */
 const PERSON_BROWSER_TOOLS = { tabs: "chrome_tabs", do: "chrome_do", publish: "chrome_publish" } as const;
+/**
+ * Services that refuse a browser on a server outright (X answers "We've temporarily limited your login" to sign-ins
+ * from a data center): they go to the person's own browser on every call while it is connected, and before it is
+ * the agent hears how to connect it first, a browser profile notwithstanding (ADR 0277 addendum of 2026-12-07).
+ */
+export const PERSON_BROWSER_ONLY: ReadonlySet<string> = new Set(["x"]);
 
 /**
  * A call to the agent's own browser that opens a site used with the person's own account (X, Instagram, LinkedIn…:
@@ -284,6 +290,8 @@ const PERSON_BROWSER_TOOLS = { tabs: "chrome_tabs", do: "chrome_do", publish: "c
  * refuse it, so the first time in a conversation nothing opens and the agent hears the way that works: the person's
  * own browser (ADR 0277 §5) when it is connected, else how to connect it. A service the agent uses through a browser
  * profile was chosen that way and opens. Opening again opens: a person who'd rather use the agent's browser gets it.
+ * A service of `PERSON_BROWSER_ONLY` is the exception to both: it goes to the person's browser on every call while
+ * that is connected, and its profile doesn't skip the first answer.
  */
 export async function personBrowserFirst(
   ctx: ToolContext,
@@ -303,14 +311,22 @@ export async function personBrowserFirst(
     ctx.agentId,
   );
   const byProfile = (id: string) => states.some((s) => s.byBrowser && s.names.includes(id));
+  const theirs = tools.usable.some((t) => t.name === PERSON_BROWSER_TOOLS.do);
   const fresh: string[] = [];
-  for (const id of ids) if (!byProfile(id) && !(await suggestedHere(ctx, id, PERSON_BROWSER_FIRST))) fresh.push(id);
+  for (const id of ids) {
+    const only = PERSON_BROWSER_ONLY.has(id);
+    if (only && theirs) fresh.push(id);
+    else if ((only || !byProfile(id)) && !(await suggestedHere(ctx, id, PERSON_BROWSER_FIRST))) fresh.push(id);
+  }
   if (fresh.length === 0) return null;
   const labels = fresh.map((id) => states.find((s) => s.names.includes(id))?.label ?? siteLabel(id));
   const service = labels.join(", ");
-  const theirs = tools.usable.some((t) => t.name === PERSON_BROWSER_TOOLS.do);
+  const always = fresh.every((id) => PERSON_BROWSER_ONLY.has(id));
+  const after = always
+    ? `${service} refuses sign-ins from your browser, so it always goes through theirs.`
+    : "Only if they say to use your browser instead, open the page again: it opens.";
   const content = theirs
-    ? `Not opened yet in your own browser: ${service} is used with the person's own account, and your browser (on your computer) isn't signed in there and is often blocked. Their own browser is connected: use it. Call ${PERSON_BROWSER_TOOLS.tabs}, then ${PERSON_BROWSER_TOOLS.do} in their ${service} tab (or \`open\` the page there). If no tab of it is shared, ask them in one line to open ${service} in their browser and click "Share this tab" in Orbit's extension panel. Posting or sending from their account goes through ${PERSON_BROWSER_TOOLS.publish}, which shows them the words first. Only if they say to use your browser instead, open the page again: it opens.`
+    ? `Not opened in your own browser: ${service} is used with the person's own account, and your browser (on your computer) isn't signed in there and is often blocked. Their own browser is connected: use it. Call ${PERSON_BROWSER_TOOLS.tabs}, then ${PERSON_BROWSER_TOOLS.do} in their ${service} tab (or \`open\` the page there). If no tab of it is shared, ask them in one line to open ${service} in their browser and click "Share this tab" in Orbit's extension panel. Posting or sending from their account goes through ${PERSON_BROWSER_TOOLS.publish}, which shows them the words first. ${after}`
     : `Not opened yet in your own browser: ${service} is used with the person's own account, and your browser (on your computer) isn't signed in there and is often blocked. The way that works is the person's own browser, already signed in: tell them in one short line to install Orbit's browser extension (Chrome, Edge, Brave and other Chromium browsers), click "Connect to Orbit" in its panel, then open ${service} there and click "Share this tab"; once it is connected you get its tools (${PERSON_BROWSER_TOOLS.tabs}, ${PERSON_BROWSER_TOOLS.do}). If they'd rather sign in to ${service} in your browser, or nobody is here to ask, open the page again: it opens, and hand them the sign-in with browser_ask_person.`;
   return { connectors: fresh, content };
 }
