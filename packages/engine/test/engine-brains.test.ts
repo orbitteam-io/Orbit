@@ -1,4 +1,4 @@
-import { afterEach, expect, test } from "bun:test";
+import { afterEach, expect, setDefaultTimeout, test } from "bun:test";
 import {
   ACCOUNTS_PROTOCOL,
   CODEX_WINDOWS_PROTOCOL,
@@ -109,6 +109,9 @@ import { ALL_GITHUB_SCOPES, fakeGithub } from "./tool-fixtures";
  * the session with the decision, and a computer that can't answer (its plan's
  * limit, offline, busy) makes the run wait: the API never stands in.
  */
+
+// PGlite setup on a busy machine: past Bun's 5 s default when this isn't a run's first file.
+setDefaultTimeout(30_000);
 
 let f: Fixture;
 afterEach(() => {
