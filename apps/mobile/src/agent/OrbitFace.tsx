@@ -1,4 +1,5 @@
 import { ORBIT_LIGHT, ORBIT_RINGS, ORBIT_SPAN, orbitColors, orbitFade, orbitTaper } from "@cyryx-orbit/ui/agent/orbit";
+import { paintedPending, paintedReady } from "@cyryx-orbit/ui/agent/painted";
 import {
   Canvas,
   createPicture,
@@ -10,6 +11,8 @@ import {
   type SkPicture,
   type SkRect,
   StrokeCap,
+  TileMode,
+  vec,
 } from "@shopify/react-native-skia";
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, View } from "react-native";
@@ -258,6 +261,18 @@ export function OrbitFace({ color, size, children }: { color: string; size: numb
     ORBIT_RINGS.map((ring) => ({ light: Math.random() * ring.turn, roll: Math.random() * Math.abs(ring.spin) })),
   );
   const clock = useOrbitClock(!reduced && !paused);
+  // A painted Orbi wears its own ring (ADR 0280): at work the light behind it breathes instead of drawn rings.
+  if (paintedReady(color) || paintedPending(color))
+    return (
+      <View
+        style={{ width: size, height: size }}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants"
+      >
+        <Glow size={size} clock={clock} still={reduced} color={colors.rings[0]} />
+        {children}
+      </View>
+    );
   return (
     <View
       style={{ width: size, height: size }}
@@ -268,6 +283,60 @@ export function OrbitFace({ color, size, children }: { color: string; size: numb
       {children}
       <Layer half="front" size={size} clock={clock} phases={phases} still={reduced} colors={colors} dark={dark} />
     </View>
+  );
+}
+
+/**
+ * The breathing light behind a painted Orbi at work: its own colour fading out from the middle, a breath every 2.4 s,
+ * recorded as one picture per step of the clock like the rings' layers.
+ */
+function Glow({
+  size,
+  clock,
+  still,
+  color,
+}: {
+  size: number;
+  clock: SharedValue<number>;
+  still: boolean;
+  color: string;
+}) {
+  const box = size * 1.6;
+  const c = box / 2;
+  const paint = useMemo(() => {
+    const p = Skia.Paint();
+    p.setAntiAlias(true);
+    p.setShader(
+      Skia.Shader.MakeRadialGradient(
+        vec(c, c),
+        c,
+        [Skia.Color(`${color}8c`), Skia.Color(`${color}00`)],
+        null,
+        TileMode.Clamp,
+      ),
+    );
+    return p;
+  }, [c, color]);
+  const bounds = useMemo(() => Skia.XYWHRect(0, 0, box, box), [box]);
+  const [blank] = useState<SkPicture>(() => createPicture(() => undefined, { width: 1, height: 1 }));
+  const picture = useDerivedValue(() => {
+    const k = still ? 0.7 : 0.5 + 0.45 * (0.5 - 0.5 * Math.cos((2 * Math.PI * clock.value) / 2400));
+    try {
+      return createPicture((canvas) => {
+        paint.setAlphaf(k);
+        canvas.drawCircle(c, c, c, paint);
+      }, bounds);
+    } catch {
+      return blank;
+    }
+  });
+  return (
+    <Canvas
+      pointerEvents="none"
+      style={[styles.layer, { width: box, height: box, left: -(box - size) / 2, top: -(box - size) / 2 }]}
+    >
+      <Picture picture={picture} />
+    </Canvas>
   );
 }
 

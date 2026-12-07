@@ -14,8 +14,10 @@ import {
 } from "react";
 import { useSharedValue } from "react-native-reanimated";
 import { useReducedMotion } from "@/ui/theme";
+import { paintedVersion, subscribePainted } from "./AgentAvatar";
 import { frameClock } from "./clock";
 import { useLivePaused } from "./live";
+import { loadPaintedOrbis } from "./painted-images";
 import { replay } from "./skia-ctx";
 import { STICKER_FPS, stickerFrame } from "./sticker";
 import type { StickerStage } from "./sticker-stage";
@@ -71,6 +73,8 @@ function StickerCanvasView({
   /** When that one play started on the frame clock, if before it showed here (it then goes on, not again). */
   from?: number;
 }) {
+  // The paintings start decoding before the first frame, so it never draws the earlier planet while they come.
+  loadPaintedOrbis();
   const reduced = useReducedMotion();
   const [shownAt] = useState(() => frameClock.time());
   const start = from ?? shownAt;
@@ -88,12 +92,14 @@ function StickerCanvasView({
   // By the colors it resolves to: `sky` follows the workspace's accent.
   const drawn = drawnKey(color);
   // Kept by `drawn` (what `color` draws as now) and drawn with `color`.
+  // Which painted Orbis are in (ADR 0280): a still recorded before its painting came is drawn again with it.
+  const painted = useSyncExternalStore(subscribePainted, paintedVersion, paintedVersion);
   const still = useMemo(
     () =>
-      keptStill([drawn, eyes ?? "", accessory ?? "", mood, size].join("|"), () =>
+      keptStill([drawn, eyes ?? "", accessory ?? "", mood, size, painted].join("|"), () =>
         drawSticker({ color, eyes, accessory }, mood, size, STICKER_STILL_T),
       ),
-    [color, drawn, eyes, accessory, mood, size],
+    [color, drawn, eyes, accessory, mood, size, painted],
   );
   // Its frames go to the canvas as a value on the clock (`STICKER_FPS`), with no render of the sticker for each. Mounted
   // playing, it starts on the clock's step, never on its still frame for the frame before the clock's next.

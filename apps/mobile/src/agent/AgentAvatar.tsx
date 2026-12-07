@@ -1,5 +1,6 @@
 import { bobOf, spinOf } from "@cyryx-orbit/ui/agent/aura";
 import {
+  type AgentColorName,
   type BodyFrame,
   bodyTones,
   type Ctx2D,
@@ -9,8 +10,10 @@ import {
   drawSleep,
   type Expression,
   EYE_COLOR,
+  gradientOf,
+  mixHex,
 } from "@cyryx-orbit/ui/agent/engine";
-import { drawPainted, onPaintedReady, orbiWayOf } from "@cyryx-orbit/ui/agent/painted";
+import { drawOrbi, onPaintedReady, orbiWayOf, paintedPending, paintedReady } from "@cyryx-orbit/ui/agent/painted";
 import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@cyryx-orbit/ui/sky/avatar";
 import { Canvas, createPicture, Picture, type SkPicture } from "@shopify/react-native-skia";
 import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -55,10 +58,11 @@ export interface AgentAvatarProps {
 
 /** Counts the painted Orbis' arrivals (ADR 0280); the pictures start decoding with the first face. */
 let paintedCount = 0;
+/** Which painted Orbis are in, as a number that grows with each arrival (stills recorded before are drawn again). */
 const paintedWatchers = new Set<() => void>();
 let paintedHeard = false;
-const paintedVersion = () => paintedCount;
-function subscribePainted(fn: () => void): () => void {
+export const paintedVersion = () => paintedCount;
+export function subscribePainted(fn: () => void): () => void {
   if (!paintedHeard) {
     paintedHeard = true;
     onPaintedReady(() => {
@@ -100,13 +104,21 @@ export function agentFrame(
   dark = frame?.dark ?? false,
   extra?: { gaze?: Gaze | undefined; bodyless?: boolean | undefined; sky?: boolean | undefined; px?: number },
 ) {
-  const accessory = agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined;
+  // The paintings start decoding with the first face drawn, so no face draws the earlier planet while they come.
+  loadPaintedOrbis();
+  const color = typeof agent.color === "string" ? agent.color : undefined;
+  // A painted Orbi (ADR 0280) is the painting alone: no accessory, satellite or zz, and its tile is a smooth night,
+  // not the drawn planet's pixel sky. Those stay only where no painting can come.
+  const paintedLook = paintedReady(color) || paintedPending(color);
+  const accessory = !paintedLook && agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined;
   const box = frame ? framedLayout(size, Boolean(accessory)) : agentLayout(size, Boolean(accessory));
   const rec = new RecordingContext();
-  if (frame && extra?.sky !== false) drawSky(rec, agent.color, size, frame.dark);
+  if (frame && extra?.sky !== false) {
+    if (paintedLook) drawNight(rec, color, size);
+    else drawSky(rec, agent.color, size, frame.dark);
+  }
   // Away on a routine: the frame keeps its sky and waits for it.
   if (frame && extra?.bodyless) return compile(rec.commands);
-  const color = typeof agent.color === "string" ? agent.color : undefined;
   const base = poseFor(mode, t, seed, reduced, orbiWayOf(color));
   const looked = extra?.gaze ? { ...base, ...GAZE[extra.gaze] } : base;
   const px = extra?.px ?? 1;
@@ -130,33 +142,42 @@ export function agentFrame(
         reduced || t === STILL_T ? undefined : t,
       );
   };
-  // The painted Orbi (ADR 0280), as on the web; the drawn planet while its pictures load.
-  const painted = drawPainted(
+  // The painted Orbi (ADR 0280), as on the web: nothing while its pictures load, the drawn planet only where none can.
+  drawOrbi(
     rec as unknown as CanvasRenderingContext2D,
     box.x * px,
     (box.y - lift * box.inner) * px,
     box.inner * px,
-    {
-      color,
-      pose,
-      sleeping: mode === "sleep",
-      working: mode === "run" || mode === "think",
-      size: "s",
-      after: after as (ctx: CanvasRenderingContext2D, s: number, frame: BodyFrame) => void,
-    },
+    { color, pose, sleeping: mode === "sleep", working: mode === "run" || mode === "think", size: "s" },
+    () =>
+      drawAgent(asCtx(rec), box.x * px, (box.y - lift * box.inner) * px, box.inner * px, {
+        color: agent.color,
+        eyes: agent.eyes,
+        world: agent.world,
+        cells: box.cells,
+        spin: moves ? spinOf(t, seed) : 0,
+        pose,
+        after,
+      }),
   );
-  if (!painted)
-    drawAgent(asCtx(rec), box.x * px, (box.y - lift * box.inner) * px, box.inner * px, {
-      color: agent.color,
-      eyes: agent.eyes,
-      world: agent.world,
-      cells: box.cells,
-      spin: moves ? spinOf(t, seed) : 0,
-      pose,
-      after,
-    });
   rec.restore();
   return compile(rec.commands);
+}
+
+/** A painted Orbi's tile: deep space with a soft glow of its own color in the middle (the web's `paintedTile`). */
+function drawNight(rec: RecordingContext, color: string | undefined, size: number) {
+  const [c1] = gradientOf(color as AgentColorName | undefined);
+  rec.fillStyle = "#070b16";
+  rec.fillRect(0, 0, size, size);
+  rec.save();
+  rec.globalAlpha = 0.55;
+  rec.shadowColor = mixHex(c1, "#070b16", 0.4);
+  rec.shadowBlur = size * 0.35;
+  rec.fillStyle = mixHex(c1, "#070b16", 0.6);
+  rec.beginPath();
+  rec.arc(size / 2, size * 0.48, size * 0.3, 0, Math.PI * 2);
+  rec.fill();
+  rec.restore();
 }
 
 /** The tile's sky (`@cyryx-orbit/ui/sky/avatar`): a Bayer dither from the top tone to the bottom one. */

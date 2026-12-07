@@ -9777,12 +9777,35 @@ html:not([data-pointer]) button.ac-tools__row:focus-visible {
   stroke: var(--orbit-2);
 }
 /*
- * A painted Orbi wears its own ring (ADR 0280): at work it keeps only one light riding round it, without the drawn
- * rings, so the face stays clean.
+ * A painted Orbi wears its own ring (ADR 0280): at work no drawn ring or riding light goes round it (they read as the
+ * earlier look); the light behind it breathes in its own colour instead, and its eyes turn serious.
  */
-.ac-orbit .ac-orbit__path,
-.ac-orbit .ac-orbit__ring--2 {
+.ac-orbit > .ac-orbit__back,
+.ac-orbit > .ac-orbit__front {
   display: none;
+}
+.ac-orbit::before {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: var(--z-under);
+  border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in oklab, var(--orbit-1) 55%, transparent) 0%, transparent 68%);
+  opacity: 0.5;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-orbit::before {
+    animation: ac-orbit-breathe 2.4s ease-in-out infinite;
+  }
+  .ac-orbit[data-paused="true"]::before {
+    animation-play-state: paused;
+  }
+}
+@keyframes ac-orbit-breathe {
+  50% {
+    opacity: 0.95;
+  }
 }
 .ac-orbit__light {
   fill: none;

@@ -1,12 +1,14 @@
 /**
  * The painted Orbis (ADR 0280): every agent is one of seven painted worlds with a black glass face and two luminous
  * eyes, the same art as the site. The body is one picture; each eye is its own sprite on top, so the live loop
- * (live.ts) keeps every behaviour it had: the eyes blink, glance, squint with joy, close in sleep and follow the gaze,
- * the body breathes and hops, the satellite tells the state and accessories sit on top. The pictures are served by the
- * web app (`/orbis/*`). Until they load, or where there is no `Image` (tests, a worker), the drawn planet stands in.
+ * (live.ts) keeps every behaviour it had: the eyes blink, glance, change face, close in sleep and follow the gaze,
+ * and the body breathes and hops. Nothing of the earlier drawn Orbis is drawn on a painting (no satellite, accessory,
+ * drawn hearts or glints): every Orbi is the painting alone. The pictures are served by the web app (`/orbis/*`).
+ * While they load the square stays empty (`drawOrbi`); only where no painting can ever come (tests, a worker, a
+ * picture that failed) does the drawn planet stand in.
  */
-import type { BodyFrame, Pose } from "./engine.js";
-import { bodyFrame, hexToHsv, idlePose, isHexColor, luminance } from "./engine.js";
+import type { Pose } from "./engine.js";
+import { type AgentColorName, bodyFrame, gradientOf, hexToHsv, idlePose, isHexColor, mixHex } from "./engine.js";
 
 export type OrbiName = "kepler" | "argo" | "vega" | "lyra" | "orion" | "nova" | "cosmo";
 export const ORBI_NAMES: readonly OrbiName[] = ["kepler", "argo", "vega", "lyra", "orion", "nova", "cosmo"];
@@ -222,8 +224,10 @@ export function paintedUrl(name: OrbiName, size: PaintedSize = "s", eye?: 0 | 1,
  * Where the pictures come from when the page has no `Image` (the phone, which bundles them and draws them on its own
  * canvas): null until that Orbi's pictures are in. Set once at start; `paintedLoaded` tells the faces to redraw.
  */
-let loader: ((name: OrbiName, size: PaintedSize) => Sprites | null) | null = null;
-export function setPaintedLoader(fn: ((name: OrbiName, size: PaintedSize) => Sprites | null) | null) {
+/** A loader answers the sprites, null while they load, or false when they never will (a picture that failed). */
+type PaintedLoader = (name: OrbiName, size: PaintedSize) => Sprites | null | false;
+let loader: PaintedLoader | null = null;
+export function setPaintedLoader(fn: PaintedLoader | null) {
   loader = fn;
   cache.clear();
 }
@@ -235,7 +239,7 @@ export function paintedLoaded() {
 
 /** The sprites of one Orbi, loading them the first time; null until all three are in (or where there is no Image). */
 export function paintedSprites(name: OrbiName, size: PaintedSize = "s"): Sprites | null {
-  if (loader) return loader(name, size);
+  if (loader) return loader(name, size) || null;
   const key = `${name}-${size}`;
   const have = cache.get(key);
   if (have !== undefined) return have?.ready ? have.sprites : null;
@@ -285,9 +289,55 @@ export function paintedSprites(name: OrbiName, size: PaintedSize = "s"): Sprites
   for (const img of [body, ...eyes]) {
     img.addEventListener("load", done, { once: true });
     // A picture that never comes keeps the drawn planet.
-    img.addEventListener("error", () => cache.set(key, null), { once: true });
+    img.addEventListener(
+      "error",
+      () => {
+        cache.set(key, null);
+        for (const fn of listeners) fn();
+      },
+      { once: true },
+    );
   }
   return null;
+}
+
+/**
+ * Whether this color's painting is still on its way: the square then stays empty rather than showing the drawn planet
+ * for a moment. False where no painting can come (no `Image` and no loader, or its pictures failed).
+ */
+export function paintedPending(color?: string, size: PaintedSize = "s"): boolean {
+  const name = orbiOf(color);
+  if (loader) return loader(name, size) === null;
+  if (typeof Image !== "function") return false;
+  const have = cache.get(`${name}-${size}`);
+  if (have === null) return false;
+  if (have === undefined) paintedSprites(name, size);
+  return cache.get(`${name}-${size}`) !== null && !paintedReady(color);
+}
+
+/**
+ * Resolves once these colors' paintings are in, or can't come, or after `ms`: a picture drawn once (an icon, the team
+ * photo) waits for them so it never keeps an empty square or the drawn planet by mistake.
+ */
+export function whenPainted(
+  colors: readonly (string | undefined)[],
+  size: PaintedSize = "s",
+  ms = 4000,
+): Promise<void> {
+  const waiting = () => colors.some((c) => paintedPending(c, size));
+  if (!waiting()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const stop = onPaintedReady(() => {
+      if (waiting()) return;
+      stop();
+      clearTimeout(timer);
+      resolve();
+    });
+    const timer = setTimeout(() => {
+      stop();
+      resolve();
+    }, ms);
+  });
 }
 
 /** Whether this color's painting is in: it carries its own glow, so the drawn halo stays off. */
@@ -361,76 +411,7 @@ export function eyeLids(pose: Pose, sleeping: boolean, working = false): Lids {
   }
 }
 
-/** The satellite on the painted ring: an ellipse a little wider than the body, tilted like the paintings' rings. */
-const RING = { rx: 0.66, ry: 0.17, tilt: -0.2 };
-
-function drawSatellite(
-  ctx: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  s: number,
-  sat: { angle?: number; color: string; ping?: number },
-  front: boolean,
-) {
-  const a = sat.angle ?? -0.75;
-  const behind = Math.sin(a) < 0;
-  if (behind === front) return;
-  const ox = RING.rx * s * Math.cos(a);
-  const oy = RING.ry * s * Math.sin(a);
-  const x = cx + ox * Math.cos(RING.tilt) - oy * Math.sin(RING.tilt);
-  const y = cy + ox * Math.sin(RING.tilt) + oy * Math.cos(RING.tilt);
-  const r = Math.max(1.4, s * 0.055);
-  // The paintings glow on any page: a satellite inked dark for a light page reads as a stain on them, so it lights up.
-  const color = luminance(sat.color) < 0.3 ? "#e8f1ff" : sat.color;
-  ctx.save();
-  if (sat.ping !== undefined) {
-    ctx.globalAlpha = 1 - sat.ping;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = Math.max(1, s * 0.02);
-    ctx.beginPath();
-    ctx.arc(x, y, r * (1 + sat.ping * 2.4), 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  }
-  ctx.shadowColor = color;
-  ctx.shadowBlur = r * 2.5;
-  ctx.fillStyle = color;
-  ctx.beginPath();
-  ctx.arc(x, y, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-}
-
 const now = () => (typeof performance === "object" ? performance.now() : Date.now()) / 1000;
-
-function sparkle(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string) {
-  ctx.save();
-  ctx.fillStyle = color;
-  ctx.shadowColor = color;
-  ctx.shadowBlur = r;
-  ctx.beginPath();
-  ctx.moveTo(x, y - r);
-  ctx.quadraticCurveTo(x, y, x + r, y);
-  ctx.quadraticCurveTo(x, y, x, y + r);
-  ctx.quadraticCurveTo(x, y, x - r, y);
-  ctx.quadraticCurveTo(x, y, x, y - r);
-  ctx.fill();
-  ctx.restore();
-}
-
-function heart(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, alpha: number) {
-  ctx.save();
-  ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-  ctx.fillStyle = "#ff5c8a";
-  ctx.shadowColor = "#ff5c8a";
-  ctx.shadowBlur = r;
-  ctx.beginPath();
-  ctx.moveTo(x, y + r * 0.9);
-  ctx.bezierCurveTo(x - r * 1.4, y, x - r * 0.7, y - r, x, y - r * 0.35);
-  ctx.bezierCurveTo(x + r * 0.7, y - r, x + r * 1.4, y, x, y + r * 0.9);
-  ctx.fill();
-  ctx.restore();
-}
 
 export interface PaintedOptions {
   color?: string;
@@ -438,15 +419,13 @@ export interface PaintedOptions {
   sleeping?: boolean;
   /** At work (thinking or writing): serious, the eyes level. */
   working?: boolean;
-  satellite?: { angle?: number; color: string; ping?: number };
-  after?: (ctx: CanvasRenderingContext2D, s: number, frame: BodyFrame) => void;
   size?: PaintedSize;
 }
 
 /**
  * Draws a painted Orbi on the drawn planet's square (x, y, side `s`): its sphere fills the body's circle, its ring
  * reaches past it, its eyes are open, shut, squinting or turned as `pose` says, and it breathes with the pose's squash.
- * Returns false while the pictures load: the caller draws the planet meanwhile.
+ * Returns false while the pictures load (`drawOrbi` then leaves the square empty).
  */
 export function drawPainted(
   ctx: CanvasRenderingContext2D,
@@ -471,10 +450,11 @@ export function drawPainted(
   const left = cx - m.sphere[0] * w;
   const top = cy - m.sphere[1] * h;
   ctx.save();
+  // A pixel scene turns smoothing off for its cells; a painting is smoothed or its edges break into stairs.
+  ctx.imageSmoothingEnabled = true;
   ctx.translate(cx, y + s);
   ctx.scale(frame.sx, frame.sy);
   ctx.translate(-cx, -(y + s));
-  if (o.satellite) drawSatellite(ctx, cx, cy, s, o.satellite, false);
   // Amber has no painting of its own: Nova's, turned to gold.
   const gold = o.color === "amber" && "filter" in ctx;
   if (gold) ctx.filter = "hue-rotate(38deg) saturate(1.15)";
@@ -534,24 +514,38 @@ export function drawPainted(
     }
     ctx.drawImage(img, -ew / 2, -eh * 0.55, ew, eh);
     ctx.restore();
-    // Star-struck without its sheet: a four-point glint lights in each eye.
-    if (pose.expression === "star" && cellOf < 0) sparkle(ctx, ex + ew * 0.12, ey - eh * 0.12, ew * 0.32, "#ffffff");
   });
   if (gold) ctx.filter = "none";
-
-  // Love: two small hearts rise over the head.
-  if (pose.expression === "heart") {
-    const k = (now() * 0.9) % 1;
-    heart(ctx, cx + s * 0.32, cy - s * (0.42 + k * 0.18), s * 0.11, 1 - k);
-    heart(ctx, cx + s * 0.12, cy - s * (0.5 + ((k + 0.5) % 1) * 0.18), s * 0.08, 1 - ((k + 0.5) % 1));
-  }
-  if (o.satellite) drawSatellite(ctx, cx, cy, s, o.satellite, true);
-  if (o.after) {
-    ctx.save();
-    ctx.translate(x, y);
-    o.after(ctx, s, frame);
-    ctx.restore();
-  }
   ctx.restore();
   return true;
+}
+
+/**
+ * An Orbi wherever one is drawn: its painting; nothing while the painting is on its way (never a flash of the earlier
+ * drawn look); the drawn planet (`fallback`, the engine's own options) only where no painting can come.
+ */
+export function drawOrbi(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  s: number,
+  o: PaintedOptions,
+  fallback: () => void,
+): boolean {
+  if (drawPainted(ctx, x, y, s, o)) return true;
+  if (!paintedPending(o.color, o.size ?? (s > 200 ? "l" : "s"))) fallback();
+  return false;
+}
+
+/**
+ * The night a framed painted Orbi sits on (a tile, an app icon): its own color glowing faintly in the middle of a deep
+ * night, smooth like the painting, never the pixel sky of the drawn look.
+ */
+export function paintedTile(ctx: CanvasRenderingContext2D, s: number, color?: string, x = 0, y = 0) {
+  const [c1] = gradientOf(color as AgentColorName | undefined);
+  const g = ctx.createRadialGradient(x + s / 2, y + s * 0.46, 0, x + s / 2, y + s / 2, s * 0.72);
+  g.addColorStop(0, mixHex(c1, "#070b16", 0.55));
+  g.addColorStop(1, "#070b16");
+  ctx.fillStyle = g;
+  ctx.fillRect(x, y, s, s);
 }

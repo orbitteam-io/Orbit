@@ -16,6 +16,7 @@ import {
   type Pose,
   rgbOf,
 } from "./engine.js";
+import { drawOrbi } from "./painted";
 
 /** The moods, in the picker's order (the server's `STICKER_MOODS`). */
 export const STICKER_MOODS = ["celebrate", "love", "deal", "thinking", "wow", "dizzy", "wave"] as const;
@@ -186,12 +187,15 @@ export function drawSticker(ctx: Ctx2D, look: StickerLook, mood: StickerMood, t:
   ctx.ellipse(S / 2, S - S * 0.055, s * 0.42 * (1 - bounce / S), S * 0.025, 0, 0, Math.PI * 2);
   ctx.fill();
   const accessory = look.accessory && look.accessory !== "none" ? look.accessory : undefined;
-  drawAgent(ctx, x0, y0, s, {
-    color: look.color as AgentColorName | undefined,
-    eyes: look.eyes as EyeStyle | undefined,
-    pose,
-    after: accessory ? (g, side, frame) => drawAccessory(g, side, accessory, frame, t) : undefined,
-  });
+  // The agent's painted Orbi (ADR 0280), the drawn planet with its accessory only where no painting can come.
+  drawOrbi(ctx as unknown as CanvasRenderingContext2D, x0, y0, s, { color: look.color, pose }, () =>
+    drawAgent(ctx, x0, y0, s, {
+      color: look.color as AgentColorName | undefined,
+      eyes: look.eyes as EyeStyle | undefined,
+      pose,
+      after: accessory ? (g, side, frame) => drawAccessory(g, side, accessory, frame, t) : undefined,
+    }),
+  );
   switch (mood) {
     case "celebrate":
       // Confetti of its two tones going round.

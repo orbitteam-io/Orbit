@@ -228,18 +228,32 @@ function poseFor(state, t, seed = 0, toward = null) {
   return { look, turn, blink: ip.blink };
 }
 
-/* The agent as the app draws it, its accessory on, asleep while off. */
+/*
+ * How an agent is painted where the app has its paintings (ADR 0280): `drawOrbi` from agent/painted, handed in by the
+ * app (brain/live.ts) so this file keeps one import. Plain pages without it draw the engine's planet.
+ */
+let orbi = null;
+export function setPortraitOrbi(fn) {
+  orbi = fn;
+}
+
+/* The agent as the app draws it: its painting, asleep while off; the engine's planet with its accessory without one. */
 function agentAt(p, x, y, s, me, state, t, seed, toward) {
   const sleeping = state === "off";
-  drawAgent(p.ctx, x, y, s, {
-    color: me.color,
-    eyes: sleeping ? undefined : me.eyes || "round",
-    pose: poseFor(state, t, seed, toward),
-    after: (g, side, frame) => {
-      if (me.accessory && me.accessory !== "none") drawAccessory(g, side, me.accessory, frame, t, state === "working");
-      if (sleeping) drawSleep(g, side, frame, EYE_COLOR, t);
-    },
-  });
+  const pose = poseFor(state, t, seed, toward);
+  const planet = () =>
+    drawAgent(p.ctx, x, y, s, {
+      color: me.color,
+      eyes: sleeping ? undefined : me.eyes || "round",
+      pose,
+      after: (g, side, frame) => {
+        if (me.accessory && me.accessory !== "none")
+          drawAccessory(g, side, me.accessory, frame, t, state === "working");
+        if (sleeping) drawSleep(g, side, frame, EYE_COLOR, t);
+      },
+    });
+  if (orbi) orbi(p.ctx, x, y, s, { color: me.color, pose, sleeping, working: state === "working" }, planet);
+  else planet();
 }
 
 /* A soft glow behind the thinking agent, in its own color. */
@@ -292,7 +306,8 @@ const DRAW = {
     agentAt(p, 31.5, 27.5 + bobAt(state, t, 1), 13.5, me, state, t, 3, [-1, -0.3]);
   },
   agent(p, state, dark, t, me) {
-    if (state !== "off") halo(p, 22, 25, 20, dark, me.color);
+    // A painting carries its own light: the glow is the planet's.
+    if (state !== "off" && !orbi) halo(p, 22, 25, 20, dark, me.color);
     shadow(p, 23, 39, 14, dark);
     agentAt(p, 11.5, 15.5 + bobAt(state, t), 22, me, state, t, 1, null);
     bubble(p, 33, 2, state, t, me.color);

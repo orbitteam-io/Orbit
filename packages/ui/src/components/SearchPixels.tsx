@@ -1,4 +1,5 @@
 import { bodyTones, drawAgent, mixHex } from "../agent/engine.js";
+import { drawOrbi } from "../agent/painted";
 import { cx } from "../cx";
 import { reduced, unitCanvas, useCanvas } from "./RunPixels";
 
@@ -26,7 +27,11 @@ export function AgentSearching({ className }: { className?: string }) {
       look: [still ? 0 : 0.015 * Math.sin(t * 0.9), 0] as [number, number],
     };
     const tones = bodyTones("sky");
-    drawAgent(ctx, AGENT_X, 0, 16, { color: "sky", pose });
+    const agent = () =>
+      drawOrbi(ctx, AGENT_X, 0, 16, { color: "sky", pose }, () =>
+        drawAgent(ctx, AGENT_X, 0, 16, { color: "sky", pose }),
+      );
+    agent();
     const cx0 = LENS.x;
     const cy0 = LENS.y + bob;
     // Through the lens: the same agent, bigger around the lens's centre and a touch lighter.
@@ -37,7 +42,7 @@ export function AgentSearching({ className }: { className?: string }) {
     ctx.translate(cx0, cy0);
     ctx.scale(LENS.zoom, LENS.zoom);
     ctx.translate(-cx0, -cy0);
-    drawAgent(ctx, AGENT_X, 0, 16, { color: "sky", pose });
+    agent();
     ctx.restore();
     ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
     ctx.beginPath();

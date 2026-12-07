@@ -60,19 +60,25 @@ const SOURCES: Record<OrbiName, [number, number, number, number, number]> = {
 };
 
 const loaded = new Map<OrbiName, Sprites>();
+/** Orbis whose pictures failed: they keep the drawn planet. */
+const failed = new Set<OrbiName>();
 let started = false;
 
 /** Decodes every Orbi's pictures once (called at start); each face redraws as soon as its Orbi is in. */
 export function loadPaintedOrbis(): void {
   if (started) return;
   started = true;
-  setPaintedLoader((name) => loaded.get(name) ?? null);
+  setPaintedLoader((name) => loaded.get(name) ?? (failed.has(name) ? false : null));
   for (const name of Object.keys(SOURCES) as OrbiName[]) {
     const decode = (source: number) =>
       loadData<SkImage>(source, (data) => Skia.Image.MakeImageFromEncoded(data)).catch(() => null);
     void Promise.all(SOURCES[name].map(decode)).then(([body, eye0, eye1, faces0, faces1]) => {
       // A picture that fails keeps that Orbi's drawn planet (a sheet of faces that fails: its reactions use its open eyes).
-      if (!body || !eye0 || !eye1) return;
+      if (!body || !eye0 || !eye1) {
+        failed.add(name);
+        paintedLoaded();
+        return;
+      }
       const pic = (image: SkImage) => image as unknown as CanvasImageSource;
       const cellOf = (sheet: SkImage): [number, number] => [sheet.width() / EYE_FACES.length, sheet.height()];
       loaded.set(name, {

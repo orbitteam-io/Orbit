@@ -1,5 +1,5 @@
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
-import { Button, CountBadge, OPEN_LAYER } from "@cyryx-orbit/ui";
+import { Button, CountBadge, OPEN_LAYER, SpaceSky } from "@cyryx-orbit/ui";
 import { useRouterState } from "@tanstack/react-router";
 import {
   createContext,
@@ -238,7 +238,8 @@ export function ShellBar() {
   const drawer = useNavDrawer();
   if (!drawer?.compact) return null;
   return (
-    <header className="shell__bar">
+    <header className="shell__bar shell__bar--sky">
+      <SpaceSky className="shell__sky" />
       <NavToggle />
       <span className="shell__bar-org">
         {isPersonal(org) ? <MyFace size="sm" /> : <OrgMark logo={org.logo} name={org.name} size={22} />}

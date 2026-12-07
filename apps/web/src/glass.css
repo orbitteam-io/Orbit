@@ -450,3 +450,70 @@ html[data-theme="light"] {
     background: var(--glass-solid);
   }
 }
+
+/*
+ * The top bar's live sky (ADR 0280): night in both themes, its scenes drawn by `SpaceSky` behind the bar's contents.
+ * In the light theme the bar's own pieces take the night's ink so they read on it; menus open elsewhere (portals) and
+ * keep the page's theme. The drifting CSS stars give way to the canvas, which has its own.
+ */
+:root .shell__top--sky {
+  background: linear-gradient(#03050b, #070b18 70%, #0b1124);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 -1px 0 rgba(174, 220, 255, 0.14),
+    0 10px 30px -18px rgba(0, 0, 0, 0.6);
+}
+:root .shell__top--sky::before,
+:root .shell__top--sky::after {
+  display: none;
+}
+:root .shell__sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* The narrow screens' bar wears the same sky (ADR 0280). */
+:root .shell__bar--sky {
+  position: relative;
+  isolation: isolate;
+  border-bottom-color: rgba(174, 220, 255, 0.14);
+  background: linear-gradient(#03050b, #070b18 70%, #0b1124);
+}
+[data-theme="light"] .shell__bar--sky > :not(.shell__sky) {
+  --ink: #efefec;
+  --ink2: #d6d6d2;
+  --ink-muted: #b4b8c6;
+  --muted: #b4b8c6;
+  --faint: #9aa0b0;
+  --line: rgba(255, 255, 255, 0.12);
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --plate: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+[data-theme="light"] .shell__top--sky > .shell__brand,
+[data-theme="light"] .shell__top--sky > .shell__org > .sidebar__org-button,
+[data-theme="light"] .shell__top--sky > .shell__command,
+[data-theme="light"] .shell__top--sky > .shell__top-end > :not([role="dialog"]) {
+  --ink: #efefec;
+  --ink2: #d6d6d2;
+  --ink-muted: #b4b8c6;
+  --muted: #b4b8c6;
+  --faint: #9aa0b0;
+  --line: rgba(255, 255, 255, 0.12);
+  --line2: rgba(255, 255, 255, 0.18);
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --plate: rgba(255, 255, 255, 0.1);
+  --lg-card: rgba(255, 255, 255, 0.08);
+  --lg-rim: rgba(255, 255, 255, 0.16);
+  --lg-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+}
+:root .shell__top--sky .shell__command {
+  background: rgba(10, 14, 28, 0.42);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+}

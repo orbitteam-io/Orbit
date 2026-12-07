@@ -295,8 +295,10 @@ describe("the working line", () => {
     expect(orbit).toContain("const ORBIT_FPS = 30;");
     expect(orbit).toContain("if (livingStill.value) return;");
     expect(orbit).toContain("const next = Math.floor(exact.value / ORBIT_STEP_MS) * ORBIT_STEP_MS;");
-    // One value per layer, the whole layer recorded in one picture, its paints made once on the JS thread.
-    expect(orbit.match(/useDerivedValue\(/g)).toHaveLength(1);
+    // One value per layer, the whole layer recorded in one picture, its paints made once on the JS thread; one more
+    // for the painted Orbi's breathing light (ADR 0280), which replaces the rings while a painting shows.
+    expect(orbit.match(/useDerivedValue\(/g)).toHaveLength(2);
+    expect(orbit).toContain("if (paintedReady(color) || paintedPending(color))");
     expect(orbit).toContain("return createPicture((canvas) => drawLayer(canvas, rings, c, back, still, ms), bounds);");
     expect(orbit).not.toMatch(/<(Path|Circle|Oval|Group)\b/);
     // The rings themselves turn round the face on that clock (the web's `ac-orbit__roll`), their light riding them.

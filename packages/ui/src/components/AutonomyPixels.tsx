@@ -1,4 +1,5 @@
 import { bodyTones, drawAgent, idlePose, mixHex, type Pose } from "../agent/engine.js";
+import { drawOrbi } from "../agent/painted";
 import { cx } from "../cx";
 import type { AgentColor, AgentEyes } from "./AgentLook";
 import { blend, reduced, roundBox, token, unitCanvas, useCanvas } from "./RunPixels";
@@ -37,7 +38,7 @@ export function drawAutonomy(
     pose.expression = undefined;
   }
   if (kind === "never" && on) pose.turn = [0.35, 0];
-  drawAgent(ctx, ax, N - as, as, { color, eyes, pose });
+  drawOrbi(ctx, ax, N - as, as, { color, pose }, () => drawAgent(ctx, ax, N - as, as, { color, eyes, pose }));
   if (kind === "always") {
     drawAskBubble(ctx, 12.5, 0.5 + (on ? (Math.sin(t * 3) + 1) / 2 : 0), tn);
   } else if (kind === "low_risk_auto") {
