@@ -15,3 +15,15 @@ test("a sanitized SVG draws as a PNG with the brand fonts", async () => {
   expect(png?.contentType).toBe("image/png");
   expect([...(png?.bytes.slice(0, 4) ?? [])]).toEqual([0x89, 0x50, 0x4e, 0x47]);
 });
+
+test("turned on again in the same process, it still draws: resvg starts once", async () => {
+  expect(await enableSvgRasterizer()).toBe(true);
+  expect(await enableSvgRasterizer()).toBe(true);
+  const svg = sanitizeSvg(
+    new TextEncoder().encode(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><rect width="8" height="8"/></svg>',
+    ),
+  );
+  const png = await rasterPicture({ bytes: svg.bytes, contentType: "image/svg+xml" });
+  expect(png?.contentType).toBe("image/png");
+});
