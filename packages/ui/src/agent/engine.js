@@ -297,6 +297,8 @@ export const EXPRESSIONS = {
   cross: { w: 0.16, h: 0.16, cy: 0.465, kind: "cross" },
   surprised: { w: 0.17, h: 0.23, cy: 0.46, kind: "ring" },
   angry: { w: 0.12, h: 0.22, cy: 0.48, kind: "slant" },
+  // Sad: low, heavy lids (the painted Orbis tilt theirs down at the outer corners).
+  sad: { w: 0.15, h: 0.09, cy: 0.52, kind: "lid" },
   wink: { w: 0.093, h: 0.27, cy: 0.465, kind: "pill", right: { w: 0.17, h: 0.08, cy: 0.5, kind: "cup" } },
   // Concentrating: narrowed eyes with the brows a little in, set on the work (long, hard work).
   focus: { w: 0.125, h: 0.13, cy: 0.51, kind: "slant" },
