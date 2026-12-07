@@ -17086,7 +17086,11 @@
       "undoForbidden": "Alleen de persoon voor wie de agent werkte, zijn eigenaar of een beheerder kan dit ongedaan maken.",
       "undoSkillsAdmins": "Alleen wie de agent mag bewerken, kan een wijziging in de skills ongedaan maken of opnieuw doen.",
       "ownerBoth": "De eigenaar is een persoon of een rol, niet allebei. Kies er één.",
-      "ownerRoleUnknown": "Die rol bestaat niet meer in deze werkruimte. Kies een andere eigenaar."
+      "ownerRoleUnknown": "Die rol bestaat niet meer in deze werkruimte. Kies een andere eigenaar.",
+      "backupNoModel": "Kies eerst een reservemodel, dan de sleutel.",
+      "backupAuto": "De reserve-AI is één model. Kies een model, niet Automatisch.",
+      "backupModel": "Dat reservemodel is niet beschikbaar. Kies een ander.",
+      "backupKeyProvider": "Deze sleutel is van een andere aanbieder dan het reservemodel. Kies een sleutel van de aanbieder van het model."
     },
     "account": {
       "notRestorable": "Dit account kan niet meer hersteld worden.",

@@ -82,6 +82,11 @@ const KNOWN = {
   // Who answers for an agent (ADR 0085, addendum of 2026-11-21): a person or a role, never both.
   "agent.owner_both": "errors.agent.ownerBoth",
   "agent.owner_role_unknown": "errors.agent.ownerRoleUnknown",
+  // An agent's backup AI (ADR 0279): one model of the catalog or a list, on a key of that model's provider.
+  "agent.backup_no_model": "errors.agent.backupNoModel",
+  "agent.backup_auto": "errors.agent.backupAuto",
+  "agent.backup_model": "errors.agent.backupModel",
+  "agent.backup_key_provider": "errors.agent.backupKeyProvider",
   "action.not_allowed": "errors.agent.undoForbidden",
   "action.skills_admins": "errors.agent.undoSkillsAdmins",
   "account.not_owner": "errors.account.notOwner",

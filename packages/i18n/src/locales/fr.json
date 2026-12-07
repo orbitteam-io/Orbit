@@ -17594,7 +17594,11 @@
       "undoForbidden": "Seuls la personne pour qui l'agent a travaillé, son responsable ou un admin peuvent annuler cela.",
       "undoSkillsAdmins": "Seules les personnes qui peuvent modifier l'agent peuvent annuler ou rétablir une modification de ses compétences.",
       "ownerBoth": "Le propriétaire est une personne ou un rôle, pas les deux. Choisissez-en un.",
-      "ownerRoleUnknown": "Ce rôle n'existe plus dans cet espace de travail. Choisissez un autre propriétaire."
+      "ownerRoleUnknown": "Ce rôle n'existe plus dans cet espace de travail. Choisissez un autre propriétaire.",
+      "backupNoModel": "Choisissez un modèle de secours avant sa clé.",
+      "backupAuto": "L'IA de secours est un seul modèle. Choisissez un modèle, pas Automatique.",
+      "backupModel": "Ce modèle de secours n'est pas disponible. Choisissez-en un autre.",
+      "backupKeyProvider": "Cette clé vient d'un autre fournisseur que le modèle de secours. Choisissez une clé du fournisseur du modèle."
     },
     "account": {
       "notRestorable": "Ce compte ne peut plus être restauré.",
