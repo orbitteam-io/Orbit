@@ -29,9 +29,40 @@ export type DrawCmd =
   /** Clockwise, in degrees, around the origin. */
   | { op: "rotate"; degrees: number }
   | { op: "fillRect"; x: number; y: number; w: number; h: number; color: string }
-  | { op: "fill"; path: PathCmd[]; color: string }
-  | { op: "stroke"; path: PathCmd[]; color: string; width: number; cap: CanvasLineCap; join: CanvasLineJoin }
-  | { op: "clip"; path: PathCmd[] };
+  | { op: "fill"; path: PathCmd[]; color: string; look?: Look }
+  | {
+      op: "stroke";
+      path: PathCmd[];
+      color: string;
+      width: number;
+      cap: CanvasLineCap;
+      join: CanvasLineJoin;
+      look?: Look;
+    }
+  | { op: "clip"; path: PathCmd[] }
+  /** A picture (a painted Orbi's body or eye, ADR 0280) stretched over (x, y, w, h); `image` is the canvas's own. */
+  | {
+      op: "image";
+      image: unknown;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+      /** The part of the image drawn (x, y, width, height), as the canvas's nine-argument form; none is all of it. */
+      src?: [number, number, number, number];
+      look?: Look;
+    };
+
+/**
+ * What the painted Orbis add to a mark (ADR 0280): its opacity, a soft glow round it (the canvas's shadow, its blur
+ * radius) and a CSS filter (`hue-rotate(…deg) saturate(…)`). Left out when none is set, so the drawn planet's commands
+ * stay as they were.
+ */
+export interface Look {
+  alpha?: number;
+  glow?: { color: string; blur: number };
+  filter?: string;
+}
 
 /** After `compile`: runs of `fillRect` become one op per color (one Skia path each). */
 export type CompiledOp = Exclude<DrawCmd, { op: "fillRect" }> | { op: "rects"; color: string; rects: number[] };
@@ -82,6 +113,10 @@ export class RecordingContext {
   lineWidth = 1;
   lineCap: CanvasLineCap = "butt";
   lineJoin: CanvasLineJoin = "miter";
+  globalAlpha = 1;
+  shadowColor = "rgba(0, 0, 0, 0)";
+  shadowBlur = 0;
+  filter = "none";
   private path: PathCmd[] = [];
   private readonly stack: {
     fillStyle: RecordingContext["fillStyle"];
@@ -89,6 +124,10 @@ export class RecordingContext {
     lineWidth: number;
     lineCap: CanvasLineCap;
     lineJoin: CanvasLineJoin;
+    globalAlpha: number;
+    shadowColor: string;
+    shadowBlur: number;
+    filter: string;
   }[] = [];
 
   save(): void {
@@ -98,6 +137,10 @@ export class RecordingContext {
       lineWidth: this.lineWidth,
       lineCap: this.lineCap,
       lineJoin: this.lineJoin,
+      globalAlpha: this.globalAlpha,
+      shadowColor: this.shadowColor,
+      shadowBlur: this.shadowBlur,
+      filter: this.filter,
     });
     this.commands.push({ op: "save" });
   }
@@ -110,6 +153,10 @@ export class RecordingContext {
       this.lineWidth = s.lineWidth;
       this.lineCap = s.lineCap;
       this.lineJoin = s.lineJoin;
+      this.globalAlpha = s.globalAlpha;
+      this.shadowColor = s.shadowColor;
+      this.shadowBlur = s.shadowBlur;
+      this.filter = s.filter;
     }
     this.commands.push({ op: "restore" });
   }
@@ -169,12 +216,52 @@ export class RecordingContext {
     this.path.push({ k: "A", x: cx - rx, y: cy - ry, w: rx * 2, h: ry * 2, start: arc.start, sweep: arc.sweep });
   }
 
+  rect(x: number, y: number, w: number, h: number): void {
+    this.path.push({ k: "M", x, y }, { k: "L", x: x + w, y }, { k: "L", x: x + w, y: y + h }, { k: "L", x, y: y + h });
+    this.path.push({ k: "Z" });
+  }
+
+  arc(cx: number, cy: number, r: number, start: number, end: number, anticlockwise?: boolean): void {
+    this.ellipse(cx, cy, r, r, 0, start, end, anticlockwise);
+  }
+
+  drawImage(image: unknown, x: number, y: number, w: number, h: number): void;
+  drawImage(
+    image: unknown,
+    sx: number,
+    sy: number,
+    sw: number,
+    sh: number,
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): void;
+  drawImage(image: unknown, ...n: number[]): void {
+    const look = this.look();
+    // The nine-argument form names a part of the image (a cell of a sheet of eyes, ADR 0280).
+    const [src, [x = 0, y = 0, w = 0, h = 0]] =
+      n.length >= 8 ? [n.slice(0, 4) as [number, number, number, number], n.slice(4)] : [undefined, n];
+    this.commands.push({ op: "image", image, x, y, w, h, ...(src ? { src } : {}), ...(look ? { look } : {}) });
+  }
+
+  /** The opacity, glow and filter now set, or undefined when none is. */
+  private look(): Look | undefined {
+    const look: Look = {};
+    if (this.globalAlpha < 1) look.alpha = Math.max(0, this.globalAlpha);
+    if (this.shadowBlur > 0 && !/^rgba\([^)]*,\s*0\)$/.test(this.shadowColor))
+      look.glow = { color: this.shadowColor, blur: this.shadowBlur };
+    if (this.filter && this.filter !== "none") look.filter = this.filter;
+    return look.alpha === undefined && !look.glow && !look.filter ? undefined : look;
+  }
+
   fillRect(x: number, y: number, w: number, h: number): void {
     this.commands.push({ op: "fillRect", x, y, w, h, color: colorOf(this.fillStyle) });
   }
 
   fill(..._args: unknown[]): void {
-    this.commands.push({ op: "fill", path: [...this.path], color: colorOf(this.fillStyle) });
+    const look = this.look();
+    this.commands.push({ op: "fill", path: [...this.path], color: colorOf(this.fillStyle), ...(look ? { look } : {}) });
   }
 
   stroke(..._args: unknown[]): void {
@@ -185,6 +272,7 @@ export class RecordingContext {
       width: this.lineWidth,
       cap: this.lineCap,
       join: this.lineJoin,
+      ...(this.look() ? { look: this.look() } : {}),
     });
   }
 

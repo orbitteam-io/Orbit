@@ -91,3 +91,45 @@ describe("RecordingContext + compile", () => {
 test("rectsToSvg writes closed rectangles", () => {
   expect(rectsToSvg([0, 0, 2, 3, 1.5, 2, 1, 1])).toBe("M0 0h2v3h-2ZM1.5 2h1v1h-1Z");
 });
+
+describe("what the painted Orbis add (ADR 0280)", () => {
+  test("a picture is recorded with its box, and with its opacity and filter only when set", () => {
+    const rec = new RecordingContext();
+    const pic = { id: "body" };
+    rec.drawImage(pic, 1, 2, 30, 40);
+    rec.save();
+    rec.globalAlpha = 0.5;
+    rec.filter = "hue-rotate(38deg) saturate(1.15)";
+    rec.drawImage(pic, 0, 0, 10, 10);
+    rec.restore();
+    rec.drawImage(pic, 0, 0, 10, 10);
+    const images = rec.commands.filter((c) => c.op === "image");
+    expect(images[0]).toEqual({ op: "image", image: pic, x: 1, y: 2, w: 30, h: 40 });
+    expect(images[1]).toMatchObject({ look: { alpha: 0.5, filter: "hue-rotate(38deg) saturate(1.15)" } });
+    // Restored: the third draws plain again.
+    expect(images[2]).not.toHaveProperty("look");
+  });
+
+  test("rect and arc add to the path, and a glow rides on the fill", () => {
+    const rec = new RecordingContext();
+    rec.beginPath();
+    rec.rect(0, 0, 4, 2);
+    rec.clip();
+    rec.beginPath();
+    rec.arc(5, 5, 2, 0, Math.PI * 2);
+    rec.shadowColor = "#ffffff";
+    rec.shadowBlur = 6;
+    rec.fill();
+    const [clip, fill] = rec.commands;
+    expect(clip).toMatchObject({ op: "clip" });
+    expect(clip && "path" in clip ? clip.path.at(-1) : null).toEqual({ k: "Z" });
+    expect(fill).toMatchObject({ op: "fill", look: { glow: { color: "#ffffff", blur: 6 } } });
+    expect(fill && "path" in fill ? fill.path[0] : null).toMatchObject({ k: "A", x: 3, y: 3, w: 4, h: 4 });
+  });
+
+  test("the drawn planet records exactly as before: no look on any of its marks", () => {
+    const rec = new RecordingContext();
+    drawAgent(asCtx(rec), 0, 0, 64, { color: "sky", eyes: "dots" });
+    expect(rec.commands.some((c) => "look" in c)).toBe(false);
+  });
+});

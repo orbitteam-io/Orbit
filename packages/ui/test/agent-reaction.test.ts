@@ -11,8 +11,9 @@ describe("the agent's face when a person reacts", () => {
     expect(later.hop).toBe(0);
   });
 
-  test("👎: surprised, then a thoughtful look up and aside", () => {
+  test("👎: surprised, then sad for a moment, then a thoughtful look up and aside", () => {
     expect(reactionPose("down", 0.2, false).pose.expression).toBe("surprised");
+    expect(reactionPose("down", 0.75, false).pose.expression).toBe("sad");
     const thinking = reactionPose("down", 1, false).pose;
     expect(thinking.expression).toBeUndefined();
     expect(thinking.look?.[0]).toBeLessThan(0);

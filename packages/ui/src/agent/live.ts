@@ -30,6 +30,7 @@ import {
   SATELLITE_COLORS,
   sleepPose,
 } from "./engine.js";
+import { drawPainted, type OrbiWay, onPaintedReady, orbiWayOf, paintedReady, restPose } from "./painted";
 
 export interface LiveAgent {
   canvas: HTMLCanvasElement;
@@ -61,8 +62,8 @@ const clock = () => (typeof performance === "object" ? performance.now() : Date.
 
 /**
  * The face for a reaction `e` seconds in: 👍 is
- * happy, then hearts, with a small hop at the start; 👎 is surprised, then a
- * thoughtful look up and aside. With reduced motion only the expression
+ * happy, then hearts, with a small hop at the start; 👎 is surprised, then sad
+ * for a moment, then a thoughtful look up and aside. With reduced motion only the expression
  * changes (no hop, no turn). `hop` is a fraction of the body's size.
  */
 export function reactionPose(kind: AgentReaction, e: number, still: boolean): { pose: Pose; hop: number } {
@@ -82,6 +83,12 @@ export function reactionPose(kind: AgentReaction, e: number, still: boolean): { 
   if (e < 0.55)
     return {
       pose: { expression: "surprised", blink: false, turn: still ? [0, 0] : [0, -0.1], squash: still ? 0 : -0.6 },
+      hop: 0,
+    };
+  // A moment of sad eyes, looking down, before it thinks it over.
+  if (e < 0.95)
+    return {
+      pose: { expression: "sad", blink: false, look: [0, 0.08], turn: still ? [0, 0] : [0, 0.25], squash: 0 },
       hop: 0,
     };
   return {
@@ -193,7 +200,7 @@ type Moment = {
  * after thinking come with a glad face; waiting on someone it looks up hopefully and wonders now and then; at rest it
  * glances round, blinks and breathes with a mild face now and then. `still`: the one pose held without motion.
  */
-export function contextPose(m: Moment, e: number, t: number, seed: number, still: boolean): Pose {
+export function contextPose(m: Moment, e: number, t: number, seed: number, still: boolean, way?: OrbiWay): Pose {
   const state = m.state;
   if (state === "sleeping") return sleepPose(still ? undefined : t, seed);
   if (still) {
@@ -236,7 +243,7 @@ export function contextPose(m: Moment, e: number, t: number, seed: number, still
     if ((t + seed * 4) % 7 < 1.2) pose.expression = "curious";
     return pose;
   }
-  return idlePose(t, seed, { every: 14, expressions: IDLE_FACES });
+  return restPose(t, seed, way ?? { faces: IDLE_FACES, every: 14 });
 }
 
 /** Each agent's moment, kept across frames. */
@@ -257,7 +264,14 @@ function poseFor(agent: LiveAgent, t: number, gazing: boolean, still: boolean): 
   const a = agent.look();
   const m = momentOf(agent, a.state);
   const now = clock() / 1000;
-  const pose = contextPose(m, now - m.at, t, a.seed, still);
+  const pose = contextPose(
+    m,
+    now - m.at,
+    t,
+    a.seed,
+    still,
+    orbiWayOf(typeof a.color === "string" ? a.color : undefined),
+  );
   if (a.expression) pose.expression = a.expression;
   if (still || a.state !== "idle") return pose;
   // Just finished: glad for a moment while the sparks fly.
@@ -328,18 +342,28 @@ export function drawLive(agent: LiveAgent, t: number) {
   const x = R.left * s;
   const y = R.top * s - hop;
   const aura = size >= AURA_MIN_SIZE;
-  if (aura) drawHalo(ctx, x, y, s, look.color, look.state);
+  if (aura && !paintedReady(typeof look.color === "string" ? look.color : undefined))
+    drawHalo(ctx, x, y, s, look.color, look.state);
   const satellite = satelliteFor(look.state, look.seed, t, still, isDark(box));
-  drawAgent(ctx, x, y, s, {
-    color: look.color,
-    eyes: look.eyes,
-    world: look.world,
+  const painted = drawPainted(ctx, x, y, s, {
+    color: typeof look.color === "string" ? look.color : undefined,
     pose,
-    satellite: satellite && !still ? { ...satellite, trail: trailOf(look.state) } : satellite,
-    spin: still ? 0 : spinOf(t, look.seed),
-    drift: still ? 0 : t * 0.006 + look.seed,
+    sleeping: look.state === "sleeping",
+    working: look.state === "thinking" || look.state === "writing",
+    satellite,
     after: decorate(agent, t, still),
   });
+  if (!painted)
+    drawAgent(ctx, x, y, s, {
+      color: look.color,
+      eyes: look.eyes,
+      world: look.world,
+      pose,
+      satellite: satellite && !still ? { ...satellite, trail: trailOf(look.state) } : satellite,
+      spin: still ? 0 : spinOf(t, look.seed),
+      drift: still ? 0 : t * 0.006 + look.seed,
+      after: decorate(agent, t, still),
+    });
   if (aura && !still && look.state === "thinking") drawTwinkle(ctx, x, y, s, t + look.seed, isDark(box));
   if (aura) drawDone(ctx, x, y, s, e);
 }
@@ -424,15 +448,25 @@ function drawFramed(
   const x = (s - inner) / 2;
   const y = (s - inner) / 2 + (look.accessory ? s * 0.12 : 0);
   const { pose, hop } = livePose(agent, t, still);
-  drawAgent(ctx, x, y - hop * inner, inner, {
-    color: look.color,
-    eyes: look.eyes,
-    world: look.world,
+  const satellite = satelliteFor(look.state, look.seed, t, still, isDark(box));
+  const painted = drawPainted(ctx, x, y - hop * inner, inner, {
+    color: typeof look.color === "string" ? look.color : undefined,
     pose,
-    satellite: satelliteFor(look.state, look.seed, t, still, isDark(box)),
-    drift: still ? 0 : t * 0.006 + look.seed,
+    sleeping: look.state === "sleeping",
+    working: look.state === "thinking" || look.state === "writing",
+    satellite,
     after: decorate(agent, t, still),
   });
+  if (!painted)
+    drawAgent(ctx, x, y - hop * inner, inner, {
+      color: look.color,
+      eyes: look.eyes,
+      world: look.world,
+      pose,
+      satellite,
+      drift: still ? 0 : t * 0.006 + look.seed,
+      after: decorate(agent, t, still),
+    });
 }
 
 /** What sits on the body: its accessory, then a sleeping agent's zz (the body's darkest tone on a light page). */
@@ -456,7 +490,13 @@ function redrawAll() {
 }
 
 let themeWatch: MutationObserver | null = null;
+let paintedWatch = false;
 function watchTheme() {
+  // A painted Orbi's pictures came in: every agent is drawn again (the loop may be standing still).
+  if (!paintedWatch) {
+    paintedWatch = true;
+    onPaintedReady(redrawAll);
+  }
   if (themeWatch || typeof MutationObserver === "undefined" || typeof document === "undefined") return;
   themeWatch = new MutationObserver(redrawAll);
   // Subtree: a page can theme its own part (the landing's `data-theme`).

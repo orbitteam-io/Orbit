@@ -16,6 +16,7 @@ export type Expression =
   | "cross"
   | "surprised"
   | "angry"
+  | "sad"
   | "wink"
   | "focus"
   | "curious";

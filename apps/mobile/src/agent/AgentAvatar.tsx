@@ -1,6 +1,8 @@
 import { bobOf, spinOf } from "@cyryx-orbit/ui/agent/aura";
 import {
+  type BodyFrame,
   bodyTones,
+  type Ctx2D,
   drawAccessory,
   drawAgent,
   drawnKey,
@@ -8,9 +10,10 @@ import {
   type Expression,
   EYE_COLOR,
 } from "@cyryx-orbit/ui/agent/engine";
+import { drawPainted, onPaintedReady, orbiWayOf } from "@cyryx-orbit/ui/agent/painted";
 import { avatarSkyCell, avatarSkyCells, avatarSkyTones } from "@cyryx-orbit/ui/sky/avatar";
 import { Canvas, createPicture, Picture, type SkPicture } from "@shopify/react-native-skia";
-import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { PixelRatio, StyleSheet, View } from "react-native";
 import { useSharedValue } from "react-native-reanimated";
@@ -18,6 +21,7 @@ import { useReducedMotion, useTheme } from "@/ui/theme";
 import { frameClock } from "./clock";
 import { useFacesAwake, useLivePaused } from "./live";
 import type { AgentLookInput } from "./looks";
+import { loadPaintedOrbis } from "./painted-images";
 import { type AgentMode, agentLayout, framedByDefault, framedLayout, poseFor, STILL_T, seedOf } from "./poses";
 import { asCtx, compile, RecordingContext } from "./recorder";
 import { replay } from "./skia-ctx";
@@ -47,6 +51,26 @@ export interface AgentAvatarProps {
   bodyless?: boolean;
   /** The tile's corner (framed only). Default 30% of the side; `size / 2` inside a fully round pill. */
   radius?: number;
+}
+
+/** Counts the painted Orbis' arrivals (ADR 0280); the pictures start decoding with the first face. */
+let paintedCount = 0;
+const paintedWatchers = new Set<() => void>();
+let paintedHeard = false;
+const paintedVersion = () => paintedCount;
+function subscribePainted(fn: () => void): () => void {
+  if (!paintedHeard) {
+    paintedHeard = true;
+    onPaintedReady(() => {
+      paintedCount += 1;
+      for (const watcher of paintedWatchers) watcher();
+    });
+    loadPaintedOrbis();
+  }
+  paintedWatchers.add(fn);
+  return () => {
+    paintedWatchers.delete(fn);
+  };
 }
 
 /** Up or down the screen. */
@@ -82,7 +106,8 @@ export function agentFrame(
   if (frame && extra?.sky !== false) drawSky(rec, agent.color, size, frame.dark);
   // Away on a routine: the frame keeps its sky and waits for it.
   if (frame && extra?.bodyless) return compile(rec.commands);
-  const base = poseFor(mode, t, seed, reduced);
+  const color = typeof agent.color === "string" ? agent.color : undefined;
+  const base = poseFor(mode, t, seed, reduced, orbiWayOf(color));
   const looked = extra?.gaze ? { ...base, ...GAZE[extra.gaze] } : base;
   const px = extra?.px ?? 1;
   // Moving, the surface sways as the planet turns, and at work the body floats up and down a little (the web's
@@ -91,27 +116,45 @@ export function agentFrame(
   const lift = moves && (mode === "run" || mode === "think") ? bobOf(t, seed) * 0.5 + 0.009 : 0;
   rec.save();
   rec.scale(1 / px, 1 / px);
-  drawAgent(asCtx(rec), box.x * px, (box.y - lift * box.inner) * px, box.inner * px, {
-    color: agent.color,
-    eyes: agent.eyes,
-    world: agent.world,
-    cells: box.cells,
-    spin: moves ? spinOf(t, seed) : 0,
-    pose: expression ? { ...looked, expression, blink: false } : looked,
-    after: (ctx, side, body) => {
-      if (box.withAccessory && accessory) drawAccessory(ctx, side, accessory, body, t, mode === "run");
-      // A sleeping agent's zz: the body's darkest tone on a light page, white on a dark one.
-      if (mode === "sleep")
-        drawSleep(
-          ctx,
-          side,
-          body,
-          dark ? EYE_COLOR : (bodyTones(agent.color)[0] ?? EYE_COLOR),
-          // A still frame shows both z's.
-          reduced || t === STILL_T ? undefined : t,
-        );
+  const pose = expression ? { ...looked, expression, blink: false } : looked;
+  const after = (ctx: Ctx2D, side: number, body: BodyFrame) => {
+    if (box.withAccessory && accessory) drawAccessory(ctx, side, accessory, body, t, mode === "run");
+    // A sleeping agent's zz: the body's darkest tone on a light page, white on a dark one.
+    if (mode === "sleep")
+      drawSleep(
+        ctx,
+        side,
+        body,
+        dark ? EYE_COLOR : (bodyTones(agent.color)[0] ?? EYE_COLOR),
+        // A still frame shows both z's.
+        reduced || t === STILL_T ? undefined : t,
+      );
+  };
+  // The painted Orbi (ADR 0280), as on the web; the drawn planet while its pictures load.
+  const painted = drawPainted(
+    rec as unknown as CanvasRenderingContext2D,
+    box.x * px,
+    (box.y - lift * box.inner) * px,
+    box.inner * px,
+    {
+      color,
+      pose,
+      sleeping: mode === "sleep",
+      working: mode === "run" || mode === "think",
+      size: "s",
+      after: after as (ctx: CanvasRenderingContext2D, s: number, frame: BodyFrame) => void,
     },
-  });
+  );
+  if (!painted)
+    drawAgent(asCtx(rec), box.x * px, (box.y - lift * box.inner) * px, box.inner * px, {
+      color: agent.color,
+      eyes: agent.eyes,
+      world: agent.world,
+      cells: box.cells,
+      spin: moves ? spinOf(t, seed) : 0,
+      pose,
+      after,
+    });
   rec.restore();
   return compile(rec.commands);
 }
@@ -170,6 +213,8 @@ function AgentAvatarView({
 }: AgentAvatarProps) {
   const reduced = useReducedMotion();
   const { scheme, colors: c } = useTheme();
+  // Which painted Orbis are in: a face recorded before its pictures came is drawn again with them.
+  const painted = useSyncExternalStore(subscribePainted, paintedVersion, paintedVersion);
   const tile = framed ?? framedByDefault(size);
   const dark = scheme === "dark";
   const { t: tr } = useTranslation();
@@ -228,6 +273,7 @@ function AgentAvatarView({
     gaze ?? "",
     bodyless,
     px,
+    painted,
   ].join("|");
   // A still face is the same picture wherever it shows: kept, never recorded again on the next mount.
   const still = useMemo(() => kept(stills, faceKey, () => draw(STILL_T)), [faceKey, draw]);

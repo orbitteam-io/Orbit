@@ -9776,6 +9776,14 @@ html:not([data-pointer]) button.ac-tools__row:focus-visible {
 .ac-orbit__ring--2 .ac-orbit__path {
   stroke: var(--orbit-2);
 }
+/*
+ * A painted Orbi wears its own ring (ADR 0280): at work it keeps only one light riding round it, without the drawn
+ * rings, so the face stays clean.
+ */
+.ac-orbit .ac-orbit__path,
+.ac-orbit .ac-orbit__ring--2 {
+  display: none;
+}
 .ac-orbit__light {
   fill: none;
   vector-effect: non-scaling-stroke;
@@ -14033,6 +14041,11 @@ html:not([data-pointer]) .ac-carousel__arrow:focus-visible {
 }
 /* Whatever leads it (a face, a role's mark, a maker's tile) takes the face's size; a glyph keeps its own. */
 .ac-mediarow > .ac-mediarow__face > :not(svg) {
+  width: var(--mediarow-face);
+  height: var(--mediarow-face);
+}
+/* A face inside its orbit (a working agent) takes the face's size too, or it spills over the name beside it. */
+.ac-mediarow > .ac-mediarow__face > .ac-orbit > .ac-avatar {
   width: var(--mediarow-face);
   height: var(--mediarow-face);
 }

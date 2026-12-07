@@ -1,4 +1,5 @@
 import { type Expression, idlePose, type Pose, sleepPose } from "@cyryx-orbit/ui/agent/engine";
+import { type OrbiWay, restPose } from "@cyryx-orbit/ui/agent/painted";
 
 /**
  * How an agent looks in each state: pure, so tests can check it.
@@ -12,7 +13,8 @@ export type AgentMode = "idle" | "run" | "think" | "rest" | "sleep";
 
 const IDLE_EXPRESSIONS: Expression[] = ["happy", "wink", "curious", "closed"];
 
-export function poseFor(mode: AgentMode, t: number, seed: number, reduced = false): Pose {
+/** `way`: the painted Orbi's own ways at rest (ADR 0280), as on the web. */
+export function poseFor(mode: AgentMode, t: number, seed: number, reduced = false, way?: OrbiWay): Pose {
   if (mode === "run")
     return {
       ...idlePose(t, seed, { active: true, expressions: [] }),
@@ -27,6 +29,7 @@ export function poseFor(mode: AgentMode, t: number, seed: number, reduced = fals
     return { ...p, turn: [g * 0.45, -0.3], look: [g * 0.12, -0.14] };
   }
   if (mode === "rest" || mode === "sleep") return sleepPose(reduced ? undefined : t, seed);
+  if (way && !reduced) return restPose(t, seed, way);
   return idlePose(t, seed, { every: 14, expressions: IDLE_EXPRESSIONS });
 }
 
