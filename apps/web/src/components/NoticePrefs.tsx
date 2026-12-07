@@ -80,6 +80,7 @@ export function NoticePrefsSection() {
           <PrefRow id="notice-mac" icon="computerMac" label={t("noticePrefs.mac")} hint={t("noticePrefs.macHelp")} />
           <SurfacePrefRow />
           <WhatsAppPrefRow />
+          <SurfacePrefRow surface="instagram" />
         </div>
         <OpenOnPhoneDialog open={phoneCode} onClose={() => setPhoneCode(false)} />
       </Card>

@@ -59,7 +59,7 @@ describe("WhatsApp's row in Notificações", () => {
     expect(r.querySelector(".settings-row__label")?.textContent).toBe("WhatsApp");
     await click(within(r).getByRole("button", { name: "Conectar" }));
     const dialog = screen().getByRole("dialog");
-    expect(dialog.textContent).toContain("Configurações › Agentes");
+    expect(dialog.textContent).toContain("Configurações\u00a0›\u00a0Agentes");
     const connect = within(dialog).getByRole("button", { name: "Conectar" }) as HTMLButtonElement;
     expect(connect.disabled).toBe(true);
     const field = within(dialog).getByLabelText("Chave de API");

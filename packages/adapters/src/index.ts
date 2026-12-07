@@ -27,6 +27,7 @@ export * from "./gifs";
 export { cleanOutside, decodeEntities, hasInvisible, htmlToText, replaceDisguised } from "./html-text";
 export * from "./human-check";
 export * from "./imap";
+export * from "./instagram-messaging";
 export * from "./keys";
 export * from "./machine-protocol";
 export * from "./mail";

@@ -2682,6 +2682,13 @@
     "localOnlyHow": "O bilgisayardaki Orbit uygulamasında Ayarlar › Bu {{device}} üzerindeki sunucu bölümünden Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün.",
     "localOnlyHere": "Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün."
   },
+  "instagram": {
+    "link": {
+      "qr": "Instagram'da Orbit ile sohbetini açan QR kodu",
+      "stepSend": "Merhaba gibi herhangi bir mesaj gönder",
+      "consent": "Orbit'ten {{assistant}}, oradaki son mesajından sonraki bir gün içinde Instagram'da sana çalışma alanların hakkında mesaj gönderebilir. Kapatmak için stop yaz."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "WhatsApp'ta sana özel bir sohbette {{assistant}} ile konuş.",
@@ -20334,6 +20341,12 @@
       "issue_taken": "#{{number}} görevini aldım.",
       "surfaceUnlinked": "{{surface}} kimliği değiştiği için ayrıldı. Sensen Ayarlar'dan yeniden bağla.",
       "surfaceOpenInApp": "Orbit'te aç: {{url}}",
+      "instagramConfirm": "Aldım. Bağlamayı bitirmek için Orbit'i aç ve sen olduğunu onayla.",
+      "instagramLinked": "Bağlandı. {{assistant}} ile konuşmak için istediğin zaman buraya yaz. Bağlantıyı kaldırmak için stop yaz.",
+      "instagramCodeGone": "Bu kod yanlış ya da süresi dolmuş. Orbit'te yeni bir kod oluştur ve tekrar gönder.",
+      "instagramTaken": "Bu Instagram hesabı zaten başka bir Orbit hesabına bağlı.",
+      "instagramIntro": "Merhaba! Orbit asistanınla burada konuşmak için Orbit'i aç, sonra Ayarlar › Bildirimler › Instagram bölümüne git.",
+      "instagramStopped": "Bağlantı kaldırıldı. Artık burada Orbit'ten mesaj almayacaksın.",
       "surfaceVoiceDropped": "O sesli mesajı anlayamadım. Tekrar gönderebilir ya da yazabilir misin?",
       "done": "Bitti.",
       "no_reply": "Yapay zeka yanıt yazmadan sırasını bitirdi. Değiştirdikleri aşağıda. Yanıtını yeniden isteyin.",

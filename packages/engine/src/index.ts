@@ -395,6 +395,7 @@ export * from "./support-requests";
 export * from "./surfaces/config";
 export * from "./surfaces/deliveries";
 export * from "./surfaces/inbound";
+export * from "./surfaces/instagram";
 export * from "./surfaces/links";
 export * from "./surfaces/nudge";
 export * from "./surfaces/pages";

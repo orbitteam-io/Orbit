@@ -29,7 +29,7 @@ import { enqueue } from "../outbox";
 import { personLocale } from "../requester";
 import { RIGHT_HAND } from "../right-hand";
 import { keplerFor, postFromKepler } from "../right-hand-proactive";
-import { anySurfaceOn, surfaceOn, WHATSAPP_SURFACE } from "./config";
+import { anySurfaceOn, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
 import { activeLinkById, type SurfaceLinkRow } from "./links";
 import { unreadFor } from "./nudge";
 import { confirmPageLink, prunePageLinks } from "./pages";
@@ -46,7 +46,7 @@ const { surfaceDeliveries, surfaceLinks, surfaceCalls, messages, agentRuns, agen
 export const SURFACE_FALLBACK_MS = 5 * 60_000;
 export const SURFACE_FALLBACK_JOB = "surface.fallback";
 /** A delivery the server sends itself, on a surface it carries (WhatsApp's agents, ADR 0281). */
-export const SURFACE_PUSH_JOB = "surface.push";
+export { SURFACE_PUSH_JOB } from "./config";
 export const SURFACE_DELIVERY_KEEP_MS = 7 * 24 * 3600_000;
 const SURFACE_CALL_KEEP_MS = 90 * 24 * 3600_000;
 
@@ -172,9 +172,6 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
   return true;
 }
 
-/** Surfaces whose deliveries the server sends itself rather than a service pulling them. */
-const pushedBy = (surface: string) => surface === WHATSAPP_SURFACE.id;
-
 /** A reply's delivery and its fallback job. Nothing when the message already has one (a retried job). */
 async function insertReply(
   tx: Executor,
@@ -202,7 +199,7 @@ async function insertReply(
     })
     .returning({ id: surfaceDeliveries.id });
   if (!row) return;
-  if (pushedBy(input.surface)) {
+  if (pushedSurface(input.surface)) {
     await enqueue(tx, {
       orgId: input.orgId,
       kind: SURFACE_PUSH_JOB,

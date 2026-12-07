@@ -331,6 +331,8 @@ export interface AuthConfig {
   surface?: boolean;
   /** People may talk to their workspace's assistant from WhatsApp's own agents (ADR 0281). */
   whatsapp?: boolean;
+  /** People may talk to their workspace's assistant by direct message to the server's Instagram account (ADR 0282). */
+  instagram?: boolean;
   /** A computer's own install at an address only that computer opens: its invitation links work nowhere else. */
   localOnly?: boolean;
   /**
@@ -470,6 +472,9 @@ export interface SurfaceNudge {
 }
 
 /** `GET /me/surface-links`: `allowed`, never `AuthConfig.surface`, decides whether the apps offer linking. */
+/** A surface other than the bridge's that is linked with a code: Instagram's direct messages (ADR 0282). */
+export type CodeSurface = "instagram";
+
 export interface SurfaceLinks {
   /** Null when this server bridges no surface. */
   surface: { name: string } | null;

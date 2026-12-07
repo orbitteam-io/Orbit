@@ -1,4 +1,5 @@
 import {
+  type CodeSurface,
   keys,
   type SurfaceLink,
   type SurfaceLinks,
@@ -98,17 +99,17 @@ export function useAssistantName(orgId: string): string | null {
  * Settings › Notifications › Where they arrive (ADR 0187): the outside chat surface, only for an account the server
  * lets link it. None: Link. A sender waiting on the person's confirm: the line opens the dialog at that step. Linked:
  * the sender as the surface shows it, with its PIN (ADR 0226; `?pin=1`, where the page from the chat sends people,
- * opens it) and Unlink.
+ * opens it) and Unlink. `surface`: Instagram's direct messages (ADR 0282), linked the same way, without the nudge.
  */
-export function SurfacePrefRow() {
+export function SurfacePrefRow({ surface: kind }: { surface?: CodeSurface } = {}) {
   const { t } = useTranslation();
   const toast = useToast();
-  const links = useSurfaceLinks();
+  const links = useSurfaceLinks(kind);
   const remove = useRemoveSurfaceLink();
   const { org } = useOrg();
   const assistant = useAssistantName(org.id) ?? t("rightHand.labelCapitalized");
-  const [open, setOpen] = useOpenParam("link");
-  const [pinOpen, setPinOpen] = useOpenParam("pin");
+  const [open, setOpen] = useOpenParam(kind ? `link-${kind}` : "link");
+  const [pinOpen, setPinOpen] = useOpenParam(kind ? `pin-${kind}` : "pin");
   const [unlinking, setUnlinking] = useState<SurfaceLink | null>(null);
   const row = surfaceRowOf(links.data);
   if (row.kind === "hidden") return null;
@@ -121,7 +122,7 @@ export function SurfacePrefRow() {
   return (
     <>
       <PrefRow
-        id="notice-surface"
+        id={kind ? `notice-${kind}` : "notice-surface"}
         lead={<SurfaceMark name={surface} />}
         label={surface}
         hint={
@@ -160,7 +161,7 @@ export function SurfacePrefRow() {
       />
       {row.kind === "active" && (
         <PrefRow
-          id="notice-surface-pin"
+          id={kind ? `notice-${kind}-pin` : "notice-surface-pin"}
           icon="lock"
           label={t("surface.pin.row")}
           hint={t("surface.pin.text", { surface })}
@@ -171,8 +172,8 @@ export function SurfacePrefRow() {
           }
         />
       )}
-      {row.kind === "active" && <SurfaceNudgeRows link={row.link} surface={surface} assistant={assistant} />}
-      <SurfaceLinkDialog open={open !== null} onClose={() => setOpen(null)} />
+      {row.kind === "active" && !kind && <SurfaceNudgeRows link={row.link} surface={surface} assistant={assistant} />}
+      <SurfaceLinkDialog open={open !== null} onClose={() => setOpen(null)} surface={kind} />
       <SurfacePinDialog
         link={pinOpen !== null && row.kind === "active" ? row.link : null}
         surface={surface}
@@ -292,17 +293,35 @@ function SurfaceNudgeRows({ link, surface, assistant }: { link: SurfaceLink; sur
   );
 }
 
+/** Instagram's own words where the bridge's say "the message as it is": its link carries the code, not a typed text. */
+const STEP_WORDS = {
+  instagram: {
+    qr: "instagram.link.qr",
+    stepSend: "instagram.link.stepSend",
+    consent: "instagram.link.consent",
+  },
+} as const;
+
 /**
  * Linking the surface, in three steps like the desktop hand-over: a code to send from it (a QR of the surface's own
  * link with the code typed in), the wait for it to arrive, then the person checks the sender that sent it and
- * confirms. The code answers in the workspace these settings are in.
+ * confirms. The code answers in the workspace these settings are in. `surface`: Instagram's (ADR 0282).
  */
-export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function SurfaceLinkDialog({
+  open,
+  onClose,
+  surface: kind,
+}: {
+  open: boolean;
+  onClose: () => void;
+  surface?: CodeSurface;
+}) {
   const { t } = useTranslation();
   const api = useApi();
   const qc = useQueryClient();
   const { org } = useOrg();
-  const links = useSurfaceLinks();
+  const links = useSurfaceLinks(kind);
+  const words = kind ? STEP_WORDS[kind] : null;
   const confirm = useConfirmSurfaceLink();
   const remove = useRemoveSurfaceLink();
   const [sent, setSent] = useState(false);
@@ -321,8 +340,8 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
   }, [open, data]);
 
   useQuery({
-    queryKey: keys.surfaceLinks,
-    queryFn: () => api.surfaces.list(),
+    queryKey: keys.surfaceLinksOf(kind),
+    queryFn: () => api.surfaces.list(kind),
     enabled: open,
     refetchInterval: LINK_POLL_MS,
   });
@@ -336,9 +355,9 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
   const named = assistant ?? t("rightHand.labelCapitalized");
 
   const code = useQuery({
-    queryKey: ["surfaceLinkCode", org.id],
+    queryKey: ["surfaceLinkCode", org.id, kind ?? "bridge"],
     queryFn: async () => {
-      const minted = await api.surfaces.mintCode(org.id);
+      const minted = await api.surfaces.mintCode(org.id, kind);
       return { ...minted, endsAt: codeDeadline(minted, Date.now()) };
     },
     enabled: open && (step === "code" || step === "wait"),
@@ -358,7 +377,7 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
     const fresh = () => {
       if (pending)
         qc.setQueryData<SurfaceLinks>(
-          keys.surfaceLinks,
+          keys.surfaceLinksOf(kind),
           (d) => d && { ...d, links: d.links.filter((l) => l.id !== pending.id) },
         );
       setFailure(null);
@@ -383,7 +402,7 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
       <Step state={step === "code" ? "current" : "done"} live={false} title={t("surface.link.stepScan")} />
       <Step
         state={step === "code" ? "waiting" : step === "wait" ? "current" : "done"}
-        title={t("surface.link.stepSend")}
+        title={t(words?.stepSend ?? "surface.link.stepSend")}
         text={step === "wait" ? t("surface.link.stepSendText") : undefined}
       />
       <Step state={step === "confirm" ? "current" : "waiting"} live={false} title={t("surface.link.stepConfirm")} />
@@ -449,7 +468,9 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
             <p className="small surface-link__text">{t("surface.link.onlyYou")}</p>
             {steps}
             {assistant && (
-              <p className="small muted surface-link__text">{t("surface.link.consent", { assistant, surface })}</p>
+              <p className="small muted surface-link__text">
+                {t(words?.consent ?? "surface.link.consent", { assistant, surface })}
+              </p>
             )}
           </DialogBody>
           <DialogFooter>
@@ -483,7 +504,7 @@ export function SurfaceLinkDialog({ open, onClose }: { open: boolean; onClose: (
             <div className="phone-code">
               <div className="phone-code__qr" data-loading={!openUrl || undefined}>
                 {openUrl ? (
-                  <QrCode text={openUrl} label={t("surface.link.qr", { surface })} />
+                  <QrCode text={openUrl} label={t(words?.qr ?? "surface.link.qr", { surface })} />
                 ) : (
                   <PixelSpinner size={24} label={t("surface.link.making")} />
                 )}

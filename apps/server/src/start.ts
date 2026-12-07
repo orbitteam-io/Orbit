@@ -72,6 +72,8 @@ import {
   friendlyMachineNames,
   type GifKey,
   hasFontFiles,
+  INSTAGRAM_SURFACE,
+  instagramFromConfig,
   isBlockedAddress,
   isOrbitCloud,
   laneLimits,
@@ -91,6 +93,7 @@ import {
   SURFACE_PREFIX,
   serverLending,
   setFontsDir,
+  setInstagram,
   setMessageLinkBase,
   setRestrictionNotices,
   setScreenJudgments,
@@ -174,6 +177,17 @@ export function whatsappAgentsOn(config: Config, log?: Logger): boolean {
 }
 
 /**
+ * Instagram's direct messages (ADR 0282) store links as `instagram`: a bridge (ADR 0187) of that name keeps the name,
+ * and they stay off.
+ */
+export function instagramSurfaceOf(config: Config, log?: Logger) {
+  const instagram = instagramFromConfig(config);
+  if (!instagram || surfaceFromConfig(config)?.id !== INSTAGRAM_SURFACE.id) return instagram;
+  log?.warn("Instagram stays off: SURFACE_NAME is Instagram, whose links it would share");
+  return null;
+}
+
+/**
  * The engine's process-wide switches this config sets, every one of them here: `startServer` sets them at boot, and a
  * test that boots like a given setup (the Cloud) sets them the same way.
  */
@@ -187,6 +201,7 @@ export function applyBootSwitches(config: Config, log?: Logger) {
   const bridge = surfaceFromConfig(config);
   setSurface(bridge);
   setWhatsAppAgents(whatsappAgentsOn(config, log));
+  setInstagram(instagramSurfaceOf(config, log));
   // Where each workspace gets its own computer, the computers people bring are targets, never agents' homes.
   setWorkspaceComputers(config.MACHINE_PROVISIONING === "external");
   setWakeAtRunStart(config.WAKE_AT_RUN_START);
@@ -669,6 +684,7 @@ async function boot(
     mail: { deps: engine.mail, pollSeconds: config.MAIL_POLL_SECONDS },
     connectors: engine.connectorDeps,
     ...(whatsappAgentsOn(config) ? { whatsapp: createWhatsAppPoller(engine.whatsapp) } : {}),
+    ...(engine.instagram && instagramSurfaceOf(config) ? { instagramToken: engine.instagram.token } : {}),
     browserLive: engine.browserLive,
     desktops: engine.desktops,
     machines: engine.machineHub,
@@ -724,6 +740,7 @@ async function boot(
       streams: engine.streams,
       talker: engine.talker,
       whatsapp: engine.whatsapp,
+      instagram: engine.instagram ?? undefined,
       router: engine.router,
       gyroKey: engine.gyroKey,
       gifKey: gifKey ?? undefined,

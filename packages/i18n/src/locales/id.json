@@ -2597,6 +2597,13 @@
     "localOnlyHow": "Di aplikasi Orbit pada komputer itu, nyalakan Akses dari ponselmu dan rekan tim di Pengaturan › Server di {{device}} ini. Lalu kembali ke sini.",
     "localOnlyHere": "Nyalakan Akses dari ponselmu dan rekan tim. Lalu kembali ke sini."
   },
+  "instagram": {
+    "link": {
+      "qr": "Kode QR yang membuka chat kamu dengan Orbit di Instagram",
+      "stepSend": "Kirim pesan apa saja, misalnya halo",
+      "consent": "{{assistant}} dari Orbit boleh mengirim pesan kepadamu di Instagram tentang workspace kamu, dalam satu hari sejak pesan terakhirmu di sana. Tulis stop untuk mematikannya."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "Ngobrol dengan {{assistant}} dari WhatsApp, di chat milikmu sendiri.",
@@ -19780,6 +19787,12 @@
       "issue_taken": "Mengambil tugas #{{number}}.",
       "surfaceUnlinked": "Tautan {{surface}} diputus karena identitasnya berubah. Tautkan lagi di Pengaturan kalau itu kamu.",
       "surfaceOpenInApp": "Buka di Orbit: {{url}}",
+      "instagramConfirm": "Sudah diterima. Buka Orbit dan konfirmasi bahwa ini kamu untuk menyelesaikan penautan.",
+      "instagramLinked": "Sudah tertaut. Tulis di sini kapan saja untuk bicara dengan {{assistant}}. Tulis stop untuk melepas tautan.",
+      "instagramCodeGone": "Kode itu salah atau kedaluwarsa. Buat kode baru di Orbit lalu kirim lagi.",
+      "instagramTaken": "Akun Instagram ini sudah tertaut ke akun Orbit lain.",
+      "instagramIntro": "Hai! Untuk bicara dengan asisten Orbit kamu di sini, buka Orbit, lalu Pengaturan › Notifikasi › Instagram.",
+      "instagramStopped": "Tautan dilepas. Kamu tidak akan menerima pesan dari Orbit di sini lagi.",
       "surfaceVoiceDropped": "Aku tidak bisa menangkap pesan suara itu. Bisa kirim lagi atau ketik saja?",
       "done": "Selesai.",
       "no_reply": "AI mengakhiri gilirannya tanpa menulis balasan. Yang diubahnya ada di bawah. Minta lagi jawabannya.",

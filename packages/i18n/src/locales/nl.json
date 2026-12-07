@@ -2687,6 +2687,13 @@
     "localOnlyHow": "Zet in de Orbit-app op die computer Bereik het vanaf je telefoon en je teamgenoten aan bij Instellingen › Server op deze {{device}}. Kom daarna hier terug.",
     "localOnlyHere": "Zet Bereik het vanaf je telefoon en je teamgenoten aan. Kom daarna hier terug."
   },
+  "instagram": {
+    "link": {
+      "qr": "QR-code die je chat met Orbit op Instagram opent",
+      "stepSend": "Stuur een willekeurig bericht, zoals hoi",
+      "consent": "{{assistant}} van Orbit mag je op Instagram berichten sturen over je workspaces, binnen een dag na je laatste bericht daar. Schrijf stop om dit uit te zetten."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "Praat met {{assistant}} via WhatsApp, in een eigen chat.",
@@ -20492,6 +20499,12 @@
       "issue_taken": "Taak #{{number}} opgepakt.",
       "surfaceUnlinked": "{{surface}} is ontkoppeld omdat de identiteit is veranderd. Koppel het opnieuw in Instellingen als jij het was.",
       "surfaceOpenInApp": "Openen in Orbit: {{url}}",
+      "instagramConfirm": "Ontvangen. Open Orbit en bevestig dat jij het bent om het koppelen af te ronden.",
+      "instagramLinked": "Gekoppeld. Schrijf hier wanneer je wilt om met {{assistant}} te praten. Schrijf stop om te ontkoppelen.",
+      "instagramCodeGone": "Die code is onjuist of verlopen. Maak een nieuwe in Orbit en stuur hem opnieuw.",
+      "instagramTaken": "Dit Instagram-account is al gekoppeld aan een ander Orbit-account.",
+      "instagramIntro": "Hoi! Om hier met je Orbit-assistent te praten, open je Orbit en daarna Instellingen › Meldingen › Instagram.",
+      "instagramStopped": "Ontkoppeld. Je krijgt hier geen berichten meer van Orbit.",
       "surfaceVoiceDropped": "Ik kon dat spraakbericht niet verstaan. Kun je het opnieuw sturen of typen?",
       "done": "Klaar.",
       "no_reply": "De AI beëindigde zijn beurt zonder een antwoord te schrijven. Wat hij veranderde staat hieronder. Vraag opnieuw om zijn antwoord.",

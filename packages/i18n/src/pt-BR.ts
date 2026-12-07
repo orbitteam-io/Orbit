@@ -2825,6 +2825,14 @@ export const ptBR = {
       "No app do Orbit desse computador, ligue Acessar pelo celular e pela equipe em Configurações › Servidor neste {{device}}. Depois volte aqui.",
     localOnlyHere: "Ligue Acessar pelo celular e pela equipe. Depois volte aqui.",
   },
+  instagram: {
+    link: {
+      qr: "QR code que abre sua conversa com o Orbit no Instagram",
+      stepSend: "Mande qualquer mensagem, como oi",
+      consent:
+        "{{assistant}}, do Orbit, pode mandar mensagens para você no Instagram sobre seus workspaces, até um dia depois da sua última mensagem lá. Escreva stop para desligar.",
+    },
+  },
   whatsapp: {
     row: {
       hint: "Converse com {{assistant}} pelo WhatsApp, num chat só seu.",
@@ -21180,6 +21188,14 @@ export const ptBR = {
       surfaceUnlinked:
         "{{surface}} foi desvinculado porque a identidade mudou. Vincule de novo em Configurações se foi você.",
       surfaceOpenInApp: "Abrir no Orbit: {{url}}",
+      instagramConfirm: "Recebi. Abra o Orbit e confirme que é você para terminar de vincular.",
+      instagramLinked:
+        "Pronto, vinculado. Escreva aqui quando quiser para falar com {{assistant}}. Escreva parar para desvincular.",
+      instagramCodeGone: "Esse código está errado ou venceu. Gere um novo no Orbit e mande de novo.",
+      instagramTaken: "Este Instagram já está vinculado a outra conta do Orbit.",
+      instagramIntro:
+        "Oi! Para falar com o assistente do Orbit aqui, abra o Orbit, depois Configurações › Notificações › Instagram.",
+      instagramStopped: "Desvinculado. Você não vai mais receber mensagens do Orbit aqui.",
       surfaceVoiceDropped: "Não consegui entender esse áudio. Pode mandar de novo ou escrever?",
       done: "Pronto.",
       no_reply:

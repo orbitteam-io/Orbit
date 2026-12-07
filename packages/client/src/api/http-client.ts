@@ -748,8 +748,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       undoEmailChange: (token) => request<{ email: string }>("/api/app/email-undo", { json: { token } }),
     },
     surfaces: {
-      list: () => request<SurfaceLinks>("/api/app/me/surface-links"),
-      mintCode: (orgId) => request<SurfaceLinkCode>(`${org(orgId)}/surface-link/code`, { json: {} }),
+      list: (surface) => request<SurfaceLinks>(`/api/app/me/surface-links${surface ? `?surface=${enc(surface)}` : ""}`),
+      mintCode: (orgId, surface) =>
+        request<SurfaceLinkCode>(`${org(orgId)}/surface-link/code${surface ? `?surface=${enc(surface)}` : ""}`, {
+          json: {},
+        }),
       confirm: (linkId) => request<SurfaceLink>(`/api/app/me/surface-links/${enc(linkId)}/confirm`, { json: {} }),
       remove: (linkId) => request<void>(`/api/app/me/surface-links/${enc(linkId)}`, { method: "DELETE" }),
       setNudge: (linkId, input) =>

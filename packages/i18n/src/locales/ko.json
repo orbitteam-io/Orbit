@@ -2597,6 +2597,13 @@
     "localOnlyHow": "그 컴퓨터의 Orbit 앱에서 설정 › 이 {{device}}의 서버의 휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요.",
     "localOnlyHere": "휴대폰과 팀원이 접속할 수 있게 하기를 켠 다음 여기로 돌아오세요."
   },
+  "instagram": {
+    "link": {
+      "qr": "Instagram에서 Orbit과의 채팅을 여는 QR 코드",
+      "stepSend": "안녕 같은 아무 메시지나 보내세요",
+      "consent": "Orbit의 {{assistant}}이(가) Instagram에서 마지막으로 메시지를 보낸 뒤 하루 안에 워크스페이스에 관한 메시지를 보낼 수 있습니다. 끄려면 stop이라고 쓰세요."
+    }
+  },
   "whatsapp": {
     "row": {
       "hint": "WhatsApp의 나만의 채팅에서 {{assistant}}와 대화하세요.",
@@ -19712,6 +19719,12 @@
       "issue_taken": "작업 #{{number}}을(를) 맡았어요.",
       "surfaceUnlinked": "{{surface}}은(는) 신원이 바뀌어 연결이 해제되었습니다. 본인이라면 설정에서 다시 연결하세요.",
       "surfaceOpenInApp": "Orbit에서 열기: {{url}}",
+      "instagramConfirm": "받았어요. Orbit을 열고 본인임을 확인하면 연결이 끝나요.",
+      "instagramLinked": "연결됐어요. {{assistant}}와 이야기하려면 언제든 여기에 쓰세요. 연결을 해제하려면 stop이라고 쓰세요.",
+      "instagramCodeGone": "코드가 틀렸거나 만료됐어요. Orbit에서 새 코드를 만들어 다시 보내세요.",
+      "instagramTaken": "이 Instagram 계정은 이미 다른 Orbit 계정에 연결되어 있어요.",
+      "instagramIntro": "안녕하세요! 여기서 Orbit 어시스턴트와 이야기하려면 Orbit을 열고 설정 › 알림 › Instagram(으)로 가세요.",
+      "instagramStopped": "연결을 해제했어요. 이제 여기서 Orbit 메시지를 받지 않아요.",
       "surfaceVoiceDropped": "그 음성 메시지를 알아듣지 못했어요. 다시 보내거나 글로 써 주실래요?",
       "done": "완료했어요.",
       "no_reply": "AI가 답장을 쓰지 않고 차례를 끝냈어요. 바뀐 내용은 아래에 있어요. 답을 다시 요청하세요.",
