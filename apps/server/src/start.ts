@@ -67,6 +67,7 @@ import {
   enableOperatorEvents,
   enableSvgRasterizer,
   ensureRightHands,
+  ensureRightHandsSkills,
   friendlyMachineNames,
   type GifKey,
   hasFontFiles,
@@ -523,6 +524,14 @@ async function boot(
       run: async () => {
         const made = await ensureRightHands(database.db);
         if (made > 0) log.info("right hands created", { made });
+      },
+    },
+    // Every right hand made before its own skills gets them (ADR 0137 addendum of 2026-12-07).
+    {
+      name: "right-hand-skills",
+      run: async () => {
+        const added = await ensureRightHandsSkills(database.db);
+        if (added > 0) log.info("right hand skills written", { added });
       },
     },
     // Untrusted memories saved from a person's own words are trusted again, and how-tos agents worked out between

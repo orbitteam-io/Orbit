@@ -629,3 +629,26 @@ it is the best fit.
 
 This replaces "the router never picks it" in §2 and in the 2026-11-12 amendment. Its channel runs work in the shared
 seat (ADR 0175) and think with the AI of the person behind the message, as a mention's do.
+
+## Addendum (2026-12-07): skills it is born with
+
+People asked the right hand to capture how a person decides (someone they admire, someone in their market, or
+themselves) so their agents work by those criteria. A one-off answer loses the method between conversations; a skill
+keeps it.
+
+1. **Its own skills.** The right hand is born with skills of its own, `RIGHT_HAND_SKILLS` in
+   `packages/engine/src/right-hand-skills.ts`, written once per workspace as team skills (`metadata.rightHand`) and
+   turned on for it (`ensureRightHandSkills`, from `ensureRightHand`). Right hands made before get them at boot
+   (`ensureRightHandsSkills`, the `right-hand-skills` task in `apps/server/src/start.ts`). A copy people deleted or
+   changed is never written again: their choice stands. Other agents get one only when a person gives it in Skills.
+2. **The first one, the decision rules extractor** (`decision-rules-extractor`). It asks one question at a time, in
+   the person's language: whose rules, then the material, with what works best (long interviews, the person's own
+   writing, Q&As, real cases) and what works less (rehearsed talks, short videos, others talking about them). It
+   checks the material before starting, and asks rather than guesses when it is thin. It sweeps it with six lenses
+   (decision, veto, priority, diagnosis, timing, risk), drops what anyone in the field would say, and weighs each rule
+   (confirmed, likely, hint). A rule with no source is never written, and an inference is marked as one. It delivers
+   each rule as IF, THEN, NEVER, why, when it doesn't hold and where it appeared, then what was left out and where to
+   look next. Last, it offers once to keep the rules as a team skill, which "Turn on for new agents" makes every later
+   agent be born with.
+3. **No person's material is built in.** The skill is a method. The rules come from material the person brings, and
+   stay in their workspace.

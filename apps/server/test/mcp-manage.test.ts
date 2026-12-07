@@ -327,7 +327,12 @@ describe("skills", () => {
     expect(on.map((r) => r.agentId)).toEqual([agentId]);
     const listed = data(await callTool(t, app.access, "list_skills", {})).skills as { name: string }[];
     // Beside the agent's expert playbook (ADR 0275).
-    expect(listed.map((s) => s.name).sort()).toEqual(["expert-generalist", "release-notes", "support-replies"]);
+    expect(listed.map((s) => s.name).sort()).toEqual([
+      "decision-rules-extractor",
+      "expert-generalist",
+      "release-notes",
+      "support-replies",
+    ]);
     const bad = await callTool(t, app.access, "create_skill", { markdown: "No name here." });
     expect(bad.isError).toBe(true);
   });
@@ -529,7 +534,11 @@ describe("import_summary", () => {
     const summary = data(await callTool(t, app.access, "import_summary", {}));
     expect((summary.agents as { handle: string }[]).map((a) => a.handle)).toEqual(["kepler", "deimos"]);
     // The agent's expert playbook (ADR 0275) is a skill here too.
-    expect((summary.skills as { name: string }[]).map((s) => s.name).sort()).toEqual(["expert-generalist", "triage"]);
+    expect((summary.skills as { name: string }[]).map((s) => s.name).sort()).toEqual([
+      "decision-rules-extractor",
+      "expert-generalist",
+      "triage",
+    ]);
     expect((summary.channels as { name: string }[]).map((c) => c.name)).toContain("general");
     expect(summary.routines).toEqual([]);
   });

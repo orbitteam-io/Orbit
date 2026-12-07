@@ -62,6 +62,12 @@ export type DayPart = "morning" | "afternoon" | "evening";
 export const dayPart = (hour: number): DayPart =>
   hour >= 5 && hour < 12 ? "morning" : hour >= 12 && hour < 18 ? "afternoon" : "evening";
 
+/** The Overview's sky by the person's hour (ADR 0280 addendum of 2026-12-07): its light only, never its words. */
+export type SkyHour = "dawn" | "day" | "dusk" | "night";
+
+export const skyHour = (hour: number): SkyHour =>
+  hour >= 5 && hour < 8 ? "dawn" : hour >= 8 && hour < 17 ? "day" : hour >= 17 && hour < 20 ? "dusk" : "night";
+
 /** Agent messages after `since`: who wrote and how many, most active first. */
 export function agentActivitySince(
   messages: { author: { type: string; id: string | null }; createdAt: string }[],

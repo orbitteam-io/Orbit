@@ -1659,6 +1659,8 @@ export const ACCOUNT_LOGIN_FAILURES = [
   "not_kept",
   /** Grok Build signed in, but its sandbox doesn't start there for an agent's user (bubblewrap's words in `message`). */
   "sandbox",
+  /** The CLI crashed on an instruction the computer's processor lacks (Claude Code's native build needs AVX2). */
+  "cpu",
   /** Nobody finished it within `ACCOUNT_LOGIN_TTL_MS` (`expired`). */
   "timeout",
   /** The person canceled it. */

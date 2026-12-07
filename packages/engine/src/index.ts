@@ -341,6 +341,7 @@ export * from "./right-hand-prefs";
 export * from "./right-hand-proactive";
 export * from "./right-hand-prompt";
 export * from "./right-hand-seats";
+export * from "./right-hand-skills";
 export * from "./right-hand-welcome";
 export * from "./roles";
 export * from "./router";

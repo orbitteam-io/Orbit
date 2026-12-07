@@ -5540,11 +5540,10 @@ async function executeRunInner(
         // The right hand is how people find out what the line is doing: it never waits behind it. Its turn is
         // locked down, so the runner lets it in on a lower floor (`admit`).
         const slotOf = (p: BrainPlan) => signInSlotOf(p, deps.signInConcurrency ?? 0);
-        // Its owner chose a computer of theirs for their agents' work (`spill_first`): anything but a person's reply
-        // starts there while it is free, before lining up here.
+        // Its owner chose a computer of theirs for their agents' work (`spill_first`): any fresh turn, a person's reply
+        // too, starts there while it is free, before lining up here (ADR 0233 addendum of 2026-12-07).
         let askOn = roomMachine;
         if (
-          !personWaiting &&
           agent.ownerUserId &&
           !transcript.spill &&
           (await chosenComputerFree(db, run.orgId, agent.ownerUserId, roomMachine).catch(() => false))

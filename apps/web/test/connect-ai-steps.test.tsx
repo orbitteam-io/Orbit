@@ -19,6 +19,7 @@ import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 setupDom();
 
 import { act, cleanup, fireEvent, waitFor, within } from "@testing-library/react";
+import { codexStuck } from "../src/components/ai/AddAccountFlow";
 import { aiSelect, chooseAi, closeAiSelect, openAiSelect, payWith } from "./ai-picker";
 import {
   ALYA_ID,
@@ -529,7 +530,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(marks().map((m) => m.classList.contains("ac-brand--off"))).toEqual([true, false, true]);
   });
 
-  test("ChatGPT: a sign-in that starts only on its button, with no settings step first; switching tiles starts nothing", async () => {
+  test("ChatGPT: the code switch first, then a sign-in that starts only on its button; switching tiles starts nothing", async () => {
     const { state, dialog, choose } = await connect();
     await choose("ChatGPT");
     await choose("Claude");
@@ -538,9 +539,9 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(calls(state, "machines.beginAccountLogin")).toHaveLength(0);
     const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
     expect(panel.textContent).not.toContain("Plus, Pro, Business");
-    // ChatGPT dropped its device code switch (2026-11): no step asks for it before the sign-in.
-    expect(panel.textContent).not.toContain("Configurações\u00a0›\u00a0Segurança");
-    expect(within(panel).queryByRole("link", { name: /configurações do ChatGPT/ })).toBeNull();
+    // The sign-in by code needs ChatGPT's own switch on (Settings › Security): step 1 says so and links to it.
+    expect(panel.textContent).toContain("Configurações\u00a0›\u00a0Segurança");
+    expect(within(panel).getByRole("link", { name: /configurações do ChatGPT/ })).toBeTruthy();
     expect(hintOf("A conta com o seu plano", panel).text).toBe(
       "Conta errada? Saia de lá e tente de novo. A conta fica só no MacBook. Você digita a senha na\u00a0página\u00a0do\u00a0ChatGPT.",
     );
@@ -552,9 +553,51 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(calls(state, "machines.beginAccountLogin").map((c) => c.args)).toEqual([[ORG_ID, "machine_1", "codex"]]);
     expect(popup.location.href).toBe("https://auth.openai.com/codex/device");
     expect(within(panel).getByLabelText("Código para o ChatGPT").textContent).toBe("ABCD-1234");
-    expect(shownText(panel)).toContain("Digite este código na página que abrir.");
+    expect(shownText(panel)).toContain(
+      "Digite este código na página do ChatGPT e clique em Continue. Aqui termina sozinho.",
+    );
     expect(shownText(panel)).not.toContain("Foi você");
     expect(within(panel).getByRole("link", { name: "Abrir de novo" })).toBeTruthy();
+  });
+
+  test("ChatGPT: a sign-in left waiting on its page says what usually holds it and links to the switch", async () => {
+    const wait = codexStuck.ms;
+    codexStuck.ms = 5;
+    try {
+      const { dialog, choose } = await connect();
+      await choose("ChatGPT");
+      const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
+      expect(shownText(panel)).not.toContain("Travou na página do ChatGPT?");
+      await withPopup(() => click(within(panel).getByRole("button", { name: "Entrar com ChatGPT" })));
+      await settle(6);
+      expect(shownText(panel)).toContain("Esperando você na página do ChatGPT");
+      await waitFor(() => expect(shownText(panel)).toContain("Travou na página do ChatGPT? Se o Continue fica cinza"));
+      expect(within(panel).getAllByRole("link", { name: /configurações do ChatGPT/ }).length).toBe(2);
+    } finally {
+      codexStuck.ms = wait;
+    }
+  });
+
+  test("Claude: a sign-in left with nothing pasted says where the code is and how to get back to the page", async () => {
+    const wait = codexStuck.ms;
+    codexStuck.ms = 5;
+    try {
+      const { dialog, choose } = await connect();
+      await choose("Claude");
+      const panel = within(dialog).getByRole("region", { name: "Seu plano do Claude" });
+      await withPopup(() => click(within(panel).getByRole("button", { name: "Entrar com Claude" })));
+      await settle(6);
+      await waitFor(() =>
+        expect(shownText(panel)).toContain(
+          "Já entrou na página do Claude? No fim ela mostra um código. Copie e cole aqui em cima.",
+        ),
+      );
+      fireEvent.change(within(panel).getByRole("textbox"), { target: { value: "abc" } });
+      await settle(2);
+      expect(shownText(panel)).not.toContain("No fim ela mostra um código");
+    } finally {
+      codexStuck.ms = wait;
+    }
   });
 
   test("ChatGPT on a computer that fetches Codex: the download starts as the plan turns ready, once, with its progress", async () => {

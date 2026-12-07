@@ -45,6 +45,7 @@ import { MaintenanceHint } from "@/components/machine-bits";
 import { PrefRow } from "@/components/NoticePrefs";
 import { useOrg } from "@/components/org-context";
 import { useComputerEdition, WorkspaceComputerCard } from "@/components/WorkspaceComputer";
+import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
 import { ConnectDialog, type ConnectStart } from "./ConnectDialog";
 import { JoinRequestDialog, RemoveDeviceDialog, RenameDeviceDialog } from "./dialogs";
@@ -70,6 +71,7 @@ type Target = { kind: "computer"; device: ComputerDevice } | { kind: "phone"; de
  */
 export function DevicesSection({ start }: { start?: ConnectStart | null }) {
   const { t } = useTranslation();
+  const look = useRightHandLook();
   const { org } = useOrg();
   const edition = useComputerEdition(org.id);
   const setup = useComputerSetup(org.id);
@@ -152,6 +154,7 @@ export function DevicesSection({ start }: { start?: ConnectStart | null }) {
           <EmptyState
             size="panel"
             icon={query ? "search" : "computer"}
+            agent={query ? undefined : look}
             title={t(
               query
                 ? "devices.empty.searchTitle"

@@ -15,8 +15,11 @@ class FakeAudio {
   constructor() {
     FakeAudio.made.push(this);
   }
+  gains: number[] = [];
   createGain() {
-    return { gain: { value: 1 }, connect() {} };
+    const node = { gain: { value: 1 }, connect() {} };
+    queueMicrotask(() => this.gains.push(node.gain.value));
+    return node;
   }
   createBuffer(_channels: number, length: number, rate: number) {
     return { duration: length / rate, getChannelData: () => new Float32Array(length) };
@@ -44,10 +47,18 @@ class FakeAudio {
 }
 (globalThis as { AudioContext?: unknown }).AudioContext = FakeAudio;
 
-const { installSounds } = await import("../src/lib/sounds");
+const { installSounds, setSoundChoice, soundChoice } = await import("../src/lib/sounds");
+// A device that never chose plays nothing (ADR 0070 addendum of 2026-12-07): this one turns sounds on.
+const choiceBefore = soundChoice();
 const { playSound } = await import("@cyryx-orbit/client/lib/sounds");
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+test("sounds are off until the person turns them on", () => {
+  expect(choiceBefore).toBe("off");
+  setSoundChoice("tactile");
+  expect(soundChoice()).toBe("tactile");
+});
 
 test("audio is on only to play: off a moment after the last sound, on again for the next one", async () => {
   installSounds();
@@ -72,4 +83,14 @@ test("audio is on only to play: off a moment after the last sound, on again for 
   expect(audio?.state).toBe("suspended");
   expect(audio?.suspends).toBe(2);
   expect(FakeAudio.made).toHaveLength(1);
+}, 10_000);
+
+test("a request that waits on the person plays louder than the rest", async () => {
+  const audio = FakeAudio.made[0];
+  if (!audio) throw new Error("no audio");
+  audio.gains.length = 0;
+  playSound("attention");
+  await wait(0);
+  await wait(0);
+  expect(audio.gains.some((g) => g > 1)).toBe(true);
 }, 10_000);

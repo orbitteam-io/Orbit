@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { useEffect, useMemo, useState } from "react";
 import type { ComputerQueue, Message, QueuePurpose, QueueWaiting, QueueWorking } from "../api/types";
 import type { MessageReceipt, ReceiptPhase, ReceiptsState } from "../realtime/receipts";
 import { maintenanceLine, maintenanceOf } from "./computer-maintenance";
@@ -170,6 +171,61 @@ export function waitingFor(
     (runId ? waiting.find((w) => w.runId === runId) : undefined) ??
     waiting.find((w) => w.agentId === agentId && w.where.channelId === channelId) ??
     null
+  );
+}
+
+/**
+ * How long a turn waits for room before the conversation calls it a line (ADR 0233 addendum of 2026-12-07): until then
+ * it reads as thinking, as most waits end in seconds, on the computer or on one that helps.
+ */
+export const QUEUE_CALM_MS = 15_000;
+
+/** The calm the rows use: `QUEUE_CALM_MS`, which a test may shorten. */
+export const queueCalm = { ms: QUEUE_CALM_MS };
+
+/** When each wait was first seen here: a row drawn again (a scroll, a new message) keeps its clock. */
+const firstSeen = new Map<string, number>();
+
+/**
+ * Whether the wait `key` (its run, else its agent) has lasted `QUEUE_CALM_MS` here: it then shows as a line. Null:
+ * nothing waits.
+ */
+export function useQueueShown(key: string | null, ms = queueCalm.ms): boolean {
+  const now = Date.now();
+  if (key !== null && !firstSeen.has(key)) {
+    if (firstSeen.size > 500) firstSeen.clear();
+    firstSeen.set(key, now);
+  }
+  const due = key === null ? 0 : (firstSeen.get(key) ?? now) + ms;
+  const [, rerender] = useState(0);
+  useEffect(() => {
+    const left = due - Date.now();
+    if (left <= 0) return;
+    const timer = setTimeout(() => rerender((n) => n + 1), left + 50);
+    return () => clearTimeout(timer);
+  }, [due]);
+  return now >= due;
+}
+
+/**
+ * A message's receipt as the conversation shows it: an agent in line for under `QUEUE_CALM_MS` reads as answering,
+ * since most waits end in seconds.
+ */
+export function useCalmReceipt<R extends Pick<MessageReceipt, "agents">>(messageId: string, receipt: R | undefined) {
+  const queued = receipt?.agents.some(([, phase]) => phase === "queued") ?? false;
+  const shown = useQueueShown(queued ? `receipt:${messageId}` : null);
+  return useMemo(
+    () =>
+      receipt && queued && !shown
+        ? {
+            ...receipt,
+            agents: receipt.agents.map(([id, phase]): [string, ReceiptPhase] => [
+              id,
+              phase === "queued" ? "claimed" : phase,
+            ]),
+          }
+        : receipt,
+    [receipt, queued, shown],
   );
 }
 

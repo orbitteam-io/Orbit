@@ -2616,6 +2616,8 @@
     "soundSky": "Nébuleuse",
     "soundPixel": "Signal",
     "soundOff": "Désactivés",
+    "focusMode": "Mode concentration",
+    "focusModeHelp": "Dans une conversation, le reste de l'espace de travail passe au second plan jusqu'à ce que vous le pointiez.",
     "browserNoticesHint": "Même onglet fermé",
     "browserNoticesBlocked": "Votre navigateur les a bloquées. Pour les autoriser, cliquez sur l'icône à côté de l'adresse du site et activez les notifications.",
     "browserNoticesFailed": "Impossible d'activer les notifications pour l'instant. Réessayez.",
@@ -2738,6 +2740,7 @@
     "more_other": "{{count}} messages de plus",
     "emptyTitle": "Vous êtes à jour",
     "emptyText": "Les nouveaux messages et ce qui vous attend apparaissent ici.",
+    "emptyAction": "Revenir à la vue d'ensemble",
     "markedAll": "Tout est marqué comme lu"
   },
   "appsDownload": {
@@ -4183,6 +4186,11 @@
       "title": "Connexion à {{name}}",
       "any": "Connexion à votre IA",
       "text": "Nous demandons la page de connexion à l'ordinateur. Elle s'ouvre ici dans quelques secondes."
+    },
+    "chatgptCode": {
+      "title": "Autoriser la connexion par code dans ChatGPT",
+      "text": "Dans Paramètres › Sécurité, activez la connexion par code d'appareil pour Codex. Sur Business ou Enterprise, c'est un admin qui s'en charge.",
+      "open": "Ouvrir les paramètres de ChatGPT"
     },
     "zaiTeam": "Avec un abonnement d'équipe, utilisez la clé de votre page Team Plan.",
     "who": {
@@ -6748,6 +6756,11 @@
           "grokFinish": "Connectez-vous sur la page de Grok, et la connexion se termine toute seule sur {{computer}}.",
           "codexFinish": "Connecte-toi sur la page de ChatGPT qui s'est ouverte, et la connexion se termine toute seule sur {{computer}}.",
           "codexByCode": "Pas sur {{computer}} ? Utilise plutôt un code",
+          "waitingOnPage": "En attente de toi sur la page de {{brand}}",
+          "codexCodeText": "Saisis ce code sur la page de ChatGPT et clique sur Continue. Ici, la suite se fait toute seule.",
+          "codexStuck": "Bloqué sur la page de ChatGPT ? Si Continue reste grisé, l’étape 1 est encore désactivée. Active-la, puis clique de nouveau sur Continue là-bas.",
+          "codexStuckPage": "La page de ChatGPT ne s’est pas ouverte, ou dans un autre navigateur ? Connecte-toi là où elle s’est ouverte, ou utilise un code.",
+          "pasteStuck": "Connecté sur la page de {{brand}} ? À la fin, elle affiche un code. Copie-le et colle-le ci-dessus. Si la page s’est fermée, ouvre-la de nouveau.",
           "geminiEnterprise": "Utiliser plutôt Gemini Enterprise",
           "geminiPersonal": "Utiliser plutôt un compte Google personnel",
           "cursorKey": "Utiliser plutôt une clé API Cursor",
@@ -6785,6 +6798,7 @@
             "status_unknown": "{{brand}} n'a pas indiqué si le compte est connecté. Réessayez.",
             "no_token": "{{brand}} a terminé sans afficher le jeton du compte. Réessayez.",
             "not_kept": "Le compte est connecté, mais {{computer}} n'a pas pu conserver la connexion. Réessayez.",
+            "cpu": "{{brand}} ne peut pas tourner sur {{computer}} : son processeur n’a pas un jeu d’instructions nécessaire (AVX2). Connecte-toi sur l’ordinateur de ton espace de travail, ou utilise ChatGPT ici.",
             "sandbox": "{{brand}} est connecté, mais sa sandbox ne démarre pas sur {{computer}}, donc aucun agent ne pourrait l'utiliser. Utilisez plutôt une clé API."
           },
           "geminiNotShared": "Gemini s'est connecté, mais cette connexion ne peut pas être partagée avec tous les agents sur {{computer}}. Utilisez plutôt une clé API Gemini.",
@@ -23657,6 +23671,13 @@
     },
     "approvals": "Ce qui part vers les clients attend ton accord. Tu pourras le libérer plus tard, quand tu leur feras confiance.",
     "approvalsPersonal": "Tout ce qui est envoyé, payé ou réservé en ton nom attend ton accord. Tu pourras le libérer plus tard, quand tu leur feras confiance."
+  },
+  "firstArrival": {
+    "title": "Bienvenue à bord, {{first}}",
+    "titleNoName": "Bienvenue à bord",
+    "text": "L'équipage de {{org}} est là pour travailler avec vous. Demandez ce qu'il vous faut depuis la vue d'ensemble ou en message direct.",
+    "textAlone": "Voici {{org}}. Votre équipage apparaît ici au fil de l'arrivée des agents.",
+    "go": "C'est parti"
   },
   "paidMoment": {
     "on": "Votre abonnement est actif",

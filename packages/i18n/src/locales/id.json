@@ -2461,6 +2461,8 @@
     "soundSky": "Nebula",
     "soundPixel": "Sinyal",
     "soundOff": "Mati",
+    "focusMode": "Mode fokus",
+    "focusModeHelp": "Dalam percakapan, bagian lain ruang kerja mundur ke belakang sampai kamu mengarahkan penunjuk ke sana.",
     "browserNoticesHint": "Bahkan saat tab ditutup",
     "browserNoticesBlocked": "Browsermu memblokirnya. Untuk mengizinkan, klik ikon di samping alamat situs dan aktifkan notifikasi.",
     "browserNoticesFailed": "Notifikasi tidak bisa diaktifkan sekarang. Coba lagi.",
@@ -2563,6 +2565,7 @@
     "more_other": "{{count}} pesan lagi",
     "emptyTitle": "Semua sudah dibaca",
     "emptyText": "Pesan baru dan yang menunggu Anda muncul di sini.",
+    "emptyAction": "Kembali ke Ikhtisar",
     "markedAll": "Semua ditandai sudah dibaca"
   },
   "appsDownload": {
@@ -3869,6 +3872,11 @@
       "title": "Menghubungkan {{name}}",
       "any": "Menghubungkan AI kamu",
       "text": "Kami sedang meminta halaman masuk ke komputer. Halaman itu terbuka di sini dalam beberapa detik."
+    },
+    "chatgptCode": {
+      "title": "Izinkan masuk dengan kode di ChatGPT",
+      "text": "Di Settings › Security, aktifkan device code sign-in untuk Codex. Di Business atau Enterprise, Admin yang melakukannya.",
+      "open": "Buka pengaturan ChatGPT"
     },
     "zaiTeam": "Di paket tim, pakai kunci dari halaman Team Plan-mu.",
     "who": {
@@ -6258,6 +6266,11 @@
           "grokFinish": "Masuk di halaman Grok, dan proses masuk selesai sendiri di {{computer}}.",
           "codexFinish": "Masuk di halaman ChatGPT yang terbuka, lalu proses masuk selesai sendiri di {{computer}}.",
           "codexByCode": "Tidak sedang di {{computer}}? Pakai kode saja",
+          "waitingOnPage": "Menunggumu di halaman {{brand}}",
+          "codexCodeText": "Ketik kode ini di halaman ChatGPT lalu klik Continue. Di sini selesai sendiri.",
+          "codexStuck": "Tertahan di halaman ChatGPT? Kalau Continue tetap abu-abu, langkah 1 masih mati. Nyalakan, lalu klik Continue lagi di sana.",
+          "codexStuckPage": "Halaman ChatGPT tidak terbuka, atau terbuka di browser lain? Masuk di tempat halaman itu terbuka, atau pakai kode.",
+          "pasteStuck": "Sudah masuk di halaman {{brand}}? Di akhir halaman itu menampilkan kode. Salin dan tempel di atas. Kalau halamannya tertutup, buka lagi.",
           "geminiEnterprise": "Pakai Gemini Enterprise saja",
           "geminiPersonal": "Pakai akun Google pribadi saja",
           "cursorKey": "Pakai kunci API Cursor saja",
@@ -6295,6 +6308,7 @@
             "status_unknown": "{{brand}} tidak memberi tahu apakah akun sudah masuk. Coba lagi.",
             "no_token": "{{brand}} selesai tanpa menampilkan token akun. Coba lagi.",
             "not_kept": "Akun sudah masuk, tetapi {{computer}} tidak bisa menyimpan loginnya. Coba lagi.",
+            "cpu": "{{brand}} tidak bisa berjalan di {{computer}}: prosesornya tidak punya set instruksi yang dibutuhkan (AVX2). Masuk di komputer milik workspace-mu, atau pakai ChatGPT di sini.",
             "sandbox": "{{brand}} sudah masuk, tetapi sandbox-nya tidak bisa berjalan di {{computer}}, jadi tidak ada agen yang bisa memakainya. Pakai kunci API saja."
           },
           "geminiNotShared": "Gemini sudah masuk, tetapi sesi masuk itu tidak bisa dibagikan ke semua agen di {{computer}}. Pakai kunci API Gemini saja.",
@@ -22231,6 +22245,13 @@
     },
     "approvals": "Yang dikirim ke pelanggan menunggu persetujuanmu. Kamu bisa melepasnya nanti, saat sudah percaya pada mereka.",
     "approvalsPersonal": "Apa pun yang dikirim, dibayar, atau dipesan atas namamu menunggu persetujuanmu. Kamu bisa melepasnya nanti, saat sudah percaya pada mereka."
+  },
+  "firstArrival": {
+    "title": "Selamat datang di kapal, {{first}}",
+    "titleNoName": "Selamat datang di kapal",
+    "text": "Kru {{org}} ada di sini untuk bekerja bersamamu. Minta apa saja dari Ikhtisar atau lewat pesan langsung.",
+    "textAlone": "Ini {{org}}. Krumu akan muncul di sini saat agen bergabung.",
+    "go": "Ayo mulai"
   },
   "paidMoment": {
     "on": "Paketmu sudah aktif",

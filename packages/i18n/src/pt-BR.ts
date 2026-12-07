@@ -2659,6 +2659,9 @@ export const ptBR = {
     soundSky: "Nébula",
     soundPixel: "Sinal",
     soundOff: "Sem som",
+    /** A switch in the account settings, off unless the person turns it on (ADR 0280 addendum of 2026-12-07). */
+    focusMode: "Modo foco",
+    focusModeHelp: "Numa conversa, o resto do workspace fica em segundo plano até você apontar para ele.",
     browserNoticesHint: "Mesmo com a aba fechada",
     browserNoticesBlocked:
       "O navegador bloqueou os avisos. Para permitir, clique no ícone ao lado do endereço do site e ligue as notificações.",
@@ -2784,6 +2787,8 @@ export const ptBR = {
     more_other: "Mais {{count}} mensagens",
     emptyTitle: "Tudo em dia",
     emptyText: "Mensagens novas e o que espera por você aparecem aqui.",
+    /** The all-caught-up page's next step (ADR 0280 addendum of 2026-12-07). */
+    emptyAction: "Voltar para a Visão geral",
     markedAll: "Tudo marcado como lido",
   },
   /** Configurações › Apps do Orbit (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
@@ -4332,6 +4337,11 @@ export const ptBR = {
       title: "Conectando {{name}}",
       any: "Conectando a sua IA",
       text: "Estamos pedindo a página de entrada ao computador. Ela abre aqui em alguns segundos.",
+    },
+    chatgptCode: {
+      title: "Permita o login com código no ChatGPT",
+      text: "Em Configurações\u00a0›\u00a0Segurança, ligue o login com código de dispositivo para o Codex. No Business ou Enterprise, quem\u00a0administra\u00a0liga.",
+      open: "Abrir as configurações do ChatGPT",
     },
     zaiTeam: "Num plano de equipe, use a chave da página Team\u00a0Plan.",
     who: {
@@ -6950,6 +6960,14 @@ export const ptBR = {
           grokFinish: "Entre na página do Grok. O {{computer}} termina sozinho.",
           codexFinish: "Entre na página do ChatGPT que abriu. O {{computer}} termina sozinho.",
           codexByCode: "Não está no {{computer}}? Use um código",
+          waitingOnPage: "Esperando você na página do {{brand}}",
+          codexCodeText: "Digite este código na página do ChatGPT e clique em Continue. Aqui termina sozinho.",
+          codexStuck:
+            "Travou na página do ChatGPT? Se o Continue fica cinza, o passo 1 ainda está desligado. Ligue e clique em Continue de novo lá.",
+          codexStuckPage:
+            "A página do ChatGPT não abriu, ou abriu em outro navegador? Entre onde ela abriu, ou use um código.",
+          pasteStuck:
+            "Já entrou na página do {{brand}}? No fim ela mostra um código. Copie e cole aqui em cima. Se a página fechou, abra de novo.",
           geminiEnterprise: "Usar o Gemini Enterprise",
           geminiPersonal: "Usar uma conta pessoal do Google",
           cursorKey: "Usar uma chave de API do Cursor",
@@ -6997,6 +7015,7 @@ export const ptBR = {
             status_unknown: "O {{brand}} não respondeu se a conta entrou. Tente de novo.",
             no_token: "O {{brand}} terminou sem mostrar o token da conta. Tente de novo.",
             not_kept: "A conta entrou, mas o {{computer}} não conseguiu guardar o login. Tente de novo.",
+            cpu: "O {{brand}} não roda no {{computer}}: o processador dele não tem um conjunto de instruções de que ele precisa (AVX2). Entre pelo computador do próprio workspace, ou use o ChatGPT aqui.",
             /** Grok Build signed in, but its sandbox doesn't start on the computer for an agent (runner `sandbox`). */
             sandbox:
               "O {{brand}} entrou, mas a sandbox dele não abre no {{computer}}, então nenhum agente conseguiria usá-lo. Use uma chave de API.",
@@ -23840,6 +23859,16 @@ export const ptBR = {
     approvals: "O que sai para os clientes espera a sua aprovação. Dá para liberar depois, quando você confiar neles.",
     approvalsPersonal:
       "O que for enviado, pago ou reservado em seu nome espera a sua aprovação. Dá para liberar depois, quando você confiar neles.",
+  },
+  /** A person's first visit to a workspace: the crew waves on the sky (`FirstArrival.tsx`, ADR 0280 addendum). */
+  firstArrival: {
+    /** `{{first}}`: the person's first name; `titleNoName` when it isn't known. */
+    title: "Boas-vindas a bordo, {{first}}",
+    titleNoName: "Boas-vindas a bordo",
+    /** `{{org}}`: the workspace's name. */
+    text: "A tripulação de {{org}} está aqui para trabalhar com você. Peça o que precisar na Visão geral ou numa conversa direta.",
+    textAlone: "Este é o {{org}}. Sua tripulação aparece aqui conforme os agentes chegam.",
+    go: "Vamos lá",
   },
   /**
    * Right after a paid Checkout (ADR 0079): the plan on, the team awake on its sky, and one way on. Only what is true

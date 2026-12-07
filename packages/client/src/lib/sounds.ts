@@ -18,6 +18,18 @@ export type SoundName =
   | "discard"
   | "record";
 
+/**
+ * How loud each sound plays against the app's quiet level, where it differs (ADR 0070 addendum of 2026-12-07): a
+ * request that waits on the person is the one cue that must be heard over the music.
+ */
+export const SOUND_GAIN: Partial<Record<SoundName, number>> = { attention: 1.8 };
+export const soundGain = (name: SoundName) => SOUND_GAIN[name] ?? 1;
+
+/**
+ * A device that never chose plays nothing (ADR 0070 addendum of 2026-12-07): sounds are something a person turns on.
+ */
+export const DEFAULT_SOUND_CHOICE = "off" as const;
+
 let player: ((name: SoundName) => void) | null = null;
 
 /** Each app sets its player once; none (tests, a platform without sound) is silence. */

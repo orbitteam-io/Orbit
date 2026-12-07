@@ -2800,6 +2800,8 @@ function ChannelView({
                 ref={root}
                 className={cx("shell__main shell__main--chat", chrome?.panel && "thread-panel__chat")}
                 data-continues={continues || undefined}
+                // The Orbis here look at the words while a person types (ADR 0280 addendum of 2026-12-07).
+                data-gaze=""
               >
                 {/* A page's own header (a DM's) gets the agent's tasks for its pill (`AgentTasksPill`). */}
                 {chrome?.header ? (

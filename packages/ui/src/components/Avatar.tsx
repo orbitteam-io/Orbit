@@ -51,6 +51,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
   expression?: Expression;
   /** Agents only: plays the face started by `playAgentReaction(reactionKey, …)` (a message id). */
   reactionKey?: string;
+  /** Agents only: the agent's own key (`agentMoodKey`), so its moments (`playAgentMood`) play on this face too. */
+  moodKey?: string;
   /**
    * The tile: a rounded square with a hairline, the
    * agent standing in its own pixel sky. On by default; off for the 18px
@@ -77,6 +79,7 @@ function AgentBody({
   expression,
   name,
   reactionKey,
+  moodKey,
   framed,
 }: {
   appearance: AgentAppearance | undefined;
@@ -84,6 +87,7 @@ function AgentBody({
   expression: Expression | undefined;
   name: string;
   reactionKey?: string;
+  moodKey?: string;
   framed: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -97,6 +101,7 @@ function AgentBody({
     expression,
     seed: seedOf(name),
     reactionKey,
+    moodKey,
     framed,
   };
   const live = useRef<LiveAgent | null>(null);
@@ -146,6 +151,7 @@ export function Avatar({
   labelled,
   expression,
   reactionKey,
+  moodKey,
   framed,
   className,
   style,
@@ -186,6 +192,7 @@ export function Avatar({
           expression={expression}
           name={name}
           reactionKey={reactionKey}
+          moodKey={moodKey}
           framed={tile}
         />
       ) : portrait ? (
