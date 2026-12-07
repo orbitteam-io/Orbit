@@ -155,6 +155,49 @@ describe("search filters (ADR 0123)", () => {
     expect(await find("", {})).toEqual([]);
   });
 
+  test("an image is the file's current version, and a deleted one is no image", async () => {
+    f = await setup();
+    const picture = async (title: string, versions: string[], current: number, deleted: boolean) => {
+      const [made] = await f.db
+        .insert(schema.artifacts)
+        .values({
+          orgId: f.org.id,
+          kind: "file",
+          title,
+          channelId: f.general.id,
+          currentVersion: current,
+          deletedAt: deleted ? new Date() : null,
+          createdByType: "person",
+          createdById: f.owner.id,
+          updatedByType: "person",
+          updatedById: f.owner.id,
+        })
+        .returning();
+      const id = made?.id as string;
+      for (const [index, contentType] of versions.entries()) {
+        await f.db.insert(schema.artifactVersions).values({
+          orgId: f.org.id,
+          artifactId: id,
+          version: index + 1,
+          blobKey: `k${index}`,
+          contentType,
+          size: 1,
+          sha256: "x",
+          authorType: "person",
+          authorId: f.owner.id,
+        });
+      }
+      return { artifacts: [{ id, version: current, title }] };
+    };
+    await message(f, { body: "kept photo", meta: await picture("a.png", ["image/png"], 1, false) });
+    await message(f, { body: "removed photo", meta: await picture("b.png", ["image/png"], 1, true) });
+    // Once a picture, now a zip: what it is now decides.
+    await message(f, { body: "now an archive", meta: await picture("c", ["image/png", "application/zip"], 2, false) });
+    await message(f, { body: "now a picture", meta: await picture("d", ["application/zip", "image/webp"], 2, false) });
+    const found = await searchForUser(deps(f), f.owner.id, f.org.id, { text: "", messages: { has: ["image"] } });
+    expect(bodies(found)).toEqual(["kept photo", "now a picture"]);
+  });
+
   test("a voice message is found by its words and comes back as audio; a GIF says what it was (ADR 0100)", async () => {
     f = await setup();
     await message(f, {
