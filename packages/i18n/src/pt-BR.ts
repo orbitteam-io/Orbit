@@ -6706,6 +6706,8 @@ export const ptBR = {
         approval_one: "{{count}} aprovação decidida",
         approval_other: "{{count}} aprovações decididas",
         goal: "Objetivo para ler: {{label}}",
+        meeting: "Reunião chegando: {{label}}",
+        quiet: "Parado há dias: {{label}}",
       },
       today: "Hoje: {{used}} de {{cap}} fly-bys que pensam · {{hours}}",
       hours: { daily: "dias úteis às 9h", thrice: "dias úteis às 9h, 13h e 17h", hourly: "dias úteis, das 9h às 18h" },

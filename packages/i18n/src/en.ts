@@ -6837,6 +6837,8 @@ export const en = {
         approval_one: "{{count}} approval decided",
         approval_other: "{{count}} approvals decided",
         goal: "Goal to read: {{label}}",
+        meeting: "Meeting coming up: {{label}}",
+        quiet: "Gone quiet: {{label}}",
       },
       today: "Today: {{used}} of {{cap}} thinking fly-bys · {{hours}}",
       hours: { daily: "weekdays at 9 AM", thrice: "weekdays at 9 AM, 1 PM and 5 PM", hourly: "weekdays, 9 AM to 6 PM" },
