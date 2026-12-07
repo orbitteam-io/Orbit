@@ -13,7 +13,8 @@
   (`SURFACE_PUSH_JOB`, `pushableDelivery`, `closePushed`); server `apps/server/src/engine.ts` (the job),
   `workers.ts` (`whatsappPoll`), `start.ts` (`whatsappAgentsOn`), routes `GET /api/app/me/whatsapp` and
   `POST /api/app/organizations/{orgId}/whatsapp` in `routes/app/surfaces.ts`; client `useWhatsApp`,
-  `useLinkWhatsApp`; web `components/WhatsAppLink.tsx` in Settings › Notifications
+  `useLinkWhatsApp`; web `components/WhatsAppLink.tsx` in Settings › Notifications; phone
+  `apps/mobile/src/features/me/WhatsAppLink.tsx` (`WhatsAppRow`, its line `whatsAppLine` in `me/surface.ts`) in Notificações
 
 ## Context
 

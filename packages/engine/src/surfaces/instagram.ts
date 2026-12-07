@@ -18,7 +18,7 @@ import { postFromSurface, type SurfaceInboundDeps, type SurfacePost } from "./in
 import { activeLink, claimLink, normalizeLinkCode, takeSurfaceCap, unlinkExternal } from "./links";
 
 /**
- * Direct messages to this server's own Instagram account as a surface the server carries itself (ADR 0282). People
+ * Direct messages to this server's own Instagram account as a surface the server carries itself (ADR 0283). People
  * link it the bridge's way (ADR 0187): the app makes a code, the person opens the account's chat from it (the code
  * rides as the `ig.me` link's `ref`, or they type it), and confirms the sender in the app. Then what they write is
  * posted in their DM with the right hand, and its replies come back here. Meta's webhook brings the messages in;

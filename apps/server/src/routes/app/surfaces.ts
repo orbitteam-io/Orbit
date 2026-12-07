@@ -128,7 +128,7 @@ const SurfaceLink = z
   .openapi("SurfaceLink");
 
 const LinkParams = z.object({ id: z.uuid().openapi({ param: { name: "id", in: "path" } }) });
-/** Which surface linked with a code: the bridge's when absent, or Instagram's (ADR 0282). */
+/** Which surface linked with a code: the bridge's when absent, or Instagram's (ADR 0283). */
 const SurfaceQuery = z.object({
   surface: z
     .enum(["instagram"])
@@ -161,7 +161,7 @@ export function surfaceRoutes(deps: AppDeps) {
       security,
       summary: "The outside chat surface this server bridges to, whether I may link it, and my links",
       description:
-        "`surface` is null and `allowed` false when the bridge is off. `allowed` decides whether the apps offer linking. `links`: active first, then pending ones younger than 10 minutes. `?surface=instagram`: the same for direct messages to this server's Instagram account (ADR 0282).",
+        "`surface` is null and `allowed` false when the bridge is off. `allowed` decides whether the apps offer linking. `links`: active first, then pending ones younger than 10 minutes. `?surface=instagram`: the same for direct messages to this server's Instagram account (ADR 0283).",
       request: { query: SurfaceQuery },
       responses: {
         200: json(

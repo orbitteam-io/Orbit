@@ -498,7 +498,7 @@ export function accountRoutes(deps: AppDeps) {
             }),
             instagram: z.boolean().openapi({
               description:
-                "People may talk to their workspace's assistant by direct message to this server's Instagram account (`INSTAGRAM_*`, ADR 0282): `GET /api/app/me/surface-links?surface=instagram`.",
+                "People may talk to their workspace's assistant by direct message to this server's Instagram account (`INSTAGRAM_*`, ADR 0283): `GET /api/app/me/surface-links?surface=instagram`.",
             }),
             host: z
               .object({

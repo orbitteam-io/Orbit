@@ -64,7 +64,7 @@ export function whatsappOn(): boolean {
 }
 
 /**
- * Direct messages to this server's own Instagram account (ADR 0282): a surface the server carries itself, linked
+ * Direct messages to this server's own Instagram account (ADR 0283): a surface the server carries itself, linked
  * with a code like the bridge's. On only with its token, app secret, verify token and username.
  */
 export const INSTAGRAM_SURFACE = { id: "instagram", name: "Instagram" } as const;
@@ -101,7 +101,7 @@ export function instagramFromConfig(config: {
 }
 
 /**
- * A surface by its stored id: the bridge's (ADR 0187), WhatsApp's (ADR 0281) or Instagram's (ADR 0282), while it is
+ * A surface by its stored id: the bridge's (ADR 0187), WhatsApp's (ADR 0281) or Instagram's (ADR 0283), while it is
  * on. The bridge wins a clash of names, since its links were there first.
  */
 export function surfaceNamed(id: string | null | undefined): { id: string; name: string } | null {

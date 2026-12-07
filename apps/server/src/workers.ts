@@ -146,7 +146,7 @@ export interface WorkerDeps {
   connectors?: ConnectorDeps;
   /** WhatsApp's agent chats (ADR 0281): each tick starts the polls of keys free now; `stop` waits for them. */
   whatsapp?: { tick(): Promise<number>; stop(): Promise<void> };
-  /** Instagram's account token (ADR 0282): refreshed once a week, before its 60 days run out. */
+  /** Instagram's account token (ADR 0283): refreshed once a week, before its 60 days run out. */
   instagramToken?: { refreshIfDue(): Promise<boolean> };
   /** The agent browser's live view (ADR 0040): expired handoffs are told to its viewers. */
   browserLive?: BrowserLive;
@@ -262,7 +262,7 @@ export const WORKER_INTERVALS_MS = {
   telegramPoll: 30_000,
   /** WhatsApp agent keys free to poll (ADR 0281): a poll holds up to 25 s, a key waits 4.5 s between two. */
   whatsappPoll: 2_000,
-  /** Whether Instagram's token is due a refresh (ADR 0282): it is, once a week. */
+  /** Whether Instagram's token is due a refresh (ADR 0283): it is, once a week. */
   instagramToken: 6 * 3_600_000,
   /** Long-lived tokens of our own connectors renewed before they end (Threads). */
   connectorTokens: 12 * 3600_000,

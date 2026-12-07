@@ -1,4 +1,4 @@
-# 0282. Instagram direct messages as a surface the server carries
+# 0283. Instagram direct messages as a surface the server carries
 
 - Status: Accepted
 - Date: 2026-12-07
@@ -15,7 +15,8 @@
   `routes/webhooks.ts`, `?surface=instagram` on `GET /api/app/me/surface-links` and
   `POST /api/app/organizations/{orgId}/surface-link/code`, `instagram` in `GET /api/app/auth-config`, the weekly
   token refresh in `workers.ts`; client `useSurfaceLinks("instagram")`; web `SurfacePrefRow surface="instagram"` in
-  Settings › Notifications
+  Settings › Notifications, phone `SurfaceLinkRow surface="instagram"` (`apps/mobile/src/features/me/SurfaceLink.tsx`)
+  in Notificações
 
 ## Context
 

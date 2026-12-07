@@ -245,7 +245,7 @@ export interface EngineOptions {
   integrationFetch?: typeof fetch;
   /** Tests: WhatsApp's agent API (ADR 0281; default: the real one at api.whatsapp.com). */
   whatsappAgents?: WhatsAppAgents;
-  /** Tests: Meta's Instagram API (ADR 0282; default: the real one at graph.instagram.com). */
+  /** Tests: Meta's Instagram API (ADR 0283; default: the real one at graph.instagram.com). */
   instagramMessaging?: InstagramMessaging;
 }
 
@@ -1045,7 +1045,7 @@ export function buildEngine(o: EngineOptions) {
     publicUrl: adapters.email.delivers === true ? config.PUBLIC_URL : null,
     log: o.log,
   };
-  // Direct messages to this server's Instagram account (ADR 0282): in by Meta's webhook, replies sent by the job below.
+  // Direct messages to this server's Instagram account (ADR 0283): in by Meta's webhook, replies sent by the job below.
   const instagramClient = o.instagramMessaging ?? createInstagramMessaging();
   const instagram: InstagramDeps | null =
     instagramFromConfig(config) && config.INSTAGRAM_ACCESS_TOKEN
@@ -1119,7 +1119,7 @@ export function buildEngine(o: EngineOptions) {
     talker,
     /** WhatsApp's agent chats (ADR 0281): the poller's and the linking route's deps. */
     whatsapp,
-    /** Instagram's direct messages (ADR 0282): the webhook's and the token refresh's deps; null when off. */
+    /** Instagram's direct messages (ADR 0283): the webhook's and the token refresh's deps; null when off. */
     instagram,
     /** Awaited before the server serves (`ready()`), and the owner's routes read and change it. */
     gyroKey,
