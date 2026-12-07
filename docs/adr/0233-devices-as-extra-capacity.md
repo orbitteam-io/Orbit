@@ -85,3 +85,16 @@ had refused it.
    or on one that helps. Past it the row reads as the line, as before. The computer's queue dialog is unchanged.
    The receipt under the person's message keeps the same calm: in those seconds an agent in line reads as answering
    (`useCalmReceipt`, web `MessageReceipts.tsx`, phone `features/chat/AgentReceipts.tsx`).
+
+## Addendum (2026-12-07): the cloud as home, the PC still first
+
+A workspace given its own computer in the cloud (ADR 0056 §10) after its people connected their PCs kept every agent on
+those PCs: each person had to move Kepler and every agent by hand, and their plan answered only while the PC was on.
+
+1. **A plan signed in on the cloud computer takes its owner's agents there** (`followPlanToCloud` in
+   `packages/engine/src/plan-to-cloud.ts`, called as the sign-in finishes in `settleAccount`). Each agent of that person
+   that thinks with a plan of the same kind on one of their own computers gets the cloud computer as its home, on the new
+   sign-in. Agents with repositories stay where their checkouts are; an agent pinned to its account keeps it; other
+   people's agents and other kinds of plan are not touched.
+2. **The computer they leave is chosen for their work** (`spill_first`, where its owner lets it help): the addendum
+   above still starts a reply there while it is free, so the PC stays first and the cloud answers when it is off or busy.
