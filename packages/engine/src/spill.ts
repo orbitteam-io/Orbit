@@ -1,5 +1,5 @@
 import type { PlanUsage } from "@cyryx-orbit/adapters";
-import { and, type Executor, eq, isNull, ne, notInArray, schema, sql } from "@cyryx-orbit/db";
+import { and, desc, type Executor, eq, isNull, ne, notInArray, or, schema, sql } from "@cyryx-orbit/db";
 import { isAutoModel } from "@cyryx-orbit/providers";
 import { autoPlanModel, claudeCodeModel, NEXT_ACCOUNT_KINDS, planOf } from "@cyryx-orbit/providers/plans";
 import type { Agent } from "./agents";
@@ -316,8 +316,12 @@ const spillable = (orgId: string, home: string) =>
       and coalesce(w.state, w.transcript)->'waitingForBrain'->>'code' = 'busy')`,
   );
 
-/** The computers `owner` chose for their agents' work (`spill_first`), free to take a turn now. */
-const chosenBy = (owner: string) => and(eq(machines.spillFirst, true), eq(machines.pairedByUserId, owner));
+/**
+ * The computers `owner` chose for their agents' work (`spill_first`), free to take a turn now; by default, any computer
+ * of their own they connected (not the workspace's), so their PC always comes first (ADR 0233 addendum of 2026-12-07).
+ */
+const chosenBy = (owner: string) =>
+  and(eq(machines.pairedByUserId, owner), or(eq(machines.spillFirst, true), eq(machines.kind, "connected")));
 
 /** Whether `owner` has a computer for their agents' work free now (`spillTarget` with `chosen`): worth a look. */
 export async function chosenComputerFree(db: Executor, orgId: string, owner: string, home: string): Promise<boolean> {
@@ -371,6 +375,7 @@ export async function spillTarget(
     )
     .orderBy(
       sql`${machines.pairedByUserId} = ${owner ?? ""} desc nulls last`,
+      desc(machines.spillFirst),
       sql`${machines.size}->>'memoryGb' desc nulls last`,
     );
   const person = personId ?? owner;

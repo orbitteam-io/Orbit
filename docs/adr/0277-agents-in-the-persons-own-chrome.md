@@ -91,3 +91,13 @@ say which browser a task goes to:
    connector's suggestion (`browserFirst`), is skipped for a service the agent uses through a browser profile, and,
    like that suggestion, never blocks: opening the page again opens it, for a person who'd rather sign in in the
    agent's browser and for work nobody watches.
+
+## Addendum (2026-12-07): X always goes to the person's browser
+
+X answers "We've temporarily limited your login" to a sign-in from a browser on a server, so a browser profile
+signed in there (ADR 0272) can't be made at all, and the second call that opened the page anyway led nowhere. A
+service listed in `PERSON_BROWSER_ONLY` (`tools/connector-first.ts`, X for now) is the exception to both rules of
+the addendum above: while the person's browser is connected, every call of the agent's own browser to its site
+answers with the person's tabs and tools, never only the first; before it is connected, the first call says how to
+connect it even when the agent has a profile for that service. Opening again still opens while nothing of the
+person's is connected, for work nobody watches.
