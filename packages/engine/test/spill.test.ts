@@ -187,6 +187,17 @@ test("a full computer: the person's turn thinks on their own laptop, fresh there
   expect(plan.session?.id).not.toBe(run?.brainSessionId);
 });
 
+test("a full computer and no computer of the person's: their reply answers now with the agent's backup AI", async () => {
+  f = await setup();
+  await fullHome();
+  await f.db.update(schema.providerCredentials).set({ revokedAt: null });
+  await f.db.update(schema.agents).set({ backupModel: "claude-haiku-5-5" }).where(eq(schema.agents.id, f.agent.id));
+  const { run, seen } = await ask();
+  expect(run).toMatchObject({ status: "done", brain: "model" });
+  expect(seen).toEqual([]);
+  expect(f.provider.calls.at(-1)?.request.model).toBe("claude-haiku-5-5");
+});
+
 test("no spill-over where its owner turned it off, nor to someone else's own computer: only to one marked the workspace's", async () => {
   f = await setup();
   const home = await fullHome();
@@ -228,7 +239,7 @@ test("an admin's workspace switch keeps every computer from helping, whatever it
   expect(seen).toEqual([]);
 });
 
-test("a routine waits in line first, and once it waited long thinks on its owner's laptop", async () => {
+test("a routine thinks on its owner's laptop at once: their own computer comes first, chosen or not", async () => {
   f = await setup();
   const home = await fullHome();
   const laptop = await pair(f.owner.id, "laptop");
@@ -236,14 +247,9 @@ test("a routine waits in line first, and once it waited long thinks on its owner
   const fired = await fire(f, (await channelRoutine(f)).id, new Date());
   await drainOutbox(f.db, handlers);
   const id = fired.agentRunId ?? "";
-  expect((await runOf(id))?.waitingMachineId).toBe(home);
-  expect(seen).toEqual([]);
-
-  await waitedLong(id);
-  await drainOutbox(f.db, handlers, { now: new Date(Date.now() + COMPUTER_BUSY_RETRY_MS + 1_000) });
   expect((await runOf(id))?.status).toBe("done");
   expect(seen.map((t) => t.session?.machineId)).toEqual([laptop]);
-  expect((await runOf(id))?.transcript).toMatchObject({ spill: { from: home, to: laptop, cause: "full" } });
+  expect((await runOf(id))?.transcript).toMatchObject({ spill: { from: home, to: laptop, cause: "chosen" } });
 });
 
 test("a run that looked for another computer and found none looks again only once it waited that long again", async () => {
@@ -287,7 +293,7 @@ test("a run that looked for another computer and found none looks again only onc
   expect(seen.map((t) => t.session?.machineId)).toEqual([theirs]);
 });
 
-test("another agent's ask waits in line first, and once it waited long thinks on the laptop", async () => {
+test("another agent's ask thinks on its owner's laptop at once", async () => {
   f = await setup();
   const home = await fullHome();
   const laptop = await pair(f.owner.id, "laptop");
@@ -315,13 +321,9 @@ test("another agent's ask waits in line first, and once it waited long thinks on
   await enqueue(f.db, { orgId: f.org.id, kind: "agent_run.execute", payload: { runId: id } });
   await drainOutbox(f.db, handlers);
   expect((await runOf(id))?.hop).toBe(2);
-  expect((await runOf(id))?.waitingMachineId).toBe(home);
-  expect(seen).toEqual([]);
-
-  await waitedLong(id);
-  await drainOutbox(f.db, handlers, { now: new Date(Date.now() + COMPUTER_BUSY_RETRY_MS + 1_000) });
   expect((await runOf(id))?.status).toBe("done");
   expect(seen.map((t) => t.session?.machineId)).toEqual([laptop]);
+  expect((await runOf(id))?.transcript).toMatchObject({ spill: { from: home, to: laptop, cause: "chosen" } });
 });
 
 test("its computer away: the reply thinks on the laptop at once, and says where and why", async () => {

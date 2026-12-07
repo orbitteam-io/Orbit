@@ -98,3 +98,15 @@ those PCs: each person had to move Kepler and every agent by hand, and their pla
    people's agents and other kinds of plan are not touched.
 2. **The computer they leave is chosen for their work** (`spill_first`, where its owner lets it help): the addendum
    above still starts a reply there while it is free, so the PC stays first and the cloud answers when it is off or busy.
+
+## Addendum (2026-12-07): the person's own computer first by default, and no person waits for room
+
+The owner's rule: no agent waits in line when a person writes to it, and their PC always comes first. Two changes:
+
+1. **Their own computer counts as chosen.** A computer its owner connected (`kind = 'connected'`, not the workspace's)
+   is taken as chosen for their agents' work (`chosenBy` in `spill.ts`) even without `spill_first`, so any fresh turn
+   of their agents, a routine's and another agent's ask too, starts there while it is free; one marked `spill_first`
+   still goes first among several. Its owner turning its help off (`spill_own`) still keeps everything off it.
+2. **A person never waits for room.** When a person waits on the reply and the computer has no room (`busy`, or
+   behind others in line) before any turn of the run ran there, the right hand's key or the agent's backup AI (ADR
+   0279) answers now (`personNow` in `brainUnavailable`, `executor.ts`). With neither, the turn still lines up.
