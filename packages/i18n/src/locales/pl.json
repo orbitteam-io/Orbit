@@ -7046,6 +7046,7 @@
             "status_unknown": "{{brand}} nie potwierdził, czy konto jest zalogowane. Spróbuj ponownie.",
             "no_token": "{{brand}} zakończył bez pokazania tokenu konta. Spróbuj ponownie.",
             "not_kept": "Konto jest zalogowane, ale komputer {{computer}} nie mógł zapisać logowania. Spróbuj ponownie.",
+            "cpu": "{{brand}} nie działa na {{computer}}: procesorowi brakuje potrzebnego zestawu instrukcji (AVX2). Zaloguj się na własnym komputerze workspace’u albo użyj tu ChatGPT.",
             "sandbox": "{{brand}} jest zalogowany, ale jego sandbox nie uruchamia się na komputerze {{computer}}, więc żaden agent nie mógłby go używać. Użyj zamiast tego klucza API."
           },
           "geminiNotShared": "Gemini zalogował się, ale {{computer}} nie może udostępnić tego logowania wszystkim agentom. Użyj zamiast tego klucza API Gemini.",

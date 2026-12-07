@@ -7119,6 +7119,8 @@ export const en = {
             status_unknown: "{{brand}} didn't say whether the account signed in. Try again.",
             no_token: "{{brand}} finished without showing the account's token. Try again.",
             not_kept: "The account signed in, but {{computer}} couldn't keep the sign-in. Try again.",
+            cpu:
+              "{{brand}} can't run on {{computer}}: its processor lacks an instruction set it needs (AVX2). Sign in on your workspace's own computer, or use ChatGPT here.",
             /**
              * Grok Build signed in, but its sandbox doesn't start on the computer for an agent (runner `sandbox`). No
              * "update the computer": on Cloud nobody in the workspace can.

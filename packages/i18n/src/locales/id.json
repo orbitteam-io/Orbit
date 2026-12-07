@@ -6303,6 +6303,7 @@
             "status_unknown": "{{brand}} tidak memberi tahu apakah akun sudah masuk. Coba lagi.",
             "no_token": "{{brand}} selesai tanpa menampilkan token akun. Coba lagi.",
             "not_kept": "Akun sudah masuk, tetapi {{computer}} tidak bisa menyimpan loginnya. Coba lagi.",
+            "cpu": "{{brand}} tidak bisa berjalan di {{computer}}: prosesornya tidak punya set instruksi yang dibutuhkan (AVX2). Masuk di komputer milik workspace-mu, atau pakai ChatGPT di sini.",
             "sandbox": "{{brand}} sudah masuk, tetapi sandbox-nya tidak bisa berjalan di {{computer}}, jadi tidak ada agen yang bisa memakainya. Pakai kunci API saja."
           },
           "geminiNotShared": "Gemini sudah masuk, tetapi sesi masuk itu tidak bisa dibagikan ke semua agen di {{computer}}. Pakai kunci API Gemini saja.",
