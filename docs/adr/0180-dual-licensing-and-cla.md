@@ -50,11 +50,9 @@ outside contribution would stay AGPL-only.
    of this repository, which only the team and its own agents can push. On a fork they are not: anyone's agent
    commits through that same GitHub App, so a person has to be the author there. A maintainer carries an outside
    pull request into an integration branch only once its own check is green.
-5. **Earlier contributions.** Five commits by four outside authors reached main before this decision, carried
-   in maintainers' integration branches (`b7f0fd9cfe`, `23d7a6638f`, `787168476a`, `cdefe320a9`, `e8aebb2271`).
-   They are held only under the AGPL, so the commercial license doesn't cover them until their authors accept
-   the agreement, which covers what someone contributed before accepting it, or the team rewrites them. Until
-   then the rule of ADR 0002 §5 holds unchanged: nothing private runs in the server process, and Cloud-only
+5. **Earlier contributions.** A few outside contributions reached main before this decision. They were held
+   only under the AGPL, so the commercial license didn't cover them until the team rewrote them from their
+   behavior, which it has since done (the same tests prove the rewrite). Until then the rule of ADR 0002 §5 holds unchanged: nothing private runs in the server process, and Cloud-only
    behavior is public code switched on by environment variables or a separate service over the network. Lifting
    that rule takes a new ADR, once no such code is left.
 
