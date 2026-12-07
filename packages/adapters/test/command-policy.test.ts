@@ -1136,6 +1136,11 @@ describe("whether a push waits for a person", () => {
     expect(performance.now() - started).toBeLessThan(3000);
   });
 
+  test("in code, a later command whose options alone run past the reach is still read to its subcommand when no command follows it", () => {
+    const later = `run("gh view x"); run("gh ${"-R a/b ".repeat(200)}pr merge 1")`;
+    expect(textVerdict(later, ASK_AGAIN, true).denied).toContain("merge");
+  });
+
   test("worked out apart and sent back as JSON, a text's verdict is the one worked out here: crafted and random scripts", async () => {
     const profiles = [
       facts(),
