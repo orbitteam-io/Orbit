@@ -16739,6 +16739,27 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Style d’écriture",
+      "lead": "Votre façon d’écrire depuis {{address}}, pour que les agents rédigent des e-mails qui vous ressemblent.",
+      "how": "Orbit lit vos derniers e-mails envoyés depuis cette boîte, jusqu’à 25, et note votre façon d’écrire : langue, salutation, formule de fin, longueur et ton. Les agents qui écrivent depuis cette boîte la suivent.",
+      "privacy": "Vous seul voyez ceci. Seul votre style est gardé, jamais le contenu de vos e-mails, et vous pouvez l’oublier à tout moment.",
+      "learn": "Apprendre de mes e-mails envoyés",
+      "learnShort": "Apprendre",
+      "again": "Apprendre à nouveau",
+      "forget": "Oublier",
+      "reading": "Lecture de vos e-mails envoyés…",
+      "learned": "Les agents écrivent maintenant comme vous depuis {{address}}",
+      "forgotten": "Les agents ont oublié votre style d’écriture",
+      "learnedLine_one": "Appris de {{count}} e-mail envoyé · {{when}}",
+      "learnedLine_many": "Appris de {{count}} e-mails envoyés · {{when}}",
+      "learnedLine_other": "Appris de {{count}} e-mails envoyés · {{when}}",
+      "notYet": "Les agents ne savent pas encore comment vous écrivez",
+      "tooFew": "Il n’y a pas encore assez d’e-mails envoyés depuis cette boîte. Envoyez-en quelques-uns et réessayez.",
+      "unavailable": "Il n’y a pas encore d’IA pour apprendre. Ajoutez une clé d’IA dans les Réglages.",
+      "failed": "Impossible d’apprendre votre style d’écriture. Réessayez dans un instant.",
+      "buttonName": "Style d’écriture de {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",

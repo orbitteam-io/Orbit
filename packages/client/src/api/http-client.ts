@@ -453,6 +453,18 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       suggestedAddresses: async (orgId, accountId) =>
         (await request<{ addresses: string[] }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/suggested-addresses`))
           .addresses,
+      learnVoice: async (orgId, accountId) =>
+        (
+          await request<{ account: MailAccount }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/voice`, {
+            method: "POST",
+          })
+        ).account,
+      forgetVoice: async (orgId, accountId) =>
+        (
+          await request<{ account: MailAccount }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/voice`, {
+            method: "DELETE",
+          })
+        ).account,
       folders: async (orgId, accountId) =>
         (await request<{ folders: MailFolder[] }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/folders`)).folders,
       agent: async (orgId, agentId) =>

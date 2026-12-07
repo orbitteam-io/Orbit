@@ -124,6 +124,23 @@ export function createFakeMail(
       fake.accounts.push(account);
       return clone(account);
     },
+    learnVoice: async (orgId, accountId) => {
+      log("mail.learnVoice", orgId, accountId);
+      failOnce();
+      const a = find(accountId);
+      a.voice = {
+        text: '- Writes in short, warm emails.\n- Opens with the person\'s first name and closes with "Best".',
+        samples: 12,
+        learnedAt: now().toISOString(),
+      };
+      return clone(a);
+    },
+    forgetVoice: async (orgId, accountId) => {
+      log("mail.forgetVoice", orgId, accountId);
+      const a = find(accountId);
+      a.voice = null;
+      return clone(a);
+    },
     connectComposio: async (orgId, input) => {
       log("mail.connectComposio", orgId, input);
       return { accountId: mockId("mail"), redirectUrl: `https://composio.example/connect/${input.provider}` };

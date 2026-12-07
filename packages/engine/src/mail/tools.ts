@@ -40,6 +40,7 @@ import {
   oneLine,
   wrapUntrusted,
 } from "./text";
+import { voiceHint } from "./voice";
 
 const { mailSends } = schema;
 /** An attachment's text shown with the `attachment` result; read_artifact reads the rest. */
@@ -480,7 +481,7 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
       cc: ARRAY_OF_ADDRESSES,
       bcc: ARRAY_OF_ADDRESSES,
       subject: { type: "string", maxLength: 500 },
-      body: { type: "string", minLength: 1, maxLength: 100_000, description: "Plain text." },
+      body: { type: "string", minLength: 1, maxLength: 100_000, description: `Plain text.${voiceHint(account.voice)}` },
       from: {
         type: "string",
         maxLength: 320,
@@ -721,7 +722,11 @@ export function createMailToolSource(deps: MailToolDeps): ToolSource {
           to: ARRAY_OF_ADDRESSES,
           cc: ARRAY_OF_ADDRESSES,
           bcc: ARRAY_OF_ADDRESSES,
-          body: { type: "string", maxLength: 100_000 },
+          body: {
+            type: "string",
+            maxLength: 100_000,
+            description: `Optional note above the forwarded message.${voiceHint(account.voice)}`,
+          },
           from: outgoingProps.from,
         },
         required: ["message_id", "to"],

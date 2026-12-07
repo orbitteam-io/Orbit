@@ -16092,6 +16092,26 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Yazma tarzı",
+      "lead": "{{address}} adresinden nasıl yazdığın, böylece ajanlar senin gibi e-postalar yazar.",
+      "how": "Orbit bu posta kutusundan gönderdiğin son e-postaları, en fazla 25 tanesini okur ve nasıl yazdığını not eder: dil, selamlama, kapanış, uzunluk ve ton. Bu kutudan yazan ajanlar buna uyar.",
+      "privacy": "Bunu yalnızca sen görürsün. E-postalarının içeriğini değil, yalnızca tarzını saklar ve istediğin zaman unutturabilirsin.",
+      "learn": "Gönderdiğim e-postalardan öğren",
+      "learnShort": "Öğren",
+      "again": "Yeniden öğren",
+      "forget": "Unut",
+      "reading": "Gönderdiğin e-postalar okunuyor…",
+      "learned": "Ajanlar artık {{address}} adresinden senin gibi yazıyor",
+      "forgotten": "Ajanlar yazma tarzını unuttu",
+      "learnedLine_one": "Gönderilen {{count}} e-postadan öğrenildi · {{when}}",
+      "learnedLine_other": "Gönderilen {{count}} e-postadan öğrenildi · {{when}}",
+      "notYet": "Ajanlar henüz nasıl yazdığını bilmiyor",
+      "tooFew": "Bu kutudan henüz yeterince e-posta gönderilmedi. Birkaç tane gönderip tekrar dene.",
+      "unavailable": "Öğrenmek için henüz bir yapay zekâ yok. Ayarlar'dan bir yapay zekâ anahtarı ekle.",
+      "failed": "Yazma tarzın öğrenilemedi. Biraz sonra tekrar dene.",
+      "buttonName": "{{name}} yazma tarzı"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",

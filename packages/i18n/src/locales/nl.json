@@ -16237,6 +16237,26 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Schrijfstijl",
+      "lead": "Hoe je schrijft vanaf {{address}}, zodat agents e-mails schrijven die als jou klinken.",
+      "how": "Orbit leest je laatste verzonden e-mails uit deze mailbox, tot 25, en noteert hoe je schrijft: taal, aanhef, afsluiting, lengte en toon. Agents die vanuit deze mailbox schrijven volgen dat.",
+      "privacy": "Alleen jij ziet dit. Het bewaart je stijl, nooit wat je e-mails zeggen, en je kunt het altijd laten vergeten.",
+      "learn": "Leren van mijn verzonden e-mails",
+      "learnShort": "Leren",
+      "again": "Opnieuw leren",
+      "forget": "Vergeten",
+      "reading": "Je verzonden e-mails worden gelezen…",
+      "learned": "Agents schrijven nu zoals jij vanaf {{address}}",
+      "forgotten": "Agents zijn je schrijfstijl vergeten",
+      "learnedLine_one": "Geleerd van {{count}} verzonden e-mail · {{when}}",
+      "learnedLine_other": "Geleerd van {{count}} verzonden e-mails · {{when}}",
+      "notYet": "Agents weten nog niet hoe je schrijft",
+      "tooFew": "Er zijn nog niet genoeg e-mails verzonden vanuit deze mailbox. Stuur er een paar en probeer het opnieuw.",
+      "unavailable": "Er is nog geen AI om mee te leren. Voeg een AI-sleutel toe in Instellingen.",
+      "failed": "Je schrijfstijl kon niet worden geleerd. Probeer het zo opnieuw.",
+      "buttonName": "Schrijfstijl van {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",

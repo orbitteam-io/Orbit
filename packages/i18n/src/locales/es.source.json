@@ -39705,6 +39705,60 @@
       "other": "{{count}} databases of {{name}}"
     }
   },
+  "mail.voice.title": {
+    "value": "Writing style"
+  },
+  "mail.voice.lead": {
+    "value": "How you write from {{address}}, so agents draft emails that sound like you."
+  },
+  "mail.voice.how": {
+    "value": "Orbit reads your last sent emails from this mailbox, up to 25, and writes down how you write: language, greeting, sign-off, length and tone. Agents writing from this mailbox follow it."
+  },
+  "mail.voice.privacy": {
+    "value": "Only you see this. It keeps your style, never what your emails say, and you can forget it at any time."
+  },
+  "mail.voice.learn": {
+    "value": "Learn from my sent emails"
+  },
+  "mail.voice.learnShort": {
+    "value": "Learn"
+  },
+  "mail.voice.again": {
+    "value": "Learn again"
+  },
+  "mail.voice.forget": {
+    "value": "Forget"
+  },
+  "mail.voice.reading": {
+    "value": "Reading your sent emails…"
+  },
+  "mail.voice.learned": {
+    "value": "Agents now write like you from {{address}}"
+  },
+  "mail.voice.forgotten": {
+    "value": "Agents forgot your writing style"
+  },
+  "mail.voice.learnedLine": {
+    "value": {
+      "one": "Learned from {{count}} sent email · {{when}}",
+      "other": "Learned from {{count}} sent emails · {{when}}"
+    }
+  },
+  "mail.voice.notYet": {
+    "value": "Agents don't know how you write yet"
+  },
+  "mail.voice.tooFew": {
+    "value": "There aren't enough emails you sent from this mailbox yet. Send a few and try again."
+  },
+  "mail.voice.unavailable": {
+    "value": "There is no AI to learn with yet. Add an AI key in Settings."
+  },
+  "mail.voice.failed": {
+    "value": "Couldn't learn your writing style. Try again in a moment."
+  },
+  "mail.voice.buttonName": {
+    "value": "Writing style of {{name}}"
+  },
   "mail.choice.gmail.name": {
     "value": "Gmail"
   },

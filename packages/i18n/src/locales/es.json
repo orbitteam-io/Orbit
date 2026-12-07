@@ -16660,6 +16660,27 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Forma de escribir",
+      "lead": "Cómo escribes desde {{address}}, para que los agentes redacten correos que suenen como tú.",
+      "how": "Orbit lee tus últimos correos enviados desde este buzón, hasta 25, y anota cómo escribes: idioma, saludo, despedida, extensión y tono. Los agentes que escriben desde este buzón lo siguen.",
+      "privacy": "Solo tú ves esto. Guarda tu estilo, nunca lo que dicen tus correos, y puedes olvidarlo cuando quieras.",
+      "learn": "Aprender de mis correos enviados",
+      "learnShort": "Aprender",
+      "again": "Aprender de nuevo",
+      "forget": "Olvidar",
+      "reading": "Leyendo tus correos enviados…",
+      "learned": "Los agentes ahora escriben como tú desde {{address}}",
+      "forgotten": "Los agentes olvidaron tu forma de escribir",
+      "learnedLine_one": "Aprendido de {{count}} correo enviado · {{when}}",
+      "learnedLine_many": "Aprendido de {{count}} correos enviados · {{when}}",
+      "learnedLine_other": "Aprendido de {{count}} correos enviados · {{when}}",
+      "notYet": "Los agentes aún no saben cómo escribes",
+      "tooFew": "Todavía no hay suficientes correos enviados desde este buzón. Envía algunos y vuelve a intentarlo.",
+      "unavailable": "Aún no hay una IA para aprender. Añade una clave de IA en Ajustes.",
+      "failed": "No se pudo aprender tu forma de escribir. Inténtalo de nuevo en un momento.",
+      "buttonName": "Forma de escribir de {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",

@@ -2415,6 +2415,9 @@ export interface ApiClient {
     update(orgId: string, accountId: string, input: MailAccountUpdate): Promise<MailAccount>;
     /** Addresses the mailbox has sent from (its sent folder), offered as its other addresses. */
     suggestedAddresses(orgId: string, accountId: string): Promise<string[]>;
+    /** Learns how the mailbox's person writes from their sent mail (ADR 0284); `forgetVoice` drops it. */
+    learnVoice(orgId: string, accountId: string): Promise<MailAccount>;
+    forgetVoice(orgId: string, accountId: string): Promise<MailAccount>;
     disconnect(orgId: string, accountId: string): Promise<void>;
     folders(orgId: string, accountId: string): Promise<MailFolder[]>;
     /** An agent's access and rules per mailbox. */

@@ -16738,6 +16738,28 @@ export const ptBR = {
     },
   },
   mail: {
+    /** "Jeito de escrever" numa caixa conectada (ADR 0284): como a pessoa escreve, aprendido dos e-mails enviados. */
+    voice: {
+      title: "Jeito de escrever",
+      lead: "Como você escreve de {{address}}, para os agentes escreverem e-mails com a sua cara.",
+      how: "O Orbit lê os seus últimos e-mails enviados desta caixa, até 25, e anota como você escreve: idioma, saudação, despedida, tamanho e tom. Os agentes que escrevem desta caixa seguem isso.",
+      privacy:
+        "Só você vê isto. Guarda o seu estilo, nunca o que os seus e-mails dizem, e você pode apagar quando quiser.",
+      learn: "Aprender com meus e-mails enviados",
+      learnShort: "Aprender",
+      again: "Aprender de novo",
+      forget: "Esquecer",
+      reading: "Lendo os seus e-mails enviados…",
+      learned: "Os agentes agora escrevem como você em {{address}}",
+      forgotten: "Os agentes esqueceram o seu jeito de escrever",
+      learnedLine_one: "Aprendido de {{count}} e-mail enviado · {{when}}",
+      learnedLine_other: "Aprendido de {{count}} e-mails enviados · {{when}}",
+      notYet: "Os agentes ainda não sabem como você escreve",
+      tooFew: "Ainda não há e-mails suficientes enviados desta caixa. Mande alguns e tente de novo.",
+      unavailable: "Ainda não há uma IA para aprender. Adicione uma chave de IA nas Configurações.",
+      failed: "Não deu para aprender o seu jeito de escrever. Tente de novo daqui a pouco.",
+      buttonName: "Jeito de escrever de {{name}}",
+    },
     choice: {
       gmail: { name: "Gmail", text: "Ler, organizar e responder emails do Gmail." },
       outlook: { name: "Outlook", text: "Emails do Outlook e do Microsoft 365." },

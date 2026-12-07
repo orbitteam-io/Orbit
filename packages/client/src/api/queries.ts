@@ -4010,6 +4010,16 @@ export function useMailAction(orgId: string) {
       onSuccess: done,
       meta: { silent: true },
     }),
+    /** "Jeito de escrever" (ADR 0284): the dialog says a failure itself. */
+    learnVoice: useMutation({
+      mutationFn: (accountId: string) => api.mail.learnVoice(orgId, accountId),
+      onSuccess: done,
+      meta: { silent: true },
+    }),
+    forgetVoice: useMutation({
+      mutationFn: (accountId: string) => api.mail.forgetVoice(orgId, accountId),
+      onSuccess: done,
+    }),
     disconnect: useMutation({
       mutationFn: (accountId: string) => api.mail.disconnect(orgId, accountId),
       onSuccess: () => {

@@ -8853,6 +8853,11 @@ export interface MailAccount {
   defaultFrom: string | null;
   /** Who connected it: the only person who gives agents access to it (absent on older servers). */
   ownerUserId?: string | null;
+  /**
+   * How its person writes, learned from its sent mail (ADR 0284): agents writing from it read it. Only its person
+   * sees it; null when never learned or forgotten (absent on older servers).
+   */
+  voice?: { text: string; samples: number; learnedAt: string } | null;
   /** Agents with access, and how much. */
   agents: { agentId: string; level: MailLevel; canDelete: boolean }[];
 }

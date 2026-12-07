@@ -3,7 +3,9 @@ import {
   createImapAccount,
   desktopBackPage,
   desktopMailRedirect,
+  forgetMailVoice,
   getAgentMail,
+  learnMailVoice,
   listMailAccounts,
   listMailFolders,
   type MailDeps,
@@ -75,6 +77,10 @@ const MailAccount = z
       .string()
       .nullable()
       .openapi({ description: "Who connected it: the only person who gives agents access to it." }),
+    voice: z.object({ text: z.string(), samples: z.number().int(), learnedAt: z.string() }).nullable().openapi({
+      description:
+        "How its person writes, learned from its sent mail (ADR 0284); agents writing from it read it. Only its person sees it.",
+    }),
     agents: z.array(z.object({ agentId: z.uuid(), level: z.enum(["read", "read_write"]), canDelete: z.boolean() })),
   })
   .openapi("MailAccount");
@@ -355,6 +361,47 @@ export function mailRoutes(deps: AppDeps, log: Logger) {
       const { orgId, accountId } = c.req.valid("param");
       const folders = await listMailFolders(mailDeps, c.get("user").id, orgId, accountId);
       return c.json({ folders }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/mail/accounts/{accountId}/voice",
+      tags,
+      security,
+      summary: "Learn how this mailbox's person writes from their last sent emails (its person only)",
+      description:
+        "Reads up to 25 of the person's own sent emails (quotes cut, what agents sent left out) and keeps a few lines on their style, never what the emails say (ADR 0284). 400 `mail.voice_too_few` with fewer than 3; `mail.voice_unavailable` when this server has no model for it.",
+      request: { params: AccountParams },
+      responses: { 200: json(z.object({ account: MailAccount })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, accountId } = c.req.valid("param");
+      const account = await learnMailVoice(
+        { ...mailDeps, context: deps.extras?.context },
+        c.get("user").id,
+        orgId,
+        accountId,
+      );
+      return c.json({ account }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete",
+      path: "/organizations/{orgId}/mail/accounts/{accountId}/voice",
+      tags,
+      security,
+      summary: "Forget how this mailbox's person writes (its person only)",
+      request: { params: AccountParams },
+      responses: { 200: json(z.object({ account: MailAccount })), ...errors },
+    }),
+    async (c) => {
+      const { orgId, accountId } = c.req.valid("param");
+      const account = await forgetMailVoice(mailDeps, c.get("user").id, orgId, accountId);
+      return c.json({ account }, 200);
     },
   );
 
