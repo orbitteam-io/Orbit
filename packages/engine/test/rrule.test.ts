@@ -236,7 +236,7 @@ describe("lists that arrive as something else", () => {
       timezone: "UTC",
       start: "2026-01-01",
       times: ["09:00"],
-    } as const;
+    } as ScheduleRule;
     expect(ruleOccurrences({ ...rule, until: "2025-01-01" }, now, new Date("2026-07-01T00:00:00Z"))).toEqual([]);
     expect(() => ruleOccurrences(rule, now, new Date("2026-07-01T00:00:00Z"))).toThrow(TypeError);
   });
@@ -248,7 +248,7 @@ describe("lists that arrive as something else", () => {
       timezone: "UTC",
       start: "2026-01-01",
       times: ["09:00"],
-    } as const;
+    } as ScheduleRule;
     expect(() => nextOccurrence(rule, now)).toThrow(TypeError);
   });
 });
