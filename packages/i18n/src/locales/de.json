@@ -16875,13 +16875,20 @@
       "notRequester": "Nur wer darum gebeten hat, kann es senden."
     },
     "approval": {
-      "alwaysUnavailable": "Diese Anfrage kann nicht dauerhaft freigegeben werden. Gib nur diese eine frei."
+      "alwaysUnavailable": "Diese Anfrage kann nicht dauerhaft freigegeben werden. Gib nur diese eine frei.",
+      "notEditable": "Dieser Teil der Anfrage kann nicht bearbeitet werden. Ändere nur die angezeigten Wörter.",
+      "editInvalid": "Diese Änderungen können nicht gesendet werden. Bearbeite den Text erneut und versuche es noch einmal.",
+      "editEmpty": "Ein bearbeitetes Feld ist leer. Schreib etwas hinein oder mach die Änderung rückgängig.",
+      "editTooLong": "Ein bearbeitetes Feld ist zu lang. Kürze es und versuche es erneut."
     },
     "mail": {
       "accountNotFound": "Dieses Postfach ist nicht mehr verbunden. Verbinde es unter Konnektoren erneut.",
       "fromNotMailbox": "„Senden als“ muss eine der Adressen dieses Postfachs sein. Wähl eine andere.",
       "ownerOnly": "Nur {{ownerName}} kann einem Agent Zugriff auf {{address}} geben: Diese Person hat es verbunden.",
-      "ownerOnlyUnknown": "Nur die Person, die {{address}} verbunden hat, kann einem Agent Zugriff darauf geben."
+      "ownerOnlyUnknown": "Nur die Person, die {{address}} verbunden hat, kann einem Agent Zugriff darauf geben.",
+      "voiceUnavailable": "Es ist noch keine KI eingerichtet, die deinen Schreibstil lernen kann.",
+      "voiceTooFew": "Es gibt noch nicht genug von dir gesendete E-Mails, um deinen Stil zu lernen. Sende noch ein paar und versuche es erneut.",
+      "voiceFailed": "Dein Schreibstil konnte diesmal nicht gelernt werden. Versuche es gleich noch einmal."
     },
     "join": {
       "linkClosed": "Dieser Link funktioniert nicht mehr. Bitte die Person, die ihn geschickt hat, um einen neuen.",

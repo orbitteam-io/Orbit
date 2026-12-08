@@ -16795,13 +16795,20 @@
       "notRequester": "Bunu yalnızca isteyen kişi gönderebilir."
     },
     "approval": {
-      "alwaysUnavailable": "Bu istek kalıcı olarak onaylanamaz. Yalnızca bunu onaylayın."
+      "alwaysUnavailable": "Bu istek kalıcı olarak onaylanamaz. Yalnızca bunu onaylayın.",
+      "notEditable": "İsteğin bu kısmı düzenlenemez. Yalnızca gösterilen kelimeleri değiştir.",
+      "editInvalid": "Bu düzenlemeler gönderilemiyor. Metni yeniden düzenleyip bir kez daha dene.",
+      "editEmpty": "Düzenlediğin bir alan boş. Bir şey yaz ya da düzenlemeyi geri al.",
+      "editTooLong": "Düzenlediğin bir alan çok uzun. Kısaltıp tekrar dene."
     },
     "mail": {
       "accountNotFound": "Bu posta kutusu artık bağlı değil. Bağlayıcılar bölümünden yeniden bağlayın.",
       "fromNotMailbox": "“Gönderen” bu posta kutusunun adreslerinden biri olmalı. Başka birini seçin.",
       "ownerOnly": "{{address}} adresine bir ajana erişim yalnızca {{ownerName}} verebilir: onu o bağladı.",
-      "ownerOnlyUnknown": "{{address}} adresine bir ajana erişimi yalnızca onu bağlayan kişi verebilir."
+      "ownerOnlyUnknown": "{{address}} adresine bir ajana erişimi yalnızca onu bağlayan kişi verebilir.",
+      "voiceUnavailable": "Yazma tarzını öğrenecek bir yapay zeka henüz ayarlanmadı.",
+      "voiceTooFew": "Tarzını öğrenmek için gönderdiğin e-postalar henüz yeterli değil. Birkaç tane daha gönderip tekrar dene.",
+      "voiceFailed": "Bu sefer yazma tarzın öğrenilemedi. Birazdan tekrar dene."
     },
     "join": {
       "linkClosed": "Bu bağlantı artık çalışmıyor. Gönderen kişiden yenisini isteyin.",

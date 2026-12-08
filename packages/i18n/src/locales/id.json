@@ -16295,13 +16295,20 @@
       "notRequester": "Hanya orang yang memintanya yang bisa mengirimnya."
     },
     "approval": {
-      "alwaysUnavailable": "Permintaan ini tidak bisa disetujui untuk seterusnya. Setujui yang ini saja."
+      "alwaysUnavailable": "Permintaan ini tidak bisa disetujui untuk seterusnya. Setujui yang ini saja.",
+      "notEditable": "Bagian permintaan ini tidak bisa diedit. Ubah hanya kata-kata yang ditampilkan.",
+      "editInvalid": "Suntingan ini tidak bisa dikirim. Edit teksnya lagi dan coba sekali lagi.",
+      "editEmpty": "Kolom yang kamu edit kosong. Tulis sesuatu atau batalkan suntingan.",
+      "editTooLong": "Kolom yang kamu edit terlalu panjang. Persingkat lalu coba lagi."
     },
     "mail": {
       "accountNotFound": "Kotak surat ini sudah tidak terhubung. Hubungkan lagi di Konektor.",
       "fromNotMailbox": "“Kirim sebagai” harus salah satu alamat kotak surat ini. Pilih yang lain.",
       "ownerOnly": "Hanya {{ownerName}} yang bisa memberi agen akses ke {{address}}: dia yang menghubungkannya.",
-      "ownerOnlyUnknown": "Hanya orang yang menghubungkan {{address}} yang bisa memberi agen akses ke sana."
+      "ownerOnlyUnknown": "Hanya orang yang menghubungkan {{address}} yang bisa memberi agen akses ke sana.",
+      "voiceUnavailable": "Belum ada AI yang disiapkan untuk mempelajari gaya menulismu.",
+      "voiceTooFew": "Belum cukup email yang kamu kirim untuk mempelajari gayamu. Kirim beberapa lagi lalu coba lagi.",
+      "voiceFailed": "Gaya menulismu belum bisa dipelajari kali ini. Coba lagi sebentar lagi."
     },
     "join": {
       "linkClosed": "Tautan ini sudah tidak berlaku. Minta tautan baru ke orang yang mengirimnya.",

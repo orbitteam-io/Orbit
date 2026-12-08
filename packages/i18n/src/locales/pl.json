@@ -18051,13 +18051,20 @@
       "notRequester": "Wysłać może tylko osoba, która o to prosiła."
     },
     "approval": {
-      "alwaysUnavailable": "Tej prośby nie można zatwierdzić na stałe. Zatwierdź tylko tę jedną."
+      "alwaysUnavailable": "Tej prośby nie można zatwierdzić na stałe. Zatwierdź tylko tę jedną.",
+      "notEditable": "Tej części prośby nie można edytować. Zmień tylko pokazane słowa.",
+      "editInvalid": "Tych zmian nie można wysłać. Edytuj tekst jeszcze raz i spróbuj ponownie.",
+      "editEmpty": "Edytowane pole jest puste. Wpisz coś albo cofnij zmianę.",
+      "editTooLong": "Edytowane pole jest za długie. Skróć je i spróbuj ponownie."
     },
     "mail": {
       "accountNotFound": "Ta skrzynka pocztowa nie jest już połączona. Połącz ją ponownie w Konektorach.",
       "fromNotMailbox": "„Wyślij jako” musi być jednym z adresów tej skrzynki. Wybierz inny.",
       "ownerOnly": "Tylko {{ownerName}} może dać agentowi dostęp do {{address}}, bo to ta osoba ją połączyła.",
-      "ownerOnlyUnknown": "Tylko osoba, która połączyła {{address}}, może dać agentowi do niej dostęp."
+      "ownerOnlyUnknown": "Tylko osoba, która połączyła {{address}}, może dać agentowi do niej dostęp.",
+      "voiceUnavailable": "Nie skonfigurowano jeszcze AI, która nauczy się twojego stylu pisania.",
+      "voiceTooFew": "Nie ma jeszcze dość wysłanych przez ciebie e-maili, by poznać twój styl. Wyślij kilka więcej i spróbuj ponownie.",
+      "voiceFailed": "Tym razem nie udało się nauczyć twojego stylu pisania. Spróbuj ponownie za chwilę."
     },
     "join": {
       "linkClosed": "Ten link już nie działa. Poproś osobę, która go wysłała, o nowy.",

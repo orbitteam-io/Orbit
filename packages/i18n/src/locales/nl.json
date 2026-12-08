@@ -16940,13 +16940,20 @@
       "notRequester": "Alleen wie erom vroeg, kan het versturen."
     },
     "approval": {
-      "alwaysUnavailable": "Dit verzoek kan niet voorgoed goedgekeurd worden. Keur alleen dit verzoek goed."
+      "alwaysUnavailable": "Dit verzoek kan niet voorgoed goedgekeurd worden. Keur alleen dit verzoek goed.",
+      "notEditable": "Dit deel van het verzoek kan niet worden bewerkt. Wijzig alleen de getoonde woorden.",
+      "editInvalid": "Deze wijzigingen kunnen niet worden verstuurd. Bewerk de tekst opnieuw en probeer het nog eens.",
+      "editEmpty": "Een veld dat je hebt bewerkt is leeg. Schrijf iets of maak de wijziging ongedaan.",
+      "editTooLong": "Een veld dat je hebt bewerkt is te lang. Maak het korter en probeer het opnieuw."
     },
     "mail": {
       "accountNotFound": "Deze mailbox is niet meer gekoppeld. Koppel hem opnieuw bij Connectors.",
       "fromNotMailbox": "“Versturen als” moet een van de adressen van deze mailbox zijn. Kies een ander.",
       "ownerOnly": "Alleen {{ownerName}} kan een agent toegang geven tot {{address}}: die heeft het gekoppeld.",
-      "ownerOnlyUnknown": "Alleen de persoon die {{address}} heeft gekoppeld, kan een agent er toegang toe geven."
+      "ownerOnlyUnknown": "Alleen de persoon die {{address}} heeft gekoppeld, kan een agent er toegang toe geven.",
+      "voiceUnavailable": "Er is nog geen AI ingesteld om je schrijfstijl te leren.",
+      "voiceTooFew": "Er zijn nog niet genoeg door jou verstuurde e-mails om je stijl te leren. Verstuur er nog een paar en probeer het opnieuw.",
+      "voiceFailed": "Je schrijfstijl kon deze keer niet worden geleerd. Probeer het zo opnieuw."
     },
     "join": {
       "linkClosed": "Deze link werkt niet meer. Vraag wie hem stuurde om een nieuwe.",
