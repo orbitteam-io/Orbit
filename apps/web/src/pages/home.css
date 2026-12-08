@@ -204,7 +204,7 @@ html:not([data-pointer]) .home-continue:focus-visible {
 /* The crew in orbit (Overview's band): a night sky, a sun at its foot, the agents riding the arc above it. */
 .crew-orbit__band {
   position: relative;
-  height: 220px;
+  height: 250px;
   overflow: hidden;
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
@@ -276,6 +276,14 @@ html:not([data-pointer]) .home-continue:focus-visible {
   color: inherit;
   text-decoration: none;
   will-change: transform;
+}
+/* The hero face (112 px) shown at about 86 px: large enough to read each Orbi's eyes, crisp at any density. */
+.crew-orbit__rider .ac-avatar {
+  scale: 0.77;
+  margin: -13px;
+}
+.crew-orbit__rider[data-busy] .ac-avatar {
+  filter: drop-shadow(0 0 14px rgb(255 181 71 / 0.55));
 }
 html:not([data-pointer]) .crew-orbit__rider:focus-visible {
   outline: none;
@@ -380,10 +388,11 @@ html:not([data-pointer]) .crew-orbit__rider:focus-visible {
 }
 @media (max-width: 640px) {
   .crew-orbit__band {
-    height: 180px;
+    height: 200px;
   }
   .crew-orbit__rider .ac-avatar {
-    scale: 0.72;
+    scale: 0.56;
+    margin: -24px;
   }
   .home-gauges {
     gap: var(--space-2);

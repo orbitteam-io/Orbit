@@ -108,8 +108,8 @@ export function agentFrame(
   // The paintings start decoding with the first face drawn, so no face draws the earlier planet while they come.
   loadPaintedOrbis();
   const color = typeof agent.color === "string" ? agent.color : undefined;
-  // A painted Orbi (ADR 0280): its world picks the body, its color tints it, its eyes rest their own way and it wears
-  // its accessory; no satellite or zz, and its tile is a smooth night, not the drawn planet's pixel sky.
+  // A painted Orbi (ADR 0280): its world picks the body, its color tints it, its eyes rest their own way and nothing
+  // is worn over the painting (no accessory); no satellite or zz, and its tile is a smooth night, not the drawn planet's pixel sky.
   const painted = {
     color,
     world: agent.world,

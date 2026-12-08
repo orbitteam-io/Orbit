@@ -7,7 +7,6 @@ import { keyLine, keySource, type ModelChoice } from "@cyryx-orbit/client/lib/pr
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
 import {
   AffixInput,
-  AGENT_ACCESSORIES,
   AGENT_COLORS,
   AGENT_EYES,
   AGENT_ORBIS,
@@ -260,7 +259,10 @@ function ChoiceRow({
   );
 }
 
-/** Color swatches, eyes and an accessory, each a live symbol. `onPick` gets what changed. */
+/**
+ * Color swatches, the Orbi, its world and its eyes, each a live symbol. `onPick` gets what changed. No accessory: a
+ * painted Orbi wears nothing over its painting (ADR 0280); a look's stored accessory is kept as it is.
+ */
 export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
   const { t } = useTranslation();
   return (
@@ -286,12 +288,6 @@ export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
       <div className="newag__look-row">
         <span className="newag__label">{t("look.eyes")}</span>
         <EyesChoices look={look} onPick={onPick} onPreview={onPreview} />
-      </div>
-      <div className="newag__look-row">
-        <span className="newag__label">
-          {t("look.accessory")} <span className="newag__opt-label">{t("newAgent.optional")}</span>
-        </span>
-        <AccessoryChoices look={look} onPick={onPick} onPreview={onPreview} />
       </div>
     </>
   );
@@ -446,38 +442,6 @@ function EyesChoices({ look, onPick, onPreview, carousel }: LookPickProps & { ca
   );
 }
 
-function AccessoryChoices({ look, onPick, onPreview, carousel }: LookPickProps & { carousel?: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <ChoiceRow label={t("look.accessory")} carousel={carousel} acc>
-      {AGENT_ACCESSORIES.map((a) => (
-        <button
-          key={a}
-          type="button"
-          className="newag__opt"
-          aria-pressed={look.accessory === a}
-          onClick={() => onPick({ accessory: a })}
-          {...tryOn(onPreview, { accessory: a })}
-        >
-          <span className="newag__stage">
-            {a === "none" ? (
-              <Icon name="block" />
-            ) : (
-              <AgentAvatar
-                size="sm"
-                framed={false}
-                name={t(`look.accessories.${a}`)}
-                appearance={{ ...look, accessory: a }}
-              />
-            )}
-          </span>
-          {t(`look.accessories.${a}`)}
-        </button>
-      ))}
-    </ChoiceRow>
-  );
-}
-
 /**
  * The look right on the agent's settings: the colors, then the eyes and what it
  * wears as one sliding row each, so the section stays short. Each pick shows at once.
@@ -502,10 +466,6 @@ export function LookRows({ look, onChange }: { look: FullLook; onChange: (look: 
       <div className="agp-look__row">
         <span className="newag__label">{t("look.eyes")}</span>
         <EyesChoices look={look} onPick={pick} carousel />
-      </div>
-      <div className="agp-look__row">
-        <span className="newag__label">{t("look.onHead")}</span>
-        <AccessoryChoices look={look} onPick={pick} carousel />
       </div>
     </div>
   );

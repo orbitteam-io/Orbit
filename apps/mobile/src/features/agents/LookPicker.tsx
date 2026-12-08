@@ -66,12 +66,6 @@ export function LookList({ look, onChange }: { look: FullLook; onChange: (next: 
           onPress={() => openPart("eyes")}
         />
         <GroupedRow
-          label={t("look.accessory")}
-          value={t(`look.accessories.${look.accessory}`)}
-          chevron
-          onPress={() => openPart("accessory")}
-        />
-        <GroupedRow
           icon="sparkle"
           label={t("newAgent.shuffle")}
           onPress={() => {

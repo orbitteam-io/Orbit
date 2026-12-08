@@ -213,11 +213,8 @@ describe("Criar agente: steps", () => {
     expect((screen().getByLabelText("Nome") as HTMLInputElement).value).toBe("Vega");
     expect((screen().getByLabelText("No chat") as HTMLInputElement).value).toBe("vega");
     expect(screen().getByRole("button", { name: "Violeta" }).getAttribute("aria-pressed")).toBe("true");
-    expect(
-      screen()
-        .getByRole("button", { name: /^Anel dourado/ })
-        .getAttribute("aria-pressed"),
-    ).toBe("true");
+    // No accessory to pick: a painted Orbi wears nothing over its painting (ADR 0280).
+    expect(screen().queryByRole("button", { name: /^Anel dourado/ })).toBeNull();
     const preview = screen().getByRole("complementary", { name: "Prévia do agente" });
     expect(preview.textContent).toContain("Vega");
     expect(preview.textContent).toContain("@vega");
