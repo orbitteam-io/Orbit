@@ -13429,6 +13429,8 @@
     "parts": "Части облика",
     "use": "Выбрать этот облик",
     "color": "Цвет",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Мир",
     "worlds": {
       "ring": "С кольцом",

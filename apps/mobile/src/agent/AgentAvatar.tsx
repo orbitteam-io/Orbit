@@ -113,6 +113,7 @@ export function agentFrame(
   const painted = {
     color,
     world: agent.world,
+    orbi: agent.orbi,
     eyes: agent.eyes,
     accessory: agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined,
     navigator: agent.navigator,
@@ -250,7 +251,7 @@ function AgentAvatarView({
   const tile = framed ?? framedByDefault(size);
   const dark = scheme === "dark";
   const { t: tr } = useTranslation();
-  const { color, eyes, accessory, world, id } = agent;
+  const { color, eyes, accessory, world, orbi, id } = agent;
   const seed = useMemo(() => seedOf(id ?? `${color}:${eyes}:${accessory ?? ""}`), [id, color, eyes, accessory]);
   // Living while it is on a screen that shows (`LivePause`), with motion allowed, once faces have woken after the
   // launch (`useFacesAwake`); otherwise its still frame.
@@ -274,7 +275,7 @@ function AgentAvatarView({
   const draw = useCallback(
     (t: number) => {
       const frame = agentFrame(
-        { color, eyes, accessory, world },
+        { color, eyes, accessory, world, orbi },
         size,
         mode,
         t,
@@ -287,7 +288,7 @@ function AgentAvatarView({
       );
       return createPicture((canvas) => replay(canvas, frame), { width: size, height: size });
     },
-    [color, eyes, accessory, world, size, mode, seed, reduced, tile, dark, expression, gaze, bodyless, px],
+    [color, eyes, accessory, world, orbi, size, mode, seed, reduced, tile, dark, expression, gaze, bodyless, px],
   );
   // What shapes the face but the moment: its still frame, and each living frame with the moment.
   const faceKey = [
@@ -295,6 +296,7 @@ function AgentAvatarView({
     eyes,
     accessory ?? "",
     world ?? "",
+    orbi ?? "",
     size,
     mode,
     seed,
@@ -376,5 +378,6 @@ export const AgentAvatar = memo(
     a.agent.eyes === b.agent.eyes &&
     a.agent.accessory === b.agent.accessory &&
     a.agent.world === b.agent.world &&
+    a.agent.orbi === b.agent.orbi &&
     a.agent.id === b.agent.id,
 );

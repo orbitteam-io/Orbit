@@ -35,3 +35,23 @@ test("new agents take colors nobody wears yet, never teal", async () => {
   expect(new Set(colors).size).toBe(colors.length);
   for (const c of colors) expect(worn.has(c)).toBe(false);
 });
+
+// ADR 0280 addendum of 2026-12-08: every new agent wears a painted Orbi nobody in the workspace wears, never Kepler.
+test("new agents each wear an Orbi of their own, and a chosen one is kept", async () => {
+  const f = await setup();
+  const orbis: string[] = [];
+  for (const name of ["Ana", "Talia", "Cyrus", "Hydra", "Edu", "Fabi", "Gil", "Hana"]) {
+    const agent = await createAgent(f.db, f.owner.id, f.org.id, { name, handle: name.toLowerCase() }, MODEL);
+    orbis.push(agent.appearance?.orbi as string);
+  }
+  for (const o of orbis) expect(o).toBeString();
+  expect(orbis).not.toContain("kepler");
+  expect(new Set(orbis).size).toBe(orbis.length);
+  const chosen = await freshLook(f.db, f.org.id, "ivo", {
+    color: "rose",
+    eyes: "happy",
+    accessory: "none",
+    orbi: "orb-07",
+  } as never);
+  expect(chosen.orbi).toBe("orb-07");
+});

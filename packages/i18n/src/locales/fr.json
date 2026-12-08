@@ -13040,6 +13040,8 @@
     "parts": "Éléments du look",
     "use": "Choisir ce look",
     "color": "Couleur",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Monde",
     "worlds": {
       "ring": "À anneau",

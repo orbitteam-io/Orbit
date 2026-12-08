@@ -12633,6 +12633,8 @@
     "parts": "Onderdelen van het uiterlijk",
     "use": "Dit uiterlijk gebruiken",
     "color": "Kleur",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Wereld",
     "worlds": {
       "ring": "Met ring",

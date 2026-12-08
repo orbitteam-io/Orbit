@@ -2,6 +2,8 @@
   "app": {
     "pt-BR": [
       "look.accessories.halo",
+      "look.orbi",
+      "look.orbiNumbered",
       "look.accessories.aurora",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
@@ -373,6 +375,8 @@
     ],
     "es": [
       "look.accessories.halo",
+      "look.orbi",
+      "look.orbiNumbered",
       "look.accessories.aurora",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
@@ -695,6 +699,8 @@
       "settings.station.agents",
       "team.view.constellation",
       "look.accessories.halo",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
@@ -1250,6 +1256,8 @@
       "settings.serverApps.field.optional",
       "connectors.browser.computer",
       "look.accessories.halo",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
@@ -1792,6 +1800,8 @@
     ],
     "it": [
       "connectors.browser.computer",
+      "look.orbi",
+      "look.orbiNumbered",
       "look.accessories.aurora",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
@@ -2221,6 +2231,8 @@
       "connectors.browser.computer",
       "settings.station.agents",
       "look.accessories.halo",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
@@ -2933,6 +2945,8 @@
     ],
     "ja": [
       "newAgentCard.names.agenda",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
       "newAgentCard.names.training",
@@ -3133,6 +3147,8 @@
     ],
     "ko": [
       "newAgentCard.names.agenda",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
       "newAgentCard.names.training",
@@ -3326,6 +3342,8 @@
     ],
     "zh-Hans": [
       "newAgentCard.names.agenda",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
       "newAgentCard.names.training",
@@ -3509,6 +3527,8 @@
     "id": [
       "approval.edit.start",
       "look.accessories.halo",
+      "look.orbi",
+      "look.orbiNumbered",
       "look.accessories.aurora",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
@@ -3880,6 +3900,8 @@
     ],
     "tr": [
       "newAgentCard.names.agenda",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
       "newAgentCard.names.training",
@@ -4111,6 +4133,8 @@
     "pl": [
       "settings.station.agents",
       "look.accessories.halo",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.agenda",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
@@ -4477,6 +4501,8 @@
     ],
     "ru": [
       "newAgentCard.names.agenda",
+      "look.orbi",
+      "look.orbiNumbered",
       "newAgentCard.names.money",
       "newAgentCard.names.travel",
       "newAgentCard.names.training",

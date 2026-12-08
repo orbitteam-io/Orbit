@@ -58,4 +58,18 @@ Decision:
 2. **Kepler is the navigator's.** No color, world or custom color maps to Kepler's painting; only a look marked `navigator` does. The mark is drawn only, never stored: the apps set it for the right hand (`lookOf` on the web, `agentLook` on the phone, `RIGHT_HAND_DEFAULT`), and `normalizeAppearance` drops it before anything is saved. Kepler's own color still tints it.
 3. **Every new agent looks like no other.** `freshLook` gives a new agent a world and a color none of the workspace's agents wear while one is free, never teal (the navigator's) nor graphite.
 4. **Starter agents are Orbis.** The first areas' agents are named and painted as the Orbis (Vega, Orion, Cosmo, Nova, Argo, Lyra), each look carrying the world of its body. Agents already made keep their names and looks.
-5. **The launch stage.** The onboarding and the sign-in pages stand on one stage (`apps/web/src/components/launch/LaunchStage.tsx`): stars, a planet's horizon, the logo's red orbit with a station per step and the cast riding it; still under reduced motion. Pages that showed an anonymous Orbi as the host show the official mark (`OrbitHost`).
+5. **The launch stage.** The onboarding and the sign-in pages stand on one scene (`apps/web/src/components/launch/LaunchStage.tsx`), a sunrise seen from orbit: stars at three depths, the galaxy's band, a far moon, a planet's horizon with its sun breaking over the limb, a film's grain and vignette, and the cast floating around the question; still under reduced motion. The sun's light is drawn with gradients, never large blurred shadows (the GPU draws those in tiles, with visible seams). The step count stays in the question's own line. Pages that showed an anonymous Orbi as the host show the official mark (`OrbitHost`).
+
+## Addendum, 2026-12-08: the whole family of 57, digital eyes on every one, an Orbi to pick
+
+Context: the owner's sheets hold 57 Orbis (the crew's seven and fifty more), each its own body, and asked that every one be clean, different from the rest and expressive, picked in the look editor and given to new agents.
+
+Decision:
+
+1. **57 paintings, cut clean.** Every body is cut from the owner's sheets on a clear ground with its edge traced from the picture itself, its ring kept whole and the floor's light and the neighbours' rings left out. The fifty carry no painted eyes: their visors are bare. Each painting's size, body, visor and eyes, color and what it covers ring included are generated into `packages/ui/src/agent/orbis-art.ts` (`ORBI_ART`); the pictures are served as `/orbis/<name>-s.webp` and `-l.webp`, the phone ships the small ones.
+2. **Digital eyes for every face.** The eyes are drawn, never painted (`drawLedEyes` in `led-eyes.ts`): a light over the black glass in the Orbi's own glow, shaped for its visor (`cap`, `dash`, `slant`, `arc`), and every face of `EYE_FACES` (glad, closed, heart, star, spiral, wide, angry, sad, squeeze, half, looking left or right). Each of the fifty rests and reacts in a way of its own (`familyWay`: faces drawn from its name, its pace and bounce).
+3. **An Orbi to pick.** A look may name an Orbi (`orbi`, one of `AGENT_ORBIS`, never Kepler's); a picked Orbi is worn with its own colors (no tint), and a world picked afterwards clears it. The web's look editor and the phone's look list show the 56 as a row of their own. The navigator still alone wears Kepler's painting.
+4. **Never the same twice.** `freshLook` gives a new agent the Orbi nearest its color's hue that no agent of the workspace wears while one is free (`orbiFor`, `ORBI_HUES`).
+5. **No orbit cut.** A painting whose ring reaches past the body's circle is fitted, ring included, inside its square (`reach`), so its body is drawn a little smaller.
+
+Consequences: agents made before keep their look (no `orbi`, drawn from their world and color as before). An agent's look may now carry `orbi`, which the API checks against the list; no migration, the look is JSON.

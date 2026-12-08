@@ -7,7 +7,7 @@ import { pickStore } from "./pick-store";
  * the world, the eyes or the accessory, each drawn on the agent as it looks now.
  */
 export interface LookPart {
-  part: "world" | "eyes" | "accessory";
+  part: "orbi" | "world" | "eyes" | "accessory";
   look: FullLook;
   apply: (next: FullLook) => void;
 }

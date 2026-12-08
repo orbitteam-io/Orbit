@@ -12056,6 +12056,8 @@
     "parts": "見た目のパーツ",
     "use": "この見た目を使う",
     "color": "色",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "世界",
     "worlds": {
       "ring": "リング付き",

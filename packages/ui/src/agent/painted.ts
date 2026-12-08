@@ -19,78 +19,51 @@ import {
   isHexColor,
   mixHex,
 } from "./engine.js";
-
-export type OrbiName = "kepler" | "argo" | "vega" | "lyra" | "orion" | "nova" | "cosmo";
-export const ORBI_NAMES: readonly OrbiName[] = ["kepler", "argo", "vega", "lyra", "orion", "nova", "cosmo"];
+import { drawLedEyes, type LedFace, type LedShape } from "./led-eyes";
+import { ORBI_ART } from "./orbis-art";
 
 /**
- * Where each painting's sphere and eyes are, as fractions of its width (`ar`: height over width). Measured once on the
- * source art; the eye boxes are the sprites' own boxes.
+ * Every painted Orbi (addendum of 2026-12-08): the seven of the crew (Kepler, the navigator's alone, and six more) and
+ * the fifty of the wider family (`orb-01`…`orb-50`), each its own body; the agent's look picks one.
  */
-export const ORBI_META: Record<
+export type OrbiName = keyof typeof ORBI_ART;
+export const ORBI_NAMES = Object.keys(ORBI_ART) as OrbiName[];
+/** The seven of the crew, Kepler first. */
+export const CREW_ORBIS: readonly OrbiName[] = ["kepler", "argo", "vega", "lyra", "orion", "nova", "cosmo"];
+
+/**
+ * Where each painting's body and eyes are, as fractions of its width (`ar`: height over width; the sphere's middle y
+ * of its height). Measured by the cutter on the source art (`orbis-art.ts`).
+ */
+export const ORBI_META = Object.fromEntries(
+  ORBI_NAMES.map((n) => {
+    const a = ORBI_ART[n];
+    return [
+      n,
+      {
+        ar: a.ar,
+        sphere: a.sphere as unknown as [number, number, number],
+        reach: a.reach as unknown as [number, number, number, number],
+        eyes: a.eyes as unknown as [number, number, number, number][],
+      },
+    ];
+  }),
+) as Record<
   OrbiName,
-  { ar: number; sphere: [number, number, number]; eyes: [number, number, number, number][] }
-> = {
-  kepler: {
-    ar: 0.8354,
-    sphere: [0.481, 0.497, 0.3848],
-    eyes: [
-      [0.2886, 0.3667, 0.2127, 0.2424],
-      [0.5316, 0.3606, 0.2354, 0.2515],
-    ],
-  },
-  argo: {
-    ar: 0.8701,
-    sphere: [0.4753, 0.5015, 0.3948],
-    eyes: [
-      [0.2753, 0.3701, 0.2182, 0.2478],
-      [0.5273, 0.3642, 0.239, 0.2567],
-    ],
-  },
-  vega: {
-    ar: 0.8623,
-    sphere: [0.4675, 0.5, 0.3922],
-    eyes: [
-      [0.2416, 0.3524, 0.2701, 0.2711],
-      [0.5169, 0.3554, 0.239, 0.262],
-    ],
-  },
-  lyra: {
-    ar: 0.9027,
-    sphere: [0.4892, 0.503, 0.4081],
-    eyes: [
-      [0.2703, 0.3683, 0.227, 0.2365],
-      [0.527, 0.3533, 0.2486, 0.2575],
-    ],
-  },
-  orion: {
-    ar: 0.8636,
-    sphere: [0.4795, 0.5026, 0.3955],
-    eyes: [
-      [0.2932, 0.3684, 0.2114, 0.2368],
-      [0.5386, 0.3632, 0.2273, 0.2421],
-    ],
-  },
-  nova: {
-    ar: 0.8706,
-    sphere: [0.4941, 0.5, 0.4],
-    eyes: [
-      [0.2965, 0.3784, 0.2165, 0.2432],
-      [0.5459, 0.3703, 0.2376, 0.2541],
-    ],
-  },
-  cosmo: {
-    ar: 0.8333,
-    sphere: [0.4703, 0.4986, 0.3836],
-    eyes: [
-      [0.2671, 0.3616, 0.2215, 0.2521],
-      [0.516, 0.3534, 0.2374, 0.2658],
-    ],
-  },
-};
+  {
+    ar: number;
+    sphere: [number, number, number];
+    reach: [number, number, number, number];
+    eyes: [number, number, number, number][];
+  }
+>;
+
+/** Whether a name is one of the paintings (a stored look may carry anything). */
+export const isOrbiName = (v: unknown): v is OrbiName => typeof v === "string" && Object.hasOwn(ORBI_ART, v);
 
 /** Each world's glow, for halos, names and lit floors. */
 export const ORBI_GLOW: Record<OrbiName, string> = {
+  ...(Object.fromEntries(ORBI_NAMES.map((n) => [n, ORBI_ART[n].glow])) as Record<OrbiName, string>),
   kepler: "#4fd6e8",
   argo: "#5b8cff",
   vega: "#b75bff",
@@ -109,6 +82,8 @@ export interface OrbiLook {
   world?: string;
   eyes?: string;
   accessory?: string;
+  /** The painted Orbi it wears, picked in the look editor; any but Kepler's. */
+  orbi?: string;
   navigator?: boolean;
 }
 type LookArg = string | readonly [string, string] | OrbiLook | undefined;
@@ -155,6 +130,7 @@ const OF_WORLD: Record<string, OrbiName> = {
 
 /** Each painting's own hue (cosmo is grey and takes none): a tint turns it from there to the look's color. */
 const NATIVE_HUE: Record<OrbiName, number | null> = {
+  ...(Object.fromEntries(ORBI_NAMES.map((n) => [n, ORBI_ART[n].hue])) as Record<OrbiName, number | null>),
   kepler: 173,
   argo: 222,
   vega: 282,
@@ -179,7 +155,10 @@ const HUES: [number, OrbiName][] = [
 export function orbiOf(v?: LookArg): OrbiName {
   const look = lookOf(v);
   if (look.navigator) return "kepler";
-  if (look.world && OF_WORLD[look.world]) return OF_WORLD[look.world]!;
+  // A body picked in the editor is worn as painted; Kepler's never.
+  if (isOrbiName(look.orbi) && look.orbi !== "kepler") return look.orbi;
+  const ofWorld = look.world ? OF_WORLD[look.world] : undefined;
+  if (ofWorld) return ofWorld;
   const color = look.color;
   if (!color || typeof color !== "string") return "argo";
   const preset = OF_COLOR[color];
@@ -207,6 +186,8 @@ export function orbiOf(v?: LookArg): OrbiName {
 export function orbiTint(v?: LookArg): string | null {
   const look = lookOf(v);
   const name = orbiOf(look);
+  // A body picked by name keeps its own colors: that is what makes it that Orbi.
+  if (!look.navigator && isOrbiName(look.orbi) && look.orbi !== "kepler") return null;
   const native = NATIVE_HUE[name];
   if (native === null || !look.color || typeof look.color !== "string") return null;
   const hex = isHexColor(look.color) ? look.color : gradientOf(look.color as AgentColorName)[0];
@@ -232,7 +213,35 @@ export interface OrbiWay {
   /** How far it looks around (1 as usual). */
   wander?: number;
 }
+/**
+ * The wider family's ways, each its own: a mix of faces drawn from the Orbi's number, so no two of them react alike
+ * (some cheerful and bouncy, some dreamy, some calm), at their own pace.
+ */
+const FACE_POOL: NonNullable<Pose["expression"]>[] = [
+  "happy",
+  "wink",
+  "star",
+  "heart",
+  "curious",
+  "surprised",
+  "closed",
+  "dizzy",
+  "cross",
+];
+function familyWay(name: string): OrbiWay {
+  const h = [...name].reduce((v, c) => Math.imul(v ^ (c.codePointAt(0) ?? 0), 16777619) >>> 0, 2166136261);
+  const faces: NonNullable<Pose["expression"]>[] = ["happy"];
+  for (let i = 0; i < 4; i++) faces.push(FACE_POOL[(h >>> (i * 4)) % FACE_POOL.length] ?? "happy");
+  return {
+    faces,
+    every: 7 + ((h >>> 20) % 10),
+    ...((h >>> 24) % 3 === 0 ? { bounce: true } : {}),
+    wander: 0.6 + ((h >>> 26) % 7) / 10,
+  };
+}
+
 export const ORBI_WAYS: Record<OrbiName, OrbiWay> = {
+  ...(Object.fromEntries(ORBI_NAMES.map((n) => [n, familyWay(n)])) as Record<OrbiName, OrbiWay>),
   kepler: { faces: ["happy", "curious", "wink", "star", "happy"], every: 10, wander: 1.25 },
   argo: { faces: ["happy", "wink", "surprised", "dizzy", "happy"], every: 8, bounce: true },
   vega: { faces: ["star", "happy", "closed", "heart"], every: 11, wander: 0.8 },
@@ -257,7 +266,8 @@ export function restPose(t: number, seed: number, way: OrbiWay): Pose {
 /** One Orbi's three pictures: on the web `HTMLImageElement`s, on the phone the images its own canvas draws. */
 export type Sprites = {
   body: CanvasImageSource;
-  eyes: [CanvasImageSource, CanvasImageSource];
+  /** Painted eye sprites; without them the eyes are drawn as light (`led-eyes.ts`), as every Orbi's are now. */
+  eyes?: [CanvasImageSource, CanvasImageSource];
   /**
    * Every face of the same digital eyes, one sheet per eye with a cell per `EYE_FACES` entry, side by side: each eye's
    * lit ring carried along a new line (an arch, a heart, a star…) from its own pixels, so every reaction stays the
@@ -339,50 +349,27 @@ export function paintedSprites(name: OrbiName, size: PaintedSize = "s"): Sprites
     return img;
   };
   const body = make(paintedUrl(name, size));
-  const eyes: [HTMLImageElement, HTMLImageElement] = [make(paintedUrl(name, size, 0)), make(paintedUrl(name, size, 1))];
-  const sprites: Sprites = { body, eyes };
+  // The body alone: the eyes are drawn as light over its visor.
+  const sprites: Sprites = { body };
   const entry = { ready: false, sprites };
-  // The sheets of faces come along; until both are in (or if one never comes) the Orbi shows its reactions with
-  // its own open eyes (lids and squints).
-  const sheets: [HTMLImageElement, HTMLImageElement] = [
-    make(paintedUrl(name, size, 0, true)),
-    make(paintedUrl(name, size, 1, true)),
-  ];
-  let sheetsLeft = 2;
-  for (const img of sheets)
-    img.addEventListener(
-      "load",
-      () => {
-        sheetsLeft -= 1;
-        if (sheetsLeft > 0) return;
-        const cell = (img: HTMLImageElement): [number, number] => [
-          img.naturalWidth / EYE_FACES.length,
-          img.naturalHeight,
-        ];
-        sprites.faces = { sheets, cells: [cell(sheets[0]), cell(sheets[1])] };
-      },
-      { once: true },
-    );
   cache.set(key, entry);
-  let left = 3;
-  const done = () => {
-    left -= 1;
-    if (left > 0) return;
-    entry.ready = true;
-    for (const fn of listeners) fn();
-  };
-  for (const img of [body, ...eyes]) {
-    img.addEventListener("load", done, { once: true });
-    // A picture that never comes keeps the drawn planet.
-    img.addEventListener(
-      "error",
-      () => {
-        cache.set(key, null);
-        for (const fn of listeners) fn();
-      },
-      { once: true },
-    );
-  }
+  body.addEventListener(
+    "load",
+    () => {
+      entry.ready = true;
+      for (const fn of listeners) fn();
+    },
+    { once: true },
+  );
+  // A picture that never comes keeps the drawn planet.
+  body.addEventListener(
+    "error",
+    () => {
+      cache.set(key, null);
+      for (const fn of listeners) fn();
+    },
+    { once: true },
+  );
   return null;
 }
 
@@ -498,6 +485,8 @@ export interface PaintedOptions {
   color?: string;
   /** The rest of the agent's look: its world picks the body, its eyes how they rest, its accessory is worn. */
   world?: string;
+  /** The painted Orbi picked in the look editor. */
+  orbi?: string;
   eyes?: string;
   accessory?: string;
   /** Kepler (the right hand): its own painting, never tinted. */
@@ -528,8 +517,15 @@ export function drawPainted(
   const m = ORBI_META[name];
   const pose = o.pose ?? {};
   const frame = bodyFrame(pose);
-  // The sphere fills 90% of the body's circle: the face reads at every size and the ring stays inside the canvas.
-  const w = (s * 0.9) / (2 * m.sphere[2]);
+  // The sphere fills 90% of the body's circle, so the face reads at every size, unless its ring reaches further: then
+  // the whole painting, ring included, is fitted inside the square, so no orbit is ever cut (owner, 2026-12-08).
+  const [rx0, ry0, rx1, ry1] = m.reach;
+  const room = (s / 2) * 0.96;
+  const w = Math.min(
+    (s * 0.9) / (2 * m.sphere[2]),
+    room / Math.max(m.sphere[0] - rx0, rx1 - m.sphere[0]),
+    room / (m.ar * Math.max(m.sphere[1] - ry0, ry1 - m.sphere[1])),
+  );
   const h = w * m.ar;
   const cx = x + s / 2;
   const cy = y + s / 2;
@@ -553,57 +549,86 @@ export function drawPainted(
   const [lx, ly] = pose.look ?? [0, 0];
   const dx = (tx * 0.03 + lx * 0.25) * s;
   const dy = (ty * 0.02 + ly * 0.2) * s;
-  m.eyes.forEach((e, i) => {
-    const img = sprites.eyes[i as 0 | 1];
-    // A face from the sheet is drawn at the eye's own size: its shape already says how wide or narrow it is.
-    const cellOf = face && sprites.faces ? EYE_FACES.indexOf(face[i as 0 | 1]) : -1;
-    const ew = e[2] * w * (cellOf > 0 ? 1 : widen);
-    const eh = e[3] * h * (cellOf > 0 ? 1 : widen);
-    const ex = left + (e[0] + e[2] / 2) * w + dx;
-    // The lid closes toward a point a little under the eye's middle, as on the site.
-    const ey = top + (e[1] + e[3] * 0.55) * h + dy - squint * 0.012 * s;
-    const open = lid[i] ?? 1;
-    ctx.save();
-    ctx.translate(ex, ey);
-    // Dizzy: the eyes roll round; angry: the inner corners drop (each eye's clip tilts toward the nose).
-    if (pose.expression === "dizzy") ctx.rotate(now() * (i ? -5 : 5));
-    // A reaction: the painting's own digital eye in that face's shape (its cell of the sheet), in the eye's place.
-    if (cellOf > 0 && sprites.faces) {
-      const [cw, ch] = sprites.faces.cells[i as 0 | 1];
-      // The spiral turns about the eye's middle; the rest sit where the eye sits.
-      const oy = pose.expression === "dizzy" ? -eh / 2 : -eh * 0.55;
-      ctx.drawImage(sprites.faces.sheets[i as 0 | 1], cellOf * cw, 0, cw, ch, -ew / 2, oy, ew, eh);
-      ctx.restore();
-      return;
+  if (!sprites.eyes) {
+    // The eyes as light over the visor: the Orbi's own kind of eye at rest, a shape of its own for every reaction.
+    const at = (e: [number, number, number, number]) => ({
+      x: left + (e[0] + e[2] / 2) * w + dx,
+      y: top + (e[1] + e[3] / 2) * h + dy - squint * 0.012 * s,
+      w: e[2] * w,
+      h: e[3] * h,
+    });
+    const [e0, e1] = m.eyes;
+    if (e0 && e1) {
+      const ledFace = ledFaceOf(ORBI_ART[name].face, o.eyes);
+      const shapeOf = (i: 0 | 1): LedShape => {
+        if (face) return face[i] as LedShape;
+        if (cheek >= 0.75) return "glad";
+        if (pose.expression === "dizzy") return "spiral";
+        return "open";
+      };
+      drawLedEyes(ctx, [at(e0), at(e1)], {
+        face: ledFace,
+        shape: [shapeOf(0), shapeOf(1)],
+        lid,
+        widen,
+        glow: ORBI_GLOW[name],
+        t: now(),
+      });
     }
-    ctx.scale(1, open);
-    if (cheek > 0 && pose.expression !== "dizzy") {
-      // A smiling cheek: the eye's lower edge rises in a curve, the eye reads glad.
-      const top = -eh * 0.55;
-      const lowEdge = eh * 0.45 - eh * cheek * 0.62;
-      ctx.beginPath();
-      ctx.moveTo(-ew / 2, top - eh);
-      ctx.lineTo(ew / 2, top - eh);
-      ctx.lineTo(ew / 2, lowEdge + eh * 0.18);
-      ctx.quadraticCurveTo(0, lowEdge - eh * 0.34, -ew / 2, lowEdge + eh * 0.18);
-      ctx.closePath();
-      ctx.clip();
-    }
-    if (squint > 0) {
-      ctx.beginPath();
-      if (pose.expression === "angry") {
-        const inner = i === 0 ? 1 : -1;
-        ctx.moveTo(-ew / 2, -eh * 0.55 + eh * squint * (inner > 0 ? 0.2 : 1.6));
-        ctx.lineTo(ew / 2, -eh * 0.55 + eh * squint * (inner > 0 ? 1.6 : 0.2));
-        ctx.lineTo(ew / 2, eh);
-        ctx.lineTo(-ew / 2, eh);
+  }
+  const eyeSprites = sprites.eyes;
+  if (eyeSprites)
+    m.eyes.forEach((e, i) => {
+      const img = eyeSprites[i as 0 | 1];
+      // A face from the sheet is drawn at the eye's own size: its shape already says how wide or narrow it is.
+      const cellOf = face && sprites.faces ? EYE_FACES.indexOf(face[i as 0 | 1]) : -1;
+      const ew = e[2] * w * (cellOf > 0 ? 1 : widen);
+      const eh = e[3] * h * (cellOf > 0 ? 1 : widen);
+      const ex = left + (e[0] + e[2] / 2) * w + dx;
+      // The lid closes toward a point a little under the eye's middle, as on the site.
+      const ey = top + (e[1] + e[3] * 0.55) * h + dy - squint * 0.012 * s;
+      const open = lid[i] ?? 1;
+      ctx.save();
+      ctx.translate(ex, ey);
+      // Dizzy: the eyes roll round; angry: the inner corners drop (each eye's clip tilts toward the nose).
+      if (pose.expression === "dizzy") ctx.rotate(now() * (i ? -5 : 5));
+      // A reaction: the painting's own digital eye in that face's shape (its cell of the sheet), in the eye's place.
+      if (cellOf > 0 && sprites.faces) {
+        const [cw, ch] = sprites.faces.cells[i as 0 | 1];
+        // The spiral turns about the eye's middle; the rest sit where the eye sits.
+        const oy = pose.expression === "dizzy" ? -eh / 2 : -eh * 0.55;
+        ctx.drawImage(sprites.faces.sheets[i as 0 | 1], cellOf * cw, 0, cw, ch, -ew / 2, oy, ew, eh);
+        ctx.restore();
+        return;
+      }
+      ctx.scale(1, open);
+      if (cheek > 0 && pose.expression !== "dizzy") {
+        // A smiling cheek: the eye's lower edge rises in a curve, the eye reads glad.
+        const top = -eh * 0.55;
+        const lowEdge = eh * 0.45 - eh * cheek * 0.62;
+        ctx.beginPath();
+        ctx.moveTo(-ew / 2, top - eh);
+        ctx.lineTo(ew / 2, top - eh);
+        ctx.lineTo(ew / 2, lowEdge + eh * 0.18);
+        ctx.quadraticCurveTo(0, lowEdge - eh * 0.34, -ew / 2, lowEdge + eh * 0.18);
         ctx.closePath();
-      } else ctx.rect(-ew / 2, -eh * 0.55 + eh * squint, ew, eh);
-      ctx.clip();
-    }
-    ctx.drawImage(img, -ew / 2, -eh * 0.55, ew, eh);
-    ctx.restore();
-  });
+        ctx.clip();
+      }
+      if (squint > 0) {
+        ctx.beginPath();
+        if (pose.expression === "angry") {
+          const inner = i === 0 ? 1 : -1;
+          ctx.moveTo(-ew / 2, -eh * 0.55 + eh * squint * (inner > 0 ? 0.2 : 1.6));
+          ctx.lineTo(ew / 2, -eh * 0.55 + eh * squint * (inner > 0 ? 1.6 : 0.2));
+          ctx.lineTo(ew / 2, eh);
+          ctx.lineTo(-ew / 2, eh);
+          ctx.closePath();
+        } else ctx.rect(-ew / 2, -eh * 0.55 + eh * squint, ew, eh);
+        ctx.clip();
+      }
+      ctx.drawImage(img, -ew / 2, -eh * 0.55, ew, eh);
+      ctx.restore();
+    });
   // What it wears (the look's accessory), on the body's own 16-cell grid, as the drawn planet wore it.
   if (o.accessory && o.accessory !== "none") {
     ctx.save();
@@ -613,6 +638,13 @@ export function drawPainted(
   }
   ctx.restore();
   return true;
+}
+
+/** The kind of eye an Orbi rests in: its own as painted, or the look's (dots and wide stay capsules). */
+function ledFaceOf(own: string, eyes: string | undefined): LedFace {
+  if (eyes === "happy") return "arc";
+  if (eyes === "dots" || eyes === "wide") return "cap";
+  return own as LedFace;
 }
 
 /**

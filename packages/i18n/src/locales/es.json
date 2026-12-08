@@ -12963,6 +12963,8 @@
     "parts": "Partes del aspecto",
     "use": "Usar este aspecto",
     "color": "Color",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Mundo",
     "worlds": {
       "ring": "Con anillo",

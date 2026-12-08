@@ -12491,6 +12491,8 @@
     "parts": "Görünüm parçaları",
     "use": "Bu görünümü kullan",
     "color": "Renk",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Dünya",
     "worlds": {
       "ring": "Halkalı",

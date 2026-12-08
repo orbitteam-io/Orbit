@@ -25,6 +25,7 @@ export const fullLook = (a: AgentAppearance | undefined): FullLook => ({
   eyes: a?.eyes ?? BLANK_LOOK.eyes,
   accessory: a?.accessory ?? BLANK_LOOK.accessory,
   ...(a?.world ? { world: a.world } : {}),
+  ...(a?.orbi ? { orbi: a.orbi } : {}),
   // Kepler's editor keeps it Kepler (ADR 0280); never saved (`normalizeAppearance` drops it).
   ...(a?.navigator ? { navigator: true } : {}),
 });

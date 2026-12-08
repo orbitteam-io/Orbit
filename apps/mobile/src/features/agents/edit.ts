@@ -3,10 +3,12 @@ import {
   AGENT_ACCESSORIES,
   AGENT_COLORS,
   AGENT_EYES,
+  AGENT_ORBIS,
   AGENT_WORLDS,
   type AgentAccessory,
   type AgentColor,
   type AgentEyes,
+  type AgentOrbi,
   type AgentWorld,
   colorOf,
 } from "../shared/logic";
@@ -22,6 +24,8 @@ export interface FullLook {
   accessory: AgentAccessory;
   /** Its world; absent on an agent made before worlds, drawn then from its color. */
   world?: AgentWorld;
+  /** The Orbi it wears, its own colors kept (ADR 0280, addendum of 2026-12-08); absent, its world and color pick one. */
+  orbi?: AgentOrbi;
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T =>
@@ -35,11 +39,12 @@ export function fullLook(appearance: unknown): FullLook {
     eyes: pick(AGENT_EYES, o.eyes, "round"),
     accessory: pick(AGENT_ACCESSORIES, o.accessory, "none"),
     ...((AGENT_WORLDS as readonly unknown[]).includes(o.world) ? { world: o.world as AgentWorld } : {}),
+    ...((AGENT_ORBIS as readonly unknown[]).includes(o.orbi) ? { orbi: o.orbi as AgentOrbi } : {}),
   };
 }
 
 export const sameLook = (a: FullLook, b: FullLook) =>
-  a.color === b.color && a.eyes === b.eyes && a.accessory === b.accessory && a.world === b.world;
+  a.color === b.color && a.eyes === b.eyes && a.accessory === b.accessory && a.world === b.world && a.orbi === b.orbi;
 
 /** "Sortear": a random look, different from `current`. */
 export function shuffleLook(current: FullLook, rand: () => number = Math.random): FullLook {
@@ -50,6 +55,7 @@ export function shuffleLook(current: FullLook, rand: () => number = Math.random)
       eyes: one(AGENT_EYES),
       accessory: one(AGENT_ACCESSORIES),
       world: one(AGENT_WORLDS),
+      orbi: one(AGENT_ORBIS),
     };
     if (!sameLook(next, current)) return next;
   }
