@@ -17,12 +17,13 @@ describe("every email in every language (ADR 0122)", () => {
         const all = `${e.subject}\n${e.preheader}\n${e.html}\n${e.text}`;
         expect({ id, bad: all.match(/undefined|NaN|\{\{|\[object Object\]/)?.[0] ?? null }).toEqual({ id, bad: null });
         expect(e.html).toContain(`<html lang="${locale}"`);
-        // With the pictures off, the phone's alt is the stage's only words.
+        // The chip under the crew says what the phone's picture said (ADR 0069 addendum of 2026-12-07): words in
+        // every language, no punctuation a chip can't hold.
         if (id.startsWith("surface_")) {
-          const alt = e.html.match(/\/handset-(?:on|off)\.png" [^>]*alt="([^"]*)"/)?.[1] ?? "";
-          expect({ id, alt: alt.length > 0, punctuation: /[;!—]/.test(alt) }).toEqual({
+          const chip = e.html.match(/&#9679;<\/span>&nbsp; ([^<]*)<\/td>/)?.[1] ?? "";
+          expect({ id, chip: chip.length > 0, punctuation: /[;!—]/.test(chip) }).toEqual({
             id,
-            alt: true,
+            chip: true,
             punctuation: false,
           });
         }
