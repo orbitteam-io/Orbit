@@ -8,6 +8,7 @@
  * While they load the square stays empty (`drawOrbi`); only where no painting can ever come (tests, a worker, a
  * picture that failed) does the drawn planet stand in.
  */
+import { type AgentOrbi, orbiOwnColor } from "@cyryx-orbit/tokens/look";
 import type { Pose } from "./engine.js";
 import {
   type AgentColorName,
@@ -186,8 +187,10 @@ export function orbiOf(v?: LookArg): OrbiName {
 export function orbiTint(v?: LookArg): string | null {
   const look = lookOf(v);
   const name = orbiOf(look);
-  // A body picked by name keeps its own colors: that is what makes it that Orbi.
-  if (!look.navigator && isOrbiName(look.orbi) && look.orbi !== "kepler") return null;
+  // A body picked by name keeps its own colors while the look's color is its own (what picking it sets); a color
+  // picked after it tints it like any other.
+  const picked = !look.navigator && isOrbiName(look.orbi) && look.orbi !== "kepler" ? look.orbi : null;
+  if (picked && (!look.color || String(look.color).toLowerCase() === orbiOwnColor(picked as AgentOrbi))) return null;
   const native = NATIVE_HUE[name];
   if (native === null || !look.color || typeof look.color !== "string") return null;
   const hex = isHexColor(look.color) ? look.color : gradientOf(look.color as AgentColorName)[0];
@@ -629,16 +632,27 @@ export function drawPainted(
       ctx.drawImage(img, -ew / 2, -eh * 0.55, ew, eh);
       ctx.restore();
     });
-  // What it wears (the look's accessory), on the body's own 16-cell grid, as the drawn planet wore it.
-  if (o.accessory && o.accessory !== "none") {
+  // What it wears (the look's accessory), on the body's own 16-cell grid, as the drawn planet wore it. The armillary
+  // ring reaches past the square, so it is drawn a little smaller around the middle and never cut; Kepler, whose
+  // painting is its own orbit, doesn't wear it over that (ADR 0280, owner 2026-12-08).
+  const wears = o.accessory && o.accessory !== "none" && !(o.navigator && o.accessory === "armilla");
+  if (wears && o.accessory) {
     ctx.save();
     ctx.translate(x, y);
+    if (o.accessory === "armilla") {
+      ctx.translate(s / 2, s / 2);
+      ctx.scale(ARMILLA_FIT, ARMILLA_FIT);
+      ctx.translate(-s / 2, -s / 2);
+    }
     drawAccessory(ctx, s, o.accessory, frame, now(), o.working === true);
     ctx.restore();
   }
   ctx.restore();
   return true;
 }
+
+/** The armillary ring's scale on a painted Orbi: its 9.3-cell radius plus its line inside the 8 cells to the edge. */
+const ARMILLA_FIT = 0.82;
 
 /** The kind of eye an Orbi rests in: its own as painted, or the look's (dots and wide stay capsules). */
 function ledFaceOf(own: string, eyes: string | undefined): LedFace {

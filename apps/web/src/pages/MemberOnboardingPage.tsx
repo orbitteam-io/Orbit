@@ -386,7 +386,7 @@ export function MemberOnboardingPage({ orgId, returned = null }: { orgId: string
               {t("onboarding.member.laterShort")}
             </Button>
           )}
-          <Logo size={22} />
+          <Logo size={28} />
         </>
       }
       end={

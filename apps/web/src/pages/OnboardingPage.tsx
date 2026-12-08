@@ -1091,7 +1091,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
                 </a>
               </Button>
             )}
-            <Logo size={22} />
+            <Logo size={28} />
           </>
         }
         end={

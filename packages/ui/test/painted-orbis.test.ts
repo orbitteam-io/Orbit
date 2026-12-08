@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { AGENT_ORBIS, AGENT_WORLDS } from "@cyryx-orbit/tokens/look";
+import { AGENT_ORBIS, AGENT_WORLDS, orbiOwnColor } from "@cyryx-orbit/tokens/look";
 import { drawLedEyes, type LedShape } from "../src/agent/led-eyes";
 import {
   drawOrbi,
@@ -241,9 +241,14 @@ describe("the whole family (ADR 0280, addendum of 2026-12-08)", () => {
     expect(AGENT_ORBIS as readonly string[]).not.toContain("kepler");
   });
 
-  test("a picked Orbi is worn as painted; only the navigator wears Kepler, whatever was picked", () => {
+  test("a picked Orbi is worn as painted in its own color, tinted by any other; only the navigator wears Kepler", () => {
     expect(orbiOf({ color: "rose", world: "ice", orbi: "orb-12" })).toBe("orb-12");
-    expect(orbiTint({ color: "rose", orbi: "orb-12" })).toBeNull();
+    // Picking it sets its own color: as painted. A color picked after it tints it, as the editor's Color row does.
+    expect(orbiTint({ color: orbiOwnColor("orb-12"), orbi: "orb-12" })).toBeNull();
+    expect(orbiTint({ color: orbiOwnColor("orb-12").toUpperCase() as `#${string}`, orbi: "orb-12" })).toBeNull();
+    expect(orbiTint({ orbi: "orb-12" })).toBeNull();
+    expect(orbiTint({ color: "#2f6fd6", orbi: "nova" })).toMatch(/^hue-rotate\(/);
+    for (const o of AGENT_ORBIS) expect(orbiOwnColor(o)).toMatch(/^#[0-9a-f]{6}$/);
     expect(orbiOf({ color: "teal", orbi: "kepler" as never })).not.toBe("kepler");
     expect(orbiOf({ color: "rose", orbi: "orb-12", navigator: true })).toBe("kepler");
   });

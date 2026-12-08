@@ -26,6 +26,7 @@ import {
   type IconName,
   isHexColor,
   matchesWords,
+  orbiOwnColor,
   Popover,
   ProviderLogo,
   planetKind,
@@ -401,11 +402,15 @@ function OrbiChoices({ look, onPick, onPreview }: LookPickProps) {
           type="button"
           className="newag__opt"
           aria-pressed={look.orbi === o}
-          onClick={() => onPick({ orbi: o })}
-          {...tryOn(onPreview, { orbi: o })}
+          onClick={() => onPick({ orbi: o, color: orbiOwnColor(o) })}
+          {...tryOn(onPreview, { orbi: o, color: orbiOwnColor(o) })}
         >
           <span className="newag__stage">
-            <AgentAvatar framed={false} name={orbiLabel(t, o)} appearance={{ ...look, orbi: o, accessory: "none" }} />
+            <AgentAvatar
+              framed={false}
+              name={orbiLabel(t, o)}
+              appearance={{ ...look, orbi: o, color: orbiOwnColor(o), accessory: "none" }}
+            />
           </span>
           {orbiLabel(t, o)}
         </button>

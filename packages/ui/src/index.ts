@@ -99,6 +99,7 @@ export {
   appearanceStyle,
   type FullLook,
   normalizeAppearance,
+  orbiOwnColor,
   randomAppearance,
 } from "./components/AgentLook";
 export { AgentSticker, type AgentStickerProps } from "./components/AgentSticker";
