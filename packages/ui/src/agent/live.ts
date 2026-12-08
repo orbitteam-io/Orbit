@@ -53,6 +53,8 @@ export interface LiveAgent {
     accessory?: string;
     /** Its world (see AGENT_WORLDS); without it, its color's. */
     world?: string;
+    /** The painted Orbi it wears (ADR 0280 addendum of 2026-12-08). */
+    orbi?: string;
     state: "idle" | "thinking" | "writing" | "waiting" | "sleeping";
     expression?: Pose["expression"];
     seed: number;
@@ -72,6 +74,7 @@ function paintedLook(look: ReturnType<LiveAgent["look"]>) {
   return {
     color: typeof look.color === "string" ? look.color : undefined,
     world: look.world,
+    orbi: look.orbi,
     eyes: typeof look.eyes === "string" ? look.eyes : undefined,
     accessory: look.accessory,
     navigator: look.navigator,

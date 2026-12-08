@@ -30500,6 +30500,12 @@
   "look.color": {
     "value": "Color"
   },
+  "look.orbi": {
+    "value": "Orbi"
+  },
+  "look.orbiNumbered": {
+    "value": "Orbi {{n}}"
+  },
   "look.world": {
     "value": "World"
   },

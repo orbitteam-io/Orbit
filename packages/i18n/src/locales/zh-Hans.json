@@ -12128,6 +12128,8 @@
     "parts": "形象部件",
     "use": "使用这个形象",
     "color": "颜色",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "世界",
     "worlds": {
       "ring": "带光环",

@@ -12050,6 +12050,8 @@
     "parts": "모습 구성 요소",
     "use": "이 모습 사용",
     "color": "색상",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "세계",
     "worlds": {
       "ring": "고리 행성",

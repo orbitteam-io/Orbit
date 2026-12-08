@@ -12115,6 +12115,8 @@
     "parts": "Bagian tampilan",
     "use": "Pakai tampilan ini",
     "color": "Warna",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Dunia",
     "worlds": {
       "ring": "Bercincin",

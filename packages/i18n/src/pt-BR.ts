@@ -13253,6 +13253,10 @@ export const ptBR = {
     parts: "Partes da aparência",
     use: "Usar esta aparência",
     color: "Cor",
+    /** The painted character an agent wears, one of the Orbis (ADR 0280); "Orbi" is the characters' name in every language. */
+    orbi: "Orbi",
+    /** An Orbi without a name of its own, by its number. */
+    orbiNumbered: "Orbi {{n}}",
     /** The world an agent is: its surface, rings or tail (AGENT_WORLDS). */
     world: "Mundo",
     worlds: {

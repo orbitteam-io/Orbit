@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { AGENT_WORLDS } from "@cyryx-orbit/tokens/look";
+import { AGENT_ORBIS, AGENT_WORLDS } from "@cyryx-orbit/tokens/look";
+import { drawLedEyes, type LedShape } from "../src/agent/led-eyes";
 import {
   drawOrbi,
   drawPainted,
@@ -229,6 +230,57 @@ describe("each Orbi's own ways (ADR 0280)", () => {
     const seen = new Set<string | undefined>();
     for (let t = 0; t < 400; t += 0.5) seen.add(restPose(t, 0.3, ORBI_WAYS.nova).expression);
     for (const face of ORBI_WAYS.nova.faces) expect(seen).toContain(face);
+  });
+});
+
+describe("the whole family (ADR 0280, addendum of 2026-12-08)", () => {
+  test("57 paintings: the navigator's and 56 anyone may pick, each its own", () => {
+    expect(ORBI_NAMES.length).toBe(57);
+    expect(new Set(ORBI_NAMES).size).toBe(57);
+    for (const o of AGENT_ORBIS) expect(ORBI_NAMES).toContain(o);
+    expect(AGENT_ORBIS as readonly string[]).not.toContain("kepler");
+  });
+
+  test("a picked Orbi is worn as painted; only the navigator wears Kepler, whatever was picked", () => {
+    expect(orbiOf({ color: "rose", world: "ice", orbi: "orb-12" })).toBe("orb-12");
+    expect(orbiTint({ color: "rose", orbi: "orb-12" })).toBeNull();
+    expect(orbiOf({ color: "teal", orbi: "kepler" as never })).not.toBe("kepler");
+    expect(orbiOf({ color: "rose", orbi: "orb-12", navigator: true })).toBe("kepler");
+  });
+
+  test("every Orbi's sphere and eyes sit inside its picture", () => {
+    for (const name of ORBI_NAMES) {
+      const m = ORBI_META[name];
+      for (const v of m.sphere) expect(v).toBeGreaterThan(0);
+      for (const [x, y, w, h] of m.eyes) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(x + w).toBeLessThanOrEqual(1);
+        expect(y + h).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("the digital eyes draw every face without throwing, on every kind of visor", () => {
+    const calls: string[] = [];
+    const ctx = new Proxy(
+      {},
+      {
+        get: (_, k) =>
+          typeof k === "string" && /^[a-z]/.test(k) ? (...a: unknown[]) => calls.push(`${k}${a.length}`) : undefined,
+        set: () => true,
+      },
+    ) as CanvasRenderingContext2D;
+    const eyes = [
+      { x: 30, y: 40, w: 8, h: 14 },
+      { x: 60, y: 40, w: 8, h: 14 },
+    ] as const;
+    for (const face of ["cap", "dash", "dash2", "slant", "arc"] as const)
+      for (const shape of EYE_FACES as readonly LedShape[]) {
+        const before = calls.length;
+        drawLedEyes(ctx, [eyes[0], eyes[1]], { face, shape: [shape, shape], t: 1.5 });
+        expect(calls.length).toBeGreaterThan(before);
+      }
   });
 });
 

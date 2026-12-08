@@ -12565,6 +12565,8 @@
     "parts": "Teile des Aussehens",
     "use": "Dieses Aussehen verwenden",
     "color": "Farbe",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Welt",
     "worlds": {
       "ring": "Mit Ring",
