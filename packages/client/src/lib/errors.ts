@@ -102,6 +102,11 @@ const KNOWN = {
   "proposal.not_requester": "errors.agentProposal.notRequester",
   "agent_proposal.decided": "errors.agentProposal.decided",
   "approval.always_unavailable": "errors.approval.alwaysUnavailable",
+  // Edit before send (ADR 0282): only the card's own fields, as text, not blank, within their length.
+  "approval.not_editable": "errors.approval.notEditable",
+  "approval.edit_invalid": "errors.approval.editInvalid",
+  "approval.edit_empty": "errors.approval.editEmpty",
+  "approval.edit_too_long": "errors.approval.editTooLong",
   "agent_proposal.expired": "errors.agentProposal.expired",
   "team_proposal.decided": "errors.agentProposal.decided",
   "team_proposal.expired": "errors.agentProposal.expired",
@@ -119,6 +124,10 @@ const KNOWN = {
   "mail.account_not_found": "errors.mail.accountNotFound",
   "mail.from_not_mailbox": "errors.mail.fromNotMailbox",
   "mail.owner_only": "errors.mail.ownerOnly",
+  // Learning a mailbox's writing voice (ADR 0284).
+  "mail.voice_unavailable": "errors.mail.voiceUnavailable",
+  "mail.voice_too_few": "errors.mail.voiceTooFew",
+  "mail.voice_failed": "errors.mail.voiceFailed",
   send_without_recipients: "mail.agent.saveError.send_without_recipients",
   "artifact.file_too_large": "errors.artifact.fileTooLarge",
   "artifact.not_versioned": "errors.artifact.notVersioned",

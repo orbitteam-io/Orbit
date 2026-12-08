@@ -17479,12 +17479,26 @@ export const en = {
     },
     approval: {
       alwaysUnavailable: "This request can't be approved for good. Approve just this one.",
+      /** `approval.not_editable` (ADR 0282): an edit names a field the card doesn't offer. */
+      notEditable: "This part of the request can't be edited. Change only the words shown.",
+      /** `approval.edit_invalid`: the edits aren't text, or the request takes none. */
+      editInvalid: "These edits can't be sent. Edit the text again and try once more.",
+      /** `approval.edit_empty`: an edited field is blank. */
+      editEmpty: "A field you edited is empty. Write something or undo the edit.",
+      /** `approval.edit_too_long`: an edited field is past its length. */
+      editTooLong: "A field you edited is too long. Shorten it and try again.",
     },
     mail: {
       accountNotFound: "This mailbox is no longer connected. Connect it again in Connectors.",
       fromNotMailbox: "“Send as” must be one of this mailbox's addresses. Pick another one.",
       ownerOnly: "Only {{ownerName}} can give an agent access to {{address}}: they connected it.",
       ownerOnlyUnknown: "Only the person who connected {{address}} can give an agent access to it.",
+      /** `mail.voice_unavailable` (ADR 0284): no model to learn a writing voice. */
+      voiceUnavailable: "There's no AI set up yet to learn your writing style.",
+      /** `mail.voice_too_few`: too few sent emails to learn from. */
+      voiceTooFew: "There aren't enough emails you sent to learn your style yet. Send a few more and try again.",
+      /** `mail.voice_failed`: the model gave back no description. */
+      voiceFailed: "Couldn't learn your writing style this time. Try again in a moment.",
     },
     join: {
       linkClosed: "This link no longer works. Ask whoever sent it for a new one.",

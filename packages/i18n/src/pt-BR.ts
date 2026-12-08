@@ -17413,12 +17413,27 @@ export const ptBR = {
     },
     approval: {
       alwaysUnavailable: "Este pedido não pode ser aprovado para sempre. Aprove só este.",
+      /** `approval.not_editable` (ADR 0282): an edit names a field the card doesn't offer. */
+      notEditable: "Esta parte do pedido não pode ser editada. Mude só as palavras mostradas.",
+      /** `approval.edit_invalid`: the edits aren't text, or the request takes none. */
+      editInvalid: "Estas edições não podem ser enviadas. Edite o texto de novo e tente mais uma vez.",
+      /** `approval.edit_empty`: an edited field is blank. */
+      editEmpty: "Um campo que você editou está vazio. Escreva algo ou desfaça a edição.",
+      /** `approval.edit_too_long`: an edited field is past its length. */
+      editTooLong: "Um campo que você editou está longo demais. Encurte e tente de novo.",
     },
     mail: {
       accountNotFound: "Esta caixa de email não está mais conectada. Conecte de novo em Conectores.",
       fromNotMailbox: "“Enviar como” precisa ser um endereço desta caixa. Escolha outro.",
       ownerOnly: "Só {{ownerName}} pode dar a um agente acesso a {{address}}: foi quem conectou a caixa.",
       ownerOnlyUnknown: "Só quem conectou {{address}} pode dar a um agente acesso a ela.",
+      /** `mail.voice_unavailable` (ADR 0284): no model to learn a writing voice. */
+      voiceUnavailable: "Ainda não há uma IA configurada para aprender seu jeito de escrever.",
+      /** `mail.voice_too_few`: too few sent emails to learn from. */
+      voiceTooFew:
+        "Ainda não há emails enviados por você suficientes para aprender seu estilo. Envie mais alguns e tente de novo.",
+      /** `mail.voice_failed`: the model gave back no description. */
+      voiceFailed: "Não foi possível aprender seu jeito de escrever desta vez. Tente de novo daqui a pouco.",
     },
     join: {
       linkClosed: "Este link não funciona mais. Peça um novo a quem mandou.",

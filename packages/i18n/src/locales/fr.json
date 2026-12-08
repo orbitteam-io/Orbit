@@ -17454,13 +17454,20 @@
       "notRequester": "Seule la personne qui l'a demandé peut l'envoyer."
     },
     "approval": {
-      "alwaysUnavailable": "Cette demande ne peut pas être approuvée définitivement. Approuvez seulement celle-ci."
+      "alwaysUnavailable": "Cette demande ne peut pas être approuvée définitivement. Approuvez seulement celle-ci.",
+      "notEditable": "Cette partie de la demande ne peut pas être modifiée. Change seulement les mots affichés.",
+      "editInvalid": "Ces modifications ne peuvent pas être envoyées. Modifie le texte à nouveau et réessaie.",
+      "editEmpty": "Un champ que tu as modifié est vide. Écris quelque chose ou annule la modification.",
+      "editTooLong": "Un champ que tu as modifié est trop long. Raccourcis-le et réessaie."
     },
     "mail": {
       "accountNotFound": "Cette boîte mail n'est plus connectée. Reconnectez-la dans Connecteurs.",
       "fromNotMailbox": "« Envoyer en tant que » doit être l'une des adresses de cette boîte mail. Choisissez-en une autre.",
       "ownerOnly": "Seule la personne qui a connecté {{address}}, {{ownerName}}, peut y donner accès à un agent.",
-      "ownerOnlyUnknown": "Seule la personne qui a connecté {{address}} peut y donner accès à un agent."
+      "ownerOnlyUnknown": "Seule la personne qui a connecté {{address}} peut y donner accès à un agent.",
+      "voiceUnavailable": "Aucune IA n'est encore configurée pour apprendre ta façon d'écrire.",
+      "voiceTooFew": "Il n'y a pas encore assez d'e-mails envoyés par toi pour apprendre ton style. Envoies-en quelques autres et réessaie.",
+      "voiceFailed": "Impossible d'apprendre ta façon d'écrire cette fois. Réessaie dans un instant."
     },
     "join": {
       "linkClosed": "Ce lien ne fonctionne plus. Demandez-en un nouveau à la personne qui l'a envoyé.",

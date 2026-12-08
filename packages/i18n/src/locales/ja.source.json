@@ -41364,6 +41364,18 @@
   "errors.approval.alwaysUnavailable": {
     "value": "This request can't be approved for good. Approve just this one."
   },
+  "errors.approval.notEditable": {
+    "value": "This part of the request can't be edited. Change only the words shown."
+  },
+  "errors.approval.editInvalid": {
+    "value": "These edits can't be sent. Edit the text again and try once more."
+  },
+  "errors.approval.editEmpty": {
+    "value": "A field you edited is empty. Write something or undo the edit."
+  },
+  "errors.approval.editTooLong": {
+    "value": "A field you edited is too long. Shorten it and try again."
+  },
   "errors.mail.accountNotFound": {
     "value": "This mailbox is no longer connected. Connect it again in Connectors."
   },
@@ -41375,6 +41387,15 @@
   },
   "errors.mail.ownerOnlyUnknown": {
     "value": "Only the person who connected {{address}} can give an agent access to it."
+  },
+  "errors.mail.voiceUnavailable": {
+    "value": "There's no AI set up yet to learn your writing style."
+  },
+  "errors.mail.voiceTooFew": {
+    "value": "There aren't enough emails you sent to learn your style yet. Send a few more and try again."
+  },
+  "errors.mail.voiceFailed": {
+    "value": "Couldn't learn your writing style this time. Try again in a moment."
   },
   "errors.join.linkClosed": {
     "value": "This link no longer works. Ask whoever sent it for a new one."
