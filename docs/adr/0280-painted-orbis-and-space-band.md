@@ -58,7 +58,7 @@ Decision:
 2. **Kepler is the navigator's.** No color, world or custom color maps to Kepler's painting; only a look marked `navigator` does. The mark is drawn only, never stored: the apps set it for the right hand (`lookOf` on the web, `agentLook` on the phone, `RIGHT_HAND_DEFAULT`), and `normalizeAppearance` drops it before anything is saved. Kepler's own color still tints it.
 3. **Every new agent looks like no other.** `freshLook` gives a new agent a world and a color none of the workspace's agents wear while one is free, never teal (the navigator's) nor graphite.
 4. **Starter agents are Orbis.** The first areas' agents are named and painted as the Orbis (Vega, Orion, Cosmo, Nova, Argo, Lyra), each look carrying the world of its body. Agents already made keep their names and looks.
-5. **The launch stage.** The onboarding and the sign-in pages stand on one scene (`apps/web/src/components/launch/LaunchStage.tsx`), a sunrise seen from orbit: stars at three depths, the galaxy's band, a far moon, a planet's horizon with its sun breaking over the limb, a film's grain and vignette, and the cast floating around the question; still under reduced motion. The sun's light is drawn with gradients, never large blurred shadows (the GPU draws those in tiles, with visible seams). The step count stays in the question's own line. Pages that showed an anonymous Orbi as the host show the official mark (`OrbitHost`).
+5. **Orbit hosts its own pages.** Pages that showed an anonymous Orbi as the host (sign-in, links that open the app, pages that wait) show the official mark (`OrbitHost`), so nobody takes it for Kepler or another Orbi.
 
 ## Addendum, 2026-12-08: the whole family of 57, digital eyes on every one, an Orbi to pick
 

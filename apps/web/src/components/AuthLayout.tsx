@@ -4,15 +4,15 @@ import { Logo } from "@cyryx-orbit/ui";
 import { hasLightInk } from "@cyryx-orbit/ui/org-logo";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { LaunchStage } from "@/components/launch/LaunchStage";
+import { OrbitWindow } from "@/components/OrbitWindow";
 import { useWorkspaceAccent } from "@/lib/theme";
 import { LanguageSelect } from "./LanguageSelect";
 import "./auth.css";
 
 /**
- * Sign in, sign up and new password on the launch stage (ADR 0280 addendum of 2026-12-08): the logo and the language
- * on top (signed out: the next sign-in sends it), the product's line over the horizon and one calm question at a time
- * in a glass column under it. `languages={false}` for a signed-in screen in that
+ * Sign in, sign up and new password: a window onto a team's system on one side (`OrbitWindow`, the logo in its
+ * corner), one calm question at a time in a narrow column on the other, the language above it (signed out: the next
+ * sign-in sends it). On a phone the window is a band on top. `languages={false}` for a signed-in screen in that
  * look, already in the person's language.
  */
 export function AuthShell({ children, languages = true }: { children: ReactNode; languages?: boolean }) {
@@ -37,44 +37,36 @@ export function AuthFrame({
 }) {
   const { t } = useTranslation();
   return (
-    <LaunchStage
-      className={host ? "auth auth--host" : "auth"}
-      top={
-        <>
-          {host ? (
-            <span className="auth__logo">
-              <HostLockup host={host} />
-            </span>
-          ) : (
-            <Logo size={26} />
-          )}
-          {languages && (
-            <span className="auth__lang">
-              <LanguageSelect signedIn={false} align="end" />
-            </span>
-          )}
-        </>
-      }
-    >
+    <div className={host ? "auth auth--host" : "auth"}>
       {/* Signed out only: a `languages={false}` screen shows inside a workspace, whose shell paints its own accent. */}
       {host && languages && <HostAccent accent={host.accent} />}
-      <main className="auth__col">
-        {!host && (
-          <div className="auth__hero" aria-hidden="true">
-            <b>{t("auth.sky.title")}</b>
-            <span>{t("auth.sky.text")}</span>
-          </div>
+      <OrbitWindow
+        top={host ? undefined : <Logo size={24} />}
+        caption={{ title: t("auth.sky.title"), text: t("auth.sky.text") }}
+      />
+      <div className="auth__side">
+        {host && (
+          <span className="auth__logo">
+            <HostLockup host={host} />
+          </span>
         )}
-        <div className="auth__glass ls-glass">{children}</div>
-        {host?.poweredBy && (
-          <p className="auth__powered">
-            <a className="ac-link" href={DOCS_SITE}>
-              {t("auth.poweredBy")}
-            </a>
-          </p>
+        {languages && (
+          <span className="auth__lang">
+            <LanguageSelect signedIn={false} align="end" />
+          </span>
         )}
-      </main>
-    </LaunchStage>
+        <main className="auth__col">
+          {children}
+          {host?.poweredBy && (
+            <p className="auth__powered">
+              <a className="ac-link" href={DOCS_SITE}>
+                {t("auth.poweredBy")}
+              </a>
+            </p>
+          )}
+        </main>
+      </div>
+    </div>
   );
 }
 
