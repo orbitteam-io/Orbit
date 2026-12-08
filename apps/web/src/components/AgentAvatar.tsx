@@ -181,7 +181,12 @@ function LiveAgentAvatar({
     <Avatar
       kind="agent"
       state={state ?? (live === "idle" ? idle : live)}
-      appearance={appearance ?? lookOf(known ?? agent)}
+      appearance={
+        // A look given for a real agent (its editor's draft) is still its own: Kepler stays Kepler (ADR 0280).
+        appearance && !appearance.navigator && lookOf(known ?? agent)?.navigator
+          ? { ...appearance, navigator: true }
+          : (appearance ?? lookOf(known ?? agent))
+      }
       initials={dir.agentInitials(agentId)}
       presence={presence}
       moodKey={agentMoodKey(agentId)}

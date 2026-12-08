@@ -50,6 +50,7 @@ import {
   GroupHeading,
   Icon,
   Input,
+  normalizeAppearance,
   ProviderLogo,
   Switch,
 } from "@cyryx-orbit/ui";
@@ -523,7 +524,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
           <Button
             variant="primary"
             loading={update.isPending}
-            onClick={() => save({ appearance: look }, () => setLooking(false))}
+            onClick={() => save({ appearance: normalizeAppearance(look) }, () => setLooking(false))}
           >
             {t("common.save")}
           </Button>

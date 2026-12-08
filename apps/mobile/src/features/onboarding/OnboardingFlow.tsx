@@ -332,7 +332,7 @@ function FirstRunStep({ pushed }: { pushed: PushedStep | undefined }) {
 
   const loadFailed = settings.error ?? agents.error;
   const keplerName = kepler?.name ?? RIGHT_HAND_DEFAULT.name;
-  const keplerLook = { ...agentLook(kepler ?? RIGHT_HAND_DEFAULT), id: kepler?.id ?? "right-hand" };
+  const keplerLook = { ...agentLook(kepler ?? RIGHT_HAND_DEFAULT), navigator: true, id: kepler?.id ?? "right-hand" };
   // Nothing destroys on screen: until a workspace is set up these are the only screens, so the way out of the account
   // is one quiet "Sair", which offers Sair and, in red, Apagar conta in the system's list (a person must always reach
   // deleting their account, App Store 5.1.1(v); the web's first run takes it from there).
@@ -409,7 +409,12 @@ function FirstRunStep({ pushed }: { pushed: PushedStep | undefined }) {
   const crew =
     step === "team" || step === "plan"
       ? [
-          { id: keplerLook.id, appearance: keplerLook, ...(working ? { mode: "run" as const } : {}) },
+          {
+            id: keplerLook.id,
+            appearance: keplerLook,
+            builtin: "right_hand",
+            ...(working ? { mode: "run" as const } : {}),
+          },
           ...(team.length > 0 ? team : (chosen?.team.agents ?? [])).map((a) => ({
             id: a.handle,
             appearance: a.appearance,

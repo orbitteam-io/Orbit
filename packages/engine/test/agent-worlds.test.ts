@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { createAgent } from "../src/agents.js";
+import { createAgent, listAgents } from "../src/agents.js";
 import { freshLook } from "../src/appearance.js";
 import { setup } from "./fixtures.js";
 
@@ -19,4 +19,19 @@ test("each new agent gets a world the team does not wear yet, and a chosen look 
   const chosen = await freshLook(f.db, f.org.id, "gil", { color: "rose", eyes: "happy", accessory: "crown" } as never);
   expect(chosen).toMatchObject({ color: "rose", eyes: "happy", accessory: "crown" });
   expect(worlds.has(chosen.world as string)).toBe(false);
+});
+
+// ADR 0280 addendum of 2026-12-08: new agents also take a color nobody wears while one is free, never the navigator's teal.
+test("new agents take colors nobody wears yet, never teal", async () => {
+  const f = await setup();
+  const worn = new Set<string>();
+  for (const a of await listAgents(f.db, f.owner.id, f.org.id)) worn.add(a.appearance?.color ?? "sky");
+  const colors: string[] = [];
+  for (const name of ["Ana", "Talia", "Cyrus", "Hydra"]) {
+    const agent = await createAgent(f.db, f.owner.id, f.org.id, { name, handle: name.toLowerCase() }, MODEL);
+    colors.push(agent.appearance?.color as string);
+  }
+  expect(colors).not.toContain("teal");
+  expect(new Set(colors).size).toBe(colors.length);
+  for (const c of colors) expect(worn.has(c)).toBe(false);
 });

@@ -108,10 +108,17 @@ export function agentFrame(
   // The paintings start decoding with the first face drawn, so no face draws the earlier planet while they come.
   loadPaintedOrbis();
   const color = typeof agent.color === "string" ? agent.color : undefined;
-  // A painted Orbi (ADR 0280) is the painting alone: no accessory, satellite or zz, and its tile is a smooth night,
-  // not the drawn planet's pixel sky. Those stay only where no painting can come.
-  const paintedLook = paintedReady(color) || paintedPending(color);
-  const accessory = !paintedLook && agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined;
+  // A painted Orbi (ADR 0280): its world picks the body, its color tints it, its eyes rest their own way and it wears
+  // its accessory; no satellite or zz, and its tile is a smooth night, not the drawn planet's pixel sky.
+  const painted = {
+    color,
+    world: agent.world,
+    eyes: agent.eyes,
+    accessory: agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined,
+    navigator: agent.navigator,
+  };
+  const paintedLook = paintedReady(painted) || paintedPending(painted);
+  const accessory = agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined;
   const box = frame ? framedLayout(size, Boolean(accessory)) : agentLayout(size, Boolean(accessory));
   const rec = new RecordingContext();
   if (frame && extra?.sky !== false) {
@@ -120,7 +127,7 @@ export function agentFrame(
   }
   // Away on a routine: the frame keeps its sky and waits for it.
   if (frame && extra?.bodyless) return compile(rec.commands);
-  const base = poseFor(mode, t, seed, reduced, orbiWayOf(color));
+  const base = poseFor(mode, t, seed, reduced, orbiWayOf(painted));
   const looked = extra?.gaze ? { ...base, ...GAZE[extra.gaze] } : base;
   const px = extra?.px ?? 1;
   // Moving, the surface sways as the planet turns, and at work the body floats up and down a little (the web's
@@ -149,7 +156,7 @@ export function agentFrame(
     box.x * px,
     (box.y - lift * box.inner) * px,
     box.inner * px,
-    { color, pose, sleeping: mode === "sleep", working: mode === "run" || mode === "think", size: "s" },
+    { ...painted, pose, sleeping: mode === "sleep", working: mode === "run" || mode === "think", size: "s" },
     () =>
       drawAgent(asCtx(rec), box.x * px, (box.y - lift * box.inner) * px, box.inner * px, {
         color: agent.color,

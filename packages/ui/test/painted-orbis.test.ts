@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { AGENT_WORLDS } from "@cyryx-orbit/tokens/look";
 import {
   drawOrbi,
   drawPainted,
@@ -8,6 +9,7 @@ import {
   ORBI_NAMES,
   ORBI_WAYS,
   orbiOf,
+  orbiTint,
   orbiWayOf,
   paintedLoaded,
   paintedPending,
@@ -22,8 +24,9 @@ import { FADE_SECONDS, SCENE_SECONDS, SPACE_SCENES, sceneOrder, scenesAt } from 
 afterEach(() => setPaintedLoader(null));
 
 describe("painted Orbis (ADR 0280)", () => {
-  test("each agent color has its own painting, amber borrowing Nova's and graphite Cosmo's", () => {
-    expect(orbiOf("teal")).toBe("kepler");
+  test("each agent color has its own painting, amber borrowing Nova's and graphite Cosmo's; teal is never Kepler's", () => {
+    // Kepler's painting is the navigator's alone (owner's decision, ADR 0280 addendum of 2026-12-08).
+    expect(orbiOf("teal")).toBe("argo");
     expect(orbiOf("sky")).toBe("argo");
     expect(orbiOf("violet")).toBe("vega");
     expect(orbiOf("green")).toBe("lyra");
@@ -33,6 +36,19 @@ describe("painted Orbis (ADR 0280)", () => {
     expect(orbiOf("graphite")).toBe("cosmo");
     // No color is the default sky.
     expect(orbiOf(undefined)).toBe("argo");
+  });
+
+  test("Kepler only for the navigator; the world picks the body, the color tints it", () => {
+    expect(orbiOf({ color: "teal", navigator: true })).toBe("kepler");
+    expect(orbiOf({ color: "sky", world: "moon", navigator: true })).toBe("kepler");
+    for (const w of AGENT_WORLDS) expect(orbiOf({ color: "teal", world: w })).not.toBe("kepler");
+    // Every non-Kepler painting is some world's, so the world row shows them all.
+    const bodies = new Set(AGENT_WORLDS.map((w) => orbiOf({ world: w })));
+    expect([...bodies].sort()).toEqual(["argo", "cosmo", "lyra", "nova", "orion", "vega"]);
+    expect(orbiOf({ color: "sky", world: "bands" })).toBe("vega");
+    // Two colors on one body never look the same.
+    expect(orbiTint({ color: "green", world: "ring" })).not.toBe(orbiTint({ color: "rose", world: "ring" }));
+    expect(orbiTint({ color: "sky", world: "ring" })).toBeNull();
   });
 
   test("a custom color goes to the nearest hue, a grey one to Cosmo", () => {

@@ -85,7 +85,7 @@ describe("the agent the work step makes (areaAgentInput)", () => {
     const input = areaAgentInput(pt, "support", "Acme");
     expect(input).toEqual({
       area: "support",
-      name: "Ida",
+      name: "Vega",
       role: "Atendimento",
       instructions: pt("onboarding.areas.list.support.instructions"),
       appearance: FIRST_AREAS.support.look,
@@ -97,7 +97,7 @@ describe("the agent the work step makes (areaAgentInput)", () => {
 
   test("the workspace's name in what it does", () => {
     const input = areaAgentInput(pt, "marketing", "Acme");
-    expect(input.name).toBe("Gaia");
+    expect(input.name).toBe("Nova");
     expect(input.instructions).toContain("o que falam da Acme na internet");
     expect(input.task).toContain("o que falaram da Acme na internet");
   });

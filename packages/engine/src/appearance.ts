@@ -114,8 +114,8 @@ export async function setAgentAppearance(
   return updated;
 }
 
-/** The colors a fresh look takes (graphite only when every other is worn). */
-const FRESH_COLORS = AGENT_LOOK.colors.filter((c) => c !== "graphite");
+/** The colors a fresh look takes: never teal, the navigator's (ADR 0280), nor graphite. */
+const FRESH_COLORS = AGENT_LOOK.colors.filter((c) => c !== "graphite" && c !== "teal");
 
 const seedHash = (text: string) =>
   [...text].reduce((h, c) => Math.imul(h ^ (c.codePointAt(0) ?? 0), 16777619) >>> 0, 2166136261);
@@ -131,13 +131,15 @@ async function wornLooks(db: Database, orgId: string) {
     .where(and(eq(agents.orgId, orgId), isNull(agents.deletedAt), isNull(agents.archivedAt)));
   const worlds = new Set<string>();
   const pairs = new Set<string>();
+  const colors = new Set<string>();
   for (const { appearance } of rows) {
     const color = appearance?.color ?? "sky";
     const world = appearance?.world ?? COLOR_WORLD[color] ?? "ring";
     worlds.add(world);
+    colors.add(color);
     pairs.add(`${color}|${world}`);
   }
-  return { worlds, pairs };
+  return { worlds, pairs, colors };
 }
 
 /** The world a preset color draws without one of its own (`PLANET_KINDS` in the agent engine). */
@@ -153,9 +155,11 @@ const COLOR_WORLD: Record<string, string> = {
 };
 
 /**
- * A look no agent of the workspace wears yet, so two agents never look alike: the default look on a world none of
- * them is, else a color-and-world pair nobody has; `given` keeps what was chosen (its color, eyes, accessory) and only adds the
- * world. Picked from `seed` (the agent's handle), so the same workspace and name give the same look.
+ * A look no agent of the workspace wears yet, so two agents never look alike: a world none of them is, in a color none
+ * of them wears (the default color first), else a color-and-world pair nobody has; `given` keeps what was chosen (its
+ * color, eyes, accessory) and only adds the world. Picked from `seed` (the agent's handle), so the same workspace and
+ * name give the same look. Never teal, the navigator's (Kepler's), nor the grey graphite (ADR 0280 addendum of
+ * 2026-12-08).
  */
 export async function freshLook(
   db: Database,
@@ -163,12 +167,14 @@ export async function freshLook(
   seed: string,
   given?: AgentAppearance | null,
 ): Promise<AgentAppearance> {
-  const { worlds, pairs } = await wornLooks(db, orgId);
+  const { worlds, pairs, colors: worn } = await wornLooks(db, orgId);
   const h = seedHash(seed);
   const rotate = <T>(list: readonly T[], by: number) => list.map((_, i) => list[(i + by) % list.length] as T);
-  // The default color first: a new agent changes color only once every world is worn.
+  // The default color first, then a color nobody wears yet, so two new agents never share one while any is free.
   const others = FRESH_COLORS.filter((c) => c !== "sky");
-  const colors: AgentAppearance["color"][] = given ? [given.color] : ["sky", ...rotate(others, h % others.length)];
+  const order: AgentAppearance["color"][] = ["sky", ...rotate(others, h % others.length)];
+  const free = order.filter((c) => !worn.has(c));
+  const colors: AgentAppearance["color"][] = given ? [given.color] : [...free, ...order.filter((c) => worn.has(c))];
   const allWorlds = rotate(AGENT_LOOK.worlds, (h >>> 5) % AGENT_LOOK.worlds.length);
   const unworn = allWorlds.filter((w) => !worlds.has(w));
   let color = colors[0] ?? "sky";

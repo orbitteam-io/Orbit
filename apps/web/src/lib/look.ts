@@ -1,10 +1,20 @@
 import { BLANK_LOOK } from "@cyryx-orbit/client/lib/new-agent";
+import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
 import { type AgentAppearance, accessoryTop, type FullLook, normalizeAppearance } from "@cyryx-orbit/ui";
 import type { CSSProperties } from "react";
 
-/** An agent's look for `<Avatar appearance>` (unknown values fall back to the default). */
-export const lookOf = (agent: { appearance?: unknown } | undefined | null): AgentAppearance | undefined =>
-  agent?.appearance ? normalizeAppearance(agent.appearance) : undefined;
+/**
+ * An agent's look for `<Avatar appearance>` (unknown values fall back to the default). The right hand's is marked as the
+ * navigator's, so it alone wears Kepler's painting (ADR 0280).
+ */
+export const lookOf = (
+  agent: { appearance?: unknown; builtin?: string | null } | undefined | null,
+): AgentAppearance | undefined => {
+  const navigator = isRightHand(agent as Parameters<typeof isRightHand>[0]);
+  if (!agent?.appearance) return navigator ? { navigator } : undefined;
+  const look = normalizeAppearance(agent.appearance);
+  return navigator ? { ...look, navigator } : look;
+};
 
 /**
  * Every part of a look, the blank one's where it has none (the editors need them all). A look with no world keeps none,
@@ -15,6 +25,8 @@ export const fullLook = (a: AgentAppearance | undefined): FullLook => ({
   eyes: a?.eyes ?? BLANK_LOOK.eyes,
   accessory: a?.accessory ?? BLANK_LOOK.accessory,
   ...(a?.world ? { world: a.world } : {}),
+  // Kepler's editor keeps it Kepler (ADR 0280); never saved (`normalizeAppearance` drops it).
+  ...(a?.navigator ? { navigator: true } : {}),
 });
 
 /**

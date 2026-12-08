@@ -38,6 +38,8 @@ export interface AgentLook {
   accessory?: AgentAccessory;
   /** Its world (ocean, lava, rings…); without one it draws its color's. */
   world?: AgentWorld;
+  /** Drawn only, never stored: the right hand, Kepler, the one agent that wears Kepler's painting (ADR 0280). */
+  navigator?: boolean;
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown): T | undefined =>
@@ -48,7 +50,7 @@ export const colorOf = (v: unknown): AgentColor | undefined =>
   pick(AGENT_COLORS, v) ?? (isHexColor(v) ? (v.toLowerCase() as AgentColor) : undefined);
 
 /** The look the engine draws: only known values (the backend's allow-list), else the default agent. */
-export function agentLook(agent: { appearance?: unknown } | null | undefined): AgentLook {
+export function agentLook(agent: { appearance?: unknown; builtin?: string | null } | null | undefined): AgentLook {
   const raw = agent?.appearance;
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const accessory = pick(AGENT_ACCESSORIES, o.accessory);
@@ -58,6 +60,7 @@ export function agentLook(agent: { appearance?: unknown } | null | undefined): A
     eyes: pick(AGENT_EYES, o.eyes) ?? "round",
     ...(accessory && accessory !== "none" ? { accessory } : {}),
     ...(world ? { world } : {}),
+    ...(agent?.builtin === "right_hand" ? { navigator: true } : {}),
   };
 }
 
