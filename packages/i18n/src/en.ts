@@ -21464,7 +21464,7 @@ export const en = {
       instagramTaken: "This Instagram account is already linked to another Orbit account.",
       /** Instagram: someone with no link wrote, at most once a day. In English: the sender isn't known. */
       instagramIntro:
-        "Hi! To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram.",
+        "Hi. To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram.",
       /** Instagram: the person wrote stop and the link ended. */
       instagramStopped: "Unlinked. You won't get messages from Orbit here anymore.",
       /** A voice note sent from an outside chat surface had no words to post; the line goes back out there. */

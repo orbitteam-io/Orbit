@@ -21092,7 +21092,7 @@
       "instagramLinked": "C'est lié. Écris ici quand tu veux pour parler à {{assistant}}. Écris stop pour délier.",
       "instagramCodeGone": "Ce code est faux ou a expiré. Crée-en un nouveau dans Orbit et renvoie-le.",
       "instagramTaken": "Ce compte Instagram est déjà lié à un autre compte Orbit.",
-      "instagramIntro": "Salut ! Pour parler ici avec ton assistant Orbit, ouvre Orbit, puis Paramètres › Notifications › Instagram.",
+      "instagramIntro": "Salut. Pour parler ici avec ton assistant Orbit, ouvre Orbit, puis Paramètres › Notifications › Instagram.",
       "instagramStopped": "Délié. Tu ne recevras plus de messages d'Orbit ici.",
       "surfaceVoiceDropped": "Je n'ai pas compris ce message vocal. Tu peux le renvoyer ou l'écrire ?",
       "done": "C'est fait.",

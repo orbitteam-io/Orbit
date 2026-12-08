@@ -19734,7 +19734,7 @@
       "instagramLinked": "연결됐어요. {{assistant}}와 이야기하려면 언제든 여기에 쓰세요. 연결을 해제하려면 stop이라고 쓰세요.",
       "instagramCodeGone": "코드가 틀렸거나 만료됐어요. Orbit에서 새 코드를 만들어 다시 보내세요.",
       "instagramTaken": "이 Instagram 계정은 이미 다른 Orbit 계정에 연결되어 있어요.",
-      "instagramIntro": "안녕하세요! 여기서 Orbit 어시스턴트와 이야기하려면 Orbit을 열고 설정 › 알림 › Instagram(으)로 가세요.",
+      "instagramIntro": "안녕하세요. 여기서 Orbit 어시스턴트와 이야기하려면 Orbit을 열고 설정 › 알림 › Instagram(으)로 가세요.",
       "instagramStopped": "연결을 해제했어요. 이제 여기서 Orbit 메시지를 받지 않아요.",
       "surfaceVoiceDropped": "그 음성 메시지를 알아듣지 못했어요. 다시 보내거나 글로 써 주실래요?",
       "done": "완료했어요.",

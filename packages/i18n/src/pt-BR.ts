@@ -21218,7 +21218,7 @@ export const ptBR = {
       instagramCodeGone: "Esse código está errado ou venceu. Gere um novo no Orbit e mande de novo.",
       instagramTaken: "Este Instagram já está vinculado a outra conta do Orbit.",
       instagramIntro:
-        "Oi! Para falar com o assistente do Orbit aqui, abra o Orbit, depois Configurações › Notificações › Instagram.",
+        "Oi. Para falar com o assistente do Orbit aqui, abra o Orbit, depois Configurações › Notificações › Instagram.",
       instagramStopped: "Desvinculado. Você não vai mais receber mensagens do Orbit aqui.",
       surfaceVoiceDropped: "Não consegui entender esse áudio. Pode mandar de novo ou escrever?",
       done: "Pronto.",

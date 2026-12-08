@@ -19818,7 +19818,7 @@
       "instagramLinked": "已关联。随时在这里留言即可与 {{assistant}} 对话。写 stop 可取消关联。",
       "instagramCodeGone": "这个代码有误或已过期。请在 Orbit 中生成新代码后再发送。",
       "instagramTaken": "这个 Instagram 账号已关联到另一个 Orbit 账号。",
-      "instagramIntro": "你好！要在这里与你的 Orbit 助手对话，请打开 Orbit，然后进入 设置 › 通知 › Instagram。",
+      "instagramIntro": "你好。要在这里与你的 Orbit 助手对话，请打开 Orbit，然后进入 设置 › 通知 › Instagram。",
       "instagramStopped": "已取消关联。你将不再在这里收到 Orbit 的消息。",
       "surfaceVoiceDropped": "我没听清那条语音消息。可以再发一次，或者打字告诉我吗？",
       "done": "完成。",
