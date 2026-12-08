@@ -1155,7 +1155,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
 
   test("a server that can't connect Gmail at all: no Gmail row to click", async () => {
     await open(settingUp({ area: "support" }), "/onboarding", 14, { composio: false, imap: false, presets: [] });
-    expect(heading()).toBe("Ida, do atendimento");
+    expect(heading()).toBe("Vega, do atendimento");
     expect(appRows()).toEqual([]);
   });
 

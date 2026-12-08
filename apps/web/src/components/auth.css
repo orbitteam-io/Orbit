@@ -1,85 +1,83 @@
-/* Sign in / sign up on the launch stage (components/launch): the product's line over the horizon, one calm question at
-   a time in the glass under it. */
-.auth .ls__stage {
-  align-items: center;
+/* Sign in / sign up: a window onto the team's system on one side, one calm question at a time on the other */
+.auth {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh with a vh fallback for older browsers */
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  background: var(--bg);
+}
+.auth > .ow {
+  position: sticky;
+  top: 12px;
+  height: calc(100vh - 24px);
+  /* biome-ignore lint/suspicious/noDuplicateProperties: dvh with a vh fallback for older browsers */
+  height: calc(100dvh - 24px);
+  margin: 12px 0 12px 12px;
+}
+.auth__side {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  padding: 96px clamp(24px, 7vw, 120px) 48px;
 }
 .auth__logo {
-  display: flex;
-  align-items: center;
+  position: absolute;
+  top: 24px;
+  left: 28px;
 }
 .auth__lang {
-  position: relative;
+  position: absolute;
   z-index: 6;
+  top: 18px;
+  right: 20px;
 }
 .auth__col {
   width: 100%;
   max-width: 460px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
+  margin: auto 0;
 }
-.auth__hero {
-  display: grid;
-  gap: 6px;
-  text-align: center;
-  color: var(--ls-ink);
-}
-.auth__hero b {
-  font-size: clamp(26px, 3.2vw, 34px);
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.auth__hero span {
-  color: var(--ls-ink-2);
-  font-size: 15px;
-  text-wrap: balance;
-}
-.auth__glass {
-  padding: 28px;
-}
-/* Over deep space the language picker is glass, as the logo across from it is light. */
-.auth:not(.auth--host) .auth__lang .ac-select__trigger {
-  color: var(--ls-ink);
-  background: var(--ls-glass);
-  border-color: var(--ls-glass-edge);
-  box-shadow: none;
-}
-/* Inside the glass the question needs no card of its own. */
-.auth__glass .auth__bubble {
-  padding: 0;
-  background: none;
-  box-shadow: none;
-  border-radius: 0;
-}
-/* Orbit itself speaking: the official mark, its orbit turning while something works. */
-.orbit-host {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .orbit-host[data-state="writing"] .ac-logo {
-    animation: orbit-host-think 1.6s ease-in-out infinite;
-  }
-}
-@keyframes orbit-host-think {
-  50% {
-    transform: translateY(-2px) rotate(-6deg);
-    filter: drop-shadow(0 0 10px rgb(255 59 54 / 0.55));
-  }
-}
+/* A phone, or a narrow window: the system is a band on top, the question under it. */
 @media (max-width: 760px) {
-  .auth .ls__stage {
-    align-items: start;
-    padding-top: 12px;
+  .auth {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 240px auto;
+    align-content: start;
   }
-  .auth__glass {
-    padding: 22px 20px;
+  .auth > .ow {
+    position: relative;
+    top: 0;
+    height: auto;
+    margin: 8px 8px 0;
   }
-  .auth__hero b {
-    font-size: 24px;
+  /* The language rides the band's corner. */
+  .auth__side {
+    position: static;
+    padding: 32px 16px;
+  }
+  .auth__lang {
+    top: 20px;
+    right: 20px;
+  }
+  /* Over the band's deep space the picker is light, as the logo across from it is, and on the logo's middle (the band
+     8px down, the logo 20px into it and 36px tall; the picker 32px). */
+  .auth:not(.auth--host) .auth__lang {
+    top: 30px;
+  }
+  .auth:not(.auth--host) .auth__lang .ac-select__trigger {
+    color: #f3f2ee;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.16);
+    box-shadow: none;
+  }
+  .auth:not(.auth--host) .auth__lang .ac-select__trigger:hover {
+    background: rgba(255, 255, 255, 0.14);
+  }
+  .auth--host .auth__side {
+    position: relative;
+    padding-top: 24px;
   }
 }
 .auth__form {
@@ -394,15 +392,26 @@ html:not([data-pointer]) .auth__quiet:focus-visible {
   color: var(--ink-muted);
 }
 @media (max-width: 560px) {
+  .auth__logo {
+    left: 16px;
+  }
   .auth__title {
     font-size: 19px;
   }
 }
 
-/* A registered host's look (ADR 0194): its lockup in the stage's top bar, clear of the language on the right. */
+/* A registered host's look (ADR 0194). Its lockup stays in the flow, clear of the language on the right, so a long name
+   wraps above the column, never over it: under a one-line lockup the column still starts 96 from the top (80 on a
+   phone). */
+/* The side stacks the lockup over the column (the side is a row for the product's own look, whose logo floats). */
+.auth--host .auth__side {
+  flex-direction: column;
+  padding-top: 24px;
+}
 .auth--host .auth__logo {
-  min-width: 0;
-  max-width: calc(100% - 200px);
+  position: static;
+  align-self: stretch;
+  padding: 0 192px 44px 12px;
 }
 .auth__host-logo {
   display: block;
@@ -436,7 +445,7 @@ html:not([data-pointer]) .auth__quiet:focus-visible {
   font-weight: 600;
   line-height: 28px;
   letter-spacing: -0.01em;
-  color: var(--ls-ink, var(--ink));
+  color: var(--ink);
   overflow-wrap: anywhere;
 }
 /* "Powered by Orbit": one quiet line under the form. */
@@ -449,6 +458,11 @@ html:not([data-pointer]) .auth__quiet:focus-visible {
 }
 .auth__powered .ac-link {
   color: inherit;
+}
+@media (max-width: 560px) {
+  .auth--host .auth__logo {
+    padding: 0 184px 28px 0;
+  }
 }
 
 /* The line under every sign-in: which server it signs in to (ADR 0158), the place in the ink, then Trocar. */
@@ -585,8 +599,20 @@ html:not([data-pointer]) .auth__quiet:focus-visible {
   overflow-wrap: anywhere;
   user-select: text;
 }
-
-/* The desktop app on a Mac: sign-in's bar (the logo and the language) sits under the window's buttons. */
-html[data-desktop="mac"]:not([data-fullscreen]) .auth > .ls__top {
-  padding-top: calc(var(--titlebar-h) + 12px);
+/* Orbit itself speaking: the official mark, its orbit turning while something works. */
+.orbit-host {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-host[data-state="writing"] .ac-logo {
+    animation: orbit-host-think 1.6s ease-in-out infinite;
+  }
+}
+@keyframes orbit-host-think {
+  50% {
+    transform: translateY(-2px) rotate(-6deg);
+    filter: drop-shadow(0 0 10px rgb(255 59 54 / 0.55));
+  }
 }

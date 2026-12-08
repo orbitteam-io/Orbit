@@ -1,22 +1,41 @@
 /*
- * The onboarding's frame (Shell.tsx) on the launch stage: the top bar, one glass box over the planet's horizon with
- * what the crew says over it, and the headers a box may have (the apps a team works in, the team's sky, its photo).
- * Unlayered, so these win over the kit's base layer.
+ * The onboarding's frame (Shell.tsx): the page's sky on top, the top bar, one box in the middle with the team standing
+ * on its top edge, and the headers a box may have (the apps a team works in, the team's sky, its photo). Unlayered, so
+ * these win over the kit's base layer.
  */
 
-/* ---------- the page: the launch stage (components/launch), the question in glass over its horizon ---------- */
+/* ---------- the page: the window onto the team's system on the left, the steps on the right ---------- */
 .onbw {
-  --onb-top: 24px;
-  --onb-bottom: 32px;
-  /* The page grows with its step and scrolls as a document, never sideways. */
+  position: relative;
+  isolation: isolate;
   min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1fr);
   overflow-x: clip;
   /* Clear the notch (viewport-fit=cover). */
   padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  background: var(--bg);
+  color: var(--ink);
+}
+.onbw > .ow {
+  position: sticky;
+  top: 12px;
+  height: calc(100dvh - 24px);
+  margin: 12px 0 12px 12px;
+}
+.onbw__side {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
 }
 .onbw__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
   height: 56px;
-  padding-block: 0;
+  padding: 0 20px;
 }
 .onbw__top-start {
   display: flex;
@@ -24,8 +43,8 @@
   gap: var(--space-1);
   min-width: 0;
 }
-.onbw .ls__top .ac-logo {
-  color: var(--ls-ink);
+.onbw__top .ac-logo {
+  color: inherit;
 }
 .onbw__me {
   flex: none;
@@ -40,104 +59,142 @@
   cursor: pointer;
 }
 .onbw__me:hover {
-  background: var(--ls-glass);
+  background: var(--plate);
 }
 html:not([data-pointer]) .onbw__me:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
-.onbw .ls__stage {
-  align-items: start;
-  padding-top: var(--onb-top);
+/*
+ * The box's top stays in one place on every step (ADR 0264, addendum of 2026-11-27): room under the top bar for who
+ * stands on it, and who does stands over it, out of the flow, its feet on the edge.
+ */
+.onbw {
+  --onb-top: 104px;
+}
+.onbw__stage {
+  --onb-bottom: 32px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: var(--onb-top) 16px var(--onb-bottom);
 }
 .onbw__col {
   position: relative;
-  width: min(500px, 100%);
+  width: min(480px, 100%);
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 .onbw__col[data-wide] {
-  width: min(780px, 100%);
+  width: min(760px, 100%);
 }
-/* What the speaker says: a line over the box, its face and name first, as a call from the crew in orbit. */
-.onbw__say {
-  align-self: center;
+/* Their feet 6px into the box's edge, over it. */
+.onbw__ground {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 6px);
+  z-index: 1;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  max-width: 100%;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+}
+.onbw__cast {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+}
+.onbw__agent {
+  position: relative;
+  display: block;
+  flex: none;
+}
+.onbw__agent .ac-avatar {
+  width: 48px;
+  height: 48px;
+}
+.onbw__agent[data-lead] .ac-avatar {
+  width: 64px;
+  height: 64px;
+}
+.onbw__cast[data-awake] .onbw__agent {
+  animation: team-hop 0.52s var(--spring) both;
+  animation-delay: calc(var(--i) * 0.12s + 0.2s);
+}
+.onbw__cast .team-scene__trail,
+.onbw__cast .connect-scene__marks {
+  align-self: center;
+}
+.onbw__cast .connect-scene__marks {
+  display: flex;
+}
+.onbw__cast .connect-scene__marks > .team-scene__mark {
+  width: 40px;
+  height: 40px;
+  animation: none;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 6px 18px -8px rgb(0 0 0 / 0.35);
+}
+.onbw__cast .connect-scene__marks > .team-scene__mark + .team-scene__mark {
+  margin-inline-start: calc(-1 * var(--space-2));
+}
+/* On the page's own ground the trail and its walk take the ink, not the sky's white. */
+.onbw__cast .team-scene__trail i {
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  animation-name: onbw-walk;
+}
+.onbw__cast .team-scene__trail[data-state="done"] i {
+  background: color-mix(in srgb, var(--ink) 70%, transparent);
+  animation: none;
+}
+@keyframes onbw-walk {
+  0% {
+    background: color-mix(in srgb, var(--ink) 80%, transparent);
+  }
+  14% {
+    background: color-mix(in srgb, var(--ink) 45%, transparent);
+  }
+  28%,
+  100% {
+    background: color-mix(in srgb, var(--ink) 16%, transparent);
+  }
+}
+/* The page's main region: the box, under the cast. */
+.onbw__main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+/* What the right hand says, over its head and what it wears there (`--reach`, its face's), the cut corner pointing
+   down at it. */
+.onbw__say {
+  position: absolute;
+  bottom: calc(100% * (1 + var(--reach, 0)) + 6px);
+  left: 58%;
+  display: block;
+  width: max-content;
+  max-width: 280px;
   margin: 0;
-  padding: 6px 14px 6px 6px;
-  border-radius: 999px;
-  background: var(--ls-glass);
-  border: 1px solid var(--ls-glass-edge);
-  backdrop-filter: blur(16px);
-  color: var(--ls-ink-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) var(--radius-xs);
+  background: var(--raised);
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.5);
+  color: var(--ink);
   font-size: 13.5px;
-  line-height: 1.35;
+  line-height: 1.38;
   text-wrap: pretty;
   overflow-wrap: anywhere;
   transition:
     opacity 0.3s var(--out),
     transform 0.3s var(--out);
 }
-.onbw__say b {
-  flex: none;
-  color: var(--ls-ink);
-  font-weight: 650;
-}
-.onbw__say .ac-avatar {
-  flex: none;
-  width: 24px;
-  height: 24px;
-}
 @starting-style {
   .onbw__say {
     opacity: 0;
     transform: translateY(6px);
-  }
-}
-/* The person's AIs being reached: their marks at the end of a trail, over the box. */
-.onbw__marks {
-  align-self: center;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.onbw__marks .connect-scene__marks {
-  display: flex;
-}
-.onbw__marks .connect-scene__marks > .team-scene__mark {
-  width: 40px;
-  height: 40px;
-  animation: none;
-  box-shadow:
-    0 0 0 1px var(--ls-glass-edge),
-    0 6px 18px -8px rgb(0 0 0 / 0.35);
-}
-.onbw__marks .connect-scene__marks > .team-scene__mark + .team-scene__mark {
-  margin-inline-start: calc(-1 * var(--space-2));
-}
-.onbw__marks .team-scene__trail i {
-  background: color-mix(in srgb, var(--ls-orbit) 30%, transparent);
-  animation-name: onbw-walk;
-}
-.onbw__marks .team-scene__trail[data-state="done"] i {
-  background: var(--ls-orbit);
-  animation: none;
-}
-@keyframes onbw-walk {
-  0% {
-    background: var(--ls-orbit);
-  }
-  14% {
-    background: color-mix(in srgb, var(--ls-orbit) 60%, transparent);
-  }
-  28%,
-  100% {
-    background: color-mix(in srgb, var(--ls-orbit) 30%, transparent);
   }
 }
 
@@ -151,12 +208,14 @@ html:not([data-pointer]) .onbw__me:focus-visible {
   --dialog-pad: 28px;
   width: 100%;
   min-width: 0;
-  max-height: max(480px, calc(100dvh - 64px - var(--onb-top) - var(--onb-bottom, 32px) - 18vh));
+  max-height: max(480px, calc(100dvh - var(--onb-bar, 56px) - var(--onb-top) - var(--onb-bottom, 32px)));
   display: flex;
   flex-direction: column;
   /* The scroll inside keeps to the rounded corners. */
   overflow: hidden;
-  color: var(--ls-ink, var(--ink));
+  border-radius: var(--radius-section);
+  background: var(--surface-raised);
+  box-shadow: var(--e2);
   font-size: 15px;
   line-height: 22px;
 }
@@ -183,10 +242,10 @@ html:not([data-pointer]) .onbw__me:focus-visible {
 .onbx__title {
   margin: 0;
   outline: none;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 650;
-  line-height: 34px;
-  letter-spacing: -0.03em;
+  line-height: 30px;
+  letter-spacing: -0.015em;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
@@ -592,16 +651,66 @@ html:not([data-pointer]) .onbx__back:focus-visible {
   height: 34px;
 }
 
-/* ---------- a phone: the same glass at full width, 16px from the edges, the orbit higher behind it ---------- */
+/* ---------- a phone: the same box at full width, 16px from the edges ---------- */
+@media (max-width: 960px) {
+  .onbw {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .onbw {
+    grid-template-rows: auto auto 1fr;
+    align-content: start;
+  }
+  /* The top bar first, then the window as a band, then the step. */
+  .onbw__side {
+    display: contents;
+  }
+  .onbw__top {
+    order: -1;
+  }
+  .onbw > .ow {
+    position: relative;
+    top: 0;
+    height: 220px;
+    margin: 0 12px;
+  }
+}
 @media (max-width: 560px) {
-  .onbw .ls__top {
+  .onbw > .ow {
+    height: 180px;
+  }
+  .onbw__top {
     height: calc(52px + env(safe-area-inset-top, 0px));
     padding: env(safe-area-inset-top, 0px) 16px 0;
   }
   .onbw {
-    --onb-top: 8px;
+    --onb-top: 76px;
+    --onb-bar: calc(52px + env(safe-area-inset-top, 0px));
+  }
+  .onbw__stage {
+    --onb-bottom: 32px;
+  }
+  .onbw__agent .ac-avatar {
+    width: 40px;
+    height: 40px;
+  }
+  .onbw__agent[data-lead] .ac-avatar {
+    width: 52px;
+    height: 52px;
+  }
+  /* With the AI's marks after them, only the first two fit beside the trail. */
+  .onbw__cast:has(.team-scene__trail) .onbw__agent:nth-child(n + 3) {
+    display: none;
+  }
+  .onbw__cast .team-scene__trail i:nth-child(n + 4) {
+    display: none;
+  }
+  /* The team at the box's start, so the bubble has the width of the screen beside it. */
+  .onbw__ground {
+    justify-content: flex-start;
+    padding-inline: 20px;
   }
   .onbw__say {
+    max-width: 210px;
     font-size: 13px;
   }
   .onbx {
@@ -660,7 +769,8 @@ html:not([data-pointer]) .onbx__back:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .onbw__marks .team-scene__trail i {
+  .onbw__cast[data-awake] .onbw__agent,
+  .onbw__cast .team-scene__trail i {
     animation: none;
   }
   @starting-style {
