@@ -50429,7 +50429,7 @@
     "value": "This Instagram account is already linked to another Orbit account."
   },
   "chat.body.instagramIntro": {
-    "value": "Hi! To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram."
+    "value": "Hi. To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram."
   },
   "chat.body.instagramStopped": {
     "value": "Unlinked. You won't get messages from Orbit here anymore."

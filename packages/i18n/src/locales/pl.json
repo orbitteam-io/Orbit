@@ -21747,7 +21747,7 @@
       "instagramLinked": "Połączono. Pisz tutaj, kiedy chcesz, aby rozmawiać z {{assistant}}. Napisz stop, aby rozłączyć.",
       "instagramCodeGone": "Ten kod jest błędny lub wygasł. Utwórz nowy w Orbit i wyślij go ponownie.",
       "instagramTaken": "To konto na Instagramie jest już połączone z innym kontem Orbit.",
-      "instagramIntro": "Cześć! Aby rozmawiać tutaj ze swoim asystentem Orbit, otwórz Orbit, a potem Ustawienia › Powiadomienia › Instagram.",
+      "instagramIntro": "Cześć. Aby rozmawiać tutaj ze swoim asystentem Orbit, otwórz Orbit, a potem Ustawienia › Powiadomienia › Instagram.",
       "instagramStopped": "Rozłączono. Nie będziesz już tu dostawać wiadomości od Orbit.",
       "surfaceVoiceDropped": "Nie udało mi się zrozumieć tej wiadomości głosowej. Wyślesz ją jeszcze raz albo napiszesz?",
       "done": "Gotowe.",

@@ -20442,7 +20442,7 @@
       "instagramLinked": "Verknüpft. Schreib hier jederzeit, um mit {{assistant}} zu sprechen. Schreib stop, um die Verknüpfung zu lösen.",
       "instagramCodeGone": "Dieser Code ist falsch oder abgelaufen. Erstelle in Orbit einen neuen und sende ihn erneut.",
       "instagramTaken": "Dieses Instagram-Konto ist bereits mit einem anderen Orbit-Konto verknüpft.",
-      "instagramIntro": "Hallo! Um hier mit deinem Orbit-Assistenten zu sprechen, öffne Orbit und dann Einstellungen › Benachrichtigungen › Instagram.",
+      "instagramIntro": "Hallo. Um hier mit deinem Orbit-Assistenten zu sprechen, öffne Orbit und dann Einstellungen › Benachrichtigungen › Instagram.",
       "instagramStopped": "Verknüpfung gelöst. Du bekommst hier keine Nachrichten mehr von Orbit.",
       "surfaceVoiceDropped": "Ich konnte die Sprachnachricht nicht verstehen. Kannst du sie noch mal schicken oder es schreiben?",
       "done": "Fertig.",

@@ -20356,7 +20356,7 @@
       "instagramLinked": "Bağlandı. {{assistant}} ile konuşmak için istediğin zaman buraya yaz. Bağlantıyı kaldırmak için stop yaz.",
       "instagramCodeGone": "Bu kod yanlış ya da süresi dolmuş. Orbit'te yeni bir kod oluştur ve tekrar gönder.",
       "instagramTaken": "Bu Instagram hesabı zaten başka bir Orbit hesabına bağlı.",
-      "instagramIntro": "Merhaba! Orbit asistanınla burada konuşmak için Orbit'i aç, sonra Ayarlar › Bildirimler › Instagram bölümüne git.",
+      "instagramIntro": "Merhaba. Orbit asistanınla burada konuşmak için Orbit'i aç, sonra Ayarlar › Bildirimler › Instagram bölümüne git.",
       "instagramStopped": "Bağlantı kaldırıldı. Artık burada Orbit'ten mesaj almayacaksın.",
       "surfaceVoiceDropped": "O sesli mesajı anlayamadım. Tekrar gönderebilir ya da yazabilir misin?",
       "done": "Bitti.",

@@ -19742,7 +19742,7 @@
       "instagramLinked": "連携しました。{{assistant}}と話したいときは、いつでもここに書いてください。連携を解除するには stop と書いてください。",
       "instagramCodeGone": "このコードは間違っているか、期限切れです。Orbitで新しいコードを作成して、もう一度送ってください。",
       "instagramTaken": "このInstagramアカウントは、すでに別のOrbitアカウントと連携しています。",
-      "instagramIntro": "こんにちは！ここでOrbitのアシスタントと話すには、Orbitを開いて 設定 › 通知 › Instagram に進んでください。",
+      "instagramIntro": "こんにちは。ここでOrbitのアシスタントと話すには、Orbitを開いて 設定 › 通知 › Instagram に進んでください。",
       "instagramStopped": "連携を解除しました。今後ここにOrbitからのメッセージは届きません。",
       "surfaceVoiceDropped": "その音声メッセージを聞き取れませんでした。もう一度送るか、文字で書いてもらえますか？",
       "done": "完了しました。",

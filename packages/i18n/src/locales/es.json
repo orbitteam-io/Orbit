@@ -20997,7 +20997,7 @@
       "instagramLinked": "Vinculado. Escribe aquí cuando quieras para hablar con {{assistant}}. Escribe stop para desvincular.",
       "instagramCodeGone": "Ese código es incorrecto o venció. Crea uno nuevo en Orbit y envíalo otra vez.",
       "instagramTaken": "Esta cuenta de Instagram ya está vinculada a otra cuenta de Orbit.",
-      "instagramIntro": "¡Hola! Para hablar aquí con tu asistente de Orbit, abre Orbit y luego Configuración › Notificaciones › Instagram.",
+      "instagramIntro": "Hola. Para hablar aquí con tu asistente de Orbit, abre Orbit y luego Configuración › Notificaciones › Instagram.",
       "instagramStopped": "Desvinculado. Ya no recibirás mensajes de Orbit aquí.",
       "surfaceVoiceDropped": "No pude entender esa nota de voz. ¿Puedes enviarla de nuevo o escribirlo?",
       "done": "Listo.",
