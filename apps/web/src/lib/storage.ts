@@ -41,6 +41,8 @@ export function storedStrings(key: string): string[] {
 
 export const STORAGE_KEYS = {
   theme: "orbit.theme",
+  /** This tab has seen the launch stage's arrival from the stars (sessionStorage): it plays once a visit. */
+  launchArrived: "orbit.launchArrived",
   /** JSON list of user ids: who has seen the microphone's first-press dialog where voice doesn't become text yet. */
   voiceSetupSeen: "orbit.voiceSetupSeen",
   lastOrg: "orbit.lastOrg",

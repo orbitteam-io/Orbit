@@ -1,3 +1,4 @@
+import { orbiOwnColor } from "@cyryx-orbit/tokens/look";
 import { gradientOf, isHexColor, planetKind } from "@cyryx-orbit/ui/agent/engine";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -190,8 +191,8 @@ export function LookPartScreen() {
       ? AGENT_ORBIS.map((orbi) => ({
           key: orbi,
           label: orbiLabel(t, orbi),
-          drawn: { ...look, orbi, accessory: "none" },
-          wear: { ...look, orbi },
+          drawn: { ...look, orbi, color: orbiOwnColor(orbi), accessory: "none" },
+          wear: { ...look, orbi, color: orbiOwnColor(orbi) },
         }))
       : part === "world"
         ? AGENT_WORLDS.map((world) => ({

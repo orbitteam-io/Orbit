@@ -181,6 +181,21 @@ export const ORBI_HUES: Record<AgentOrbi, number> = {
   "orb-50": 55,
 };
 
+/**
+ * An Orbi's own color as a look's color (`#rrggbb`): what picking it in the editor sets, so it shows as painted; any
+ * other color picked after it tints its body (ADR 0280, addendum of 2026-12-08). A grey Orbi's is a soft grey.
+ */
+export function orbiOwnColor(o: AgentOrbi): `#${string}` {
+  const h = ORBI_HUES[o] ?? -1;
+  if (h < 0) return "#8e95a3";
+  const [s, v] = [0.62, 0.74];
+  const f = (n: number) => {
+    const k = (n + h / 60) % 6;
+    return Math.round((v - v * s * Math.max(0, Math.min(k, 4 - k, 1))) * 255);
+  };
+  return `#${[f(5), f(3), f(1)].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
+}
+
 export interface AgentAppearance {
   color?: AgentColor;
   eyes?: AgentEyes;

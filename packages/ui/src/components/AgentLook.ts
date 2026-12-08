@@ -23,6 +23,7 @@ export {
   type AgentWorld,
   type FullLook,
   normalizeAppearance,
+  orbiOwnColor,
 } from "@cyryx-orbit/tokens/look";
 
 /** A random look ("Aleatório"), different from `current` when possible. */

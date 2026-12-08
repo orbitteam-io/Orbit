@@ -20,20 +20,21 @@ import { type CSSProperties, type ReactNode, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { ConnectorIcon } from "@/components/ConnectorIcon";
-import { OrbitWindow } from "@/components/OrbitWindow";
+import { LaunchStage } from "@/components/launch/LaunchStage";
 import { reachOf } from "@/lib/look";
 import "@/components/arrival/arrival.css";
 import "./shell.css";
 
 /*
- * The onboarding's frame (ADR 0162, amended by the onboarding that asks the person's own AI for a first agent): the
- * page's own sky on top with the logo and the account, and one box in the middle of it with the question, its answer
- * and its footer (a note or the way back, then the step's buttons). The team stands on the box's top edge, the one who
- * speaks with a bubble over its face. A box may have a header of its own instead (the apps a team works in, the team's
- * sky at night or in daylight). Every piece takes its words from the page, so the member's onboarding reuses them.
+ * The onboarding's frame (ADR 0162, amended by the onboarding that asks the person's own AI for a first agent, and
+ * restaged by ADR 0280's addendum of 2026-12-08): the launch stage with the logo and the account on top, and one glass
+ * box over the planet's horizon with the question, its answer and its footer (a note or the way back, then the step's
+ * buttons). Each step is a station on the red orbit behind it; the crew met so far rides that orbit, and what one of
+ * them says shows as a line over the box with its name. A box may have a header of its own (the apps a team works in,
+ * the team's sky). Every piece takes its words from the page, so the member's onboarding reuses them.
  */
 
-/** Someone on the box's edge or on a sky: an agent with its look, asleep or awake. */
+/** Someone riding the stage's orbit or on a sky: an agent with its look, asleep or awake. */
 export interface ShellFace {
   id: string;
   name: string;
@@ -67,6 +68,7 @@ export function World({
   marks = null,
   wide = false,
   lit = 0,
+  of = 4,
   children,
 }: {
   start?: ReactNode;
@@ -76,68 +78,53 @@ export function World({
   sayBy?: string;
   marks?: { ids: readonly string[]; state: "walk" | "done" } | null;
   wide?: boolean;
-  /** How far along the flow is: that many orbits lit in the window beside it (`OrbitWindow`). */
+  /** How far along the flow is: the station it is at on the launch stage's orbit (0: before the first). */
   lit?: number;
+  /** How many steps the flow has: a station each on the orbit. */
+  of?: number;
   children: ReactNode;
 }) {
-  const zoom = lit === 0 ? "wide" : lit % 2 ? "near" : "turn";
   const speaker = sayBy ?? cast[0]?.id;
+  const speaking = cast.find((a) => a.id === speaker);
   return (
-    <div className="onbw">
-      <OrbitWindow lit={lit} worlds={Math.max(1, Math.min(5, cast.length + lit))} zoom={zoom} />
-      <div className="onbw__side">
-        <header className="onbw__top">
+    <LaunchStage
+      className="onbw"
+      part="onbw"
+      step={lit}
+      of={of}
+      riders={cast}
+      top={
+        <>
           <span className="onbw__top-start">{start}</span>
           {end}
-        </header>
-        {/* What the speaker wears over its face, for the room its bubble takes over the team (a phone's stage). */}
-        <div className="onbw__stage" style={reachOf(cast.find((a) => a.id === speaker)?.look)}>
-          <div className="onbw__col" data-wide={wide ? "" : undefined}>
-            {(cast.length > 0 || marks) && (
-              <div className="onbw__ground">
-                <div className="onbw__cast" data-awake="">
-                  {cast.map((a, i) => (
-                    <span
-                      key={a.id}
-                      className="onbw__agent"
-                      data-lead={i === 0 ? "" : undefined}
-                      style={{ "--i": i, ...reachOf(a.look) } as CSSProperties}
-                    >
-                      <AgentAvatar
-                        name={a.name}
-                        appearance={a.look}
-                        size="lg"
-                        framed={false}
-                        state={a.asleep ? "sleeping" : "idle"}
-                      />
-                      {a.id === speaker && say && (
-                        // Read out where it changes: what the right hand says is the step's own hint.
-                        <span className="onbw__say" role="status" key={say}>
-                          {say}
-                        </span>
-                      )}
-                    </span>
-                  ))}
-                  {marks && marks.ids.length > 0 && (
-                    <>
-                      <Trail from={0} state={marks.state} />
-                      <span className="connect-scene__marks" aria-hidden="true">
-                        {marks.ids.map((id) => (
-                          <span key={id} className="team-scene__mark">
-                            <ProviderLogo id={id} size="sm" />
-                          </span>
-                        ))}
-                      </span>
-                    </>
-                  )}
-                </div>
-              </div>
-            )}
-            {children}
+        </>
+      }
+    >
+      <div className="onbw__col" data-wide={wide ? "" : undefined}>
+        {speaking && say && (
+          // Read out where it changes: what the speaker says is the step's own hint.
+          <p className="onbw__say" role="status" key={say} style={reachOf(speaking.look)}>
+            <AgentAvatar name={speaking.name} appearance={speaking.look} size="xs" framed={false} />
+            <b>{speaking.name}</b>
+            <span>{say}</span>
+          </p>
+        )}
+        {marks && marks.ids.length > 0 && (
+          // The team's trail to the marks: `onbw__cast`, the team on the box, as the page has always named it.
+          <div className="onbw__marks onbw__cast" aria-hidden="true">
+            <Trail from={0} state={marks.state} />
+            <span className="connect-scene__marks">
+              {marks.ids.map((id) => (
+                <span key={id} className="team-scene__mark">
+                  <ProviderLogo id={id} size="sm" />
+                </span>
+              ))}
+            </span>
           </div>
-        </div>
+        )}
+        {children}
       </div>
-    </div>
+    </LaunchStage>
   );
 }
 
