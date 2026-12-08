@@ -54,6 +54,8 @@ export const RESET_KEEPS = [
   "right_hand_approvals",
   "person_usage_months",
   "surface_links",
+  // A person's WhatsApp agent key (ADR 0281) belongs to their surface link, kept with it.
+  "whatsapp_agent_keys",
   "support_requests",
   "feedback_files",
   "provider_credentials",
