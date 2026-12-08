@@ -2,7 +2,9 @@ import type { MailPreset } from "./mail";
 
 /**
  * Known IMAP/SMTP providers (ADR 0038): the person picks one and pastes an
- * app password. Gmail and Outlook are not here: they go through Composio.
+ * app password. Gmail is here too, for a server without Composio: its card
+ * then takes an app password instead of one click (ADR 0038 addendum of
+ * 2026-12-08). Outlook is not: Microsoft ended app passwords for it.
  * Every host and port was checked against the provider's own help page
  * (2026-10). SMTP port 465 = implicit TLS; 587 = STARTTLS (required).
  *
@@ -10,6 +12,18 @@ import type { MailPreset } from "./mail";
  * Zoho's regional data centers (EU, IN, AU…; those people pick `custom`).
  */
 export const MAIL_PRESETS: MailPreset[] = [
+  {
+    // support.google.com/mail/answer/7126229 (IMAP and SMTP settings) and /accounts/answer/185833 (app passwords,
+    // which need 2-Step Verification on).
+    id: "gmail",
+    label: "Gmail",
+    imapHost: "imap.gmail.com",
+    imapPort: 993,
+    smtpHost: "smtp.gmail.com",
+    smtpPort: 465,
+    username: "address",
+    appPasswordUrl: "https://myaccount.google.com/apppasswords",
+  },
   {
     // support.apple.com/102525. Custom iCloud+ domains log in with the Apple ID address.
     id: "icloud",

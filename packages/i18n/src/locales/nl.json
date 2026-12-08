@@ -16319,7 +16319,8 @@
     "connectedToast": "{{address}} gekoppeld.",
     "imapText": {
       "icloud": "Agents loggen in op je iCloud met een app-wachtwoord, nooit met je Apple-wachtwoord.",
-      "other": "Agents loggen in op je mail met een app-wachtwoord (of het wachtwoord van de mailbox als je provider geen app-wachtwoorden heeft)."
+      "other": "Agents loggen in op je mail met een app-wachtwoord (of het wachtwoord van de mailbox als je provider geen app-wachtwoorden heeft).",
+      "gmail": "Agents loggen in op je Gmail met een app-wachtwoord, nooit met je Google-wachtwoord. Het duurt ongeveer twee minuten."
     },
     "provider": "Waar je mail staat",
     "providerCustom": "Een andere server",
@@ -16337,6 +16338,13 @@
       "2": "Maak een app-wachtwoord aan met de naam „orbit”.",
       "3": "Kopieer het wachtwoord en plak het hier."
     },
+    "gmailStep": {
+      "1": "Zet verificatie in twee stappen aan in je Google-account, als die nog niet aan staat.",
+      "2": "Open de pagina voor app-wachtwoorden van Google via de link hieronder.",
+      "3": "Typ ‘Orbit’ als naam en klik op Maken.",
+      "4": "Kopieer de 16 letters die Google toont en plak ze hier."
+    },
+    "unavailable": "{{name}} kan in deze workspace nog niet gekoppeld worden. Je kunt in plaats daarvan Gmail, iCloud of een ander e-mailadres koppelen met een app-wachtwoord.",
     "openPage": "De pagina van {{name}} openen",
     "dedicated": "Tip: gebruik liever een mailadres alleen voor de agents.",
     "advanced": "Geavanceerd",
@@ -16355,6 +16363,7 @@
     "error": {
       "auth": "Het e-mailadres of app-wachtwoord klopt niet. Controleer ze en probeer het opnieuw.",
       "auth_icloud": "iCloud heeft het niet geaccepteerd. Controleer of het adres je iCloud Mail-adres is, zoals naam@icloud.com, en of het wachtwoord een app-wachtwoord is, niet het wachtwoord van je Apple-account.",
+      "auth_gmail": "Google heeft het niet geaccepteerd. Controleer of je het app-wachtwoord van 16 letters hebt geplakt, niet je Google-wachtwoord, en of verificatie in twee stappen aan staat. Bij een werkaccount heeft je beheerder app-wachtwoorden misschien uitgezet.",
       "imap_unreachable": "We konden de inkomende server niet bereiken. Controleer de provider of de server.",
       "smtp_unreachable": "We zijn ingelogd, maar de uitgaande server reageerde niet. Controleer de uitgaande server.",
       "tls": "De server bood geen beveiligde verbinding.",
@@ -16788,7 +16797,11 @@
       "cliNotFetched": "Deze computer haalt dat programma niet zelf op.",
       "computerUpdatesItself": "De computer van de werkruimte werkt zichzelf hiervoor bij. Probeer het zo opnieuw.",
       "notInvited": "Je bent niet uitgenodigd voor deze afspraak.",
-      "offHere": "Dit staat hier uit.",
+      "offHere": "Dit is nog niet beschikbaar in je workspace.",
+      "mailOneClickOff": "Inloggen met één klik is in deze workspace nog niet klaar. Open de mailbox opnieuw: die koppelt stap voor stap met een app-wachtwoord.",
+      "mailPasswordOff": "Een mailbox koppelen met een app-wachtwoord is in deze workspace nog niet beschikbaar.",
+      "databasesOff": "Databases koppelen is in deze workspace nog niet beschikbaar.",
+      "voiceOff": "Spraakberichten zijn in deze workspace nog niet beschikbaar. Typ je bericht.",
       "notInConversation": "Niet in dit gesprek.",
       "accountStart": "De computer kon het inloggen niet starten. Controleer of hij aanstaat en probeer het opnieuw.",
       "accountInUse": "Dat account denkt al voor een andere agent.",

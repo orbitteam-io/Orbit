@@ -39873,6 +39873,9 @@
   "mail.imapText.other": {
     "value": "Agents sign in to your email with an app password (or the mailbox password if your provider has none)."
   },
+  "mail.imapText.gmail": {
+    "value": "Agents sign in to your Gmail with an app password, never your Google password. It takes about two minutes."
+  },
   "mail.provider": {
     "value": "Where your email is"
   },
@@ -39914,6 +39917,21 @@
   },
   "mail.step.3": {
     "value": "Copy the password and paste it here."
+  },
+  "mail.gmailStep.1": {
+    "value": "Turn on 2-Step Verification in your Google Account, if it isn't on yet."
+  },
+  "mail.gmailStep.2": {
+    "value": "Open Google's app passwords page with the link below."
+  },
+  "mail.gmailStep.3": {
+    "value": "Type “Orbit” as the name and click Create."
+  },
+  "mail.gmailStep.4": {
+    "value": "Copy the 16 letters Google shows and paste them here."
+  },
+  "mail.unavailable": {
+    "value": "{{name}} can't be connected in this workspace yet. You can connect Gmail, iCloud or another email with an app password instead."
   },
   "mail.openPage": {
     "value": "Open the {{name}} page"
@@ -39959,6 +39977,9 @@
   },
   "mail.error.auth_icloud": {
     "value": "iCloud didn't accept it. Check that the address is your iCloud Mail one, like name@icloud.com, and that the password is an app password, not your Apple Account password."
+  },
+  "mail.error.auth_gmail": {
+    "value": "Google didn't accept it. Check that you pasted the 16-letter app password, not your Google password, and that 2-Step Verification is on. On a work account, your admin may have turned app passwords off."
   },
   "mail.error.imap_unreachable": {
     "value": "We couldn't reach the incoming server. Check the provider or the server."
@@ -40984,7 +41005,19 @@
     "value": "You're not invited to this event."
   },
   "errors.said.offHere": {
-    "value": "This is turned off here."
+    "value": "This isn't available in your workspace yet."
+  },
+  "errors.said.mailOneClickOff": {
+    "value": "One-click sign-in isn't ready in this workspace yet. Open the mailbox again: it connects with an app password, step by step."
+  },
+  "errors.said.mailPasswordOff": {
+    "value": "Connecting a mailbox with an app password isn't available in this workspace yet."
+  },
+  "errors.said.databasesOff": {
+    "value": "Connecting databases isn't available in this workspace yet."
+  },
+  "errors.said.voiceOff": {
+    "value": "Voice messages aren't available in this workspace yet. Type your message instead."
   },
   "errors.said.notInConversation": {
     "value": "They aren't in this conversation."

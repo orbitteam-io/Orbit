@@ -16822,7 +16822,8 @@
     "connectedToast": "{{address}} connectée.",
     "imapText": {
       "icloud": "Les agents se connectent à votre iCloud avec un mot de passe d'app, jamais votre mot de passe Apple.",
-      "other": "Les agents se connectent à votre messagerie avec un mot de passe d'app (ou le mot de passe de la boîte mail si votre fournisseur n'en propose pas)."
+      "other": "Les agents se connectent à votre messagerie avec un mot de passe d'app (ou le mot de passe de la boîte mail si votre fournisseur n'en propose pas).",
+      "gmail": "Les agents se connectent à ton Gmail avec un mot de passe d’application, jamais avec ton mot de passe Google. Ça prend environ deux minutes."
     },
     "provider": "Où se trouve votre messagerie",
     "providerCustom": "Un autre serveur",
@@ -16840,6 +16841,13 @@
       "2": "Créez un mot de passe d'app nommé « Orbit ».",
       "3": "Copiez le mot de passe et collez-le ici."
     },
+    "gmailStep": {
+      "1": "Active la validation en deux étapes dans ton compte Google, si elle n’est pas encore active.",
+      "2": "Ouvre la page des mots de passe d’application de Google avec le lien ci-dessous.",
+      "3": "Saisis « Orbit » comme nom et clique sur Créer.",
+      "4": "Copie les 16 lettres affichées par Google et colle-les ici."
+    },
+    "unavailable": "{{name}} ne peut pas encore être connecté dans cet espace de travail. Tu peux connecter Gmail, iCloud ou une autre adresse avec un mot de passe d’application.",
     "openPage": "Ouvrir la page {{name}}",
     "dedicated": "Astuce : préférez une adresse e-mail réservée aux agents.",
     "advanced": "Avancé",
@@ -16858,6 +16866,7 @@
     "error": {
       "auth": "L'e-mail ou le mot de passe d'app ne correspond pas. Vérifiez-les et réessayez.",
       "auth_icloud": "iCloud ne l'a pas accepté. Vérifiez que l'adresse est bien votre adresse iCloud Mail, comme nom@icloud.com, et que le mot de passe est un mot de passe d'app, pas celui de votre compte Apple.",
+      "auth_gmail": "Google ne l’a pas accepté. Vérifie que tu as collé le mot de passe d’application de 16 lettres, pas ton mot de passe Google, et que la validation en deux étapes est active. Sur un compte professionnel, ton administrateur a peut-être désactivé les mots de passe d’application.",
       "imap_unreachable": "Impossible de joindre le serveur entrant. Vérifiez le fournisseur ou le serveur.",
       "smtp_unreachable": "La connexion a réussi, mais le serveur sortant n'a pas répondu. Vérifiez le serveur sortant.",
       "tls": "Le serveur n'a pas proposé de connexion sécurisée.",
@@ -17302,7 +17311,11 @@
       "cliNotFetched": "Cet ordinateur ne récupère pas ce programme tout seul.",
       "computerUpdatesItself": "L'ordinateur de l'espace de travail se met à jour tout seul pour cela. Réessayez dans un moment.",
       "notInvited": "Vous ne faites pas partie des invités de cet événement.",
-      "offHere": "Ceci est désactivé ici.",
+      "offHere": "Ce n’est pas encore disponible dans ton espace de travail.",
+      "mailOneClickOff": "La connexion en un clic n’est pas encore prête dans cet espace de travail. Ouvre à nouveau la boîte mail : elle se connecte avec un mot de passe d’application, étape par étape.",
+      "mailPasswordOff": "Connecter une boîte mail avec un mot de passe d’application n’est pas encore disponible dans cet espace de travail.",
+      "databasesOff": "Connecter des bases de données n’est pas encore disponible dans cet espace de travail.",
+      "voiceOff": "Les messages vocaux ne sont pas encore disponibles dans cet espace de travail. Écris ton message à la place.",
       "notInConversation": "Absent de cette conversation.",
       "accountStart": "L'ordinateur n'a pas pu lancer la connexion. Vérifiez qu'il est allumé et réessayez.",
       "accountInUse": "Ce compte pense déjà pour un autre agent.",

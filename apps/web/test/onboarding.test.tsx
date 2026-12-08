@@ -11,6 +11,7 @@ import type {
   FirstAgentOption,
   FirstAgents,
   MailAccount,
+  MailProviders,
 } from "@cyryx-orbit/client";
 import { ApiError, keys } from "@cyryx-orbit/client";
 import { CUSTOM_LOOK, FIRST_AREAS, type FirstArea } from "@cyryx-orbit/client/lib/first-areas";
@@ -293,8 +294,15 @@ const landings = (router: Rendered["router"]) => {
   });
   return seen;
 };
-const open = async (state: FakeState, path = "/onboarding", rounds = 14) => {
-  const r = await renderApp(path, { api: createFakeApi(state) });
+/**
+ * The onboarding over a server that connects Gmail in one click unless `mail` says otherwise (a server without
+ * Composio: `{ composio: false, … }`).
+ */
+const open = async (state: FakeState, path = "/onboarding", rounds = 14, mail: MailProviders = MAIL_PROVIDERS) => {
+  const api = createFakeApi(state);
+  const fake = fakeMailOf.get(api);
+  if (fake) fake.providers = structuredClone(mail);
+  const r = await renderApp(path, { api });
   const landed = landings(r.router);
   await settle(rounds);
   return { ...r, landed };
@@ -1111,6 +1119,42 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     expect(within(ida).getByRole("radio", { checked: true }).textContent).toBe("Operar");
     const kepler = within(flow()).getByRole("radiogroup", { name: "Nível de Kepler" });
     expect(within(kepler).getByRole("radio", { checked: true }).textContent).toBe("Sem acesso");
+  });
+
+  test("a server without one-click Gmail: Connect opens Google's app password steps, never a sign-in that fails (ADR 0038, 2026-12-08)", async () => {
+    const gmail = {
+      id: "gmail",
+      label: "Gmail",
+      imapHost: "imap.gmail.com",
+      imapPort: 993,
+      smtpHost: "smtp.gmail.com",
+      smtpPort: 465,
+      username: "address" as const,
+      appPasswordUrl: "https://myaccount.google.com/apppasswords",
+    };
+    const state = settingUp({ area: "support" });
+    await open(state, "/onboarding", 14, {
+      ...MAIL_PROVIDERS,
+      composio: false,
+      presets: [gmail, ...MAIL_PROVIDERS.presets],
+    });
+    expect(appRows()).toEqual([{ name: "Gmail", end: "Conectar", sub: null }]);
+    await click(within(box()).getByRole("button", { name: "Conectar" }), 8);
+    const flow = screen().getAllByRole("dialog").at(-1) as HTMLElement;
+    expect(within(flow).queryByRole("button", { name: "Conectar com Google" })).toBeNull();
+    expect(flow.textContent).toContain("Os agentes entram no seu Gmail com uma senha de app");
+    expect(flow.textContent).toContain("Ative a verificação em duas etapas");
+    const link = within(flow).getByRole("link", { name: /Gmail/ }) as HTMLAnchorElement;
+    expect(link.href).toBe("https://myaccount.google.com/apppasswords");
+    // No "Where your email is" choice: it is Gmail's own form.
+    expect(within(flow).queryByText("Onde fica o seu email")).toBeNull();
+    expect(calls(state, "mail.connectComposio")).toEqual([]);
+  });
+
+  test("a server that can't connect Gmail at all: no Gmail row to click", async () => {
+    await open(settingUp({ area: "support" }), "/onboarding", 14, { composio: false, imap: false, presets: [] });
+    expect(heading()).toBe("Ida, do atendimento");
+    expect(appRows()).toEqual([]);
   });
 
   test("Continue arms the first delivery, then keeps the step; on to the plan, its step marked as shown", async () => {

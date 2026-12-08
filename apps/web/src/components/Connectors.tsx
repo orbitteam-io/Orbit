@@ -195,8 +195,11 @@ export function ConnectorsSection({
   const [scopingDb, setScopingDb] = useState<DatabaseConnection | null>(null);
   const [removingDb, setRemovingDb] = useState<DatabaseConnection | null>(null);
   const reconnect = (account: MailAccount) => {
-    // Gmail/Outlook sign in again on the provider's page; the rest take a new app password or API key.
-    if (account.via === "composio" && (account.provider === "gmail" || account.provider === "outlook")) {
+    // Gmail/Outlook sign in again on the provider's page; the rest take a new app password or API key. A Gmail whose
+    // one-click sign-in this server no longer has connects again by app password (ADR 0038, addendum of 2026-12-08).
+    if (account.via === "composio" && account.provider === "gmail" && mailProviders.data?.composio === false) {
+      setMailFlow({ step: 0, choice: "gmail" });
+    } else if (account.via === "composio" && (account.provider === "gmail" || account.provider === "outlook")) {
       connectComposio.mutate(
         { provider: account.provider, accountId: account.id, desktop: takesConnectorReturn() },
         { onSuccess: (started) => navigateAway(started.redirectUrl) },

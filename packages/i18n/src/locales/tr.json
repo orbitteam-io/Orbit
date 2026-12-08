@@ -16174,7 +16174,8 @@
     "connectedToast": "{{address}} bağlandı.",
     "imapText": {
       "icloud": "Ajanlar iCloud'unuza Apple şifrenizle değil, bir uygulama şifresiyle giriş yapar.",
-      "other": "Ajanlar e-postanıza bir uygulama şifresiyle giriş yapar (sağlayıcınızda yoksa posta kutusu şifresiyle)."
+      "other": "Ajanlar e-postanıza bir uygulama şifresiyle giriş yapar (sağlayıcınızda yoksa posta kutusu şifresiyle).",
+      "gmail": "Ajanlar Gmail’ine Google şifrenle değil, bir uygulama şifresiyle girer. Yaklaşık iki dakika sürer."
     },
     "provider": "E-postanız nerede",
     "providerCustom": "Başka bir sunucu",
@@ -16192,6 +16193,13 @@
       "2": "“Orbit” adında bir uygulama şifresi oluşturun.",
       "3": "Şifreyi kopyalayıp buraya yapıştırın."
     },
+    "gmailStep": {
+      "1": "Henüz açık değilse Google Hesabında 2 Adımlı Doğrulama’yı aç.",
+      "2": "Aşağıdaki bağlantıyla Google’ın uygulama şifreleri sayfasını aç.",
+      "3": "Ad olarak “Orbit” yaz ve Oluştur’a tıkla.",
+      "4": "Google’ın gösterdiği 16 harfi kopyala ve buraya yapıştır."
+    },
+    "unavailable": "{{name}} bu çalışma alanında henüz bağlanamıyor. Bunun yerine Gmail, iCloud veya başka bir e-postayı uygulama şifresiyle bağlayabilirsin.",
     "openPage": "{{name}} sayfasını aç",
     "dedicated": "İpucu: yalnızca ajanlar için ayrı bir e-posta tercih edin.",
     "advanced": "Gelişmiş",
@@ -16210,6 +16218,7 @@
     "error": {
       "auth": "E-posta veya uygulama şifresi eşleşmiyor. Kontrol edip tekrar deneyin.",
       "auth_icloud": "iCloud kabul etmedi. Adresin ad@icloud.com gibi iCloud Mail adresiniz olduğunu ve şifrenin Apple Hesabı şifreniz değil, bir uygulama şifresi olduğunu kontrol edin.",
+      "auth_gmail": "Google kabul etmedi. Google şifreni değil, 16 harfli uygulama şifresini yapıştırdığından ve 2 Adımlı Doğrulama’nın açık olduğundan emin ol. İş hesabında yöneticin uygulama şifrelerini kapatmış olabilir.",
       "imap_unreachable": "Gelen sunucusuna ulaşamadık. Sağlayıcıyı veya sunucuyu kontrol edin.",
       "smtp_unreachable": "Giriş yaptık ama giden sunucusu yanıt vermedi. Giden sunucusunu kontrol edin.",
       "tls": "Sunucu güvenli bağlantı sunmadı.",
@@ -16643,7 +16652,11 @@
       "cliNotFetched": "Bu bilgisayar o programı kendisi almıyor.",
       "computerUpdatesItself": "Çalışma alanının bilgisayarı bunun için kendini güncelliyor. Birazdan tekrar deneyin.",
       "notInvited": "Bu etkinliğin davetlileri arasında değilsiniz.",
-      "offHere": "Bu, burada kapalı.",
+      "offHere": "Bu, çalışma alanında henüz kullanılamıyor.",
+      "mailOneClickOff": "Tek tıkla giriş bu çalışma alanında henüz hazır değil. Posta kutusunu yeniden aç: adım adım bir uygulama şifresiyle bağlanır.",
+      "mailPasswordOff": "Uygulama şifresiyle posta kutusu bağlamak bu çalışma alanında henüz kullanılamıyor.",
+      "databasesOff": "Veritabanı bağlamak bu çalışma alanında henüz kullanılamıyor.",
+      "voiceOff": "Sesli mesajlar bu çalışma alanında henüz kullanılamıyor. Mesajını yaz.",
       "notInConversation": "Bu sohbette değil.",
       "accountStart": "Bilgisayar girişi başlatamadı. Açık olduğunu kontrol edip tekrar deneyin.",
       "accountInUse": "Bu hesap zaten başka bir ajan için düşünüyor.",

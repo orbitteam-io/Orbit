@@ -17408,7 +17408,8 @@
     "connectedToast": "Połączono {{address}}.",
     "imapText": {
       "icloud": "Agenci logują się do twojego iCloud hasłem aplikacji, nigdy hasłem Apple.",
-      "other": "Agenci logują się do twojej poczty hasłem aplikacji (albo hasłem skrzynki, jeśli twój dostawca nie ma haseł aplikacji)."
+      "other": "Agenci logują się do twojej poczty hasłem aplikacji (albo hasłem skrzynki, jeśli twój dostawca nie ma haseł aplikacji).",
+      "gmail": "Agenci logują się do Twojego Gmaila hasłem do aplikacji, nigdy Twoim hasłem Google. Zajmuje to około dwóch minut."
     },
     "provider": "Gdzie jest twoja poczta",
     "providerCustom": "Inny serwer",
@@ -17426,6 +17427,13 @@
       "2": "Utwórz hasło aplikacji o nazwie „orbit”.",
       "3": "Skopiuj hasło i wklej je tutaj."
     },
+    "gmailStep": {
+      "1": "Włącz weryfikację dwuetapową na koncie Google, jeśli nie jest jeszcze włączona.",
+      "2": "Otwórz stronę haseł do aplikacji Google przez link poniżej.",
+      "3": "Wpisz „Orbit” jako nazwę i kliknij Utwórz.",
+      "4": "Skopiuj 16 liter, które pokaże Google, i wklej je tutaj."
+    },
+    "unavailable": "Nie można jeszcze połączyć {{name}} w tym obszarze roboczym. Zamiast tego możesz połączyć Gmaila, iCloud lub inną pocztę hasłem do aplikacji.",
     "openPage": "Otwórz stronę {{name}}",
     "dedicated": "Wskazówka: najlepiej użyć adresu tylko dla agentów.",
     "advanced": "Zaawansowane",
@@ -17444,6 +17452,7 @@
     "error": {
       "auth": "Adres e-mail lub hasło aplikacji się nie zgadzają. Sprawdź je i spróbuj ponownie.",
       "auth_icloud": "iCloud tego nie przyjął. Sprawdź, czy to adres iCloud Mail, na przykład imie@icloud.com, i czy hasło to hasło aplikacji, a nie hasło do Konta Apple.",
+      "auth_gmail": "Google tego nie przyjął. Sprawdź, czy wklejasz 16-literowe hasło do aplikacji, a nie hasło Google, i czy weryfikacja dwuetapowa jest włączona. Na koncie służbowym administrator mógł wyłączyć hasła do aplikacji.",
       "imap_unreachable": "Nie udało się połączyć z serwerem poczty przychodzącej. Sprawdź dostawcę lub serwer.",
       "smtp_unreachable": "Logowanie się udało, ale serwer poczty wychodzącej nie odpowiedział. Sprawdź serwer poczty wychodzącej.",
       "tls": "Serwer nie zaoferował bezpiecznego połączenia.",
@@ -17899,7 +17908,11 @@
       "cliNotFetched": "Ten komputer nie pobiera tego programu sam.",
       "computerUpdatesItself": "Komputer przestrzeni roboczej sam się do tego aktualizuje. Spróbuj ponownie za chwilę.",
       "notInvited": "Nie ma cię wśród zaproszonych na to wydarzenie.",
-      "offHere": "To jest tutaj wyłączone.",
+      "offHere": "To nie jest jeszcze dostępne w Twoim obszarze roboczym.",
+      "mailOneClickOff": "Logowanie jednym kliknięciem nie jest jeszcze gotowe w tym obszarze roboczym. Otwórz skrzynkę ponownie: połączy się hasłem do aplikacji, krok po kroku.",
+      "mailPasswordOff": "Łączenie skrzynki hasłem do aplikacji nie jest jeszcze dostępne w tym obszarze roboczym.",
+      "databasesOff": "Łączenie baz danych nie jest jeszcze dostępne w tym obszarze roboczym.",
+      "voiceOff": "Wiadomości głosowe nie są jeszcze dostępne w tym obszarze roboczym. Wpisz wiadomość.",
       "notInConversation": "Nie ma w tej rozmowie.",
       "accountStart": "Komputer nie mógł rozpocząć logowania. Sprawdź, czy jest włączony, i spróbuj ponownie.",
       "accountInUse": "To konto myśli już dla innego agenta.",
