@@ -2597,6 +2597,35 @@
     "localOnlyHow": "在那台电脑的 Orbit 应用中，打开设置 › 这台 {{device}} 上的服务器里的“从你的手机和队友那里访问”，然后回到这里。",
     "localOnlyHere": "打开“从你的手机和队友那里访问”，然后回到这里。"
   },
+  "instagram": {
+    "link": {
+      "qr": "在 Instagram 上打开你与 Orbit 对话的二维码",
+      "stepSend": "发送任意消息，比如“你好”",
+      "consent": "Orbit 的 {{assistant}} 可以在你最后一次在 Instagram 发消息后的一天内，就你的工作区给你发消息。写 stop 即可关闭。"
+    }
+  },
+  "whatsapp": {
+    "row": {
+      "hint": "在 WhatsApp 上属于你自己的聊天中与 {{assistant}} 对话。",
+      "connect": "连接",
+      "waiting": "在 WhatsApp 上给 {{assistant}} 发一条消息即可完成",
+      "refused": "WhatsApp 不再接受这个密钥。请粘贴新的密钥。",
+      "newKey": "粘贴新密钥"
+    },
+    "link": {
+      "stepCreate": "在 WhatsApp 中打开“设置”›“智能体”，添加一个智能体，命名为 {{assistant}}。",
+      "stepKey": "打开该智能体的聊天，点按它的名字，复制 API 密钥。",
+      "stepPaste": "将密钥粘贴到这里。",
+      "keyLabel": "API 密钥",
+      "keyPlaceholder": "粘贴密钥",
+      "privacy": "只有你能给这个智能体发消息。WhatsApp 不会对与智能体的聊天进行端到端加密。",
+      "help": "WhatsApp 智能体如何运作",
+      "connect": "连接",
+      "taken": "这个 WhatsApp 智能体已关联到另一个 Orbit 账号。请先在那里取消关联。",
+      "doneTitle": "WhatsApp 已连接",
+      "doneText": "在那里给 {{assistant}} 发消息。从现在起它会在 WhatsApp 上回复你。"
+    }
+  },
   "surface": {
     "link": {
       "consent": "Orbit 的 {{assistant}} 可能会在 {{surface}} 上给你发关于你的工作区的消息，只有在事情紧急且你允许时才会给你打电话。发送 stop 即可关闭。",
@@ -3479,6 +3508,26 @@
       "message": "@{{handle}} 步骤 {{steps}} 不需要等 #{{on}}。请并行推进它们。",
       "messageNoAgent": "步骤 {{steps}} 不需要等 #{{on}}。可以并行推进。",
       "done": "消息已发送"
+    },
+    "meetings": {
+      "title_other": "今天有 {{count}} 场会议没人准备",
+      "action": "请 {{name}} 准备",
+      "message_other": "帮我准备今天的会议：{{list}}。每场：和谁开、进展如何、未解决的问题，以及要提什么。",
+      "done": "已请 {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} 停滞了",
+      "line_other": "{{name}} 已经 {{count}} 天没有推进。",
+      "lineMine_other": "你的任务，已 {{count}} 天没有进展。",
+      "item_other": "已 {{count}} 天没有进展",
+      "action": "请求下一步",
+      "open": "打开任务",
+      "message_other": "@{{handle}} 这个任务已经 {{count}} 天没有进展。请推进它，或起草下一步给我审阅。",
+      "done": "消息已发送"
+    },
+    "drift": {
+      "title": "{{name}} 偏离了目标：{{goal}}",
+      "action": "查看目标"
     },
     "waiting": {
       "title_other": "有 {{count}} 件事在等你",
@@ -5223,6 +5272,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "编辑",
+      "send": "按我的修改发送",
+      "hold": "按住以发送你的版本",
+      "cancel": "取消",
+      "hint": "{{name}} 会学习你的写作方式。",
+      "editedLine": "发送前由 {{name}} 编辑",
+      "editedYou": "发送前由你编辑",
+      "editedSomeone": "发送前由一个人编辑",
+      "empty": "不能为空",
+      "field": {
+        "subject": "主题",
+        "title": "标题",
+        "body": "正文",
+        "text": "正文",
+        "message": "消息",
+        "content": "正文",
+        "caption": "说明文字",
+        "comment": "评论",
+        "description": "描述"
+      }
+    },
     "expiredChip": "已过期 · {{when}}",
     "canceledChip": "已取消 · {{when}}",
     "line": {
@@ -6032,7 +6103,9 @@
         "channel": "#{{label}} 中有 {{count}} 条新消息",
         "task_other": "{{label}} 有 {{count}} 条更新",
         "approval_other": "{{count}} 项审批已决定",
-        "goal": "待读取的目标：{{label}}"
+        "goal": "待读取的目标：{{label}}",
+        "meeting": "即将开会：{{label}}",
+        "quiet": "停滞：{{label}}"
       },
       "today": "今天：思考的飞掠 {{used}}/{{cap}} · {{hours}}",
       "hours": {
@@ -11236,7 +11309,7 @@
       "addComputer": "连接电脑",
       "needsCloud": {
         "online": "{{computer}} 正在重启或重新连接。它回来后这里会自动更新。",
-        "installing": "正在 {{computer}} 上安装 {{program}}。完成后这里会自动更新。",
+        "installing": "正在 {{computer}} 上安装 {{program}}，只需这一次。通常需要一到三分钟，完成后此步骤会自动解锁。",
         "runnerOld": "{{computer}} 上的 Orbit 程序版本较旧，更新正在路上。完成后这里会自动更新。",
         "execOff": "{{computer}} 暂时还不能运行 {{program}}。我们正在处理，这里会自动更新。",
         "toolOff": "{{computer}} 上还未允许 {{program}}。这是我们这边的问题：请稍后再试。",
@@ -15569,6 +15642,25 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "写作风格",
+      "lead": "你从 {{address}} 写邮件的方式，让代理写出像你一样的邮件。",
+      "how": "Orbit 会读取你从此邮箱发送的最近邮件（最多 25 封），记下你的写作方式：语言、开头问候、结尾落款、篇幅和语气。从此邮箱写信的代理会遵循它。",
+      "privacy": "只有你能看到这些。只保存你的风格，从不保存邮件内容，你可以随时让它忘记。",
+      "learn": "从我发送的邮件中学习",
+      "learnShort": "学习",
+      "again": "重新学习",
+      "forget": "忘记",
+      "reading": "正在读取你发送的邮件…",
+      "learned": "代理现在会从 {{address}} 像你一样写信",
+      "forgotten": "代理已忘记你的写作风格",
+      "learnedLine_other": "从 {{count}} 封已发送邮件中学习 · {{when}}",
+      "notYet": "代理还不知道你的写作方式",
+      "tooFew": "此邮箱发送的邮件还不够。先发几封再试一次。",
+      "unavailable": "还没有可用于学习的 AI。请在设置中添加 AI 密钥。",
+      "failed": "无法学习你的写作风格。请稍后再试。",
+      "buttonName": "{{name}} 的写作风格"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",
@@ -15602,7 +15694,8 @@
     "connectedToast": "{{address}} 已连接。",
     "imapText": {
       "icloud": "智能体使用应用专用密码登录你的 iCloud，绝不使用你的 Apple 密码。",
-      "other": "智能体使用应用专用密码登录你的邮箱（如果服务商不提供，则使用邮箱密码）。"
+      "other": "智能体使用应用专用密码登录你的邮箱（如果服务商不提供，则使用邮箱密码）。",
+      "gmail": "智能体用应用专用密码登录你的 Gmail，绝不使用你的 Google 密码。大约需要两分钟。"
     },
     "provider": "你的邮箱服务商",
     "providerCustom": "其他服务器",
@@ -15620,6 +15713,14 @@
       "2": "创建一个名为“Orbit”的应用专用密码。",
       "3": "复制密码并粘贴到这里。"
     },
+    "gmailStep": {
+      "1": "如果还没开启，请在你的 Google 账号中开启两步验证。",
+      "2": "通过下面的链接打开 Google 的应用专用密码页面。",
+      "3": "名称输入“Orbit”，然后点击“创建”。",
+      "4": "复制 Google 显示的 16 个字母，粘贴到这里。"
+    },
+    "gmailOpenPage": "打开 Google 的应用专用密码页面",
+    "unavailable": "此工作区暂时无法连接 {{name}}。你可以改用应用专用密码连接 Gmail、iCloud 或其他邮箱。",
     "openPage": "打开 {{name}} 页面",
     "dedicated": "提示：最好使用一个专供智能体的邮箱。",
     "advanced": "高级",
@@ -15638,6 +15739,7 @@
     "error": {
       "auth": "邮箱或应用专用密码不正确。请检查后重试。",
       "auth_icloud": "iCloud 没有接受。请确认地址是你的 iCloud 邮件地址（比如 name@icloud.com），并且密码是应用专用密码，而不是你的 Apple 账户密码。",
+      "auth_gmail": "Google 没有接受。请确认你粘贴的是 16 个字母的应用专用密码，而不是 Google 密码，并且已开启两步验证。如果是工作账号，管理员可能关闭了应用专用密码。",
       "imap_unreachable": "无法连接收件服务器。请检查服务商或服务器设置。",
       "smtp_unreachable": "已登录，但发件服务器没有响应。请检查发件服务器。",
       "tls": "服务器没有提供安全连接。",
@@ -16004,6 +16106,12 @@
       "targetHasPlan": "那个工作区已经有套餐了。刷新页面查看工作区的最新状态。",
       "targetDeleting": "那个工作区正在删除。请先恢复它，或选择另一个。"
     },
+    "whatsapp": {
+      "keyShape": "这不是 WhatsApp 智能体的密钥。请从智能体的聊天信息中重新复制。",
+      "keyRefused": "WhatsApp 没有接受这个密钥。请在智能体的聊天信息中生成新密钥并粘贴。",
+      "keyInUse": "另一个应用正在读取这个 WhatsApp 智能体。请在那里停止它，或生成新密钥。",
+      "unreachable": "WhatsApp 没有响应。请一分钟后再试。"
+    },
     "surface": {
       "off": "聊天应用关联已关闭。刷新页面即可查看当前设置。",
       "notAllowed": "你的账号暂时还不能关联聊天应用。在开放之前，请继续在这里使用应用。",
@@ -16054,7 +16162,11 @@
       "cliNotFetched": "这台电脑不会自己获取那个程序。",
       "computerUpdatesItself": "工作区的电脑会为此自动更新。请稍后再试。",
       "notInvited": "你不在此日程的受邀者之中。",
-      "offHere": "此功能在这里已关闭。",
+      "offHere": "你的工作区暂时无法使用此功能。",
+      "mailOneClickOff": "此工作区的一键登录还没准备好。请再次打开该邮箱：它会通过应用专用密码一步步连接。",
+      "mailPasswordOff": "此工作区暂时无法用应用专用密码连接邮箱。",
+      "databasesOff": "此工作区暂时无法连接数据库。",
+      "voiceOff": "此工作区暂时无法使用语音消息。请直接输入消息。",
       "notInConversation": "不在这个对话中。",
       "accountStart": "电脑无法开始登录。请确认电脑已开机后重试。",
       "accountInUse": "这个账号已在为另一个智能体思考。",
@@ -16206,13 +16318,20 @@
       "notRequester": "只有提出请求的人可以发送。"
     },
     "approval": {
-      "alwaysUnavailable": "这个请求不能永久批准，只能批准这一次。"
+      "alwaysUnavailable": "这个请求不能永久批准，只能批准这一次。",
+      "notEditable": "请求的这一部分无法编辑。只修改显示的文字。",
+      "editInvalid": "这些修改无法发送。请重新编辑文字后再试一次。",
+      "editEmpty": "你编辑的某个字段是空的。请填写内容或撤销修改。",
+      "editTooLong": "你编辑的某个字段太长。请缩短后重试。"
     },
     "mail": {
       "accountNotFound": "这个邮箱已不再连接，请在“连接器”中重新连接。",
       "fromNotMailbox": "“发件身份”必须是这个邮箱的地址之一，请换一个。",
       "ownerOnly": "只有 {{ownerName}} 可以授予智能体访问 {{address}} 的权限，因为是他们连接的。",
-      "ownerOnlyUnknown": "只有连接 {{address}} 的人可以授予智能体访问权限。"
+      "ownerOnlyUnknown": "只有连接 {{address}} 的人可以授予智能体访问权限。",
+      "voiceUnavailable": "还没有设置可以学习你写作风格的 AI。",
+      "voiceTooFew": "你发送的邮件还不够多，暂时无法学习你的风格。再发送几封后重试。",
+      "voiceFailed": "这次没能学会你的写作风格。请稍后再试。"
     },
     "join": {
       "linkClosed": "这个链接已失效，请向发送者索要新链接。",
@@ -16470,7 +16589,11 @@
       "undoForbidden": "只有智能体为其工作的人、智能体负责人或管理员可以撤销此操作。",
       "undoSkillsAdmins": "只有能编辑该智能体的人能撤销或重做对其技能的更改。",
       "ownerBoth": "所有者只能是一个人或一个角色，不能两者都是。请选择其一。",
-      "ownerRoleUnknown": "该角色已不在此工作区中。请选择其他所有者。"
+      "ownerRoleUnknown": "该角色已不在此工作区中。请选择其他所有者。",
+      "backupNoModel": "请先选择备用模型，再选它的密钥。",
+      "backupAuto": "备用 AI 是一个模型。请选择一个模型，而不是自动。",
+      "backupModel": "该备用模型不可用。请选择另一个。",
+      "backupKeyProvider": "此密钥来自与备用模型不同的提供商。请选择该模型提供商的密钥。"
     },
     "account": {
       "notRestorable": "这个账号已无法恢复。",
@@ -19704,6 +19827,13 @@
       "issue_work_start": "请完成任务 #{{number}}。",
       "issue_taken": "接手了任务 #{{number}}。",
       "surfaceUnlinked": "{{surface}} 因身份变更已解除关联。如果是你，请在设置中重新关联。",
+      "surfaceOpenInApp": "在 Orbit 中打开：{{url}}",
+      "instagramConfirm": "已收到。打开 Orbit 并确认是你本人，即可完成关联。",
+      "instagramLinked": "已关联。随时在这里留言即可与 {{assistant}} 对话。写 stop 可取消关联。",
+      "instagramCodeGone": "这个代码有误或已过期。请在 Orbit 中生成新代码后再发送。",
+      "instagramTaken": "这个 Instagram 账号已关联到另一个 Orbit 账号。",
+      "instagramIntro": "你好。要在这里与你的 Orbit 助手对话，请打开 Orbit，然后进入 设置 › 通知 › Instagram。",
+      "instagramStopped": "已取消关联。你将不再在这里收到 Orbit 的消息。",
       "surfaceVoiceDropped": "我没听清那条语音消息。可以再发一次，或者打字告诉我吗？",
       "done": "完成。",
       "no_reply": "AI 结束了这一轮，但没有写回复。它所做的更改在下方。请再次向它要回复。",

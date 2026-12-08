@@ -6661,6 +6661,63 @@
   "openOnPhone.localOnlyHere": {
     "value": "Turn on Reach it from your phone and teammates. Then come back here."
   },
+  "instagram.link.qr": {
+    "value": "QR code that opens your chat with Orbit on Instagram"
+  },
+  "instagram.link.stepSend": {
+    "value": "Send any message, like hi"
+  },
+  "instagram.link.consent": {
+    "value": "{{assistant}} by Orbit may message you on Instagram about your workspaces, within a day of your last message there. Write stop to turn this off."
+  },
+  "whatsapp.row.hint": {
+    "value": "Talk with {{assistant}} from WhatsApp, in a chat of your own."
+  },
+  "whatsapp.row.connect": {
+    "value": "Connect"
+  },
+  "whatsapp.row.waiting": {
+    "value": "Send {{assistant}} a message on WhatsApp to finish"
+  },
+  "whatsapp.row.refused": {
+    "value": "WhatsApp stopped accepting the key. Paste a new one."
+  },
+  "whatsapp.row.newKey": {
+    "value": "Paste a new key"
+  },
+  "whatsapp.link.stepCreate": {
+    "value": "In WhatsApp, open Settings › Agents and add an agent. Call it {{assistant}}."
+  },
+  "whatsapp.link.stepKey": {
+    "value": "Open the agent's chat, tap its name and copy the API key."
+  },
+  "whatsapp.link.stepPaste": {
+    "value": "Paste the key here."
+  },
+  "whatsapp.link.keyLabel": {
+    "value": "API key"
+  },
+  "whatsapp.link.keyPlaceholder": {
+    "value": "Paste the key"
+  },
+  "whatsapp.link.privacy": {
+    "value": "Only you can write to this agent. WhatsApp doesn't encrypt agent chats end to end."
+  },
+  "whatsapp.link.help": {
+    "value": "How WhatsApp agents work"
+  },
+  "whatsapp.link.connect": {
+    "value": "Connect"
+  },
+  "whatsapp.link.taken": {
+    "value": "This WhatsApp agent is linked to another Orbit account. Unlink it there first."
+  },
+  "whatsapp.link.doneTitle": {
+    "value": "WhatsApp is connected"
+  },
+  "whatsapp.link.doneText": {
+    "value": "Send {{assistant}} a message there. It answers you on WhatsApp from now on."
+  },
   "surface.link.consent": {
     "value": "{{assistant}} by Orbit may message you on {{surface}} about your workspaces, and call you only when something is urgent and you allow it. Write stop to turn this off."
   },
@@ -9051,6 +9108,66 @@
   },
   "teamWeek.stalled.done": {
     "value": "Message sent"
+  },
+  "teamWeek.meetings.title": {
+    "value": {
+      "one": "{{count}} meeting today with no one preparing it",
+      "other": "{{count}} meetings today with no one preparing them"
+    }
+  },
+  "teamWeek.meetings.action": {
+    "value": "Ask {{name}} to prepare"
+  },
+  "teamWeek.meetings.message": {
+    "value": {
+      "one": "Prepare me for today's meeting: {{list}}. Who it's with, where things stand, open questions and what to ask for.",
+      "other": "Prepare me for today's meetings: {{list}}. For each: who it's with, where things stand, open questions and what to ask for."
+    }
+  },
+  "teamWeek.meetings.done": {
+    "value": "Asked {{name}}"
+  },
+  "teamWeek.quiet.title": {
+    "value": "#{{number}} {{title}} went quiet"
+  },
+  "teamWeek.quiet.line": {
+    "value": {
+      "one": "{{name}} hasn't moved it in {{count}} day.",
+      "other": "{{name}} hasn't moved it in {{count}} days."
+    }
+  },
+  "teamWeek.quiet.lineMine": {
+    "value": {
+      "one": "Yours, with no move in {{count}} day.",
+      "other": "Yours, with no move in {{count}} days."
+    }
+  },
+  "teamWeek.quiet.item": {
+    "value": {
+      "one": "No move in {{count}} day",
+      "other": "No move in {{count}} days"
+    }
+  },
+  "teamWeek.quiet.action": {
+    "value": "Ask for the next step"
+  },
+  "teamWeek.quiet.open": {
+    "value": "Open task"
+  },
+  "teamWeek.quiet.message": {
+    "value": {
+      "one": "@{{handle}} this task has had no move in {{count}} day. Move it forward, or draft the next step for me to review.",
+      "other": "@{{handle}} this task has had no move in {{count}} days. Move it forward, or draft the next step for me to review."
+    }
+  },
+  "teamWeek.quiet.done": {
+    "value": "Message sent"
+  },
+  "teamWeek.drift.title": {
+    "value": "{{name}} is off course: {{goal}}"
+  },
+  "teamWeek.drift.action": {
+    "value": "See goals"
   },
   "teamWeek.waiting.title": {
     "value": {
@@ -13326,6 +13443,60 @@
   "ask.bar.see": {
     "value": "See"
   },
+  "approval.edit.start": {
+    "value": "Edit"
+  },
+  "approval.edit.send": {
+    "value": "Send with my edits"
+  },
+  "approval.edit.hold": {
+    "value": "Hold to send my version"
+  },
+  "approval.edit.cancel": {
+    "value": "Cancel"
+  },
+  "approval.edit.hint": {
+    "value": "{{name}} will learn from how you write."
+  },
+  "approval.edit.editedLine": {
+    "value": "Edited by {{name}} before it went out"
+  },
+  "approval.edit.editedYou": {
+    "value": "Edited by you before it went out"
+  },
+  "approval.edit.editedSomeone": {
+    "value": "Edited by a person before it went out"
+  },
+  "approval.edit.empty": {
+    "value": "This can't be empty"
+  },
+  "approval.edit.field.subject": {
+    "value": "Subject"
+  },
+  "approval.edit.field.title": {
+    "value": "Title"
+  },
+  "approval.edit.field.body": {
+    "value": "Text"
+  },
+  "approval.edit.field.text": {
+    "value": "Text"
+  },
+  "approval.edit.field.message": {
+    "value": "Message"
+  },
+  "approval.edit.field.content": {
+    "value": "Text"
+  },
+  "approval.edit.field.caption": {
+    "value": "Caption"
+  },
+  "approval.edit.field.comment": {
+    "value": "Comment"
+  },
+  "approval.edit.field.description": {
+    "value": "Description"
+  },
   "approval.expiredChip": {
     "value": "Expired · {{when}}"
   },
@@ -15447,6 +15618,12 @@
   },
   "agentPage.missions.changes.goal": {
     "value": "Goal to read: {{label}}"
+  },
+  "agentPage.missions.changes.meeting": {
+    "value": "Meeting coming up: {{label}}"
+  },
+  "agentPage.missions.changes.quiet": {
+    "value": "Gone quiet: {{label}}"
   },
   "agentPage.missions.today": {
     "value": "Today: {{used}} of {{cap}} thinking fly-bys · {{hours}}"
@@ -28308,7 +28485,7 @@
     "value": "{{computer}} is restarting or reconnecting. This changes by itself once it's back."
   },
   "aiAccounts.connect.needsCloud.installing": {
-    "value": "{{program}} is being installed on {{computer}}. This changes by itself when it's done."
+    "value": "{{program}} is being installed on {{computer}}, only this once. It usually takes one to three minutes, and this step unlocks by itself."
   },
   "aiAccounts.connect.needsCloud.runnerOld": {
     "value": "The Orbit program on {{computer}} is out of date and an update is on its way. This changes by itself when it's done."
@@ -39585,6 +39762,60 @@
       "other": "{{count}} databases of {{name}}"
     }
   },
+  "mail.voice.title": {
+    "value": "Writing style"
+  },
+  "mail.voice.lead": {
+    "value": "How you write from {{address}}, so agents draft emails that sound like you."
+  },
+  "mail.voice.how": {
+    "value": "Orbit reads your last sent emails from this mailbox, up to 25, and writes down how you write: language, greeting, sign-off, length and tone. Agents writing from this mailbox follow it."
+  },
+  "mail.voice.privacy": {
+    "value": "Only you see this. It keeps your style, never what your emails say, and you can forget it at any time."
+  },
+  "mail.voice.learn": {
+    "value": "Learn from my sent emails"
+  },
+  "mail.voice.learnShort": {
+    "value": "Learn"
+  },
+  "mail.voice.again": {
+    "value": "Learn again"
+  },
+  "mail.voice.forget": {
+    "value": "Forget"
+  },
+  "mail.voice.reading": {
+    "value": "Reading your sent emails…"
+  },
+  "mail.voice.learned": {
+    "value": "Agents now write like you from {{address}}"
+  },
+  "mail.voice.forgotten": {
+    "value": "Agents forgot your writing style"
+  },
+  "mail.voice.learnedLine": {
+    "value": {
+      "one": "Learned from {{count}} sent email · {{when}}",
+      "other": "Learned from {{count}} sent emails · {{when}}"
+    }
+  },
+  "mail.voice.notYet": {
+    "value": "Agents don't know how you write yet"
+  },
+  "mail.voice.tooFew": {
+    "value": "There aren't enough emails you sent from this mailbox yet. Send a few and try again."
+  },
+  "mail.voice.unavailable": {
+    "value": "There is no AI to learn with yet. Add an AI key in Settings."
+  },
+  "mail.voice.failed": {
+    "value": "Couldn't learn your writing style. Try again in a moment."
+  },
+  "mail.voice.buttonName": {
+    "value": "Writing style of {{name}}"
+  },
   "mail.choice.gmail.name": {
     "value": "Gmail"
   },
@@ -39642,6 +39873,9 @@
   "mail.imapText.other": {
     "value": "Agents sign in to your email with an app password (or the mailbox password if your provider has none)."
   },
+  "mail.imapText.gmail": {
+    "value": "Agents sign in to your Gmail with an app password, never your Google password. It takes about two minutes."
+  },
   "mail.provider": {
     "value": "Where your email is"
   },
@@ -39683,6 +39917,24 @@
   },
   "mail.step.3": {
     "value": "Copy the password and paste it here."
+  },
+  "mail.gmailStep.1": {
+    "value": "Turn on 2-Step Verification in your Google Account, if it isn't on yet."
+  },
+  "mail.gmailStep.2": {
+    "value": "Open Google's app passwords page with the link below."
+  },
+  "mail.gmailStep.3": {
+    "value": "Type “Orbit” as the name and click Create."
+  },
+  "mail.gmailStep.4": {
+    "value": "Copy the 16 letters Google shows and paste them here."
+  },
+  "mail.gmailOpenPage": {
+    "value": "Open Google's app passwords page"
+  },
+  "mail.unavailable": {
+    "value": "{{name}} can't be connected in this workspace yet. You can connect Gmail, iCloud or another email with an app password instead."
   },
   "mail.openPage": {
     "value": "Open the {{name}} page"
@@ -39728,6 +39980,9 @@
   },
   "mail.error.auth_icloud": {
     "value": "iCloud didn't accept it. Check that the address is your iCloud Mail one, like name@icloud.com, and that the password is an app password, not your Apple Account password."
+  },
+  "mail.error.auth_gmail": {
+    "value": "Google didn't accept it. Check that you pasted the 16-letter app password, not your Google password, and that 2-Step Verification is on. On a work account, your admin may have turned app passwords off."
   },
   "mail.error.imap_unreachable": {
     "value": "We couldn't reach the incoming server. Check the provider or the server."
@@ -40611,6 +40866,18 @@
   "errors.planMove.targetDeleting": {
     "value": "That workspace is being deleted. Restore it first, or pick another one."
   },
+  "errors.whatsapp.keyShape": {
+    "value": "That isn't a WhatsApp agent key. Copy it again from the agent's chat info."
+  },
+  "errors.whatsapp.keyRefused": {
+    "value": "WhatsApp didn't accept this key. Make a new one in the agent's chat info and paste it."
+  },
+  "errors.whatsapp.keyInUse": {
+    "value": "Another app is reading this WhatsApp agent. Stop it there, or make a new key."
+  },
+  "errors.whatsapp.unreachable": {
+    "value": "WhatsApp didn't answer. Try again in a minute."
+  },
   "errors.surface.off": {
     "value": "Linking chat apps was turned off. Reload to see your settings as they are now."
   },
@@ -40741,7 +41008,19 @@
     "value": "You're not invited to this event."
   },
   "errors.said.offHere": {
-    "value": "This is turned off here."
+    "value": "This isn't available in your workspace yet."
+  },
+  "errors.said.mailOneClickOff": {
+    "value": "One-click sign-in isn't ready in this workspace yet. Open the mailbox again: it connects with an app password, step by step."
+  },
+  "errors.said.mailPasswordOff": {
+    "value": "Connecting a mailbox with an app password isn't available in this workspace yet."
+  },
+  "errors.said.databasesOff": {
+    "value": "Connecting databases isn't available in this workspace yet."
+  },
+  "errors.said.voiceOff": {
+    "value": "Voice messages aren't available in this workspace yet. Type your message instead."
   },
   "errors.said.notInConversation": {
     "value": "They aren't in this conversation."
@@ -41121,6 +41400,18 @@
   "errors.approval.alwaysUnavailable": {
     "value": "This request can't be approved for good. Approve just this one."
   },
+  "errors.approval.notEditable": {
+    "value": "This part of the request can't be edited. Change only the words shown."
+  },
+  "errors.approval.editInvalid": {
+    "value": "These edits can't be sent. Edit the text again and try once more."
+  },
+  "errors.approval.editEmpty": {
+    "value": "A field you edited is empty. Write something or undo the edit."
+  },
+  "errors.approval.editTooLong": {
+    "value": "A field you edited is too long. Shorten it and try again."
+  },
   "errors.mail.accountNotFound": {
     "value": "This mailbox is no longer connected. Connect it again in Connectors."
   },
@@ -41132,6 +41423,15 @@
   },
   "errors.mail.ownerOnlyUnknown": {
     "value": "Only the person who connected {{address}} can give an agent access to it."
+  },
+  "errors.mail.voiceUnavailable": {
+    "value": "There's no AI set up yet to learn your writing style."
+  },
+  "errors.mail.voiceTooFew": {
+    "value": "There aren't enough emails you sent to learn your style yet. Send a few more and try again."
+  },
+  "errors.mail.voiceFailed": {
+    "value": "Couldn't learn your writing style this time. Try again in a moment."
   },
   "errors.join.linkClosed": {
     "value": "This link no longer works. Ask whoever sent it for a new one."
@@ -41771,6 +42071,18 @@
   },
   "errors.agent.ownerRoleUnknown": {
     "value": "That role no longer exists in this workspace. Pick another owner."
+  },
+  "errors.agent.backupNoModel": {
+    "value": "Pick a backup model before its key."
+  },
+  "errors.agent.backupAuto": {
+    "value": "The backup AI is one model. Pick a model, not Automatic."
+  },
+  "errors.agent.backupModel": {
+    "value": "That backup model isn't available. Pick another one."
+  },
+  "errors.agent.backupKeyProvider": {
+    "value": "This key is from another provider than the backup model. Pick a key from the model's provider."
   },
   "errors.account.notRestorable": {
     "value": "This account can't be restored anymore."
@@ -50136,6 +50448,27 @@
   },
   "chat.body.surfaceUnlinked": {
     "value": "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you."
+  },
+  "chat.body.surfaceOpenInApp": {
+    "value": "Open in Orbit: {{url}}"
+  },
+  "chat.body.instagramConfirm": {
+    "value": "Got it. Open Orbit and confirm it's you to finish linking."
+  },
+  "chat.body.instagramLinked": {
+    "value": "You're linked. Write here any time to talk to {{assistant}}. Write stop to unlink."
+  },
+  "chat.body.instagramCodeGone": {
+    "value": "That code is wrong or expired. Make a new one in Orbit and send it again."
+  },
+  "chat.body.instagramTaken": {
+    "value": "This Instagram account is already linked to another Orbit account."
+  },
+  "chat.body.instagramIntro": {
+    "value": "Hi. To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram."
+  },
+  "chat.body.instagramStopped": {
+    "value": "Unlinked. You won't get messages from Orbit here anymore."
   },
   "chat.body.surfaceVoiceDropped": {
     "value": "I couldn't make out that voice note. Could you send it again, or type it?"

@@ -200,11 +200,11 @@ test("a server people outside can't reach attaches the pictures to each email", 
   await t.drain();
   const sent = t.email.sent.at(-1);
   expect(sent?.subject).toBe("Confirme seu e-mail no Orbit");
-  expect(sent?.html).toContain('src="cid:crown-v3@orbitteam.io"');
+  expect(sent?.html).toContain('src="cid:hero-v1@orbitteam.io"');
   expect(sent?.html).not.toContain(`${ORIGIN}/email/`);
   expect(sent?.inline?.map((p) => [p.cid, p.filename, p.contentType])).toEqual([
-    ["crown-v3@orbitteam.io", "crown-v3.jpg", "image/jpeg"],
-    ["icon-v2@orbitteam.io", "icon-v2.png", "image/png"],
+    ["hero-v1@orbitteam.io", "hero-v1.jpg", "image/jpeg"],
+    ["icon-v3@orbitteam.io", "icon-v3.png", "image/png"],
   ]);
 });
 
@@ -214,7 +214,7 @@ test("/email/* serves the pictures to anyone, cached for good, and never the web
     writeFileSync(join(web, "index.html"), '<!doctype html><div id="root"></div>');
     mkdirSync(join(web, "email"));
     copyFileSync(join(WEB_PUBLIC, "email", "logo-ink.png"), join(web, "email", "logo-ink.png"));
-    copyFileSync(join(WEB_PUBLIC, "email", "crown-v3.jpg"), join(web, "email", "crown-v3.jpg"));
+    copyFileSync(join(WEB_PUBLIC, "email", "hero-v1.jpg"), join(web, "email", "hero-v1.jpg"));
     const app = createApp({
       edition: "selfhost",
       version: "test",
@@ -227,7 +227,7 @@ test("/email/* serves the pictures to anyone, cached for good, and never the web
     expect(logo.headers.get("content-type")).toBe("image/png");
     expect(logo.headers.get("access-control-allow-origin")).toBe("*");
     expect(logo.headers.get("cache-control")).toBe("public, max-age=31536000, immutable");
-    const masthead = await app.request("/email/crown-v3.jpg");
+    const masthead = await app.request("/email/hero-v1.jpg");
     expect(masthead.status).toBe(200);
     expect(masthead.headers.get("content-type")).toBe("image/jpeg");
     const missing = await app.request("/email/missing.png");

@@ -43,7 +43,7 @@ import { OpenItemHead } from "../activity/OpenItem";
 import { ExpiryLine } from "../chat/asks";
 import { ApprovalTrail } from "../chat/ToolCalls";
 import { LoadFailed } from "../shared/FirstUse";
-import { useColors, useDirectory, useNow, useOrgId, useOwnerRoles } from "../shared/hooks";
+import { useColors, useDirectory, useMeId, useNow, useOrgId, useOwnerRoles } from "../shared/hooks";
 import { agentLook, genderOf } from "../shared/logic";
 import { approvalOwnerOf, ownerNameIn } from "../shared/owner";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
@@ -109,9 +109,11 @@ export function ApprovalSheet({
   onClose: () => void;
 }) {
   const { t, i18n } = useTranslation();
+  const tt = t as unknown as (key: string, options?: Record<string, unknown>) => string;
   const orgId = useOrgId();
   const { org } = useOrg();
   const dir = useDirectory();
+  const meId = useMeId();
   const roles = useOwnerRoles();
   const now = useNow();
   const toast = useToast();
@@ -125,6 +127,8 @@ export function ApprovalSheet({
   const [refusing, setRefusing] = useState(startRefusing);
   const [reason, setReason] = useState("");
   const [always, setAlways] = useState(false);
+  // "Editar antes de enviar" (ADR 0282): the words being rewritten, by field, until sent or canceled.
+  const [draft, setDraft] = useState<Record<string, string> | null>(null);
   // The decision's height, so the request scrolls clear of it: its line of what approving does may wrap.
   const [dockHeight, setDockHeight] = useState(140);
   const a = approval.data;
@@ -140,11 +144,14 @@ export function ApprovalSheet({
   /** `withAlways`: "Aprovar sempre", this one and the agent's next ones of its kind; `why`: a refusal's reason. */
   const done = (decision: "approve" | "refuse", withAlways = false, why = reason) => {
     if (!a) return;
+    // Only the fields the person changed go: the rest stays the agent's.
+    const edits = decision === "approve" && draft ? changedFields(a, draft) : {};
     decide.mutate(
       {
         id: a.id,
         decision,
         ...(withAlways ? { always: true } : {}),
+        ...(Object.keys(edits).length ? { edits } : {}),
         ...(decision === "refuse" && why.trim() ? { reason: why.trim() } : {}),
       },
       {
@@ -195,6 +202,9 @@ export function ApprovalSheet({
     const pending = a.status === "pending" && new Date(a.expiresAt).getTime() > now;
     const waitsOn = approvalLine([a], known).get(a.id)?.waitsOn;
     const high = approvalRisk(a) === "high";
+    const editable = pending && a.canDecide ? (a.editable ?? []) : [];
+    const editing = draft !== null && editable.length > 0;
+    const blank = editing && Object.values(draft ?? {}).some((v) => v.trim() === "");
     // The owner it was asked under, else its agent's: a person, or a role (ADR 0085, addendum of 2026-11-21), which
     // decides as whoever holds it, unless the request names its own deciders.
     const ownerOf = approvalOwnerOf(a, agent);
@@ -249,29 +259,45 @@ export function ApprovalSheet({
                     })}
               </Text>
             )}
+            {editable.length > 0 && !editing ? (
+              <Button
+                variant="secondary"
+                wide
+                label={t("approval.edit.start")}
+                disabled={decide.isPending}
+                onPress={() => setDraft(draftFields(a))}
+              />
+            ) : null}
             <View style={styles.pair}>
               <View style={styles.half}>
                 <Button
                   variant="secondary"
                   wide
-                  label={t("mobile.approval.refuse")}
+                  label={editing ? t("approval.edit.cancel") : t("mobile.approval.refuse")}
                   disabled={decide.isPending}
-                  onPress={askRefusal}
+                  onPress={editing ? () => setDraft(null) : askRefusal}
                 />
               </View>
               <View style={styles.half}>
                 {high ? (
                   <HoldButton
-                    label={t("mobile.approval.hold")}
-                    disabled={decide.isPending}
+                    label={editing ? t("approval.edit.hold") : t("mobile.approval.hold")}
+                    disabled={decide.isPending || blank}
                     onConfirm={() => done("approve", always)}
                   />
                 ) : (
                   <Button
                     variant="primary"
                     wide
-                    label={approvalAction(a) === "draft" ? t("approval.approve.draft") : t("mobile.approval.approve")}
+                    label={
+                      editing
+                        ? t("approval.edit.send")
+                        : approvalAction(a) === "draft"
+                          ? t("approval.approve.draft")
+                          : t("mobile.approval.approve")
+                    }
                     loading={decide.isPending}
+                    disabled={blank}
                     onPress={() => done("approve", always)}
                   />
                 )}
@@ -362,7 +388,42 @@ export function ApprovalSheet({
           </Text>
         ) : null}
         <ApprovalAheadLine approval={a} />
-        {a.email ? <ApprovalEmailLetter email={a.email} full /> : null}
+        {editing && draft ? (
+          <Locked when={decide.isPending}>
+            <View style={styles.edit}>
+              {Object.keys(draft).map((key, i) => (
+                <View key={key} style={styles.editField}>
+                  <Text variant="footnote" tone="muted">
+                    {tt(`approval.edit.field.${key}`, { defaultValue: key })}
+                  </Text>
+                  <TextArea
+                    value={draft[key] ?? ""}
+                    onChangeText={(value) => setDraft({ ...draft, [key]: value })}
+                    accessibilityLabel={tt(`approval.edit.field.${key}`, { defaultValue: key })}
+                    autoFocus={i === 0}
+                  />
+                  {draft[key]?.trim() === "" ? (
+                    <Text variant="footnote" tone="danger">
+                      {t("approval.edit.empty")}
+                    </Text>
+                  ) : null}
+                </View>
+              ))}
+              <Text variant="footnote" tone="muted">
+                {t("approval.edit.hint", { name: name || t("channel.unknownAgent") })}
+              </Text>
+            </View>
+          </Locked>
+        ) : a.email ? (
+          <ApprovalEmailLetter email={a.email} full />
+        ) : null}
+        {a.status === "approved" && a.edited?.length ? (
+          <Text variant="footnote" tone="muted">
+            {a.decidedByUserId && a.decidedByUserId === meId
+              ? t("approval.edit.editedYou")
+              : t("approval.edit.editedSomeone")}
+          </Text>
+        ) : null}
         {detail || facts.length > 0 ? (
           <View>
             <GroupedHeader>{t("mobile.approval.sheet.request")}</GroupedHeader>
@@ -458,4 +519,23 @@ const styles = StyleSheet.create({
   pair: { flexDirection: "row", gap: 8 },
   half: { flex: 1 },
   note: { textAlign: "center" },
+  edit: { gap: 16 },
+  editField: { gap: 6 },
 });
+
+/** The agent's words for each field the person may rewrite (`editable`), to start editing from (ADR 0282). */
+function draftFields(a: Approval): Record<string, string> {
+  const draft: Record<string, string> = {};
+  for (const key of a.editable ?? []) {
+    const value = a.params[key];
+    if (typeof value === "string") draft[key] = value;
+  }
+  return draft;
+}
+
+/** Only what the person changed. */
+function changedFields(a: Approval, draft: Record<string, string>): Record<string, string> {
+  const changed: Record<string, string> = {};
+  for (const [key, value] of Object.entries(draft)) if (value !== a.params[key]) changed[key] = value;
+  return changed;
+}

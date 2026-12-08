@@ -117,6 +117,7 @@ import type {
   TeamTemplate,
   UnreadTask,
   UsageQueue,
+  WhatsAppLink,
   WorkspaceLimits,
 } from "@cyryx-orbit/client";
 import { ApiError, codeSuggestionOf } from "@cyryx-orbit/client";
@@ -228,6 +229,10 @@ export interface FakeState {
    * The outside chat surface (`surfaces.*`, ADR 0187); unset: the server bridges none. Set, `authConfig.surface` is
    * true. `undo` is what `surfaces.undo` answers, or the error it throws.
    */
+  /** WhatsApp's agents (ADR 0281): on, my link, and the refusal the next link answers with. */
+  whatsapp?: { link: WhatsAppLink | null; linkError?: ApiError };
+  /** Instagram's direct messages (ADR 0283): linked with a code, like the bridge's surface. */
+  instagram?: { links: SurfaceLink[] };
   surface?: {
     name: string;
     allowed?: boolean;
@@ -1825,6 +1830,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         signupOpen: true,
         firstRun: false,
         ...(state.surface ? { surface: true } : {}),
+        ...(state.whatsapp ? { whatsapp: true } : {}),
+        ...(state.instagram ? { instagram: true } : {}),
         ...state.authConfig,
       }),
       referralsLink: async (returnTo) => {
@@ -1927,15 +1934,30 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
     },
     surfaces: {
-      list: async () => {
-        log("surfaces.list");
+      list: async (surface) => {
+        if (surface) log("surfaces.list", surface);
+        else log("surfaces.list");
+        if (surface === "instagram") {
+          return state.instagram
+            ? { surface: { name: "Instagram" }, allowed: true, links: state.instagram.links }
+            : { surface: null, allowed: false, links: [] };
+        }
         const sf = state.surface;
         return sf
           ? { surface: { name: sf.name }, allowed: sf.allowed ?? true, links: sf.links }
           : { surface: null, allowed: false, links: [] };
       },
-      mintCode: async (orgId) => {
-        log("surfaces.mintCode", orgId);
+      mintCode: async (orgId, surface) => {
+        if (surface) log("surfaces.mintCode", orgId, surface);
+        else log("surfaces.mintCode", orgId);
+        if (surface === "instagram") {
+          if (!state.instagram) throw new ApiError(404, "surface.off", "Outside chat surfaces are off on this server");
+          return {
+            code: "KQ7M-3XPI",
+            openUrl: "https://ig.me/m/orbitteam?ref=KQ7M-3XPI",
+            expiresAt: new Date(Date.now() + 10 * 60_000).toISOString(),
+          };
+        }
         const sf = state.surface;
         if (!sf) throw new ApiError(404, "surface.off", "Outside chat surfaces are off on this server");
         if (sf.mintError) throw sf.mintError;
@@ -1949,6 +1971,12 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       confirm: async (linkId) => {
         log("surfaces.confirm", linkId);
+        const ig = state.instagram?.links.find((l) => l.id === linkId && l.status === "pending");
+        if (state.instagram && ig) {
+          const active = { ...ig, status: "active" as const, confirmedAt: new Date().toISOString(), expiresAt: null };
+          state.instagram.links = [active];
+          return active;
+        }
         const sf = state.surface;
         const link = sf?.links.find((l) => l.id === linkId && l.status === "pending");
         if (sf?.confirmError) throw sf.confirmError;
@@ -1959,6 +1987,14 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       remove: async (linkId) => {
         log("surfaces.remove", linkId);
+        if (state.whatsapp?.link?.id === linkId) {
+          state.whatsapp.link = null;
+          return;
+        }
+        if (state.instagram?.links.some((l) => l.id === linkId)) {
+          state.instagram.links = state.instagram.links.filter((l) => l.id !== linkId);
+          return;
+        }
         const sf = state.surface;
         if (sf?.removeError) throw sf.removeError;
         if (!sf?.links.some((l) => l.id === linkId)) throw new ApiError(404, "surface.link_gone", "This link is gone");
@@ -2013,6 +2049,30 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         const sf = state.surface;
         if (!sf?.links.some((l) => l.id === linkId)) throw new ApiError(404, "surface.link_gone", "This link is gone");
         sf.links = sf.links.map((l) => (l.id === linkId ? { ...l, pinSet: true } : l));
+      },
+      whatsapp: async () => {
+        log("surfaces.whatsapp");
+        return state.whatsapp ? { on: true, link: state.whatsapp.link } : { on: false, link: null };
+      },
+      linkWhatsApp: async (orgId, apiKey) => {
+        log("surfaces.linkWhatsApp", { orgId, apiKey });
+        const wa = state.whatsapp;
+        if (!wa) throw new ApiError(404, "surface.off", "WhatsApp is off on this server");
+        if (wa.linkError) throw wa.linkError;
+        wa.link = {
+          id: crypto.randomUUID(),
+          orgId,
+          orgName: "Acme",
+          keyHint: apiKey.slice(-4),
+          display: null,
+          profileName: null,
+          waitingFirstMessage: true,
+          failure: null,
+          confirmedAt: new Date().toISOString(),
+          lastSeenAt: null,
+          pinSet: false,
+        };
+        return wa.link;
       },
     },
     push: {

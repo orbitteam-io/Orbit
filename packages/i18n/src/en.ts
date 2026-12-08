@@ -2914,6 +2914,45 @@ export const en = {
       "In the Orbit app on that computer, turn on Reach it from your phone and teammates in Settings › Server on this {{device}}. Then come back here.",
     localOnlyHere: "Turn on Reach it from your phone and teammates. Then come back here.",
   },
+  /** Instagram's direct messages (ADR 0283), linked like the bridge's chat app. */
+  instagram: {
+    link: {
+      qr: "QR code that opens your chat with Orbit on Instagram",
+      stepSend: "Send any message, like hi",
+      /**
+       * A recorded consent: a change of meaning needs a new key. {{assistant}} is the workspace's built-in assistant by
+       * name. "stop" stays in English in every language: Orbit also takes "parar".
+       */
+      consent:
+        "{{assistant}} by Orbit may message you on Instagram about your workspaces, within a day of your last message there. Write stop to turn this off.",
+    },
+  },
+  /** WhatsApp's own agents (ADR 0281): the person makes an agent in WhatsApp and pastes its key in Orbit. */
+  whatsapp: {
+    /** Settings › Notifications › Where they arrive: WhatsApp's row. {{assistant}} is the built-in assistant by name. */
+    row: {
+      hint: "Talk with {{assistant}} from WhatsApp, in a chat of your own.",
+      connect: "Connect",
+      /** Under the row once linked, until the person's first message there: replies need it. */
+      waiting: "Send {{assistant}} a message on WhatsApp to finish",
+      refused: "WhatsApp stopped accepting the key. Paste a new one.",
+      newKey: "Paste a new key",
+    },
+    link: {
+      /** The steps follow WhatsApp's own menus: Settings › Agents, then the agent's chat info › API key. */
+      stepCreate: "In WhatsApp, open Settings › Agents and add an agent. Call it {{assistant}}.",
+      stepKey: "Open the agent's chat, tap its name and copy the API key.",
+      stepPaste: "Paste the key here.",
+      keyLabel: "API key",
+      keyPlaceholder: "Paste the key",
+      privacy: "Only you can write to this agent. WhatsApp doesn't encrypt agent chats end to end.",
+      help: "How WhatsApp agents work",
+      connect: "Connect",
+      taken: "This WhatsApp agent is linked to another Orbit account. Unlink it there first.",
+      doneTitle: "WhatsApp is connected",
+      doneText: "Send {{assistant}} a message there. It answers you on WhatsApp from now on.",
+    },
+  },
   /** An outside chat app linked to a person's account (ADR 0187). {{surface}} is that app's name, as the server sets it. */
   surface: {
     link: {
@@ -3986,6 +4025,40 @@ export const en = {
       message: "@{{handle}} steps {{steps}} don't need to wait for #{{on}}. Go on with them in parallel.",
       messageNoAgent: "Steps {{steps}} don't need to wait for #{{on}}. They can go on in parallel.",
       done: "Message sent",
+    },
+    meetings: {
+      title_one: "{{count}} meeting today with no one preparing it",
+      title_other: "{{count}} meetings today with no one preparing them",
+      action: "Ask {{name}} to prepare",
+      /** Sent as the person to the right hand, in their DM with it. `{{list}}`: "Acme call (2:00 PM), Board prep (4:00 PM)". */
+      message_one:
+        "Prepare me for today's meeting: {{list}}. Who it's with, where things stand, open questions and what to ask for.",
+      message_other:
+        "Prepare me for today's meetings: {{list}}. For each: who it's with, where things stand, open questions and what to ask for.",
+      done: "Asked {{name}}",
+    },
+    quiet: {
+      /** `{{number}}` is the task's number, `{{title}}` its title. */
+      title: "#{{number}} {{title}} went quiet",
+      line_one: "{{name}} hasn't moved it in {{count}} day.",
+      line_other: "{{name}} hasn't moved it in {{count}} days.",
+      lineMine_one: "Yours, with no move in {{count}} day.",
+      lineMine_other: "Yours, with no move in {{count}} days.",
+      item_one: "No move in {{count}} day",
+      item_other: "No move in {{count}} days",
+      action: "Ask for the next step",
+      open: "Open task",
+      /** Posted as the person in the task's conversation, mentioning its agent. Keep `@{{handle}}` first. */
+      message_one:
+        "@{{handle}} this task has had no move in {{count}} day. Move it forward, or draft the next step for me to review.",
+      message_other:
+        "@{{handle}} this task has had no move in {{count}} days. Move it forward, or draft the next step for me to review.",
+      done: "Message sent",
+    },
+    drift: {
+      /** `{{goal}}`: the goal's title, as its people wrote it. */
+      title: "{{name}} is off course: {{goal}}",
+      action: "See goals",
     },
     /** What waits on the reader besides approvals: `{{count}}` items, `{{since}}` when the oldest began ("Mon, 9:41"). */
     waiting: {
@@ -5971,6 +6044,29 @@ export const en = {
     },
   },
   approval: {
+    /** "Edit before sending" (ADR 0282): the person rewrites the words, then approves them as theirs. */
+    edit: {
+      start: "Edit",
+      send: "Send with my edits",
+      hold: "Hold to send my version",
+      cancel: "Cancel",
+      hint: "{{name}} will learn from how you write.",
+      editedLine: "Edited by {{name}} before it went out",
+      editedYou: "Edited by you before it went out",
+      editedSomeone: "Edited by a person before it went out",
+      empty: "This can't be empty",
+      field: {
+        subject: "Subject",
+        title: "Title",
+        body: "Text",
+        text: "Text",
+        message: "Message",
+        content: "Text",
+        caption: "Caption",
+        comment: "Comment",
+        description: "Description",
+      },
+    },
     expiredChip: "Expired · {{when}}",
     canceledChip: "Canceled · {{when}}",
     /** After an approved request's outcome on a shared card: it runs in the order asked. */
@@ -6837,6 +6933,8 @@ export const en = {
         approval_one: "{{count}} approval decided",
         approval_other: "{{count}} approvals decided",
         goal: "Goal to read: {{label}}",
+        meeting: "Meeting coming up: {{label}}",
+        quiet: "Gone quiet: {{label}}",
       },
       today: "Today: {{used}} of {{cap}} thinking fly-bys · {{hours}}",
       hours: { daily: "weekdays at 9 AM", thrice: "weekdays at 9 AM, 1 PM and 5 PM", hourly: "weekdays, 9 AM to 6 PM" },
@@ -12263,7 +12361,8 @@ export const en = {
        */
       needsCloud: {
         online: "{{computer}} is restarting or reconnecting. This changes by itself once it's back.",
-        installing: "{{program}} is being installed on {{computer}}. This changes by itself when it's done.",
+        installing:
+          "{{program}} is being installed on {{computer}}, only this once. It usually takes one to three minutes, and this step unlocks by itself.",
         runnerOld:
           "The Orbit program on {{computer}} is out of date and an update is on its way. This changes by itself when it's done.",
         execOff: "{{computer}} can't run {{program}} yet. We're on it, and this changes by itself.",
@@ -16725,6 +16824,27 @@ export const en = {
     },
   },
   mail: {
+    /** "Writing style" on a connected mailbox (ADR 0284): how its person writes, learned from their sent mail. */
+    voice: {
+      title: "Writing style",
+      lead: "How you write from {{address}}, so agents draft emails that sound like you.",
+      how: "Orbit reads your last sent emails from this mailbox, up to 25, and writes down how you write: language, greeting, sign-off, length and tone. Agents writing from this mailbox follow it.",
+      privacy: "Only you see this. It keeps your style, never what your emails say, and you can forget it at any time.",
+      learn: "Learn from my sent emails",
+      learnShort: "Learn",
+      again: "Learn again",
+      forget: "Forget",
+      reading: "Reading your sent emails…",
+      learned: "Agents now write like you from {{address}}",
+      forgotten: "Agents forgot your writing style",
+      learnedLine_one: "Learned from {{count}} sent email · {{when}}",
+      learnedLine_other: "Learned from {{count}} sent emails · {{when}}",
+      notYet: "Agents don't know how you write yet",
+      tooFew: "There aren't enough emails you sent from this mailbox yet. Send a few and try again.",
+      unavailable: "There is no AI to learn with yet. Add an AI key in Settings.",
+      failed: "Couldn't learn your writing style. Try again in a moment.",
+      buttonName: "Writing style of {{name}}",
+    },
     choice: {
       gmail: { name: "Gmail", text: "Read, organize and answer Gmail email." },
       outlook: { name: "Outlook", text: "Outlook and Microsoft 365 email." },
@@ -16741,6 +16861,9 @@ export const en = {
     imapText: {
       icloud: "Agents sign in to your iCloud with an app password, never your Apple password.",
       other: "Agents sign in to your email with an app password (or the mailbox password if your provider has none).",
+      /** Gmail on a server without one-click sign-in (ADR 0038, addendum of 2026-12-08). */
+      gmail:
+        "Agents sign in to your Gmail with an app password, never your Google password. It takes about two minutes.",
     },
     provider: "Where your email is",
     providerCustom: "Another server",
@@ -16759,6 +16882,17 @@ export const en = {
       "2": "Create an app password named “Orbit”.",
       "3": "Copy the password and paste it here.",
     },
+    /** Gmail's own steps: Google shows app passwords only once 2-Step Verification is on. */
+    gmailStep: {
+      "1": "Turn on 2-Step Verification in your Google Account, if it isn't on yet.",
+      "2": "Open Google's app passwords page with the link below.",
+      "3": "Type “Orbit” as the name and click Create.",
+      "4": "Copy the 16 letters Google shows and paste them here.",
+    },
+    gmailOpenPage: "Open Google's app passwords page",
+    /** A mailbox card this server can't connect, opened from an old link: never an error after a click. */
+    unavailable:
+      "{{name}} can't be connected in this workspace yet. You can connect Gmail, iCloud or another email with an app password instead.",
     openPage: "Open the {{name}} page",
     dedicated: "Tip: prefer an email just for the agents.",
     advanced: "Advanced",
@@ -16778,6 +16912,8 @@ export const en = {
       auth: "The email or app password doesn't match. Check them and try again.",
       auth_icloud:
         "iCloud didn't accept it. Check that the address is your iCloud Mail one, like name@icloud.com, and that the password is an app password, not your Apple Account password.",
+      auth_gmail:
+        "Google didn't accept it. Check that you pasted the 16-letter app password, not your Google password, and that 2-Step Verification is on. On a work account, your admin may have turned app passwords off.",
       imap_unreachable: "We couldn't reach the incoming server. Check the provider or the server.",
       smtp_unreachable: "We signed in, but the outgoing server didn't answer. Check the outgoing server.",
       tls: "The server didn't offer a secure connection.",
@@ -17114,6 +17250,13 @@ export const en = {
       targetDeleting: "That workspace is being deleted. Restore it first, or pick another one.",
     },
     /** Linking an outside chat app (ADR 0187). The server's refusals carry no app name, so none is said. */
+    /** Linking WhatsApp's own agent with its key (ADR 0281). */
+    whatsapp: {
+      keyShape: "That isn't a WhatsApp agent key. Copy it again from the agent's chat info.",
+      keyRefused: "WhatsApp didn't accept this key. Make a new one in the agent's chat info and paste it.",
+      keyInUse: "Another app is reading this WhatsApp agent. Stop it there, or make a new key.",
+      unreachable: "WhatsApp didn't answer. Try again in a minute.",
+    },
     surface: {
       off: "Linking chat apps was turned off. Reload to see your settings as they are now.",
       notAllowed: "Linking a chat app isn't open to your account yet. Keep using the app here until it opens.",
@@ -17170,7 +17313,13 @@ export const en = {
       cliNotFetched: "This computer doesn't get that program by itself.",
       computerUpdatesItself: "The workspace's computer updates itself for this. Try again in a little while.",
       notInvited: "You're not invited to this event.",
-      offHere: "This is turned off here.",
+      offHere: "This isn't available in your workspace yet.",
+      /** Gmail or Outlook's one-click sign-in, asked of a server that doesn't have it (ADR 0038, addendum of 2026-12-08). */
+      mailOneClickOff:
+        "One-click sign-in isn't ready in this workspace yet. Open the mailbox again: it connects with an app password, step by step.",
+      mailPasswordOff: "Connecting a mailbox with an app password isn't available in this workspace yet.",
+      databasesOff: "Connecting databases isn't available in this workspace yet.",
+      voiceOff: "Voice messages aren't available in this workspace yet. Type your message instead.",
       notInConversation: "They aren't in this conversation.",
       accountStart: "The computer couldn't start the sign-in. Check that it's on and try again.",
       accountInUse: "That account already thinks for another agent.",
@@ -17353,12 +17502,26 @@ export const en = {
     },
     approval: {
       alwaysUnavailable: "This request can't be approved for good. Approve just this one.",
+      /** `approval.not_editable` (ADR 0282): an edit names a field the card doesn't offer. */
+      notEditable: "This part of the request can't be edited. Change only the words shown.",
+      /** `approval.edit_invalid`: the edits aren't text, or the request takes none. */
+      editInvalid: "These edits can't be sent. Edit the text again and try once more.",
+      /** `approval.edit_empty`: an edited field is blank. */
+      editEmpty: "A field you edited is empty. Write something or undo the edit.",
+      /** `approval.edit_too_long`: an edited field is past its length. */
+      editTooLong: "A field you edited is too long. Shorten it and try again.",
     },
     mail: {
       accountNotFound: "This mailbox is no longer connected. Connect it again in Connectors.",
       fromNotMailbox: "“Send as” must be one of this mailbox's addresses. Pick another one.",
       ownerOnly: "Only {{ownerName}} can give an agent access to {{address}}: they connected it.",
       ownerOnlyUnknown: "Only the person who connected {{address}} can give an agent access to it.",
+      /** `mail.voice_unavailable` (ADR 0284): no model to learn a writing voice. */
+      voiceUnavailable: "There's no AI set up yet to learn your writing style.",
+      /** `mail.voice_too_few`: too few sent emails to learn from. */
+      voiceTooFew: "There aren't enough emails you sent to learn your style yet. Send a few more and try again.",
+      /** `mail.voice_failed`: the model gave back no description. */
+      voiceFailed: "Couldn't learn your writing style this time. Try again in a moment.",
     },
     join: {
       linkClosed: "This link no longer works. Ask whoever sent it for a new one.",
@@ -17657,6 +17820,15 @@ export const en = {
       ownerBoth: "The owner is a person or a role, not both. Pick one.",
       /** `agent.owner_role_unknown`: the role picked as owner is gone. */
       ownerRoleUnknown: "That role no longer exists in this workspace. Pick another owner.",
+      /** `agent.backup_no_model` (ADR 0279): a backup key was sent without a backup model. */
+      backupNoModel: "Pick a backup model before its key.",
+      /** `agent.backup_auto`: the backup AI is one model, never Automatic. */
+      backupAuto: "The backup AI is one model. Pick a model, not Automatic.",
+      /** `agent.backup_model`: the backup model is neither in the catalog nor on a list the server reads. */
+      backupModel: "That backup model isn't available. Pick another one.",
+      /** `agent.backup_key_provider`: the backup key is from another provider than its model. */
+      backupKeyProvider:
+        "This key is from another provider than the backup model. Pick a key from the model's provider.",
     },
     account: {
       notRestorable: "This account can't be restored anymore.",
@@ -21303,6 +21475,21 @@ export const en = {
       /** An outside chat surface (ADR 0187) unlinked the account on its own; the surface no longer reaches them. */
       surfaceUnlinked:
         "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you.",
+      /** On a reply sent to an outside chat (WhatsApp's agents, ADR 0281): a card there opens in the app. */
+      surfaceOpenInApp: "Open in Orbit: {{url}}",
+      /** Instagram's direct messages (ADR 0283): a linking code arrived; the person confirms in the app. */
+      instagramConfirm: "Got it. Open Orbit and confirm it's you to finish linking.",
+      /** Instagram: sent once the person confirmed. {{assistant}} is the workspace's assistant by name. */
+      instagramLinked: "You're linked. Write here any time to talk to {{assistant}}. Write stop to unlink.",
+      /** Instagram: the code was wrong, used or expired. The sender isn't known, so this goes in English. */
+      instagramCodeGone: "That code is wrong or expired. Make a new one in Orbit and send it again.",
+      /** Instagram: this account is already linked to another Orbit account. */
+      instagramTaken: "This Instagram account is already linked to another Orbit account.",
+      /** Instagram: someone with no link wrote, at most once a day. In English: the sender isn't known. */
+      instagramIntro:
+        "Hi. To talk with your Orbit assistant here, open Orbit, then Settings › Notifications › Instagram.",
+      /** Instagram: the person wrote stop and the link ended. */
+      instagramStopped: "Unlinked. You won't get messages from Orbit here anymore.",
       /** A voice note sent from an outside chat surface had no words to post; the line goes back out there. */
       surfaceVoiceDropped: "I couldn't make out that voice note. Could you send it again, or type it?",
       /** Older messages only: a run no longer stands in for a reply the model didn't write. */

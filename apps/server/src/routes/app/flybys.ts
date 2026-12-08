@@ -33,9 +33,10 @@ const Goal = z
   .openapi("AgentGoal");
 
 const Change = z.object({
-  kind: z.enum(["channel", "task", "approval", "goal"]),
+  kind: z.enum(["channel", "task", "approval", "goal", "meeting", "quiet"]),
   label: z.string(),
   count: z.number(),
+  at: z.string().optional(),
 });
 
 const Flyby = z

@@ -15,24 +15,42 @@ its page under GitHub Releases that repeats its section here. How a version is c
 - Stickers, the small scenes of runs, tools, approvals and search, the engines' portraits, the
   agent app and tab icons and the team photo draw the painted Orbis too.
 - The top bar is a live night sky band of six scenes.
-- A person's reply starts on the computer they chose, and short waits read as thinking.
-- An answering workspace: Orbis react, empty screens invite the first step, and a first visit gets
-  its arrival (ADR 0280).
-- Kepler is born with a decision rules extractor.
-- A plan signed in on the cloud computer takes its owner's agents there.
-- X posts always go through the person's own browser while it is connected.
-- The person's own computer goes first, and nobody waits in line for room.
+- A person's reply starts on the computer they chose, and a short wait reads as thinking.
+- The workspace answers: Orbis react to approvals, finished and failed tasks, empty screens
+  invite a first step, a first visit is an arrival with the crew waving, the Overview sky follows
+  the hour, and an optional focus mode (ADR 0280 addendum).
+- Kepler is born with a skill that pulls a team's decision rules out of its conversations.
+- Fly-bys see meetings coming and tasks gone quiet, and Kepler's day card shows the day ahead
+  (ADR 0276 addendum).
+- Edit before send: whoever decides an approval may rewrite the words it sends and approve their
+  own version (ADR 0282).
+- Writing style: when its person asks, an agent writes from a mailbox the way that person writes
+  (ADR 0284).
+- The official Orbit logo in every installed app: phone, desktop, web, installer and emails.
+- Talk to your workspace's assistant from WhatsApp: make an agent in WhatsApp (Settings › Agents),
+  paste its API key in Settings › Notifications, and the assistant reads and answers you there,
+  with files, voice notes, a PIN for sensitive acts and the app as fallback. Off unless the
+  server sets `WHATSAPP_AGENTS=on` (ADR 0281).
+- Talk to your workspace's assistant from Instagram: Link in Settings › Notifications opens the
+  chat with Orbit's Instagram account carrying your code, you send any message and confirm it's you,
+  and the assistant answers there within Instagram's 24 hours, the app taking over after. Off unless
+  the server sets the four `INSTAGRAM_*` settings (ADR 0283).
 
 ### Changed
 
+- Every email looks like the workspace: the official Orbit picture on top, the app's white and
+  graphite cards, the painted Orbis over the planet's horizon and stars over the page, in light
+  and dark (ADR 0069 addendum).
+- An email sent from a request comes in the language the site or app shows.
+- ChatGPT and Claude sign-in say what each wait is, where a code is, and what to do when a sign-in
+  fails; a plan signed in on the cloud computer takes its owner's agents there.
+- The person's own computer comes first, and nobody waits for room on a shared one.
+- X always goes through the person's own browser while it is connected.
 - A painted Orbi is the painting alone, framed on a smooth night in its color; at work its orbit
   glyph and crew card breathe a light.
 
 ### Fixed
 
-- ChatGPT and Claude sign-ins say what each wait is, where it usually sticks, where the code is
-  and, after a crash on the processor, where to go instead; ChatGPT's code switch stays as the
-  first step of the team's sign-in until the browser signs in.
 - The phone's sticker test draws the engine planet whatever loader another test file left behind.
 
 ## Foundation

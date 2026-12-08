@@ -4,9 +4,9 @@
  * drawing scaled down thins out there). Layers: `mask`/`color` (see raster.mjs), `bg` for what Android puts on the
  * icon's back layer, and `part` ("agent", "ring", "satellite", "eyes", "moon", "accessory") for the one-color icon.
  *
- * The mark itself is the lit Orbit mark (the Google Play icon's): pictures drawn by packages/ui/scripts/lit-mark from
- * lit-mark.html, the night sky behind it and the mark on nothing (app-icons/lit/), placed by `litMark`. The flat
- * shapes of `orbit` stay under it, unseen, as the one-color icon's parts.
+ * The mark itself is the official Orbit mark, cut from the official logo picture by packages/ui/scripts/lit-mark
+ * (official-mark.html; ADR 0280 addendum of 2026-12-07): the picture's sky behind it and the mark on nothing
+ * (app-icons/lit/), placed by `litMark`. The one-color icon is the mark's own outline, read from that picture.
  *
  * Besides those, the icons a person makes on their phone (`madeScene`): a sky, a color and either a face or an
  * accessory, every combination drawn when the phone app is built.
@@ -28,7 +28,7 @@ import { picture, readPng } from "./raster.mjs";
 /** The ids, in the order the pickers show them; the first is the icon the apps ship with. */
 export const APP_ICON_IDS = ["night", "moon", "sky", "peekNight", "peekSky"];
 /** The icon the phone ships with (packages/client's `PHONE_APP_ICON`); the web and desktop ship the first. */
-export const PHONE_APP_ICON_ID = "peekNight";
+export const PHONE_APP_ICON_ID = "night";
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16);
 const by = (x, y) => BAYER[(x & 3) + (y & 3) * 4];
@@ -269,66 +269,7 @@ const PEEK_BACK = {
 
 const BONE = "#f4f1ea";
 const INK = "#1b1917";
-const SIGNAL = "#e5322d";
 const PAPER = ["#f7f4ee", "#e6e0d4"];
-const TILT = (22 * Math.PI) / 180;
-
-/**
- * The Orbit mark (packages/ui's `LogoMark`, on its 120 grid) in a box of side `s` at (x, y): the planet, its tapered
- * ring passing behind and in front of it, and the satellite on the ring. `bold` thickens the ring and the satellite
- * for the smallest sizes; `flip` mirrors the mark, its satellite up on the left. Parts for the one-color icon:
- * "agent" (the planet), "ring" and "satellite".
- */
-function orbit({ x, y, s, planet, ring = SIGNAL, bold = 1, flip = false }) {
-  const cos = Math.cos(TILT);
-  const sin = Math.sin(TILT);
-  /** A point of the scene on the ring's own grid: the 120 box, turned back by the ring's tilt. */
-  const local = (X, Y) => {
-    let dx = ((X - x) / s) * 120 - 60;
-    const dy = ((Y - y) / s) * 120 - 60;
-    if (flip) dx = -dx;
-    return [dx * cos - dy * sin, dx * sin + dy * cos];
-  };
-  const inner = { rx: 54 - 5 * bold, ry: 17 - 4.5 * bold, cy: -1.5 * bold };
-  const sat = 7.5 * (bold > 1 ? 1.25 : 1);
-  const gap = sat + 4;
-  const ringAt = (lx, ly, grow = 0) =>
-    (lx / (54 + grow)) ** 2 + (ly / (17 + grow)) ** 2 <= 1 &&
-    (lx / (inner.rx - grow)) ** 2 + ((ly - inner.cy) / (inner.ry - grow)) ** 2 > 1;
-  const clear = (lx, ly) => (lx - 54) ** 2 + ly ** 2 > gap * gap;
-  const half = (front) => ({
-    part: "ring",
-    mask: (X, Y) => {
-      const [lx, ly] = local(X, Y);
-      return ly >= 0 === front && ringAt(lx, ly) && clear(lx, ly);
-    },
-    color: () => ring,
-  });
-  return [
-    half(false),
-    {
-      part: "agent",
-      mask: (X, Y) => {
-        const dx = ((X - x) / s) * 120 - 60;
-        const dy = ((Y - y) / s) * 120 - 60;
-        if (dx * dx + dy * dy > 29 * 29) return false;
-        // The planet gives way around the ring in front of it.
-        const [lx, ly] = local(X, Y);
-        return !(ly >= 0 && ringAt(lx, ly, 2.5));
-      },
-      color: () => planet,
-    },
-    half(true),
-    {
-      part: "satellite",
-      mask: (X, Y) => {
-        const [lx, ly] = local(X, Y);
-        return (lx - 54) ** 2 + ly ** 2 <= sat * sat;
-      },
-      color: () => ring,
-    },
-  ];
-}
 
 const hex2 = (v) =>
   Math.round(Math.max(0, Math.min(255, v)))
@@ -384,8 +325,8 @@ const PAPER_DOTS_PEEK = ORBIT_STARS_PEEK.map(([sx, sy, r]) => [sx, sy, r, "#cfc8
 
 /* ---------- The lit mark ---------- */
 
-/** The favicons' tile at night: the lit sky's deep blue. */
-const LIT_TILE = "#110d1c";
+/** The favicons' tile at night: the official sky's deep navy. */
+const LIT_TILE = "#060c18";
 
 const LIT = (name) => readPng(readFileSync(new URL(`./lit/${name}.png`, import.meta.url)));
 let lit;
@@ -394,26 +335,37 @@ const litPictures = () => {
   lit ??= { sky: LIT("sky"), mark: LIT("mark") };
   return lit;
 };
-/** The lit night sky, the 1024 scene's own (the Google Play icon's back). */
-const litSky = () => picture(litPictures().sky, (X, Y) => [X, Y], { bg: true });
+/** The official mark's sky, the 1024 scene's own (its edges held where a scene reaches past it). */
+const litSky = () =>
+  picture(litPictures().sky, (X, Y) => [Math.min(1023.5, Math.max(0.5, X)), Math.min(1023.5, Math.max(0.5, Y))], {
+    bg: true,
+  });
 /**
- * The lit mark with its planet's middle at (cx, cy) and radius r in the scene's units (`flip` mirrors it), over the
- * flat mark's parts at the same place, unseen, for the one-color icon. In its picture the planet is at (500, 530) r 205.
+ * The mark with its planet's middle at (cx, cy) and radius r in the scene's units, over its own
+ * outline at the same place, unseen, for the one-color icon: the planet's disc ("agent"), and past its glow wherever
+ * the picture is well covered ("ring": the orbit and the Orbis on it). In its picture the planet is at (500, 530) r 205.
  */
-function litMark({ cx, cy, r, flip = false }, planet = BONE) {
+function litMark({ cx, cy, r }, planet = BONE) {
   const k = 205 / r;
-  const shown = picture(litPictures().mark, (X, Y) => [500 + (flip ? cx - X : X - cx) * k, 530 + (Y - cy) * k]);
-  const s = (r * 120) / 29;
-  const parts = orbit({ x: cx - s / 2, y: cy - s / 2, s, planet, flip }).map((l) => ({ ...l, alpha: () => 0 }));
-  return [shown, ...parts];
+  const shown = picture(litPictures().mark, (X, Y) => [500 + (X - cx) * k, 530 + (Y - cy) * k]);
+  const d = (X, Y) => Math.hypot(X - cx, Y - cy) / r;
+  const unseen = { color: () => planet, alpha: () => 0 };
+  return [
+    shown,
+    { ...unseen, part: "agent", mask: (X, Y) => d(X, Y) <= 1 },
+    { ...unseen, part: "ring", mask: (X, Y) => d(X, Y) > 1.1 && shown.alpha(X, Y) > 0.6 },
+  ];
 }
 
-/** The mark in the middle of the icon: where the Google Play icon has it. */
-const MARK = { cx: 500, cy: 530, r: 205 };
+/**
+ * The mark in the middle of the icon. Its orbit reaches 1.43 radii left of the planet's middle and 1.5 right, its
+ * highest Orbi 0.8 above, so the planet sits a little left of and under the middle and the whole mark spans 74%.
+ */
+const MARK = { cx: 503, cy: 538, r: 258 };
 /** Smaller and lower on the left, so the moon fits over its right. */
-const MARK_MOON = { cx: 436, cy: 590, r: 164 };
-/** Big, coming in from the bottom right corner, its ring across the icon and its satellite up on the left. */
-const MARK_PEEK = { cx: 770, cy: 860, r: 362, flip: true };
+const MARK_MOON = { cx: 440, cy: 596, r: 205 };
+/** Big, coming in from the bottom right corner, its orbit across the icon (never mirrored: it is the official mark). */
+const MARK_PEEK = { cx: 760, cy: 830, r: 362 };
 const ORBIT_MOON = [
   [800, 220, 96],
   [846, 186, 82],
@@ -429,9 +381,7 @@ const clipped = (N, r, layer) => ({ ...layer, mask: (x, y) => inRound(x, y, 0, 0
 /** The lit mark on a rounded tile of N pixels, as large as the tile lets it be (drawn larger and scaled down). */
 const favicon = (N, back, planet, { peek = false } = {}) => {
   const r = N === 32 ? 7 : 3.5;
-  const at = peek
-    ? { cx: N * 0.6, cy: N * 0.72, r: N * 0.36, flip: true }
-    : { cx: N * 0.48, cy: N * 0.52, r: N * 0.23 };
+  const at = peek ? { cx: N * 0.6, cy: N * 0.7, r: N * 0.36 } : { cx: N * 0.49, cy: N * 0.53, r: N * 0.26 };
   return [tile(N, r, back), ...litMark(at, planet).map((l) => clipped(N, r, l))];
 };
 

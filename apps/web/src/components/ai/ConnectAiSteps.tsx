@@ -23,6 +23,7 @@ import {
   withSub,
 } from "@cyryx-orbit/client/lib/ai-accounts";
 import { answersOthers, audienceOf } from "@cyryx-orbit/client/lib/audience";
+import { managedFetching, withFetchStarted } from "@cyryx-orbit/client/lib/cli-fetch";
 import {
   computerEdition,
   computerName,
@@ -842,7 +843,7 @@ export function PlanWithoutAgent({
   const row = machines.data?.find((m) => m.id === computer?.machineId);
   // The server's own computer has no name until its runner's first sync: said as that computer meanwhile.
   const name = cloud
-    ? computerName(t, org.name, managedOf(machines.data), isPersonal(org))
+    ? computerName(t, org.name, managedOf(machines.data), isPersonal(org), true)
     : machineTitle(row ?? { name: computer?.name ?? "" }, t("machines.host.label"));
   // The steps stay in view, their computer actions off, while the computer reconnects under a sign-in or connects
   // for the first time.
@@ -1178,7 +1179,7 @@ function PlanSteps({
   // The server's own computer has no name until its runner's first sync: said as that computer meanwhile.
   const computer =
     edition === "cloud"
-      ? computerName(t, org.name, managedOf(machines.data), isPersonal(org))
+      ? computerName(t, org.name, managedOf(machines.data), isPersonal(org), true)
       : machineTitle(machineRow ?? { name: view?.computer?.name ?? "" }, t("machines.host.label"));
   const refresh = (agentIds: string[]) => {
     for (const key of [
@@ -1837,6 +1838,19 @@ function GateWait({
     // A computer someone connected that hasn't the program, or has it and it won't start: install it from here, or
     // the line to run there.
     wait = <CliMissing machine={row} kind={kind} computer={computer} reason={gate.reason} useKey={keyButton} />;
+  } else if (managedFetching(gate, row, CLI_OF_BRAIN[kind]) && row && !hold) {
+    // The workspace's own computer bringing the plan's program (ADR 0228 §6, 2026-12-08): the download as a trip across
+    // its sky with how far it is, what it is and that this step unlocks by itself; a failure says why, with Try again.
+    wait = (
+      <>
+        <CliFetchLine
+          machine={withFetchStarted(row, CLI_OF_BRAIN[kind])}
+          cli={CLI_OF_BRAIN[kind]}
+          computer={computer}
+        />
+        {useKey}
+      </>
+    );
   } else if (why && !(gate.state === "offline" && signingIn)) {
     // A program there that won't start, on a computer someone connected: its own words, then a look once it's fixed.
     const recheck =

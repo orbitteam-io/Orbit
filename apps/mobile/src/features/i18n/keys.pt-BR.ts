@@ -3456,5 +3456,6 @@ export const featureKeysPtBR = {
     codeText: "Envie a mensagem que abre lá e depois volte aqui.",
     openFailed: "Não deu para abrir o {{surface}} neste celular. Envie o código abaixo para ele.",
     orType: "Ou envie este código lá",
+    instagramCodeText: "Envie qualquer mensagem na conversa do Instagram que abrir e depois volte aqui.",
   },
 } satisfies LocaleStrings;

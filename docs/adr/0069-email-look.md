@@ -1,7 +1,7 @@
 # 0069. Emails: one look, in light and dark
 
 - Status: Accepted
-- Date: 2026-10-26. Addendum 2026-12-05: one night design under the official header, revised 2026-12-06: the crown, light and dark. Revised 2026-10-27: every button is the app's primary button, in layers each client keeps or drops (§2). Revised 2026-10-28: a proven address is a mailto link (§5), and a face starts at its name's capitals (§2). Revised 2026-10-31: a picture over the headline where an email marks a moment (§2). Revised 2026-11-07: the Gmail apps darken every email instead of keeping it light (§3)
+- Date: 2026-10-26. Addendum 2026-12-07: the workspace's colours and the space theme. Addendum 2026-12-05: one night design under the official header, revised 2026-12-06: the crown, light and dark. Revised 2026-10-27: every button is the app's primary button, in layers each client keeps or drops (§2). Revised 2026-10-28: a proven address is a mailto link (§5), and a face starts at its name's capitals (§2). Revised 2026-10-31: a picture over the headline where an email marks a moment (§2). Revised 2026-11-07: the Gmail apps darken every email instead of keeping it light (§3)
 - Code: `packages/engine/src/email/` (`layout.ts`, `words.ts`, `inert.ts`), `packages/engine/src/email.ts` (kinds, producers, where the pictures come from), `packages/adapters/src/email.ts` (pictures as inline parts), `apps/server/src/app.ts` (`/email/*`), `apps/web/public/email/` (the pictures and the font), `packages/engine/scripts/email-preview.ts`, `packages/engine/scripts/email-art.ts` (the computer, the phone and the agents drawn whole)
 
 ## Context
@@ -56,3 +56,14 @@ The owner found the emails plain and without the brand. They change look, not st
 - **The crown** (`crown-v3.jpg`, 550×184) replaces the cut header: the lit mark and the wordmark centred on the mark's own night sky, drawn by `docs/design/brand/email-masthead.mjs` from `packages/ui/scripts/lit-mark` (the official mark's source), no tagline, the same in both themes.
 - **Two themes again**: a bright card on a soft lilac page in light (inline), the night card in dark (the dark rules), with a soft shadow lifting the card on light.
 - **The button and the step numbers take the signal red** (`#d42a25` under a `#e5322d` gradient, cream label 4.8:1), the same in both themes, radius 14 as the app's large control.
+
+## Addendum (2026-12-07): the workspace's colours and the space theme
+
+The owner found the crowned emails still unlike the product: navy cards no screen of the app has, drawn faces and a pixel computer beside the painted Orbis every screen now shows (ADR 0280). Every email now looks like the workspace. Kept: the structure, the words in every language, the blocks, the layers per client (§2, §3), the red button and step numbers, the Unbounded headline, the official icon in the footer. Changed:
+
+- **The hero** is the official Orbit picture whole (planet, red orbit, its three Orbis, the wordmark and the horizon), cut by `docs/design/brand/email-space.mjs` into `hero-v1.jpg` (526×286 shown), never redrawn, inset in the card with rounded corners as the app sets its crew's night panel. Its cell has the picture's own night, so with the pictures off its alt text reads. The crown (`crown-v4.jpg`) is no longer shown; its file stays for the emails already sent.
+- **The workspace's colours**: a white card on a cool page in light, a graphite card (`#17181d`) on the night (`#0b0c11`) in dark, the app's ink and muted greys, as its overview paints them. Over the page, where a client reads the colour scheme, the workspace's violet and teal nebula in dark and a soft lilac light, with a tile of stars (`stars-dark-v1.png`, `stars-light-v1.png`) only where the pictures are linked: a background can't be attached.
+- **The crew's night panel** replaces the scene (§2): the painted Orbis (`orbi-<name>-v1.png`, each painting with its glad digital eyes, cut from `apps/web/public/orbis/`; an agent's colour picks its painting as the app does, `orbiOf` in `packages/ui/src/agent/orbi-of.ts`, amber is Nova in gold) floating at their own heights over the official picture's horizon (`horizon-v1.jpg`), on the night with its stars, the same in both themes. The workspace's computer and the phone of the surface emails are no longer drawn: a chip under the crew says what their pictures said (their alt text), its light green when on and grey when off. The drawn faces, computer and phones stay in `email/` for the emails already sent.
+- **A person's or an agent's line** shows the agent's painting (36 px) where its drawn face was.
+- **A section's title** is set as the app's labels: small capitals, spaced, muted.
+- **A code** sits on the night panel in both themes, bone digits on the stars.

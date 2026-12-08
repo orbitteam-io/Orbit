@@ -2769,6 +2769,35 @@
     "localOnlyHow": "En la app de Orbit de esa computadora, activa Accede desde tu teléfono y tu equipo en Configuración › Servidor en esta {{device}}. Luego vuelve aquí.",
     "localOnlyHere": "Activa Accede desde tu teléfono y tu equipo. Luego vuelve aquí."
   },
+  "instagram": {
+    "link": {
+      "qr": "Código QR que abre tu chat con Orbit en Instagram",
+      "stepSend": "Envía cualquier mensaje, como hola",
+      "consent": "{{assistant}} de Orbit puede escribirte en Instagram sobre tus workspaces, dentro de un día desde tu último mensaje allí. Escribe stop para desactivarlo."
+    }
+  },
+  "whatsapp": {
+    "row": {
+      "hint": "Habla con {{assistant}} desde WhatsApp, en un chat solo tuyo.",
+      "connect": "Conectar",
+      "waiting": "Envía un mensaje a {{assistant}} en WhatsApp para terminar",
+      "refused": "WhatsApp dejó de aceptar la clave. Pega una nueva.",
+      "newKey": "Pegar una clave nueva"
+    },
+    "link": {
+      "stepCreate": "En WhatsApp, abre Ajustes › Agentes y añade un agente. Llámalo {{assistant}}.",
+      "stepKey": "Abre el chat del agente, toca su nombre y copia la clave de API.",
+      "stepPaste": "Pega la clave aquí.",
+      "keyLabel": "Clave de API",
+      "keyPlaceholder": "Pega la clave",
+      "privacy": "Solo tú puedes escribir a este agente. WhatsApp no cifra de extremo a extremo los chats con agentes.",
+      "help": "Cómo funcionan los agentes de WhatsApp",
+      "connect": "Conectar",
+      "taken": "Este agente de WhatsApp está vinculado a otra cuenta de Orbit. Desvincúlalo allí primero.",
+      "doneTitle": "WhatsApp está conectado",
+      "doneText": "Envía un mensaje a {{assistant}} allí. A partir de ahora te responde por WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} de Orbit puede escribirte en {{surface}} sobre tus espacios de trabajo, y llamarte solo cuando algo sea urgente y lo permitas. Escribe stop para desactivarlo.",
@@ -3779,6 +3808,38 @@
       "message": "@{{handle}} los pasos {{steps}} no necesitan esperar a #{{on}}. Sigue con ellos en paralelo.",
       "messageNoAgent": "Los pasos {{steps}} no necesitan esperar a #{{on}}. Pueden seguir en paralelo.",
       "done": "Mensaje enviado"
+    },
+    "meetings": {
+      "title_one": "{{count}} reunión hoy sin nadie preparándola",
+      "title_many": "{{count}} reuniones hoy sin nadie preparándolas",
+      "title_other": "{{count}} reuniones hoy sin nadie preparándolas",
+      "action": "Pedir a {{name}} que la prepare",
+      "message_one": "Prepárame para la reunión de hoy: {{list}}. Con quién es, cómo están las cosas, las dudas abiertas y qué pedir.",
+      "message_many": "Prepárame para las reuniones de hoy: {{list}}. Para cada una: con quién es, cómo están las cosas, las dudas abiertas y qué pedir.",
+      "message_other": "Prepárame para las reuniones de hoy: {{list}}. Para cada una: con quién es, cómo están las cosas, las dudas abiertas y qué pedir.",
+      "done": "Pedido a {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} se detuvo",
+      "line_one": "{{name}} no la mueve desde hace {{count}} día.",
+      "line_many": "{{name}} no la mueve desde hace {{count}} días.",
+      "line_other": "{{name}} no la mueve desde hace {{count}} días.",
+      "lineMine_one": "Tuya, sin movimiento desde hace {{count}} día.",
+      "lineMine_many": "Tuya, sin movimiento desde hace {{count}} días.",
+      "lineMine_other": "Tuya, sin movimiento desde hace {{count}} días.",
+      "item_one": "Sin movimiento desde hace {{count}} día",
+      "item_many": "Sin movimiento desde hace {{count}} días",
+      "item_other": "Sin movimiento desde hace {{count}} días",
+      "action": "Pedir el siguiente paso",
+      "open": "Abrir tarea",
+      "message_one": "@{{handle}} esta tarea lleva {{count}} día sin movimiento. Hazla avanzar o redacta el siguiente paso para que yo lo revise.",
+      "message_many": "@{{handle}} esta tarea lleva {{count}} días sin movimiento. Hazla avanzar o redacta el siguiente paso para que yo lo revise.",
+      "message_other": "@{{handle}} esta tarea lleva {{count}} días sin movimiento. Hazla avanzar o redacta el siguiente paso para que yo lo revise.",
+      "done": "Mensaje enviado"
+    },
+    "drift": {
+      "title": "{{name}} se salió del rumbo: {{goal}}",
+      "action": "Ver objetivos"
     },
     "waiting": {
       "title_one": "{{count}} cosa te espera",
@@ -5611,6 +5672,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Editar",
+      "send": "Enviar con mis cambios",
+      "hold": "Mantén pulsado para enviar tu versión",
+      "cancel": "Cancelar",
+      "hint": "{{name}} aprenderá de tu forma de escribir.",
+      "editedLine": "Editado por {{name}} antes de enviarse",
+      "editedYou": "Editado por ti antes de enviarse",
+      "editedSomeone": "Editado por una persona antes de enviarse",
+      "empty": "No puede quedar vacío",
+      "field": {
+        "subject": "Asunto",
+        "title": "Título",
+        "body": "Texto",
+        "text": "Texto",
+        "message": "Mensaje",
+        "content": "Texto",
+        "caption": "Pie de foto",
+        "comment": "Comentario",
+        "description": "Descripción"
+      }
+    },
     "expiredChip": "Vencida · {{when}}",
     "canceledChip": "Cancelada · {{when}}",
     "line": {
@@ -6493,7 +6576,9 @@
         "approval_one": "{{count}} aprobación decidida",
         "approval_many": "{{count}} aprobaciones decididas",
         "approval_other": "{{count}} aprobaciones decididas",
-        "goal": "Objetivo por leer: {{label}}"
+        "goal": "Objetivo por leer: {{label}}",
+        "meeting": "Reunión próxima: {{label}}",
+        "quiet": "Sin movimiento: {{label}}"
       },
       "today": "Hoy: {{used}} de {{cap}} fly-bys que piensan · {{hours}}",
       "hours": {
@@ -12041,7 +12126,7 @@
       "addComputer": "Conectar una computadora",
       "needsCloud": {
         "online": "{{computer}} se está reiniciando o reconectando. Esto cambia solo cuando vuelva.",
-        "installing": "{{program}} se está instalando en {{computer}}. Esto cambia solo cuando termine.",
+        "installing": "{{program}} se está instalando en {{computer}}, solo esta vez. Suele tardar de uno a tres minutos, y este paso se desbloquea solo.",
         "runnerOld": "El programa de Orbit en {{computer}} está desactualizado y la actualización ya viene en camino. Esto cambia solo cuando termine.",
         "execOff": "{{computer}} todavía no puede ejecutar {{program}}. Ya estamos en eso, y esto cambia solo.",
         "toolOff": "{{program}} todavía no está habilitado en {{computer}}. Eso es cosa nuestra: inténtalo de nuevo más tarde.",
@@ -16604,6 +16689,27 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Forma de escribir",
+      "lead": "Cómo escribes desde {{address}}, para que los agentes redacten correos que suenen como tú.",
+      "how": "Orbit lee tus últimos correos enviados desde este buzón, hasta 25, y anota cómo escribes: idioma, saludo, despedida, extensión y tono. Los agentes que escriben desde este buzón lo siguen.",
+      "privacy": "Solo tú ves esto. Guarda tu estilo, nunca lo que dicen tus correos, y puedes olvidarlo cuando quieras.",
+      "learn": "Aprender de mis correos enviados",
+      "learnShort": "Aprender",
+      "again": "Aprender de nuevo",
+      "forget": "Olvidar",
+      "reading": "Leyendo tus correos enviados…",
+      "learned": "Los agentes ahora escriben como tú desde {{address}}",
+      "forgotten": "Los agentes olvidaron tu forma de escribir",
+      "learnedLine_one": "Aprendido de {{count}} correo enviado · {{when}}",
+      "learnedLine_many": "Aprendido de {{count}} correos enviados · {{when}}",
+      "learnedLine_other": "Aprendido de {{count}} correos enviados · {{when}}",
+      "notYet": "Los agentes aún no saben cómo escribes",
+      "tooFew": "Todavía no hay suficientes correos enviados desde este buzón. Envía algunos y vuelve a intentarlo.",
+      "unavailable": "Aún no hay una IA para aprender. Añade una clave de IA en Ajustes.",
+      "failed": "No se pudo aprender tu forma de escribir. Inténtalo de nuevo en un momento.",
+      "buttonName": "Forma de escribir de {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",
@@ -16637,7 +16743,8 @@
     "connectedToast": "{{address}} conectado.",
     "imapText": {
       "icloud": "Los agentes entran a tu iCloud con una contraseña de app, nunca con tu contraseña de Apple.",
-      "other": "Los agentes entran a tu correo con una contraseña de app (o la del buzón si tu proveedor no tiene)."
+      "other": "Los agentes entran a tu correo con una contraseña de app (o la del buzón si tu proveedor no tiene).",
+      "gmail": "Los agentes entran en tu Gmail con una contraseña de aplicación, nunca con tu contraseña de Google. Tarda unos dos minutos."
     },
     "provider": "Dónde está tu correo",
     "providerCustom": "Otro servidor",
@@ -16655,6 +16762,14 @@
       "2": "Crea una contraseña de app llamada “Orbit”.",
       "3": "Copia la contraseña y pégala aquí."
     },
+    "gmailStep": {
+      "1": "Activa la verificación en dos pasos en tu cuenta de Google, si aún no está activa.",
+      "2": "Abre la página de contraseñas de aplicación de Google con el enlace de abajo.",
+      "3": "Escribe “Orbit” como nombre y haz clic en Crear.",
+      "4": "Copia las 16 letras que muestra Google y pégalas aquí."
+    },
+    "gmailOpenPage": "Abrir la página de contraseñas de aplicación de Google",
+    "unavailable": "Todavía no se puede conectar {{name}} en este espacio de trabajo. Puedes conectar Gmail, iCloud u otro correo con una contraseña de aplicación.",
     "openPage": "Abrir la página de {{name}}",
     "dedicated": "Consejo: mejor usa un correo solo para los agentes.",
     "advanced": "Avanzado",
@@ -16673,6 +16788,7 @@
     "error": {
       "auth": "El correo o la contraseña de app no coinciden. Revísalos e inténtalo de nuevo.",
       "auth_icloud": "iCloud no lo aceptó. Revisa que la dirección sea la de iCloud Mail, como nombre@icloud.com, y que la contraseña sea una contraseña de app, no la de tu Cuenta de Apple.",
+      "auth_gmail": "Google no lo aceptó. Comprueba que pegaste la contraseña de aplicación de 16 letras, no tu contraseña de Google, y que la verificación en dos pasos está activa. En una cuenta de trabajo, tu administrador puede haber desactivado las contraseñas de aplicación.",
       "imap_unreachable": "No pudimos llegar al servidor entrante. Revisa el proveedor o el servidor.",
       "smtp_unreachable": "Entramos, pero el servidor saliente no respondió. Revisa el servidor saliente.",
       "tls": "El servidor no ofreció una conexión segura.",
@@ -17061,6 +17177,12 @@
       "targetHasPlan": "Ese espacio de trabajo ya tiene un plan. Recarga para ver tus espacios de trabajo como están ahora.",
       "targetDeleting": "Ese espacio de trabajo se está eliminando. Restáuralo primero o elige otro."
     },
+    "whatsapp": {
+      "keyShape": "Eso no es una clave de agente de WhatsApp. Cópiala de nuevo desde la info del chat del agente.",
+      "keyRefused": "WhatsApp no aceptó esta clave. Crea una nueva en la info del chat del agente y pégala.",
+      "keyInUse": "Otra app está leyendo este agente de WhatsApp. Detenla allí o crea una clave nueva.",
+      "unreachable": "WhatsApp no respondió. Inténtalo de nuevo en un minuto."
+    },
     "surface": {
       "off": "Se desactivó la vinculación de apps de chat. Recarga para ver tu configuración como está ahora.",
       "notAllowed": "Vincular una app de chat todavía no está abierto para tu cuenta. Sigue usando la app aquí hasta que se abra.",
@@ -17111,7 +17233,11 @@
       "cliNotFetched": "Esta computadora no obtiene ese programa por sí sola.",
       "computerUpdatesItself": "La computadora del espacio de trabajo se actualiza sola para esto. Vuelve a intentarlo en un rato.",
       "notInvited": "No estás entre los invitados de este evento.",
-      "offHere": "Esto está desactivado aquí.",
+      "offHere": "Esto aún no está disponible en tu espacio de trabajo.",
+      "mailOneClickOff": "El inicio de sesión con un clic aún no está listo en este espacio de trabajo. Abre el correo de nuevo: se conecta con una contraseña de aplicación, paso a paso.",
+      "mailPasswordOff": "Conectar un correo con contraseña de aplicación aún no está disponible en este espacio de trabajo.",
+      "databasesOff": "Conectar bases de datos aún no está disponible en este espacio de trabajo.",
+      "voiceOff": "Los mensajes de voz aún no están disponibles en este espacio de trabajo. Escribe tu mensaje.",
       "notInConversation": "No está en esta conversación.",
       "accountStart": "La computadora no pudo iniciar el inicio de sesión. Revisa que esté encendida e inténtalo de nuevo.",
       "accountInUse": "Esa cuenta ya piensa para otro agente.",
@@ -17263,13 +17389,20 @@
       "notRequester": "Solo quien lo pidió puede enviarlo."
     },
     "approval": {
-      "alwaysUnavailable": "Este pedido no se puede aprobar para siempre. Aprueba solo este."
+      "alwaysUnavailable": "Este pedido no se puede aprobar para siempre. Aprueba solo este.",
+      "notEditable": "Esta parte de la solicitud no se puede editar. Cambia solo las palabras que se muestran.",
+      "editInvalid": "Estos cambios no se pueden enviar. Edita el texto otra vez e inténtalo de nuevo.",
+      "editEmpty": "Un campo que editaste está vacío. Escribe algo o deshaz el cambio.",
+      "editTooLong": "Un campo que editaste es demasiado largo. Acórtalo e inténtalo de nuevo."
     },
     "mail": {
       "accountNotFound": "Este buzón ya no está conectado. Conéctalo de nuevo en Conectores.",
       "fromNotMailbox": "“Enviar como” debe ser una de las direcciones de este buzón. Elige otra.",
       "ownerOnly": "Solo {{ownerName}} puede darle a un agente acceso a {{address}}: es quien lo conectó.",
-      "ownerOnlyUnknown": "Solo la persona que conectó {{address}} puede darle acceso a un agente."
+      "ownerOnlyUnknown": "Solo la persona que conectó {{address}} puede darle acceso a un agente.",
+      "voiceUnavailable": "Todavía no hay una IA configurada para aprender tu forma de escribir.",
+      "voiceTooFew": "Todavía no hay suficientes correos enviados por ti para aprender tu estilo. Envía algunos más e inténtalo de nuevo.",
+      "voiceFailed": "No se pudo aprender tu forma de escribir esta vez. Inténtalo de nuevo en un momento."
     },
     "join": {
       "linkClosed": "Este enlace ya no funciona. Pídele uno nuevo a quien te lo envió.",
@@ -17529,7 +17662,11 @@
       "undoForbidden": "Solo la persona para quien trabajó el agente, su dueño o un admin puede deshacer esto.",
       "undoSkillsAdmins": "Solo quien puede editar el agente puede deshacer o rehacer un cambio en sus habilidades.",
       "ownerBoth": "El responsable es una persona o un rol, no ambos. Elige uno.",
-      "ownerRoleUnknown": "Ese rol ya no existe en este espacio de trabajo. Elige otro responsable."
+      "ownerRoleUnknown": "Ese rol ya no existe en este espacio de trabajo. Elige otro responsable.",
+      "backupNoModel": "Elige un modelo de respaldo antes de su clave.",
+      "backupAuto": "La IA de respaldo es un solo modelo. Elige un modelo, no Automático.",
+      "backupModel": "Ese modelo de respaldo no está disponible. Elige otro.",
+      "backupKeyProvider": "Esta clave es de otro proveedor, no del modelo de respaldo. Elige una clave del proveedor del modelo."
     },
     "account": {
       "notRestorable": "Esta cuenta ya no se puede restaurar.",
@@ -20869,6 +21006,13 @@
       "issue_work_start": "Por favor, haz la tarea #{{number}}.",
       "issue_taken": "Tomé la tarea #{{number}}.",
       "surfaceUnlinked": "{{surface}} se desvinculó porque su identidad cambió. Vincúlalo de nuevo en Configuración si fuiste tú.",
+      "surfaceOpenInApp": "Abrir en Orbit: {{url}}",
+      "instagramConfirm": "Recibido. Abre Orbit y confirma que eres tú para terminar de vincular.",
+      "instagramLinked": "Vinculado. Escribe aquí cuando quieras para hablar con {{assistant}}. Escribe stop para desvincular.",
+      "instagramCodeGone": "Ese código es incorrecto o venció. Crea uno nuevo en Orbit y envíalo otra vez.",
+      "instagramTaken": "Esta cuenta de Instagram ya está vinculada a otra cuenta de Orbit.",
+      "instagramIntro": "Hola. Para hablar aquí con tu asistente de Orbit, abre Orbit y luego Configuración › Notificaciones › Instagram.",
+      "instagramStopped": "Desvinculado. Ya no recibirás mensajes de Orbit aquí.",
       "surfaceVoiceDropped": "No pude entender esa nota de voz. ¿Puedes enviarla de nuevo o escribirlo?",
       "done": "Listo.",
       "no_reply": "La IA terminó su turno sin escribir una respuesta. Lo que cambió está abajo. Pídele de nuevo la respuesta.",

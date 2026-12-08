@@ -126,47 +126,47 @@ describe("app icons (ADR 0179)", () => {
       }
     return { n, x: sx / n, y: sy / n };
   };
-  /** The lit mark's red: its ring and satellite are a family of reds, not one. */
+  /** The official mark's red: its orbit is a family of glowing reds, not one. */
   const red = (r: number, g: number, b: number) => r > 150 && r > 2.2 * g && r > 2.2 * b;
   type Layer = SceneLayer;
-  /** A scene's flat part (the one-color icon's shape, where the lit mark draws it). */
+  /** A scene's flat part (the one-color icon's shape, where the official mark draws it). */
   const part = (layers: Layer[], name: string) => monoLayers(layers.filter((l) => l.part === name));
 
-  test("every shipped icon draws the Orbit mark: the lit planet, and its ring and satellite in the signal red", () => {
+  test("every shipped icon draws the official Orbit mark: the painted planet and its red orbit", () => {
     for (const id of APP_ICON_IDS)
       for (const look of ["light", "dark"] as const) {
         const { px } = render(128, SCENES[id][look](), { k: 8 });
-        expect(spot(px, 128, red).n).toBeGreaterThan(100);
+        expect(spot(px, 128, red).n).toBeGreaterThan(40);
         const parts = SCENES[id][look]().map((l: Layer) => l.part);
-        for (const name of ["agent", "ring", "satellite"] as const) expect(parts).toContain(name);
+        for (const name of ["agent", "ring"] as const) expect(parts).toContain(name);
       }
-    // The Night's planet sits in the middle, its satellite up on the right of it.
+    // The Night's planet sits in the middle, its orbit reaching past it on both sides.
     const N = 128;
     const scene = SCENES.night.light();
     const planet = spot(render(N, part(scene, "agent"), { k: 1024 / N }).px, N);
     expect(Math.abs(planet.x - N / 2)).toBeLessThan(8);
     expect(Math.abs(planet.y - N / 2)).toBeLessThan(8);
-    const sat = spot(render(N, part(scene, "satellite"), { k: 1024 / N }).px, N);
-    expect(sat.x).toBeGreaterThan(planet.x + 30);
-    expect(sat.y).toBeLessThan(planet.y - 8);
-    // And the lit picture draws it there: the planet's middle is pale, the satellite red.
     const lit = render(N, scene, { k: 1024 / N }).px;
-    const at = (x: number, y: number) =>
-      [...lit.slice((y * N + x) * 4, (y * N + x) * 4 + 3)] as [number, number, number];
-    expect(Math.min(...at(Math.round(planet.x - 6), Math.round(planet.y - 6)))).toBeGreaterThan(150);
-    expect(red(...at(Math.round(sat.x), Math.round(sat.y)))).toBe(true);
+    const reds: number[] = [];
+    for (let i = 0; i < lit.length; i += 4)
+      if (red(lit[i] ?? 0, lit[i + 1] ?? 0, lit[i + 2] ?? 0)) reds.push((i / 4) % N);
+    expect(Math.min(...reds)).toBeLessThan(planet.x - 30);
+    expect(Math.max(...reds)).toBeGreaterThan(planet.x + 30);
+    // And the picture draws it there: the planet's lit side, up on its left, is bright.
+    const at = (x: number, y: number) => [...lit.slice((y * N + x) * 4, (y * N + x) * 4 + 3)];
+    expect(Math.max(...at(Math.round(planet.x - 6), Math.round(planet.y - 6)))).toBeGreaterThan(150);
   });
 
-  test("the rising planet comes in from the bottom right, its satellite up on the left", () => {
+  test("the rising planet comes in from the bottom right, its orbit across the icon to the left", () => {
     for (const look of ["light", "dark"] as const) {
       const N = 128;
       const scene = SCENES.peekNight[look]();
       // That corner is the planet.
       const planet = render(N, part(scene, "agent"), { k: 1024 / N }).px;
       expect(planet[(N * N - 1) * 4 + 3]).toBe(1);
-      const sat = spot(render(N, part(scene, "satellite"), { k: 1024 / N }).px, N);
-      expect(sat.x).toBeLessThan(N / 3);
-      expect(sat.y).toBeLessThan(N * 0.7);
+      const ring = spot(render(N, part(scene, "ring"), { k: 1024 / N }).px, N);
+      expect(ring.n).toBeGreaterThan(0);
+      expect(ring.x).toBeLessThan(N * 0.7);
     }
   });
 
@@ -174,12 +174,15 @@ describe("app icons (ADR 0179)", () => {
     for (const N of [16, 32] as const) {
       const layers = SCENES.night.favicon(N);
       const { px } = render(N, layers);
-      // The tile's corners are see-through, the mark's red is on it and its satellite is whole, off the tile's edge.
+      // The tile's corners are see-through, the mark's red is on it, and its orbit stays off the tile's edges.
       expect(px[3]).toBe(0);
       expect(spot(render(N * 8, layers, { k: 1 / 8 }).px, N * 8, red).n).toBeGreaterThan(0);
-      const sat = spot(render(N * 8, part(layers, "satellite"), { k: 1 / 8 }).px, N * 8);
-      expect(sat.n).toBeGreaterThan(0);
-      expect(sat.x / 8).toBeLessThan(N - 2);
+      const ring = render(N * 8, part(layers, "ring"), { k: 1 / 8 }).px;
+      const xs: number[] = [];
+      for (let i = 0; i < ring.length; i += 4) if ((ring[i + 3] ?? 0) > 0) xs.push((i / 4) % (N * 8));
+      expect(xs.length).toBeGreaterThan(0);
+      expect(Math.min(...xs) / 8).toBeGreaterThan(0.5);
+      expect(Math.max(...xs) / 8).toBeLessThan(N - 0.5);
     }
   });
 });

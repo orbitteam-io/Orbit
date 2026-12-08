@@ -26,6 +26,7 @@ import { GroupedFooter, GroupedHeader, GroupedList, GroupedRow, type IconName, S
 import { LoadFailed } from "../shared/FirstUse";
 import { Page } from "./parts";
 import { SurfaceLinkRow } from "./SurfaceLink";
+import { WhatsAppRow } from "./WhatsAppLink";
 
 /**
  * Você's smaller screens, each pushed from its row: Notificações, Ao abrir o app, Respostas dos agentes, Como os
@@ -134,6 +135,8 @@ export function NotificationsPage() {
         ) : null}
       </GroupedList>
       <SurfaceLinkRow />
+      <WhatsAppRow />
+      <SurfaceLinkRow surface="instagram" />
       {prefs.isLoading ? (
         <>
           <View style={styles.gap} />

@@ -144,6 +144,10 @@ export interface WorkerDeps {
   mail?: { deps: MailDeps; pollSeconds: number };
   /** Connectors of our own (ADR 0170): Telegram bots without a webhook are polled. */
   connectors?: ConnectorDeps;
+  /** WhatsApp's agent chats (ADR 0281): each tick starts the polls of keys free now; `stop` waits for them. */
+  whatsapp?: { tick(): Promise<number>; stop(): Promise<void> };
+  /** Instagram's account token (ADR 0283): refreshed once a week, before its 60 days run out. */
+  instagramToken?: { refreshIfDue(): Promise<boolean> };
   /** The agent browser's live view (ADR 0040): expired handoffs are told to its viewers. */
   browserLive?: BrowserLive;
   /** Connected computers: plans stuck at their limit are read again there (`recheckStuckPlans`). */
@@ -256,6 +260,10 @@ export const WORKER_INTERVALS_MS = {
   mailPoll: 30_000,
   /** Telegram bots on a server the internet doesn't reach: `getUpdates` (ADR 0170 §5). */
   telegramPoll: 30_000,
+  /** WhatsApp agent keys free to poll (ADR 0281): a poll holds up to 25 s, a key waits 4.5 s between two. */
+  whatsappPoll: 2_000,
+  /** Whether Instagram's token is due a refresh (ADR 0283): it is, once a week. */
+  instagramToken: 6 * 3_600_000,
   /** Long-lived tokens of our own connectors renewed before they end (Threads). */
   connectorTokens: 12 * 3600_000,
   /** What Telegram bots heard past 30 days. */
@@ -552,6 +560,31 @@ export function startWorkers(deps: WorkerDeps) {
   }
   every("telegramPurge", WORKER_INTERVALS_MS.telegramPurge, () => purgeTelegramUpdates(db));
 
+  const whatsapp = deps.whatsapp;
+  if (whatsapp) {
+    // Leases keep two processes off one key; the tick only starts polls, so a held poll never delays another key.
+    every("whatsappPoll", WORKER_INTERVALS_MS.whatsappPoll, async () => {
+      await whatsapp.tick();
+    });
+  }
+  const instagramToken = deps.instagramToken;
+  if (instagramToken) {
+    // Every process asks; the refreshed token is kept with its time, so the others find it fresh and skip.
+    every(
+      "instagramToken",
+      WORKER_INTERVALS_MS.instagramToken,
+      async () => {
+        // A token under a day old can't refresh yet: the next round tries again.
+        const refreshed = await instagramToken.refreshIfDue().catch((error: unknown) => {
+          log.warn("instagram token not refreshed", { error: String(error) });
+          return false;
+        });
+        if (refreshed) log.info("instagram token refreshed");
+      },
+      60_000,
+    );
+  }
+
   every("wikiPurge", WORKER_INTERVALS_MS.wikiPurge, async () => {
     const purged = await purgeDeletedWikiPages(db);
     if (purged > 0) log.info("wiki pages past the trash purged", { pages: purged });
@@ -692,6 +725,7 @@ export function startWorkers(deps: WorkerDeps) {
       offWake();
       offCancel();
       for (const timer of timers) clearInterval(timer);
+      void deps.whatsapp?.stop();
     },
     /**
      * After `stop`: waits for the jobs running here to finish, until `until` settles, then hands the rest back to

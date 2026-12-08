@@ -2682,6 +2682,35 @@
     "localOnlyHow": "O bilgisayardaki Orbit uygulamasında Ayarlar › Bu {{device}} üzerindeki sunucu bölümünden Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün.",
     "localOnlyHere": "Telefonunuzdan ve ekip arkadaşlarınızdan erişin seçeneğini açın. Sonra buraya dönün."
   },
+  "instagram": {
+    "link": {
+      "qr": "Instagram'da Orbit ile sohbetini açan QR kodu",
+      "stepSend": "Merhaba gibi herhangi bir mesaj gönder",
+      "consent": "Orbit'ten {{assistant}}, oradaki son mesajından sonraki bir gün içinde Instagram'da sana çalışma alanların hakkında mesaj gönderebilir. Kapatmak için stop yaz."
+    }
+  },
+  "whatsapp": {
+    "row": {
+      "hint": "WhatsApp'ta sana özel bir sohbette {{assistant}} ile konuş.",
+      "connect": "Bağla",
+      "waiting": "Bitirmek için WhatsApp'ta {{assistant}} adlı asistana mesaj gönder",
+      "refused": "WhatsApp artık anahtarı kabul etmiyor. Yeni bir anahtar yapıştır.",
+      "newKey": "Yeni anahtar yapıştır"
+    },
+    "link": {
+      "stepCreate": "WhatsApp'ta Ayarlar › Ajanlar'ı aç ve bir ajan ekle. Adını {{assistant}} koy.",
+      "stepKey": "Ajanın sohbetini aç, adına dokun ve API anahtarını kopyala.",
+      "stepPaste": "Anahtarı buraya yapıştır.",
+      "keyLabel": "API anahtarı",
+      "keyPlaceholder": "Anahtarı yapıştır",
+      "privacy": "Bu ajana yalnızca sen yazabilirsin. WhatsApp ajanlarla sohbetleri uçtan uca şifrelemez.",
+      "help": "WhatsApp ajanları nasıl çalışır",
+      "connect": "Bağla",
+      "taken": "Bu WhatsApp ajanı başka bir Orbit hesabına bağlı. Önce oradan bağlantısını kaldır.",
+      "doneTitle": "WhatsApp bağlandı",
+      "doneText": "Orada {{assistant}} adlı asistana mesaj gönder. Artık sana WhatsApp'tan yanıt verecek."
+    }
+  },
   "surface": {
     "link": {
       "consent": "Orbit'ten {{assistant}}, çalışma alanlarınız hakkında size {{surface}} üzerinden mesaj gönderebilir ve sizi yalnızca acil bir durum olduğunda ve siz izin verdiğinizde arar. Kapatmak için stop yazın.",
@@ -3625,6 +3654,32 @@
       "message": "@{{handle}} {{steps}} adımlarının #{{on}} için beklemesi gerekmiyor. Onlarla paralel devam et.",
       "messageNoAgent": "{{steps}} adımlarının #{{on}} için beklemesi gerekmiyor. Paralel ilerleyebilirler.",
       "done": "Mesaj gönderildi"
+    },
+    "meetings": {
+      "title_one": "Bugün kimsenin hazırlanmadığı {{count}} toplantı",
+      "title_other": "Bugün kimsenin hazırlanmadığı {{count}} toplantı",
+      "action": "{{name}} ajanından hazırlamasını iste",
+      "message_one": "Beni bugünkü toplantıya hazırla: {{list}}. Kiminle, işler ne durumda, açık sorular ve ne istemeliyim.",
+      "message_other": "Beni bugünkü toplantılara hazırla: {{list}}. Her biri için: kiminle, işler ne durumda, açık sorular ve ne istemeliyim.",
+      "done": "{{name}} ajanına soruldu"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} durdu",
+      "line_one": "{{name}} {{count}} gündür ilerletmedi.",
+      "line_other": "{{name}} {{count}} gündür ilerletmedi.",
+      "lineMine_one": "Senin, {{count}} gündür hareketsiz.",
+      "lineMine_other": "Senin, {{count}} gündür hareketsiz.",
+      "item_one": "{{count}} gündür hareketsiz",
+      "item_other": "{{count}} gündür hareketsiz",
+      "action": "Sonraki adımı iste",
+      "open": "Görevi aç",
+      "message_one": "@{{handle}} bu görev {{count}} gündür hareketsiz. İlerlet ya da gözden geçirmem için sonraki adımı taslak olarak yaz.",
+      "message_other": "@{{handle}} bu görev {{count}} gündür hareketsiz. İlerlet ya da gözden geçirmem için sonraki adımı taslak olarak yaz.",
+      "done": "Mesaj gönderildi"
+    },
+    "drift": {
+      "title": "{{name}} rotadan çıktı: {{goal}}",
+      "action": "Hedefleri gör"
     },
     "waiting": {
       "title_one": "{{count}} şey seni bekliyor",
@@ -5417,6 +5472,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Düzenle",
+      "send": "Düzenlemelerimle gönder",
+      "hold": "Kendi sürümünü göndermek için basılı tut",
+      "cancel": "İptal",
+      "hint": "{{name}} senin yazma tarzından öğrenecek.",
+      "editedLine": "Gönderilmeden önce {{name}} tarafından düzenlendi",
+      "editedYou": "Gönderilmeden önce senin tarafından düzenlendi",
+      "editedSomeone": "Gönderilmeden önce bir kişi tarafından düzenlendi",
+      "empty": "Boş olamaz",
+      "field": {
+        "subject": "Konu",
+        "title": "Başlık",
+        "body": "Metin",
+        "text": "Metin",
+        "message": "Mesaj",
+        "content": "Metin",
+        "caption": "Açıklama yazısı",
+        "comment": "Yorum",
+        "description": "Açıklama"
+      }
+    },
     "expiredChip": "Süresi doldu · {{when}}",
     "canceledChip": "İptal edildi · {{when}}",
     "line": {
@@ -6256,7 +6333,9 @@
         "task_other": "{{label}} üzerinde {{count}} güncelleme",
         "approval_one": "{{count}} onay karara bağlandı",
         "approval_other": "{{count}} onay karara bağlandı",
-        "goal": "Okunacak hedef: {{label}}"
+        "goal": "Okunacak hedef: {{label}}",
+        "meeting": "Yaklaşan toplantı: {{label}}",
+        "quiet": "Hareketsiz: {{label}}"
       },
       "today": "Bugün: {{cap}} düşünen fly-by'dan {{used}} · {{hours}}",
       "hours": {
@@ -11596,7 +11675,7 @@
       "addComputer": "Bilgisayar bağla",
       "needsCloud": {
         "online": "{{computer}} yeniden başlıyor ya da yeniden bağlanıyor. Geri döndüğünde bu kendiliğinden değişir.",
-        "installing": "{{program}}, {{computer}} üzerine kuruluyor. Bittiğinde bu kendiliğinden değişir.",
+        "installing": "{{program}}, {{computer}} üzerine kuruluyor ve bu yalnızca bir kez olur. Genellikle bir ila üç dakika sürer ve bu adım kendiliğinden açılır.",
         "runnerOld": "{{computer}} üzerindeki Orbit programı eski ve güncelleme yolda. Bittiğinde bu kendiliğinden değişir.",
         "execOff": "{{computer}} henüz {{program}} çalıştıramıyor. İlgileniyoruz, bu kendiliğinden değişir.",
         "toolOff": "{{program}}, {{computer}} üzerinde henüz izinli değil. Bu bizim tarafımızda: daha sonra yeniden dene.",
@@ -16042,6 +16121,26 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Yazma tarzı",
+      "lead": "{{address}} adresinden nasıl yazdığın, böylece ajanlar senin gibi e-postalar yazar.",
+      "how": "Orbit bu posta kutusundan gönderdiğin son e-postaları, en fazla 25 tanesini okur ve nasıl yazdığını not eder: dil, selamlama, kapanış, uzunluk ve ton. Bu kutudan yazan ajanlar buna uyar.",
+      "privacy": "Bunu yalnızca sen görürsün. E-postalarının içeriğini değil, yalnızca tarzını saklar ve istediğin zaman unutturabilirsin.",
+      "learn": "Gönderdiğim e-postalardan öğren",
+      "learnShort": "Öğren",
+      "again": "Yeniden öğren",
+      "forget": "Unut",
+      "reading": "Gönderdiğin e-postalar okunuyor…",
+      "learned": "Ajanlar artık {{address}} adresinden senin gibi yazıyor",
+      "forgotten": "Ajanlar yazma tarzını unuttu",
+      "learnedLine_one": "Gönderilen {{count}} e-postadan öğrenildi · {{when}}",
+      "learnedLine_other": "Gönderilen {{count}} e-postadan öğrenildi · {{when}}",
+      "notYet": "Ajanlar henüz nasıl yazdığını bilmiyor",
+      "tooFew": "Bu kutudan henüz yeterince e-posta gönderilmedi. Birkaç tane gönderip tekrar dene.",
+      "unavailable": "Öğrenmek için henüz bir yapay zekâ yok. Ayarlar'dan bir yapay zekâ anahtarı ekle.",
+      "failed": "Yazma tarzın öğrenilemedi. Biraz sonra tekrar dene.",
+      "buttonName": "{{name}} yazma tarzı"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",
@@ -16075,7 +16174,8 @@
     "connectedToast": "{{address}} bağlandı.",
     "imapText": {
       "icloud": "Ajanlar iCloud'unuza Apple şifrenizle değil, bir uygulama şifresiyle giriş yapar.",
-      "other": "Ajanlar e-postanıza bir uygulama şifresiyle giriş yapar (sağlayıcınızda yoksa posta kutusu şifresiyle)."
+      "other": "Ajanlar e-postanıza bir uygulama şifresiyle giriş yapar (sağlayıcınızda yoksa posta kutusu şifresiyle).",
+      "gmail": "Ajanlar Gmail’ine Google şifrenle değil, bir uygulama şifresiyle girer. Yaklaşık iki dakika sürer."
     },
     "provider": "E-postanız nerede",
     "providerCustom": "Başka bir sunucu",
@@ -16093,6 +16193,14 @@
       "2": "“Orbit” adında bir uygulama şifresi oluşturun.",
       "3": "Şifreyi kopyalayıp buraya yapıştırın."
     },
+    "gmailStep": {
+      "1": "Henüz açık değilse Google Hesabında 2 Adımlı Doğrulama’yı aç.",
+      "2": "Aşağıdaki bağlantıyla Google’ın uygulama şifreleri sayfasını aç.",
+      "3": "Ad olarak “Orbit” yaz ve Oluştur’a tıkla.",
+      "4": "Google’ın gösterdiği 16 harfi kopyala ve buraya yapıştır."
+    },
+    "gmailOpenPage": "Google’ın uygulama şifreleri sayfasını aç",
+    "unavailable": "{{name}} bu çalışma alanında henüz bağlanamıyor. Bunun yerine Gmail, iCloud veya başka bir e-postayı uygulama şifresiyle bağlayabilirsin.",
     "openPage": "{{name}} sayfasını aç",
     "dedicated": "İpucu: yalnızca ajanlar için ayrı bir e-posta tercih edin.",
     "advanced": "Gelişmiş",
@@ -16111,6 +16219,7 @@
     "error": {
       "auth": "E-posta veya uygulama şifresi eşleşmiyor. Kontrol edip tekrar deneyin.",
       "auth_icloud": "iCloud kabul etmedi. Adresin ad@icloud.com gibi iCloud Mail adresiniz olduğunu ve şifrenin Apple Hesabı şifreniz değil, bir uygulama şifresi olduğunu kontrol edin.",
+      "auth_gmail": "Google kabul etmedi. Google şifreni değil, 16 harfli uygulama şifresini yapıştırdığından ve 2 Adımlı Doğrulama’nın açık olduğundan emin ol. İş hesabında yöneticin uygulama şifrelerini kapatmış olabilir.",
       "imap_unreachable": "Gelen sunucusuna ulaşamadık. Sağlayıcıyı veya sunucuyu kontrol edin.",
       "smtp_unreachable": "Giriş yaptık ama giden sunucusu yanıt vermedi. Giden sunucusunu kontrol edin.",
       "tls": "Sunucu güvenli bağlantı sunmadı.",
@@ -16488,6 +16597,12 @@
       "targetHasPlan": "O çalışma alanının zaten bir planı var. Çalışma alanlarını şimdiki hâliyle görmek için yenile.",
       "targetDeleting": "O çalışma alanı siliniyor. Önce geri yükle ya da başka birini seç."
     },
+    "whatsapp": {
+      "keyShape": "Bu bir WhatsApp ajan anahtarı değil. Ajanın sohbet bilgilerinden tekrar kopyala.",
+      "keyRefused": "WhatsApp bu anahtarı kabul etmedi. Ajanın sohbet bilgilerinden yeni bir anahtar oluştur ve yapıştır.",
+      "keyInUse": "Başka bir uygulama bu WhatsApp ajanını okuyor. Onu orada durdur veya yeni bir anahtar oluştur.",
+      "unreachable": "WhatsApp yanıt vermedi. Bir dakika sonra tekrar dene."
+    },
     "surface": {
       "off": "Sohbet uygulamalarını bağlama kapatıldı. Ayarlarınızın şu anki halini görmek için sayfayı yenileyin.",
       "notAllowed": "Sohbet uygulaması bağlama hesabınıza henüz açık değil. Açılana kadar buradaki uygulamayı kullanmaya devam edin.",
@@ -16538,7 +16653,11 @@
       "cliNotFetched": "Bu bilgisayar o programı kendisi almıyor.",
       "computerUpdatesItself": "Çalışma alanının bilgisayarı bunun için kendini güncelliyor. Birazdan tekrar deneyin.",
       "notInvited": "Bu etkinliğin davetlileri arasında değilsiniz.",
-      "offHere": "Bu, burada kapalı.",
+      "offHere": "Bu, çalışma alanında henüz kullanılamıyor.",
+      "mailOneClickOff": "Tek tıkla giriş bu çalışma alanında henüz hazır değil. Posta kutusunu yeniden aç: adım adım bir uygulama şifresiyle bağlanır.",
+      "mailPasswordOff": "Uygulama şifresiyle posta kutusu bağlamak bu çalışma alanında henüz kullanılamıyor.",
+      "databasesOff": "Veritabanı bağlamak bu çalışma alanında henüz kullanılamıyor.",
+      "voiceOff": "Sesli mesajlar bu çalışma alanında henüz kullanılamıyor. Mesajını yaz.",
       "notInConversation": "Bu sohbette değil.",
       "accountStart": "Bilgisayar girişi başlatamadı. Açık olduğunu kontrol edip tekrar deneyin.",
       "accountInUse": "Bu hesap zaten başka bir ajan için düşünüyor.",
@@ -16690,13 +16809,20 @@
       "notRequester": "Bunu yalnızca isteyen kişi gönderebilir."
     },
     "approval": {
-      "alwaysUnavailable": "Bu istek kalıcı olarak onaylanamaz. Yalnızca bunu onaylayın."
+      "alwaysUnavailable": "Bu istek kalıcı olarak onaylanamaz. Yalnızca bunu onaylayın.",
+      "notEditable": "İsteğin bu kısmı düzenlenemez. Yalnızca gösterilen kelimeleri değiştir.",
+      "editInvalid": "Bu düzenlemeler gönderilemiyor. Metni yeniden düzenleyip bir kez daha dene.",
+      "editEmpty": "Düzenlediğin bir alan boş. Bir şey yaz ya da düzenlemeyi geri al.",
+      "editTooLong": "Düzenlediğin bir alan çok uzun. Kısaltıp tekrar dene."
     },
     "mail": {
       "accountNotFound": "Bu posta kutusu artık bağlı değil. Bağlayıcılar bölümünden yeniden bağlayın.",
       "fromNotMailbox": "“Gönderen” bu posta kutusunun adreslerinden biri olmalı. Başka birini seçin.",
       "ownerOnly": "{{address}} adresine bir ajana erişim yalnızca {{ownerName}} verebilir: onu o bağladı.",
-      "ownerOnlyUnknown": "{{address}} adresine bir ajana erişimi yalnızca onu bağlayan kişi verebilir."
+      "ownerOnlyUnknown": "{{address}} adresine bir ajana erişimi yalnızca onu bağlayan kişi verebilir.",
+      "voiceUnavailable": "Yazma tarzını öğrenecek bir yapay zeka henüz ayarlanmadı.",
+      "voiceTooFew": "Tarzını öğrenmek için gönderdiğin e-postalar henüz yeterli değil. Birkaç tane daha gönderip tekrar dene.",
+      "voiceFailed": "Bu sefer yazma tarzın öğrenilemedi. Birazdan tekrar dene."
     },
     "join": {
       "linkClosed": "Bu bağlantı artık çalışmıyor. Gönderen kişiden yenisini isteyin.",
@@ -16955,7 +17081,11 @@
       "undoForbidden": "Bunu yalnızca ajanın çalıştığı kişi, sahibi veya bir yönetici geri alabilir.",
       "undoSkillsAdmins": "Becerilerindeki bir değişikliği yalnızca ajanı düzenleyebilenler geri alabilir veya yineleyebilir.",
       "ownerBoth": "Sahip bir kişi ya da bir roldür, ikisi birden olamaz. Birini seçin.",
-      "ownerRoleUnknown": "Bu rol artık bu çalışma alanında yok. Başka bir sahip seçin."
+      "ownerRoleUnknown": "Bu rol artık bu çalışma alanında yok. Başka bir sahip seçin.",
+      "backupNoModel": "Anahtardan önce bir yedek model seçin.",
+      "backupAuto": "Yedek yapay zekâ tek bir modeldir. Otomatik değil, bir model seçin.",
+      "backupModel": "Bu yedek model kullanılamıyor. Başka birini seçin.",
+      "backupKeyProvider": "Bu anahtar yedek modelden farklı bir sağlayıcıya ait. Modelin sağlayıcısından bir anahtar seçin."
     },
     "account": {
       "notRestorable": "Bu hesap artık geri yüklenemez.",
@@ -20235,6 +20365,13 @@
       "issue_work_start": "Lütfen #{{number}} görevini yap.",
       "issue_taken": "#{{number}} görevini aldım.",
       "surfaceUnlinked": "{{surface}} kimliği değiştiği için ayrıldı. Sensen Ayarlar'dan yeniden bağla.",
+      "surfaceOpenInApp": "Orbit'te aç: {{url}}",
+      "instagramConfirm": "Aldım. Bağlamayı bitirmek için Orbit'i aç ve sen olduğunu onayla.",
+      "instagramLinked": "Bağlandı. {{assistant}} ile konuşmak için istediğin zaman buraya yaz. Bağlantıyı kaldırmak için stop yaz.",
+      "instagramCodeGone": "Bu kod yanlış ya da süresi dolmuş. Orbit'te yeni bir kod oluştur ve tekrar gönder.",
+      "instagramTaken": "Bu Instagram hesabı zaten başka bir Orbit hesabına bağlı.",
+      "instagramIntro": "Merhaba. Orbit asistanınla burada konuşmak için Orbit'i aç, sonra Ayarlar › Bildirimler › Instagram bölümüne git.",
+      "instagramStopped": "Bağlantı kaldırıldı. Artık burada Orbit'ten mesaj almayacaksın.",
       "surfaceVoiceDropped": "O sesli mesajı anlayamadım. Tekrar gönderebilir ya da yazabilir misin?",
       "done": "Bitti.",
       "no_reply": "Yapay zeka yanıt yazmadan sırasını bitirdi. Değiştirdikleri aşağıda. Yanıtını yeniden isteyin.",

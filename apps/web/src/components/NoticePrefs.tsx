@@ -7,6 +7,7 @@ import { OpenOnPhoneDialog } from "@/components/OpenOnPhone";
 import { useOrg } from "@/components/org-context";
 import { SurfacePrefRow } from "@/components/SurfaceLink";
 import { useBrowserNotices } from "@/components/WebPush";
+import { WhatsAppPrefRow } from "@/components/WhatsAppLink";
 import { inDesktopApp } from "@/lib/desktop";
 import { useToast } from "@/lib/toast";
 
@@ -78,6 +79,8 @@ export function NoticePrefsSection() {
           />
           <PrefRow id="notice-mac" icon="computerMac" label={t("noticePrefs.mac")} hint={t("noticePrefs.macHelp")} />
           <SurfacePrefRow />
+          <WhatsAppPrefRow />
+          <SurfacePrefRow surface="instagram" />
         </div>
         <OpenOnPhoneDialog open={phoneCode} onClose={() => setPhoneCode(false)} />
       </Card>

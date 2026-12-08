@@ -77,6 +77,48 @@ export async function learnFromRefusal(
 }
 
 /**
+ * A person rewrote the words of an action before approving it (ADR 0282): a verified lesson for the agent about how
+ * that person writes, with their version and the agent's. Called after the decision commits. Nothing of a
+ * confidential thread becomes memory (ADR 0190).
+ */
+export async function learnFromEdits(
+  deps: { db: Database; pubsub?: PubSub; judge?: Judge; memory?: MemoryJudging },
+  approval: Approval,
+): Promise<ConsolidateResult | null> {
+  const fields = approval.edits?.fields;
+  if (approval.status !== "approved" || !fields || Object.keys(fields).length === 0) return null;
+  if (await threadIsConfidential(deps.db, approval.orgId, approval.threadRootId)) return null;
+  const changes = Object.entries(fields).map(([name, { from }]) => {
+    const to = approval.params[name];
+    return `${name}: the draft said "${excerpt(from, 300)}"; they sent "${excerpt(typeof to === "string" ? to : "", 300)}"`;
+  });
+  if (changes.some(looksLikeSecret)) return null;
+  const at = new Date().toISOString();
+  const by = approval.edits?.byUserId ?? approval.decidedByUserId;
+  const res = await consolidateItem(
+    deps.db,
+    {
+      orgId: approval.orgId,
+      kind: "lesson",
+      scopeType: "agent",
+      scopeId: approval.agentId,
+      agentId: approval.agentId,
+      subject: `edited ${approval.tool} before sending`,
+      content: `A person rewrote "${excerpt(approval.title)}" before it went out. Write the way they do: ${changes.join("; ")}`,
+      sourceIds: [approval.id],
+      channelIds: [approval.channelId],
+      trust: "high",
+      evidence: [{ type: "human", ref: approval.id, at }],
+      confidence: 0.85,
+      ...(by ? { createdByKind: "person" as const, createdById: by } : {}),
+    },
+    deps.memory ?? { judge: deps.judge },
+  );
+  await proposeFromItem(deps, res.item);
+  return res;
+}
+
+/**
  * A person corrects an agent's reply ("edits to an agent's output"): stored
  * as a verified lesson for that agent, with the reply and the correction as
  * sources.

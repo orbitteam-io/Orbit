@@ -34,6 +34,7 @@ import {
   PHONE_PAIRING_PROTOCOL,
   PHONES_PROTOCOL,
   type PubSub,
+  parseCliFetchState,
   parseRunnerFrame,
   type RunnerAccess,
   type RunnerFrame,
@@ -50,7 +51,7 @@ import { proxyForMachine } from "./agent-proxies";
 import { getAgentCached } from "./agents";
 import { UUID } from "./authority";
 import { TtlCache } from "./cache";
-import { CLI_OF_KIND, storeCliFetch } from "./cli-fetch";
+import { CLI_OF_KIND, managedFetches, storeCliFetch } from "./cli-fetch";
 import { noticeComputerBack, queueDownChecks } from "./computer-down";
 import { internetSharedGroup, type MachinePhoneRow, publishDevicesChanged, syncMachinePhones } from "./devices";
 import { cutText } from "./format";
@@ -1006,6 +1007,24 @@ export function createMachineHub(deps: MachineHubDeps) {
     await onManagedMachineHello({ db, pubsub, readyEmail }, machine).catch((error) =>
       deps.log?.warn("managed machine hello failed", { machineId: machine.id, error: String(error) }),
     );
+    // Its plans' CLIs, when its image came without them: fetched now, not when a sign-in waits on them (ADR 0228 §6,
+    // addendum of 2026-12-08). Where each stands comes as `cli.fetch` frames; nothing here waits for it.
+    for (const cli of managedFetches(machine, {
+      protocol: frame.protocol,
+      system,
+      executors: frame.executors,
+      clis: frame.clis,
+    })) {
+      void hub
+        .call(machine.id, { op: "cli.fetch", cli })
+        .then((reply: { fetch?: unknown }) => {
+          const fetch = parseCliFetchState(reply?.fetch);
+          return fetch ? storeCliFetch({ db, pubsub }, machine.id, cli, fetch) : undefined;
+        })
+        .catch((error) =>
+          deps.log?.warn("managed CLI fetch failed", { machineId: machine.id, cli, error: String(error) }),
+        );
+    }
     if (frame.browser?.chromeMissing && !machine.executors?.browser?.chromeMissing) {
       await chromeWentMissing(machine, frame).catch((error) =>
         deps.log?.warn("missing Chrome notice failed", { machineId: machine.id, error: String(error) }),

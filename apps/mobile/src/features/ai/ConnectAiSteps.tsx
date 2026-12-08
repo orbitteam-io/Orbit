@@ -12,6 +12,7 @@ import {
   useMachines,
   useModels,
 } from "@cyryx-orbit/client";
+import { CLI_OF_BRAIN } from "@cyryx-orbit/client/lib/activity";
 import {
   accountInLine,
   accountTitle,
@@ -23,6 +24,7 @@ import {
   unnamedAccount,
   withSub,
 } from "@cyryx-orbit/client/lib/ai-accounts";
+import { managedFetching } from "@cyryx-orbit/client/lib/cli-fetch";
 import { computerEdition, computerName, managedNamed, setupView } from "@cyryx-orbit/client/lib/computer";
 import { CUSTOM_PROVIDER } from "@cyryx-orbit/client/lib/endpoints";
 import { errorText, holdText, keyRefusal } from "@cyryx-orbit/client/lib/errors";
@@ -107,6 +109,7 @@ import { AgentFace } from "../shared/Face";
 import { useMeId } from "../shared/hooks";
 import { PickList } from "../shared/PickList";
 import { AddAccount } from "./AddAccount";
+import { CliFetchNote } from "./CliFetchNote";
 import type { ConnectKey } from "./ConnectAi";
 import { type ConnectAiFlow, connectAiNow, type PushedPage, patchConnectAi } from "./connect-flow";
 import { EndpointForm } from "./EndpointForm";
@@ -1191,7 +1194,7 @@ function PlanWithoutAgent({
   const has = added ?? (again ? undefined : freePlanAccount(gates.accounts, choice));
   const cloud = gates.edition === "cloud";
   const managed = machines.data?.find((m) => m.kind === "managed");
-  const name = cloud ? computerName(t, org?.name ?? "", managed, isPersonal(org)) : (computer?.name ?? "");
+  const name = cloud ? computerName(t, org?.name ?? "", managed, isPersonal(org), true) : (computer?.name ?? "");
   const steps = gate.state === "ready" || gate.state === "preparing" || (gate.state === "offline" && signingIn);
   // Only whoever connected the computers there signs a plan in on them: a computer of their own is the way on.
   const elsewhere = gate.state === "locked" && !cloud;
@@ -1311,7 +1314,9 @@ function PlanSteps({
 
   const managed = machines.data?.find((m) => m.kind === "managed");
   const computer =
-    edition === "cloud" ? computerName(t, org?.name ?? "", managed, isPersonal(org)) : (view?.computer?.name ?? "");
+    edition === "cloud"
+      ? computerName(t, org?.name ?? "", managed, isPersonal(org), true)
+      : (view?.computer?.name ?? "");
   const refresh = () => {
     for (const key of [
       keys.agentBrain(orgId, agentId),
@@ -1594,6 +1599,10 @@ function GateWait({
     cliCommandWayOut(t, kind, row, gate.reason, computer)
   ) {
     wait = <CliCommandCard machine={row} kind={kind} computer={computer} reason={gate.reason} />;
+  } else if (managedFetching(gate, row, CLI_OF_BRAIN[kind]) && row && !hold) {
+    // The workspace's own computer bringing the plan's program (ADR 0228 §6, 2026-12-08): how far the download is and
+    // that this step unlocks by itself; a failure says why, with Try again.
+    wait = <CliFetchNote machineId={row.id} cli={CLI_OF_BRAIN[kind]} started computer={computer} />;
   } else if (why && !(gate.state === "offline" && signingIn)) {
     // A program there that won't start, on a computer someone connected: its own words, then a look once it's fixed.
     const recheck =

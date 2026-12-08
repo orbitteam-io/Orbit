@@ -79,6 +79,8 @@ const names: TeamWeekNames = {
   usd: (n) => `US$ ${Math.round(n / 1e9)}`,
   join: (list) => list.join(", "),
   since: () => "seg., 09:00",
+  time: (iso) => iso.slice(11, 16),
+  rightHand: "Kepler",
 };
 
 test("the card is an action card, read whatever its meta lacks", () => {
@@ -447,4 +449,65 @@ test("mark and apply: what opens a place stays a row, the rest under each agent'
   expect(teamWeekApplyLabel(t, howtos.slice(0, 1))).toBe("Virar skill");
   expect(teamWeekApplyLabel(t, more.slice(0, 2))).toBe("Aplicar as 2");
   expect(teamWeekApplyLabel(tOf("en"), howtos)).toBe("Make 2 skills");
+});
+
+test("the day ahead: meetings ask Kepler, a quiet task asks its agent or opens, a drifting goal opens its agent", () => {
+  const t = tOf("pt-BR");
+  const meetings: TeamWeekRow = {
+    id: "meetings:2026-11-06",
+    kind: "meetings",
+    date: "2026-11-06",
+    items: [
+      { eventId: "e1", title: "Renovação Acme", start: "2026-11-06T14:00:00Z" },
+      { eventId: "e2", title: "Board", start: "2026-11-06T17:00:00Z" },
+    ],
+  };
+  const quiet: TeamWeekRow = {
+    id: "quiet:i1",
+    kind: "quiet",
+    issueId: "i1",
+    number: 12,
+    title: "Mandar a proposta",
+    days: 4,
+    agentId: "alya",
+  };
+  const mine: TeamWeekRow = { ...quiet, id: "quiet:i2", issueId: "i2", number: 13, agentId: null };
+  const drift: TeamWeekRow = {
+    id: "drift:g1:1",
+    kind: "drift",
+    agentId: "alya",
+    goalId: "g1",
+    title: "Responder leads em um dia",
+    reading: "3 leads esperando",
+  };
+  const rows = [meetings, quiet, mine, drift];
+  // Kinds this build knows travel through `moreRows` and are kept.
+  expect(teamWeekCardOf({ actionCard: { ...card, rows: [], moreRows: rows } })?.rows.map((r) => r.id)).toEqual(
+    rows.map((r) => r.id),
+  );
+  expect(rows.filter(opensPlace).map((r) => r.id)).toEqual(["quiet:i2", "drift:g1:1"]);
+  expect(rows.filter(appliesInBulk).map((r) => r.id)).toEqual(["meetings:2026-11-06", "quiet:i1"]);
+  expect(teamWeekRowPlace(mine)).toEqual({ to: "task", number: 13 });
+  expect(teamWeekRowPlace(drift)).toEqual({ to: "goals", agentId: "alya" });
+  expect(teamWeekRowText(t, "pt-BR", meetings, names)).toEqual({
+    title: "2 reuniões hoje sem ninguém preparando",
+    line: "14:00 Renovação Acme, 17:00 Board",
+    action: "Pedir ao Kepler para preparar",
+  });
+  expect(teamWeekRowMessage(t, meetings, names)).toBe(
+    "Me prepare para as reuniões de hoje: Renovação Acme (14:00), Board (17:00). Para cada uma: com quem é, como estão as coisas, as dúvidas em aberto e o que pedir.",
+  );
+  expect(teamWeekRowText(t, "pt-BR", quiet, names).line).toBe("Alya não mexe nela há 4 dias.");
+  expect(teamWeekRowText(t, "pt-BR", mine, names)).toMatchObject({
+    line: "Sua, sem movimento há 4 dias.",
+    action: "Abrir tarefa",
+  });
+  expect(teamWeekRowMessage(t, quiet, names)).toBe(
+    "@alya esta tarefa está sem movimento há 4 dias. Faça ela andar, ou escreva o próximo passo para eu revisar.",
+  );
+  expect(teamWeekRowMessage(t, mine, names)).toBeUndefined();
+  expect(teamWeekRowText(tOf("en"), "en", drift, names).title).toBe("Alya is off course: Responder leads em um dia");
+  // Every language words them.
+  for (const lng of LOCALE_CODES)
+    for (const row of rows) expect(teamWeekRowText(tOf(lng), lng, row, names).title).not.toContain("teamWeek.");
 });

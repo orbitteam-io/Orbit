@@ -9,7 +9,7 @@ import {
   useTeamWeekPrefs,
   useWaitingOnMe,
 } from "@cyryx-orbit/client";
-import { clockAt, formatUsd, joinNames } from "@cyryx-orbit/client/lib/format";
+import { clockAt, formatTime, formatUsd, joinNames } from "@cyryx-orbit/client/lib/format";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
 import { teamWeekOn, teamWeekWhen } from "@cyryx-orbit/client/lib/right-hand-prefs";
@@ -124,6 +124,8 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
     join: (list) => joinNames(list, t),
     since: (iso) => clockAt(locale, iso),
     model: (id) => modelLabel(id) ?? id,
+    time: (iso) => formatTime(locale, iso),
+    rightHand: dir.agents.find(isRightHand)?.name ?? "Kepler",
   };
   const rows = card.rows.map((row) => ({
     row,
@@ -154,7 +156,9 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
           ? "/activity"
           : place.to === "task"
             ? `/issues/${place.number}`
-            : chatHref(place.channelId)) as never,
+            : place.to === "goals"
+              ? `/agent-flybys/${place.agentId}`
+              : chatHref(place.channelId)) as never,
       );
     else if (row.kind === "approvals") {
       const next = row.approvalIds.find((id) => approvals.data?.find((a) => a.id === id)?.status === "pending");
@@ -349,7 +353,13 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
 
 /** What leads a row about no agent, where a face would be: its kind's icon. */
 const kindIcon = (row: TeamWeekRow): IconName =>
-  row.kind === "unanswered" ? "help" : row.kind === "stalled" ? "issue" : "clock";
+  row.kind === "unanswered"
+    ? "help"
+    : row.kind === "stalled" || row.kind === "quiet"
+      ? "issue"
+      : row.kind === "meetings"
+        ? "calendar"
+        : "clock";
 
 /**
  * A row that opens where it is (approvals, what waits on the reader, an agent that stopped): one tap on the whole

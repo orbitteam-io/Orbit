@@ -294,6 +294,8 @@ import type {
   UsageReport,
   WaitingList,
   WebhookSetup,
+  WhatsAppLink,
+  WhatsAppStatus,
   WifiIphones,
   WifiPairing,
   WikiGraph,
@@ -453,6 +455,18 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       suggestedAddresses: async (orgId, accountId) =>
         (await request<{ addresses: string[] }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/suggested-addresses`))
           .addresses,
+      learnVoice: async (orgId, accountId) =>
+        (
+          await request<{ account: MailAccount }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/voice`, {
+            method: "POST",
+          })
+        ).account,
+      forgetVoice: async (orgId, accountId) =>
+        (
+          await request<{ account: MailAccount }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/voice`, {
+            method: "DELETE",
+          })
+        ).account,
       folders: async (orgId, accountId) =>
         (await request<{ folders: MailFolder[] }>(`${org(orgId)}/mail/accounts/${enc(accountId)}/folders`)).folders,
       agent: async (orgId, agentId) =>
@@ -734,14 +748,19 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       undoEmailChange: (token) => request<{ email: string }>("/api/app/email-undo", { json: { token } }),
     },
     surfaces: {
-      list: () => request<SurfaceLinks>("/api/app/me/surface-links"),
-      mintCode: (orgId) => request<SurfaceLinkCode>(`${org(orgId)}/surface-link/code`, { json: {} }),
+      list: (surface) => request<SurfaceLinks>(`/api/app/me/surface-links${surface ? `?surface=${enc(surface)}` : ""}`),
+      mintCode: (orgId, surface) =>
+        request<SurfaceLinkCode>(`${org(orgId)}/surface-link/code${surface ? `?surface=${enc(surface)}` : ""}`, {
+          json: {},
+        }),
       confirm: (linkId) => request<SurfaceLink>(`/api/app/me/surface-links/${enc(linkId)}/confirm`, { json: {} }),
       remove: (linkId) => request<void>(`/api/app/me/surface-links/${enc(linkId)}`, { method: "DELETE" }),
       setNudge: (linkId, input) =>
         request<SurfaceNudge>(`/api/app/me/surface-links/${enc(linkId)}/nudge`, { method: "PATCH", json: input }),
       setPin: (linkId, pin) =>
         request<void>(`/api/app/me/surface-links/${enc(linkId)}/pin`, { method: "PUT", json: { pin } }),
+      whatsapp: () => request<WhatsAppStatus>("/api/app/me/whatsapp"),
+      linkWhatsApp: (orgId, apiKey) => request<WhatsAppLink>(`${org(orgId)}/whatsapp`, { json: { apiKey } }),
       undo: (token) =>
         request<{ unlinked: boolean; surface: string; display: string | null }>("/api/app/surface-undo", {
           json: { token },
@@ -1324,9 +1343,14 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       list: async (orgId, filter = {}) =>
         (await request<{ approvals: Approval[] }>(`${org(orgId)}/approvals`, { query: filter })).approvals,
       get: (orgId, id) => request<Approval>(`${org(orgId)}/approvals/${enc(id)}`),
-      approve: (orgId, id, reason, always, via) =>
+      approve: (orgId, id, reason, always, via, edits) =>
         request<Approval>(`${org(orgId)}/approvals/${enc(id)}/approve`, {
-          json: { ...(reason ? { reason } : {}), ...(always ? { always: true } : {}), ...(via ? { via } : {}) },
+          json: {
+            ...(reason ? { reason } : {}),
+            ...(always ? { always: true } : {}),
+            ...(via ? { via } : {}),
+            ...(edits && Object.keys(edits).length > 0 ? { edits } : {}),
+          },
         }),
       refuse: (orgId, id, reason, via) =>
         request<Approval>(`${org(orgId)}/approvals/${enc(id)}/refuse`, {

@@ -20,12 +20,12 @@ const RING = "M6 60a54 17 0 1 0 108 0a54 17 0 1 0-108 0ZM11 58.5a49 12.5 0 1 0 9
 const TILT = "rotate(-22 60 60)";
 
 /**
- * The Orbit mark, as the web's (`packages/ui` `LogoMark`): the lit mark of the Google Play icon, a banded gas giant
- * with the glowing red ring and satellite. A workspace without a logo of its own wears it. `sky`: a given workspace's
+ * The Orbit mark, as the web's (`packages/ui` `LogoMark`): the official mark, cut from the official logo picture,
+ * the painted planet with its glowing red orbit and three Orbis (ADR 0280 addendum of 2026-12-07). A workspace without a logo of its own wears it. `sky`: a given workspace's
  * pair (`workspaceSky`): the mark drawn with its planet in those colors.
  */
 export function LogoMark({ size, sky }: { size: number; sky?: SkyPair }) {
-  // Lit, the Google Play icon's mark (packages/ui/scripts/lit-mark): its picture spans the 120 grid widened to 160.
+  // The official mark's picture (packages/ui/scripts/lit-mark): it spans the 120 grid widened to 160.
   if (!sky) return <LitMark size={size} />;
   return <FlatMark size={size} sky={sky} />;
 }

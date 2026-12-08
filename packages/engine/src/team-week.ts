@@ -17,6 +17,7 @@ import { modelForTier, modelInfo } from "@cyryx-orbit/providers";
 import { listApprovals } from "./approvals";
 import { DIGEST_FROM, digestWaitingOn } from "./approvals-digest";
 import { ownsAgentSql } from "./audience";
+import { type CalendarEventView, calendarRange } from "./calendar";
 import { editContextItem, howToSql } from "./context/items";
 import { LEARN_DEFAULTS } from "./context/learn";
 import {
@@ -32,6 +33,7 @@ import {
 } from "./context/proposals";
 import { personAgentDmKey } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
+import { dayStart } from "./flyby-look";
 import { cutText, stringsOf } from "./format";
 import { commentIssue } from "./issues";
 import { getMessage, postPersonMessage } from "./messages";
@@ -99,7 +101,7 @@ const LIGHT_IN_TEN = 9;
 const LIGHT_TURNS = 2;
 const LIGHT_TOKENS = 800;
 const MAX_ROWS = 6;
-const MAX_DAY_ROWS = 5;
+const MAX_DAY_ROWS = 6;
 /** A run parked on its plan, its budget or its computer for this long is stuck: a shorter wait ends by itself. */
 const HELD_MS = 4 * HOUR_MS;
 /** How far back a day's card reaches for the one before it, so a day with no card is not lost. */
@@ -251,7 +253,19 @@ export type TeamWeekMoreRow =
    * An agent on a large model whose work is light: a settings proposal for the next model down (`from`, `to`: what
    * the proposal's line holds). Counted like `retire`.
    */
-  | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string };
+  | { id: string; kind: "model"; agentId: string; proposalId: string; from: string; to: string }
+  /**
+   * The day ahead (ADR 0276, addendum of 2026-12-07): the reader's meetings today that no agent of the meeting will
+   * prepare (no agent attends), the earliest first. "Pedir para preparar" asks the right hand in their DM.
+   */
+  | { id: string; kind: "meetings"; date: string; items: { eventId: string; title: string; start: string }[] }
+  /**
+   * An open task of the reader's, or of an agent they own, that nobody moved for `days`. With an agent: its message
+   * in the task's conversation asks it to move it or draft the next step. With none: the row opens the task.
+   */
+  | { id: string; kind: "quiet"; issueId: string; number: number; title: string; days: number; agentId: string | null }
+  /** A goal of an agent the reader owns that its last fly-by read as drifting: the row opens the agent's goals. */
+  | { id: string; kind: "drift"; agentId: string; goalId: string; title: string; reading: string };
 
 export type TeamWeekHighlight =
   | { kind: "runs"; agentId: string; channelId: string; count: number }
@@ -727,7 +741,7 @@ export function stuckCause(run: {
 }
 
 const isMoreRow = (r: TeamWeekRow | TeamWeekMoreRow): r is TeamWeekMoreRow =>
-  r.kind === "waiting" || r.kind === "stuck";
+  r.kind === "waiting" || r.kind === "stuck" || r.kind === "meetings" || r.kind === "quiet" || r.kind === "drift";
 
 /**
  * The day's card for this person and whether it rings, or null when nothing on it is both theirs and new (or there is
@@ -901,6 +915,8 @@ export async function buildTeamDay(
 
   const stalled = await stalledSteps(db, w, true);
   const rest: TeamWeekRow[] = [...(await provenHowTos(db, w)), ...(stalled ? [stalled] : [])];
+  const ahead = await dayAhead(db, w);
+  const aheadNew = ahead.rows.filter((r) => r.kind !== "meetings" && !seen.has(r.id));
 
   // Enough approvals for the summary of approvals, by its own count: that card lists them, and decides them.
   const digested =
@@ -910,12 +926,27 @@ export async function buildTeamDay(
   const newWaiting = waiting.items.some((i) => !seen.has(i.id) && !(digested && i.kind === "approval"));
   const newHeld = heldKeys.some((k) => !seen.has(k));
   const failed = stuck.some((s) => s.failed > 0);
-  if (unread === 0 && closed.length === 0 && !newWaiting && !newHeld && !failed && rest.every((r) => seen.has(r.id)))
+  if (
+    unread === 0 &&
+    closed.length === 0 &&
+    !newWaiting &&
+    !newHeld &&
+    !failed &&
+    !ahead.meetings &&
+    aheadNew.length === 0 &&
+    rest.every((r) => seen.has(r.id))
+  )
     return null;
-  const shown = [...approvalRows(digested ? [] : approvals), ...waitingRow, ...stuckRows, ...rest].slice(
-    0,
-    MAX_DAY_ROWS,
-  );
+  const meetingRows = ahead.rows.filter((r) => r.kind === "meetings");
+  const laterRows = ahead.rows.filter((r) => r.kind !== "meetings");
+  const shown = [
+    ...approvalRows(digested ? [] : approvals),
+    ...waitingRow,
+    ...meetingRows,
+    ...stuckRows,
+    ...laterRows,
+    ...rest,
+  ].slice(0, MAX_DAY_ROWS);
   return {
     card: {
       kind: TEAM_WEEK_CARD,
@@ -933,7 +964,7 @@ export async function buildTeamDay(
       worked,
       rows: shown.filter((r): r is TeamWeekRow => !isMoreRow(r)),
       moreRows: shown.filter(isMoreRow),
-      seen: [...waiting.items.map((i) => i.id), ...heldKeys, ...rest.map((r) => r.id)],
+      seen: [...waiting.items.map((i) => i.id), ...heldKeys, ...rest.map((r) => r.id), ...laterRows.map((r) => r.id)],
       proposalIds: [],
     },
     // It rings for a run held that was not said before: nothing told its person yet. What waits on them rang when it
@@ -941,6 +972,93 @@ export async function buildTeamDay(
     // and what only finished is read when they come: none of those rings again.
     push: newHeld,
   };
+}
+
+/** A task with no move for this long is quiet on the day's card. */
+const QUIET_DAYS = 3;
+const QUIET_SHOWN = 2;
+const DRIFT_SHOWN = 2;
+const MEETINGS_SHOWN = 4;
+
+/**
+ * What is ahead of the reader today (ADR 0276, addendum of 2026-12-07), from stored rows with no model: their meetings
+ * from the slot to the end of their day that no agent attends (an agent that attends prepares it on its fly-by), their
+ * open tasks and their agents' with no move for three days, and their agents' goals read as drifting. `meetings`: there
+ * is at least one, which is new every day.
+ */
+async function dayAhead(db: Database, w: Window): Promise<{ meetings: boolean; rows: TeamWeekMoreRow[] }> {
+  const user = sql`${w.userId}::text`;
+  const endOfDay = new Date(dayStart(w.end, w.timezone).getTime() + DAY_MS);
+  const rows: TeamWeekMoreRow[] = [];
+  const range =
+    endOfDay > w.end
+      ? await calendarRange({ db }, w.userId, w.orgId, w.end.toISOString(), endOfDay.toISOString()).catch(() => null)
+      : null;
+  const going = (e: CalendarEventView) =>
+    !e.allDay &&
+    e.start >= w.end.toISOString() &&
+    e.participants.some((p) => p.type === "person" && p.id === w.userId) &&
+    !e.rsvp.some((r) => r.type === "person" && r.id === w.userId && r.status === "declined") &&
+    !e.participants.some(
+      (p) => p.type === "agent" && !e.rsvp.some((r) => r.type === "agent" && r.id === p.id && r.status === "declined"),
+    );
+  const meetings = (range?.events ?? []).filter(going).slice(0, MEETINGS_SHOWN);
+  if (meetings.length > 0)
+    rows.push({
+      id: `meetings:${localDate(w.end, w.timezone)}`,
+      kind: "meetings",
+      date: localDate(w.end, w.timezone),
+      items: meetings.map((e) => ({ eventId: e.seriesId, title: cutText(e.title, 120), start: e.start })),
+    });
+
+  const quietBefore = new Date(w.end.getTime() - QUIET_DAYS * DAY_MS).toISOString();
+  const quiet = rowsOf<{ id: string; number: number; title: string; moved: Date | string; agent_id: string | null }>(
+    await db.execute(sql`select i.id, i.number, i.title, q.moved,
+        (select ia.assignee_id from issue_assignees ia join agents a on a.id::text = ia.assignee_id
+          where ia.issue_id = i.id and ia.assignee_type = 'agent' and a.archived_at is null
+            and ${ownsAgentSql("a", user)} order by ia.position limit 1) as agent_id
+      from issues i
+      cross join lateral (
+        select greatest(i.updated_at, coalesce(
+          (select max(ia.created_at) from issue_activity ia where ia.issue_id = i.id), i.updated_at)) as moved
+      ) q
+      where i.org_id = ${w.orgId} and i.status in ('todo', 'in_progress', 'in_review')
+        and ${taskSeenSql("i", user)}
+        and exists (select 1 from issue_assignees ia where ia.issue_id = i.id
+          and ((ia.assignee_type = 'person' and ia.assignee_id = ${w.userId})
+            or (ia.assignee_type = 'agent' and exists (select 1 from agents a where a.id::text = ia.assignee_id
+              and a.org_id = ${w.orgId} and a.archived_at is null and ${ownsAgentSql("a", user)}))))
+        and q.moved <= ${quietBefore}::timestamptz
+      order by q.moved limit ${QUIET_SHOWN}`),
+  );
+  for (const q of quiet)
+    rows.push({
+      id: `quiet:${q.id}`,
+      kind: "quiet",
+      issueId: q.id,
+      number: Number(q.number),
+      title: cutText(q.title, 120),
+      days: Math.floor((w.end.getTime() - new Date(q.moved).getTime()) / DAY_MS),
+      agentId: q.agent_id,
+    });
+
+  const drift = rowsOf<{ id: string; agent_id: string; title: string; reading: string; read_at: Date | string }>(
+    await db.execute(sql`select g.id, g.agent_id, g.title, g.reading, g.read_at from agent_goals g
+      join agents a on a.id = g.agent_id
+      where g.org_id = ${w.orgId} and g.state = 'drift' and a.archived_at is null and ${ownsAgentSql("a", user)}
+      order by g.read_at desc limit ${DRIFT_SHOWN}`),
+  );
+  for (const g of drift)
+    rows.push({
+      // A new reading is a new row: the same drift read again is said once.
+      id: `drift:${g.id}:${new Date(g.read_at).getTime()}`,
+      kind: "drift",
+      agentId: g.agent_id,
+      goalId: g.id,
+      title: cutText(g.title, 140),
+      reading: cutText(g.reading, 120),
+    });
+  return { meetings: meetings.length > 0, rows };
 }
 
 /**
@@ -1398,10 +1516,10 @@ export async function actOnTeamWeek(
         report: "always",
       });
       done.routineId = routine.id;
-    } else if (row.kind === "unanswered") {
+    } else if (row.kind === "unanswered" || row.kind === "meetings") {
       if (!text) throw new ValidationError("Say what to ask");
       await postPersonMessage({ db, pubsub: deps.pubsub }, actorId, orgId, message.channelId, { body: text });
-    } else if (row.kind === "stalled") {
+    } else if (row.kind === "stalled" || (row.kind === "quiet" && row.agentId)) {
       if (!text) throw new ValidationError("Say what to tell its agent");
       await commentIssue({ db, pubsub: deps.pubsub }, { type: "person", userId: actorId }, orgId, row.issueId, text);
     } else if (row.kind === "howto") {

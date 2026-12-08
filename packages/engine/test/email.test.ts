@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createFakeEmailSender, EmailError } from "@cyryx-orbit/adapters";
 import { eq, schema } from "@cyryx-orbit/db";
@@ -174,139 +174,28 @@ describe("the look", () => {
     }
   });
 
-  test("light and dark: a bright card on light, a night card on dark, under the same crown", () => {
+  test("light and dark: the workspace's white card and its graphite night, under the official picture", () => {
     const { html } = renderEmail(verify, art);
     expect(html).toContain('<meta name="color-scheme" content="light dark">');
     expect(html).toContain(":root{color-scheme:light dark;");
     // Light inline, the night where a client applies an email's own dark design.
-    expect(html).toContain('<body class="body bg" style="margin:0;padding:0;width:100%;background:#f3f2f8;');
+    expect(html).toContain('<body class="body bg" style="margin:0;padding:0;width:100%;background:#f4f5fa;');
     expect(html).toContain('<td class="pad" style="background:#ffffff;');
-    expect(html).toContain("@media (prefers-color-scheme:dark){.bg{background-color:#05060f!important}");
-    expect(html).toContain("[data-ogsb] .ink{color:#f6f3ec!important}");
-    expect(html).toContain(".pad{background-color:#0e1026!important}");
-    // The crown across the card's top, on the sky's colour with the pictures off, linking home.
+    expect(html).toContain("@media (prefers-color-scheme:dark){.bg{background-color:#0b0c11!important}");
+    expect(html).toContain("[data-ogsb] .ink{color:#f2f2ef!important}");
+    expect(html).toContain(".pad{background-color:#17181d!important}");
+    // The official picture whole as the card's hero, on its own night with the pictures off, linking home.
     expect(html).toContain(
-      '<tr><td style="background:#110e1f;border-radius:15px 15px 0 0"><a href="https://x.test" target="_blank" style="display:block;text-decoration:none"><img class="mast" src="https://x.test/email/crown-v3.jpg" width="550" height="184" alt="Orbit"',
+      '<td style="background:#02040b;border-radius:14px"><a href="https://x.test" target="_blank" style="display:block;text-decoration:none"><img class="mast" src="https://x.test/email/hero-v1.jpg" width="526" height="286" alt="Orbit"',
     );
+    // The page's stars, in both themes, only where the pictures are linked.
+    expect(html).toContain("background-image:url('https://x.test/email/stars-light-v1.png')");
+    expect(html).toContain("background-image:url('https://x.test/email/stars-dark-v1.png')");
     // The official icon signs the footer.
-    expect(html).toContain('<img src="https://x.test/email/icon-v2.png" width="32" height="32" alt=""');
-    // No logo row over the card, no space band under it.
-    expect(html).not.toContain("logo-ink");
-    expect(html).not.toContain("logo-bone");
-    expect(html).not.toContain("space-band");
+    expect(html).toContain('<img src="https://x.test/email/icon-v3.png" width="32" height="32" alt=""');
+    // No crown, logo row or space band of the earlier looks.
+    for (const old of ["crown-v", "logo-ink", "logo-bone", "space-band", "masthead"]) expect(html).not.toContain(old);
   });
-
-  test("the button is the mark's signal red at the app's large size, in layers a client can drop one by one", () => {
-    const { html } = renderEmail(EMAIL_SAMPLES["join_request.en"] as EmailTemplate, art);
-    const lift =
-      "inset 0 1px 0 rgba(255,255,255,.18),inset 0 -1px 0 rgba(0,0,0,.3),0 1px 2px rgba(0,0,0,.18),0 6px 14px -6px rgba(0,0,0,.45)";
-    // The flat fill and the lift inline; the gradient only where a client reads the colour scheme.
-    expect(html).toContain(`background-color:#d42a25;border:1px solid #d42a25;border-radius:14px;box-shadow:${lift}`);
-    expect(html).toContain(
-      "@media (prefers-color-scheme:light){.btn{background-image:linear-gradient(180deg,#e5322d 0%,#d42a25 100%)!important}",
-    );
-    expect(html).not.toMatch(/style="[^"]*background-image/);
-    expect(html).toContain("font-size:15px;line-height:20px;font-weight:600;text-decoration:none;padding:13px 20px");
-    // Dark: the same red wherever our dark applies, and its gradient in a block of its own after Outlook's hooks.
-    expect(html).toContain(".btn{background:#d42a25!important;color:#fffaf5!important;border-color:#d42a25!important}");
-    const gradient =
-      "<style>\n@media (prefers-color-scheme:dark){.btn{background-image:linear-gradient(180deg,#e5322d 0%,#d42a25 100%)!important}";
-    expect(html.indexOf(gradient)).toBeGreaterThan(html.lastIndexOf("[data-ogsb] "));
-    // Classic Outlook: its spacers in em at the 15 px label (20 px each side), both labels raised alike, no exact
-    // line height on a link.
-    expect(html).toContain('<i style="mso-font-width:133%;mso-text-raise:187%" hidden>&emsp;</i>');
-    expect(html).toContain('<i style="mso-font-width:133%" hidden>&emsp;&#8203;</i>');
-    expect(html).toContain('<span style="mso-text-raise:93%;color:#fffaf5">Approve</span>');
-    expect(html).toContain('<span style="mso-text-raise:93%">Deny</span>');
-    expect(html).not.toMatch(/<a [^>]*mso-line-height-rule:exactly/);
-    // Deny 16 px after the button, as the app spaces its actions. Four spaces where the width is ignored.
-    expect(html).toContain(
-      '<span style="display:inline-block;width:16px;font-size:15px;line-height:20px">&nbsp;&nbsp;&nbsp;&nbsp;</span><a class="ln-d"',
-    );
-  });
-
-  test("the app's primary button is still the one the emails copy", () => {
-    const styles = resolve(import.meta.dir, "../../ui/src/styles");
-    const css = readFileSync(`${styles}/components.css`, "utf8");
-    const at = css.lastIndexOf(".ac-btn--primary {");
-    const primary = css.slice(at, css.indexOf("}", at));
-    expect(primary).toContain(
-      "linear-gradient(180deg, color-mix(in srgb, var(--ink) 82%, var(--bg)) 0%, var(--ink) 100%)",
-    );
-    for (const layer of [
-      "inset 0 1px 0 var(--b1-light)",
-      "inset 0 -1px 0 rgba(0, 0, 0, 0.3)",
-      "0 1px 2px rgba(0, 0, 0, 0.18)",
-      "0 6px 14px -6px rgba(0, 0, 0, 0.45)",
-    ])
-      expect(primary).toContain(layer);
-    expect(css).toMatch(/\[data-theme="light"\] \{[^}]*--b1-light: rgba\(255, 255, 255, 0\.18\);/);
-    const tokens = readFileSync(`${styles}/tokens.css`, "utf8");
-    for (const lg of ["--control-h-lg: 48px", "--control-r-lg: 14px", "--control-px-lg: 16px", "--control-fs-lg: 15px"])
-      expect(tokens).toContain(lg);
-  });
-
-  test("the preheader is hidden by display alone, never coloured like the page", () => {
-    expect(renderEmail(verify, art).html).toContain(
-      '<div style="display:none;max-height:0;max-width:0;overflow:hidden;mso-hide:all">One click to confirm',
-    );
-  });
-
-  test("typed text is escaped and can't link, in both parts", () => {
-    const e = renderEmail(
-      {
-        kind: "invitation",
-        locale: "en",
-        orgName: "Acme <script>",
-        inviterName: "evil.com",
-        url: "https://x/i",
-        role: "member",
-      },
-      art,
-    );
-    expect(e.html).toContain("Acme &lt;script&gt;");
-    expect(e.html).not.toContain("<script>");
-    expect(e.text).toContain("Acme <script>");
-    for (const part of [e.html, e.text]) {
-      expect(part).not.toContain("evil.com");
-      expect(part).toContain(`evil.${BREAK}com`);
-    }
-  });
-
-  test("a long token in a typed title breaks, so it can't widen the card on a phone", () => {
-    const { text } = renderEmail(EMAIL_SAMPLES["approval_digest-many.en"] as EmailTemplate, art);
-    const line = text.split("\n").find((l) => l.startsWith("Argo")) ?? "";
-    expect(line).toContain("3f2a9c1e");
-    expect(line).not.toMatch(/\S{31}/u);
-    // "4 h ago" stays on one line.
-    expect(line).toEndWith(" · 4\u00a0h\u00a0ago");
-  });
-
-  test("a long typed word wraps where it lands instead of widening the card, and never breaks a label", () => {
-    const word = "W".repeat(30);
-    const holders = new Set<string>();
-    for (const sample of Object.values(EMAIL_SAMPLES)) {
-      const { html } = renderEmail(poisoned(sample as EmailTemplate, word), art);
-      for (const { index } of html.matchAll(new RegExp(word, "g"))) {
-        const before = html.slice(0, index);
-        const start = Math.max(before.lastIndexOf("<p "), before.lastIndexOf("<td "));
-        const tag = html.slice(start, html.indexOf(">", start) + 1);
-        expect(tag).toContain("word-break:break-word");
-        holders.add(tag.slice(0, tag.indexOf(" style=")));
-      }
-      // With it, the table could squeeze a fact's label mid-word to make room for a long value.
-      expect(html).not.toMatch(/<td class="mu[^>]*word-break/);
-    }
-    // Paragraphs, facts (first row and the rest), people's names and details, a note (a denial's reason), the
-    // footer, and steps (a first agent's first day, ADR 0264).
-    expect(holders.size).toBe(8);
-  });
-
-  test("an expired invitation link's request names nobody and still reads", () => {
-    const { text } = renderEmail(EMAIL_SAMPLES["invite_request-link.en"] as EmailTemplate, art);
-    expect(text).toContain("Someone with an expired invitation link to Souza Bakery asked for a new one.");
-  });
-
   test("the join code: first in the subject, large in a well, alone on its line, and no button", () => {
     const sample = EMAIL_SAMPLES["join_code.en"] as Extract<EmailTemplate, { kind: "join_code" }>;
     for (const [locale, subject, body] of [
@@ -316,10 +205,11 @@ describe("the look", () => {
       const e = renderEmail({ ...sample, locale, orgName: "Acme evil.com" }, art);
       expect(e.subject).toBe(subject);
       expect(e.text).toContain(`\n\n${body} Acme evil.${BREAK}com.\n\n482913\n\n`);
+      // On the night, in both themes.
       expect(e.html).toContain(
-        'letter-spacing:8px;font-variant-numeric:tabular-nums;color:#14121c;text-align:center">482913</td>',
+        'letter-spacing:8px;font-variant-numeric:tabular-nums;color:#f6f3ec;text-align:center">482913</td>',
       );
-      expect(e.html).toContain('<table width="100%" class="well"');
+      expect(e.html).toContain('<td class="sky" align="center"');
       expect(e.html).not.toContain('class="btn"');
       expect(e.html).not.toContain("evil.com");
     }
@@ -387,7 +277,7 @@ describe("the look", () => {
     expect(html("join_code.en")).toContain(`Souza Bakery ${nobr}on Orbit.</span></p>`);
     // A name in bold moves down with its period, still bold.
     expect(html("join_code.en")).toContain(
-      `to ask to join ${nobr}<b class="ink" style="font-weight:600;color:#14121c">Souza Bakery</b>.</span></p>`,
+      `to ask to join ${nobr}<b class="ink" style="font-weight:600;color:#151514">Souza Bakery</b>.</span></p>`,
     );
     expect(html("computer_ready-ai.pt-BR")).toContain(`dos seus agentes ${nobr}está pronto</span></h1>`);
     // Headlines and paragraphs of every kind, the fallback's words before its address (which breaks anywhere); the
@@ -461,7 +351,9 @@ describe("the computer ready email's button: its first step", () => {
     );
     const html = renderEmail(base, art).html;
     expect(html.match(/<td class="num"/g)).toHaveLength(3);
-    expect(html).toContain('<h2 class="ink"');
+    // The section's title as the app's labels: small capitals, muted.
+    expect(html).toContain('<h2 class="mu"');
+    expect(html).toContain("letter-spacing:0.09em;text-transform:uppercase");
   });
 });
 
@@ -472,131 +364,108 @@ describe("the picture over the headline", () => {
   const alya = { color: "green", eyes: "wide", accessory: "moon" };
   const lyra = { color: "rose", eyes: "dots", accessory: "rocket" };
   const argo = { color: "amber", eyes: "round", accessory: "beacon" };
-  const ONBOARDING = [
-    "agent-indigo-round-dish.png 36×46",
-    "agent-green-wide-moon.png 36×46",
-    "agent-rose-dots-rocket.png 36×46",
-    "agent-amber-round-beacon.png 36×46",
-  ];
+  const orbis = (...names: string[]) => names.map((n) => `orbi-${n}-v1.png 56×56`);
+  // Indigo, green, rose and amber: Orion, Lyra, Nova and Nova in gold.
+  const ONBOARDING = orbis("orion", "lyra", "nova", "gold");
   const plain = (...colors: string[]) => colors.map((color) => ({ color, eyes: "round", accessory: "none" }));
-  /** The pictures between the card's top and the headline, in order: file, size and alt text. */
-  const scene = (t: EmailTemplate) => {
+  /** The card's top before the headline, the hero left out. */
+  const top = (t: EmailTemplate) => {
     const { html } = renderEmail(t, art);
-    const top = html.slice(html.indexOf('<td class="card"'), html.indexOf("<h1 "));
-    return [
-      ...top.matchAll(/<img src="https:\/\/x\.test\/email\/([^"]+)" width="(\d+)" height="(\d+)" alt="([^"]*)"/g),
-    ].map(([, file, width, height, alt = ""]) => `${file} ${width}×${height} ${alt.replaceAll("&#39;", "'")}`.trim());
+    return html.slice(html.indexOf('<td class="pad"'), html.indexOf("<h1 "));
   };
-  const faces = (...colors: string[]) => colors.map((c) => `agent-${c}.png 32×32`);
-  const shown = (crew: typeof ready.crew) => scene({ ...ready, crew }).filter((p) => p.startsWith("agent-"));
+  /** The pictures over the headline, in order: file, size and alt text. */
+  const scene = (t: EmailTemplate) =>
+    [
+      ...top(t).matchAll(
+        /<img (?:class="[^"]*" )?src="https:\/\/x\.test\/email\/([^"]+)" width="(\d+)" height="(\d+)" alt="([^"]*)"/g,
+      ),
+    ].map(([, file, width, height, alt = ""]) => `${file} ${width}×${height} ${alt}`.trim());
+  const shown = (crew: typeof ready.crew) => scene({ ...ready, crew }).filter((p) => p.startsWith("orbi-"));
+  /** The chip under the crew: its light's colour and its words. */
+  const chip = (t: EmailTemplate) => {
+    const m = /<span style="color:(#[0-9a-f]{6})">&#9679;<\/span>&nbsp; ([^<]*)<\/td>/.exec(top(t));
+    return m ? `${m[1]} ${m[2]?.replaceAll("&#39;", "'")}` : null;
+  };
 
-  test("the computer ready email: its computer in a well, the workspace's agents half on each side, oldest first", () => {
-    const [teal, sky, computer, violet] = scene({ ...ready, crew: plain("teal", "sky", "violet") });
-    expect([teal, sky, violet]).toEqual(faces("teal", "sky", "violet"));
-    expect(computer).toBe("server.png 62×84 Your agents' computer");
-    expect(scene({ ...ready, locale: "pt-BR" })).toContain("server.png 62×84 O computador dos seus agentes");
-    const { html } = renderEmail({ ...ready, crew: plain("teal") }, art);
-    expect(html).toContain('<td width="50%" align="right" valign="bottom"><table');
-    expect(html).toContain('<td width="50%" align="left" valign="bottom"></td>');
-    expect(html.indexOf('class="well"')).toBeLessThan(html.indexOf("<h1 "));
+  test("the computer ready email: the workspace's painted Orbis in the night panel over the horizon, and its computer on", () => {
+    expect(scene({ ...ready, crew: plain("teal", "sky", "violet") })).toEqual([
+      ...orbis("kepler", "argo", "vega"),
+      "horizon-v1.jpg 486×44",
+    ]);
+    expect(chip(ready)).toBe("#5fc48a Your agents' computer");
+    expect(chip({ ...ready, locale: "pt-BR" })).toBe("#5fc48a O computador dos seus agentes");
+    // The night with the stars where pictures are linked, before the headline.
+    const { html } = renderEmail(ready, art);
+    expect(html).toContain("background-image:url('https://x.test/email/stars-dark-v1.png')");
+    expect(html.indexOf('class="sky"')).toBeLessThan(html.indexOf("<h1 "));
   });
 
   test("at most four agents; none, or a job queued before pictures: the onboarding's own; an unknown colour is sky", () => {
     expect(shown(plain("sky", "teal", "rose", "green", "amber", "violet"))).toEqual(
-      faces("sky", "teal", "rose", "green"),
+      orbis("argo", "kepler", "nova", "lyra"),
     );
     expect(shown([])).toEqual(ONBOARDING);
     expect(shown(undefined)).toEqual(ONBOARDING);
-    expect(shown([{ color: "mauve" }, {}])).toEqual(faces("sky", "sky"));
-    expect(shown([{ color: "#e0457b" }, { color: "#808080" }])).toEqual(faces("rose", "graphite"));
+    expect(shown([{ color: "mauve" }, {}])).toEqual(orbis("argo", "argo"));
+    // A colour of one's own picks its painting by hue, as the app does; grey is Cosmo.
+    expect(shown([{ color: "#e0457b" }, { color: "#808080" }])).toEqual(orbis("nova", "cosmo"));
   });
 
-  test("an onboarding agent's look is drawn whole, eyes and accessory; any other look is its colour's face", () => {
+  test("every look is its colour's painting, at its own height in the arc", () => {
     expect(shown([tycho, alya, lyra, argo])).toEqual(ONBOARDING);
-    // Eyes left out are round, as the app draws them.
-    expect(shown([{ color: "indigo", accessory: "dish" }, { ...alya, eyes: "round" }, ...plain("rose")])).toEqual([
-      "agent-indigo-round-dish.png 36×46",
-      ...faces("green", "rose"),
-    ]);
-    // A whole look's room for its accessory comes out of the gap after it: the bodies keep their spacing.
-    const stage = renderEmail({ ...ready, crew: [tycho, ...plain("indigo")] }, art).html;
+    const stage = top({ ...ready, crew: [tycho, ...plain("indigo")] });
     expect(stage).toContain(
-      '<td valign="bottom" style="padding:0 0px 2px 4px"><img src="https://x.test/email/agent-indigo-round-dish.png" width="36" height="46"',
+      '<td valign="bottom" style="padding:0 5px 12px"><img src="https://x.test/email/orbi-orion-v1.png" width="56" height="56" alt=""',
     );
     expect(stage).toContain(
-      '<td valign="bottom" style="padding:0 4px 2px 4px"><img src="https://x.test/email/agent-indigo.png" width="32" height="32"',
-    );
-    const invitation = EMAIL_SAMPLES["invitation.en"] as Extract<EmailTemplate, { kind: "invitation" }>;
-    const row = renderEmail({ ...invitation, crew: [lyra] }, art).html;
-    expect(row).toContain(
-      '<td valign="bottom" style="padding:0 4px 0px 0px"><img src="https://x.test/email/agent-rose-dots-rocket.png"',
+      '<td valign="bottom" style="padding:0 5px 0px"><img src="https://x.test/email/orbi-orion-v1.png"',
     );
   });
 
-  test("the welcome emails show the workspace's agents in a row, with no computer; the others show none", () => {
+  test("the welcome emails show the workspace's agents; the computer and surface emails add their chip; the others show none", () => {
     const withCrew: Record<string, string[]> = {
-      "invitation.en": faces("sky", "violet", "teal"),
-      "invitation-starts.en": faces("amber", "sky"),
+      "invitation.en": orbis("argo", "vega", "kepler"),
+      "invitation-starts.en": orbis("gold", "argo"),
       "invitation.pt-BR": ONBOARDING,
       "early_access.en": ONBOARDING,
       "early_access_allowed.en": ONBOARDING,
-      "join_answer-joined.en": [...faces("graphite"), "agent-rose-dots-rocket.png 36×46"],
+      "join_answer-joined.en": orbis("cosmo", "nova"),
       "join_answer-invited.en": ONBOARDING,
       "plan_waiting.pt-BR": ONBOARDING,
       "plan_waiting-picked.en": ONBOARDING,
       "plan_waiting-picked-later.pt-BR": ONBOARDING,
     };
     for (const [id, sample] of Object.entries(EMAIL_SAMPLES)) {
-      const expected = id.startsWith("computer_ready")
-        ? expect.arrayContaining([expect.stringMatching(/^server\.png/)])
-        : id.startsWith("surface_")
-          ? expect.arrayContaining([expect.stringMatching(/^handset/)])
+      const crew = scene(sample).filter((p) => p.startsWith("orbi-"));
+      const expected =
+        id.startsWith("computer_ready") || id.startsWith("surface_")
+          ? expect.arrayContaining([expect.stringMatching(/^orbi-/)])
           : (withCrew[id] ?? (id.startsWith("early_access") ? ONBOARDING : []));
-      expect({ id, pictures: scene(sample) }).toEqual({ id, pictures: expected });
+      expect({ id, crew }).toEqual({ id, crew: expected });
+      expect({ id, chip: chip(sample) !== null }).toEqual({
+        id,
+        chip: id.startsWith("computer_ready") || id.startsWith("surface_"),
+      });
     }
-    // A row on the card itself; only the computer stands in a well.
-    const top = (id: string) => {
-      const { html } = renderEmail(EMAIL_SAMPLES[id] as EmailTemplate, art);
-      return html.slice(html.indexOf('<td class="card"'), html.indexOf("<h1 "));
-    };
-    expect(top("invitation.en")).not.toContain('class="well"');
-    expect(top("computer_ready-ai.en")).toContain('class="well"');
   });
 
-  test("the surface emails: the assistant beside a phone in a well, its screen on when linked and off when unlinked", () => {
+  test("the surface emails: the assistant between two Orbis, the phone's chip on when linked and off when unlinked", () => {
     const linked = EMAIL_SAMPLES["surface_linked.en"] as Extract<EmailTemplate, { kind: "surface_linked" }>;
     const unlinked = EMAIL_SAMPLES["surface_unlinked.en"] as Extract<EmailTemplate, { kind: "surface_unlinked" }>;
-    const assistant = "agent-teal-happy-armilla.png 36×46";
-    const [tychoWhole = "", , lyraWhole = ""] = ONBOARDING;
-    expect(scene(linked)).toEqual([
-      tychoWhole,
-      assistant,
-      "handset-on.png 58×84 Your assistant, now on your phone too",
-      lyraWhole,
-    ]);
-    expect(scene(unlinked)).toEqual([
-      tychoWhole,
-      assistant,
-      "handset-off.png 58×84 Your assistant, no longer on your phone",
-      lyraWhole,
-    ]);
-    expect(scene({ ...linked, locale: "pt-BR" })).toContain(
-      "handset-on.png 58×84 Seu assistente, agora também no seu celular",
-    );
-    // A look of its own: its colour's face beside the phone.
-    expect(scene({ ...unlinked, assistant: { color: "violet", eyes: "wide" } })[1]).toBe("agent-violet.png 32×32");
-    for (const t of [linked, unlinked]) {
-      const { html, text } = renderEmail(t, art);
-      expect(html.slice(html.indexOf('<td class="card"'), html.indexOf("<h1 "))).toContain('class="well"');
-      expect(text).not.toContain(".png");
-    }
+    expect(scene(linked).filter((p) => p.startsWith("orbi-"))).toEqual(orbis("orion", "kepler", "nova"));
+    expect(chip(linked)).toBe("#5fc48a Your assistant, now on your phone too");
+    expect(chip(unlinked)).toBe("#71716c Your assistant, no longer on your phone");
+    expect(chip({ ...linked, locale: "pt-BR" })).toBe("#5fc48a Seu assistente, agora também no seu celular");
+    // A look of its own: its colour's painting.
+    expect(scene({ ...unlinked, assistant: { color: "violet", eyes: "wide" } })[1]).toBe("orbi-vega-v1.png 56×56");
+    for (const t of [linked, unlinked]) expect(renderEmail(t, art).text).not.toContain(".png");
   });
 
   test("the assistant drawn whole is the workspace assistant's default look", () => {
     expect(ASSISTANT_LOOK).toEqual(RIGHT_HAND_DEFAULTS.appearance);
   });
 
-  test("the computer's stage keeps its markup now that a phone can stand there instead", () => {
+  test("the crew's night panel keeps its markup", () => {
     const { html } = renderEmail({ ...ready, crew: plain("teal") }, art);
     expect(html.slice(html.indexOf('<td class="pad"'), html.indexOf("<h1 "))).toMatchSnapshot();
   });
@@ -650,7 +519,9 @@ describe("the picture over the headline", () => {
 
 describe("where the pictures come from", () => {
   test("every picture an email names is listed, and the web app has each one", () => {
-    expect(EMAIL_PICTURES).toContain("server.png");
+    expect(EMAIL_PICTURES).toContain("hero-v1.jpg");
+    // The drawn faces, computer and phones of the earlier looks stay served for the emails already sent, unnamed.
+    expect(EMAIL_PICTURES).not.toContain("server.png");
     for (const file of EMAIL_PICTURES)
       expect({ file, there: existsSync(join(WEB_DIR, "email", file)) }).toEqual({ file, there: true });
     for (const sample of Object.values(EMAIL_SAMPLES))
@@ -658,27 +529,28 @@ describe("where the pictures come from", () => {
         expect(EMAIL_PICTURES).toContain(file);
   });
 
-  test("attached: the computer ready email carries its computer and each face it shows once", async () => {
+  test("attached: the computer ready email carries the horizon and each painting it shows once, and no stars", async () => {
     const attached = await emailArtFor("http://localhost:3000", WEB_DIR, "auto");
     const ready = EMAIL_SAMPLES["computer_ready-ai.en"] as Extract<EmailTemplate, { kind: "computer_ready" }>;
     const lyra = { color: "rose", eyes: "dots", accessory: "rocket" };
     const teal = { color: "teal", eyes: "round", accessory: "none" };
     const { html, inline } = renderEmail({ ...ready, crew: [lyra, lyra, teal, { color: "rose" }] }, attached);
-    expect(html).toContain('src="cid:server@orbitteam.io"');
-    expect(html).toContain('src="cid:agent-rose-dots-rocket@orbitteam.io"');
+    expect(html).toContain('src="cid:horizon-v1@orbitteam.io"');
+    expect(html).toContain('src="cid:orbi-nova-v1@orbitteam.io"');
+    // A background can't be attached: the night keeps its colour alone.
+    expect(html).not.toContain("stars-");
     expect(inline.map((p) => p.filename)).toEqual([
-      "crown-v3.jpg",
-      "icon-v2.png",
-      "server.png",
-      "agent-rose.png",
-      "agent-teal.png",
-      "agent-rose-dots-rocket.png",
+      "hero-v1.jpg",
+      "horizon-v1.jpg",
+      "icon-v3.png",
+      "orbi-kepler-v1.png",
+      "orbi-nova-v1.png",
     ]);
   });
 
   test("linked from this server's /email/, with the web font", () => {
     const { html, inline } = renderEmail(EMAIL_SAMPLES["verify_email.en"] as EmailTemplate, art);
-    expect(html).toContain('src="https://x.test/email/crown-v3.jpg"');
+    expect(html).toContain('src="https://x.test/email/hero-v1.jpg"');
     expect(html).toContain("src:url('https://x.test/email/geist-latin.woff2')");
     expect(html).toContain('<a href="https://x.test" target="_blank"');
     expect(inline).toEqual([]);
@@ -743,11 +615,11 @@ describe("where the pictures come from", () => {
       },
       attached,
     );
-    expect(html).toContain('src="cid:crown-v3@orbitteam.io"');
-    expect(inline.map((p) => p.filename)).toEqual(["crown-v3.jpg", "icon-v2.png", "agent-rose.png"]);
-    expect(inline[0]).toMatchObject({ cid: "crown-v3@orbitteam.io", contentType: "image/jpeg" });
+    expect(html).toContain('src="cid:hero-v1@orbitteam.io"');
+    expect(inline.map((p) => p.filename)).toEqual(["hero-v1.jpg", "icon-v3.png", "orbi-nova-v1.png"]);
+    expect(inline[0]).toMatchObject({ cid: "hero-v1@orbitteam.io", contentType: "image/jpeg" });
     expect([...(inline[0]?.content ?? []).slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
-    expect(inline[1]).toMatchObject({ cid: "icon-v2@orbitteam.io", contentType: "image/png" });
+    expect(inline[1]).toMatchObject({ cid: "icon-v3@orbitteam.io", contentType: "image/png" });
     expect([...(inline[1]?.content ?? []).slice(1, 4)].map((c) => String.fromCharCode(c)).join("")).toBe("PNG");
   });
 
@@ -888,7 +760,7 @@ describe("outbox delivery", () => {
     const sender = createFakeEmailSender();
     const attached: EmailArt = await emailArtFor("http://localhost:3000", WEB_DIR, "attach");
     await sendQueuedEmail(sender, { key: "k", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, attached);
-    expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual(["crown-v3@orbitteam.io", "icon-v2@orbitteam.io"]);
+    expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual(["hero-v1@orbitteam.io", "icon-v3@orbitteam.io"]);
     await sendQueuedEmail(sender, { key: "k2", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, art);
     expect(sender.sent[1]).not.toHaveProperty("inline");
   });

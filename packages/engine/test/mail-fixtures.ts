@@ -39,7 +39,15 @@ export const PUBLIC_URL = "http://localhost:3000";
  * mailbox behind both), the mail tool source in the Tool Gateway, and
  * `MailDeps` for accounts and inbound mail. No network.
  */
-export async function mailSetup(options: { composio?: boolean; imap?: boolean; publicUrl?: string } = {}) {
+export async function mailSetup(
+  options: {
+    composio?: boolean;
+    imap?: boolean;
+    publicUrl?: string;
+    /** The fake model's answers (a mailbox's writing voice, ADR 0284). */
+    reply?: Parameters<typeof setup>[0] extends infer O ? (O extends { reply?: infer R } ? R : never) : never;
+  } = {},
+) {
   const box = createFakeMailConnector();
   const poller = createFakeMailPoller();
   const tester = createFakeMailTester();
@@ -53,7 +61,10 @@ export async function mailSetup(options: { composio?: boolean; imap?: boolean; p
   };
   const keyWrappers = [createLocalKeyWrapper(SECRET)];
   const toolDeps: MailToolDeps = { keyWrappers, mail, publicUrl: PUBLIC_URL };
-  const f = await setup({ toolSources: [createMailToolSource(toolDeps)] });
+  const f = await setup({
+    toolSources: [createMailToolSource(toolDeps)],
+    ...(options.reply ? { reply: options.reply } : {}),
+  });
   toolDeps.artifacts = f.artifactDeps;
   const deps: MailDeps = {
     db: f.db,

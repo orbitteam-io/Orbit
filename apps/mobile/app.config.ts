@@ -117,10 +117,10 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version,
   // Upright everywhere (the plugin below); only the agent's screen, in control, lies down (`useSideways`).
   orientation: "default",
-  // The icon the app ships with (ADR 0179): the agent leaning in, Espiando, on the night sky (packages/client's
-  // `PHONE_APP_ICON`); the others a person may pick are added by ./plugins/with-app-icons. All of them come from
+  // The icon the app ships with (ADR 0179): the official mark whole on its night sky (ADR 0280 addendum of
+  // 2026-12-07, packages/client's `PHONE_APP_ICON`); the others a person may pick are added by ./plugins/with-app-icons. All of them come from
   // packages/ui/scripts/app-icons.mjs.
-  icon: `${ICONS}/peekNight/ios.png`,
+  icon: `${ICONS}/night/ios.png`,
   userInterfaceStyle: "automatic",
   ios: {
     bundleIdentifier: `com.cyryxlabs.orbit.app${suffix}`,
@@ -128,9 +128,9 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ...(process.env.IOS_BUILD_NUMBER ? { buildNumber: process.env.IOS_BUILD_NUMBER } : {}),
     // Light, dark and tinted (iOS 18).
     icon: {
-      light: `${ICONS}/peekNight/ios.png`,
-      dark: `${ICONS}/peekNight/ios-dark.png`,
-      tinted: `${ICONS}/peekNight/ios-tinted.png`,
+      light: `${ICONS}/night/ios.png`,
+      dark: `${ICONS}/night/ios-dark.png`,
+      tinted: `${ICONS}/night/ios-tinted.png`,
     },
     // On iPad too, as a tablet app: every orientation and Split View (no full-screen requirement), the large-screen
     // layout of ADR 0212 (two panes from 600 points, `homeOrientation` free there); also what lets it resize on a Mac.
@@ -145,12 +145,12 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // brings its own Firebase project.
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
     ...(process.env.ANDROID_VERSION_CODE ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) } : {}),
-    // Two layers (the night sky, the agent), so the launcher's mask and motion cut them like the iOS icon, and the
-    // agent alone in one color for Android 13's themed icons.
+    // Two layers (the night sky, the mark), so the launcher's mask and motion cut them like the iOS icon, and the
+    // mark alone in one color for Android 13's themed icons.
     adaptiveIcon: {
-      foregroundImage: `${ICONS}/peekNight/android-foreground.png`,
-      backgroundImage: `${ICONS}/peekNight/android-background.png`,
-      monochromeImage: `${ICONS}/peekNight/android-monochrome.png`,
+      foregroundImage: `${ICONS}/night/android-foreground.png`,
+      backgroundImage: `${ICONS}/night/android-background.png`,
+      monochromeImage: `${ICONS}/night/android-monochrome.png`,
       backgroundColor: "#03101f",
     },
     predictiveBackGestureEnabled: false,

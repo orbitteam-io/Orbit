@@ -706,6 +706,11 @@ export const approvals = pgTable(
     executedAt: timestamp({ withTimezone: true }),
     result: jsonb().$type<Record<string, unknown>>(),
     /**
+     * What the person who approved changed before it went out ("Editar antes de enviar", ADR 0282): each edited
+     * field's words as the agent wrote them (`params` holds the person's). Null: approved as asked.
+     */
+    edits: jsonb().$type<{ byUserId: string; at: string; fields: Record<string, { from: string }> }>(),
+    /**
      * "Aprovar sempre", decided by the Tool Gateway when it asked: the kind a decider may approve for good (the
      * server's own tool name and the actions it wraps, `approval_rules`). Null = not offered.
      */

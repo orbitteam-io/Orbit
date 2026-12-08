@@ -8,6 +8,7 @@ import type {
   GitHubAppSettings,
   GitProxyDeps,
   GyroKey,
+  InstagramDeps,
   LiveDeps,
   LiveDocs,
   LiveImages,
@@ -23,6 +24,7 @@ import type {
   StreamBroker,
   Talker,
   VoiceDeps,
+  WhatsAppDeps,
 } from "@cyryx-orbit/engine";
 
 /**
@@ -58,6 +60,10 @@ export interface AppExtras {
   streams?: StreamBroker;
   /** Agents' conversation layer: fast replies while their task works or waits; absent = none. */
   talker?: Talker;
+  /** WhatsApp's agent chats (ADR 0281): linking a pasted key. Absent: the routes answer `surface.off`. */
+  whatsapp?: WhatsAppDeps;
+  /** Instagram's direct messages (ADR 0283): Meta's webhook. Absent: it answers 404. */
+  instagram?: InstagramDeps;
   /** The router of messages nobody mentioned ("Responder agora" routes one again); null/absent = routing off. */
   router?: RouterDeps | null;
   /**

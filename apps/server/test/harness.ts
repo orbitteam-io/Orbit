@@ -137,6 +137,8 @@ export async function createTestServer(
      * addendum 2026-11-22), and most tests are about what comes after.
      */
     unconfirmedSignUps?: boolean;
+    /** Meta's Instagram API (ADR 0283), for a server set up with `INSTAGRAM_*` in `env`. */
+    instagram?: import("@cyryx-orbit/adapters").InstagramMessaging;
     /** The built web app to serve, as `WEB_DIR` does (`scripts/geometry/shifts.ts` opens it in Chrome). */
     webDir?: string;
     /** Whether the process counts as overloaded (`watchLoad`); absent = never. */
@@ -209,6 +211,7 @@ export async function createTestServer(
     emailArt: options.emailArt,
     gyroFetch: options.gyroFetch,
     routerQuietMs: 0,
+    ...(options.instagram ? { instagramMessaging: options.instagram } : {}),
   });
   // As at boot: the saved Gyro and GIPHY keys and GitHub App are read before anything serves.
   await engine.gyroKey.ready();
@@ -255,6 +258,7 @@ export async function createTestServer(
       ...(options.readAloud !== undefined ? { readAloud: options.readAloud } : {}),
       live: engine.live,
       liveDeps: engine.liveDeps,
+      ...(engine.instagram ? { instagram: engine.instagram } : {}),
     },
     log,
   };

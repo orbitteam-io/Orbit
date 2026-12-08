@@ -11,7 +11,7 @@ import {
 import { eq, schema } from "@cyryx-orbit/db";
 import { brainOptions } from "../src/brain-settings";
 import { cliOutdated } from "../src/brains/claude-code";
-import { fetchesCli, fetchesOnAsk, fetchPercent, storeCliFetch } from "../src/cli-fetch";
+import { fetchesCli, fetchesOnAsk, fetchPercent, managedFetches, storeCliFetch } from "../src/cli-fetch";
 import { listMachines } from "../src/machines";
 import { type Fixture, setup } from "./fixtures";
 
@@ -64,10 +64,38 @@ test("system mode: the apps may ask for the agents' copy from a runner that make
   expect(fetchesOnAsk(system(AGENTS_CLI_PROTOCOL), "codex")).toBe(true);
   expect(fetchesOnAsk(system(AGENTS_CLI_PROTOCOL), "grok")).toBe(false);
   expect(fetchesOnAsk(system(AGENTS_CLI_PROTOCOL - 1), "codex")).toBe(false);
-  expect(fetchesOnAsk(system(AGENTS_CLI_PROTOCOL, "managed"), "codex")).toBe(false);
+  // The workspace's own computer too: its image may come without one, and "Try again" must work there (2026-12-08).
+  expect(fetchesOnAsk(system(AGENTS_CLI_PROTOCOL, "managed"), "codex")).toBe(true);
+  expect(fetchesOnAsk(system(AGENTS_CLI_PROTOCOL - 1, "managed"), "codex")).toBe(false);
   // Until the agents reach it, the brain waits for it: the turn would fail.
   expect(fetchesCli(system(AGENTS_CLI_PROTOCOL), "codex")).toBe(false);
   expect(fetchesOnAsk(computer(), "claude")).toBe(true);
+});
+
+test("the workspace's own computer fetches the plans' CLIs its image lacks, at its hello, once (ADR 0228 §6, 2026-12-08)", () => {
+  const hello = (over: Record<string, unknown> = {}) => ({
+    protocol: AGENTS_CLI_PROTOCOL,
+    system: true,
+    executors: { claude: { version: "2.1.0" } },
+    clis: { fetchable: ["claude", "codex", "grok"], fetch: {} },
+    ...over,
+  });
+  // Codex is missing and fetchable: asked for. Claude is there; Grok is no plan's sign-in.
+  expect(managedFetches({ kind: "managed" }, hello())).toEqual(["codex"]);
+  expect(managedFetches({ kind: "managed" }, hello({ executors: {} }))).toEqual(["claude", "codex"]);
+  // Already coming, ready or failed (that waits for Try again): left alone.
+  for (const state of ["fetching", "ready", "failed"]) {
+    expect(
+      managedFetches({ kind: "managed" }, hello({ clis: { fetchable: ["codex"], fetch: { codex: { state } } } })),
+    ).toEqual([]);
+  }
+  // Someone's own computer, a runner that doesn't say what it has, or one too old to fetch for its agents: nothing.
+  expect(managedFetches({ kind: "connected" }, hello())).toEqual([]);
+  expect(managedFetches({ kind: "managed" }, hello({ executors: undefined }))).toEqual([]);
+  expect(managedFetches({ kind: "managed" }, hello({ protocol: AGENTS_CLI_PROTOCOL - 1 }))).toEqual([]);
+  expect(managedFetches({ kind: "managed" }, hello({ system: false }))).toEqual([]);
+  // Not what its runner can fetch: nothing to ask.
+  expect(managedFetches({ kind: "managed" }, hello({ clis: { fetchable: [], fetch: {} } }))).toEqual([]);
 });
 
 test("not installed or too old is no reason where the runner fetches it: the brain can be chosen, the turn goes", () => {

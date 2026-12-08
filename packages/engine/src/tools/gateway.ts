@@ -10,6 +10,7 @@ import { startInFlight } from "@cyryx-orbit/adapters/in-flight";
 import { and, desc, eq, inArray, isNotNull, isNull, or, schema, sql } from "@cyryx-orbit/db";
 import { auditsCall, callSubject, callTitle, recordToolCall, type ToolCallSubject } from "../agent-audit";
 import { getAgentCached } from "../agents";
+import { editedNote } from "../approval-edits";
 import {
   COMMAND_RULE_TOOL,
   coveringRules,
@@ -1284,6 +1285,10 @@ export function createToolGateway(deps: {
         return ranBefore(row ?? approval);
       }
       output = await run(tool, approval.params, { ...ctx, toolUseId, approved: true }, 1);
+      // Sent with a person's words (ADR 0282): the run goes on from what really went out.
+      const note = editedNote(approval.edits);
+      if (note && typeof output.content === "string" && !output.isError)
+        output = { ...output, content: `${output.content}\n\n${note}` };
       if (output.confidential) {
         const sealed = ctx.runId ? await runConfidentiality(ctx.db, ctx.orgId, ctx.runId) : null;
         if (readsConfidential(ctx, sealed)) marks = tool.connectionId ?? null;

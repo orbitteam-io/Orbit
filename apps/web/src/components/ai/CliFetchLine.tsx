@@ -27,9 +27,12 @@ export function CliFetchLine({
   machine,
   cli,
   agent,
+  computer,
 }: {
   machine: Machine;
   cli: string | undefined;
+  /** How the line names the computer, inside a sentence; its own name when none (`computerName`'s for the Cloud's). */
+  computer?: string;
   /** The agent the program comes for: its face carries it across (none: the maker's mark rides alone). */
   agent?: { id: string; name: string } | null;
 }) {
@@ -37,7 +40,7 @@ export function CliFetchLine({
   const { org } = useOrg();
   const retry = useRetryCliFetch(org.id);
   const shown = cli ? shownFetch(machine, cli) : undefined;
-  const line = shown ? cliFetchLine(t, machine.cliFetch?.[shown], shown, machine.name) : null;
+  const line = shown ? cliFetchLine(t, machine.cliFetch?.[shown], shown, computer ?? machine.name) : null;
   if (!shown || !line) return null;
   if (!line.failed) {
     return (

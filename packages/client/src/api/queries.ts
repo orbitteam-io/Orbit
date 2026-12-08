@@ -145,6 +145,7 @@ import type {
   ChannelEvent,
   ChannelInput,
   ChannelOverride,
+  CodeSurface,
   ComputerSetup,
   Connection,
   CustomServer,
@@ -586,26 +587,56 @@ export const useAuthConfig = () => useQuery(authConfigQuery(useApi()));
  * My outside chat surface and links (ADR 0187), asked only where the server bridges one. Live through
  * `surface_link.changed` (`applyUnreadEvent`). `surfaceRowOf` (lib/surface-links) turns it into what the row shows.
  */
-export function useSurfaceLinks() {
+export function useSurfaceLinks(surface?: CodeSurface) {
   const api = useApi();
-  const bridged = useAuthConfig().data?.surface === true;
-  return useQuery({ queryKey: keys.surfaceLinks, queryFn: () => api.surfaces.list(), enabled: bridged });
+  const config = useAuthConfig().data;
+  const on = surface === "instagram" ? config?.instagram === true : config?.surface === true;
+  return useQuery({ queryKey: keys.surfaceLinksOf(surface), queryFn: () => api.surfaces.list(surface), enabled: on });
 }
 
 /** A code to type on the surface, answering in `orgId` once confirmed. Changes no link, so nothing reads again. */
-export function useMintSurfaceCode() {
+export function useMintSurfaceCode(surface?: CodeSurface) {
   const api = useApi();
-  return useMutation({ mutationFn: (orgId: string) => api.surfaces.mintCode(orgId), meta: { silent: true } });
+  return useMutation({
+    mutationFn: (orgId: string) => api.surfaces.mintCode(orgId, surface),
+    meta: { silent: true },
+  });
 }
 
-/** A refusal often means the link changed elsewhere, so the list reads again whatever the answer. */
+/** A refusal often means the link changed elsewhere, so the lists read again whatever the answer. */
 function useSurfaceLinkMutation<T, R>(run: (input: T) => Promise<R>) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: run,
     meta: { silent: true },
-    onSettled: () => void qc.invalidateQueries({ queryKey: keys.surfaceLinks }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.surfaceLinks });
+      void qc.invalidateQueries({ queryKey: keys.whatsapp });
+    },
   });
+}
+
+/**
+ * My WhatsApp agent (ADR 0281), asked only where the server carries WhatsApp's agents. Read again while it waits for
+ * my first message there, so the row shows the moment it arrives.
+ */
+export function useWhatsApp() {
+  const api = useApi();
+  const on = useAuthConfig().data?.whatsapp === true;
+  return useQuery({
+    queryKey: keys.whatsapp,
+    queryFn: () => api.surfaces.whatsapp(),
+    enabled: on,
+    refetchInterval: (q) => (q.state.data?.link?.waitingFirstMessage ? 5_000 : false),
+  });
+}
+
+/** Links the pasted key in `orgId`. Unlinking and the PIN are the surface links' (`useRemoveSurfaceLink`, `useSetSurfacePin`). */
+export function useLinkWhatsApp() {
+  const api = useApi();
+  return useSurfaceLinkMutation((input: { orgId: string; apiKey: string }) =>
+    api.surfaces.linkWhatsApp(input.orgId, input.apiKey),
+  );
 }
 
 /** "This is me": the pending link becomes active. */
@@ -3457,7 +3488,14 @@ export function useApprovalsDeciding(orgId: string, ids: readonly string[]) {
   return deciding > 0;
 }
 
-type ApprovalDecision = { id: string; decision: "approve" | "refuse"; reason?: string; always?: boolean };
+type ApprovalDecision = {
+  id: string;
+  decision: "approve" | "refuse";
+  reason?: string;
+  always?: boolean;
+  /** "Editar antes de enviar" (ADR 0282): the person's words, by field. */
+  edits?: Record<string, string>;
+};
 
 /** `always` ("Aprovar sempre"): approves this one and the agent's next calls of its kind. */
 export function useDecideApproval(orgId: string) {
@@ -3466,9 +3504,9 @@ export function useDecideApproval(orgId: string) {
   const via = useCardVia();
   return useMutation({
     mutationKey: decidingKey(orgId),
-    mutationFn: ({ id, decision, reason, always }: ApprovalDecision) =>
+    mutationFn: ({ id, decision, reason, always, edits }: ApprovalDecision) =>
       decision === "approve"
-        ? api.approvals.approve(orgId, id, reason, always, via)
+        ? api.approvals.approve(orgId, id, reason, always, via, edits)
         : api.approvals.refuse(orgId, id, reason, via),
     // The card takes its decision at once (its buttons go, so it can't be decided twice); a refusal brings it back.
     ...optimistic(qc, ({ id, decision, reason }: ApprovalDecision) =>
@@ -4002,6 +4040,16 @@ export function useMailAction(orgId: string) {
         api.mail.update(orgId, accountId, input),
       onSuccess: done,
       meta: { silent: true },
+    }),
+    /** "Jeito de escrever" (ADR 0284): the dialog says a failure itself. */
+    learnVoice: useMutation({
+      mutationFn: (accountId: string) => api.mail.learnVoice(orgId, accountId),
+      onSuccess: done,
+      meta: { silent: true },
+    }),
+    forgetVoice: useMutation({
+      mutationFn: (accountId: string) => api.mail.forgetVoice(orgId, accountId),
+      onSuccess: done,
     }),
     disconnect: useMutation({
       mutationFn: (accountId: string) => api.mail.disconnect(orgId, accountId),
@@ -9329,7 +9377,10 @@ export function applyUnreadEvent(qc: QueryClient, orgId: string, event: { type: 
   else if (e.type === "thread.read") {
     clearThreadUnread(qc, orgId, e.threadId);
     refreshThreadUnread(qc, orgId);
-  } else if (e.type === "surface_link.changed") void qc.invalidateQueries({ queryKey: keys.surfaceLinks });
+  } else if (e.type === "surface_link.changed") {
+    void qc.invalidateQueries({ queryKey: keys.surfaceLinks });
+    void qc.invalidateQueries({ queryKey: keys.whatsapp });
+  }
 }
 
 /**

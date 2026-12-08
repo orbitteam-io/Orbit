@@ -21,7 +21,7 @@ import { emailAssistant, emailLocale, queueEmail } from "../email";
 import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "../errors";
 import { appPageLink, publicPageLink } from "../message-links";
 import { getMembership } from "../organizations";
-import { surfaceOn } from "./config";
+import { anySurfaceOn, surfaceNamed } from "./config";
 
 /**
  * Pages of ours opened from a link sent on the outside chat surface, and the PIN that confirms a sensitive act there
@@ -103,13 +103,15 @@ async function livePage(
   at: Date,
   firstOpen: boolean,
 ): Promise<{ page: PageRow; link: LinkRow; secret: string | null }> {
-  if (!surfaceOn()) throw gone();
+  if (!anySurfaceOn()) throw gone();
   const [found] = await db
     .select({ page: surfacePageLinks, link: surfaceLinks })
     .from(surfacePageLinks)
     .innerJoin(surfaceLinks, eq(surfaceLinks.id, surfacePageLinks.linkId))
     .where(eq(surfacePageLinks.tokenHash, sha256(token)));
-  if (found?.link.status !== "active" || found.link.orgId !== found.page.orgId) throw gone();
+  if (found?.link.status !== "active" || found.link.orgId !== found.page.orgId || !surfaceNamed(found.link.surface)) {
+    throw gone();
+  }
   if (!(await getMembership(db, found.page.userId, found.page.orgId))) throw gone();
   let { page } = found;
   if (!page.openedAt) {
@@ -201,7 +203,7 @@ async function viewOf(
   return {
     kind: page.kind,
     expiresAt: new Date(opened.getTime() + PAGE_OPEN_MS[page.kind]).toISOString(),
-    surface: surfaceOn()?.name ?? "",
+    surface: surfaceNamed(link.surface)?.name ?? "",
     orgId: page.orgId,
     pin: {
       set: link.pinHash !== null,
@@ -316,7 +318,7 @@ export async function checkPin(db: Executor, link: LinkRow, pin: string, at: Dat
  * verified address: an account can take anyone's address unconfirmed, and its owner can lock its own PIN at will.
  */
 async function emailPinLocked(db: Executor, link: LinkRow, step: 0 | 1 | 2, until: Date): Promise<void> {
-  const surface = surfaceOn();
+  const surface = surfaceNamed(link.surface);
   const [user] = await db
     .select({ email: users.email, locale: users.locale, verified: users.emailVerified })
     .from(users)
@@ -383,7 +385,7 @@ export async function emailPinLink(
 ): Promise<void> {
   const at = deps.now?.() ?? new Date();
   const { link } = await livePage(deps.db, token, secret, at, false);
-  const surface = surfaceOn();
+  const surface = surfaceNamed(link.surface);
   if (!surface) throw gone();
   const reset = randomToken(32);
   await deps.db.transaction(async (tx) => {
@@ -466,7 +468,11 @@ export async function setPinFromEmail(db: Database, token: string, pin: string):
   if (!(await setSurfacePin(db, { linkId: value.linkId, userId: value.userId }, pin))) {
     throw new NotFoundError("This link expired or was already used", "surface.pin_reset_gone");
   }
-  return { surface: surfaceOn()?.name ?? "" };
+  const [link] = await db
+    .select({ surface: surfaceLinks.surface })
+    .from(surfaceLinks)
+    .where(eq(surfaceLinks.id, value.linkId));
+  return { surface: surfaceNamed(link?.surface)?.name ?? "" };
 }
 
 /** Page links a day old: none of them opens anymore. */

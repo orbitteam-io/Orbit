@@ -1,4 +1,5 @@
-import { ComposioSignatureError } from "@cyryx-orbit/adapters";
+import { timingSafeEqual } from "node:crypto";
+import { ComposioSignatureError, instagramSignatureOk, parseInstagramWebhook } from "@cyryx-orbit/adapters";
 import {
   addGitHubRepoHook,
   createWebhookEndpoint,
@@ -6,9 +7,11 @@ import {
   ForbiddenSignatureError,
   HOOK_LIMIT_PER_IP,
   handleComposioWebhook,
+  handleInstagramWebhook,
   handleMetaCallback,
   handleTelegramWebhook,
   handleWebhook,
+  instagramOn,
   NotFoundError,
   openConnectorMedia,
   receiveRoutineHook,
@@ -36,6 +39,13 @@ import {
 import { oauthAppsOf } from "./app/oauth-apps";
 import { githubAccess } from "./github-app";
 import { readWebhookBytes, readWebhookText } from "./webhook-body";
+
+/** Two secrets compared in constant time. */
+function sameSecret(a: string, b: string): boolean {
+  const x = Buffer.from(a);
+  const y = Buffer.from(b);
+  return x.length === y.length && timingSafeEqual(x, y);
+}
 
 /** What a routine's address answers when it refuses a call (English: the caller is a program). */
 const HOOK_REFUSALS = {
@@ -125,6 +135,37 @@ export function registerWebhookReceiver(api: OpenAPIHono, deps: AppDeps) {
       if (error instanceof SyntaxError) return c.json({ error: "invalid body" }, 400);
       throw error;
     }
+  });
+  // Direct messages to this server's Instagram account (ADR 0283). Meta checks the address once with a GET carrying
+  // the verify token, then posts each batch of events signed with the app's secret.
+  api.get("/webhooks/instagram", (c) => {
+    const instagram = deps.extras?.instagram;
+    const verify = deps.config.INSTAGRAM_VERIFY_TOKEN;
+    const given = c.req.query("hub.verify_token") ?? "";
+    if (!instagram || !instagramOn() || !verify) return c.json({ error: "not found" }, 404);
+    if (c.req.query("hub.mode") !== "subscribe" || !sameSecret(given, verify)) {
+      return c.json({ error: "invalid verify token" }, 403);
+    }
+    return c.text(c.req.query("hub.challenge") ?? "", 200);
+  });
+  api.post("/webhooks/instagram", async (c) => {
+    const instagram = deps.extras?.instagram;
+    const secret = deps.config.INSTAGRAM_APP_SECRET;
+    if (!instagram || !instagramOn() || !secret) return c.json({ error: "not found" }, 404);
+    const raw = await readWebhookText(c.req.raw, 1_000_000);
+    if (raw === null) return c.json({ error: "too large" }, 413);
+    if (!instagramSignatureOk(secret, raw, c.req.header("x-hub-signature-256") ?? null)) {
+      return c.json({ error: "invalid signature" }, 401);
+    }
+    let body: unknown;
+    try {
+      body = JSON.parse(raw);
+    } catch {
+      return c.json({ error: "invalid body" }, 400);
+    }
+    await handleInstagramWebhook(instagram, parseInstagramWebhook(body));
+    deps.wakeWorkers?.();
+    return c.json({ ok: true }, 200);
   });
   api.post("/webhooks/:provider/:endpointId", async (c) => {
     const provider = c.req.param("provider") as WebhookProvider;

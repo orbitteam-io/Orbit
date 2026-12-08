@@ -1,20 +1,27 @@
 import {
+  codeSurface,
   confirmLink,
   decideOnSurfacePage,
   emailPinLink,
+  linkSurfaceOf,
+  linkWhatsApp,
   listLinks,
   mintLinkCode,
   openSurfacePage,
   removeLink,
+  requireAnySurface,
   requireSurface,
   type SurfacePageView,
   setMySurfacePin,
   setNudge,
   setPinFromEmail,
   sha256,
-  surfaceAllowed,
+  surfaceAllowedFor,
+  surfaceNamed,
   surfaceOn,
   undoSurfaceLink,
+  whatsappOn,
+  whatsappStatus,
 } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
@@ -121,6 +128,13 @@ const SurfaceLink = z
   .openapi("SurfaceLink");
 
 const LinkParams = z.object({ id: z.uuid().openapi({ param: { name: "id", in: "path" } }) });
+/** Which surface linked with a code: the bridge's when absent, or Instagram's (ADR 0283). */
+const SurfaceQuery = z.object({
+  surface: z
+    .enum(["instagram"])
+    .optional()
+    .openapi({ param: { name: "surface", in: "query" }, description: "`instagram`: Instagram's direct messages." }),
+});
 const off = errorResponse("Outside chat surfaces are off on this server (`surface.off`)");
 
 /**
@@ -147,7 +161,8 @@ export function surfaceRoutes(deps: AppDeps) {
       security,
       summary: "The outside chat surface this server bridges to, whether I may link it, and my links",
       description:
-        "`surface` is null and `allowed` false when the bridge is off. `allowed` decides whether the apps offer linking. `links`: active first, then pending ones younger than 10 minutes.",
+        "`surface` is null and `allowed` false when the bridge is off. `allowed` decides whether the apps offer linking. `links`: active first, then pending ones younger than 10 minutes. `?surface=instagram`: the same for direct messages to this server's Instagram account (ADR 0283).",
+      request: { query: SurfaceQuery },
       responses: {
         200: json(
           z.object({
@@ -161,10 +176,14 @@ export function surfaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const user = c.get("user");
-      const surface = surfaceOn();
+      const surface = codeSurface(c.req.valid("query").surface);
       if (!surface) return c.json({ surface: null, allowed: false, links: [] }, 200);
       return c.json(
-        { surface: { name: surface.name }, allowed: surfaceAllowed(user.email), links: await listLinks(db, user.id) },
+        {
+          surface: { name: surface.name },
+          allowed: surfaceAllowedFor(surface.id, user.email),
+          links: await listLinks(db, user.id, surface.id),
+        },
         200,
       );
     },
@@ -178,8 +197,8 @@ export function surfaceRoutes(deps: AppDeps) {
       security,
       summary: "A code to type on the outside chat surface, linking it to me in this workspace",
       description:
-        "Works for 10 minutes, once; earlier codes keep working until they expire. `openUrl` opens the surface with the code typed.",
-      request: { params: OrgParams },
+        "Works for 10 minutes, once; earlier codes keep working until they expire. `openUrl` opens the surface with the code typed (on Instagram, `?surface=instagram`, the chat with the code handed over).",
+      request: { params: OrgParams, query: SurfaceQuery },
       responses: {
         201: json(z.object({ code: z.string(), openUrl: z.string(), expiresAt: z.string() })),
         401: errors[401],
@@ -192,14 +211,14 @@ export function surfaceRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId } = c.req.valid("param");
       const user = c.get("user");
-      requireSurface();
-      if (!surfaceAllowed(user.email)) {
+      const surface = requireSurface(c.req.valid("query").surface);
+      if (!surfaceAllowedFor(surface.id, user.email)) {
         return apiError(c, 403, "surface.not_allowed", "Linking isn't open to this account yet");
       }
       if (!(await adapters.rateLimiter.consume(`surface-code:${user.id}`, CODES_PER_HOUR)).allowed) {
         return apiError(c, 429, "rate_limited", "Too many codes. Try again later.");
       }
-      const minted = await mintLinkCode(db, user.id, orgId);
+      const minted = await mintLinkCode(db, user.id, orgId, surface.id);
       return c.json({ ...minted, expiresAt: minted.expiresAt.toISOString() }, 201);
     },
   );
@@ -227,7 +246,9 @@ export function surfaceRoutes(deps: AppDeps) {
     async (c) => {
       const { id } = c.req.valid("param");
       const user = c.get("user");
-      if (surfaceOn() && !surfaceAllowed(user.email)) {
+      // The link's own surface; the bridge's when it isn't the person's (the answer then is the bridge's, as before).
+      const surface = (await linkSurfaceOf(db, user.id, id)) ?? surfaceOn()?.id ?? null;
+      if (surface && surfaceNamed(surface) && !surfaceAllowedFor(surface, user.email)) {
         return apiError(c, 403, "surface.not_allowed", "Linking isn't open to this account yet");
       }
       return c.json(await confirmLink(linkDeps, user.id, id), 200);
@@ -252,7 +273,7 @@ export function surfaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { id } = c.req.valid("param");
-      requireSurface();
+      requireAnySurface();
       return c.json(await setNudge(db, c.get("user").id, id, c.req.valid("json")), 200);
     },
   );
@@ -273,7 +294,7 @@ export function surfaceRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { id } = c.req.valid("param");
-      requireSurface();
+      requireAnySurface();
       await removeLink(linkDeps, c.get("user").id, id);
       return c.body(null, 204);
     },
@@ -299,7 +320,7 @@ export function surfaceRoutes(deps: AppDeps) {
     async (c) => {
       const { id } = c.req.valid("param");
       const user = c.get("user");
-      requireSurface();
+      requireAnySurface();
       if (!(await adapters.rateLimiter.consume(`surface-pin-set:${user.id}`, PIN_SETS_PER_USER)).allowed) {
         return apiError(c, 429, "rate_limited", "Too many tries. Try again later.");
       }
@@ -474,6 +495,77 @@ export function surfaceRoutes(deps: AppDeps) {
       }
       const { token, pin } = c.req.valid("json");
       return c.json(await setPinFromEmail(db, token, pin), 200);
+    },
+  );
+
+  const WhatsAppLink = z
+    .object({
+      id: z.uuid(),
+      orgId: z.uuid().nullable(),
+      orgName: z.string().nullable(),
+      keyHint: z.string().openapi({ description: "The pasted key's last four characters." }),
+      display: z
+        .string()
+        .nullable()
+        .openapi({ description: "The number WhatsApp shows, once the person wrote. Shown only." }),
+      profileName: z.string().nullable().openapi({ description: "The person's WhatsApp name. Untrusted." }),
+      waitingFirstMessage: z.boolean().openapi({ description: "True until the person first writes: replies need it." }),
+      failure: z
+        .string()
+        .nullable()
+        .openapi({ description: "The last poll's failure: `auth` means WhatsApp no longer accepts the key." }),
+      confirmedAt: z.string().nullable(),
+      lastSeenAt: z.string().nullable(),
+      pinSet: z.boolean(),
+    })
+    .openapi("WhatsAppLink");
+
+  app.use("/me/whatsapp", requireSession(deps.auth));
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/me/whatsapp",
+      tags,
+      security,
+      summary: "Whether this server carries WhatsApp's agent chats, and my link there",
+      description: "ADR 0281. `on` false: no WhatsApp row in the apps.",
+      responses: {
+        200: json(z.object({ on: z.boolean(), link: WhatsAppLink.nullable() })),
+        401: errors[401],
+      },
+    }),
+    async (c) => c.json(await whatsappStatus(db, c.get("user").id), 200),
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/whatsapp",
+      tags,
+      security,
+      summary: "Link my WhatsApp agent: the API key I made in WhatsApp, answering in this workspace",
+      description:
+        "ADR 0281. WhatsApp is asked once that the key works; it then replaces my earlier WhatsApp link. The key is sealed and never shown again, only its last four characters. 10 tries an hour.",
+      request: { params: OrgParams, body: body(z.object({ apiKey: z.string().min(1).max(600) })) },
+      responses: {
+        201: json(WhatsAppLink),
+        400: errorResponse("Not a key's shape (`whatsapp.key_shape`), or WhatsApp refused it (`whatsapp.key_refused`)"),
+        401: errors[401],
+        403: errorResponse("Not a member (`forbidden`)"),
+        404: off,
+        409: errorResponse("`whatsapp.key_in_use`, `whatsapp.unreachable`, `surface.taken` or `surface.no_assistant`"),
+        429: errorResponse("Too many tries (`rate_limited`)"),
+      },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      const user = c.get("user");
+      const whatsapp = deps.extras?.whatsapp;
+      if (!whatsapp || !whatsappOn()) return apiError(c, 404, "surface.off", "WhatsApp is off on this server");
+      if (!(await adapters.rateLimiter.consume(`whatsapp-link:${user.id}`, CODES_PER_HOUR)).allowed) {
+        return apiError(c, 429, "rate_limited", "Too many tries. Try again later.");
+      }
+      return c.json(await linkWhatsApp(whatsapp, user.id, orgId, c.req.valid("json").apiKey), 201);
     },
   );
 

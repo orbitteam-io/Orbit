@@ -3649,6 +3649,7 @@ export const featureKeysEn = {
     codeText: "Send the message that opens there, then come back here.",
     openFailed: "Couldn't open {{surface}} on this phone. Send it the code below instead.",
     orType: "Or send this code there",
+    instagramCodeText: "Send any message in the Instagram chat that opens, then come back here.",
   },
 };
 

@@ -4,7 +4,7 @@ import { actionLevel, nameWords } from "../connectors/classify";
 import { MAX_HANDOFF_LINKS } from "../stretch";
 import { ALWAYS_SENSITIVE } from "../tools/gateway";
 import type { ToolContext, ToolDefinition } from "../tools/types";
-import { surfaceOn } from "./config";
+import { anySurfaceOn, surfaceNamed } from "./config";
 import { surfaceOfRun } from "./deliveries";
 
 /**
@@ -148,12 +148,13 @@ export async function surfaceGate(
   tool: Pick<ToolDefinition, "name" | "scope" | "sensitive" | "actions">,
   input: Record<string, unknown>,
 ): Promise<{ refuse: string } | { confirm: { userId: string; name: string } } | null> {
-  const surface = surfaceOn();
-  const kind = surface ? surfaceRefusalClass(tool, input) : null;
-  if (!surface || !kind) return null;
+  const kind = anySurfaceOn() ? surfaceRefusalClass(tool, input) : null;
+  if (!kind) return null;
   const own = await surfaceOfRun(ctx.db, ctx.orgId, ctx.runId);
   const turn = own ?? (await surfaceTurnBehind(ctx.db, ctx.orgId, ctx.runId));
   if (!turn) return null;
+  // A turn from a surface that has since been turned off is still one the person reads outside.
+  const surface = surfaceNamed(turn.surface) ?? { name: "an outside chat" };
   const [person] = await ctx.db
     .select({ name: schema.users.name })
     .from(schema.users)

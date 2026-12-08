@@ -80,6 +80,11 @@ export const mailAccounts = pgTable(
     aliases: text().array().notNull().default(sql`'{}'::text[]`),
     /** What new mail goes out from (`address` or one of `aliases`); null = `address`. */
     defaultFrom: text(),
+    /**
+     * How this mailbox's person writes (ADR 0284), learned from its sent mail when they ask: a short description
+     * the agents draft by, how many emails it came from, when and by whom. Null: never learned, or forgotten.
+     */
+    voice: jsonb().$type<{ text: string; samples: number; learnedAt: string; byUserId: string }>(),
     createdByUserId: text().references(() => users.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

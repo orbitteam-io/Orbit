@@ -2597,6 +2597,35 @@
     "localOnlyHow": "Di aplikasi Orbit pada komputer itu, nyalakan Akses dari ponselmu dan rekan tim di Pengaturan › Server di {{device}} ini. Lalu kembali ke sini.",
     "localOnlyHere": "Nyalakan Akses dari ponselmu dan rekan tim. Lalu kembali ke sini."
   },
+  "instagram": {
+    "link": {
+      "qr": "Kode QR yang membuka chat kamu dengan Orbit di Instagram",
+      "stepSend": "Kirim pesan apa saja, misalnya halo",
+      "consent": "{{assistant}} dari Orbit boleh mengirim pesan kepadamu di Instagram tentang workspace kamu, dalam satu hari sejak pesan terakhirmu di sana. Tulis stop untuk mematikannya."
+    }
+  },
+  "whatsapp": {
+    "row": {
+      "hint": "Ngobrol dengan {{assistant}} dari WhatsApp, di chat milikmu sendiri.",
+      "connect": "Hubungkan",
+      "waiting": "Kirim pesan ke {{assistant}} di WhatsApp untuk menyelesaikan",
+      "refused": "WhatsApp tidak lagi menerima kunci ini. Tempel kunci baru.",
+      "newKey": "Tempel kunci baru"
+    },
+    "link": {
+      "stepCreate": "Di WhatsApp, buka Setelan › Agen lalu tambahkan agen. Beri nama {{assistant}}.",
+      "stepKey": "Buka chat agen, ketuk namanya, lalu salin kunci API.",
+      "stepPaste": "Tempel kuncinya di sini.",
+      "keyLabel": "Kunci API",
+      "keyPlaceholder": "Tempel kunci",
+      "privacy": "Hanya kamu yang bisa menulis ke agen ini. WhatsApp tidak mengenkripsi chat dengan agen secara end-to-end.",
+      "help": "Cara kerja agen WhatsApp",
+      "connect": "Hubungkan",
+      "taken": "Agen WhatsApp ini terhubung ke akun Orbit lain. Putuskan dulu di sana.",
+      "doneTitle": "WhatsApp terhubung",
+      "doneText": "Kirim pesan ke {{assistant}} di sana. Mulai sekarang ia membalasmu di WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} dari Orbit boleh mengirimimu pesan di {{surface}} tentang ruang kerjamu, dan meneleponmu hanya saat ada yang mendesak dan kamu mengizinkannya. Tulis stop untuk mematikannya.",
@@ -3480,6 +3509,26 @@
       "message": "@{{handle}} langkah {{steps}} tidak perlu menunggu #{{on}}. Lanjutkan secara paralel.",
       "messageNoAgent": "Langkah {{steps}} tidak perlu menunggu #{{on}}. Bisa berjalan paralel.",
       "done": "Pesan terkirim"
+    },
+    "meetings": {
+      "title_other": "{{count}} rapat hari ini tanpa ada yang menyiapkan",
+      "action": "Minta {{name}} menyiapkan",
+      "message_other": "Siapkan saya untuk rapat hari ini: {{list}}. Untuk masing-masing: dengan siapa, sejauh mana perkembangannya, pertanyaan terbuka, dan apa yang perlu diminta.",
+      "done": "Sudah diminta ke {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} terhenti",
+      "line_other": "{{name}} belum menggerakkannya selama {{count}} hari.",
+      "lineMine_other": "Milik Anda, tanpa gerak selama {{count}} hari.",
+      "item_other": "Tanpa gerak selama {{count}} hari",
+      "action": "Minta langkah berikutnya",
+      "open": "Buka tugas",
+      "message_other": "@{{handle}} tugas ini tidak bergerak selama {{count}} hari. Majukan, atau tulis draf langkah berikutnya untuk saya tinjau.",
+      "done": "Pesan terkirim"
+    },
+    "drift": {
+      "title": "{{name}} keluar jalur: {{goal}}",
+      "action": "Lihat tujuan"
     },
     "waiting": {
       "title_other": "{{count}} hal menunggumu",
@@ -5242,6 +5291,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Edit",
+      "send": "Kirim dengan editan saya",
+      "hold": "Tahan untuk mengirim versi Anda",
+      "cancel": "Batal",
+      "hint": "{{name}} akan belajar dari cara Anda menulis.",
+      "editedLine": "Diedit oleh {{name}} sebelum dikirim",
+      "editedYou": "Diedit oleh Anda sebelum dikirim",
+      "editedSomeone": "Diedit oleh seseorang sebelum dikirim",
+      "empty": "Tidak boleh kosong",
+      "field": {
+        "subject": "Subjek",
+        "title": "Judul",
+        "body": "Teks",
+        "text": "Teks",
+        "message": "Pesan",
+        "content": "Teks",
+        "caption": "Keterangan",
+        "comment": "Komentar",
+        "description": "Deskripsi"
+      }
+    },
     "expiredChip": "Kedaluwarsa · {{when}}",
     "canceledChip": "Dibatalkan · {{when}}",
     "line": {
@@ -6044,7 +6115,9 @@
         "channel": "{{count}} baru di #{{label}}",
         "task_other": "{{count}} pembaruan di {{label}}",
         "approval_other": "{{count}} persetujuan diputuskan",
-        "goal": "Tujuan untuk dibaca: {{label}}"
+        "goal": "Tujuan untuk dibaca: {{label}}",
+        "meeting": "Rapat mendatang: {{label}}",
+        "quiet": "Terhenti: {{label}}"
       },
       "today": "Hari ini: {{used}} dari {{cap}} fly-by yang berpikir · {{hours}}",
       "hours": {
@@ -11241,7 +11314,7 @@
       "addComputer": "Hubungkan komputer",
       "needsCloud": {
         "online": "{{computer}} sedang memulai ulang atau menyambung lagi. Ini berubah sendiri begitu ia kembali.",
-        "installing": "{{program}} sedang dipasang di {{computer}}. Ini berubah sendiri setelah selesai.",
+        "installing": "{{program}} sedang dipasang di {{computer}}, hanya kali ini. Biasanya butuh satu sampai tiga menit, dan langkah ini terbuka sendiri.",
         "runnerOld": "Program Orbit di {{computer}} sudah usang dan pembaruannya sedang dalam perjalanan. Ini berubah sendiri setelah selesai.",
         "execOff": "{{computer}} belum bisa menjalankan {{program}}. Kami sedang menanganinya, dan ini berubah sendiri.",
         "toolOff": "{{program}} belum diizinkan di {{computer}}. Itu urusan kami: coba lagi nanti.",
@@ -15560,6 +15633,25 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Gaya menulis",
+      "lead": "Cara Anda menulis dari {{address}}, agar agen menulis email yang terdengar seperti Anda.",
+      "how": "Orbit membaca email terkirim terakhir Anda dari kotak ini, hingga 25, dan mencatat cara Anda menulis: bahasa, salam pembuka, penutup, panjang, dan nada. Agen yang menulis dari kotak ini mengikutinya.",
+      "privacy": "Hanya Anda yang melihat ini. Yang disimpan hanya gaya Anda, bukan isi email, dan Anda bisa menghapusnya kapan saja.",
+      "learn": "Pelajari dari email terkirim saya",
+      "learnShort": "Pelajari",
+      "again": "Pelajari lagi",
+      "forget": "Lupakan",
+      "reading": "Membaca email terkirim Anda…",
+      "learned": "Agen sekarang menulis seperti Anda dari {{address}}",
+      "forgotten": "Agen melupakan gaya menulis Anda",
+      "learnedLine_other": "Dipelajari dari {{count}} email terkirim · {{when}}",
+      "notYet": "Agen belum tahu cara Anda menulis",
+      "tooFew": "Belum cukup email yang dikirim dari kotak ini. Kirim beberapa lalu coba lagi.",
+      "unavailable": "Belum ada AI untuk belajar. Tambahkan kunci AI di Pengaturan.",
+      "failed": "Gaya menulis Anda tidak dapat dipelajari. Coba lagi sebentar lagi.",
+      "buttonName": "Gaya menulis {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",
@@ -15593,7 +15685,8 @@
     "connectedToast": "{{address}} terhubung.",
     "imapText": {
       "icloud": "Agen masuk ke iCloud-mu dengan kata sandi aplikasi, bukan kata sandi Apple-mu.",
-      "other": "Agen masuk ke email-mu dengan kata sandi aplikasi (atau kata sandi kotak surat jika penyediamu tidak punya)."
+      "other": "Agen masuk ke email-mu dengan kata sandi aplikasi (atau kata sandi kotak surat jika penyediamu tidak punya).",
+      "gmail": "Agen masuk ke Gmail kamu dengan sandi aplikasi, tidak pernah dengan sandi Google kamu. Butuh sekitar dua menit."
     },
     "provider": "Di mana email-mu berada",
     "providerCustom": "Server lain",
@@ -15611,6 +15704,14 @@
       "2": "Buat kata sandi aplikasi bernama “Orbit”.",
       "3": "Salin kata sandinya lalu tempel di sini."
     },
+    "gmailStep": {
+      "1": "Aktifkan Verifikasi 2 Langkah di Akun Google kamu, jika belum aktif.",
+      "2": "Buka halaman sandi aplikasi Google lewat tautan di bawah.",
+      "3": "Ketik “Orbit” sebagai nama lalu klik Buat.",
+      "4": "Salin 16 huruf yang ditampilkan Google dan tempel di sini."
+    },
+    "gmailOpenPage": "Buka halaman sandi aplikasi Google",
+    "unavailable": "{{name}} belum bisa dihubungkan di workspace ini. Kamu bisa menghubungkan Gmail, iCloud, atau email lain dengan sandi aplikasi.",
     "openPage": "Buka halaman {{name}}",
     "dedicated": "Tips: sebaiknya pakai email khusus untuk agen.",
     "advanced": "Lanjutan",
@@ -15629,6 +15730,7 @@
     "error": {
       "auth": "Email atau kata sandi aplikasi tidak cocok. Periksa lalu coba lagi.",
       "auth_icloud": "iCloud tidak menerimanya. Pastikan alamatnya adalah alamat iCloud Mail-mu, seperti nama@icloud.com, dan kata sandinya adalah kata sandi aplikasi, bukan kata sandi Akun Apple-mu.",
+      "auth_gmail": "Google tidak menerimanya. Pastikan kamu menempel sandi aplikasi 16 huruf, bukan sandi Google kamu, dan Verifikasi 2 Langkah aktif. Di akun kerja, admin mungkin sudah mematikan sandi aplikasi.",
       "imap_unreachable": "Kami tidak bisa menjangkau server masuk. Periksa penyedia atau servernya.",
       "smtp_unreachable": "Kami berhasil masuk, tapi server keluar tidak menjawab. Periksa server keluar.",
       "tls": "Server tidak menawarkan koneksi aman.",
@@ -15995,6 +16097,12 @@
       "targetHasPlan": "Ruang kerja itu sudah punya paket. Muat ulang untuk melihat ruang kerjamu yang terbaru.",
       "targetDeleting": "Ruang kerja itu sedang dihapus. Pulihkan dulu, atau pilih yang lain."
     },
+    "whatsapp": {
+      "keyShape": "Itu bukan kunci agen WhatsApp. Salin lagi dari info chat agen.",
+      "keyRefused": "WhatsApp tidak menerima kunci ini. Buat yang baru di info chat agen lalu tempel.",
+      "keyInUse": "Aplikasi lain sedang membaca agen WhatsApp ini. Hentikan di sana atau buat kunci baru.",
+      "unreachable": "WhatsApp tidak merespons. Coba lagi dalam satu menit."
+    },
     "surface": {
       "off": "Penautan aplikasi chat sudah dimatikan. Muat ulang untuk melihat pengaturanmu yang sekarang.",
       "notAllowed": "Menautkan aplikasi chat belum dibuka untuk akunmu. Tetap pakai aplikasi di sini sampai dibuka.",
@@ -16045,7 +16153,11 @@
       "cliNotFetched": "Komputer ini tidak mengambil program itu sendiri.",
       "computerUpdatesItself": "Komputer ruang kerja memperbarui dirinya sendiri untuk ini. Coba lagi sebentar lagi.",
       "notInvited": "Kamu tidak termasuk yang diundang ke acara ini.",
-      "offHere": "Ini dimatikan di sini.",
+      "offHere": "Ini belum tersedia di workspace kamu.",
+      "mailOneClickOff": "Masuk sekali klik belum siap di workspace ini. Buka email itu lagi: email terhubung dengan sandi aplikasi, langkah demi langkah.",
+      "mailPasswordOff": "Menghubungkan email dengan sandi aplikasi belum tersedia di workspace ini.",
+      "databasesOff": "Menghubungkan database belum tersedia di workspace ini.",
+      "voiceOff": "Pesan suara belum tersedia di workspace ini. Ketik pesanmu saja.",
       "notInConversation": "Tidak ada di percakapan ini.",
       "accountStart": "Komputer tidak bisa memulai proses masuk. Pastikan komputer menyala dan coba lagi.",
       "accountInUse": "Akun itu sudah berpikir untuk agen lain.",
@@ -16197,13 +16309,20 @@
       "notRequester": "Hanya orang yang memintanya yang bisa mengirimnya."
     },
     "approval": {
-      "alwaysUnavailable": "Permintaan ini tidak bisa disetujui untuk seterusnya. Setujui yang ini saja."
+      "alwaysUnavailable": "Permintaan ini tidak bisa disetujui untuk seterusnya. Setujui yang ini saja.",
+      "notEditable": "Bagian permintaan ini tidak bisa diedit. Ubah hanya kata-kata yang ditampilkan.",
+      "editInvalid": "Suntingan ini tidak bisa dikirim. Edit teksnya lagi dan coba sekali lagi.",
+      "editEmpty": "Kolom yang kamu edit kosong. Tulis sesuatu atau batalkan suntingan.",
+      "editTooLong": "Kolom yang kamu edit terlalu panjang. Persingkat lalu coba lagi."
     },
     "mail": {
       "accountNotFound": "Kotak surat ini sudah tidak terhubung. Hubungkan lagi di Konektor.",
       "fromNotMailbox": "“Kirim sebagai” harus salah satu alamat kotak surat ini. Pilih yang lain.",
       "ownerOnly": "Hanya {{ownerName}} yang bisa memberi agen akses ke {{address}}: dia yang menghubungkannya.",
-      "ownerOnlyUnknown": "Hanya orang yang menghubungkan {{address}} yang bisa memberi agen akses ke sana."
+      "ownerOnlyUnknown": "Hanya orang yang menghubungkan {{address}} yang bisa memberi agen akses ke sana.",
+      "voiceUnavailable": "Belum ada AI yang disiapkan untuk mempelajari gaya menulismu.",
+      "voiceTooFew": "Belum cukup email yang kamu kirim untuk mempelajari gayamu. Kirim beberapa lagi lalu coba lagi.",
+      "voiceFailed": "Gaya menulismu belum bisa dipelajari kali ini. Coba lagi sebentar lagi."
     },
     "join": {
       "linkClosed": "Tautan ini sudah tidak berlaku. Minta tautan baru ke orang yang mengirimnya.",
@@ -16461,7 +16580,11 @@
       "undoForbidden": "Hanya orang yang dibantu agen, pemiliknya, atau Admin yang bisa membatalkan ini.",
       "undoSkillsAdmins": "Hanya yang bisa mengedit agen yang bisa membatalkan atau mengulang perubahan pada skill-nya.",
       "ownerBoth": "Pemiliknya orang atau peran, bukan keduanya. Pilih salah satu.",
-      "ownerRoleUnknown": "Peran itu sudah tidak ada di ruang kerja ini. Pilih pemilik lain."
+      "ownerRoleUnknown": "Peran itu sudah tidak ada di ruang kerja ini. Pilih pemilik lain.",
+      "backupNoModel": "Pilih model cadangan sebelum kuncinya.",
+      "backupAuto": "AI cadangan adalah satu model. Pilih model, bukan Otomatis.",
+      "backupModel": "Model cadangan itu tidak tersedia. Pilih yang lain.",
+      "backupKeyProvider": "Kunci ini dari penyedia lain, bukan penyedia model cadangan. Pilih kunci dari penyedia model itu."
     },
     "account": {
       "notRestorable": "Akun ini sudah tidak bisa dipulihkan.",
@@ -19688,6 +19811,13 @@
       "issue_work_start": "Tolong kerjakan tugas #{{number}}.",
       "issue_taken": "Mengambil tugas #{{number}}.",
       "surfaceUnlinked": "Tautan {{surface}} diputus karena identitasnya berubah. Tautkan lagi di Pengaturan kalau itu kamu.",
+      "surfaceOpenInApp": "Buka di Orbit: {{url}}",
+      "instagramConfirm": "Sudah diterima. Buka Orbit dan konfirmasi bahwa ini kamu untuk menyelesaikan penautan.",
+      "instagramLinked": "Sudah tertaut. Tulis di sini kapan saja untuk bicara dengan {{assistant}}. Tulis stop untuk melepas tautan.",
+      "instagramCodeGone": "Kode itu salah atau kedaluwarsa. Buat kode baru di Orbit lalu kirim lagi.",
+      "instagramTaken": "Akun Instagram ini sudah tertaut ke akun Orbit lain.",
+      "instagramIntro": "Hai. Untuk bicara dengan asisten Orbit kamu di sini, buka Orbit, lalu Pengaturan › Notifikasi › Instagram.",
+      "instagramStopped": "Tautan dilepas. Kamu tidak akan menerima pesan dari Orbit di sini lagi.",
       "surfaceVoiceDropped": "Aku tidak bisa menangkap pesan suara itu. Bisa kirim lagi atau ketik saja?",
       "done": "Selesai.",
       "no_reply": "AI mengakhiri gilirannya tanpa menulis balasan. Yang diubahnya ada di bawah. Minta lagi jawabannya.",

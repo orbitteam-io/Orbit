@@ -2825,6 +2825,37 @@ export const ptBR = {
       "No app do Orbit desse computador, ligue Acessar pelo celular e pela equipe em Configurações › Servidor neste {{device}}. Depois volte aqui.",
     localOnlyHere: "Ligue Acessar pelo celular e pela equipe. Depois volte aqui.",
   },
+  instagram: {
+    link: {
+      qr: "QR code que abre sua conversa com o Orbit no Instagram",
+      stepSend: "Mande qualquer mensagem, como oi",
+      consent:
+        "{{assistant}}, do Orbit, pode mandar mensagens para você no Instagram sobre seus workspaces, até um dia depois da sua última mensagem lá. Escreva stop para desligar.",
+    },
+  },
+  whatsapp: {
+    row: {
+      hint: "Converse com {{assistant}} pelo WhatsApp, num chat só seu.",
+      connect: "Conectar",
+      waiting: "Mande uma mensagem para {{assistant}} no WhatsApp para terminar",
+      refused: "O WhatsApp parou de aceitar a chave. Cole uma nova.",
+      newKey: "Colar uma chave nova",
+    },
+    link: {
+      stepCreate: "No WhatsApp, abra Configurações › Agentes e adicione um agente. Dê o nome {{assistant}}.",
+      stepKey: "Abra o chat do agente, toque no nome dele e copie a chave de API.",
+      stepPaste: "Cole a chave aqui.",
+      keyLabel: "Chave de API",
+      keyPlaceholder: "Cole a chave",
+      privacy:
+        "Só você pode escrever para esse agente. O WhatsApp não criptografa de ponta a ponta os chats com agentes.",
+      help: "Como funcionam os agentes do WhatsApp",
+      connect: "Conectar",
+      taken: "Esse agente do WhatsApp está ligado a outra conta do Orbit. Desligue lá primeiro.",
+      doneTitle: "WhatsApp conectado",
+      doneText: "Mande uma mensagem para {{assistant}} lá. A partir de agora ele responde você pelo WhatsApp.",
+    },
+  },
   surface: {
     link: {
       /** A recorded consent: keep the meaning, and "parar" as the word the service recognises. */
@@ -3863,6 +3894,38 @@ export const ptBR = {
       message: "@{{handle}} os passos {{steps}} não precisam esperar o #{{on}}. Pode seguir com eles em paralelo.",
       messageNoAgent: "Os passos {{steps}} não precisam esperar o #{{on}}. Podem seguir em paralelo.",
       done: "Mensagem enviada",
+    },
+    meetings: {
+      title_one: "{{count}} reunião hoje sem ninguém preparando",
+      title_other: "{{count}} reuniões hoje sem ninguém preparando",
+      action: "Pedir ao {{name}} para preparar",
+      action_female: "Pedir à {{name}} para preparar",
+      message_one:
+        "Me prepare para a reunião de hoje: {{list}}. Com quem é, como estão as coisas, as dúvidas em aberto e o que pedir.",
+      message_other:
+        "Me prepare para as reuniões de hoje: {{list}}. Para cada uma: com quem é, como estão as coisas, as dúvidas em aberto e o que pedir.",
+      done: "Pedido ao {{name}}",
+      done_female: "Pedido à {{name}}",
+    },
+    quiet: {
+      title: "#{{number}} {{title}} parou",
+      line_one: "{{name}} não mexe nela há {{count}} dia.",
+      line_other: "{{name}} não mexe nela há {{count}} dias.",
+      lineMine_one: "Sua, sem movimento há {{count}} dia.",
+      lineMine_other: "Sua, sem movimento há {{count}} dias.",
+      item_one: "Sem movimento há {{count}} dia",
+      item_other: "Sem movimento há {{count}} dias",
+      action: "Pedir o próximo passo",
+      open: "Abrir tarefa",
+      message_one:
+        "@{{handle}} esta tarefa está sem movimento há {{count}} dia. Faça ela andar, ou escreva o próximo passo para eu revisar.",
+      message_other:
+        "@{{handle}} esta tarefa está sem movimento há {{count}} dias. Faça ela andar, ou escreva o próximo passo para eu revisar.",
+      done: "Mensagem enviada",
+    },
+    drift: {
+      title: "{{name}} saiu do rumo: {{goal}}",
+      action: "Ver objetivos",
     },
     waiting: {
       title_one: "{{count}} coisa espera você",
@@ -5824,6 +5887,29 @@ export const ptBR = {
     },
   },
   approval: {
+    /** "Editar antes de enviar" (ADR 0282): a pessoa reescreve as palavras e aprova como suas. */
+    edit: {
+      start: "Editar",
+      send: "Enviar com minhas edições",
+      hold: "Segure para enviar sua versão",
+      cancel: "Cancelar",
+      hint: "{{name}} vai aprender com o seu jeito de escrever.",
+      editedLine: "Editado por {{name}} antes de sair",
+      editedYou: "Editado por você antes de sair",
+      editedSomeone: "Editado por uma pessoa antes de sair",
+      empty: "Não pode ficar vazio",
+      field: {
+        subject: "Assunto",
+        title: "Título",
+        body: "Texto",
+        text: "Texto",
+        message: "Mensagem",
+        content: "Texto",
+        caption: "Legenda",
+        comment: "Comentário",
+        description: "Descrição",
+      },
+    },
     expiredChip: "Expirou · {{when}}",
     canceledChip: "Cancelado · {{when}}",
     /** After an approved request's outcome on a shared card: it runs in the order asked. */
@@ -6706,6 +6792,8 @@ export const ptBR = {
         approval_one: "{{count}} aprovação decidida",
         approval_other: "{{count}} aprovações decididas",
         goal: "Objetivo para ler: {{label}}",
+        meeting: "Reunião chegando: {{label}}",
+        quiet: "Parado há dias: {{label}}",
       },
       today: "Hoje: {{used}} de {{cap}} fly-bys que pensam · {{hours}}",
       hours: { daily: "dias úteis às 9h", thrice: "dias úteis às 9h, 13h e 17h", hourly: "dias úteis, das 9h às 18h" },
@@ -12254,7 +12342,8 @@ export const ptBR = {
        */
       needsCloud: {
         online: "O {{computer}} está reiniciando ou se reconectando. Isto muda sozinho quando ele voltar.",
-        installing: "O {{program}} está sendo instalado no {{computer}}. Isto muda sozinho quando terminar.",
+        installing:
+          "O {{program}} está sendo instalado no {{computer}}, só desta vez. Costuma levar de um a três minutos, e este passo libera sozinho.",
         runnerOld:
           "O programa do Orbit no {{computer}} está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.",
         execOff: "O {{computer}} ainda não consegue rodar o {{program}}. Já estamos cuidando, e isto muda sozinho.",
@@ -16681,6 +16770,28 @@ export const ptBR = {
     },
   },
   mail: {
+    /** "Jeito de escrever" numa caixa conectada (ADR 0284): como a pessoa escreve, aprendido dos e-mails enviados. */
+    voice: {
+      title: "Jeito de escrever",
+      lead: "Como você escreve de {{address}}, para os agentes escreverem e-mails com a sua cara.",
+      how: "O Orbit lê os seus últimos e-mails enviados desta caixa, até 25, e anota como você escreve: idioma, saudação, despedida, tamanho e tom. Os agentes que escrevem desta caixa seguem isso.",
+      privacy:
+        "Só você vê isto. Guarda o seu estilo, nunca o que os seus e-mails dizem, e você pode apagar quando quiser.",
+      learn: "Aprender com meus e-mails enviados",
+      learnShort: "Aprender",
+      again: "Aprender de novo",
+      forget: "Esquecer",
+      reading: "Lendo os seus e-mails enviados…",
+      learned: "Os agentes agora escrevem como você em {{address}}",
+      forgotten: "Os agentes esqueceram o seu jeito de escrever",
+      learnedLine_one: "Aprendido de {{count}} e-mail enviado · {{when}}",
+      learnedLine_other: "Aprendido de {{count}} e-mails enviados · {{when}}",
+      notYet: "Os agentes ainda não sabem como você escreve",
+      tooFew: "Ainda não há e-mails suficientes enviados desta caixa. Mande alguns e tente de novo.",
+      unavailable: "Ainda não há uma IA para aprender. Adicione uma chave de IA nas Configurações.",
+      failed: "Não deu para aprender o seu jeito de escrever. Tente de novo daqui a pouco.",
+      buttonName: "Jeito de escrever de {{name}}",
+    },
     choice: {
       gmail: { name: "Gmail", text: "Ler, organizar e responder emails do Gmail." },
       outlook: { name: "Outlook", text: "Emails do Outlook e do Microsoft 365." },
@@ -16697,6 +16808,8 @@ export const ptBR = {
     imapText: {
       icloud: "Os agentes entram no seu iCloud com uma senha de app, nunca com a sua senha da Apple.",
       other: "Os agentes entram no seu email com uma senha de app (ou a senha da caixa, se o provedor não tiver).",
+      gmail:
+        "Os agentes entram no seu Gmail com uma senha de app, nunca com a sua senha do Google. Leva uns dois minutos.",
     },
     provider: "Onde fica o seu email",
     providerCustom: "Outro servidor",
@@ -16715,6 +16828,15 @@ export const ptBR = {
       "2": "Crie uma senha de app com o nome “Orbit”.",
       "3": "Copie a senha e cole aqui.",
     },
+    gmailStep: {
+      "1": "Ative a verificação em duas etapas na sua Conta do Google, se ainda não estiver ativa.",
+      "2": "Abra a página de senhas de app do Google pelo link abaixo.",
+      "3": "Digite “Orbit” como nome e clique em Criar.",
+      "4": "Copie as 16 letras que o Google mostrar e cole aqui.",
+    },
+    gmailOpenPage: "Abrir a página de senhas de app do Google",
+    unavailable:
+      "Ainda não dá para conectar {{name}} neste workspace. Você pode conectar Gmail, iCloud ou outro email com uma senha de app.",
     openPage: "Abrir a página de {{name}}",
     dedicated: "Dica: prefira um email só para os agentes.",
     advanced: "Avançado",
@@ -16734,6 +16856,8 @@ export const ptBR = {
       auth: "O email ou a senha de app não conferem. Confira e tente de novo.",
       auth_icloud:
         "O iCloud não aceitou. Confira se o endereço é o do Mail do iCloud, como nome@icloud.com, e se a senha é uma senha de app, não a da sua Conta Apple.",
+      auth_gmail:
+        "O Google não aceitou. Confira se você colou a senha de app de 16 letras, não a sua senha do Google, e se a verificação em duas etapas está ativa. Em conta de trabalho, o administrador pode ter desligado as senhas de app.",
       imap_unreachable: "Não conseguimos falar com o servidor de entrada. Confira o provedor ou o servidor.",
       smtp_unreachable: "Entramos no email, mas o servidor de saída não respondeu. Confira o servidor de saída.",
       tls: "O servidor não ofereceu uma conexão segura.",
@@ -17062,6 +17186,12 @@ export const ptBR = {
       targetHasPlan: "Esse workspace já tem um plano. Recarregue para ver seus workspaces como estão agora.",
       targetDeleting: "Esse workspace está sendo apagado. Restaure antes, ou escolha outro.",
     },
+    whatsapp: {
+      keyShape: "Isso não é uma chave de agente do WhatsApp. Copie de novo nas informações do chat do agente.",
+      keyRefused: "O WhatsApp não aceitou essa chave. Gere uma nova nas informações do chat do agente e cole aqui.",
+      keyInUse: "Outro app está lendo esse agente do WhatsApp. Pare ele lá ou gere uma chave nova.",
+      unreachable: "O WhatsApp não respondeu. Tente de novo em um minuto.",
+    },
     surface: {
       off: "A vinculação de apps de chat foi desligada. Recarregue para ver suas configurações como estão agora.",
       notAllowed: "Vincular um app de chat ainda não está aberto para sua conta. Continue usando o app aqui até abrir.",
@@ -17121,7 +17251,12 @@ export const ptBR = {
       cliNotFetched: "Este computador não busca esse programa sozinho.",
       computerUpdatesItself: "O computador do workspace se atualiza sozinho para isso. Tente de novo daqui a pouco.",
       notInvited: "Você não está entre os convidados deste evento.",
-      offHere: "Isso está desligado aqui.",
+      offHere: "Isso ainda não está disponível no seu workspace.",
+      mailOneClickOff:
+        "O login com um clique ainda não está pronto neste workspace. Abra o email de novo: ele conecta com uma senha de app, passo a passo.",
+      mailPasswordOff: "Conectar um email com senha de app ainda não está disponível neste workspace.",
+      databasesOff: "Conectar bancos de dados ainda não está disponível neste workspace.",
+      voiceOff: "Mensagens de voz ainda não estão disponíveis neste workspace. Digite a sua mensagem.",
       notInConversation: "Não está nesta conversa.",
       accountStart: "O computador não conseguiu iniciar o login. Confira se ele está ligado e tente de novo.",
       accountInUse: "Essa conta já pensa para outro agente.",
@@ -17297,12 +17432,27 @@ export const ptBR = {
     },
     approval: {
       alwaysUnavailable: "Este pedido não pode ser aprovado para sempre. Aprove só este.",
+      /** `approval.not_editable` (ADR 0282): an edit names a field the card doesn't offer. */
+      notEditable: "Esta parte do pedido não pode ser editada. Mude só as palavras mostradas.",
+      /** `approval.edit_invalid`: the edits aren't text, or the request takes none. */
+      editInvalid: "Estas edições não podem ser enviadas. Edite o texto de novo e tente mais uma vez.",
+      /** `approval.edit_empty`: an edited field is blank. */
+      editEmpty: "Um campo que você editou está vazio. Escreva algo ou desfaça a edição.",
+      /** `approval.edit_too_long`: an edited field is past its length. */
+      editTooLong: "Um campo que você editou está longo demais. Encurte e tente de novo.",
     },
     mail: {
       accountNotFound: "Esta caixa de email não está mais conectada. Conecte de novo em Conectores.",
       fromNotMailbox: "“Enviar como” precisa ser um endereço desta caixa. Escolha outro.",
       ownerOnly: "Só {{ownerName}} pode dar a um agente acesso a {{address}}: foi quem conectou a caixa.",
       ownerOnlyUnknown: "Só quem conectou {{address}} pode dar a um agente acesso a ela.",
+      /** `mail.voice_unavailable` (ADR 0284): no model to learn a writing voice. */
+      voiceUnavailable: "Ainda não há uma IA configurada para aprender seu jeito de escrever.",
+      /** `mail.voice_too_few`: too few sent emails to learn from. */
+      voiceTooFew:
+        "Ainda não há emails enviados por você suficientes para aprender seu estilo. Envie mais alguns e tente de novo.",
+      /** `mail.voice_failed`: the model gave back no description. */
+      voiceFailed: "Não foi possível aprender seu jeito de escrever desta vez. Tente de novo daqui a pouco.",
     },
     join: {
       linkClosed: "Este link não funciona mais. Peça um novo a quem mandou.",
@@ -17585,6 +17735,15 @@ export const ptBR = {
       ownerBoth: "O responsável é uma pessoa ou um cargo, não os dois. Escolha um.",
       /** `agent.owner_role_unknown`: the role picked as owner is gone. */
       ownerRoleUnknown: "Esse cargo não existe mais neste workspace. Escolha outro responsável.",
+      /** `agent.backup_no_model` (ADR 0279): a backup key was sent without a backup model. */
+      backupNoModel: "Escolha um modelo reserva antes da chave dele.",
+      /** `agent.backup_auto`: the backup AI is one model, never Automatic. */
+      backupAuto: "A IA reserva é um modelo só. Escolha um modelo, não Automático.",
+      /** `agent.backup_model`: the backup model is neither in the catalog nor on a list the server reads. */
+      backupModel: "Esse modelo reserva não está disponível. Escolha outro.",
+      /** `agent.backup_key_provider`: the backup key is from another provider than its model. */
+      backupKeyProvider:
+        "Essa chave é de outro provedor, não do modelo reserva. Escolha uma chave do provedor do modelo.",
     },
     account: {
       notRestorable: "Esta conta não pode mais ser restaurada.",
@@ -21071,6 +21230,15 @@ export const ptBR = {
       issue_taken: "Peguei a tarefa #{{number}}.",
       surfaceUnlinked:
         "{{surface}} foi desvinculado porque a identidade mudou. Vincule de novo em Configurações se foi você.",
+      surfaceOpenInApp: "Abrir no Orbit: {{url}}",
+      instagramConfirm: "Recebi. Abra o Orbit e confirme que é você para terminar de vincular.",
+      instagramLinked:
+        "Pronto, vinculado. Escreva aqui quando quiser para falar com {{assistant}}. Escreva parar para desvincular.",
+      instagramCodeGone: "Esse código está errado ou venceu. Gere um novo no Orbit e mande de novo.",
+      instagramTaken: "Este Instagram já está vinculado a outra conta do Orbit.",
+      instagramIntro:
+        "Oi. Para falar com o assistente do Orbit aqui, abra o Orbit, depois Configurações › Notificações › Instagram.",
+      instagramStopped: "Desvinculado. Você não vai mais receber mensagens do Orbit aqui.",
       surfaceVoiceDropped: "Não consegui entender esse áudio. Pode mandar de novo ou escrever?",
       done: "Pronto.",
       no_reply:

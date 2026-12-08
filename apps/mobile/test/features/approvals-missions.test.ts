@@ -620,9 +620,13 @@ describe("a request's screen on the phone", () => {
     expect(sheet).toMatch(/dock: \{\s*position: "absolute",\s*left: 0,\s*right: 0,\s*bottom: 0,/);
     expect(sheet).toContain("paddingBottom: insets.bottom + 12");
     const decision = between(sheet, "if (!refusing)", "body = refusing ? (");
-    expect(decision.indexOf('label={t("mobile.approval.refuse")}')).toBeGreaterThan(-1);
-    expect(decision.indexOf('label={t("mobile.approval.refuse")}')).toBeLessThan(decision.indexOf("<HoldButton"));
-    expect(decision).toMatch(/\{high \? \(\s*<HoldButton\s+label=\{t\("mobile\.approval\.hold"\)\}/);
+    // While the words are being edited (ADR 0282) the same button cancels the edit instead of refusing.
+    const refuse = 'label={editing ? t("approval.edit.cancel") : t("mobile.approval.refuse")}';
+    expect(decision.indexOf(refuse)).toBeGreaterThan(-1);
+    expect(decision.indexOf(refuse)).toBeLessThan(decision.indexOf("<HoldButton"));
+    expect(decision).toMatch(
+      /\{high \? \(\s*<HoldButton\s+label=\{editing \? t\("approval\.edit\.hold"\) : t\("mobile\.approval\.hold"\)\}/,
+    );
     expect(decision).toContain('onConfirm={() => done("approve", always)}');
     expect(decision).toContain('onPress={() => done("approve", always)}');
     // Who may not decide reads who can; a request already decided, how it ended; one scheduled, when it runs.

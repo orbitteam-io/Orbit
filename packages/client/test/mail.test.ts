@@ -8,7 +8,9 @@ import {
   defaultPolicy,
   loginOf,
   mailAccessOf,
+  mailChoices,
   mailErrorOf,
+  mailWay,
   normalizePolicy,
   notIcloudMail,
   onlyForOwner,
@@ -181,4 +183,36 @@ test("only a mailbox's owner reads that the right hand uses it for them alone", 
   expect(onlyForOwner(box, { builtin: "right_hand" }, "u-bianca")).toBe(false);
   expect(onlyForOwner(box, { builtin: null }, "u-ana")).toBe(false);
   expect(onlyForOwner(box, undefined, "u-ana")).toBe(false);
+});
+
+describe("mailWay: how each mailbox card connects on this server, or not at all (ADR 0038, 2026-12-08)", () => {
+  const preset = (id: string) => ({
+    id,
+    label: id,
+    imapHost: `imap.${id}.example`,
+    imapPort: 993,
+    smtpHost: `smtp.${id}.example`,
+    smtpPort: 465,
+    username: "address" as const,
+    appPasswordUrl: null,
+  });
+  test("Composio: Gmail and Outlook in one click", () => {
+    const p = { composio: true, imap: true, presets: [preset("gmail"), preset("icloud")] };
+    expect(mailWay(p, "gmail")).toBe("oneClick");
+    expect(mailWay(p, "outlook")).toBe("oneClick");
+    expect(mailChoices(p)).toEqual(["gmail", "outlook", "icloud", "other"]);
+  });
+  test("no Composio: Gmail by app password, no Outlook", () => {
+    const p = { composio: false, imap: true, presets: [preset("gmail"), preset("icloud")] };
+    expect(mailWay(p, "gmail")).toBe("appPassword");
+    expect(mailWay(p, "outlook")).toBeNull();
+    expect(mailChoices(p)).toEqual(["gmail", "icloud", "other"]);
+  });
+  test("nothing on: no card, and nothing before the server answers", () => {
+    expect(mailChoices({ composio: false, imap: false, presets: [] })).toEqual([]);
+    expect(mailChoices(undefined)).toEqual([]);
+  });
+  test("a Gmail connected by app password is Gmail's card", () => {
+    expect(choiceOf({ provider: "imap", preset: "gmail" })).toBe("gmail");
+  });
 });

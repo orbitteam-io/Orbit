@@ -329,6 +329,10 @@ export interface AuthConfig {
   mobileErrorReports?: ErrorReportsConfig | null;
   /** An outside chat surface is bridged (ADR 0187); whether I may link it is `surfaces.list().allowed`. */
   surface?: boolean;
+  /** People may talk to their workspace's assistant from WhatsApp's own agents (ADR 0281). */
+  whatsapp?: boolean;
+  /** People may talk to their workspace's assistant by direct message to the server's Instagram account (ADR 0283). */
+  instagram?: boolean;
   /** A computer's own install at an address only that computer opens: its invitation links work nowhere else. */
   localOnly?: boolean;
   /**
@@ -468,12 +472,41 @@ export interface SurfaceNudge {
 }
 
 /** `GET /me/surface-links`: `allowed`, never `AuthConfig.surface`, decides whether the apps offer linking. */
+/** A surface other than the bridge's that is linked with a code: Instagram's direct messages (ADR 0283). */
+export type CodeSurface = "instagram";
+
 export interface SurfaceLinks {
   /** Null when this server bridges no surface. */
   surface: { name: string } | null;
   allowed: boolean;
   /** Active first, then pending. */
   links: SurfaceLink[];
+}
+
+/** My WhatsApp agent's link (ADR 0281): the key I made in WhatsApp, pasted here, answering in one workspace. */
+export interface WhatsAppLink {
+  id: string;
+  orgId: string | null;
+  orgName: string | null;
+  /** The key's last four characters. */
+  keyHint: string;
+  /** The number and name WhatsApp shows of me, once I wrote. Shown only. */
+  display: string | null;
+  profileName: string | null;
+  /** True until my first message there: replies need it. */
+  waitingFirstMessage: boolean;
+  /** The last poll's failure: `auth` means WhatsApp no longer accepts the key. Null when well. */
+  failure: string | null;
+  confirmedAt: string | null;
+  lastSeenAt: string | null;
+  /** A PIN confirms actions asked from WhatsApp (ADR 0226). */
+  pinSet: boolean;
+}
+
+/** `GET /me/whatsapp`: `on` false where the server doesn't carry WhatsApp's agents. */
+export interface WhatsAppStatus {
+  on: boolean;
+  link: WhatsAppLink | null;
 }
 
 /** A code to type on the surface, 10 minutes, once. */
@@ -2718,6 +2751,13 @@ export interface Approval {
    * decides it only as an approver by role (`requesterDecides`). Null or absent: any other approval.
    */
   approvers?: { label: string; requestedByUserId: string | null; requesterDecides: boolean } | null;
+  /**
+   * "Editar antes de enviar" (ADR 0282): the fields of `params` whose words you may rewrite before approving (an
+   * email's subject and text, a post's text); absent or empty: approved or refused as asked.
+   */
+  editable?: string[];
+  /** The fields the person who approved rewrote before it went out. */
+  edited?: string[];
 }
 
 /** A kind of call the agent runs without asking, approved for good by someone who decides its approvals. */
@@ -8846,6 +8886,11 @@ export interface MailAccount {
   defaultFrom: string | null;
   /** Who connected it: the only person who gives agents access to it (absent on older servers). */
   ownerUserId?: string | null;
+  /**
+   * How its person writes, learned from its sent mail (ADR 0284): agents writing from it read it. Only its person
+   * sees it; null when never learned or forgotten (absent on older servers).
+   */
+  voice?: { text: string; samples: number; learnedAt: string } | null;
   /** Agents with access, and how much. */
   agents: { agentId: string; level: MailLevel; canDelete: boolean }[];
 }
@@ -9835,7 +9880,12 @@ export interface FlybyPass {
   at: string;
   kind: "quiet" | "acted" | "capped" | "working" | "failed" | "skipped";
   summary: string;
-  changes: { kind: "channel" | "task" | "approval" | "goal"; label: string; count: number }[];
+  changes: {
+    kind: "channel" | "task" | "approval" | "goal" | "meeting" | "quiet";
+    label: string;
+    count: number;
+    at?: string;
+  }[];
   told: boolean;
   code: string | null;
 }

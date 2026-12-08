@@ -2687,6 +2687,35 @@
     "localOnlyHow": "Zet in de Orbit-app op die computer Bereik het vanaf je telefoon en je teamgenoten aan bij Instellingen › Server op deze {{device}}. Kom daarna hier terug.",
     "localOnlyHere": "Zet Bereik het vanaf je telefoon en je teamgenoten aan. Kom daarna hier terug."
   },
+  "instagram": {
+    "link": {
+      "qr": "QR-code die je chat met Orbit op Instagram opent",
+      "stepSend": "Stuur een willekeurig bericht, zoals hoi",
+      "consent": "{{assistant}} van Orbit mag je op Instagram berichten sturen over je workspaces, binnen een dag na je laatste bericht daar. Schrijf stop om dit uit te zetten."
+    }
+  },
+  "whatsapp": {
+    "row": {
+      "hint": "Praat met {{assistant}} via WhatsApp, in een eigen chat.",
+      "connect": "Koppelen",
+      "waiting": "Stuur {{assistant}} een bericht op WhatsApp om af te ronden",
+      "refused": "WhatsApp accepteert de sleutel niet meer. Plak een nieuwe.",
+      "newKey": "Nieuwe sleutel plakken"
+    },
+    "link": {
+      "stepCreate": "Open in WhatsApp Instellingen › Agents en voeg een agent toe. Noem hem {{assistant}}.",
+      "stepKey": "Open de chat van de agent, tik op zijn naam en kopieer de API-sleutel.",
+      "stepPaste": "Plak de sleutel hier.",
+      "keyLabel": "API-sleutel",
+      "keyPlaceholder": "Plak de sleutel",
+      "privacy": "Alleen jij kunt deze agent schrijven. WhatsApp versleutelt chats met agents niet end-to-end.",
+      "help": "Zo werken WhatsApp-agents",
+      "connect": "Koppelen",
+      "taken": "Deze WhatsApp-agent is gekoppeld aan een ander Orbit-account. Ontkoppel hem daar eerst.",
+      "doneTitle": "WhatsApp is gekoppeld",
+      "doneText": "Stuur {{assistant}} daar een bericht. Vanaf nu antwoordt hij je op WhatsApp."
+    }
+  },
   "surface": {
     "link": {
       "consent": "{{assistant}} van Orbit mag je via {{surface}} berichten sturen over je werkruimtes, en je alleen bellen als iets dringend is en jij dat toestaat. Schrijf stop om dit uit te zetten.",
@@ -3633,6 +3662,32 @@
       "message": "@{{handle}} de stappen {{steps}} hoeven niet op #{{on}} te wachten. Ga er parallel mee verder.",
       "messageNoAgent": "De stappen {{steps}} hoeven niet op #{{on}} te wachten. Ze kunnen parallel verder.",
       "done": "Bericht verstuurd"
+    },
+    "meetings": {
+      "title_one": "{{count}} vergadering vandaag die niemand voorbereidt",
+      "title_other": "{{count}} vergaderingen vandaag die niemand voorbereidt",
+      "action": "Vraag {{name}} om voor te bereiden",
+      "message_one": "Bereid me voor op de vergadering van vandaag: {{list}}. Met wie, hoe het ervoor staat, open vragen en wat ik moet vragen.",
+      "message_other": "Bereid me voor op de vergaderingen van vandaag: {{list}}. Per vergadering: met wie, hoe het ervoor staat, open vragen en wat ik moet vragen.",
+      "done": "Gevraagd aan {{name}}"
+    },
+    "quiet": {
+      "title": "#{{number}} {{title}} staat stil",
+      "line_one": "{{name}} heeft er {{count}} dag niets aan gedaan.",
+      "line_other": "{{name}} heeft er {{count}} dagen niets aan gedaan.",
+      "lineMine_one": "Van jou, {{count}} dag zonder beweging.",
+      "lineMine_other": "Van jou, {{count}} dagen zonder beweging.",
+      "item_one": "{{count}} dag zonder beweging",
+      "item_other": "{{count}} dagen zonder beweging",
+      "action": "Vraag de volgende stap",
+      "open": "Taak openen",
+      "message_one": "@{{handle}} deze taak staat al {{count}} dag stil. Breng hem verder, of schrijf de volgende stap uit zodat ik die kan nakijken.",
+      "message_other": "@{{handle}} deze taak staat al {{count}} dagen stil. Breng hem verder, of schrijf de volgende stap uit zodat ik die kan nakijken.",
+      "done": "Bericht verstuurd"
+    },
+    "drift": {
+      "title": "{{name}} is uit koers: {{goal}}",
+      "action": "Doelen bekijken"
     },
     "waiting": {
       "title_one": "{{count}} ding wacht op jou",
@@ -5445,6 +5500,28 @@
     }
   },
   "approval": {
+    "edit": {
+      "start": "Bewerken",
+      "send": "Versturen met mijn wijzigingen",
+      "hold": "Ingedrukt houden om jouw versie te versturen",
+      "cancel": "Annuleren",
+      "hint": "{{name}} leert van hoe jij schrijft.",
+      "editedLine": "Bewerkt door {{name}} voor verzending",
+      "editedYou": "Door jou bewerkt voor verzending",
+      "editedSomeone": "Door een persoon bewerkt voor verzending",
+      "empty": "Mag niet leeg zijn",
+      "field": {
+        "subject": "Onderwerp",
+        "title": "Titel",
+        "body": "Tekst",
+        "text": "Tekst",
+        "message": "Bericht",
+        "content": "Tekst",
+        "caption": "Bijschrift",
+        "comment": "Opmerking",
+        "description": "Beschrijving"
+      }
+    },
     "expiredChip": "Verlopen · {{when}}",
     "canceledChip": "Geannuleerd · {{when}}",
     "line": {
@@ -6297,7 +6374,9 @@
         "task_other": "{{count}} updates op {{label}}",
         "approval_one": "{{count}} goedkeuring beslist",
         "approval_other": "{{count}} goedkeuringen beslist",
-        "goal": "Doel opnieuw meten: {{label}}"
+        "goal": "Doel opnieuw meten: {{label}}",
+        "meeting": "Vergadering komt eraan: {{label}}",
+        "quiet": "Staat stil: {{label}}"
       },
       "today": "Vandaag: {{used}} van {{cap}} denkende fly-bys · {{hours}}",
       "hours": {
@@ -11716,7 +11795,7 @@
       "addComputer": "Computer koppelen",
       "needsCloud": {
         "online": "{{computer}} start opnieuw op of maakt opnieuw verbinding. Dit verandert vanzelf zodra hij terug is.",
-        "installing": "{{program}} wordt geïnstalleerd op {{computer}}. Dit verandert vanzelf als het klaar is.",
+        "installing": "{{program}} wordt op {{computer}} geïnstalleerd, alleen deze keer. Dat duurt meestal één tot drie minuten, en deze stap gaat vanzelf open.",
         "runnerOld": "Het Orbit-programma op {{computer}} is verouderd en een update is onderweg. Dit verandert vanzelf als het klaar is.",
         "execOff": "{{computer}} kan {{program}} nog niet uitvoeren. We zijn ermee bezig, en dit verandert vanzelf.",
         "toolOff": "{{program}} is nog niet toegestaan op {{computer}}. Dat ligt aan ons: probeer het later opnieuw.",
@@ -16187,6 +16266,26 @@
     }
   },
   "mail": {
+    "voice": {
+      "title": "Schrijfstijl",
+      "lead": "Hoe je schrijft vanaf {{address}}, zodat agents e-mails schrijven die als jou klinken.",
+      "how": "Orbit leest je laatste verzonden e-mails uit deze mailbox, tot 25, en noteert hoe je schrijft: taal, aanhef, afsluiting, lengte en toon. Agents die vanuit deze mailbox schrijven volgen dat.",
+      "privacy": "Alleen jij ziet dit. Het bewaart je stijl, nooit wat je e-mails zeggen, en je kunt het altijd laten vergeten.",
+      "learn": "Leren van mijn verzonden e-mails",
+      "learnShort": "Leren",
+      "again": "Opnieuw leren",
+      "forget": "Vergeten",
+      "reading": "Je verzonden e-mails worden gelezen…",
+      "learned": "Agents schrijven nu zoals jij vanaf {{address}}",
+      "forgotten": "Agents zijn je schrijfstijl vergeten",
+      "learnedLine_one": "Geleerd van {{count}} verzonden e-mail · {{when}}",
+      "learnedLine_other": "Geleerd van {{count}} verzonden e-mails · {{when}}",
+      "notYet": "Agents weten nog niet hoe je schrijft",
+      "tooFew": "Er zijn nog niet genoeg e-mails verzonden vanuit deze mailbox. Stuur er een paar en probeer het opnieuw.",
+      "unavailable": "Er is nog geen AI om mee te leren. Voeg een AI-sleutel toe in Instellingen.",
+      "failed": "Je schrijfstijl kon niet worden geleerd. Probeer het zo opnieuw.",
+      "buttonName": "Schrijfstijl van {{name}}"
+    },
     "choice": {
       "gmail": {
         "name": "Gmail",
@@ -16220,7 +16319,8 @@
     "connectedToast": "{{address}} gekoppeld.",
     "imapText": {
       "icloud": "Agents loggen in op je iCloud met een app-wachtwoord, nooit met je Apple-wachtwoord.",
-      "other": "Agents loggen in op je mail met een app-wachtwoord (of het wachtwoord van de mailbox als je provider geen app-wachtwoorden heeft)."
+      "other": "Agents loggen in op je mail met een app-wachtwoord (of het wachtwoord van de mailbox als je provider geen app-wachtwoorden heeft).",
+      "gmail": "Agents loggen in op je Gmail met een app-wachtwoord, nooit met je Google-wachtwoord. Het duurt ongeveer twee minuten."
     },
     "provider": "Waar je mail staat",
     "providerCustom": "Een andere server",
@@ -16238,6 +16338,14 @@
       "2": "Maak een app-wachtwoord aan met de naam „orbit”.",
       "3": "Kopieer het wachtwoord en plak het hier."
     },
+    "gmailStep": {
+      "1": "Zet verificatie in twee stappen aan in je Google-account, als die nog niet aan staat.",
+      "2": "Open de pagina voor app-wachtwoorden van Google via de link hieronder.",
+      "3": "Typ ‘Orbit’ als naam en klik op Maken.",
+      "4": "Kopieer de 16 letters die Google toont en plak ze hier."
+    },
+    "gmailOpenPage": "Open de pagina voor app-wachtwoorden van Google",
+    "unavailable": "{{name}} kan in deze workspace nog niet gekoppeld worden. Je kunt in plaats daarvan Gmail, iCloud of een ander e-mailadres koppelen met een app-wachtwoord.",
     "openPage": "De pagina van {{name}} openen",
     "dedicated": "Tip: gebruik liever een mailadres alleen voor de agents.",
     "advanced": "Geavanceerd",
@@ -16256,6 +16364,7 @@
     "error": {
       "auth": "Het e-mailadres of app-wachtwoord klopt niet. Controleer ze en probeer het opnieuw.",
       "auth_icloud": "iCloud heeft het niet geaccepteerd. Controleer of het adres je iCloud Mail-adres is, zoals naam@icloud.com, en of het wachtwoord een app-wachtwoord is, niet het wachtwoord van je Apple-account.",
+      "auth_gmail": "Google heeft het niet geaccepteerd. Controleer of je het app-wachtwoord van 16 letters hebt geplakt, niet je Google-wachtwoord, en of verificatie in twee stappen aan staat. Bij een werkaccount heeft je beheerder app-wachtwoorden misschien uitgezet.",
       "imap_unreachable": "We konden de inkomende server niet bereiken. Controleer de provider of de server.",
       "smtp_unreachable": "We zijn ingelogd, maar de uitgaande server reageerde niet. Controleer de uitgaande server.",
       "tls": "De server bood geen beveiligde verbinding.",
@@ -16633,6 +16742,12 @@
       "targetHasPlan": "Die werkruimte heeft al een abonnement. Herlaad om je werkruimtes te zien zoals ze nu zijn.",
       "targetDeleting": "Die werkruimte wordt verwijderd. Zet hem eerst terug of kies een andere."
     },
+    "whatsapp": {
+      "keyShape": "Dat is geen sleutel van een WhatsApp-agent. Kopieer hem opnieuw uit de chatinfo van de agent.",
+      "keyRefused": "WhatsApp heeft deze sleutel niet geaccepteerd. Maak een nieuwe in de chatinfo van de agent en plak hem.",
+      "keyInUse": "Een andere app leest deze WhatsApp-agent. Stop die daar of maak een nieuwe sleutel.",
+      "unreachable": "WhatsApp gaf geen antwoord. Probeer het over een minuut opnieuw."
+    },
     "surface": {
       "off": "Het koppelen van chat-apps is uitgezet. Laad opnieuw om je instellingen te zien zoals ze nu zijn.",
       "notAllowed": "Een chat-app koppelen is nog niet open voor je account. Gebruik de app hier tot het opengaat.",
@@ -16683,7 +16798,11 @@
       "cliNotFetched": "Deze computer haalt dat programma niet zelf op.",
       "computerUpdatesItself": "De computer van de werkruimte werkt zichzelf hiervoor bij. Probeer het zo opnieuw.",
       "notInvited": "Je bent niet uitgenodigd voor deze afspraak.",
-      "offHere": "Dit staat hier uit.",
+      "offHere": "Dit is nog niet beschikbaar in je workspace.",
+      "mailOneClickOff": "Inloggen met één klik is in deze workspace nog niet klaar. Open de mailbox opnieuw: die koppelt stap voor stap met een app-wachtwoord.",
+      "mailPasswordOff": "Een mailbox koppelen met een app-wachtwoord is in deze workspace nog niet beschikbaar.",
+      "databasesOff": "Databases koppelen is in deze workspace nog niet beschikbaar.",
+      "voiceOff": "Spraakberichten zijn in deze workspace nog niet beschikbaar. Typ je bericht.",
       "notInConversation": "Niet in dit gesprek.",
       "accountStart": "De computer kon het inloggen niet starten. Controleer of hij aanstaat en probeer het opnieuw.",
       "accountInUse": "Dat account denkt al voor een andere agent.",
@@ -16835,13 +16954,20 @@
       "notRequester": "Alleen wie erom vroeg, kan het versturen."
     },
     "approval": {
-      "alwaysUnavailable": "Dit verzoek kan niet voorgoed goedgekeurd worden. Keur alleen dit verzoek goed."
+      "alwaysUnavailable": "Dit verzoek kan niet voorgoed goedgekeurd worden. Keur alleen dit verzoek goed.",
+      "notEditable": "Dit deel van het verzoek kan niet worden bewerkt. Wijzig alleen de getoonde woorden.",
+      "editInvalid": "Deze wijzigingen kunnen niet worden verstuurd. Bewerk de tekst opnieuw en probeer het nog eens.",
+      "editEmpty": "Een veld dat je hebt bewerkt is leeg. Schrijf iets of maak de wijziging ongedaan.",
+      "editTooLong": "Een veld dat je hebt bewerkt is te lang. Maak het korter en probeer het opnieuw."
     },
     "mail": {
       "accountNotFound": "Deze mailbox is niet meer gekoppeld. Koppel hem opnieuw bij Connectors.",
       "fromNotMailbox": "“Versturen als” moet een van de adressen van deze mailbox zijn. Kies een ander.",
       "ownerOnly": "Alleen {{ownerName}} kan een agent toegang geven tot {{address}}: die heeft het gekoppeld.",
-      "ownerOnlyUnknown": "Alleen de persoon die {{address}} heeft gekoppeld, kan een agent er toegang toe geven."
+      "ownerOnlyUnknown": "Alleen de persoon die {{address}} heeft gekoppeld, kan een agent er toegang toe geven.",
+      "voiceUnavailable": "Er is nog geen AI ingesteld om je schrijfstijl te leren.",
+      "voiceTooFew": "Er zijn nog niet genoeg door jou verstuurde e-mails om je stijl te leren. Verstuur er nog een paar en probeer het opnieuw.",
+      "voiceFailed": "Je schrijfstijl kon deze keer niet worden geleerd. Probeer het zo opnieuw."
     },
     "join": {
       "linkClosed": "Deze link werkt niet meer. Vraag wie hem stuurde om een nieuwe.",
@@ -17100,7 +17226,11 @@
       "undoForbidden": "Alleen de persoon voor wie de agent werkte, zijn eigenaar of een beheerder kan dit ongedaan maken.",
       "undoSkillsAdmins": "Alleen wie de agent mag bewerken, kan een wijziging in de skills ongedaan maken of opnieuw doen.",
       "ownerBoth": "De eigenaar is een persoon of een rol, niet allebei. Kies er één.",
-      "ownerRoleUnknown": "Die rol bestaat niet meer in deze werkruimte. Kies een andere eigenaar."
+      "ownerRoleUnknown": "Die rol bestaat niet meer in deze werkruimte. Kies een andere eigenaar.",
+      "backupNoModel": "Kies eerst een reservemodel, dan de sleutel.",
+      "backupAuto": "De reserve-AI is één model. Kies een model, niet Automatisch.",
+      "backupModel": "Dat reservemodel is niet beschikbaar. Kies een ander.",
+      "backupKeyProvider": "Deze sleutel is van een andere aanbieder dan het reservemodel. Kies een sleutel van de aanbieder van het model."
     },
     "account": {
       "notRestorable": "Dit account kan niet meer hersteld worden.",
@@ -20393,6 +20523,13 @@
       "issue_work_start": "Wil je taak #{{number}} doen?",
       "issue_taken": "Taak #{{number}} opgepakt.",
       "surfaceUnlinked": "{{surface}} is ontkoppeld omdat de identiteit is veranderd. Koppel het opnieuw in Instellingen als jij het was.",
+      "surfaceOpenInApp": "Openen in Orbit: {{url}}",
+      "instagramConfirm": "Ontvangen. Open Orbit en bevestig dat jij het bent om het koppelen af te ronden.",
+      "instagramLinked": "Gekoppeld. Schrijf hier wanneer je wilt om met {{assistant}} te praten. Schrijf stop om te ontkoppelen.",
+      "instagramCodeGone": "Die code is onjuist of verlopen. Maak een nieuwe in Orbit en stuur hem opnieuw.",
+      "instagramTaken": "Dit Instagram-account is al gekoppeld aan een ander Orbit-account.",
+      "instagramIntro": "Hoi. Om hier met je Orbit-assistent te praten, open je Orbit en daarna Instellingen › Meldingen › Instagram.",
+      "instagramStopped": "Ontkoppeld. Je krijgt hier geen berichten meer van Orbit.",
       "surfaceVoiceDropped": "Ik kon dat spraakbericht niet verstaan. Kun je het opnieuw sturen of typen?",
       "done": "Klaar.",
       "no_reply": "De AI beëindigde zijn beurt zonder een antwoord te schrijven. Wat hij veranderde staat hieronder. Vraag opnieuw om zijn antwoord.",

@@ -8,9 +8,10 @@ import { ConflictError, ForbiddenError, isUniqueViolation, NotFoundError, TooMan
 import { publishUserEvent } from "../events";
 import { recordOperatorEvent } from "../operator-events";
 import { getMembership } from "../organizations";
+import { enqueue } from "../outbox";
 import { personLocale } from "../requester";
 import { keplerFor, postFromKepler } from "../right-hand-proactive";
-import { surfaceOn } from "./config";
+import { anySurfaceOn, codeSurface, pushedSurface, SURFACE_PUSH_JOB, surfaceNamed, surfaceOn } from "./config";
 import { type NudgeSettings, nudgeOf } from "./nudge";
 
 /**
@@ -47,7 +48,11 @@ export interface SurfaceLinkView {
 }
 
 /** `publicUrl`: where the emails link to; absent or null on a server that sends no email, which sends none. */
-type LinkDeps = { db: Database; pubsub?: PubSub; publicUrl?: string | null };
+type LinkDeps = {
+  db: Database;
+  pubsub?: PubSub;
+  publicUrl?: string | null;
+};
 
 const CODE_LENGTH = 8;
 const CODE_SHAPE = new RegExp(`^[${CODE_ALPHABET}]{${CODE_LENGTH}}$`);
@@ -62,11 +67,19 @@ export function normalizeLinkCode(input: string): string | null {
   return CODE_SHAPE.test(code) ? code : null;
 }
 
-/** This server's surface, or `surface.off` (404) when the bridge is off. */
-export function requireSurface() {
-  const surface = surfaceOn();
+/**
+ * A surface linked with a code: the bridge's, or Instagram's when `surfaceId` names it (ADR 0283). `surface.off` (404)
+ * when that one is off.
+ */
+export function requireSurface(surfaceId?: string | null) {
+  const surface = codeSurface(surfaceId);
   if (!surface) throw new NotFoundError("Outside chat surfaces are off on this server", "surface.off");
   return surface;
+}
+
+/** Some surface is on: the bridge or WhatsApp's agents. `surface.off` (404) otherwise. For a link's own settings. */
+export function requireAnySurface() {
+  if (!anySurfaceOn()) throw new NotFoundError("Outside chat surfaces are off on this server", "surface.off");
 }
 
 const changed = (deps: LinkDeps, link: Pick<SurfaceLinkRow, "id" | "orgId" | "userId">, status: SurfaceLinkStatus) =>
@@ -91,8 +104,8 @@ const dropStalePending = (db: Executor, userId: string) =>
  * working until they expire. `forbidden` when not a member; `surface.no_assistant` when the right hand there may not
  * talk to them.
  */
-export async function mintLinkCode(db: Database, userId: string, orgId: string) {
-  const surface = requireSurface();
+export async function mintLinkCode(db: Database, userId: string, orgId: string, surfaceId?: string | null) {
+  const surface = requireSurface(surfaceId);
   if (!(await getMembership(db, userId, orgId))) throw new ForbiddenError();
   if (!(await keplerFor(db, orgId, userId))) {
     throw new ConflictError("The assistant of this workspace can't talk to you", "surface.no_assistant");
@@ -104,7 +117,8 @@ export async function mintLinkCode(db: Database, userId: string, orgId: string) 
   await db.insert(verifications).values({
     id: randomUUID(),
     identifier: codeId(normalizeLinkCode(code) ?? code),
-    value: JSON.stringify({ userId, orgId }),
+    // The bridge's codes keep their first shape; another surface's name it.
+    value: JSON.stringify(surface.id === surfaceOn()?.id ? { userId, orgId } : { userId, orgId, surface: surface.id }),
     expiresAt,
     createdAt: now,
     updatedAt: now,
@@ -112,10 +126,13 @@ export async function mintLinkCode(db: Database, userId: string, orgId: string) 
   return { code, openUrl: surface.openUrl.replace("{text}", encodeURIComponent(code)), expiresAt };
 }
 
-function codeValue(value: string): { userId: string; orgId: string } | null {
+/** A code's owner and the surface it was made for (the bridge's for a code made before there were others). */
+function codeValue(value: string): { userId: string; orgId: string; surface: string | null } | null {
   try {
     const v = JSON.parse(value) as Record<string, unknown>;
-    return typeof v.userId === "string" && typeof v.orgId === "string" ? { userId: v.userId, orgId: v.orgId } : null;
+    return typeof v.userId === "string" && typeof v.orgId === "string"
+      ? { userId: v.userId, orgId: v.orgId, surface: typeof v.surface === "string" ? v.surface : null }
+      : null;
   } catch {
     return null;
   }
@@ -128,9 +145,16 @@ function codeValue(value: string): { userId: string; orgId: string } | null {
  */
 export async function claimLink(
   deps: LinkDeps,
-  input: { externalId: string; display: string | null; profileName: string | null; code: string },
+  input: {
+    externalId: string;
+    display: string | null;
+    profileName: string | null;
+    code: string;
+    /** The surface the code arrived on: the bridge's by default. */
+    surfaceId?: string | null;
+  },
 ) {
-  const surface = requireSurface();
+  const surface = requireSurface(input.surfaceId);
   const normalised = normalizeLinkCode(input.code);
   const link = await deps.db.transaction(async (tx) => {
     // The delete is the single use: a second claim of the same code waits for this one and finds nothing.
@@ -141,8 +165,11 @@ export async function claimLink(
           .returning()
       : [];
     const owner = row ? codeValue(row.value) : null;
-    if (!owner) throw new NotFoundError("This code is wrong, used or expired", "surface.code_gone");
-    const taken = await activeLink(tx, input.externalId);
+    // A code made for another surface is as gone here; its delete rolls back with the throw, so it still works there.
+    if (!owner || (owner.surface ?? surfaceOn()?.id) !== surface.id) {
+      throw new NotFoundError("This code is wrong, used or expired", "surface.code_gone");
+    }
+    const taken = await activeLink(tx, input.externalId, surface.id);
     // Thrown inside the transaction, so the code is not spent.
     if (taken && taken.userId !== owner.userId) {
       throw new ConflictError("This sender is linked to another account", "surface.taken");
@@ -172,21 +199,25 @@ export async function claimLink(
  * the old one (or moving this sender's link to another workspace), and the service is told to say so (`linked`).
  */
 export async function confirmLink(deps: LinkDeps, userId: string, linkId: string): Promise<SurfaceLinkView> {
-  const surface = requireSurface();
-  const pendingWhere = and(
+  const basePending = and(
     eq(surfaceLinks.id, linkId),
     eq(surfaceLinks.userId, userId),
-    eq(surfaceLinks.surface, surface.id),
     eq(surfaceLinks.status, "pending"),
     gt(surfaceLinks.createdAt, pendingSince()),
   );
   // The right hand is asked before the transaction: its reads take a `Database`, not the transaction's handle.
-  const [first] = await deps.db.select({ orgId: surfaceLinks.orgId }).from(surfaceLinks).where(pendingWhere);
+  const [first] = await deps.db
+    .select({ orgId: surfaceLinks.orgId, surface: surfaceLinks.surface })
+    .from(surfaceLinks)
+    .where(basePending);
+  // The surface the pending link is on, which must be one linked with a code and on now.
+  const surface = requireSurface(first?.surface ?? surfaceOn()?.id);
+  const pendingWhere = and(basePending, eq(surfaceLinks.surface, surface.id));
   const assistant = first?.orgId ? await keplerFor(deps.db, first.orgId, userId) : null;
   const confirmed = deps.db.transaction(async (tx) => {
     const [pending] = await tx.select().from(surfaceLinks).where(pendingWhere).for("update");
     if (!pending) throw new NotFoundError("This link is no longer waiting", "surface.link_gone");
-    const taken = await activeLink(tx, pending.externalId);
+    const taken = await activeLink(tx, pending.externalId, surface.id);
     if (taken && taken.userId !== userId) {
       throw new ConflictError("This sender is linked to another account", "surface.taken");
     }
@@ -216,7 +247,19 @@ export async function confirmLink(deps: LinkDeps, userId: string, linkId: string
       .where(eq(surfaceLinks.id, pending.id))
       .returning();
     if (!active?.orgId) throw new Error("surface link not confirmed");
-    await tx.insert(surfaceDeliveries).values({ orgId: active.orgId, linkId: active.id, kind: "linked" });
+    const [said] = await tx
+      .insert(surfaceDeliveries)
+      .values({ orgId: active.orgId, linkId: active.id, kind: "linked" })
+      .returning({ id: surfaceDeliveries.id });
+    // A surface the server carries itself sends the "linked" line now; the bridge's service pulls it.
+    if (said && pushedSurface(surface.id)) {
+      await enqueue(tx, {
+        orgId: active.orgId,
+        kind: SURFACE_PUSH_JOB,
+        payload: { deliveryId: said.id },
+        dedupeKey: `surface.push:${said.id}`,
+      });
+    }
     if (deps.publicUrl) await queueLinkedEmail(tx, deps.publicUrl, active);
     return { link: active, replaced };
   });
@@ -252,8 +295,9 @@ export async function unlinkExternal(
   deps: LinkDeps,
   externalId: string,
   reason: "asked" | "identity_changed",
+  surfaceId?: string | null,
 ): Promise<"unlinked" | "none"> {
-  const surface = requireSurface();
+  const surface = requireSurface(surfaceId);
   // The delete and the email commit together, so a retry that finds nothing left has nothing left to send.
   const { gone, active } = await deps.db.transaction(async (tx) => {
     const gone = await tx
@@ -320,14 +364,21 @@ export async function undoSurfaceLink(
     .returning();
   for (const link of gone) await changed(deps, link, "gone");
   // What the email named, kept with the token: the link may have ended before the undo.
-  return { unlinked: gone.length > 0, surface: surfaceOn()?.name ?? "", display: undo.display };
+  return { unlinked: gone.length > 0, surface: undo.surface ?? surfaceOn()?.name ?? "", display: undo.display };
 }
 
-function undoValue(value: string): { userId: string; linkId: string; display: string | null } | null {
+function undoValue(
+  value: string,
+): { userId: string; linkId: string; display: string | null; surface: string | null } | null {
   try {
     const v = JSON.parse(value) as Record<string, unknown>;
     return typeof v.userId === "string" && typeof v.linkId === "string"
-      ? { userId: v.userId, linkId: v.linkId, display: typeof v.display === "string" ? v.display : null }
+      ? {
+          userId: v.userId,
+          linkId: v.linkId,
+          display: typeof v.display === "string" ? v.display : null,
+          surface: typeof v.surface === "string" ? v.surface : null,
+        }
       : null;
   } catch {
     return null;
@@ -338,8 +389,9 @@ function undoValue(value: string): { userId: string; linkId: string; display: st
 const shownAs = (link: SurfaceLinkRow) => link.display ?? link.profileName ?? link.externalId;
 
 /** The "linked" email with its single-use undo token, in the confirming transaction. */
-async function queueLinkedEmail(tx: Executor, publicUrl: string, link: SurfaceLinkRow) {
-  const surface = requireSurface();
+export async function queueLinkedEmail(tx: Executor, publicUrl: string, link: SurfaceLinkRow) {
+  const surface = surfaceNamed(link.surface);
+  if (!surface) return;
   const [row] = await tx
     .select({ email: users.email, locale: users.locale, orgName: organizations.name })
     .from(users)
@@ -351,7 +403,7 @@ async function queueLinkedEmail(tx: Executor, publicUrl: string, link: SurfaceLi
   await tx.insert(verifications).values({
     id: randomUUID(),
     identifier: undoId(token),
-    value: JSON.stringify({ userId: link.userId, linkId: link.id, display: shownAs(link) }),
+    value: JSON.stringify({ userId: link.userId, linkId: link.id, display: shownAs(link), surface: surface.name }),
     expiresAt: new Date(now.getTime() + SURFACE_UNDO_MS),
     createdAt: now,
     updatedAt: now,
@@ -402,16 +454,23 @@ async function viewsOf(db: Executor, where: SQL | undefined): Promise<SurfaceLin
   }));
 }
 
-/** The account's links on this server's surface: active first, then pending ones that still count. */
-export async function listLinks(db: Database, userId: string): Promise<SurfaceLinkView[]> {
-  const surface = surfaceOn();
+/**
+ * The account's links on a surface linked with a code (the bridge's by default): active first, then pending ones that
+ * still count.
+ */
+export async function listLinks(db: Database, userId: string, surfaceId?: string | null): Promise<SurfaceLinkView[]> {
+  const surface = codeSurface(surfaceId);
   if (!surface) return [];
   return viewsOf(db, and(eq(surfaceLinks.userId, userId), eq(surfaceLinks.surface, surface.id)));
 }
 
-/** The sender's active link on this server's surface. */
-export async function activeLink(db: Executor, externalId: string): Promise<SurfaceLinkRow | null> {
-  const surface = surfaceOn();
+/** The sender's active link on surface `surfaceId` (the bridge's by default). */
+export async function activeLink(
+  db: Executor,
+  externalId: string,
+  surfaceId: string | null = surfaceOn()?.id ?? null,
+): Promise<SurfaceLinkRow | null> {
+  const surface = surfaceNamed(surfaceId);
   if (!surface) return null;
   const [row] = await db
     .select()
@@ -426,9 +485,13 @@ export async function activeLink(db: Executor, externalId: string): Promise<Surf
   return row ?? null;
 }
 
-/** The account's active link on this server's surface. */
-export async function activeLinkOf(db: Executor, userId: string): Promise<SurfaceLinkRow | null> {
-  const surface = surfaceOn();
+/** The account's active link on surface `surfaceId` (the bridge's by default). */
+export async function activeLinkOf(
+  db: Executor,
+  userId: string,
+  surfaceId: string | null = surfaceOn()?.id ?? null,
+): Promise<SurfaceLinkRow | null> {
+  const surface = surfaceNamed(surfaceId);
   if (!surface) return null;
   const [row] = await db
     .select()
@@ -437,6 +500,18 @@ export async function activeLinkOf(db: Executor, userId: string): Promise<Surfac
       and(eq(surfaceLinks.surface, surface.id), eq(surfaceLinks.userId, userId), eq(surfaceLinks.status, "active")),
     );
   return row ?? null;
+}
+
+/**
+ * The link a message or a run names (`meta.via.linkId`), while it is active and its surface is on. What a delivery
+ * follows: the link decides which surface the reply goes out on.
+ */
+export async function activeLinkById(db: Executor, linkId: string): Promise<SurfaceLinkRow | null> {
+  const [row] = await db
+    .select()
+    .from(surfaceLinks)
+    .where(and(eq(surfaceLinks.id, linkId), eq(surfaceLinks.status, "active")));
+  return row && surfaceNamed(row.surface) ? row : null;
 }
 
 /** Caps across every sender on the surface (ADR 0187): past one, the bridge answers `surface.busy`. */
@@ -461,4 +536,13 @@ export async function takeSurfaceCap(
     deps.warn?.("surface cap reached", { cap });
   }
   throw new TooManyError("The surface bridge is busy", "surface.busy", { retryIn: retryInSeconds(taken.resetAt) });
+}
+
+/** The surface one of the account's links is on; null when it isn't theirs. */
+export async function linkSurfaceOf(db: Executor, userId: string, linkId: string): Promise<string | null> {
+  const [row] = await db
+    .select({ surface: surfaceLinks.surface })
+    .from(surfaceLinks)
+    .where(and(eq(surfaceLinks.id, linkId), eq(surfaceLinks.userId, userId)));
+  return row?.surface ?? null;
 }

@@ -878,7 +878,7 @@ describe("why a plan can't sign in yet, in plain words (`gateLine`)", () => {
 
   test("on the Cloud each reason says what the computer is doing, and that it comes back by itself", () => {
     expect(line(off("not_installed"), "cloud")).toEqual({
-      text: "O Codex está sendo instalado no Computador da Acme. Isto muda sozinho quando terminar.",
+      text: "O Codex está sendo instalado no Computador da Acme, só desta vez. Costuma levar de um a três minutos, e este passo libera sozinho.",
       rechecks: true,
     });
     const runner =

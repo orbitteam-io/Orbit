@@ -29,8 +29,8 @@ import { enqueue } from "../outbox";
 import { personLocale } from "../requester";
 import { RIGHT_HAND } from "../right-hand";
 import { keplerFor, postFromKepler } from "../right-hand-proactive";
-import { surfaceOn } from "./config";
-import { activeLinkOf } from "./links";
+import { anySurfaceOn, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
+import { activeLinkById, type SurfaceLinkRow } from "./links";
 import { unreadFor } from "./nudge";
 import { confirmPageLink, prunePageLinks } from "./pages";
 
@@ -45,6 +45,8 @@ const { surfaceDeliveries, surfaceLinks, surfaceCalls, messages, agentRuns, agen
 
 export const SURFACE_FALLBACK_MS = 5 * 60_000;
 export const SURFACE_FALLBACK_JOB = "surface.fallback";
+/** A delivery the server sends itself, on a surface it carries (WhatsApp's agents, ADR 0281). */
+export { SURFACE_PUSH_JOB } from "./config";
 export const SURFACE_DELIVERY_KEEP_MS = 7 * 24 * 3600_000;
 const SURFACE_CALL_KEEP_MS = 90 * 24 * 3600_000;
 
@@ -80,7 +82,7 @@ export async function surfaceOfRun(
   db: Executor,
   orgId: string,
   runId: string,
-): Promise<{ userId: string; messageId: string; linkId: string } | null> {
+): Promise<{ userId: string; messageId: string; linkId: string; surface: string | null } | null> {
   const [run] = await db
     .select({ channelId: agentRuns.channelId, createdAt: agentRuns.createdAt, triggerId: agentRuns.triggerMessageId })
     .from(agentRuns)
@@ -109,9 +111,14 @@ export async function surfaceOfRun(
   const latest = [trigger, steered]
     .filter((m) => m !== undefined)
     .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())[0];
-  const via = latest?.meta.via as { kind?: unknown; linkId?: unknown } | undefined;
+  const via = latest?.meta.via as { kind?: unknown; linkId?: unknown; surface?: unknown } | undefined;
   if (!latest?.userId || via?.kind !== "surface" || typeof via.linkId !== "string") return null;
-  return { userId: latest.userId, messageId: latest.id, linkId: via.linkId };
+  return {
+    userId: latest.userId,
+    messageId: latest.id,
+    linkId: via.linkId,
+    surface: typeof via.surface === "string" ? via.surface : null,
+  };
 }
 
 /**
@@ -120,7 +127,7 @@ export async function surfaceOfRun(
  * nothing written, for anything else.
  */
 export async function queueSurfaceDelivery(db: Database, orgId: string, messageId: string): Promise<boolean> {
-  if (!surfaceOn()) return false;
+  if (!anySurfaceOn()) return false;
   const [message] = await db
     .select({
       id: messages.id,
@@ -157,16 +164,24 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
       ),
     );
   if (!member) return false;
-  const link = await activeLinkOf(db, turn.userId);
-  if (!link || link.orgId !== orgId) return false;
-  await db.transaction((tx) => insertReply(tx, { orgId, linkId: link.id, message, inReplyTo: turn.messageId }));
+  const link = await activeLinkById(db, turn.linkId);
+  if (!link || link.userId !== turn.userId || link.orgId !== orgId) return false;
+  await db.transaction((tx) =>
+    insertReply(tx, { orgId, linkId: link.id, surface: link.surface, message, inReplyTo: turn.messageId }),
+  );
   return true;
 }
 
 /** A reply's delivery and its fallback job. Nothing when the message already has one (a retried job). */
 async function insertReply(
   tx: Executor,
-  input: { orgId: string; linkId: string; message: { id: string; createdAt: Date }; inReplyTo: string | null },
+  input: {
+    orgId: string;
+    linkId: string;
+    surface: string;
+    message: { id: string; createdAt: Date };
+    inReplyTo: string | null;
+  },
 ) {
   const [row] = await tx
     .insert(surfaceDeliveries)
@@ -184,6 +199,14 @@ async function insertReply(
     })
     .returning({ id: surfaceDeliveries.id });
   if (!row) return;
+  if (pushedSurface(input.surface)) {
+    await enqueue(tx, {
+      orgId: input.orgId,
+      kind: SURFACE_PUSH_JOB,
+      payload: { deliveryId: row.id },
+      dedupeKey: `surface.push:${row.id}`,
+    });
+  }
   await enqueue(tx, {
     orgId: input.orgId,
     kind: SURFACE_FALLBACK_JOB,
@@ -201,17 +224,20 @@ export async function tellSurfaceVoiceDropped(
   deps: { db: Database; pubsub?: PubSub },
   clip: { orgId: string; userId: string; via: Record<string, unknown> },
 ): Promise<void> {
-  const surface = surfaceOn();
-  if (!surface || clip.via.kind !== "surface") return;
-  const link = await activeLinkOf(deps.db, clip.userId);
-  if (!link || link.orgId !== clip.orgId || link.id !== clip.via.linkId) return;
+  if (clip.via.kind !== "surface" || typeof clip.via.linkId !== "string") return;
+  const link = await activeLinkById(deps.db, clip.via.linkId);
+  if (!link || link.userId !== clip.userId || link.orgId !== clip.orgId) return;
   const id = await postFromKepler(deps, clip.orgId, clip.userId, { bodyCode: "surfaceVoiceDropped", push: false });
   if (!id) return;
   const [message] = await deps.db
     .select({ id: messages.id, createdAt: messages.createdAt })
     .from(messages)
     .where(and(eq(messages.orgId, clip.orgId), eq(messages.id, id)));
-  if (message) await insertReply(deps.db, { orgId: clip.orgId, linkId: link.id, message, inReplyTo: null });
+  if (message) {
+    await deps.db.transaction((tx) =>
+      insertReply(tx, { orgId: clip.orgId, linkId: link.id, surface: link.surface, message, inReplyTo: null }),
+    );
+  }
 }
 
 type Closed = Pick<
@@ -289,7 +315,8 @@ export async function listSurfaceDeliveries(
   options: { nudges?: boolean } = {},
 ): Promise<SurfaceDeliveryView[]> {
   const { db } = deps;
-  if (!surfaceOn()) return [];
+  const bridge = surfaceOn();
+  if (!bridge) return [];
   const rows = await db
     .select({ row: surfaceDeliveries, link: surfaceLinks })
     .from(surfaceDeliveries)
@@ -299,46 +326,99 @@ export async function listSurfaceDeliveries(
         isNull(surfaceDeliveries.takenAt),
         gt(surfaceDeliveries.createdAt, openSince()),
         options.nudges ? undefined : ne(surfaceDeliveries.kind, "nudge"),
+        // A surface the server carries itself sends its own (ADR 0281); an ended link's row falls back here.
+        sql`(${surfaceLinks.id} is null or ${surfaceLinks.surface} = ${bridge.id})`,
       ),
     )
     .orderBy(asc(surfaceDeliveries.createdAt))
     .limit(limit);
   const out: SurfaceDeliveryView[] = [];
   for (const { row, link } of rows) {
-    if (link?.status !== "active" || link.orgId !== row.orgId) {
-      await notifyInApp(deps, await close(db, [row.id], "fallback"));
-      continue;
-    }
-    const membership = await getMembership(db, link.userId, row.orgId);
-    const message = row.messageId ? await messageOf(db, row.orgId, row.messageId, row.messageCreatedAt) : null;
-    const gone = row.kind === "reply" && (!message || message.deletedAt);
-    if (!membership || gone || !(await keplerFor(db, row.orgId, link.userId))) {
-      await close(db, [row.id], "dropped");
-      continue;
-    }
-    const base = {
-      id: row.id,
-      kind: row.kind,
-      linkId: link.id,
-      externalId: link.externalId,
-      orgId: row.orgId,
-      orgName: membership.orgName,
-      locale: await personLocale(db, link.userId),
-      createdAt: row.createdAt.toISOString(),
-      inReplyTo: row.inReplyTo,
-    };
-    if (row.kind === "nudge") {
-      const counts = await unreadFor(db, row.orgId, link.userId, new Date());
-      if (counts.unread === 0) {
-        await close(db, [row.id], "dropped");
-        continue;
-      }
-      out.push({ ...base, ...NO_CONTENT, nudge: counts });
-      continue;
-    }
-    out.push(message ? { ...base, ...(await contentOf(db, row.orgId, message, link)) } : { ...base, ...NO_CONTENT });
+    const view = await viewOf(deps, row, link);
+    if (view) out.push(view);
   }
   return out;
+}
+
+type DeliveryRow = typeof surfaceDeliveries.$inferSelect;
+
+/**
+ * One open delivery as it goes out, checked again first: a link that ended falls back to the app; a person no longer
+ * in the workspace, a reply deleted since, or a right hand that may no longer talk to them drops it. Null then.
+ */
+async function viewOf(
+  deps: DeliveryDeps,
+  row: DeliveryRow,
+  link: SurfaceLinkRow | null,
+): Promise<SurfaceDeliveryView | null> {
+  const { db } = deps;
+  if (link?.status !== "active" || link.orgId !== row.orgId) {
+    await notifyInApp(deps, await close(db, [row.id], "fallback"));
+    return null;
+  }
+  const membership = await getMembership(db, link.userId, row.orgId);
+  const message = row.messageId ? await messageOf(db, row.orgId, row.messageId, row.messageCreatedAt) : null;
+  const gone = row.kind === "reply" && (!message || message.deletedAt);
+  if (!membership || gone || !(await keplerFor(db, row.orgId, link.userId))) {
+    await close(db, [row.id], "dropped");
+    return null;
+  }
+  const base = {
+    id: row.id,
+    kind: row.kind,
+    linkId: link.id,
+    externalId: link.externalId,
+    orgId: row.orgId,
+    orgName: membership.orgName,
+    locale: await personLocale(db, link.userId),
+    createdAt: row.createdAt.toISOString(),
+    inReplyTo: row.inReplyTo,
+  };
+  if (row.kind === "nudge") {
+    const counts = await unreadFor(db, row.orgId, link.userId, new Date());
+    if (counts.unread === 0) {
+      await close(db, [row.id], "dropped");
+      return null;
+    }
+    return { ...base, ...NO_CONTENT, nudge: counts };
+  }
+  return message ? { ...base, ...(await contentOf(db, row.orgId, message, link)) } : { ...base, ...NO_CONTENT };
+}
+
+/**
+ * Job `surface.push`: an open delivery on a surface the server carries, read whole for sending, with its link. Null
+ * when it was closed, ran past `SURFACE_FALLBACK_MS` (the fallback has it) or is no longer to send.
+ */
+export async function pushableDelivery(
+  deps: DeliveryDeps,
+  deliveryId: string,
+): Promise<{ view: SurfaceDeliveryView; link: SurfaceLinkRow } | null> {
+  const [found] = await deps.db
+    .select({ row: surfaceDeliveries, link: surfaceLinks })
+    .from(surfaceDeliveries)
+    .leftJoin(surfaceLinks, eq(surfaceLinks.id, surfaceDeliveries.linkId))
+    .where(
+      and(
+        eq(surfaceDeliveries.id, deliveryId),
+        isNull(surfaceDeliveries.takenAt),
+        gt(surfaceDeliveries.createdAt, openSince()),
+      ),
+    );
+  if (!found) return null;
+  const view = await viewOf(deps, found.row, found.link);
+  return view && found.link ? { view, link: found.link } : null;
+}
+
+/** The server sent a pushed delivery (`sent`) or gave up on it (`unsent`: the person hears of it in the app). */
+export async function closePushed(
+  deps: DeliveryDeps,
+  deliveryId: string,
+  outcome: "sent" | "unsent",
+): Promise<boolean> {
+  const rows = await close(deps.db, [deliveryId], outcome);
+  if (outcome === "sent") await markSent(deps, rows);
+  else await notifyInApp(deps, rows);
+  return rows.length > 0;
 }
 
 const NO_CONTENT = { messageId: null, text: "", files: [], media: null, card: null, choices: null, nudge: null };

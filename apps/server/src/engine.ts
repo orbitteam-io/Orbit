@@ -2,10 +2,14 @@ import { dirname, join } from "node:path";
 import {
   type Adapters,
   type BrainTurnRequest,
+  createInstagramMessaging,
+  createWhatsAppAgents,
   type ErrorReporter,
+  type InstagramMessaging,
   type S3Fetch,
   type SpeechFetch,
   STREAM_CLOSE,
+  type WhatsAppAgents,
 } from "@cyryx-orbit/adapters";
 import { type Config, connectorOAuthApps, githubAppConfig, mcpCallerIdentity } from "@cyryx-orbit/config";
 import type { Database } from "@cyryx-orbit/db";
@@ -63,6 +67,7 @@ import {
   createGyroJudge,
   createGyroKey,
   createHandOffToolSource,
+  createInstagramToken,
   createIssueToolSource,
   createJobHandlers,
   createLiveDocs,
@@ -119,9 +124,11 @@ import {
   getAgentCached,
   hubBrainLink,
   INTEGRATION_DELIVERY_JOB,
+  type InstagramDeps,
   type IntentSignal,
   type IntentWhere,
   type IntentWriter,
+  instagramFromConfig,
   isOrbitCloud,
   type JobDeps,
   type Judge,
@@ -141,6 +148,8 @@ import {
   prepareAgentCode,
   probeMcpServer,
   publishUserEvent,
+  pushInstagramDelivery,
+  pushWhatsAppDelivery,
   queueBudgetEmail,
   type ResolveHost,
   RIGHT_HAND_TURN,
@@ -155,6 +164,7 @@ import {
   type ScheduleReader,
   type SkillDeps,
   type StorageDeps,
+  SURFACE_PUSH_JOB,
   setLiveExporter,
   settleConnectCards,
   setWorkOrgCap,
@@ -166,6 +176,7 @@ import {
   type ToolSource,
   type VaultDeps,
   type VoiceDeps,
+  type WhatsAppDeps,
   warmAgentBrowser,
   warmWhileTyping,
   withComposio,
@@ -232,6 +243,10 @@ export interface EngineOptions {
   errors?: ErrorReporter;
   /** Tests: where integration apps' webhooks are sent (default: `outboundFetch`). */
   integrationFetch?: typeof fetch;
+  /** Tests: WhatsApp's agent API (ADR 0281; default: the real one at api.whatsapp.com). */
+  whatsappAgents?: WhatsAppAgents;
+  /** Tests: Meta's Instagram API (ADR 0283; default: the real one at graph.instagram.com). */
+  instagramMessaging?: InstagramMessaging;
 }
 
 /**
@@ -1015,6 +1030,50 @@ export function buildEngine(o: EngineOptions) {
     if (!job.orgId) return;
     await deliverToApp(integrationDelivery, job.orgId, String(job.payload.appId), String(job.payload.messageId));
   };
+  // WhatsApp's own agent chats (ADR 0281): the server polls each person's key and sends the right hand's replies.
+  const whatsapp: WhatsAppDeps = {
+    db,
+    pubsub: adapters.pubsub,
+    judge: context.judge,
+    talker,
+    gifs: adapters.gifs,
+    artifacts,
+    voice,
+    rateLimiter: adapters.rateLimiter,
+    keyWrappers,
+    whatsapp: o.whatsappAgents ?? createWhatsAppAgents(),
+    publicUrl: adapters.email.delivers === true ? config.PUBLIC_URL : null,
+    log: o.log,
+  };
+  // Direct messages to this server's Instagram account (ADR 0283): in by Meta's webhook, replies sent by the job below.
+  const instagramClient =
+    o.instagramMessaging ??
+    createInstagramMessaging(config.INSTAGRAM_ACCOUNT_ID ? { accountId: config.INSTAGRAM_ACCOUNT_ID } : {});
+  const instagram: InstagramDeps | null =
+    instagramFromConfig(config) && config.INSTAGRAM_ACCESS_TOKEN
+      ? {
+          ...whatsapp,
+          instagram: instagramClient,
+          token: createInstagramToken({
+            db,
+            keyWrapper: adapters.keyWrapper,
+            keyWrappers,
+            envToken: config.INSTAGRAM_ACCESS_TOKEN,
+            instagram: instagramClient,
+          }),
+          mediaLink: connectorMediaLinks({
+            secret: config.ORBIT_SECRET,
+            publicUrl: config.PUBLIC_URL,
+            resolveHost: o.resolveHost,
+          }),
+        }
+      : null;
+  handlers[SURFACE_PUSH_JOB] = async (job) => {
+    const deliveryId = String(job.payload.deliveryId);
+    // Each surface skips a delivery that isn't its own.
+    if ((await pushWhatsAppDelivery(whatsapp, deliveryId)) !== "skipped") return;
+    if (instagram) await pushInstagramDelivery(instagram, deliveryId);
+  };
   // A failing block of one of the right hand's lanes is left out of its prompt: it shows here.
   reportKeplerLaneErrors((lane, error) => {
     o.log?.warn("right hand lane failed", { lane, error: String(error) });
@@ -1060,6 +1119,10 @@ export function buildEngine(o: EngineOptions) {
     desktops,
     mail,
     talker,
+    /** WhatsApp's agent chats (ADR 0281): the poller's and the linking route's deps. */
+    whatsapp,
+    /** Instagram's direct messages (ADR 0283): the webhook's and the token refresh's deps; null when off. */
+    instagram,
     /** Awaited before the server serves (`ready()`), and the owner's routes read and change it. */
     gyroKey,
     /** Likewise: the server's GitHub App (ADR 0156). */

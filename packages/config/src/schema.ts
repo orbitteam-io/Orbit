@@ -1382,6 +1382,61 @@ export const envVars = {
     section: "Chat surfaces",
     example: "you@example.com",
   },
+  WHATSAPP_AGENTS: {
+    schema: z
+      .stringbool()
+      .transform((on) => (on ? "on" : "off") as "on" | "off")
+      .default("off"),
+    description:
+      "`on`: people may talk to their workspace's assistant from WhatsApp (ADR 0281). Each person creates an agent in WhatsApp (Settings › Agents), pastes its API key in Orbit, and this server polls `https://api.whatsapp.com/agent/v1` with it (an outbound call, no public URL needed) and sends the assistant's replies back. The keys are sealed with the server's key wrapper. Independent of `SURFACE_BRIDGE_TOKEN`. Off (default): no WhatsApp row in the apps and nothing is called.",
+    section: "Chat surfaces",
+  },
+  INSTAGRAM_ACCESS_TOKEN: {
+    schema: z.string().trim().min(20).optional(),
+    description:
+      "People may talk to their workspace's assistant by direct message to this server's Instagram account (ADR 0283). The access token of that professional account: with Unified login (`INSTAGRAM_ACCOUNT_ID` set) the system-user token of the app's Instagram API setup, with `instagram_basic` and `instagram_manage_messages`, which never expires; with Instagram login the long-lived token, with `instagram_business_basic` and `instagram_business_manage_messages`, which the server refreshes before its 60 days run out and keeps sealed (a new value here starts over from it). On only with `INSTAGRAM_APP_SECRET`, `INSTAGRAM_VERIFY_TOKEN` and `INSTAGRAM_USERNAME`. Meta sends messages to `<PUBLIC_URL>/api/webhooks/instagram`. Unset (default): no Instagram row in the apps.",
+    section: "Chat surfaces",
+    example: "IGAA…",
+    secret: true,
+  },
+  INSTAGRAM_APP_SECRET: {
+    schema: z.string().trim().min(16).optional(),
+    description:
+      "The Meta app's secret (App settings › Basic; with Instagram login, the Instagram app secret of its API setup): checks the signature of every message Meta sends to `/api/webhooks/instagram`. Only with `INSTAGRAM_ACCESS_TOKEN`.",
+    section: "Chat surfaces",
+    example: "<the app's Instagram app secret>",
+    secret: true,
+  },
+  INSTAGRAM_VERIFY_TOKEN: {
+    schema: z.string().trim().min(16).optional(),
+    description:
+      "A secret you choose and type in the Meta app's webhook settings too: Meta sends it once when the webhook is set up, and this server answers only to it. Only with `INSTAGRAM_ACCESS_TOKEN`.",
+    section: "Chat surfaces",
+    example: "<output of openssl rand -hex 24>",
+    secret: true,
+  },
+  INSTAGRAM_USERNAME: {
+    schema: z
+      .string()
+      .trim()
+      .regex(/^[A-Za-z0-9._]{1,30}$/, "must be an Instagram username, without @")
+      .optional(),
+    description:
+      "The Instagram username of that account, without @: the apps open `https://ig.me/m/<username>` with the person's linking code. Only with `INSTAGRAM_ACCESS_TOKEN`.",
+    section: "Chat surfaces",
+    example: "orbitteam",
+  },
+  INSTAGRAM_ACCOUNT_ID: {
+    schema: z
+      .string()
+      .trim()
+      .regex(/^\d{1,32}$/, "must be the account's Instagram id, digits only")
+      .optional(),
+    description:
+      "Set for a Meta app on Unified login (every app made since late 2026): the Instagram id of that account, shown where the app's Instagram API setup lists it. The server then calls `graph.facebook.com` with `INSTAGRAM_ACCESS_TOKEN` as the system-user token, which never expires, and refreshes nothing. Unset (default): Instagram login on `graph.instagram.com`. Only with `INSTAGRAM_ACCESS_TOKEN`.",
+    section: "Chat surfaces",
+    example: "17841400000000000",
+  },
   SUPPORT_EMAIL: {
     schema: z.email().optional(),
     description:

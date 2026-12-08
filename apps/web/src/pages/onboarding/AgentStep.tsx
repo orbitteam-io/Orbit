@@ -1,10 +1,18 @@
 import type { ConnectorDef, FirstAgentOption, MailAccount, Routine } from "@cyryx-orbit/client";
-import { useCatalog, useConnections, useCustomServers, useMailAccounts, useRoutines } from "@cyryx-orbit/client";
+import {
+  useCatalog,
+  useConnections,
+  useCustomServers,
+  useMailAccounts,
+  useMailProviders,
+  useRoutines,
+} from "@cyryx-orbit/client";
 import { connectRoutineName, connectRoutineOf } from "@cyryx-orbit/client/lib/connect-routines";
 import { connectedIds, connectedItems } from "@cyryx-orbit/client/lib/connected";
 import { CUSTOM_LOOK, FIRST_AREAS, type FirstArea, MAILBOX_APP } from "@cyryx-orbit/client/lib/first-areas";
 import { toYmd } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
+import { choiceOf, mailWay } from "@cyryx-orbit/client/lib/mail";
 import { connectorName } from "@cyryx-orbit/client/lib/scopes";
 import { Button, Field, Icon, Input, Locked, normalizeAppearance, Textarea } from "@cyryx-orbit/ui";
 import { type ReactNode, useEffect, useRef, useState } from "react";
@@ -107,6 +115,8 @@ export function AgentStep({
   const connections = useConnections(orgId);
   const servers = useCustomServers(orgId);
   const mail = useMailAccounts(orgId);
+  // Gmail is listed only where this server can connect it (one click, or an app password): never a Connect that fails.
+  const gmailWay = mailWay(useMailProviders(orgId).data, "gmail");
   const routines = useRoutines(orgId);
   const def = area && area !== "custom" ? FIRST_AREAS[area] : null;
   const custom = area === "custom";
@@ -136,12 +146,14 @@ export function AgentStep({
   const suggested = custom
     ? []
     : own.length === 0
-      ? [MAILBOX, ...MOST_USED.flatMap((id) => available.find((d) => d.id === id) ?? []).map(asApp)].slice(
-          0,
-          SUGGESTED_MAX,
-        )
+      ? [
+          ...(gmailWay ? [MAILBOX] : []),
+          ...MOST_USED.flatMap((id) => available.find((d) => d.id === id) ?? []).map(asApp),
+        ].slice(0, SUGGESTED_MAX)
       : own;
-  const rows = [...suggested, ...picked.filter((p) => !suggested.some((r) => r.id === p.id))];
+  const rows = [...suggested, ...picked.filter((p) => !suggested.some((r) => r.id === p.id))].filter(
+    (app) => !app.mailbox || gmailWay !== null,
+  );
   const add = (app: AreaApp) => setPicked((now) => (now.some((p) => p.id === app.id) ? now : [...now, app]));
   // "Search apps" leads with a few known apps' marks, none of the ones already listed.
   const stack = STACK.flatMap((id) => available.find((d) => d.id === id) ?? [])
@@ -157,7 +169,7 @@ export function AgentStep({
   // What is connected here, by app: its newest connection, or the person's Gmail.
   const connectedOf = (app: AreaApp): { account: string } | null => {
     if (app.mailbox) {
-      const box = (mail.data ?? []).find((m: MailAccount) => m.provider === "gmail");
+      const box = (mail.data ?? []).find((m: MailAccount) => choiceOf(m) === "gmail");
       return box ? { account: box.address } : null;
     }
     const item = items.filter((i) => i.def?.id === app.id).at(-1);
