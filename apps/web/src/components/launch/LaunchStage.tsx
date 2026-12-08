@@ -79,6 +79,7 @@ export function LaunchStage({
 }) {
   const pointer = usePointer();
   const stage = useRef<HTMLDivElement>(null);
+  const root = useRef<HTMLDivElement>(null);
   const bodies = useRef<(HTMLSpanElement | null)[]>([]);
   const ships = useRef<(HTMLSpanElement | null)[]>([]);
   const shown = riders.slice(0, CREW);
@@ -108,19 +109,39 @@ export function LaunchStage({
       el.style.setProperty("--lean-y", `${(p.y * 8).toFixed(2)}px`);
       // The formation: a shallow arc along the foot of the screen, under the question, the middle lowest and largest.
       const narrow = w < 720;
-      const gap = Math.min(narrow ? 64 : 104, w / (narrow ? 5.6 : 8));
-      const base = Math.max(h * 0.86, h - (narrow ? 58 : 74));
+      // Large enough to read as characters, smaller on a short screen.
+      const fit = Math.min(1, Math.max(0.72, h / 880));
+      let lead = (narrow ? 0.95 : 1.45) * fit;
+      let gap = Math.min(narrow ? 84 : 176, w / (narrow ? 5.2 : 7.6)) * (narrow ? 1 : fit);
+      let base = h - (narrow ? 14 : 22) - 68 * lead;
+      // Never over the question: when its card reaches down to the crew, the crew stands in two wings beside it,
+      // and where no wing fits (a phone's sign-in) it steps out of view.
+      const box = root.current?.querySelector(".ls-glass, .onbx")?.getBoundingClientRect();
+      const top = el.getBoundingClientRect();
+      const cardBottom = box ? box.bottom - top.top : 0;
+      const wings = !!box && cardBottom + 12 > base - 62 * lead;
       const crew = [...bodies.current.slice(0, shown.length), ...ships.current.slice(0, fleet.length)];
+      if (wings && box) {
+        lead = 1.2 * fit;
+        gap = 150 * fit;
+        base = h - 22 - 62 * lead;
+      }
+      const [innerLeft, innerRight] = box ? [box.left - top.left - 24, box.right - top.left + 24] : [w / 2, w / 2];
       crew.forEach((b, k) => {
         if (!b) return;
         const at = slotOf(k);
-        const hidden = narrow && k >= CREW_NARROW;
+        const row = wings ? Math.floor(k / 2) : Math.abs(at);
+        const x = wings
+          ? k % 2 === 0
+            ? innerLeft - gap * (row + 0.5)
+            : innerRight + gap * (row + 0.5)
+          : w / 2 + at * gap;
+        const hidden = wings ? x < gap * 0.45 || x > w - gap * 0.45 : narrow && k >= CREW_NARROW;
         b.style.display = hidden ? "none" : "";
-        const x = w / 2 + at * gap + p.x * 10;
-        const y = base - Math.abs(at) ** 1.6 * (narrow ? 4 : 7) + Math.sin(t * 1.1 + k * 0.9) * 3 + p.y * 6;
-        const tilt = Math.sin(t * 0.7 + k * 1.3) * 3 - at * 1.5;
-        const size = (k === 0 ? 1 : 0.8 - Math.min(Math.abs(at), 3) * 0.04) * (narrow ? 0.66 : 0.9);
-        b.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${tilt.toFixed(2)}deg) scale(${size.toFixed(3)})`;
+        const y = base - row ** 1.6 * (narrow ? 5 : 10) * fit + Math.sin(t * 1.1 + k * 0.9) * 4 + p.y * 6;
+        const tilt = Math.sin(t * 0.7 + k * 1.3) * 3 - (wings ? (k % 2 === 0 ? -row - 1 : row + 1) : at) * 1.5;
+        const size = lead * (k === 0 ? 1 : 0.84 - Math.min(row, 3) * 0.05);
+        b.style.transform = `translate(${(x + p.x * 10).toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) rotate(${tilt.toFixed(2)}deg) scale(${size.toFixed(3)})`;
       });
       if (!calm) raf = requestAnimationFrame(place);
     };
@@ -153,7 +174,6 @@ export function LaunchStage({
     steps.current = step;
     hop.current();
   }, [step]);
-  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = root.current;
     if (!el) return;
