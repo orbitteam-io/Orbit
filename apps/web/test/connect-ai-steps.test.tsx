@@ -1444,6 +1444,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
       paired: true,
       machine: {
         id: "managed_1",
+        name: "Computador da Acme",
         kind: "managed",
         online: true,
         cliFetch: { codex: { state: "fetching", version: "0.98.0", done: 45, total: 100 } },
@@ -1453,7 +1454,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     await choose("ChatGPT");
     const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
     expect(panel.querySelector(".cli-trip")).not.toBeNull();
-    expect(panel.textContent).toContain("45%");
+    expect(panel.textContent).toContain("Preparando o Codex no computador da Acme… 45%");
     expect(panel.textContent).not.toContain("Isto muda sozinho");
     expect(within(panel).getByRole("button", { name: "Usar uma chave de API agora" })).toBeTruthy();
   });

@@ -305,7 +305,7 @@ export function AppPasswordHelp({ url, name, gmail }: { url: string | null; name
       {url && /^https:\/\//.test(url) && (
         <a className="ac-link small mail-howto__link" href={url} target="_blank" rel="noreferrer noopener">
           <Icon name="external" size={14} />
-          {t("mail.openPage", { name })}
+          {gmail ? t("mail.gmailOpenPage") : t("mail.openPage", { name })}
         </a>
       )}
     </div>

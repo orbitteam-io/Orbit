@@ -16847,6 +16847,7 @@
       "3": "Saisis « Orbit » comme nom et clique sur Créer.",
       "4": "Copie les 16 lettres affichées par Google et colle-les ici."
     },
+    "gmailOpenPage": "Ouvrir la page des mots de passe d’application de Google",
     "unavailable": "{{name}} ne peut pas encore être connecté dans cet espace de travail. Tu peux connecter Gmail, iCloud ou une autre adresse avec un mot de passe d’application.",
     "openPage": "Ouvrir la page {{name}}",
     "dedicated": "Astuce : préférez une adresse e-mail réservée aux agents.",

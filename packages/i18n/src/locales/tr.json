@@ -16199,6 +16199,7 @@
       "3": "Ad olarak “Orbit” yaz ve Oluştur’a tıkla.",
       "4": "Google’ın gösterdiği 16 harfi kopyala ve buraya yapıştır."
     },
+    "gmailOpenPage": "Google’ın uygulama şifreleri sayfasını aç",
     "unavailable": "{{name}} bu çalışma alanında henüz bağlanamıyor. Bunun yerine Gmail, iCloud veya başka bir e-postayı uygulama şifresiyle bağlayabilirsin.",
     "openPage": "{{name}} sayfasını aç",
     "dedicated": "İpucu: yalnızca ajanlar için ayrı bir e-posta tercih edin.",

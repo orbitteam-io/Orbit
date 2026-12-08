@@ -15719,6 +15719,7 @@
       "3": "名称输入“Orbit”，然后点击“创建”。",
       "4": "复制 Google 显示的 16 个字母，粘贴到这里。"
     },
+    "gmailOpenPage": "打开 Google 的应用专用密码页面",
     "unavailable": "此工作区暂时无法连接 {{name}}。你可以改用应用专用密码连接 Gmail、iCloud 或其他邮箱。",
     "openPage": "打开 {{name}} 页面",
     "dedicated": "提示：最好使用一个专供智能体的邮箱。",

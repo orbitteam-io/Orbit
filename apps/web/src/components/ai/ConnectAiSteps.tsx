@@ -1843,7 +1843,11 @@ function GateWait({
     // its sky with how far it is, what it is and that this step unlocks by itself; a failure says why, with Try again.
     wait = (
       <>
-        <CliFetchLine machine={withFetchStarted(row, CLI_OF_BRAIN[kind])} cli={CLI_OF_BRAIN[kind]} />
+        <CliFetchLine
+          machine={withFetchStarted(row, CLI_OF_BRAIN[kind])}
+          cli={CLI_OF_BRAIN[kind]}
+          computer={computer}
+        />
         {useKey}
       </>
     );

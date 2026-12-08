@@ -39930,6 +39930,9 @@
   "mail.gmailStep.4": {
     "value": "Copy the 16 letters Google shows and paste them here."
   },
+  "mail.gmailOpenPage": {
+    "value": "Open Google's app passwords page"
+  },
   "mail.unavailable": {
     "value": "{{name}} can't be connected in this workspace yet. You can connect Gmail, iCloud or another email with an app password instead."
   },

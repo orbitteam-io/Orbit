@@ -16889,6 +16889,7 @@ export const en = {
       "3": "Type “Orbit” as the name and click Create.",
       "4": "Copy the 16 letters Google shows and paste them here.",
     },
+    gmailOpenPage: "Open Google's app passwords page",
     /** A mailbox card this server can't connect, opened from an old link: never an error after a click. */
     unavailable:
       "{{name}} can't be connected in this workspace yet. You can connect Gmail, iCloud or another email with an app password instead.",

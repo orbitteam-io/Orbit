@@ -16768,6 +16768,7 @@
       "3": "Escribe “Orbit” como nombre y haz clic en Crear.",
       "4": "Copia las 16 letras que muestra Google y pégalas aquí."
     },
+    "gmailOpenPage": "Abrir la página de contraseñas de aplicación de Google",
     "unavailable": "Todavía no se puede conectar {{name}} en este espacio de trabajo. Puedes conectar Gmail, iCloud u otro correo con una contraseña de aplicación.",
     "openPage": "Abrir la página de {{name}}",
     "dedicated": "Consejo: mejor usa un correo solo para los agentes.",
