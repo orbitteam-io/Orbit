@@ -36,9 +36,9 @@ import { useQuery } from "@tanstack/react-query";
 import { Link, useMatchRoute, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { useOrg } from "@/components/org-context";
 import { PlanMoveButtons, PlanMoveHow } from "@/components/PlanMove";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -277,7 +277,7 @@ export function ClosedScreen({
     <AuthShell languages={false}>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="Orbit" size="lg" />
+          <OrbitHost name="Orbit" size="lg" />
           <div className="auth__bubble">
             <h1 className="auth__title">{title}</h1>
             <p className="auth__lead">

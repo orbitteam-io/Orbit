@@ -242,7 +242,7 @@ export function sceneTeam<A extends { id: string }>(agents: readonly A[], lead: 
  */
 export const RIGHT_HAND_DEFAULT = {
   name: "Kepler",
-  appearance: { color: "teal", eyes: "happy", accessory: "armilla" },
+  appearance: { color: "teal", eyes: "happy", accessory: "armilla", navigator: true },
 } as const;
 
 /** Where its name comes from (the astronomer) is told only while it keeps that name: a renamed one has another story. */

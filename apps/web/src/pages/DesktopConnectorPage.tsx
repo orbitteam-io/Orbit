@@ -4,8 +4,8 @@ import { safeRedirect } from "@cyryx-orbit/client/lib/guards";
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { DESKTOP_MAIL_STATE } from "@/lib/desktop";
 import { useToast } from "@/lib/toast";
 
@@ -74,7 +74,7 @@ export function DesktopConnectorPage({
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="Orbit" size="lg" state="writing" />
+          <OrbitHost name="Orbit" size="lg" state="writing" />
           <div className="auth__bubble" aria-live="polite">
             <h1 className="auth__title">{t("auth.desktop.connecting")}</h1>
           </div>

@@ -2,17 +2,25 @@
  * The painted Orbis (ADR 0280): every agent is one of seven painted worlds with a black glass face and two luminous
  * eyes, the same art as the site. The body is one picture; each eye is its own sprite on top, so the live loop
  * (live.ts) keeps every behaviour it had: the eyes blink, glance, change face, close in sleep and follow the gaze,
- * and the body breathes and hops. Nothing of the earlier drawn Orbis is drawn on a painting (no satellite, accessory,
- * drawn hearts or glints): every Orbi is the painting alone. The pictures are served by the web app (`/orbis/*`).
+ * and the body breathes and hops. The agent's look still makes it its own (addendum of 2026-12-08): its world picks the
+ * painted body, its color tints that body to its exact hue, its eyes set how its eyes rest and its accessory is worn
+ * over the painting; Kepler's painting is Kepler's alone. The pictures are served by the web app (`/orbis/*`).
  * While they load the square stays empty (`drawOrbi`); only where no painting can ever come (tests, a worker, a
  * picture that failed) does the drawn planet stand in.
  */
 import type { Pose } from "./engine.js";
-import { type AgentColorName, bodyFrame, gradientOf, idlePose, mixHex } from "./engine.js";
-import { type OrbiName, orbiOf } from "./orbi-of.js";
+import {
+  type AgentColorName,
+  bodyFrame,
+  drawAccessory,
+  gradientOf,
+  hexToHsv,
+  idlePose,
+  isHexColor,
+  mixHex,
+} from "./engine.js";
 
-export { type OrbiName, orbiOf };
-
+export type OrbiName = "kepler" | "argo" | "vega" | "lyra" | "orion" | "nova" | "cosmo";
 export const ORBI_NAMES: readonly OrbiName[] = ["kepler", "argo", "vega", "lyra", "orion", "nova", "cosmo"];
 
 /**
@@ -93,6 +101,125 @@ export const ORBI_GLOW: Record<OrbiName, string> = {
 };
 
 /**
+ * What picks and tints a painting: an agent's look, or its color alone. `navigator` marks Kepler (the workspace's right
+ * hand): its painting is never anyone else's.
+ */
+export interface OrbiLook {
+  color?: string | readonly [string, string];
+  world?: string;
+  eyes?: string;
+  accessory?: string;
+  navigator?: boolean;
+}
+type LookArg = string | readonly [string, string] | OrbiLook | undefined;
+const lookOf = (v: LookArg): OrbiLook =>
+  v && typeof v === "object" && !Array.isArray(v) ? (v as OrbiLook) : { color: v as OrbiLook["color"] };
+
+/** The body each preset color starts from when its look names no world. Kepler's is never one of them. */
+const OF_COLOR: Record<string, OrbiName> = {
+  teal: "argo",
+  sky: "argo",
+  violet: "vega",
+  green: "lyra",
+  indigo: "orion",
+  rose: "nova",
+  amber: "nova",
+  graphite: "cosmo",
+};
+
+/** The body each world wears: the 22 worlds spread over the six paintings that are not Kepler's. */
+const OF_WORLD: Record<string, OrbiName> = {
+  ring: "argo",
+  bands: "vega",
+  moon: "cosmo",
+  ice: "lyra",
+  giant: "orion",
+  twin: "nova",
+  ocean: "argo",
+  lava: "nova",
+  desert: "nova",
+  storm: "argo",
+  crystal: "lyra",
+  double: "orion",
+  swirl: "vega",
+  spots: "lyra",
+  clouds: "argo",
+  volcano: "nova",
+  canyon: "cosmo",
+  halo: "vega",
+  comet: "orion",
+  asteroid: "cosmo",
+  pearl: "lyra",
+  nebula: "vega",
+};
+
+/** Each painting's own hue (cosmo is grey and takes none): a tint turns it from there to the look's color. */
+const NATIVE_HUE: Record<OrbiName, number | null> = {
+  kepler: 173,
+  argo: 222,
+  vega: 282,
+  lyra: 166,
+  orion: 248,
+  nova: 338,
+  cosmo: null,
+};
+
+/** The painting nearest a custom color, by hue (grey for an unsaturated one), among those that are not Kepler's. */
+const HUES: [number, OrbiName][] = [
+  [0, "nova"],
+  [166, "lyra"],
+  [222, "argo"],
+  [248, "orion"],
+  [282, "vega"],
+  [338, "nova"],
+  [360, "nova"],
+];
+
+/** Which painted Orbi an agent is: Kepler's own, its world's, or its color's. */
+export function orbiOf(v?: LookArg): OrbiName {
+  const look = lookOf(v);
+  if (look.navigator) return "kepler";
+  if (look.world && OF_WORLD[look.world]) return OF_WORLD[look.world]!;
+  const color = look.color;
+  if (!color || typeof color !== "string") return "argo";
+  const preset = OF_COLOR[color];
+  if (preset) return preset;
+  if (!isHexColor(color)) return "argo";
+  const [h, sat, val] = hexToHsv(color);
+  if (sat < 0.18 || val < 0.2) return "cosmo";
+  let best: OrbiName = "argo";
+  let gap = 999;
+  for (const [hue, name] of HUES) {
+    const d = Math.abs(h - hue);
+    if (d < gap) {
+      gap = d;
+      best = name;
+    }
+  }
+  return best;
+}
+
+/**
+ * The filter that turns a painting to the look's own color: the hue moved from the painting's to the color's exact
+ * one, so two colors never come out the same. None for Kepler, for a grey body or a grey color, or when they already
+ * match.
+ */
+export function orbiTint(v?: LookArg): string | null {
+  const look = lookOf(v);
+  const name = orbiOf(look);
+  const native = NATIVE_HUE[name];
+  if (native === null || !look.color || typeof look.color !== "string") return null;
+  const hex = isHexColor(look.color) ? look.color : gradientOf(look.color as AgentColorName)[0];
+  const [h, sat] = hexToHsv(hex);
+  if (sat < 0.15) return "saturate(0.15) brightness(1.08)";
+  let d = h - native;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  if (Math.abs(d) < 6) return null;
+  return `hue-rotate(${Math.round(d)}deg)`;
+}
+
+/**
  * Each Orbi's own ways at rest (ADR 0280): the faces it makes now and then, how often (seconds), and how it moves.
  * Kepler the navigator looks around, curious; Argo is cheerful and quick; Vega dreams in stars; Lyra is warm; Orion is
  * calm; Nova is playful and bouncy; Cosmo takes it easy. At work every Orbi is serious alike.
@@ -116,7 +243,7 @@ export const ORBI_WAYS: Record<OrbiName, OrbiWay> = {
 };
 
 /** The ways of the Orbi an agent's color draws. */
-export const orbiWayOf = (color?: string | readonly [string, string]): OrbiWay => ORBI_WAYS[orbiOf(color)];
+export const orbiWayOf = (look?: LookArg): OrbiWay => ORBI_WAYS[orbiOf(look)];
 
 /** At rest, in the Orbi's own ways (`ORBI_WAYS`): its faces, how often, how far it looks round, a bounce when glad. */
 export function restPose(t: number, seed: number, way: OrbiWay): Pose {
@@ -263,7 +390,7 @@ export function paintedSprites(name: OrbiName, size: PaintedSize = "s"): Sprites
  * Whether this color's painting is still on its way: the square then stays empty rather than showing the drawn planet
  * for a moment. False where no painting can come (no `Image` and no loader, or its pictures failed).
  */
-export function paintedPending(color?: string, size: PaintedSize = "s"): boolean {
+export function paintedPending(color?: LookArg, size: PaintedSize = "s"): boolean {
   const name = orbiOf(color);
   if (loader) return loader(name, size) === null;
   if (typeof Image !== "function") return false;
@@ -277,11 +404,7 @@ export function paintedPending(color?: string, size: PaintedSize = "s"): boolean
  * Resolves once these colors' paintings are in, or can't come, or after `ms`: a picture drawn once (an icon, the team
  * photo) waits for them so it never keeps an empty square or the drawn planet by mistake.
  */
-export function whenPainted(
-  colors: readonly (string | undefined)[],
-  size: PaintedSize = "s",
-  ms = 4000,
-): Promise<void> {
+export function whenPainted(colors: readonly LookArg[], size: PaintedSize = "s", ms = 4000): Promise<void> {
   const waiting = () => colors.some((c) => paintedPending(c, size));
   if (!waiting()) return Promise.resolve();
   return new Promise((resolve) => {
@@ -299,7 +422,7 @@ export function whenPainted(
 }
 
 /** Whether this color's painting is in: it carries its own glow, so the drawn halo stays off. */
-export function paintedReady(color?: string, size: PaintedSize = "s"): boolean {
+export function paintedReady(color?: LookArg, size: PaintedSize = "s"): boolean {
   return paintedSprites(orbiOf(color), size) !== null;
 }
 
@@ -373,6 +496,12 @@ const now = () => (typeof performance === "object" ? performance.now() : Date.no
 
 export interface PaintedOptions {
   color?: string;
+  /** The rest of the agent's look: its world picks the body, its eyes how they rest, its accessory is worn. */
+  world?: string;
+  eyes?: string;
+  accessory?: string;
+  /** Kepler (the right hand): its own painting, never tinted. */
+  navigator?: boolean;
   pose?: Pose;
   sleeping?: boolean;
   /** At work (thinking or writing): serious, the eyes level. */
@@ -392,7 +521,7 @@ export function drawPainted(
   s: number,
   o: PaintedOptions,
 ): boolean {
-  const name = orbiOf(o.color);
+  const name = orbiOf(o);
   // Past about 200 device pixels the large set keeps it sharp.
   const sprites = paintedSprites(name, o.size ?? (s > 200 ? "l" : "s")) ?? paintedSprites(name, "s");
   if (!sprites) return false;
@@ -413,11 +542,13 @@ export function drawPainted(
   ctx.translate(cx, y + s);
   ctx.scale(frame.sx, frame.sy);
   ctx.translate(-cx, -(y + s));
-  // Amber has no painting of its own: Nova's, turned to gold.
-  const gold = o.color === "amber" && "filter" in ctx;
-  if (gold) ctx.filter = "hue-rotate(38deg) saturate(1.15)";
+  // The body in the look's own color: its painting's hue turned to the color's exact one.
+  const tint = "filter" in ctx ? orbiTint(o) : null;
+  if (tint) ctx.filter = tint;
   ctx.drawImage(sprites.body, left, top, w, h);
-  const { lid, squint, widen, cheek, face } = eyeLids(pose, o.sleeping === true, o.working === true);
+  if (tint) ctx.filter = "none";
+  const lids = restingEyes(eyeLids(pose, o.sleeping === true, o.working === true), o.eyes, pose);
+  const { lid, squint, widen, cheek, face } = lids;
   const [tx, ty] = pose.turn ?? [0, 0];
   const [lx, ly] = pose.look ?? [0, 0];
   const dx = (tx * 0.03 + lx * 0.25) * s;
@@ -473,9 +604,35 @@ export function drawPainted(
     ctx.drawImage(img, -ew / 2, -eh * 0.55, ew, eh);
     ctx.restore();
   });
-  if (gold) ctx.filter = "none";
+  // What it wears (the look's accessory), on the body's own 16-cell grid, as the drawn planet wore it.
+  if (o.accessory && o.accessory !== "none") {
+    ctx.save();
+    ctx.translate(x, y);
+    drawAccessory(ctx, s, o.accessory, frame, now(), o.working === true);
+    ctx.restore();
+  }
   ctx.restore();
   return true;
+}
+
+/**
+ * How the look's eyes rest when no reaction holds them (round as painted): wide a little larger, dots a little
+ * smaller, sleepy half shut, happy with the glad cheek. A reaction's own face from the sheet always wins.
+ */
+function restingEyes(l: Lids, eyes: string | undefined, pose: Pose): Lids {
+  if (!eyes || eyes === "round" || l.face || pose.blink) return l;
+  switch (eyes) {
+    case "wide":
+      return { ...l, widen: l.widen * 1.14 };
+    case "dots":
+      return { ...l, widen: l.widen * 0.76 };
+    case "sleepy":
+      return { ...l, lid: [Math.min(l.lid[0], 0.58), Math.min(l.lid[1], 0.58)] };
+    case "happy":
+      return { ...l, cheek: Math.max(l.cheek, 0.75) };
+    default:
+      return l;
+  }
 }
 
 /**

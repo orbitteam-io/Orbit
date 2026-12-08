@@ -43,12 +43,12 @@ async function scene(px: number, look: AgentAppearance) {
   const g = c.getContext("2d");
   if (!g) return c;
   const size = px > 200 ? "l" : "s";
-  await whenPainted([look.color], size);
-  if (paintedReady(look.color, size)) {
+  await whenPainted([look], size);
+  if (paintedReady(look, size)) {
     paintedTile(g, px, look.color);
     const inner = px * 0.8;
     drawPainted(g, (px - inner) / 2, (px - inner) / 2, inner, {
-      color: look.color,
+      ...look,
       pose: { expression: "happy" },
       size,
     });
@@ -81,13 +81,13 @@ export function agentFavicon(look: AgentAppearance, N: 16 | 32 = 32) {
   g.roundRect(0, 0, N, N, N === 16 ? 3.5 : 7);
   // Its painting once it is in (the app asks again when it comes): drawn four times larger, then shrunk, so the eyes
   // stay bright at 16 or 32.
-  if (paintedReady(look.color)) {
+  if (paintedReady(look)) {
     g.clip();
     const big = canvas(N * 4);
     const b = big.getContext("2d");
     if (b) {
       paintedTile(b, N * 4, look.color);
-      drawPainted(b, 0, 0, N * 4, { color: look.color, pose: { expression: "happy" } });
+      drawPainted(b, 0, 0, N * 4, { ...look, pose: { expression: "happy" } });
       g.imageSmoothingEnabled = true;
       g.imageSmoothingQuality = "high";
       g.drawImage(big, 0, 0, N, N);

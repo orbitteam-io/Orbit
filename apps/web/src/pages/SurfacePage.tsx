@@ -10,8 +10,8 @@ import { PIN_SHAPE, pinChosen, pinMismatch } from "@cyryx-orbit/client/lib/surfa
 import { Button, Icon, Locked } from "@cyryx-orbit/ui";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { PinFields } from "@/components/PinFields";
 
 /**
@@ -33,7 +33,7 @@ export function SurfacePage({ token }: { token?: string }) {
       <AuthShell>
         <div className="auth__form">
           <header className="auth__ask">
-            <AgentAvatar name="Orbit" size="lg" state="writing" />
+            <OrbitHost name="Orbit" size="lg" state="writing" />
             <div className="auth__bubble" aria-live="polite">
               <h1 className="auth__title">{t("surface.page.opening")}</h1>
             </div>
@@ -84,7 +84,7 @@ function SetFirst({ token, view }: { token: string; view: Page }) {
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="Orbit" size="lg" state={busy ? "writing" : undefined} />
+          <OrbitHost name="Orbit" size="lg" state={busy ? "writing" : undefined} />
           <div className="auth__bubble" aria-live="polite">
             <h1 className="auth__title">{t("surface.page.setFirst")}</h1>
             <p className="auth__lead">{t(lead, { surface: view.surface })}</p>
@@ -135,7 +135,7 @@ function Said({ title, lead, happy }: { title: string; lead: string; happy?: boo
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="Orbit" size="lg" expression={happy ? "happy" : undefined} />
+          <OrbitHost name="Orbit" size="lg" expression={happy ? "happy" : undefined} />
           <div className="auth__bubble" key={title} aria-live="polite">
             <h1 className="auth__title">{title}</h1>
             <p className="auth__lead">{lead}</p>
@@ -187,7 +187,7 @@ function Confirm({ token, view, title, onUnset }: { token: string; view: Page; t
     <AuthShell>
       <form className="auth__form" onSubmit={approve} noValidate>
         <header className="auth__ask">
-          <AgentAvatar
+          <OrbitHost
             name="Orbit"
             size="lg"
             state={busy ? "writing" : undefined}

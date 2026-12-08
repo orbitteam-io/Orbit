@@ -6,8 +6,8 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { type FormEvent, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { prepareBurst } from "@/components/Sky";
 import { NameHint, PasswordHelp } from "@/pages/AuthPage";
 
@@ -64,7 +64,7 @@ export function OwnerPage({ claim }: { claim: string | null }) {
     <AuthShell>
       <form className="auth__form" onSubmit={submit} noValidate>
         <header className="auth__ask" ref={header} data-burst>
-          <AgentAvatar name="Orbit" size="lg" state={pending ? "writing" : undefined} />
+          <OrbitHost name="Orbit" size="lg" state={pending ? "writing" : undefined} />
           <div className="auth__bubble" key={problem ?? "form"} aria-live="polite">
             <h1 className="auth__title">{title}</h1>
             <p className="auth__lead">{lead}</p>

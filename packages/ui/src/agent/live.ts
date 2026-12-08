@@ -62,6 +62,19 @@ export interface LiveAgent {
     moodKey?: string;
     /** Stands in its tile: its own pixel sky fills the box and the agent stands inside it. */
     framed?: boolean;
+    /** Kepler, the right hand: its own painting, which no other agent wears. */
+    navigator?: boolean;
+  };
+}
+
+/** What a painting reads of a live look: everything that makes the agent its own. */
+function paintedLook(look: ReturnType<LiveAgent["look"]>) {
+  return {
+    color: typeof look.color === "string" ? look.color : undefined,
+    world: look.world,
+    eyes: typeof look.eyes === "string" ? look.eyes : undefined,
+    accessory: look.accessory,
+    navigator: look.navigator,
   };
 }
 
@@ -339,14 +352,7 @@ function poseFor(agent: LiveAgent, t: number, gazing: boolean, still: boolean): 
   const a = agent.look();
   const m = momentOf(agent, a.state);
   const now = clock() / 1000;
-  const pose = contextPose(
-    m,
-    now - m.at,
-    t,
-    a.seed,
-    still,
-    orbiWayOf(typeof a.color === "string" ? a.color : undefined),
-  );
+  const pose = contextPose(m, now - m.at, t, a.seed, still, orbiWayOf(paintedLook(a)));
   if (a.expression) pose.expression = a.expression;
   if (still || a.state !== "idle") return pose;
   // Just finished: glad for a moment while the sparks fly.
@@ -425,7 +431,7 @@ export function drawLive(agent: LiveAgent, t: number) {
     y,
     s,
     {
-      color: typeof look.color === "string" ? look.color : undefined,
+      ...paintedLook(look),
       pose,
       sleeping: look.state === "sleeping",
       working: look.state === "thinking" || look.state === "writing",
@@ -521,8 +527,9 @@ function drawFramed(
   ctx.clearRect(0, 0, s, s);
   const look = agent.look();
   const color = typeof look.color === "string" ? look.color : undefined;
+  const painted = paintedLook(look);
   const { pose, hop } = livePose(agent, t, still);
-  if (paintedReady(color) || paintedPending(color)) {
+  if (paintedReady(painted) || paintedPending(painted)) {
     // A painted Orbi's tile is a smooth night in its own light (the pixel sky belongs to the drawn planet), and the
     // painting fills it, with no accessory or satellite.
     paintedTile(ctx, s, color);
@@ -530,7 +537,7 @@ function drawFramed(
     const x = (s - inner) / 2;
     const y = (s - inner) / 2;
     drawPainted(ctx, x, y - hop * inner, inner, {
-      color,
+      ...painted,
       pose,
       sleeping: look.state === "sleeping",
       working: look.state === "thinking" || look.state === "writing",

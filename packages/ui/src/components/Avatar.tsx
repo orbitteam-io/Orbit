@@ -60,6 +60,8 @@ export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
    * page's own sky.
    */
   framed?: boolean;
+  /** Agents only: this is the workspace's navigator, Kepler, whose painting no other agent wears (ADR 0280). */
+  navigator?: boolean;
 }
 
 /** A steady number per name, so agents next to each other move out of step. */
@@ -81,6 +83,7 @@ function AgentBody({
   reactionKey,
   moodKey,
   framed,
+  navigator,
 }: {
   appearance: AgentAppearance | undefined;
   state: AgentState;
@@ -89,6 +92,7 @@ function AgentBody({
   reactionKey?: string;
   moodKey?: string;
   framed: boolean;
+  navigator?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const look = useRef<ReturnType<LiveAgent["look"]>>({ state, seed: 0 });
@@ -97,6 +101,7 @@ function AgentBody({
     eyes: appearance?.eyes,
     accessory: appearance?.accessory && appearance.accessory !== "none" ? appearance.accessory : undefined,
     world: appearance?.world,
+    navigator: navigator ?? appearance?.navigator,
     state,
     expression,
     seed: seedOf(name),
@@ -119,13 +124,13 @@ function AgentBody({
   }, []);
   // The loop stands still (reduced motion, nothing moving): a new look (or face) is drawn at once, and an agent that
   // starts working starts the loop.
-  const { color, eyes, accessory } = look.current;
+  const { color, eyes, accessory, world, navigator: nav } = look.current;
   // biome-ignore lint/correctness/useExhaustiveDependencies: redraw when what is drawn changes
   useLayoutEffect(() => {
     if (!live.current) return;
     drawLive(live.current, typeof performance === "object" ? performance.now() / 1000 : 0);
     wakeLiveAgents();
-  }, [color, eyes, accessory, state, expression, framed]);
+  }, [color, eyes, accessory, world, nav, state, expression, framed]);
   return <canvas className="ac-avatar__canvas" ref={canvas} />;
 }
 
@@ -153,6 +158,7 @@ export function Avatar({
   reactionKey,
   moodKey,
   framed,
+  navigator,
   className,
   style,
   ...rest
@@ -194,6 +200,7 @@ export function Avatar({
           reactionKey={reactionKey}
           moodKey={moodKey}
           framed={tile}
+          navigator={navigator}
         />
       ) : portrait ? (
         <PersonPortrait recipe={portrait} />

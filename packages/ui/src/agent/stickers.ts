@@ -33,6 +33,8 @@ export interface StickerLook {
   color?: string;
   eyes?: string;
   accessory?: string;
+  world?: string;
+  navigator?: boolean;
 }
 
 /** The frame shown when nothing moves (reduced motion): a moment where every mood reads at a glance. */
@@ -188,7 +190,7 @@ export function drawSticker(ctx: Ctx2D, look: StickerLook, mood: StickerMood, t:
   ctx.fill();
   const accessory = look.accessory && look.accessory !== "none" ? look.accessory : undefined;
   // The agent's painted Orbi (ADR 0280), the drawn planet with its accessory only where no painting can come.
-  drawOrbi(ctx as unknown as CanvasRenderingContext2D, x0, y0, s, { color: look.color, pose }, () =>
+  drawOrbi(ctx as unknown as CanvasRenderingContext2D, x0, y0, s, { ...look, accessory, pose }, () =>
     drawAgent(ctx, x0, y0, s, {
       color: look.color as AgentColorName | undefined,
       eyes: look.eyes as EyeStyle | undefined,

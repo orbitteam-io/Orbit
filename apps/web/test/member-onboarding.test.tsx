@@ -137,12 +137,12 @@ describe("a member's onboarding (ADR 0264)", () => {
     await click(area("Marketing"), 20);
     expect(calls(state, "firstAgents.start")[0]?.args).toEqual([
       ORG_ID,
-      expect.objectContaining({ area: "marketing", name: "Gaia", replace: null }),
+      expect.objectContaining({ area: "marketing", name: "Nova", replace: null }),
     ]);
-    expect(heading()).toBe("Gaia, do marketing");
+    expect(heading()).toBe("Nova, do marketing");
     expect(eyebrow()).toBe("Passo 2 de 2 · O seu primeiro agente");
     await click(button(/^Continuar/), 24);
-    const gaia = state.agents.find((a) => a.name === "Gaia")?.id;
+    const gaia = state.agents.find((a) => a.name === "Nova")?.id;
     expect(calls(state, "firstAgents.keepDelivery").map((c) => c.args)).toEqual([[ORG_ID, gaia]]);
     expect(state.firstDelivery?.armedAt).toBeTruthy();
     // The workspace's AI answers for her: no AI step, straight to the conversation, on the wizard alone.
@@ -160,13 +160,13 @@ describe("a member's onboarding (ADR 0264)", () => {
     // Past the count: no step number over it.
     expect(eyebrow()).toBeUndefined();
     expect(lead()).toBe(
-      "A Gaia pensa com ela, sem custo a mais aqui. Assim que conectar, ela começa a primeira entrega.",
+      "A Nova pensa com ela, sem custo a mais aqui. Assim que conectar, ela começa a primeira entrega.",
     );
     expect(box().querySelector(".arrival-opts.ac-optlinks--flat")).not.toBeNull();
     await click(button("Conectar depois"), 6);
     const ask = screen().getByRole("dialog", { name: "Continuar sem uma IA?" });
     await click(within(ask).getByRole("button", { name: "Continuar sem IA" }), 16);
-    const gaia = state.agents.find((a) => a.name === "Gaia")?.id;
+    const gaia = state.agents.find((a) => a.name === "Nova")?.id;
     expect(r.router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${gaia}`);
     expect(r.landed.at(-1)?.arrival).toBe("beta");
   });
@@ -217,8 +217,8 @@ describe("a member's onboarding (ADR 0264)", () => {
     const mine = () =>
       state.agents.filter((a) => a.ownerUserId === "u-walter" && a.builtin !== "right_hand").map((a) => a.name);
     await click(area("Marketing"), 20);
-    expect(mine()).toEqual(["Gaia"]);
-    const gaia = state.agents.find((a) => a.name === "Gaia")?.id;
+    expect(mine()).toEqual(["Nova"]);
+    const gaia = state.agents.find((a) => a.name === "Nova")?.id;
     /** Back on the work step, Ask your AI, an AI picked, and its proposal `id` arriving. */
     const askAgain = async (id: string) => {
       await click(button("Voltar"), 8);
@@ -245,7 +245,7 @@ describe("a member's onboarding (ADR 0264)", () => {
     state.agents.push({
       ...(alya as FakeState["agents"][number]),
       id: "agent-ida",
-      name: "Ida",
+      name: "Vega",
       handle: "ida",
       ownerUserId: "u-walter",
       appearance: FIRST_AREAS.support.look,
@@ -260,7 +260,7 @@ describe("a member's onboarding (ADR 0264)", () => {
       rest: null,
     };
     await welcome(state);
-    expect(heading()).toBe("Ida, do atendimento");
+    expect(heading()).toBe("Vega, do atendimento");
     expect(eyebrow()).toBe("Passo 2 de 2 · O seu primeiro agente");
   });
 
@@ -282,20 +282,20 @@ describe("a member's onboarding (ADR 0264)", () => {
     await click(button(/^Continuar/), 24);
     expect(heading()).toBe(AI);
     await click(button("Agora não, entrar na Acme"), 16);
-    const gaia = state.agents.find((a) => a.name === "Gaia")?.id;
+    const gaia = state.agents.find((a) => a.name === "Nova")?.id;
     expect(r.router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${gaia}`);
     expect(r.landed.at(-1)?.arrival).toBe("beta");
   });
 
   test("opened again once their first delivery is armed: their DM, never the work or the agent's step", async () => {
-    /** Walter with Ida made on this page, her delivery armed (or gone). */
+    /** Walter with Vega made on this page, her delivery armed (or gone). */
     const withIda = (delivery: { armedAt: string | null; firedAt: string | null }) => {
       const state = joined();
       const alya = state.agents.find((a) => a.name === "Alya");
       state.agents.push({
         ...(alya as FakeState["agents"][number]),
         id: "agent-ida",
-        name: "Ida",
+        name: "Vega",
         handle: "ida",
         ownerUserId: "u-walter",
         appearance: FIRST_AREAS.support.look,
@@ -328,7 +328,7 @@ describe("a member's onboarding (ADR 0264)", () => {
       state.agents.push({
         ...(alya as FakeState["agents"][number]),
         id: "agent-ida",
-        name: "Ida",
+        name: "Vega",
         handle: "ida",
         ownerUserId: "u-walter",
         appearance: FIRST_AREAS.support.look,
@@ -347,7 +347,7 @@ describe("a member's onboarding (ADR 0264)", () => {
     await renderApp(`/welcome/${ORG_ID}`, { api });
     await settle(12);
     await click(area("Marketing"), 24);
-    expect(heading()).toBe("Ida, do atendimento");
+    expect(heading()).toBe("Vega, do atendimento");
     expect(document.querySelector(".ac-toasts")?.textContent ?? "").toBe("");
   });
 

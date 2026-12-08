@@ -47,3 +47,15 @@ The owner set the official Orbit logo: the painted graphite planet with its red 
 3. **The icons' framing.** The mark spans about three quarters of an icon, its planet a little left of and below the middle; the rising icons show the planet from the bottom right corner with its orbit across, never mirrored, since a mirrored mark is not the official one. The phone now ships the whole mark (`night`, as the web and desktop) instead of the rising one, so the installed app shows the logo itself; the rising icons stay among those a person may pick.
 
 Consequences: on Android the launcher entry moves from the rising icon's alias to the Night's, so a launcher may drop a shortcut pinned to the old one. Installed apps show the new icon once they update (the web on its next load, the desktop and the phone with their next release). The mark's flat shapes stay only where a single color is needed (the one-color logo and a workspace's tinted logo).
+
+## Addendum, 2026-12-08: each Orbi wears its whole look, Kepler's painting is the navigator's alone
+
+Context: the painting was picked by an agent's color alone, so the world, eyes and accessory an owner chose drew nothing, every world in the look editor showed the same Orbi, and any teal agent wore Kepler's painting (a first agent read as Kepler).
+
+Decision:
+
+1. **The look decides the painting.** The world picks the body (`OF_WORLD` in `packages/ui/src/agent/painted.ts` spreads the worlds over the six bodies that are not Kepler's), the color tints the painting from its own hue to the exact color (`orbiTint`; grey is desaturated), the eyes rest their own way (`restingEyes`) and the accessory is worn (the engine's `drawAccessory`). Only a look with neither world nor known color falls back to the color's body.
+2. **Kepler is the navigator's.** No color, world or custom color maps to Kepler's painting; only a look marked `navigator` does. The mark is drawn only, never stored: the apps set it for the right hand (`lookOf` on the web, `agentLook` on the phone, `RIGHT_HAND_DEFAULT`), and `normalizeAppearance` drops it before anything is saved. Kepler's own color still tints it.
+3. **Every new agent looks like no other.** `freshLook` gives a new agent a world and a color none of the workspace's agents wear while one is free, never teal (the navigator's) nor graphite.
+4. **Starter agents are Orbis.** The first areas' agents are named and painted as the Orbis (Vega, Orion, Cosmo, Nova, Argo, Lyra), each look carrying the world of its body. Agents already made keep their names and looks.
+5. **The launch stage.** The onboarding and the sign-in pages stand on one stage (`apps/web/src/components/launch/LaunchStage.tsx`): stars, a planet's horizon, the logo's red orbit with a station per step and the cast riding it; still under reduced motion. Pages that showed an anonymous Orbi as the host show the official mark (`OrbitHost`).

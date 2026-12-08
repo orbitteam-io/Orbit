@@ -65,7 +65,7 @@ const ORBITS = [
 const still = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /** The pointer from the window's centre (-0.5…0.5), eased, plus a slow drift so the scene breathes when nobody moves. */
-function usePointer() {
+export function usePointer() {
   const pointer = useRef({ x: 0, y: 0 });
   useEffect(() => {
     if (still()) return;
@@ -95,7 +95,7 @@ function usePointer() {
 }
 
 /** Three layers of stars that drift at their depth and twinkle, and now and then a shooting star. */
-function Stars({ pointer }: { pointer: MutableRefObject<{ x: number; y: number }> }) {
+export function Stars({ pointer }: { pointer: MutableRefObject<{ x: number; y: number }> }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current;

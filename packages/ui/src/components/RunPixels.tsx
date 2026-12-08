@@ -361,7 +361,7 @@ export function RunLane({
     const side = 9;
     const pose: Pose = { look: running ? [0, 0.05] : [0.04, 0], blink, writing: running };
     const [ax, ay] = [cx0 - side / 2, BASE - side + 0.5 - hop];
-    drawOrbi(ctx, ax, ay, side, { color, pose, working: running }, () =>
+    drawOrbi(ctx, ax, ay, side, { color, eyes, pose, working: running }, () =>
       drawAgent(ctx, ax, ay, side, { color: color as AgentColorName, eyes: eyes as EyeStyle, pose }),
     );
   }, true);

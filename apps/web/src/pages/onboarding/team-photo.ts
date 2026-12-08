@@ -255,7 +255,9 @@ function castSizes(others: number, lead: boolean) {
 function drawFace(g: Ctx, face: ShellFace, x: number, y: number, s: number) {
   const color = face.look?.color;
   const pose = { expression: "happy" as const };
-  drawOrbi(g, x, y, s, { color, pose }, () => drawAgent(g, x, y, s, { color, eyes: face.look?.eyes, pose, cells: 16 }));
+  drawOrbi(g, x, y, s, { ...face.look, color, pose }, () =>
+    drawAgent(g, x, y, s, { color, eyes: face.look?.eyes, pose, cells: 16 }),
+  );
 }
 
 /** The product's mark (`/logo-mark.png`, the official one): null where it can't load, and the name stands alone. */
@@ -356,7 +358,7 @@ export async function drawTeamPhoto(input: TeamPhotoInput): Promise<Blob> {
   const [mark] = await Promise.all([
     markImage(),
     whenPainted(
-      input.cast.map((f) => f.look?.color),
+      input.cast.map((f) => f.look ?? {}),
       "l",
     ),
   ]);

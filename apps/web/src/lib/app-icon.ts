@@ -76,8 +76,8 @@ function show(pick: AppIconPick) {
   if (link && link.getAttribute("href") !== href) link.setAttribute("href", href);
   window.dispatchEvent(new Event(CHANGE_EVENT));
   // An agent's painting still loading: the tab's icon is drawn again once it is in (ADR 0280).
-  if (typeof pick !== "string" && paintedPending(pick.agent.look.color))
-    void whenPainted([pick.agent.look.color]).then(() => {
+  if (typeof pick !== "string" && paintedPending(pick.agent.look))
+    void whenPainted([pick.agent.look]).then(() => {
       if (current === pick) show(pick);
     });
 }

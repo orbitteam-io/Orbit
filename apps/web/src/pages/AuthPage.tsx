@@ -33,9 +33,9 @@ import type { TFunction } from "i18next";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
 import { HostingSheet } from "@/components/HostingChoice";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { prepareBurst } from "@/components/Sky";
 import { LastUsed, lastSignIn, rememberSignIn, SocialButtons, useSocialProviders } from "@/components/SocialButtons";
 import { announceAccountChange } from "@/lib/accounts";
@@ -628,7 +628,7 @@ export function AuthPage({
     <AuthShell>
       <form className="auth__form" onSubmit={submit} noValidate>
         <header className="auth__ask" ref={header} data-burst>
-          <AgentAvatar
+          <OrbitHost
             name="Orbit"
             size="lg"
             state={pending || (step === "browser" && !browserExpired) ? "writing" : undefined}

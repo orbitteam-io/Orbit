@@ -1,8 +1,8 @@
 import { useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
 import { OpenAppButton, useBackToApp } from "@/components/BackToApp";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { desktopLinkIn } from "@/lib/desktop";
 
 /**
@@ -18,7 +18,7 @@ export function DesktopBackPage() {
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="Orbit" size="lg" expression={link ? "happy" : undefined} />
+          <OrbitHost name="Orbit" size="lg" expression={link ? "happy" : undefined} />
           <div className="auth__bubble" aria-live="polite">
             <h1 className="auth__title">{t(link ? "auth.desktop.back" : "auth.desktop.expired")}</h1>
           </div>

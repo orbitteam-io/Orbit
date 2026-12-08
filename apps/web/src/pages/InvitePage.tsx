@@ -56,6 +56,7 @@ import { publicOrigin } from "@/lib/public-origin";
 import { STORAGE_KEYS, sessionStore } from "@/lib/storage";
 import { NameHint, PasswordHelp, passwordHelp } from "@/pages/AuthPage";
 import "./invite.css";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 
 /**
  * An invitation's page (ADR 0090), in the sign-in's language: the workspace on top, its first agent asking one thing
@@ -185,7 +186,7 @@ function InviteScreen({
 /** The host: the workspace's first agent, as it looks there; the product's own face when it has none. */
 function Host({ agent, expression, busy }: { agent?: Agentish | null; expression?: Expression; busy?: boolean }) {
   const state = busy ? "writing" : undefined;
-  if (!agent) return <AgentAvatar name="Orbit" size="lg" expression={expression} state={state} />;
+  if (!agent) return <OrbitHost name="Orbit" size="lg" expression={expression} state={state} />;
   return <AgentAvatar name={agent.name} appearance={lookOf(agent)} size="lg" expression={expression} state={state} />;
 }
 
