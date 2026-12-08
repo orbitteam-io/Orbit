@@ -743,6 +743,17 @@ const CLOUD_REASON = {
 /** Past the wait on the Cloud: a program still missing is ours to install (`notInstalled`); anything else is stuck. */
 const overdueLine = (reason: BrainUnavailable | "keys") => (reason === "not_installed" ? "notInstalled" : "stuck");
 
+/** What `gateLine` reads. */
+interface GateLineArgs {
+  gate: PlanGate;
+  edition: Edition | null;
+  kind: MachineAccountKind;
+  computer: string;
+  machine?: Partial<Pick<Machine, "lastSeenAt" | "kind" | "cliErrors" | "moving" | "maintenance">> | null;
+  hold?: string | null;
+  now?: number;
+}
+
 /**
  * Why a plan's panel can't sign in yet, in plain words, with what happens next: an offline computer, or a reason the
  * plan can't sign in there (`unsupported`). On the Cloud the computer is ours, so the line says what it's doing (a
@@ -753,25 +764,15 @@ const overdueLine = (reason: BrainUnavailable | "keys") => (reason === "not_inst
  * Cloud is theirs, not ours: it gets self-host's words. A program off there is said alone, its way out is a button
  * beside the line (`ToolOffWayOut`).
  */
-export function gateLine(
+export function gateLine(t: TFunction, args: GateLineArgs): { text: string; rechecks: boolean } | null {
+  const line = gateLineOf(t, args);
+  // A line may open with the computer's in-sentence name ("your agents' computer is restarting…"): capitalized here.
+  return line ? { ...line, text: line.text.charAt(0).toLocaleUpperCase() + line.text.slice(1) } : null;
+}
+
+function gateLineOf(
   t: TFunction,
-  {
-    gate,
-    edition: asked,
-    kind,
-    computer,
-    machine,
-    hold,
-    now = Date.now(),
-  }: {
-    gate: PlanGate;
-    edition: Edition | null;
-    kind: MachineAccountKind;
-    computer: string;
-    machine?: Partial<Pick<Machine, "lastSeenAt" | "kind" | "cliErrors" | "moving" | "maintenance">> | null;
-    hold?: string | null;
-    now?: number;
-  },
+  { gate, edition: asked, kind, computer, machine, hold, now = Date.now() }: GateLineArgs,
 ): { text: string; rechecks: boolean } | null {
   const edition = asked === "cloud" && machine?.kind && machine.kind !== "managed" ? "selfhost" : asked;
   const rechecks = gateRechecks(gate, edition);

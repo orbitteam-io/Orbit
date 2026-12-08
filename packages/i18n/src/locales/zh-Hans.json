@@ -11309,7 +11309,7 @@
       "addComputer": "连接电脑",
       "needsCloud": {
         "online": "{{computer}} 正在重启或重新连接。它回来后这里会自动更新。",
-        "installing": "正在 {{computer}} 上安装 {{program}}。完成后这里会自动更新。",
+        "installing": "正在 {{computer}} 上安装 {{program}}，只需这一次。通常需要一到三分钟，完成后此步骤会自动解锁。",
         "runnerOld": "{{computer}} 上的 Orbit 程序版本较旧，更新正在路上。完成后这里会自动更新。",
         "execOff": "{{computer}} 暂时还不能运行 {{program}}。我们正在处理，这里会自动更新。",
         "toolOff": "{{computer}} 上还未允许 {{program}}。这是我们这边的问题：请稍后再试。",

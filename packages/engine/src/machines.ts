@@ -855,7 +855,8 @@ async function machineViews(db: Database, actorId: string, orgId: string, only?:
         managed || (m.executors?.mode === "system" && m.protocol < AGENTS_CLI_PROTOCOL)
           ? []
           : (m.executors?.copies?.fetchable ?? []),
-      cliFetch: managed ? null : (m.executors?.copies?.fetch ?? null),
+      // The workspace's own computer too: a plan's sign-in there shows its CLI coming (ADR 0228 §6, 2026-12-08).
+      cliFetch: m.executors?.copies?.fetch ?? null,
       /** What holds Codex's commands on a Windows computer (`CODEX_UNELEVATED_PROTOCOL`); null elsewhere or unknown. */
       codexSandbox: m.os === "windows" ? (m.executors?.codex?.sandbox ?? null) : null,
       pairedBy: m.pairedByUserId ? { id: m.pairedByUserId, name: pairedByName ?? "" } : null,

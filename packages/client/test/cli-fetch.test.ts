@@ -1,7 +1,8 @@
-import { expect, test } from "bun:test";
+import { describe, expect, test } from "bun:test";
 import type { TFunction } from "i18next";
+import type { Machine } from "../src/api/types";
 import { activityVerb, toolActivity } from "../src/lib/activity";
-import { cliFetchLine, shownFetch } from "../src/lib/cli-fetch";
+import { cliFetchLine, managedFetching, shownFetch, withFetchStarted } from "../src/lib/cli-fetch";
 import { cliFetchOf } from "../src/realtime/machines";
 
 /* A computer fetching a coding CLI (ADR 0228 §6), as both apps say it. */
@@ -60,4 +61,29 @@ test("Claude Code on Windows shows Git for Windows' fetch while it isn't ready, 
   expect(shownFetch({ os: "darwin", cliFetch: { git: fetching } }, "claude")).toBe("claude");
   expect(shownFetch({ os: "windows", cliFetch: { git: fetching } }, "codex")).toBe("codex");
   expect(shownFetch({ os: "windows", cliFetch: null }, "claude")).toBe("claude");
+});
+
+describe("the workspace's own computer bringing a plan's program (ADR 0228 §6, 2026-12-08)", () => {
+  const gate = { state: "unsupported", reason: "not_installed" } as const;
+  const row = { kind: "managed", online: true, cliFetch: null } as const;
+  test("its panel shows the download while the program is missing, and nothing once it's ready or past the wait", () => {
+    expect(managedFetching(gate, row, "codex")).toBe(true);
+    expect(managedFetching({ ...gate, reason: "cli_outdated" }, row, "codex")).toBe(true);
+    expect(managedFetching(gate, { ...row, cliFetch: { codex: { state: "ready", version: "1" } } }, "codex")).toBe(
+      false,
+    );
+    expect(managedFetching({ ...gate, overdue: true }, row, "codex")).toBe(false);
+    expect(managedFetching(gate, { ...row, online: false }, "codex")).toBe(false);
+    expect(managedFetching(gate, { ...row, kind: "connected" }, "codex")).toBe(false);
+    expect(managedFetching({ state: "unsupported", reason: "tool_off" }, row, "codex")).toBe(false);
+  });
+  test("before its first frame the download reads as starting, never as nothing", () => {
+    const none: Pick<Machine, "cliFetch"> = { cliFetch: null };
+    expect(withFetchStarted(none, "codex").cliFetch?.codex).toMatchObject({
+      state: "fetching",
+      total: null,
+    });
+    const going = { cliFetch: { codex: { state: "fetching" as const, version: "1", done: 5, total: 10 } } };
+    expect(withFetchStarted(going, "codex")).toBe(going);
+  });
 });

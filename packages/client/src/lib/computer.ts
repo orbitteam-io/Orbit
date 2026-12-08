@@ -348,8 +348,16 @@ export function computerName(
   orgName: string,
   machine: Pick<Machine, "kind" | "name"> | null | undefined,
   personal = false,
+  /** Said inside a sentence ("Codex is being installed on your agents' computer"), never capitalized mid-line. */
+  inSentence = false,
 ): string {
-  const ours = personal ? t("computerSetup.titlePersonal") : t("computerSetup.title", { org: orgName });
+  const ours = inSentence
+    ? personal
+      ? t("computerSetup.titleInSentencePersonal")
+      : t("computerSetup.titleInSentence", { org: orgName })
+    : personal
+      ? t("computerSetup.titlePersonal")
+      : t("computerSetup.title", { org: orgName });
   if (!machine) return ours;
   if (machine.kind !== "managed") return machineTitle(machine, t("machines.host.label"));
   return givenNames(orgName).includes(machine.name) ? ours : machine.name;

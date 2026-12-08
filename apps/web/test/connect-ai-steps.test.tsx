@@ -1391,7 +1391,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
       brain: { computer: { machineId: "managed_1", name: "Computador da Acme", online: false } },
     });
     expect(dialog.textContent).toContain(
-      "O Computador da Acme está reiniciando ou se reconectando. Isto muda sozinho quando ele voltar.",
+      "O computador da Acme está reiniciando ou se reconectando. Isto muda sozinho quando ele voltar.",
     );
     expect(within(dialog).getByRole("button", { name: "Usar uma chave de API agora" })).toBeTruthy();
     expect(dialog.textContent).not.toMatch(/Seu computador está desligado|desligado/);
@@ -1412,7 +1412,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     await choose("ChatGPT");
     const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
     expect(panel.textContent).toContain(
-      "O Codex está sendo instalado no Computador da Acme. Isto muda sozinho quando terminar.",
+      "O Codex está sendo instalado no computador da Acme, só desta vez. Costuma levar de um a três minutos, e este passo libera sozinho.",
     );
     expect(panel.textContent).not.toContain("Ainda não está pronto");
     expect(within(panel).getByRole("button", { name: "Usar uma chave de API agora" })).toBeTruthy();
@@ -1431,6 +1431,33 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(panel.textContent).not.toContain("sendo instalado");
   });
 
+  test("on the Cloud, the program on its way: the download as a trip with how far it is, never a bare wait (2026-12-08)", async () => {
+    const workspace: AiComputer = { ...MAC, machineId: "managed_1", name: "Computador da Acme" };
+    const options = fakeAgentBrain(ALYA_ID).options.map((o) =>
+      o.kind === "codex" ? { ...o, available: false, reason: "not_installed" as const } : o,
+    );
+    const where = { machineId: "managed_1", name: "Computador da Acme", online: true };
+    const { dialog, choose, machines } = await connect({
+      computers: [workspace],
+      setup: { state: "ready", machineId: "managed_1", since: new Date().toISOString() },
+      brain: { computer: where, options },
+      paired: true,
+      machine: {
+        id: "managed_1",
+        kind: "managed",
+        online: true,
+        cliFetch: { codex: { state: "fetching", version: "0.98.0", done: 45, total: 100 } },
+      },
+    });
+    expect(machines?.peek("managed_1")?.kind).toBe("managed");
+    await choose("ChatGPT");
+    const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
+    expect(panel.querySelector(".cli-trip")).not.toBeNull();
+    expect(panel.textContent).toContain("45%");
+    expect(panel.textContent).not.toContain("Isto muda sozinho");
+    expect(within(panel).getByRole("button", { name: "Usar uma chave de API agora" })).toBeTruthy();
+  });
+
   test("on the Cloud, a program that never arrived: not installed, on our side, and a key is the way on", async () => {
     const options = fakeAgentBrain(ALYA_ID).options.map((o) =>
       o.kind === "codex" ? { ...o, available: false, reason: "not_installed" as const } : o,
@@ -1443,7 +1470,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     await choose("ChatGPT");
     const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
     expect(panel.textContent).toContain(
-      "O Codex não está instalado no Computador da Acme. Isso é do nosso lado, não do seu plano.",
+      "O Codex não está instalado no computador da Acme. Isso é do nosso lado, não do seu plano.",
     );
     expect(panel.textContent).not.toContain("sendo instalado");
     expect(within(panel).getByRole("button", { name: "Usar uma chave de API agora" })).toBeTruthy();
@@ -1460,7 +1487,7 @@ describe("Conectar uma IA: one picker, plans first", () => {
     });
     await choose("ChatGPT");
     expect(dialog.textContent).toContain(
-      "O Codex ainda não está liberado no Computador da Acme. Isso é do nosso lado: tente de novo mais tarde.",
+      "O Codex ainda não está liberado no computador da Acme. Isso é do nosso lado: tente de novo mais tarde.",
     );
     expect(within(dialog).getByRole("button", { name: "Usar uma chave de API agora" })).toBeTruthy();
   });

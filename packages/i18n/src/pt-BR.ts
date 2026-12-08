@@ -12342,7 +12342,8 @@ export const ptBR = {
        */
       needsCloud: {
         online: "O {{computer}} está reiniciando ou se reconectando. Isto muda sozinho quando ele voltar.",
-        installing: "O {{program}} está sendo instalado no {{computer}}. Isto muda sozinho quando terminar.",
+        installing:
+          "O {{program}} está sendo instalado no {{computer}}, só desta vez. Costuma levar de um a três minutos, e este passo libera sozinho.",
         runnerOld:
           "O programa do Orbit no {{computer}} está desatualizado e a atualização já está a caminho. Isto muda sozinho quando ela terminar.",
         execOff: "O {{computer}} ainda não consegue rodar o {{program}}. Já estamos cuidando, e isto muda sozinho.",

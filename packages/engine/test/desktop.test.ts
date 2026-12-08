@@ -441,6 +441,43 @@ describe("pause (protocol 9)", () => {
   });
 });
 
+describe("the workspace's own computer and the plans' CLIs (ADR 0228 §6, addendum of 2026-12-08)", () => {
+  test("its hello without Codex: the server asks for it at once and keeps where the download stands", async () => {
+    f = await setup({ machines: true });
+    const hub = f.machineHub as MachineHub;
+    const paired = await pairMachine(deps(), f.owner.id, f.org.id, COMPUTER);
+    await f.db.update(schema.machines).set({ kind: "managed" }).where(eq(schema.machines.id, paired.machineId));
+    const runner = fakeRunner(hub, (req) =>
+      req.op === "cli.fetch"
+        ? { ok: true, data: { fetch: { state: "fetching", version: "0.98.0", done: 0, total: 1000 } } }
+        : undefined,
+    );
+    await runner.hello(paired.token, {
+      os: "linux",
+      mode: "system",
+      executors: { claude: { version: "2.1.0 (Claude Code)" } },
+      clis: { fetchable: ["claude", "codex", "grok"], fetch: {} },
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(runner.requests().filter((r) => r.op === "cli.fetch")).toMatchObject([{ op: "cli.fetch", cli: "codex" }]);
+    const [row] = await f.db.select().from(schema.machines).where(eq(schema.machines.id, paired.machineId));
+    expect(row?.executors?.copies?.fetch?.codex).toMatchObject({ state: "fetching", total: 1000 });
+  });
+
+  test("a person's own computer: nothing asked (its runner fetches what a turn needs, by itself)", async () => {
+    f = await setup({ machines: true });
+    const hub = f.machineHub as MachineHub;
+    const paired = await pairMachine(deps(), f.owner.id, f.org.id, COMPUTER);
+    const runner = fakeRunner(hub);
+    await runner.hello(paired.token, {
+      executors: { claude: { version: "2.1.0 (Claude Code)" } },
+      clis: { fetchable: ["claude", "codex"], fetch: {} },
+    });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(runner.requests().filter((r) => r.op === "cli.fetch")).toEqual([]);
+  });
+});
+
 describe("the agents frame (protocol 9)", () => {
   test("sent after welcome and again when an agent is pointed at or away, renamed or re-styled", async () => {
     f = await setup({ machines: true });
