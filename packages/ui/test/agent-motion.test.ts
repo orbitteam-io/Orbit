@@ -25,11 +25,12 @@ test("a face playing, the gaze or the pointer moves an agent at rest at the full
   expect(agentMotion("sleeping", on({ hovered: true }))).toBe("full");
 });
 
-test("idle: only an agent at work moves; one waiting on someone who isn't there stands still", () => {
+test("idle: an agent at work moves at the full rate, every other one stays alive at rest's, never frozen", () => {
   expect(agentMotion("thinking", on({ sight: "idle" }))).toBe("full");
   expect(agentMotion("writing", on({ sight: "idle" }))).toBe("full");
-  expect(agentMotion("waiting", on({ sight: "idle" }))).toBe("still");
-  expect(agentMotion("idle", on({ sight: "idle", hovered: true, reacting: true }))).toBe("still");
+  expect(agentMotion("waiting", on({ sight: "idle" }))).toBe("rest");
+  expect(agentMotion("idle", on({ sight: "idle", hovered: true, reacting: true }))).toBe("rest");
+  expect(agentMotion("sleeping", on({ sight: "idle" }))).toBe("rest");
 });
 
 test("nobody looking, or reduced motion: nothing moves", () => {

@@ -607,16 +607,16 @@ export type AgentMotion = "full" | "rest" | "still";
 
 /**
  * How an agent moves now. Busy (at work, waiting on someone, making a face, following the gaze, under the pointer):
- * the full rate; at rest or asleep: rest's rate, so it stays alive (breath, glances, blinks). With no input for a
- * while (`idle`) only an agent at work moves: one waiting on someone who isn't there would move for hours. Never with
- * reduced motion, nor with nobody looking.
+ * the full rate; at rest or asleep: rest's rate, so it stays alive (breath, glances, blinks, its faces). With no
+ * input for a while (`idle`) an agent at work keeps the full rate and every other one rest's, so an Orbi on screen is
+ * never frozen (owner 2026-12-08, ADR 0280). Never with reduced motion, nor with nobody looking.
  */
 export function agentMotion(
   state: ReturnType<LiveAgent["look"]>["state"],
   on: { sight: Sight; reduced: boolean; reacting: boolean; gazing: boolean; hovered: boolean },
 ): AgentMotion {
   if (on.reduced) return "still";
-  if (on.sight === "idle") return state === "thinking" || state === "writing" ? "full" : "still";
+  if (on.sight === "idle") return state === "thinking" || state === "writing" ? "full" : "rest";
   if (on.sight !== "present") return "still";
   if ((state !== "idle" && state !== "sleeping") || on.reacting || on.gazing || on.hovered) return "full";
   return "rest";

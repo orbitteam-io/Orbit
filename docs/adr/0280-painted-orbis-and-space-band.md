@@ -73,3 +73,9 @@ Decision:
 5. **No orbit cut.** A painting whose ring reaches past the body's circle is fitted, ring included, inside its square (`reach`), so its body is drawn a little smaller.
 
 Consequences: agents made before keep their look (no `orbi`, drawn from their world and color as before). An agent's look may now carry `orbi`, which the API checks against the list; no migration, the look is JSON.
+
+## Addendum, 2026-12-08: a painted Orbi wears nothing, and is never frozen
+
+1. **No accessory on a painting.** The drawn planet's accessories (halo, antenna, rays, aurora, moon, rocket and the rest) are not part of any Orbi's own design, so `drawPainted` never draws one; a look's stored `accessory` is kept as it is and still drawn where the drawn planet stands in. The look editors (web `AgentFields`, phone `LookPicker`) no longer offer the accessory row.
+2. **Always alive.** With no input for a while (`sight` idle) an agent at rest keeps rest's rate (`agentMotion`): it breathes, blinks, glances and changes faces; only nobody looking (hidden or away) or reduced motion holds it still.
+3. **Overview's band.** The crew rides the arc as one evenly spaced convoy at one speed (never passing through one another), larger (the 112 px face shown at about 86 px), fading out at the right end and back in at the left so the arc is never empty; one at work glows and keeps its "in flight" tag.

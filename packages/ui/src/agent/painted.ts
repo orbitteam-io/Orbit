@@ -3,23 +3,14 @@
  * eyes, the same art as the site. The body is one picture; each eye is its own sprite on top, so the live loop
  * (live.ts) keeps every behaviour it had: the eyes blink, glance, change face, close in sleep and follow the gaze,
  * and the body breathes and hops. The agent's look still makes it its own (addendum of 2026-12-08): its world picks the
- * painted body, its color tints that body to its exact hue, its eyes set how its eyes rest and its accessory is worn
- * over the painting; Kepler's painting is Kepler's alone. The pictures are served by the web app (`/orbis/*`).
+ * painted body, its color tints that body to its exact hue, its eyes set how its eyes rest; nothing is worn over
+ * the painting (no accessory); Kepler's painting is Kepler's alone. The pictures are served by the web app (`/orbis/*`).
  * While they load the square stays empty (`drawOrbi`); only where no painting can ever come (tests, a worker, a
  * picture that failed) does the drawn planet stand in.
  */
 import { type AgentOrbi, orbiOwnColor } from "@cyryx-orbit/tokens/look";
 import type { Pose } from "./engine.js";
-import {
-  type AgentColorName,
-  bodyFrame,
-  drawAccessory,
-  gradientOf,
-  hexToHsv,
-  idlePose,
-  isHexColor,
-  mixHex,
-} from "./engine.js";
+import { type AgentColorName, bodyFrame, gradientOf, hexToHsv, idlePose, isHexColor, mixHex } from "./engine.js";
 import { drawLedEyes, type LedFace, type LedShape } from "./led-eyes";
 import { ORBI_ART } from "./orbis-art";
 
@@ -486,7 +477,7 @@ const now = () => (typeof performance === "object" ? performance.now() : Date.no
 
 export interface PaintedOptions {
   color?: string;
-  /** The rest of the agent's look: its world picks the body, its eyes how they rest, its accessory is worn. */
+  /** The rest of the agent's look: its world picks the body, its eyes how they rest (the accessory is never drawn on a painting). */
   world?: string;
   /** The painted Orbi picked in the look editor. */
   orbi?: string;
@@ -632,27 +623,12 @@ export function drawPainted(
       ctx.drawImage(img, -ew / 2, -eh * 0.55, ew, eh);
       ctx.restore();
     });
-  // What it wears (the look's accessory), on the body's own 16-cell grid, as the drawn planet wore it. The armillary
-  // ring reaches past the square, so it is drawn a little smaller around the middle and never cut; Kepler, whose
-  // painting is its own orbit, doesn't wear it over that (ADR 0280, owner 2026-12-08).
-  const wears = o.accessory && o.accessory !== "none" && !(o.navigator && o.accessory === "armilla");
-  if (wears && o.accessory) {
-    ctx.save();
-    ctx.translate(x, y);
-    if (o.accessory === "armilla") {
-      ctx.translate(s / 2, s / 2);
-      ctx.scale(ARMILLA_FIT, ARMILLA_FIT);
-      ctx.translate(-s / 2, -s / 2);
-    }
-    drawAccessory(ctx, s, o.accessory, frame, now(), o.working === true);
-    ctx.restore();
-  }
+  // A painted Orbi wears nothing over its painting: the drawn planet's accessories (halo, antenna, rays, waves, moon,
+  // rocket…) are not part of any Orbi's own design, so the look's accessory stays stored but is never drawn here
+  // (ADR 0280, owner 2026-12-08).
   ctx.restore();
   return true;
 }
-
-/** The armillary ring's scale on a painted Orbi: its 9.3-cell radius plus its line inside the 8 cells to the edge. */
-const ARMILLA_FIT = 0.82;
 
 /** The kind of eye an Orbi rests in: its own as painted, or the look's (dots and wide stay capsules). */
 function ledFaceOf(own: string, eyes: string | undefined): LedFace {

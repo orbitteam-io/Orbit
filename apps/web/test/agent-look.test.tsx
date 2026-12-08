@@ -54,7 +54,7 @@ describe("the agent's look", () => {
     expect(a.querySelector("canvas.ac-avatar__canvas")).not.toBeNull();
   });
 
-  test("Configurações: pick color, eyes and accessory in place; the cover shows it; Salvar; the sidebar shows it", async () => {
+  test("Configurações: pick color and eyes in place (no accessory row: a painted Orbi wears none); the cover shows it; Salvar; the sidebar shows it", async () => {
     const state = seedState();
     seedDm(state, { type: "agent", id: ALYA_ID });
     await renderApp(`/org/${ORG_ID}/agents/${ALYA_ID}?tab=settings`, { api: createFakeApi(state) });
@@ -63,21 +63,20 @@ describe("the agent's look", () => {
     const page = screen();
     await click(within(page.getByRole("group", { name: "Cor" })).getByRole("button", { name: "Rosa" }));
     await click(within(page.getByRole("group", { name: "Olhos" })).getByRole("button", { name: /Felizes/ }));
-    await click(within(page.getByRole("group", { name: "Acessório" })).getByRole("button", { name: /Raios de sol/ }));
+    expect(page.queryByRole("group", { name: "Acessório" })).toBeNull();
     expect(document.querySelector(".ac-carousel")).not.toBeNull();
     // The agent's face over the cover's edge is the draft.
     const cover = document.querySelector(".agp-face .ac-avatar") as HTMLElement;
     expect(cover.getAttribute("data-eyes")).toBe("happy");
-    expect(cover.getAttribute("data-accessory")).toBe("corona");
     expect(document.body.textContent).toContain("Antes: Céu · Redondos");
     const bar = screen().getByRole("region", { name: "Alterações não salvas" });
     await click(within(bar).getByRole("button", { name: /^Salvar/ }));
     await settle(6);
-    expect(state.calls.find((c) => c.method === "agents.update")?.args[2]).toEqual({
-      appearance: { color: "rose", eyes: "happy", accessory: "corona" },
+    expect(state.calls.find((c) => c.method === "agents.update")?.args[2]).toMatchObject({
+      appearance: { color: "rose", eyes: "happy" },
     });
     const nav = screen().getByRole("navigation", { name: "Navegação do workspace" });
-    expect(nav.querySelector('[data-accessory="corona"]')).not.toBeNull();
+    expect(nav.querySelector('[data-eyes="happy"]')).not.toBeNull();
   });
 
   test("Sortear changes the look (the save bar shows up)", async () => {

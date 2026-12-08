@@ -10,15 +10,19 @@ import { useOrg } from "@/components/org-context";
 const RX = 0.42;
 const RY = 0.78;
 const CY = 1.18;
-/** Degrees a second: one at work goes faster than one standing by. */
-const FAST = 7;
-const SLOW = 2.5;
+/** The part of the ellipse above the band's foot (degrees), where the crew rides; the rest is under the band. */
+const FROM = 196;
+const SPAN = 148;
+/** Degrees a second, the same for all, so they keep their spacing and never pass through one another. */
+const SPEED = 2.4;
+/** Degrees at each end of the arc where one fades out and comes back in at the other end. */
+const FADE = 12;
 /** At most this many ride the band; the rest are on Crew. */
 const RIDERS = 9;
 
 /**
- * Overview's band (ADR 0108): the crew riding an orbit around a sun, the ones at work faster and marked "in flight",
- * each a link to its page. Decorative motion, held still under prefers-reduced-motion and while a pointer or the
+ * Overview's band (ADR 0108): the crew riding an orbit around a sun as one evenly spaced convoy, the ones at work
+ * glowing and marked "in flight", each a link to its page. Decorative motion, held still under prefers-reduced-motion and while a pointer or the
  * keyboard is on the band.
  */
 export function CrewOrbit({ agents, busy }: { agents: readonly Agent[]; busy: ReadonlySet<string> }) {
@@ -32,13 +36,17 @@ export function CrewOrbit({ agents, busy }: { agents: readonly Agent[]; busy: Re
     const box = band.current;
     if (!box || !key) return;
     const els = [...box.querySelectorAll<HTMLElement>(".crew-orbit__rider")];
-    // Spread over the upper arc, from left to right.
-    const angles = els.map((_, i) => 200 + ((i + 0.5) * 140) / els.length);
+    // Evenly spread over the arc; they ride it left to right as one convoy, each fading out at the right end and back
+    // in at the left, so the arc is never empty.
+    const angles = els.map((_, i) => FROM + ((i + 0.5) * SPAN) / els.length);
     const place = () => {
       const w = box.clientWidth;
       const h = box.clientHeight;
       els.forEach((el, i) => {
-        const rad = ((angles[i] ?? 0) * Math.PI) / 180;
+        const at = angles[i] ?? FROM;
+        const rad = (at * Math.PI) / 180;
+        const edge = Math.min(at - FROM, FROM + SPAN - at);
+        el.style.opacity = String(Math.max(0, Math.min(1, edge / FADE)));
         el.style.transform = `translate(${w / 2 + Math.cos(rad) * w * RX}px, ${h * CY + Math.sin(rad) * h * RY}px)`;
       });
     };
@@ -53,9 +61,11 @@ export function CrewOrbit({ agents, busy }: { agents: readonly Agent[]; busy: Re
       // Held while a pointer or the keyboard is on the band, so a face stays where it is to be clicked.
       const dt = box.matches(":hover, :focus-within") ? 0 : Math.min(0.1, (now - last) / 1000);
       last = now;
-      els.forEach((el, i) => {
-        angles[i] = (angles[i] ?? 0) + dt * (el.dataset.busy ? FAST : SLOW);
-      });
+      for (let i = 0; i < angles.length; i++) {
+        let at = (angles[i] ?? FROM) + dt * SPEED;
+        if (at > FROM + SPAN) at -= SPAN;
+        angles[i] = at;
+      }
       place();
       frame = requestAnimationFrame(step);
     });
@@ -85,7 +95,7 @@ export function CrewOrbit({ agents, busy }: { agents: readonly Agent[]; busy: Re
             to="/org/$orgId/agents/$agentId"
             params={{ orgId: org.id, agentId: a.id }}
           >
-            <AgentAvatar agentId={a.id} name={a.name} size="lg" />
+            <AgentAvatar agentId={a.id} name={a.name} size="xl" />
             <span className="crew-orbit__tag">
               {a.name} · {t(busy.has(a.id) ? "home.orbit.flying" : "home.orbit.idle")}
             </span>
