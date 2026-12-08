@@ -16254,7 +16254,8 @@
     "connectedToast": "{{address}} verbunden.",
     "imapText": {
       "icloud": "Agenten melden sich mit einem App-Passwort bei deiner iCloud an, nie mit deinem Apple-Passwort.",
-      "other": "Agenten melden sich mit einem App-Passwort bei deiner E-Mail an (oder mit dem Postfach-Passwort, falls dein Anbieter keine App-Passwörter hat)."
+      "other": "Agenten melden sich mit einem App-Passwort bei deiner E-Mail an (oder mit dem Postfach-Passwort, falls dein Anbieter keine App-Passwörter hat).",
+      "gmail": "Agenten melden sich mit einem App-Passwort bei deinem Gmail an, nie mit deinem Google-Passwort. Das dauert etwa zwei Minuten."
     },
     "provider": "Wo deine E-Mail liegt",
     "providerCustom": "Anderer Server",
@@ -16272,6 +16273,13 @@
       "2": "Erstelle ein App-Passwort mit dem Namen „orbit“.",
       "3": "Kopiere das Passwort und füge es hier ein."
     },
+    "gmailStep": {
+      "1": "Aktiviere die Bestätigung in zwei Schritten in deinem Google-Konto, falls sie noch nicht aktiv ist.",
+      "2": "Öffne über den Link unten Googles Seite für App-Passwörter.",
+      "3": "Gib „Orbit“ als Namen ein und klicke auf Erstellen.",
+      "4": "Kopiere die 16 Buchstaben, die Google anzeigt, und füge sie hier ein."
+    },
+    "unavailable": "{{name}} lässt sich in diesem Workspace noch nicht verbinden. Du kannst stattdessen Gmail, iCloud oder eine andere E-Mail mit einem App-Passwort verbinden.",
     "openPage": "Seite von {{name}} öffnen",
     "dedicated": "Tipp: Nimm am besten eine E-Mail-Adresse nur für die Agenten.",
     "advanced": "Erweitert",
@@ -16290,6 +16298,7 @@
     "error": {
       "auth": "E-Mail-Adresse oder App-Passwort stimmen nicht. Prüfe sie und versuch es noch einmal.",
       "auth_icloud": "iCloud hat es nicht akzeptiert. Prüfe, ob die Adresse deine iCloud-Mail-Adresse ist, etwa name@icloud.com, und ob das Passwort ein App-Passwort ist, nicht das Passwort deines Apple Accounts.",
+      "auth_gmail": "Google hat es nicht akzeptiert. Prüfe, ob du das App-Passwort mit 16 Buchstaben eingefügt hast, nicht dein Google-Passwort, und ob die Bestätigung in zwei Schritten aktiv ist. Bei einem Arbeitskonto hat dein Admin App-Passwörter vielleicht abgeschaltet.",
       "imap_unreachable": "Der Posteingangsserver war nicht erreichbar. Prüfe den Anbieter oder den Server.",
       "smtp_unreachable": "Die Anmeldung hat geklappt, aber der Postausgangsserver hat nicht geantwortet. Prüfe den Postausgangsserver.",
       "tls": "Der Server hat keine sichere Verbindung angeboten.",
@@ -16723,7 +16732,11 @@
       "cliNotFetched": "Dieser Computer holt dieses Programm nicht selbst.",
       "computerUpdatesItself": "Der Computer des Workspace aktualisiert sich dafür von selbst. Versuch es gleich noch einmal.",
       "notInvited": "Du bist zu diesem Termin nicht eingeladen.",
-      "offHere": "Das ist hier ausgeschaltet.",
+      "offHere": "Das ist in deinem Workspace noch nicht verfügbar.",
+      "mailOneClickOff": "Die Anmeldung mit einem Klick ist in diesem Workspace noch nicht bereit. Öffne das Postfach erneut: Es verbindet sich Schritt für Schritt mit einem App-Passwort.",
+      "mailPasswordOff": "Ein Postfach mit App-Passwort zu verbinden ist in diesem Workspace noch nicht verfügbar.",
+      "databasesOff": "Datenbanken zu verbinden ist in diesem Workspace noch nicht verfügbar.",
+      "voiceOff": "Sprachnachrichten sind in diesem Workspace noch nicht verfügbar. Schreib deine Nachricht stattdessen.",
       "notInConversation": "Nicht in dieser Unterhaltung.",
       "accountStart": "Der Computer konnte die Anmeldung nicht starten. Prüf, ob er an ist, und versuch es noch einmal.",
       "accountInUse": "Dieses Konto denkt schon für einen anderen Agenten.",

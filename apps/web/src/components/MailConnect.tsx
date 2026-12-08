@@ -15,6 +15,7 @@ import { relativeTime } from "@cyryx-orbit/client/lib/format";
 import {
   CUSTOM_PRESET,
   choiceOf,
+  mailChoices as choicesOf,
   defaultPolicy,
   fromMailLevel,
   isAddress,
@@ -28,8 +29,10 @@ import {
   mailChoiceName,
   mailErrorOf,
   mailReviewTools,
+  mailWay,
   normalizePolicy,
   notIcloudMail,
+  OWN_CARD_PRESETS,
   onlyForOwner,
   setMailLevel,
   splitEmails,
@@ -84,14 +87,12 @@ import { useToast } from "@/lib/toast";
 
 export { mailChoiceName };
 
-/** The catalog cards this server can connect (Gmail/Outlook need Composio; the rest IMAP). */
+/**
+ * The catalog cards this server can connect: Gmail and Outlook in one click where Composio is set up, Gmail by app
+ * password where it isn't, iCloud and the rest by IMAP (`mailWay`). A card that would fail is never shown.
+ */
 export function mailChoices(providers: MailProviders | undefined): MailChoice[] {
-  if (!providers) return [];
-  return [
-    ...(providers.composio ? (["gmail", "outlook"] as const) : []),
-    ...(providers.imap && providers.presets.some((p) => p.id === "icloud") ? (["icloud"] as const) : []),
-    ...(providers.imap ? (["other"] as const) : []),
-  ];
+  return choicesOf(providers);
 }
 
 export function MailIcon({ choice, size = "md" }: { choice: MailChoice; size?: "md" | "lg" }) {
@@ -109,9 +110,13 @@ export function MailIcon({ choice, size = "md" }: { choice: MailChoice; size?: "
   return <ConnectorIcon def={MAIL_BRANDS[choice] ?? null} label={mailChoiceName(t, choice)} size={size} />;
 }
 
-/** How a mailbox connects, for the card's one tag. */
-export const mailAuthKind = (choice: MailChoice) =>
-  choice === "gmail" || choice === "outlook" ? "oneClick" : "appPassword";
+/** How a mailbox connects on this server, for the card's one tag. */
+export const mailAuthKind = (choice: MailChoice, providers?: MailProviders) =>
+  providers
+    ? (mailWay(providers, choice) ?? "appPassword")
+    : choice === "gmail" || choice === "outlook"
+      ? "oneClick"
+      : "appPassword";
 
 export type MailFlowState =
   /** `connected`: the app password worked; now the mailbox's other addresses. */
@@ -130,8 +135,13 @@ export function MailConnectFlow({
   onClose: () => void;
 }) {
   const { t } = useTranslation();
+  const { org } = useOrg();
+  const providers = useMailProviders(org.id).data;
   if (!flow) return null;
   const choice = flow.step === 0 ? flow.choice : choiceOf(flow.account);
+  // Gmail and Outlook sign in on the provider's page only where this server can (Composio); Gmail otherwise takes an
+  // app password, so its first click always leads somewhere that works.
+  const way = mailWay(providers, choice);
   const name = flow.step === 0 ? mailChoiceName(t, choice) : flow.account.address;
   const title =
     flow.step === 0
@@ -166,8 +176,10 @@ export function MailConnectFlow({
             onNext={(account) => onChange({ step: 1, account })}
             onClose={onClose}
           />
-        ) : choice === "gmail" || choice === "outlook" ? (
+        ) : (choice === "gmail" || choice === "outlook") && way === "oneClick" ? (
           <OAuthStep provider={choice} onClose={onClose} />
+        ) : choice === "outlook" ? (
+          <MailUnavailable choice={choice} onClose={onClose} />
         ) : (
           <ImapStep
             choice={choice}
@@ -238,6 +250,26 @@ function OAuthStep({ provider, onClose }: { provider: "gmail" | "outlook"; onClo
   );
 }
 
+/**
+ * A card this server can't connect (only reached by an old link or a list read before the server changed): what it
+ * is and what the person can do instead, never an error after a click.
+ */
+function MailUnavailable({ choice, onClose }: { choice: MailChoice; onClose: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <DialogBody className="cflow__body">
+        <p className="muted cflow__text">{t("mail.unavailable", { name: mailChoiceName(t, choice) })}</p>
+      </DialogBody>
+      <DialogFooter bar>
+        <Button variant="primary" onClick={onClose}>
+          {t("common.close")}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
 /** "Para quem" on connecting a mailbox, where the workspace has more than one person: always its person's. */
 function MailForWhom() {
   const { t } = useTranslation();
@@ -255,17 +287,20 @@ function MailForWhom() {
   );
 }
 
-/** "O que é uma senha de app?": what it is, three steps and the provider's page. */
-export function AppPasswordHelp({ url, name }: { url: string | null; name: string }) {
+/**
+ * "O que é uma senha de app?": what it is, the steps and the provider's page. Gmail (`gmail`) has its own four
+ * steps: Google shows app passwords only once 2-Step Verification is on, which is where most people stop.
+ */
+export function AppPasswordHelp({ url, name, gmail }: { url: string | null; name: string; gmail?: boolean }) {
   const { t } = useTranslation();
   return (
     <div className="mail-howto">
       <b>{t("mail.whatIs")}</b>
       <span className="small muted">{t("mail.whatIsText")}</span>
       <ol className="mail-howto__steps small">
-        {(["1", "2", "3"] as const).map((n) => (
-          <li key={n}>{t(`mail.step.${n}`)}</li>
-        ))}
+        {gmail
+          ? (["1", "2", "3", "4"] as const).map((n) => <li key={n}>{t(`mail.gmailStep.${n}`)}</li>)
+          : (["1", "2", "3"] as const).map((n) => <li key={n}>{t(`mail.step.${n}`)}</li>)}
       </ol>
       {url && /^https:\/\//.test(url) && (
         <a className="ac-link small mail-howto__link" href={url} target="_blank" rel="noreferrer noopener">
@@ -278,16 +313,17 @@ export function AppPasswordHelp({ url, name }: { url: string | null; name: strin
 }
 
 /**
- * Step 1, iCloud and "Outro email": the address and an app password (with
- * what that is and where to make one), then "Conectar" tests the login and
- * both servers. Hosts only under "Avançado" (and only for "Outro servidor").
+ * Step 1, iCloud, "Outro email" and Gmail where this server has no one-click
+ * sign-in: the address and an app password (with what that is and where to
+ * make one), then "Conectar" tests the login and both servers. Hosts only
+ * under "Avançado" (and only for "Outro servidor").
  */
 export function ImapStep({
   choice,
   onConnected,
   onClose,
 }: {
-  choice: "icloud" | "other";
+  choice: "icloud" | "other" | "gmail";
   onConnected: (account: MailAccount) => void;
   onClose: () => void;
 }) {
@@ -297,9 +333,9 @@ export function ImapStep({
   const providers = useMailProviders(org.id);
   const { connectImap } = useMailAction(org.id);
   const presets = providers.data?.presets ?? [];
-  const others = presets.filter((p) => p.id !== "icloud");
+  const others = presets.filter((p) => !OWN_CARD_PRESETS.includes(p.id));
   const [picked, setPicked] = useState<string | null>(null);
-  const preset = choice === "icloud" ? "icloud" : (picked ?? others[0]?.id ?? CUSTOM_PRESET);
+  const preset = choice !== "other" ? choice : (picked ?? others[0]?.id ?? CUSTOM_PRESET);
   const current = presets.find((p) => p.id === preset) ?? null;
   const custom = preset === CUSTOM_PRESET;
   const [address, setAddress] = useState("");
@@ -421,7 +457,11 @@ export function ImapStep({
               }}
             />
           </Field>
-          <AppPasswordHelp url={current?.appPasswordUrl ?? null} name={current?.label ?? mailChoiceName(t, choice)} />
+          <AppPasswordHelp
+            url={current?.appPasswordUrl ?? null}
+            name={current?.label ?? mailChoiceName(t, choice)}
+            gmail={preset === "gmail"}
+          />
           <p className="small muted mail-hint">
             <Icon name="info" size={14} />
             <span>{t("mail.dedicated")}</span>
@@ -468,7 +508,7 @@ export function ImapStep({
           <MailForWhom />
           {error && (
             <Alert>
-              {t(error === "auth" && choice === "icloud" ? "mail.error.auth_icloud" : `mail.error.${error}`)}
+              {t(error === "auth" && choice !== "other" ? `mail.error.auth_${choice}` : `mail.error.${error}`)}
             </Alert>
           )}
         </DialogBody>
@@ -1123,6 +1163,7 @@ export function MailReconnectDialog({ account, onClose }: { account: MailAccount
             <AppPasswordHelp
               url={preset?.appPasswordUrl ?? null}
               name={preset?.label ?? (account ? mailChoiceName(t, choiceOf(account)) : "")}
+              gmail={preset?.id === "gmail"}
             />
             {error ? <Alert>{t(`mail.error.${mailErrorOf(error)}`)}</Alert> : null}
           </DialogBody>

@@ -285,8 +285,9 @@ const MAILBOXES: {
   {
     label: "Gmail",
     description: "Read, organize and answer Gmail email.",
-    offered: (m) => m.composio,
-    holds: (a) => a.provider === "gmail",
+    // One click through Composio, else an app password by IMAP (ADR 0038, addendum of 2026-12-08).
+    offered: (m) => m.composio || (m.imap && m.presets.some((p) => p.id === "gmail")),
+    holds: (a) => a.provider === "gmail" || a.preset === "gmail",
   },
   {
     label: "Outlook",

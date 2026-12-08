@@ -16807,6 +16807,8 @@ export const ptBR = {
     imapText: {
       icloud: "Os agentes entram no seu iCloud com uma senha de app, nunca com a sua senha da Apple.",
       other: "Os agentes entram no seu email com uma senha de app (ou a senha da caixa, se o provedor não tiver).",
+      gmail:
+        "Os agentes entram no seu Gmail com uma senha de app, nunca com a sua senha do Google. Leva uns dois minutos.",
     },
     provider: "Onde fica o seu email",
     providerCustom: "Outro servidor",
@@ -16825,6 +16827,14 @@ export const ptBR = {
       "2": "Crie uma senha de app com o nome “Orbit”.",
       "3": "Copie a senha e cole aqui.",
     },
+    gmailStep: {
+      "1": "Ative a verificação em duas etapas na sua Conta do Google, se ainda não estiver ativa.",
+      "2": "Abra a página de senhas de app do Google pelo link abaixo.",
+      "3": "Digite “Orbit” como nome e clique em Criar.",
+      "4": "Copie as 16 letras que o Google mostrar e cole aqui.",
+    },
+    unavailable:
+      "Ainda não dá para conectar {{name}} neste workspace. Você pode conectar Gmail, iCloud ou outro email com uma senha de app.",
     openPage: "Abrir a página de {{name}}",
     dedicated: "Dica: prefira um email só para os agentes.",
     advanced: "Avançado",
@@ -16844,6 +16854,8 @@ export const ptBR = {
       auth: "O email ou a senha de app não conferem. Confira e tente de novo.",
       auth_icloud:
         "O iCloud não aceitou. Confira se o endereço é o do Mail do iCloud, como nome@icloud.com, e se a senha é uma senha de app, não a da sua Conta Apple.",
+      auth_gmail:
+        "O Google não aceitou. Confira se você colou a senha de app de 16 letras, não a sua senha do Google, e se a verificação em duas etapas está ativa. Em conta de trabalho, o administrador pode ter desligado as senhas de app.",
       imap_unreachable: "Não conseguimos falar com o servidor de entrada. Confira o provedor ou o servidor.",
       smtp_unreachable: "Entramos no email, mas o servidor de saída não respondeu. Confira o servidor de saída.",
       tls: "O servidor não ofereceu uma conexão segura.",
@@ -17237,7 +17249,12 @@ export const ptBR = {
       cliNotFetched: "Este computador não busca esse programa sozinho.",
       computerUpdatesItself: "O computador do workspace se atualiza sozinho para isso. Tente de novo daqui a pouco.",
       notInvited: "Você não está entre os convidados deste evento.",
-      offHere: "Isso está desligado aqui.",
+      offHere: "Isso ainda não está disponível no seu workspace.",
+      mailOneClickOff:
+        "O login com um clique ainda não está pronto neste workspace. Abra o email de novo: ele conecta com uma senha de app, passo a passo.",
+      mailPasswordOff: "Conectar um email com senha de app ainda não está disponível neste workspace.",
+      databasesOff: "Conectar bancos de dados ainda não está disponível neste workspace.",
+      voiceOff: "Mensagens de voz ainda não estão disponíveis neste workspace. Digite a sua mensagem.",
       notInConversation: "Não está nesta conversa.",
       accountStart: "O computador não conseguiu iniciar o login. Confira se ele está ligado e tente de novo.",
       accountInUse: "Essa conta já pensa para outro agente.",

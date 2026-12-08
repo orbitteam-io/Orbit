@@ -16842,7 +16842,8 @@
     "connectedToast": "{{address}} collegato.",
     "imapText": {
       "icloud": "Gli agenti accedono al tuo iCloud con una password per app, mai con la tua password Apple.",
-      "other": "Gli agenti accedono alla tua email con una password per app (o la password della casella se il tuo provider non ne ha)."
+      "other": "Gli agenti accedono alla tua email con una password per app (o la password della casella se il tuo provider non ne ha).",
+      "gmail": "Gli agenti accedono al tuo Gmail con una password per le app, mai con la tua password di Google. Ci vogliono circa due minuti."
     },
     "provider": "Dove si trova la tua email",
     "providerCustom": "Un altro server",
@@ -16860,6 +16861,13 @@
       "2": "Crea una password per app chiamata “Orbit”.",
       "3": "Copia la password e incollala qui."
     },
+    "gmailStep": {
+      "1": "Attiva la verifica in due passaggi nel tuo Account Google, se non è ancora attiva.",
+      "2": "Apri la pagina delle password per le app di Google con il link qui sotto.",
+      "3": "Scrivi “Orbit” come nome e fai clic su Crea.",
+      "4": "Copia le 16 lettere che mostra Google e incollale qui."
+    },
+    "unavailable": "{{name}} non si può ancora collegare in questo workspace. Puoi collegare Gmail, iCloud o un’altra email con una password per le app.",
     "openPage": "Apri la pagina di {{name}}",
     "dedicated": "Consiglio: meglio un'email solo per gli agenti.",
     "advanced": "Avanzate",
@@ -16878,6 +16886,7 @@
     "error": {
       "auth": "L'email o la password per app non corrispondono. Controllale e riprova.",
       "auth_icloud": "iCloud non l'ha accettata. Controlla che l'indirizzo sia quello di iCloud Mail, come nome@icloud.com, e che la password sia una password per app, non quella del tuo Account Apple.",
+      "auth_gmail": "Google non l’ha accettata. Controlla di aver incollato la password per le app di 16 lettere, non la tua password di Google, e che la verifica in due passaggi sia attiva. Su un account di lavoro, l’amministratore potrebbe aver disattivato le password per le app.",
       "imap_unreachable": "Non riusciamo a raggiungere il server in entrata. Controlla il provider o il server.",
       "smtp_unreachable": "Accesso riuscito, ma il server in uscita non ha risposto. Controlla il server in uscita.",
       "tls": "Il server non ha offerto una connessione sicura.",
@@ -17322,7 +17331,11 @@
       "cliNotFetched": "Questo computer non scarica quel programma da solo.",
       "computerUpdatesItself": "Il computer dello spazio di lavoro si aggiorna da solo per questo. Riprova tra poco.",
       "notInvited": "Non sei tra gli invitati a questo evento.",
-      "offHere": "Questo è disattivato qui.",
+      "offHere": "Questo non è ancora disponibile nel tuo workspace.",
+      "mailOneClickOff": "L’accesso con un clic non è ancora pronto in questo workspace. Apri di nuovo la casella: si collega con una password per le app, passo dopo passo.",
+      "mailPasswordOff": "Collegare una casella con una password per le app non è ancora disponibile in questo workspace.",
+      "databasesOff": "Collegare database non è ancora disponibile in questo workspace.",
+      "voiceOff": "I messaggi vocali non sono ancora disponibili in questo workspace. Scrivi il tuo messaggio.",
       "notInConversation": "Non è in questa conversazione.",
       "accountStart": "Il computer non è riuscito ad avviare l'accesso. Controlla che sia acceso e riprova.",
       "accountInUse": "Questo account pensa già per un altro agente.",

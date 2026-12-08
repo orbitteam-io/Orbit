@@ -16860,6 +16860,9 @@ export const en = {
     imapText: {
       icloud: "Agents sign in to your iCloud with an app password, never your Apple password.",
       other: "Agents sign in to your email with an app password (or the mailbox password if your provider has none).",
+      /** Gmail on a server without one-click sign-in (ADR 0038, addendum of 2026-12-08). */
+      gmail:
+        "Agents sign in to your Gmail with an app password, never your Google password. It takes about two minutes.",
     },
     provider: "Where your email is",
     providerCustom: "Another server",
@@ -16878,6 +16881,16 @@ export const en = {
       "2": "Create an app password named “Orbit”.",
       "3": "Copy the password and paste it here.",
     },
+    /** Gmail's own steps: Google shows app passwords only once 2-Step Verification is on. */
+    gmailStep: {
+      "1": "Turn on 2-Step Verification in your Google Account, if it isn't on yet.",
+      "2": "Open Google's app passwords page with the link below.",
+      "3": "Type “Orbit” as the name and click Create.",
+      "4": "Copy the 16 letters Google shows and paste them here.",
+    },
+    /** A mailbox card this server can't connect, opened from an old link: never an error after a click. */
+    unavailable:
+      "{{name}} can't be connected in this workspace yet. You can connect Gmail, iCloud or another email with an app password instead.",
     openPage: "Open the {{name}} page",
     dedicated: "Tip: prefer an email just for the agents.",
     advanced: "Advanced",
@@ -16897,6 +16910,8 @@ export const en = {
       auth: "The email or app password doesn't match. Check them and try again.",
       auth_icloud:
         "iCloud didn't accept it. Check that the address is your iCloud Mail one, like name@icloud.com, and that the password is an app password, not your Apple Account password.",
+      auth_gmail:
+        "Google didn't accept it. Check that you pasted the 16-letter app password, not your Google password, and that 2-Step Verification is on. On a work account, your admin may have turned app passwords off.",
       imap_unreachable: "We couldn't reach the incoming server. Check the provider or the server.",
       smtp_unreachable: "We signed in, but the outgoing server didn't answer. Check the outgoing server.",
       tls: "The server didn't offer a secure connection.",
@@ -17296,7 +17311,13 @@ export const en = {
       cliNotFetched: "This computer doesn't get that program by itself.",
       computerUpdatesItself: "The workspace's computer updates itself for this. Try again in a little while.",
       notInvited: "You're not invited to this event.",
-      offHere: "This is turned off here.",
+      offHere: "This isn't available in your workspace yet.",
+      /** Gmail or Outlook's one-click sign-in, asked of a server that doesn't have it (ADR 0038, addendum of 2026-12-08). */
+      mailOneClickOff:
+        "One-click sign-in isn't ready in this workspace yet. Open the mailbox again: it connects with an app password, step by step.",
+      mailPasswordOff: "Connecting a mailbox with an app password isn't available in this workspace yet.",
+      databasesOff: "Connecting databases isn't available in this workspace yet.",
+      voiceOff: "Voice messages aren't available in this workspace yet. Type your message instead.",
       notInConversation: "They aren't in this conversation.",
       accountStart: "The computer couldn't start the sign-in. Check that it's on and try again.",
       accountInUse: "That account already thinks for another agent.",

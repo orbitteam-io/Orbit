@@ -13,6 +13,7 @@ import type {
   MailConnectError,
   MailPolicy,
   MailPreset,
+  MailProviders,
   ToolDecision,
 } from "../api/types";
 import type { Level } from "./access-levels";
@@ -54,12 +55,39 @@ export function mailErrorOf(error: unknown): MailConnectError {
   return "unknown";
 }
 
-/** The catalog card a connected mailbox belongs to. */
+/** The catalog card a connected mailbox belongs to (a Gmail connected by app password is Gmail's too). */
 export function choiceOf(account: Pick<MailAccount, "provider" | "preset">): MailChoice {
-  if (account.provider === "gmail") return "gmail";
+  if (account.provider === "gmail" || account.preset === "gmail") return "gmail";
   if (account.provider === "outlook") return "outlook";
   return account.preset === "icloud" ? "icloud" : "other";
 }
+
+/** The IMAP presets that have a card of their own, so "Other email" doesn't list them again. */
+export const OWN_CARD_PRESETS: readonly string[] = ["icloud", "gmail"];
+
+/**
+ * How a mailbox card connects on this server (ADR 0038, addendum of 2026-12-08): `oneClick` on the provider's page
+ * where Composio is set up, `appPassword` by IMAP where it isn't (Gmail too), or null when the server can't connect
+ * it at all, and the apps then never show it. A card is never offered that would fail on its first click.
+ */
+export function mailWay(providers: MailProviders | undefined, choice: MailChoice): "oneClick" | "appPassword" | null {
+  if (!providers) return null;
+  const preset = (id: string) => providers.imap && providers.presets.some((p) => p.id === id);
+  switch (choice) {
+    case "gmail":
+      return providers.composio ? "oneClick" : preset("gmail") ? "appPassword" : null;
+    case "outlook":
+      return providers.composio ? "oneClick" : null;
+    case "icloud":
+      return preset("icloud") ? "appPassword" : null;
+    case "other":
+      return providers.imap ? "appPassword" : null;
+  }
+}
+
+/** The catalog cards this server can connect, in the catalog's order. */
+export const mailChoices = (providers: MailProviders | undefined): MailChoice[] =>
+  (["gmail", "outlook", "icloud", "other"] as const).filter((c) => mailWay(providers, c) !== null);
 
 /** A catalog card's name ("Gmail", "Outro email"). */
 export const mailChoiceName = (t: TFunction, choice: MailChoice) => t(`mail.choice.${choice}.name`);

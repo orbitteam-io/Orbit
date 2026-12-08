@@ -143,3 +143,12 @@ Product decision: a mailbox is personal to whoever connected it, so only that pe
 - `request_permission` and teammate change cards (ADR 0092) never name mailboxes, and `setAgentScopes` and `setAgentAccess` keep mail grants as they are, so `setAgentMail` is the only way a mail grant is made.
 - Grants made before this stay as they are. No data is rewritten.
 - If the owner's account is deleted (`created_by_user_id` becomes null), nobody can give access to that mailbox. It has to be connected again by someone.
+
+## Addendum, 2026-12-08: Gmail without Composio, and no card that fails
+
+Gmail's card used to be offered only with Composio, but the onboarding listed Gmail for every new agent anyway, so on a server without a Composio key its Connect led to an error. Decision:
+
+- Gmail is also an IMAP preset (`gmail` in `packages/adapters/src/mail-presets.ts`: `imap.gmail.com:993`, `smtp.gmail.com:465`, app passwords at `myaccount.google.com/apppasswords`). With Composio its card still signs in on Google's page in one click; without it the same card takes an app password, with Google's own four steps (2-Step Verification first, since Google shows app passwords only then). Outlook stays Composio only: Microsoft no longer takes app passwords for it.
+- One rule decides how each card connects, or whether it shows at all: `mailWay` in `packages/client/src/lib/mail.ts` (`oneClick`, `appPassword` or null). The catalog, the store, the onboarding's agent step and the server's `MAILBOXES` (`connectors/listing.ts`) read it, so a card is never shown that would fail on its first click. A Gmail connected by app password is Gmail's card too (`choiceOf` reads the preset).
+- A Composio Gmail on a server that lost Composio reconnects by app password.
+- Refusals that used to say "This is turned off here" now say what is missing and what to do instead (`errors.said.mailOneClickOff` and siblings).

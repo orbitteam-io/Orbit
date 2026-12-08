@@ -16743,7 +16743,8 @@
     "connectedToast": "{{address}} conectado.",
     "imapText": {
       "icloud": "Los agentes entran a tu iCloud con una contraseña de app, nunca con tu contraseña de Apple.",
-      "other": "Los agentes entran a tu correo con una contraseña de app (o la del buzón si tu proveedor no tiene)."
+      "other": "Los agentes entran a tu correo con una contraseña de app (o la del buzón si tu proveedor no tiene).",
+      "gmail": "Los agentes entran en tu Gmail con una contraseña de aplicación, nunca con tu contraseña de Google. Tarda unos dos minutos."
     },
     "provider": "Dónde está tu correo",
     "providerCustom": "Otro servidor",
@@ -16761,6 +16762,13 @@
       "2": "Crea una contraseña de app llamada “Orbit”.",
       "3": "Copia la contraseña y pégala aquí."
     },
+    "gmailStep": {
+      "1": "Activa la verificación en dos pasos en tu cuenta de Google, si aún no está activa.",
+      "2": "Abre la página de contraseñas de aplicación de Google con el enlace de abajo.",
+      "3": "Escribe “Orbit” como nombre y haz clic en Crear.",
+      "4": "Copia las 16 letras que muestra Google y pégalas aquí."
+    },
+    "unavailable": "Todavía no se puede conectar {{name}} en este espacio de trabajo. Puedes conectar Gmail, iCloud u otro correo con una contraseña de aplicación.",
     "openPage": "Abrir la página de {{name}}",
     "dedicated": "Consejo: mejor usa un correo solo para los agentes.",
     "advanced": "Avanzado",
@@ -16779,6 +16787,7 @@
     "error": {
       "auth": "El correo o la contraseña de app no coinciden. Revísalos e inténtalo de nuevo.",
       "auth_icloud": "iCloud no lo aceptó. Revisa que la dirección sea la de iCloud Mail, como nombre@icloud.com, y que la contraseña sea una contraseña de app, no la de tu Cuenta de Apple.",
+      "auth_gmail": "Google no lo aceptó. Comprueba que pegaste la contraseña de aplicación de 16 letras, no tu contraseña de Google, y que la verificación en dos pasos está activa. En una cuenta de trabajo, tu administrador puede haber desactivado las contraseñas de aplicación.",
       "imap_unreachable": "No pudimos llegar al servidor entrante. Revisa el proveedor o el servidor.",
       "smtp_unreachable": "Entramos, pero el servidor saliente no respondió. Revisa el servidor saliente.",
       "tls": "El servidor no ofreció una conexión segura.",
@@ -17223,7 +17232,11 @@
       "cliNotFetched": "Esta computadora no obtiene ese programa por sí sola.",
       "computerUpdatesItself": "La computadora del espacio de trabajo se actualiza sola para esto. Vuelve a intentarlo en un rato.",
       "notInvited": "No estás entre los invitados de este evento.",
-      "offHere": "Esto está desactivado aquí.",
+      "offHere": "Esto aún no está disponible en tu espacio de trabajo.",
+      "mailOneClickOff": "El inicio de sesión con un clic aún no está listo en este espacio de trabajo. Abre el correo de nuevo: se conecta con una contraseña de aplicación, paso a paso.",
+      "mailPasswordOff": "Conectar un correo con contraseña de aplicación aún no está disponible en este espacio de trabajo.",
+      "databasesOff": "Conectar bases de datos aún no está disponible en este espacio de trabajo.",
+      "voiceOff": "Los mensajes de voz aún no están disponibles en este espacio de trabajo. Escribe tu mensaje.",
       "notInConversation": "No está en esta conversación.",
       "accountStart": "La computadora no pudo iniciar el inicio de sesión. Revisa que esté encendida e inténtalo de nuevo.",
       "accountInUse": "Esa cuenta ya piensa para otro agente.",

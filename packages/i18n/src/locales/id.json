@@ -15685,7 +15685,8 @@
     "connectedToast": "{{address}} terhubung.",
     "imapText": {
       "icloud": "Agen masuk ke iCloud-mu dengan kata sandi aplikasi, bukan kata sandi Apple-mu.",
-      "other": "Agen masuk ke email-mu dengan kata sandi aplikasi (atau kata sandi kotak surat jika penyediamu tidak punya)."
+      "other": "Agen masuk ke email-mu dengan kata sandi aplikasi (atau kata sandi kotak surat jika penyediamu tidak punya).",
+      "gmail": "Agen masuk ke Gmail kamu dengan sandi aplikasi, tidak pernah dengan sandi Google kamu. Butuh sekitar dua menit."
     },
     "provider": "Di mana email-mu berada",
     "providerCustom": "Server lain",
@@ -15703,6 +15704,13 @@
       "2": "Buat kata sandi aplikasi bernama “Orbit”.",
       "3": "Salin kata sandinya lalu tempel di sini."
     },
+    "gmailStep": {
+      "1": "Aktifkan Verifikasi 2 Langkah di Akun Google kamu, jika belum aktif.",
+      "2": "Buka halaman sandi aplikasi Google lewat tautan di bawah.",
+      "3": "Ketik “Orbit” sebagai nama lalu klik Buat.",
+      "4": "Salin 16 huruf yang ditampilkan Google dan tempel di sini."
+    },
+    "unavailable": "{{name}} belum bisa dihubungkan di workspace ini. Kamu bisa menghubungkan Gmail, iCloud, atau email lain dengan sandi aplikasi.",
     "openPage": "Buka halaman {{name}}",
     "dedicated": "Tips: sebaiknya pakai email khusus untuk agen.",
     "advanced": "Lanjutan",
@@ -15721,6 +15729,7 @@
     "error": {
       "auth": "Email atau kata sandi aplikasi tidak cocok. Periksa lalu coba lagi.",
       "auth_icloud": "iCloud tidak menerimanya. Pastikan alamatnya adalah alamat iCloud Mail-mu, seperti nama@icloud.com, dan kata sandinya adalah kata sandi aplikasi, bukan kata sandi Akun Apple-mu.",
+      "auth_gmail": "Google tidak menerimanya. Pastikan kamu menempel sandi aplikasi 16 huruf, bukan sandi Google kamu, dan Verifikasi 2 Langkah aktif. Di akun kerja, admin mungkin sudah mematikan sandi aplikasi.",
       "imap_unreachable": "Kami tidak bisa menjangkau server masuk. Periksa penyedia atau servernya.",
       "smtp_unreachable": "Kami berhasil masuk, tapi server keluar tidak menjawab. Periksa server keluar.",
       "tls": "Server tidak menawarkan koneksi aman.",
@@ -16143,7 +16152,11 @@
       "cliNotFetched": "Komputer ini tidak mengambil program itu sendiri.",
       "computerUpdatesItself": "Komputer ruang kerja memperbarui dirinya sendiri untuk ini. Coba lagi sebentar lagi.",
       "notInvited": "Kamu tidak termasuk yang diundang ke acara ini.",
-      "offHere": "Ini dimatikan di sini.",
+      "offHere": "Ini belum tersedia di workspace kamu.",
+      "mailOneClickOff": "Masuk sekali klik belum siap di workspace ini. Buka email itu lagi: email terhubung dengan sandi aplikasi, langkah demi langkah.",
+      "mailPasswordOff": "Menghubungkan email dengan sandi aplikasi belum tersedia di workspace ini.",
+      "databasesOff": "Menghubungkan database belum tersedia di workspace ini.",
+      "voiceOff": "Pesan suara belum tersedia di workspace ini. Ketik pesanmu saja.",
       "notInConversation": "Tidak ada di percakapan ini.",
       "accountStart": "Komputer tidak bisa memulai proses masuk. Pastikan komputer menyala dan coba lagi.",
       "accountInUse": "Akun itu sudah berpikir untuk agen lain.",

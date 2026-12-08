@@ -1,4 +1,5 @@
 import type { ConnectorCategory, ConnectorDef } from "@cyryx-orbit/client";
+import { useMailProviders } from "@cyryx-orbit/client";
 import { type BrandLook, brandLook } from "@cyryx-orbit/client/lib/brand-look";
 import { composioOffText, hiddenWithoutComposio } from "@cyryx-orbit/client/lib/composio";
 import { POSTGRES_MARK } from "@cyryx-orbit/client/lib/databases";
@@ -170,6 +171,8 @@ export function useCatalogEntries({
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const exists = (key: string) => i18n.exists(key);
+  // The tag says how each mailbox connects on this server (Gmail takes an app password where one click isn't set up).
+  const mailProviders = useMailProviders(org.id, !!mail).data;
   const entries: CatalogEntry[] = [
     ...(mail?.choices ?? []).map(
       (c): CatalogEntry => ({
@@ -183,7 +186,7 @@ export function useCatalogEntries({
         icon: (size) => <MailIcon choice={c} size={size} />,
         brandColor: c === "gmail" ? "#EA4335" : c === "icloud" ? "#3693F3" : null,
         look: brandLook(MAIL_BRANDS[c]?.iconUrl, MAIL_BRANDS[c]?.brandColor),
-        how: mailAuthKind(c),
+        how: mailAuthKind(c, mailProviders),
         can: capabilities(t, exists, `mail-${c}`),
         after: t("connectors.detail.afterText"),
         everyone: false,
