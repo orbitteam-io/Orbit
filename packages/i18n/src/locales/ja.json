@@ -11258,7 +11258,7 @@
       "addComputer": "コンピューターを接続",
       "needsCloud": {
         "online": "{{computer}}は再起動または再接続中です。戻りしだい自動で切り替わります。",
-        "installing": "{{computer}}に{{program}}をインストール中です。終わりしだい自動で切り替わります。",
+        "installing": "{{computer}} に {{program}} をインストールしています(初回のみ)。通常 1〜3 分ほどで終わり、このステップは自動で進めるようになります。",
         "runnerOld": "{{computer}}のOrbitプログラムが古く、アップデートを準備中です。終わりしだい自動で切り替わります。",
         "execOff": "{{computer}}はまだ{{program}}を実行できません。対応中で、自動で切り替わります。",
         "toolOff": "{{computer}}では{{program}}がまだ許可されていません。こちら側の問題です。後でもう一度お試しください。",

@@ -11314,7 +11314,7 @@
       "addComputer": "Hubungkan komputer",
       "needsCloud": {
         "online": "{{computer}} sedang memulai ulang atau menyambung lagi. Ini berubah sendiri begitu ia kembali.",
-        "installing": "{{program}} sedang dipasang di {{computer}}. Ini berubah sendiri setelah selesai.",
+        "installing": "{{program}} sedang dipasang di {{computer}}, hanya kali ini. Biasanya butuh satu sampai tiga menit, dan langkah ini terbuka sendiri.",
         "runnerOld": "Program Orbit di {{computer}} sudah usang dan pembaruannya sedang dalam perjalanan. Ini berubah sendiri setelah selesai.",
         "execOff": "{{computer}} belum bisa menjalankan {{program}}. Kami sedang menanganinya, dan ini berubah sendiri.",
         "toolOff": "{{program}} belum diizinkan di {{computer}}. Itu urusan kami: coba lagi nanti.",

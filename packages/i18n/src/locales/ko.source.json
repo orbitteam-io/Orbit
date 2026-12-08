@@ -28485,7 +28485,7 @@
     "value": "{{computer}} is restarting or reconnecting. This changes by itself once it's back."
   },
   "aiAccounts.connect.needsCloud.installing": {
-    "value": "{{program}} is being installed on {{computer}}. This changes by itself when it's done."
+    "value": "{{program}} is being installed on {{computer}}, only this once. It usually takes one to three minutes, and this step unlocks by itself."
   },
   "aiAccounts.connect.needsCloud.runnerOld": {
     "value": "The Orbit program on {{computer}} is out of date and an update is on its way. This changes by itself when it's done."

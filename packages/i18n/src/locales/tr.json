@@ -11675,7 +11675,7 @@
       "addComputer": "Bilgisayar bağla",
       "needsCloud": {
         "online": "{{computer}} yeniden başlıyor ya da yeniden bağlanıyor. Geri döndüğünde bu kendiliğinden değişir.",
-        "installing": "{{program}}, {{computer}} üzerine kuruluyor. Bittiğinde bu kendiliğinden değişir.",
+        "installing": "{{program}}, {{computer}} üzerine kuruluyor ve bu yalnızca bir kez olur. Genellikle bir ila üç dakika sürer ve bu adım kendiliğinden açılır.",
         "runnerOld": "{{computer}} üzerindeki Orbit programı eski ve güncelleme yolda. Bittiğinde bu kendiliğinden değişir.",
         "execOff": "{{computer}} henüz {{program}} çalıştıramıyor. İlgileniyoruz, bu kendiliğinden değişir.",
         "toolOff": "{{program}}, {{computer}} üzerinde henüz izinli değil. Bu bizim tarafımızda: daha sonra yeniden dene.",

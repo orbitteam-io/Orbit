@@ -12361,7 +12361,8 @@ export const en = {
        */
       needsCloud: {
         online: "{{computer}} is restarting or reconnecting. This changes by itself once it's back.",
-        installing: "{{program}} is being installed on {{computer}}. This changes by itself when it's done.",
+        installing:
+          "{{program}} is being installed on {{computer}}, only this once. It usually takes one to three minutes, and this step unlocks by itself.",
         runnerOld:
           "The Orbit program on {{computer}} is out of date and an update is on its way. This changes by itself when it's done.",
         execOff: "{{computer}} can't run {{program}} yet. We're on it, and this changes by itself.",

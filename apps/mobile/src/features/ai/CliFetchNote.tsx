@@ -1,5 +1,5 @@
 import { useMachines, useRetryCliFetch } from "@cyryx-orbit/client";
-import { cliFetchLine, shownFetch } from "@cyryx-orbit/client/lib/cli-fetch";
+import { cliFetchLine, shownFetch, withFetchStarted } from "@cyryx-orbit/client/lib/cli-fetch";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useOrg } from "@/providers/org";
@@ -12,10 +12,20 @@ import { Note } from "./parts";
  * says it: "Preparando o Claude Code no MacBook… 45%" with the meter while it comes, and why it failed with "Tentar
  * de novo", which asks the computer to fetch it again now. Nothing once it is ready.
  */
-export function CliFetchNote({ machineId, cli }: { machineId: string; cli: string | undefined }) {
+export function CliFetchNote({
+  machineId,
+  cli,
+  started = false,
+}: {
+  machineId: string;
+  cli: string | undefined;
+  /** The download is already asked for (the workspace's own computer): shown as starting before its first frame. */
+  started?: boolean;
+}) {
   const { t } = useTranslation();
   const { orgId } = useOrg();
-  const machine = useMachines(orgId).data?.find((m) => m.id === machineId);
+  const row = useMachines(orgId).data?.find((m) => m.id === machineId);
+  const machine = row && started ? withFetchStarted(row, cli) : row;
   const retry = useRetryCliFetch(orgId);
   const shown = machine && cli ? shownFetch(machine, cli) : undefined;
   const line = machine && shown ? cliFetchLine(t, machine.cliFetch?.[shown], shown, machine.name) : null;

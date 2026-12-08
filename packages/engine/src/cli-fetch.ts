@@ -60,13 +60,39 @@ export function fetchesCli(machine: FetchingMachine | null | undefined, cli: Fet
 
 /**
  * Whether the apps may ask `machine` to fetch `cli` now (their "Try again" and, in system mode, "Install"): where it
- * comes by itself (`fetchesCli`), and in system mode from `AGENTS_CLI_PROTOCOL` on, for a CLI no agent reaches there.
+ * comes by itself (`fetchesCli`), and in system mode from `AGENTS_CLI_PROTOCOL` on, for a CLI no agent reaches there,
+ * the workspace's own computer included (its image may come without one: `managedFetches`).
  */
 export function fetchesOnAsk(machine: FetchingMachine | null | undefined, cli: FetchName): boolean {
-  if (machine?.executors?.mode !== "system" || machine.kind === "managed") return fetchesCli(machine, cli);
+  if (machine?.executors?.mode !== "system") return fetchesCli(machine, cli);
   return (
     (machine.protocol ?? 0) >= AGENTS_CLI_PROTOCOL && (machine.executors.copies?.fetchable?.includes(cli) ?? false)
   );
+}
+
+/** The CLIs a plan signs in with, which the workspace's own computer always has (`managedFetches`). */
+export const PLAN_CLIS: readonly FetchName[] = ["claude", "codex"];
+
+/**
+ * The plans' CLIs the workspace's own computer (`managed`, system mode, from `AGENTS_CLI_PROTOCOL` on) lacks at its
+ * hello and doesn't fetch yet: the server asks it for them at once (ADR 0228 §6, addendum of 2026-12-08). Its image is
+ * meant to bring them, but one that came without them left a plan's sign-in saying "being installed" with nothing
+ * coming. Only what its runner says it can fetch (`clis.fetchable`); one already fetching or ready is left alone, and a
+ * failed one waits for "Try again".
+ */
+export function managedFetches(
+  machine: { kind?: string | null },
+  hello: {
+    protocol: number;
+    system: boolean;
+    executors?: Partial<Record<string, unknown>> | null;
+    clis?: { fetchable: readonly string[]; fetch: Partial<Record<string, CliFetchState>> } | null;
+  },
+): FetchName[] {
+  if (machine.kind !== "managed" || !hello.system || hello.protocol < AGENTS_CLI_PROTOCOL) return [];
+  if (!hello.executors || !hello.clis) return [];
+  const { fetchable, fetch } = hello.clis;
+  return PLAN_CLIS.filter((cli) => fetchable.includes(cli) && !hello.executors?.[cli] && !fetch[cli]);
 }
 
 /** A fetch's percent, or null while its size isn't known. */

@@ -12612,7 +12612,7 @@
       "addComputer": "Połącz komputer",
       "needsCloud": {
         "online": "{{computer}} uruchamia się ponownie albo łączy się od nowa. To zmieni się samo, gdy wróci.",
-        "installing": "{{program}} jest instalowany na komputerze {{computer}}. To zmieni się samo, gdy skończy.",
+        "installing": "{{program}} instaluje się na {{computer}}, tylko ten jeden raz. Zwykle trwa to od jednej do trzech minut, a ten krok odblokuje się sam.",
         "runnerOld": "Program Orbit na komputerze {{computer}} jest nieaktualny, a aktualizacja jest w drodze. To zmieni się samo, gdy się skończy.",
         "execOff": "{{computer}} nie może jeszcze uruchomić programu {{program}}. Zajmujemy się tym, a to zmieni się samo.",
         "toolOff": "{{program}} nie jest jeszcze dozwolony na {{computer}}. To po naszej stronie: spróbuj ponownie później.",

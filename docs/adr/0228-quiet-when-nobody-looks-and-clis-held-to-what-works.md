@@ -179,3 +179,11 @@ there is too old for it (`runner_old`, `WINDOWS_FROM` and the specs' `windowsPro
 - Not done here: the loading screen's own avatar loop and minimum time (`apps/desktop`, a desktop release), the
   window's throttling setting (the page now stops its own motion instead), and reading sign-ins through each CLI's
   protocol beyond Codex. The one-click `cli.install` stays for runners before protocol 86.
+
+## Addendum, 2026-12-08: the workspace's own computer fetches the plans' CLIs it lacks
+
+The workspace's own computer (`managed`, system mode) was left out of fetching: its image was meant to bring Claude Code and Codex. One that came without Codex left a ChatGPT plan's panel saying "Codex is being installed" with nothing coming, for minutes, then "not installed".
+
+- At its hello, a managed computer in system mode from `AGENTS_CLI_PROTOCOL` on that lacks a plan's CLI (`PLAN_CLIS`: Claude Code and Codex) its runner can fetch, and isn't fetching it already, is asked for it at once (`managedFetches` in `packages/engine/src/cli-fetch.ts`, called by the machine hub). A failed fetch waits for "Try again", which `fetchesOnAsk` now allows there too.
+- Its fetch state reaches the apps (`cliFetch` on its row), and a plan's panel on it shows the download as the crossing the apps already draw (`CliFetchLine`, phone `CliFetchNote`), with how far it is and that the step unlocks by itself, from the first second (`managedFetching`, `withFetchStarted` in `packages/client/src/lib/cli-fetch.ts`). Past the wait it still says it never arrived.
+- The image installing both at boot stays the first line of defense; this is the second.

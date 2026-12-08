@@ -11795,7 +11795,7 @@
       "addComputer": "Computer koppelen",
       "needsCloud": {
         "online": "{{computer}} start opnieuw op of maakt opnieuw verbinding. Dit verandert vanzelf zodra hij terug is.",
-        "installing": "{{program}} wordt geïnstalleerd op {{computer}}. Dit verandert vanzelf als het klaar is.",
+        "installing": "{{program}} wordt op {{computer}} geïnstalleerd, alleen deze keer. Dat duurt meestal één tot drie minuten, en deze stap gaat vanzelf open.",
         "runnerOld": "Het Orbit-programma op {{computer}} is verouderd en een update is onderweg. Dit verandert vanzelf als het klaar is.",
         "execOff": "{{computer}} kan {{program}} nog niet uitvoeren. We zijn ermee bezig, en dit verandert vanzelf.",
         "toolOff": "{{program}} is nog niet toegestaan op {{computer}}. Dat ligt aan ons: probeer het later opnieuw.",
