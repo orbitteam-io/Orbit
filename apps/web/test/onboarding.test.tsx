@@ -1144,7 +1144,9 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     expect(within(flow).queryByRole("button", { name: "Conectar com Google" })).toBeNull();
     expect(flow.textContent).toContain("Os agentes entram no seu Gmail com uma senha de app");
     expect(flow.textContent).toContain("Ative a verificação em duas etapas");
-    const link = within(flow).getByRole("link", { name: /Gmail/ }) as HTMLAnchorElement;
+    const link = within(flow).getByRole("link", {
+      name: "Abrir a página de senhas de app do Google",
+    }) as HTMLAnchorElement;
     expect(link.href).toBe("https://myaccount.google.com/apppasswords");
     // No "Where your email is" choice: it is Gmail's own form.
     expect(within(flow).queryByText("Onde fica o seu email")).toBeNull();

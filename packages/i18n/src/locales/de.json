@@ -16279,6 +16279,7 @@
       "3": "Gib „Orbit“ als Namen ein und klicke auf Erstellen.",
       "4": "Kopiere die 16 Buchstaben, die Google anzeigt, und füge sie hier ein."
     },
+    "gmailOpenPage": "Googles Seite für App-Passwörter öffnen",
     "unavailable": "{{name}} lässt sich in diesem Workspace noch nicht verbinden. Du kannst stattdessen Gmail, iCloud oder eine andere E-Mail mit einem App-Passwort verbinden.",
     "openPage": "Seite von {{name}} öffnen",
     "dedicated": "Tipp: Nimm am besten eine E-Mail-Adresse nur für die Agenten.",

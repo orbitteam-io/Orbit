@@ -16,11 +16,14 @@ export function CliFetchNote({
   machineId,
   cli,
   started = false,
+  computer,
 }: {
   machineId: string;
   cli: string | undefined;
   /** The download is already asked for (the workspace's own computer): shown as starting before its first frame. */
   started?: boolean;
+  /** How the line names the computer, inside a sentence; its own name when none. */
+  computer?: string;
 }) {
   const { t } = useTranslation();
   const { orgId } = useOrg();
@@ -28,7 +31,7 @@ export function CliFetchNote({
   const machine = row && started ? withFetchStarted(row, cli) : row;
   const retry = useRetryCliFetch(orgId);
   const shown = machine && cli ? shownFetch(machine, cli) : undefined;
-  const line = machine && shown ? cliFetchLine(t, machine.cliFetch?.[shown], shown, machine.name) : null;
+  const line = machine && shown ? cliFetchLine(t, machine.cliFetch?.[shown], shown, computer ?? machine.name) : null;
   if (!machine || !shown || !line) return null;
   if (!line.failed) {
     return (

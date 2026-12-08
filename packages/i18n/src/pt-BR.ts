@@ -16834,6 +16834,7 @@ export const ptBR = {
       "3": "Digite “Orbit” como nome e clique em Criar.",
       "4": "Copie as 16 letras que o Google mostrar e cole aqui.",
     },
+    gmailOpenPage: "Abrir a página de senhas de app do Google",
     unavailable:
       "Ainda não dá para conectar {{name}} neste workspace. Você pode conectar Gmail, iCloud ou outro email com uma senha de app.",
     openPage: "Abrir a página de {{name}}",

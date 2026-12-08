@@ -17433,6 +17433,7 @@
       "3": "Wpisz „Orbit” jako nazwę i kliknij Utwórz.",
       "4": "Skopiuj 16 liter, które pokaże Google, i wklej je tutaj."
     },
+    "gmailOpenPage": "Otwórz stronę haseł do aplikacji Google",
     "unavailable": "Nie można jeszcze połączyć {{name}} w tym obszarze roboczym. Zamiast tego możesz połączyć Gmaila, iCloud lub inną pocztę hasłem do aplikacji.",
     "openPage": "Otwórz stronę {{name}}",
     "dedicated": "Wskazówka: najlepiej użyć adresu tylko dla agentów.",

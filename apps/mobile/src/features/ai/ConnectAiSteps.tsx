@@ -1602,7 +1602,7 @@ function GateWait({
   } else if (managedFetching(gate, row, CLI_OF_BRAIN[kind]) && row && !hold) {
     // The workspace's own computer bringing the plan's program (ADR 0228 §6, 2026-12-08): how far the download is and
     // that this step unlocks by itself; a failure says why, with Try again.
-    wait = <CliFetchNote machineId={row.id} cli={CLI_OF_BRAIN[kind]} started />;
+    wait = <CliFetchNote machineId={row.id} cli={CLI_OF_BRAIN[kind]} started computer={computer} />;
   } else if (why && !(gate.state === "offline" && signingIn)) {
     // A program there that won't start, on a computer someone connected: its own words, then a look once it's fixed.
     const recheck =

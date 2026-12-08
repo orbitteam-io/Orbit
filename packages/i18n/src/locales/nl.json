@@ -16344,6 +16344,7 @@
       "3": "Typ ‘Orbit’ als naam en klik op Maken.",
       "4": "Kopieer de 16 letters die Google toont en plak ze hier."
     },
+    "gmailOpenPage": "Open de pagina voor app-wachtwoorden van Google",
     "unavailable": "{{name}} kan in deze workspace nog niet gekoppeld worden. Je kunt in plaats daarvan Gmail, iCloud of een ander e-mailadres koppelen met een app-wachtwoord.",
     "openPage": "De pagina van {{name}} openen",
     "dedicated": "Tip: gebruik liever een mailadres alleen voor de agents.",

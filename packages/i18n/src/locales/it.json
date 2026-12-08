@@ -16867,6 +16867,7 @@
       "3": "Scrivi “Orbit” come nome e fai clic su Crea.",
       "4": "Copia le 16 lettere che mostra Google e incollale qui."
     },
+    "gmailOpenPage": "Apri la pagina delle password per le app di Google",
     "unavailable": "{{name}} non si può ancora collegare in questo workspace. Puoi collegare Gmail, iCloud o un’altra email con una password per le app.",
     "openPage": "Apri la pagina di {{name}}",
     "dedicated": "Consiglio: meglio un'email solo per gli agenti.",
