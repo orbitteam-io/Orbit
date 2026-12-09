@@ -16057,6 +16057,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Kepler와 만들기",
+      "ctaHint": "몇 가지 질문에 답해 주세요. Kepler가 웹사이트와 파일을 읽고 첫 페이지를 써 드려요.",
+      "title": "Kepler와 핸드북 만들기",
+      "intro": "아는 것만 답하고 나머지는 건너뛰세요. Kepler가 웹사이트와 연결한 파일을 읽은 뒤, 검토할 첫 페이지를 받은편지함에 써요.",
+      "step": "{{total}}단계 중 {{n}}단계",
+      "q": {
+        "what": "회사는 무슨 일을 하나요?",
+        "customers": "고객은 누구인가요?",
+        "work": "팀은 어떻게 일하나요?",
+        "tools": "팀은 어떤 도구와 규칙을 쓰나요?",
+        "first": "새로 온 사람이 가장 먼저 알아야 할 것은?"
+      },
+      "example": {
+        "what": "수제 가구를 온라인과 매장 두 곳에서 판매해요.",
+        "customers": "작은 사무실과 새집을 꾸미는 가족이요.",
+        "work": "주문은 사이트로 들어오고, 3주 동안 만든 뒤 배송해요.",
+        "tools": "Gmail, Google Drive, Shopify. 고객에게 하루 안에 답해요.",
+        "first": "누구에게 물어볼지, 파일 위치, 고객과 대화하는 방법."
+      },
+      "website": "웹사이트",
+      "websiteExample": "yourcompany.co.kr",
+      "websiteBad": "웹사이트 주소가 아닌 것 같아요.",
+      "next": "다음에 일어나는 일",
+      "nextText": "Kepler가 어떤 페이지를 썼는지 대화에서 알려 드려요. 페이지는 받은편지함 폴더에서 검토, 수정, 이동을 기다려요.",
+      "back": "뒤로",
+      "continue": "다음",
+      "skip": "건너뛰기",
+      "start": "Kepler와 시작하기",
+      "started": "Kepler가 첫 페이지를 쓰고 있어요",
+      "cancel": "취소",
+      "close": "닫기"
+    },
     "nav": {
       "ask": "질문하기",
       "notes": "내 메모"
@@ -16195,7 +16228,8 @@
       "importTooLarge": "한 번에 가져오기엔 파일이 너무 커요. 나눠서 가져오세요.",
       "importBadZip": "이 .zip을 열 수 없어요. 다시 내보낸 뒤 한 번 더 시도하세요.",
       "noAi": "여기서는 아직 AI가 답할 수 없어요.",
-      "handbookWriter": "여기서는 핸드북에 페이지를 추가할 수 없어요. 대신 나만 보도록 남겨 두세요."
+      "handbookWriter": "여기서는 핸드북에 페이지를 추가할 수 없어요. 대신 나만 보도록 남겨 두세요.",
+      "noKepler": "이 워크스페이스에는 아직 Kepler가 없어요."
     },
     "planMove": {
       "notPayer": "요금제를 결제하는 사람만 옮길 수 있어요.",

@@ -312,6 +312,7 @@ const KNOWN = {
   "brain.import_not_found": "errors.secondBrain.notFound",
   "brain.no_ai": "errors.secondBrain.noAi",
   "brain.handbook_writer": "errors.secondBrain.handbookWriter",
+  "brain.no_kepler": "errors.secondBrain.noKepler",
   "wiki.no_access": "errors.wiki.noAccess",
   "wiki.audience_forbidden": "errors.wiki.audienceForbidden",
   "wiki.audience_excludes_you": "errors.wiki.audienceExcludesYou",

@@ -40950,6 +40950,87 @@
   "files.nav.place": {
     "value": "{{index}} of {{count}}"
   },
+  "secondBrain.kepler.cta": {
+    "value": "Build with Kepler"
+  },
+  "secondBrain.kepler.ctaHint": {
+    "value": "Answer a few questions. Kepler reads your website and files and writes the first pages for you."
+  },
+  "secondBrain.kepler.title": {
+    "value": "Build the Handbook with Kepler"
+  },
+  "secondBrain.kepler.intro": {
+    "value": "Answer what you know and skip the rest. Kepler reads your website and the files you connected, then writes the first pages in the Inbox for you to review."
+  },
+  "secondBrain.kepler.step": {
+    "value": "Step {{n}} of {{total}}"
+  },
+  "secondBrain.kepler.q.what": {
+    "value": "What does your company do?"
+  },
+  "secondBrain.kepler.q.customers": {
+    "value": "Who are your customers?"
+  },
+  "secondBrain.kepler.q.work": {
+    "value": "How does your team work?"
+  },
+  "secondBrain.kepler.q.tools": {
+    "value": "Which tools and rules does the team use?"
+  },
+  "secondBrain.kepler.q.first": {
+    "value": "What should every new person know first?"
+  },
+  "secondBrain.kepler.example.what": {
+    "value": "We sell handmade furniture online and in two stores."
+  },
+  "secondBrain.kepler.example.customers": {
+    "value": "Small offices and families furnishing a new home."
+  },
+  "secondBrain.kepler.example.work": {
+    "value": "Orders come in through the site, we build in three weeks, then deliver."
+  },
+  "secondBrain.kepler.example.tools": {
+    "value": "Gmail, Google Drive and Shopify. We answer customers within a day."
+  },
+  "secondBrain.kepler.example.first": {
+    "value": "Who to ask, where files live and how we talk to customers."
+  },
+  "secondBrain.kepler.website": {
+    "value": "Your website"
+  },
+  "secondBrain.kepler.websiteExample": {
+    "value": "yourcompany.com"
+  },
+  "secondBrain.kepler.websiteBad": {
+    "value": "This doesn't look like a website address."
+  },
+  "secondBrain.kepler.next": {
+    "value": "What happens next"
+  },
+  "secondBrain.kepler.nextText": {
+    "value": "Kepler tells you in your conversation which pages it wrote. They wait in the Inbox folder for you to review, fix and move."
+  },
+  "secondBrain.kepler.back": {
+    "value": "Back"
+  },
+  "secondBrain.kepler.continue": {
+    "value": "Next"
+  },
+  "secondBrain.kepler.skip": {
+    "value": "Skip"
+  },
+  "secondBrain.kepler.start": {
+    "value": "Start with Kepler"
+  },
+  "secondBrain.kepler.started": {
+    "value": "Kepler is writing the first pages"
+  },
+  "secondBrain.kepler.cancel": {
+    "value": "Cancel"
+  },
+  "secondBrain.kepler.close": {
+    "value": "Close"
+  },
   "secondBrain.nav.ask": {
     "value": "Ask"
   },
@@ -41270,6 +41351,9 @@
   },
   "errors.secondBrain.handbookWriter": {
     "value": "You can't add pages to the Handbook here. Keep it only for you instead."
+  },
+  "errors.secondBrain.noKepler": {
+    "value": "Kepler isn't in this workspace yet."
   },
   "errors.planMove.notPayer": {
     "value": "Only the person who pays for the plan can move it."

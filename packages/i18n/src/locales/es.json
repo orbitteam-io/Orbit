@@ -17207,6 +17207,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Crear con Kepler",
+      "ctaHint": "Responde unas preguntas. Kepler lee tu sitio web y tus archivos y escribe las primeras páginas por ti.",
+      "title": "Crear el Manual con Kepler",
+      "intro": "Responde lo que sepas y salta el resto. Kepler lee tu sitio web y los archivos que conectaste, y luego escribe las primeras páginas en la Bandeja de entrada para que las revises.",
+      "step": "Paso {{n}} de {{total}}",
+      "q": {
+        "what": "¿Qué hace tu empresa?",
+        "customers": "¿Quiénes son tus clientes?",
+        "work": "¿Cómo trabaja tu equipo?",
+        "tools": "¿Qué herramientas y reglas usa el equipo?",
+        "first": "¿Qué debe saber primero cada persona nueva?"
+      },
+      "example": {
+        "what": "Vendemos muebles hechos a mano en línea y en dos tiendas.",
+        "customers": "Oficinas pequeñas y familias que amueblan su nueva casa.",
+        "work": "Los pedidos llegan por el sitio, fabricamos en tres semanas y entregamos.",
+        "tools": "Gmail, Google Drive y Shopify. Respondemos a los clientes en un día.",
+        "first": "A quién preguntar, dónde están los archivos y cómo hablamos con los clientes."
+      },
+      "website": "Tu sitio web",
+      "websiteExample": "tuempresa.com",
+      "websiteBad": "Esto no parece una dirección de sitio web.",
+      "next": "Qué pasa después",
+      "nextText": "Kepler te dice en tu conversación qué páginas escribió. Esperan en la carpeta Bandeja de entrada para que las revises, corrijas y muevas.",
+      "back": "Atrás",
+      "continue": "Siguiente",
+      "skip": "Saltar",
+      "start": "Empezar con Kepler",
+      "started": "Kepler está escribiendo las primeras páginas",
+      "cancel": "Cancelar",
+      "close": "Cerrar"
+    },
     "nav": {
       "ask": "Preguntar",
       "notes": "Mis notas"
@@ -17351,7 +17384,8 @@
       "importTooLarge": "Estos archivos son demasiado grandes para importarlos de una vez. Impórtalos por partes.",
       "importBadZip": "Este .zip no se abre. Expórtalo de nuevo e inténtalo otra vez.",
       "noAi": "La IA aún no puede responder aquí.",
-      "handbookWriter": "Aquí no puedes añadir páginas al Manual. Guárdalo solo para ti."
+      "handbookWriter": "Aquí no puedes añadir páginas al Manual. Guárdalo solo para ti.",
+      "noKepler": "Kepler aún no está en este espacio de trabajo."
     },
     "planMove": {
       "notPayer": "Solo la persona que paga el plan puede moverlo.",

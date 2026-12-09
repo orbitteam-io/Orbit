@@ -17236,6 +17236,43 @@ export const ptBR = {
   /** The Second Brain (ADR 0310). */
   secondBrain: {
     /** The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): its rows in the Handbook. */
+    /** "Montar com o Kepler" (ADR 0310, adendo de 2026-12-09): umas perguntas, depois o Kepler escreve as primeiras páginas. */
+    kepler: {
+      cta: "Montar com o Kepler",
+      ctaHint:
+        "Responda umas perguntas. O Kepler lê seu site e seus arquivos e escreve as primeiras páginas para você.",
+      title: "Montar o Manual com o Kepler",
+      intro:
+        "Responda o que souber e pule o resto. O Kepler lê seu site e os arquivos que você conectou, depois escreve as primeiras páginas na Caixa de entrada para você revisar.",
+      step: "Passo {{n}} de {{total}}",
+      q: {
+        what: "O que a sua empresa faz?",
+        customers: "Quem são os seus clientes?",
+        work: "Como a sua equipe trabalha?",
+        tools: "Que ferramentas e regras a equipe usa?",
+        first: "O que toda pessoa nova precisa saber primeiro?",
+      },
+      example: {
+        what: "Vendemos móveis feitos à mão pela internet e em duas lojas.",
+        customers: "Escritórios pequenos e famílias mobiliando a casa nova.",
+        work: "Os pedidos chegam pelo site, fabricamos em três semanas e entregamos.",
+        tools: "Gmail, Google Drive e Shopify. Respondemos clientes em até um dia.",
+        first: "A quem perguntar, onde ficam os arquivos e como falamos com clientes.",
+      },
+      website: "Seu site",
+      websiteExample: "suaempresa.com.br",
+      websiteBad: "Isso não parece um endereço de site.",
+      next: "O que acontece depois",
+      nextText:
+        "O Kepler avisa na conversa com você quais páginas escreveu. Elas ficam na pasta Caixa de entrada para você revisar, corrigir e mover.",
+      back: "Voltar",
+      continue: "Próximo",
+      skip: "Pular",
+      start: "Começar com o Kepler",
+      started: "O Kepler está escrevendo as primeiras páginas",
+      cancel: "Cancelar",
+      close: "Fechar",
+    },
     nav: {
       ask: "Perguntar",
       notes: "Minhas notas",
@@ -17379,6 +17416,7 @@ export const ptBR = {
       importBadZip: "Este .zip não abre. Exporte de novo e tente outra vez.",
       noAi: "A IA ainda não pode responder aqui.",
       handbookWriter: "Você não pode adicionar páginas ao Manual aqui. Guarde só para você.",
+      noKepler: "O Kepler ainda não está neste espaço de trabalho.",
     },
     /** Moving a plan to another workspace (ADR 0079). */
     planMove: {

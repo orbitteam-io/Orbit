@@ -22,9 +22,14 @@ import {
   ownTopicsOf,
   parseImport,
   postPersonMessage,
+  runAuthorityById,
+  startHandbookWithKepler,
   topicKey,
   updateNote,
 } from "../src";
+import { handbookAnswers, handbookWebsite } from "../src/brain/kepler-start";
+import { isAgentOnlyNotice, noticeText } from "../src/notices";
+import { rightHandId } from "../src/right-hand";
 import { zip } from "../src/zip";
 import { addMember, type Fixture, setup } from "./fixtures";
 
@@ -364,5 +369,71 @@ describe("the Handbook is the team's second brain (ADR 0310, addendum of 2026-12
     const after = await f.db.select().from(schema.wikiPages).where(eq(schema.wikiPages.orgId, f.org.id));
     expect(after.every((p) => p.deletedAt !== null)).toBe(true);
     expect(await listImports(deps(), f.owner.id, f.org.id)).toEqual([]);
+  });
+});
+
+describe("building the Handbook with Kepler (ADR 0310, addendum of 2026-12-09)", () => {
+  test("the answers and the website go to Kepler in the person's DM, as a brief only Kepler reads, run for that person", async () => {
+    f = await setup({ rightHand: true });
+    const kepler = await rightHandId(f.db, f.org.id);
+    const out = await startHandbookWithKepler(deps(), f.owner.id, f.org.id, {
+      answers: { what: "We sell handmade furniture.", customers: "  ", first: "Where files live." },
+      website: "acme.example",
+    });
+    expect(out.agentId).toBe(kepler as string);
+    const [notice] = await f.db
+      .select()
+      .from(schema.messages)
+      .where(and(eq(schema.messages.channelId, out.channelId), eq(schema.messages.authorAgentId, out.agentId)));
+    if (!notice) throw new Error("no notice");
+    expect(isAgentOnlyNotice(notice.meta)).toBe(true);
+    const n = notice.meta.notice as { kind: string; text: string; refs: Record<string, string> };
+    expect(n.kind).toBe("handbook_start");
+    expect(n.refs).toEqual({ personId: f.owner.id });
+    expect(n.text).toContain("What the company does:\nWe sell handmade furniture.");
+    expect(n.text).toContain("What every new person should know first:\nWhere files live.");
+    // An empty answer is left out.
+    expect(n.text).not.toContain("Who its customers are");
+    expect(n.text).toContain("https://acme.example/");
+    expect(n.text).toContain("search_wiki");
+    expect(n.text).toContain("create_wiki_page");
+    expect(n.text).toContain("«Inbox»");
+    expect(noticeText(notice.meta, false)).toContain("build the team's Handbook");
+    const [run] = await f.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.triggerMessageId, notice.id));
+    expect(run).toMatchObject({ agentId: out.agentId, trigger: "dm" });
+    expect(await runAuthorityById(f.db, f.org.id, run?.id as string)).toEqual({ kind: "person", personId: f.owner.id });
+  });
+
+  test("only who edits the Handbook starts it, and only where Kepler is", async () => {
+    f = await setup({ rightHand: true });
+    const bianca = await addMember(f.db, f.org.id, "member", "Bianca");
+    const [everyone] = await f.db
+      .select()
+      .from(schema.orgRoles)
+      .where(and(eq(schema.orgRoles.orgId, f.org.id), eq(schema.orgRoles.kind, "everyone")));
+    await f.db
+      .update(schema.orgRoles)
+      .set({ permissions: (everyone?.permissions ?? []).filter((k) => k !== "edit_wiki") })
+      .where(eq(schema.orgRoles.id, everyone?.id ?? ""));
+    await expect(startHandbookWithKepler(deps(), bianca.id, f.org.id, { answers: {} })).rejects.toMatchObject({
+      code: "brain.handbook_writer",
+    });
+    await f.db.update(schema.agents).set({ archivedAt: new Date() }).where(eq(schema.agents.builtin, "right_hand"));
+    await expect(startHandbookWithKepler(deps(), f.owner.id, f.org.id, { answers: {} })).rejects.toMatchObject({
+      code: "brain.no_kepler",
+    });
+  });
+
+  test("a website is read as an http(s) address; answers are trimmed, cut and kept in order", () => {
+    expect(handbookWebsite("acme.example")).toBe("https://acme.example/");
+    expect(handbookWebsite("http://acme.example/about")).toBe("http://acme.example/about");
+    expect(handbookWebsite("javascript:alert(1)")).toBeNull();
+    expect(handbookWebsite("localhost")).toBeNull();
+    expect(handbookWebsite("  ")).toBeNull();
+    expect(handbookAnswers({ first: " b ", what: "a", tools: "x".repeat(3000) })).toEqual([
+      ["what", "a"],
+      ["tools", "x".repeat(2000)],
+      ["first", "b"],
+    ]);
   });
 });

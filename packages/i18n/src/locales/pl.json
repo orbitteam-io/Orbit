@@ -17885,6 +17885,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Zbuduj z Keplerem",
+      "ctaHint": "Odpowiedz na kilka pytań. Kepler przeczyta Twoją stronę i pliki i napisze dla Ciebie pierwsze strony.",
+      "title": "Zbuduj Podręcznik z Keplerem",
+      "intro": "Odpowiedz na to, co wiesz, resztę pomiń. Kepler przeczyta Twoją stronę i połączone pliki, a potem napisze pierwsze strony w Skrzynce odbiorczej do Twojego przejrzenia.",
+      "step": "Krok {{n}} z {{total}}",
+      "q": {
+        "what": "Czym zajmuje się Twoja firma?",
+        "customers": "Kim są Wasi klienci?",
+        "work": "Jak pracuje Twój zespół?",
+        "tools": "Jakich narzędzi i zasad używa zespół?",
+        "first": "Co każda nowa osoba powinna wiedzieć najpierw?"
+      },
+      "example": {
+        "what": "Sprzedajemy ręcznie robione meble online i w dwóch sklepach.",
+        "customers": "Małe biura i rodziny urządzające nowy dom.",
+        "work": "Zamówienia przychodzą przez stronę, robimy meble w trzy tygodnie i dostarczamy.",
+        "tools": "Gmail, Google Drive i Shopify. Odpowiadamy klientom w ciągu dnia.",
+        "first": "Kogo pytać, gdzie są pliki i jak rozmawiamy z klientami."
+      },
+      "website": "Twoja strona",
+      "websiteExample": "twojafirma.pl",
+      "websiteBad": "To nie wygląda na adres strony.",
+      "next": "Co dalej",
+      "nextText": "Kepler powie Ci w rozmowie, które strony napisał. Czekają w folderze Skrzynka odbiorcza, aż je przejrzysz, poprawisz i przeniesiesz.",
+      "back": "Wstecz",
+      "continue": "Dalej",
+      "skip": "Pomiń",
+      "start": "Zacznij z Keplerem",
+      "started": "Kepler pisze pierwsze strony",
+      "cancel": "Anuluj",
+      "close": "Zamknij"
+    },
     "nav": {
       "ask": "Zapytaj",
       "notes": "Moje notatki"
@@ -18032,7 +18065,8 @@
       "importTooLarge": "Te pliki są za duże, by zaimportować je naraz. Importuj je w częściach.",
       "importBadZip": "Tego pliku .zip nie da się otworzyć. Wyeksportuj go ponownie i spróbuj jeszcze raz.",
       "noAi": "AI nie może tu jeszcze odpowiadać.",
-      "handbookWriter": "Tutaj nie możesz dodawać stron do Podręcznika. Zachowaj to tylko dla siebie."
+      "handbookWriter": "Tutaj nie możesz dodawać stron do Podręcznika. Zachowaj to tylko dla siebie.",
+      "noKepler": "Keplera nie ma jeszcze w tej przestrzeni roboczej."
     },
     "planMove": {
       "notPayer": "Tylko osoba, która płaci za plan, może go przenieść.",

@@ -17306,6 +17306,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Crea con Kepler",
+      "ctaHint": "Rispondi a qualche domanda. Kepler legge il tuo sito e i tuoi file e scrive le prime pagine per te.",
+      "title": "Crea il Manuale con Kepler",
+      "intro": "Rispondi a ciò che sai e salta il resto. Kepler legge il tuo sito e i file collegati, poi scrive le prime pagine in Posta in arrivo da farti rivedere.",
+      "step": "Passo {{n}} di {{total}}",
+      "q": {
+        "what": "Che cosa fa la tua azienda?",
+        "customers": "Chi sono i vostri clienti?",
+        "work": "Come lavora il tuo team?",
+        "tools": "Quali strumenti e regole usa il team?",
+        "first": "Che cosa deve sapere per prima cosa ogni nuova persona?"
+      },
+      "example": {
+        "what": "Vendiamo mobili fatti a mano online e in due negozi.",
+        "customers": "Piccoli uffici e famiglie che arredano una nuova casa.",
+        "work": "Gli ordini arrivano dal sito, produciamo in tre settimane e poi consegniamo.",
+        "tools": "Gmail, Google Drive e Shopify. Rispondiamo ai clienti entro un giorno.",
+        "first": "A chi chiedere, dove sono i file e come parliamo con i clienti."
+      },
+      "website": "Il tuo sito",
+      "websiteExample": "tuaazienda.it",
+      "websiteBad": "Questo non sembra l'indirizzo di un sito.",
+      "next": "Cosa succede dopo",
+      "nextText": "Kepler ti dice nella conversazione quali pagine ha scritto. Ti aspettano nella cartella Posta in arrivo per essere riviste, corrette e spostate.",
+      "back": "Indietro",
+      "continue": "Avanti",
+      "skip": "Salta",
+      "start": "Inizia con Kepler",
+      "started": "Kepler sta scrivendo le prime pagine",
+      "cancel": "Annulla",
+      "close": "Chiudi"
+    },
     "nav": {
       "ask": "Chiedi",
       "notes": "Le mie note"
@@ -17450,7 +17483,8 @@
       "importTooLarge": "Questi file sono troppo grandi per importarli in una volta. Importali a parti.",
       "importBadZip": "Questo .zip non si apre. Esportalo di nuovo e riprova.",
       "noAi": "L'IA non può ancora rispondere qui.",
-      "handbookWriter": "Qui non puoi aggiungere pagine al Manuale. Tienila solo per te."
+      "handbookWriter": "Qui non puoi aggiungere pagine al Manuale. Tienila solo per te.",
+      "noKepler": "Kepler non è ancora in questo spazio di lavoro."
     },
     "planMove": {
       "notPayer": "Solo chi paga il piano può spostarlo.",

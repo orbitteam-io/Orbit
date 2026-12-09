@@ -17299,6 +17299,42 @@ export const en = {
   /** The Second Brain (ADR 0310). */
   secondBrain: {
     /** The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): its rows in the Handbook. */
+    /** "Build with Kepler" (ADR 0310, addendum of 2026-12-09): a few questions, then Kepler drafts the first pages. */
+    kepler: {
+      cta: "Build with Kepler",
+      ctaHint: "Answer a few questions. Kepler reads your website and files and writes the first pages for you.",
+      title: "Build the Handbook with Kepler",
+      intro:
+        "Answer what you know and skip the rest. Kepler reads your website and the files you connected, then writes the first pages in the Inbox for you to review.",
+      step: "Step {{n}} of {{total}}",
+      q: {
+        what: "What does your company do?",
+        customers: "Who are your customers?",
+        work: "How does your team work?",
+        tools: "Which tools and rules does the team use?",
+        first: "What should every new person know first?",
+      },
+      example: {
+        what: "We sell handmade furniture online and in two stores.",
+        customers: "Small offices and families furnishing a new home.",
+        work: "Orders come in through the site, we build in three weeks, then deliver.",
+        tools: "Gmail, Google Drive and Shopify. We answer customers within a day.",
+        first: "Who to ask, where files live and how we talk to customers.",
+      },
+      website: "Your website",
+      websiteExample: "yourcompany.com",
+      websiteBad: "This doesn't look like a website address.",
+      next: "What happens next",
+      nextText:
+        "Kepler tells you in your conversation which pages it wrote. They wait in the Inbox folder for you to review, fix and move.",
+      back: "Back",
+      continue: "Next",
+      skip: "Skip",
+      start: "Start with Kepler",
+      started: "Kepler is writing the first pages",
+      cancel: "Cancel",
+      close: "Close",
+    },
     nav: {
       ask: "Ask",
       notes: "My notes",
@@ -17442,6 +17478,7 @@ export const en = {
       importBadZip: "This .zip can't be opened. Export it again and try once more.",
       noAi: "The AI can't answer here yet.",
       handbookWriter: "You can't add pages to the Handbook here. Keep it only for you instead.",
+      noKepler: "Kepler isn't in this workspace yet.",
     },
     /** Moving a plan to another workspace (ADR 0079). */
     planMove: {

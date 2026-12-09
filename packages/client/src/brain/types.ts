@@ -128,3 +128,18 @@ export interface BrainImportInput {
   name: string;
   files: (Blob & { name: string })[];
 }
+
+/** The questions "Build with Kepler" asks, in order (`HANDBOOK_QUESTIONS` on the server). Each answer is optional. */
+export const HANDBOOK_QUESTIONS = ["what", "customers", "work", "tools", "first"] as const;
+export type HandbookQuestion = (typeof HANDBOOK_QUESTIONS)[number];
+
+export interface HandbookStartInput {
+  answers: Partial<Record<HandbookQuestion, string>>;
+  website?: string | null;
+}
+
+/** Kepler's DM, where it drafts the first pages. */
+export interface HandbookStart {
+  channelId: string;
+  agentId: string;
+}
