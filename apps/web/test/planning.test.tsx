@@ -826,7 +826,7 @@ describe("Issue detail", () => {
   });
 });
 
-describe("Piloto automático", () => {
+describe("Rotinas", () => {
   test("rows with agent, target, schedule, next and last run; no money", async () => {
     await go("routines");
     const weekly = screen().getByRole("article", { name: "Resumo da semana" });
@@ -1185,7 +1185,7 @@ describe("sidebar", () => {
     const nav = screen().getByRole("navigation", { name: "Navegação do workspace" });
     for (const [name, path] of [
       ["Tarefas", "issues"],
-      ["Piloto automático", "routines"],
+      ["Rotinas", "routines"],
       ["Calendário", "calendar"],
     ]) {
       expect(within(nav).getByRole("link", { name }).getAttribute("href")).toBe(`/org/${ORG_ID}/${path}`);

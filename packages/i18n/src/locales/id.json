@@ -350,7 +350,7 @@
       "chat": "Percakapan",
       "agents": "Agen",
       "tools": "Aplikasi dan komputer",
-      "knowledge": "Buku panduan dan berkas",
+      "knowledge": "Pengetahuan dan berkas",
       "org": "Ruang kerja"
     },
     "administrator": {
@@ -391,7 +391,7 @@
     },
     "view_all_agents": {
       "title": "Lihat semua agen",
-      "desc": "Di Kru dan di bilah samping, kecuali agen pribadi orang lain. Tanpa izin ini, hanya agen yang menjawabmu.",
+      "desc": "Di Tim dan di bilah samping, kecuali agen pribadi orang lain. Tanpa izin ini, hanya agen yang menjawabmu.",
       "short": "lihat semua agen",
       "say": "melihat semua agen"
     },
@@ -468,10 +468,10 @@
       "say": "mengurus kunci AI"
     },
     "edit_wiki": {
-      "title": "Edit buku panduan",
+      "title": "Edit basis pengetahuan",
       "desc": "Buat dan ubah halaman.",
-      "short": "mengedit buku panduan",
-      "say": "mengedit buku panduan"
+      "short": "mengedit basis pengetahuan",
+      "say": "mengedit basis pengetahuan"
     },
     "upload_files": {
       "title": "Unggah ke Berkas",
@@ -631,7 +631,7 @@
     "termsAfter": ".",
     "poweredBy": "Didukung oleh Orbit",
     "sky": {
-      "title": "Kru Anda dan agennya, satu sistem.",
+      "title": "Tim Anda dan agennya, satu sistem.",
       "text": "Setiap agen adalah dunia di orbit, bekerja berdampingan dengan orang-orang."
     },
     "signOut": "Keluar",
@@ -928,7 +928,7 @@
       "agents": "Agen",
       "computer": "Komputer",
       "ai": "AI",
-      "team": "Kru",
+      "team": "Tim",
       "done": "Selesai"
     },
     "hosts": {
@@ -1005,7 +1005,7 @@
       "personal": "Untukku",
       "personalText": "Agen yang mengurus harimu.",
       "team": "Untuk timku",
-      "teamText": "Seluruh kru dalam satu orbit: kanal, peran, dan persetujuan.",
+      "teamText": "Seluruh tim dalam satu orbit: kanal, peran, dan persetujuan.",
       "personalExamples": "Harimu jam 7 · Tagihan · Latihan",
       "teamExamples": "Layanan pelanggan · Keuangan · Laporan",
       "personalLine": "Tampilan yang lebih sederhana, dengan semua fitur.",
@@ -1042,10 +1042,10 @@
     },
     "vault": {
       "title": "Sudah punya dokumentasi di Obsidian?",
-      "text": "Ini menjadi buku panduan ruang kerja.",
+      "text": "Ini menjadi basis pengetahuan ruang kerja.",
       "ready": "Siap",
       "optional": "opsional",
-      "when": "Ini masuk ke buku panduan saat kamu lanjut."
+      "when": "Ini masuk ke basis pengetahuan saat kamu lanjut."
     },
     "context": {
       "title": "Apa yang dilakukan perusahaanmu?",
@@ -1256,7 +1256,7 @@
         "agent": "Agen",
         "skill": "Skill",
         "channel": "Kanal",
-        "routine": "Autopilot",
+        "routine": "Rutinitas",
         "note": "Memori"
       },
       "bringAll": "Bawa semua di {{group}}",
@@ -1466,7 +1466,7 @@
           "routine_other": "{{count}} rutinitas",
           "note_other": "{{count}} memori"
         },
-        "openRoutines": "Buka Autopilot",
+        "openRoutines": "Buka Rutinitas",
         "openSkills": "Buka Skill",
         "kept_other": "{{count}} item sudah ada di sini dan tetap seperti apa adanya.",
         "capped_other": "{{count}} rutinitas tiba dalam keadaan dijeda: agennya sudah mencapai batas rutinitas aktif.",
@@ -1543,7 +1543,7 @@
     },
     "gyro": {
       "title": "Bantu agenmu bekerja sebagai tim",
-      "lead": "Orbit paling baik dengan Gyro, model cepat yang mengambil keputusan kecil tim.",
+      "lead": "Orbit paling baik dengan AI cepatnya (Gyro), model cepat yang mengambil keputusan kecil tim.",
       "without": "Tanpanya agen tetap bekerja, dan kamu memanggil masing-masing dengan @.",
       "viaOpenRouter": "Saya pilih OpenRouter",
       "viaTypesafe": "Saya pilih Gyro",
@@ -1626,8 +1626,8 @@
       "inGeneralMany": "{{names}} sudah ada di #general.",
       "textNone": "#general sudah siap. Buat agen kapan pun kamu mau.",
       "invited_other": "Kami sudah mengirim {{count}} undangan lewat email.",
-      "wikiImporting": "Catatan Obsidian-mu masih sedang masuk ke buku panduan.",
-      "wikiPages_other": "Buku panduan punya {{count}} halaman dari Obsidian.",
+      "wikiImporting": "Catatan Obsidian-mu masih sedang masuk ke basis pengetahuan.",
+      "wikiPages_other": "Basis pengetahuan punya {{count}} halaman dari Obsidian.",
       "computerPending": "Tertunda",
       "open": "Buka #general",
       "first": {
@@ -1989,7 +1989,7 @@
     "copyLink": "Salin tautan",
     "openComputer": "Buka komputer",
     "linkCopied": "Tautan disalin.",
-    "saveToWiki": "Simpan ke buku panduan",
+    "saveToWiki": "Simpan ke basis pengetahuan",
     "pin": "Sematkan pesan",
     "unpin": "Lepas sematan pesan",
     "pinned": "Pesan disematkan.",
@@ -2268,7 +2268,7 @@
         "help": "Tugas untukmu, komentar, dan saat tugas pindah tahap"
       },
       "routines": {
-        "title": "Autopilot dan misi",
+        "title": "Rutinitas dan misi",
         "help": "Saat berhenti, gagal, atau menunggu komputernya"
       },
       "computers": {
@@ -2404,7 +2404,7 @@
     "serverOffline": "offline sejak {{time}}",
     "serverSignedOut": "belum masuk",
     "serverSignIn": "Masuk",
-    "wiki": "Buku panduan",
+    "wiki": "Pengetahuan",
     "settings": "Pengaturan",
     "workspaceMenu": "Menu ruang kerja",
     "workspaceMenuOf": "Menu ruang kerja {{name}}",
@@ -2435,11 +2435,11 @@
     "threads": "Utas",
     "resizeSidebar": "Lebar bilah samping",
     "resizeSidebarHint": "Seret untuk mengubah lebar. Klik dua kali untuk kembali ke lebar bawaan.",
-    "routines": "Autopilot",
-    "team": "Kru",
-    "dashboards": "Telemetri",
+    "routines": "Rutinitas",
+    "team": "Tim",
+    "dashboards": "Dasbor",
     "skills": "Skill",
-    "taskManager": "Dek kendali",
+    "taskManager": "Monitor",
     "code": "Kode",
     "calendar": "Kalender",
     "drive": "Berkas",
@@ -2475,7 +2475,7 @@
     "gallery": "Galeri komponen",
     "unread_other": "{{count}} pesan belum dibaca",
     "pendingApprovals_other": "{{count}} persetujuan tertunda",
-    "home": "Ikhtisar",
+    "home": "Beranda",
     "notifications": "Notifikasi",
     "unreadMark": "Belum dibaca",
     "unreadMentions_other": "{{count}} sebutan untuk Anda",
@@ -2483,20 +2483,20 @@
     "unreadNotifications_other": "{{count}} notifikasi belum dibaca"
   },
   "agentGroups": {
-    "group": "Skuad",
-    "none": "Tanpa skuad",
-    "newGroup": "Skuad baru",
-    "newFromAgent": "Skuad baru…",
+    "group": "Departemen",
+    "none": "Tanpa departemen",
+    "newGroup": "Departemen baru",
+    "newFromAgent": "Departemen baru…",
     "nameLabel": "Nama",
     "namePlaceholder": "Mis.: Penjualan",
-    "create": "Buat skuad",
-    "renameTitle": "Edit skuad",
+    "create": "Buat departemen",
+    "renameTitle": "Edit departemen",
     "rename": "Edit",
     "options": "Opsi {{name}}",
     "moveUp": "Pindah ke atas",
     "moveDown": "Pindah ke bawah",
-    "delete": "Hapus skuad",
-    "deleteTitle": "Hapus skuad {{name}}?",
+    "delete": "Hapus departemen",
+    "deleteTitle": "Hapus departemen {{name}}?",
     "deleteText": "Agen di dalamnya kembali ke Agen.",
     "deleteChannels": "Kanal di dalamnya kembali ke Kanal.",
     "dropHere": "Seret agen ke sini",
@@ -2505,7 +2505,7 @@
     "undo": "Urungkan"
   },
   "sidebarAgents": {
-    "more_other": "{{count}} agen lagi di Kru",
+    "more_other": "{{count}} agen lagi di Tim",
     "newAgent": "Agen baru",
     "count_other": "{{count}} agen",
     "workingIn": "bekerja di #{{channel}}",
@@ -2566,7 +2566,7 @@
     "more_other": "{{count}} pesan lagi",
     "emptyTitle": "Semua sudah dibaca",
     "emptyText": "Pesan baru dan yang menunggu Anda muncul di sini.",
-    "emptyAction": "Kembali ke Ikhtisar",
+    "emptyAction": "Kembali ke Beranda",
     "markedAll": "Semua ditandai sudah dibaca"
   },
   "appsDownload": {
@@ -2738,22 +2738,22 @@
     }
   },
   "team": {
-    "title": "Kru",
+    "title": "Tim",
     "people_other": "{{count}} orang",
     "agents_other": "{{count}} agen",
-    "sectorsCount_other": "{{count}} skuad",
-    "viewLabel": "Tampilan kru",
+    "sectorsCount_other": "{{count}} departemen",
+    "viewLabel": "Tampilan tim",
     "view": {
-      "constellation": "Konstelasi",
+      "constellation": "Papan",
       "list": "Daftar",
       "chart": "Bagan organisasi",
       "map": "Peta",
-      "sectors": "Skuad",
+      "sectors": "Departemen",
       "usage": "Tata kelola dan penggunaan"
     },
     "noOwner": "Admin",
     "workingNow": "Sedang bekerja",
-    "fuel": "Bahan bakar bulan ini",
+    "fuel": "Pemakaian bulan ini",
     "available": "Tersedia",
     "archived": "Diarsipkan",
     "restore": "Pulihkan",
@@ -2776,7 +2776,7 @@
       },
       "groupBy": "Kelompokkan menurut",
       "by": {
-        "sector": "Kelompokkan menurut: skuad",
+        "sector": "Kelompokkan menurut: departemen",
         "owner": "Kelompokkan menurut: penanggung jawab",
         "none": "Jangan dikelompokkan"
       },
@@ -2800,13 +2800,13 @@
         "pickAll": "Pilih semua agen",
         "clear": "Hapus pilihan",
         "ai": "Ganti AI",
-        "sector": "Ubah skuad",
+        "sector": "Ubah departemen",
         "owner": "Ganti pemilik",
         "apply_other": "Terapkan ke {{count}} agen",
-        "cannotSector_other": "{{names}} tetap seperti semula. Hanya yang mengelola agen yang bisa mengubah skuadnya.",
+        "cannotSector_other": "{{names}} tetap seperti semula. Hanya yang mengelola agen yang bisa mengubah departemennya.",
         "cannotOwner_other": "{{names}} tetap seperti semula. Hanya yang mengelola agen yang bisa mengganti pemiliknya.",
         "movedTo_other": "{{names}} pindah ke {{sector}}.",
-        "movedOut_other": "{{names}} sekarang tidak punya skuad.",
+        "movedOut_other": "{{names}} sekarang tidak punya departemen.",
         "ownerSet_other": "{{owner}} sekarang bertanggung jawab atas {{names}}.",
         "ownerNone_other": "Admin sekarang bertanggung jawab atas {{names}}.",
         "failed_other": "{{names}} tidak berubah. Coba lagi.",
@@ -2821,9 +2821,9 @@
     "chart": {
       "byLabel": "Bagan organisasi menurut",
       "byPerson": "Per orang",
-      "bySector": "Menurut skuad",
-      "subPerson": "Setiap agen di bawah orang yang bertanggung jawab atasnya, atau di bawah pemimpin skuadnya jika tidak ada.",
-      "subSector": "Setiap skuad dengan agennya. {{name}} bekerja dengan semuanya.",
+      "bySector": "Menurut departemen",
+      "subPerson": "Setiap agen di bawah orang yang bertanggung jawab atasnya, atau di bawah pemimpin departemennya jika tidak ada.",
+      "subSector": "Setiap departemen dengan agennya. {{name}} bekerja dengan semuanya.",
       "workspace": "Ruang kerja",
       "responsible": "Penanggung jawab: {{names}}",
       "kepler": "mengikuti semuanya bersamamu",
@@ -2850,9 +2850,9 @@
       "reportsTo": "Melapor ke {{name}}"
     },
     "sectors": {
-      "lead": "Setiap skuad punya pemimpin, pengganti, agen, serta kanal dan rutinitas mereka.",
+      "lead": "Setiap departemen punya pemimpin, pengganti, agen, serta kanal dan rutinitas mereka.",
       "ask": "Bicara dengan {{name}}",
-      "askText": "Bantu aku mengatur tim ke dalam skuad.",
+      "askText": "Bantu aku mengatur tim ke dalam departemen.",
       "leadLabel": "Penanggung jawab",
       "backupLabel": "Pengganti",
       "leadOf": "Penanggung jawab {{name}}",
@@ -2871,18 +2871,18 @@
       "nobody": "Tidak ada",
       "none": "Tidak ada",
       "channels": "Kanal",
-      "routines": "Autopilot",
+      "routines": "Rutinitas",
       "leads": "Memimpin {{name}}",
       "covers": "Menggantikan di {{name}}",
-      "placeHint": "Seret agen ke sebuah skuad untuk menempatkannya di sana.",
+      "placeHint": "Seret agen ke sebuah departemen untuk menempatkannya di sana.",
       "gap": {
-        "noLead": "Belum ada pemimpin. Pilih siapa yang mengurus skuad ini.",
+        "noLead": "Belum ada pemimpin. Pilih siapa yang mengurus departemen ini.",
         "noBackup": "Tidak ada pengganti. Kalau penanggung jawab pergi, tidak ada yang menggantikan."
       },
       "emptyTitle": "Atur tim menurut bidang",
-      "empty": "Setiap skuad punya pemimpin, jadi semua orang tahu siapa mengurus apa.",
+      "empty": "Setiap departemen punya pemimpin, jadi semua orang tahu siapa mengurus apa.",
       "emptyViewerTitle": "Lihat siapa mengurus apa",
-      "emptyViewer": "Yang mengelola agen membuat skuad, dan skuad itu muncul di sini."
+      "emptyViewer": "Yang mengelola agen membuat departemen, dan departemen itu muncul di sini."
     },
     "reportsTo": {
       "label": "Melapor ke",
@@ -3322,7 +3322,7 @@
       "help": "Hanya navigatormu yang melakukan ini.",
       "team": "Menyiapkan dan mengubah seluruh tim lewat kartu yang diterapkan seseorang: agen, orang, dan pengaturan workspace",
       "routines": "Menjalankan dan menghapus rutinitas agen mana pun yang boleh Anda kelola",
-      "asYou": "Di percakapanmu sendiri, membaca Berkas, buku panduan, dan tugas yang kamu lihat",
+      "asYou": "Di percakapanmu sendiri, membaca Berkas, basis pengetahuan, dan tugas yang kamu lihat",
       "mentions": "Menjawab @mention di kanal mana pun tanpa menjadi anggota, dan pesan yang paling cocok untuknya"
     },
     "card": {
@@ -3361,7 +3361,7 @@
       "channel": "Kanal",
       "name": "Nama",
       "look": "Tampilan",
-      "group": "Skuad",
+      "group": "Departemen",
       "reports_to": "Melapor ke",
       "skill": "Skill {{name}}"
     },
@@ -3609,7 +3609,7 @@
     "settings": {
       "label": "Minggu tim",
       "help": "Setiap minggu {{name}} menceritakan di DM-mu bagaimana tim bekerja dan apa yang bisa diperbaiki. Hanya admin yang menerimanya.",
-      "routine": "Juga “{{routine}}” di Autopilot · {{state}}",
+      "routine": "Juga “{{routine}}” di Rutinitas · {{state}}",
       "dayLabel": "Ringkasan harian",
       "dayHelp": "Setiap hari {{name}} memberi tahu di DM-mu apa yang menunggumu, apa yang diselesaikan agenmu, dan apa yang macet, hanya pada hari yang ada kabar baru."
     }
@@ -3619,7 +3619,7 @@
     "reflectionOff": "Memori belum belajar: nyalakan komputer dengan paket Claude atau ChatGPT, atau tambahkan kunci penyedia di atas.",
     "how": "Cara agen dipilih",
     "by": {
-      "gyro": "Gyro memilih siapa yang menjawab tiap pesan tanpa sebutan.",
+      "gyro": "AI cepat memilih siapa yang menjawab tiap pesan tanpa sebutan.",
       "model": "{{model}} memilih siapa yang menjawab tiap pesan tanpa sebutan.",
       "plans": "Setiap paket hanya memilih untuk pesan pemiliknya.",
       "rules": "Agen menjawab sebutan, balasan, dan tindak lanjut.",
@@ -4319,9 +4319,9 @@
       "created": "Membuat kanal <b>#{{name}}</b>"
     },
     "wiki": {
-      "page_created": "Membuat halaman buku panduan <b>{{title}}</b>",
-      "page_edited": "Mengedit halaman buku panduan <b>{{title}}</b>",
-      "page_edited_restricted": "Mengedit halaman buku panduan yang dibatasi"
+      "page_created": "Membuat halaman basis pengetahuan <b>{{title}}</b>",
+      "page_edited": "Mengedit halaman basis pengetahuan <b>{{title}}</b>",
+      "page_edited_restricted": "Mengedit halaman basis pengetahuan yang dibatasi"
     },
     "thread": {
       "renamed": "Mengganti nama percakapan menjadi <b>{{to}}</b>",
@@ -4432,8 +4432,8 @@
         "created": "Membuat kanal {{refs}}"
       },
       "wiki": {
-        "page_created": "Membuat halaman buku panduan {{refs}}",
-        "page_edited": "Mengedit halaman buku panduan {{refs}}"
+        "page_created": "Membuat halaman basis pengetahuan {{refs}}",
+        "page_edited": "Mengedit halaman basis pengetahuan {{refs}}"
       },
       "thread": {
         "closed": "Menutup percakapan {{refs}}"
@@ -4489,7 +4489,7 @@
     "privatePersonal": "Hanya yang saya tambahkan",
     "privateDesc": "Hanya yang ditambahkan.",
     "privateDescPersonal": "Hanya orang yang kamu tambahkan yang bisa melihatnya.",
-    "roles": "Skuad atau peran",
+    "roles": "Departemen atau peran",
     "rolesDesc": "Siapa pun dengan salah satu peran yang dipilih bisa melihat dan bergabung, sekarang atau nanti.",
     "rolesPick": "Peran yang melihat kanal",
     "rolesNone": "Workspace belum punya peran.",
@@ -4650,7 +4650,7 @@
       "browsing": "Menjelajah web",
       "coding": "Menulis kode",
       "files": "Mengerjakan file",
-      "wiki": "Menulis di buku panduan",
+      "wiki": "Menulis di basis pengetahuan",
       "planning": "Mengatur tugas",
       "data": "Menganalisis data",
       "mail": "Mengurus email",
@@ -5504,6 +5504,7 @@
     }
   },
   "home": {
+    "alike_other": "+{{count}} serupa",
     "greeting": {
       "morning": "Selamat pagi, {{name}}",
       "afternoon": "Selamat siang, {{name}}",
@@ -5517,7 +5518,7 @@
     },
     "start": {
       "label": "Saat aplikasi dibuka",
-      "home": "Ikhtisar",
+      "home": "Beranda",
       "last": "Tempat terakhir kamu berhenti",
       "channels": "Sebuah kanal"
     },
@@ -5531,7 +5532,7 @@
       "send": "Kirim"
     },
     "waiting": {
-      "title": "Giliranmu memutuskan"
+      "title": "Butuh kamu"
     },
     "working": {
       "title": "Sedang bekerja",
@@ -5544,7 +5545,7 @@
       "title": "Sejak terakhir kamu di sini"
     },
     "orbit": {
-      "title": "Kru kamu di orbit",
+      "title": "Tim kamu di orbit",
       "live": "Sedang terbang: {{count}}",
       "flying": "sedang terbang",
       "idle": "siaga"
@@ -6067,7 +6068,7 @@
   "agentPage": {
     "missions": {
       "goals": "Tujuan",
-      "goalsAbout": "Hal yang terus dikerjakan {{name}} tanpa diminta. Setiap fly-by memeriksanya dan bertindak pada yang melenceng.",
+      "goalsAbout": "Hal yang terus dikerjakan {{name}} tanpa diminta. Setiap pemeriksaan memeriksanya dan bertindak pada yang melenceng.",
       "addGoal": "Tambah tujuan",
       "noGoals": "Belum ada tujuan. Beri {{name}} hingga lima hal untuk diawasi.",
       "maxGoals": "Paling banyak lima tujuan",
@@ -6077,11 +6078,11 @@
         "drift": "Melenceng",
         "new": "Belum ada pembacaan"
       },
-      "firstReading": "Pembacaan pertama di fly-by berikutnya",
+      "firstReading": "Pembacaan pertama di pemeriksaan berikutnya",
       "readAt": "Dibaca {{when}}",
       "newGoal": "Tujuan baru",
       "editGoal": "Edit tujuan",
-      "dialogHint": "{{name}} memeriksanya di setiap fly-by dan bertindak saat melenceng.",
+      "dialogHint": "{{name}} memeriksanya di setiap pemeriksaan dan bertindak saat melenceng.",
       "goal": "Tujuan",
       "goalExample": "Setiap email dukungan dibalas dalam 4 jam",
       "measure": "Cara tahu sudah sesuai jalur",
@@ -6091,14 +6092,14 @@
         "reply": "Menjawab pertanyaan sederhana",
         "task": "Membuat tugas",
         "files": "Membuat draf di File",
-        "crew": "Bertanya ke rekan kru",
+        "crew": "Bertanya ke rekan tim",
         "email": "Mengirim email"
       },
       "safety": "Mengirim, menghapus, membayar, dan memposting tetap mengikuti persetujuan {{name}}.",
       "save": "Simpan",
       "remove": "Hapus tujuan",
       "removed": "Tujuan dihapus",
-      "flybys": "Fly-by",
+      "flybys": "Pemeriksaan",
       "flybysAbout": "{{name}} mampir sesuai jadwal, melihat apa yang berubah, dan mengerjakan tujuannya. Melihat itu gratis: AI hanya dipakai saat ada yang berubah.",
       "howOften": "Seberapa sering",
       "cadence": {
@@ -6107,15 +6108,15 @@
         "hourly": "Setiap jam"
       },
       "cap": "Berpikir paling banyak",
-      "capAbout": "Fly-by yang memakai AI dalam sehari. Sisanya hanya melihat.",
+      "capAbout": "Pemeriksaan yang memakai AI dalam sehari. Sisanya hanya melihat.",
       "capValue": "{{count}} sehari",
       "tell": "Memberi tahu kamu",
-      "tellAbout": "Fly-by yang membutuhkanmu selalu memberi tahu di DM-mu dengan {{name}}.",
+      "tellAbout": "Pemeriksaan yang membutuhkanmu selalu memberi tahu di DM-mu dengan {{name}}.",
       "tells": {
         "needs": "Hanya saat membutuhkanmu",
-        "acted": "Setelah setiap fly-by yang bertindak"
+        "acted": "Setelah setiap pemeriksaan yang bertindak"
       },
-      "next": "Fly-by berikutnya",
+      "next": "Pemeriksaan berikutnya",
       "pass": {
         "quiet": "Tidak ada yang baru",
         "quietDetail": "Hanya melihat, tanpa AI",
@@ -6135,7 +6136,7 @@
         "meeting": "Rapat mendatang: {{label}}",
         "quiet": "Terhenti: {{label}}"
       },
-      "today": "Hari ini: {{used}} dari {{cap}} fly-by yang berpikir · {{hours}}",
+      "today": "Hari ini: {{used}} dari {{cap}} pemeriksaan yang berpikir · {{hours}}",
       "hours": {
         "daily": "hari kerja pukul 9",
         "thrice": "hari kerja pukul 9, 13, dan 17",
@@ -6242,7 +6243,7 @@
           "standard": "Standar",
           "fast": "Cepat"
         },
-        "speedText": "Menjawab lebih cepat di percakapan dan memakai paket 2,5× lebih cepat. Autopilot dan tugas panjang tetap di kecepatan standar.",
+        "speedText": "Menjawab lebih cepat di percakapan dan memakai paket 2,5× lebih cepat. Rutinitas dan tugas panjang tetap di kecepatan standar.",
         "modelLine": {
           "fable": "Paling mampu. Menghabiskan paket jauh lebih cepat.",
           "opus": "Sangat mampu. Menghabiskan paket lebih cepat.",
@@ -6534,7 +6535,7 @@
       "machine": "Komputer",
       "brain": "Siapa yang berpikir",
       "repos": "Repositori GitHub",
-      "group": "Skuad",
+      "group": "Departemen",
       "handle": "Sebutan"
     },
     "lines": {
@@ -6634,7 +6635,7 @@
       "where": "Tempatnya bekerja",
       "where_female": "Tempatnya bekerja",
       "noChannels": "Tanpa kanal: panggil @{{handle}} atau kirim pesan langsung.",
-      "routines": "Autopilot",
+      "routines": "Rutinitas",
       "nextRun": "berikutnya: {{when}}",
       "nextOf": "berikutnya: {{name}}, {{when}}",
       "paused": "dijeda",
@@ -6753,7 +6754,7 @@
         "all": "Semua",
         "failed": "Kegagalan",
         "waiting": "Menunggu",
-        "routines": "Autopilot"
+        "routines": "Rutinitas"
       },
       "noneFilter": "Tidak ada apa pun dengan filter ini.",
       "emptyTitle": "Pantau setiap pekerjaan",
@@ -7343,7 +7344,7 @@
         "name": "PM",
         "agent": "Tycho",
         "desc": "Mengatur tugas dan ringkasan.",
-        "instructions": "Mencari sendiri dulu (tugas, utas, buku panduan, masukan) dan hanya menanyakan yang tersisa.\nMengatur tugas, merangkum diskusi panjang, dan menjaga roadmap tetap terbaru.",
+        "instructions": "Mencari sendiri dulu (tugas, utas, basis pengetahuan, masukan) dan hanya menanyakan yang tersisa.\nMengatur tugas, merangkum diskusi panjang, dan menjaga roadmap tetap terbaru.",
         "tasks": {
           "a": "Ringkas apa yang dikerjakan tim minggu ini",
           "b": "Tugas mana yang macet?",
@@ -7387,7 +7388,7 @@
         "name": "Konten",
         "agent": "Castor",
         "desc": "Menulis dan menyunting teks, artikel, dan newsletter.",
-        "instructions": "Sebelum menulis, membaca apa yang sudah ada tentang topiknya (buku panduan, dokumen, percakapan) dan memastikan untuk siapa teksnya.\nMemberikan draf yang jelas dan singkat dengan sumber di akhir. Saat menyunting, menjelaskan apa yang berubah dan alasannya.\nTidak pernah mengarang data atau kutipan. Menerbitkan atau mengirim ke luar tim hanya dengan persetujuan.",
+        "instructions": "Sebelum menulis, membaca apa yang sudah ada tentang topiknya (basis pengetahuan, dokumen, percakapan) dan memastikan untuk siapa teksnya.\nMemberikan draf yang jelas dan singkat dengan sumber di akhir. Saat menyunting, menjelaskan apa yang berubah dan alasannya.\nTidak pernah mengarang data atau kutipan. Menerbitkan atau mengirim ke luar tim hanya dengan persetujuan.",
         "tasks": {
           "a": "Tulis newsletter bulan ini",
           "b": "Review postingan blog terbaru",
@@ -7420,7 +7421,7 @@
         "name": "SDM",
         "agent": "Celeste",
         "desc": "Membantu rekrutmen, orientasi, dan pertanyaan tim.",
-        "instructions": "Sebelum menjawab, mencari di kebijakan, buku panduan, dan dokumen tim, lalu menyebut di mana jawabannya ditemukan.\nMengatur lowongan, wawancara, dan hari-hari pertama orang baru, dengan daftar periksa yang jelas.\nMenangani data pribadi dengan hati-hati dan hanya membagikannya kepada yang membutuhkan. Menghubungi kandidat hanya dengan persetujuan.",
+        "instructions": "Sebelum menjawab, mencari di kebijakan, basis pengetahuan, dan dokumen tim, lalu menyebut di mana jawabannya ditemukan.\nMengatur lowongan, wawancara, dan hari-hari pertama orang baru, dengan daftar periksa yang jelas.\nMenangani data pribadi dengan hati-hati dan hanya membagikannya kepada yang membutuhkan. Menghubungi kandidat hanya dengan persetujuan.",
         "tasks": {
           "a": "Rencanakan minggu pertama orang yang mulai hari Senin",
           "b": "Apa aturan cutinya?",
@@ -7431,7 +7432,7 @@
         "name": "Riset",
         "agent": "Halley",
         "desc": "Meneliti suatu topik dan menyerahkan ringkasan beserta sumbernya.",
-        "instructions": "Melihat dulu apa yang sudah dimiliki tim (buku panduan, dokumen, percakapan), lalu sumber luar.\nMemberikan ringkasan singkat berisi temuan utama, apa yang belum diketahui, dan sumber untuk setiap poin.\nMemisahkan fakta dari opini dan tidak pernah mengarang data atau kutipan.",
+        "instructions": "Melihat dulu apa yang sudah dimiliki tim (basis pengetahuan, dokumen, percakapan), lalu sumber luar.\nMemberikan ringkasan singkat berisi temuan utama, apa yang belum diketahui, dan sumber untuk setiap poin.\nMemisahkan fakta dari opini dan tidak pernah mengarang data atau kutipan.",
         "tasks": {
           "a": "Teliti 5 pesaing terbesar",
           "b": "Ringkas apa yang sudah kita tahu tentang pasar",
@@ -7837,8 +7838,8 @@
         "label": "Rutinitas",
         "lead": "{{when}}, di {{channel}}.",
         "leadDm": "{{when}}, di chat-nya dengan Anda.",
-        "starts": "Mulai begitu {{name}} dibuat. Ubah waktu dan teksnya di Autopilot.",
-        "startsBlank": "Mulai begitu dibuat. Ubah waktu dan teksnya di Autopilot.",
+        "starts": "Mulai begitu {{name}} dibuat. Ubah waktu dan teksnya di Rutinitas.",
+        "startsBlank": "Mulai begitu dibuat. Ubah waktu dan teksnya di Rutinitas.",
         "remove": "Hapus rutinitas"
       }
     },
@@ -8394,12 +8395,12 @@
       "description": "Muat skill yang diaktifkan untuk agen."
     },
     "wiki_read": {
-      "label": "Membaca buku panduan",
-      "description": "Mencari dan membaca halaman buku panduan ruang kerja."
+      "label": "Membaca basis pengetahuan",
+      "description": "Mencari dan membaca halaman basis pengetahuan ruang kerja."
     },
     "wiki_write": {
-      "label": "Menulis di buku panduan",
-      "description": "Membuat dan mengedit halaman buku panduan, hanya jika diminta seseorang."
+      "label": "Menulis di basis pengetahuan",
+      "description": "Membuat dan mengedit halaman basis pengetahuan, hanya jika diminta seseorang."
     },
     "schedule_write": {
       "label": "Jadwal",
@@ -9073,7 +9074,7 @@
     "inChannel": "di #{{channel}}",
     "inThread": "di #{{channel}} (utas)",
     "inConversation": "di sebuah percakapan",
-    "title": "Autopilot",
+    "title": "Rutinitas",
     "subtitle": "Yang dikerjakan agen sendiri, sesuai jadwal atau saat sesuatu terjadi.",
     "new": "Rutinitas baru",
     "deliversTo": "{{agent}} · dikirim ke {{target}}",
@@ -9780,7 +9781,7 @@
       "sendChanges": "Kirim perubahan",
       "noteLabel": "Yang perlu diubah",
       "notePlaceholder": "Sebutkan apa yang masih kurang atau yang perlu diubah",
-      "saveToWiki": "Simpan keputusan dan pelajaran ke buku panduan",
+      "saveToWiki": "Simpan keputusan dan pelajaran ke basis pengetahuan",
       "readOnly": "Penanggung jawab misi yang menyelesaikannya atau meminta perubahan.",
       "accepted": "Misi diselesaikan",
       "changesAsked": "Perubahan diminta",
@@ -10186,8 +10187,8 @@
       "doneText": "Tujuan tercapai. Utas ditutup dan misi masuk ke riwayat.",
       "canceled": "Dibatalkan",
       "canceledText": "Berhenti di sini. Yang sudah dikerjakan tetap ada di branch dan di utas.",
-      "wiki": "Simpan keputusan dan pelajaran ke buku panduan",
-      "wikiText": "{{name}} menulis “{{title}}” di buku panduan berisi keputusan, apa yang berhasil, dan apa yang tidak.",
+      "wiki": "Simpan keputusan dan pelajaran ke basis pengetahuan",
+      "wikiText": "{{name}} menulis “{{title}}” di basis pengetahuan berisi keputusan, apa yang berhasil, dan apa yang tidak.",
       "running_other": "{{count}} tugas yang berjalan di {{computer}} berhenti saat misi ditutup. Branch-nya tetap ada.",
       "runningNoComputer_other": "{{count}} tugas yang sedang berjalan berhenti saat misi ditutup. Branch-nya tetap ada.",
       "confirmDone": "Tandai selesai",
@@ -10202,8 +10203,8 @@
         "canceled": "Misi dibatalkan"
       },
       "toastWiki": {
-        "done": "Misi selesai. {{name}} sedang menulis “{{title}}” di buku panduan.",
-        "canceled": "Misi dibatalkan. {{name}} sedang menulis “{{title}}” di buku panduan."
+        "done": "Misi selesai. {{name}} sedang menulis “{{title}}” di basis pengetahuan.",
+        "canceled": "Misi dibatalkan. {{name}} sedang menulis “{{title}}” di basis pengetahuan."
       }
     },
     "share": {
@@ -11076,20 +11077,20 @@
         "line": "Memberi {{name}} metode yang dipakai para profesional terbaik di bidangnya: {{list}}.",
         "emptyLine": "Jadikan ahli di bidangnya dengan satu klik, atau ajari sesuatu dengan kata-kata.",
         "make": "Jadikan ahli",
-        "choose": "Pilih playbook",
-        "more": "Playbook",
+        "choose": "Pilih keahlian",
+        "more": "Keahlian",
         "craft": "keahliannya",
-        "done_other": "{{name}} kini bekerja dengan {{count}} playbook: {{list}}.",
-        "failed": "Playbook gagal ditambahkan. Coba lagi.",
-        "dialogTitle": "Playbook ahli untuk {{name}}",
+        "done_other": "{{name}} kini bekerja dengan {{count}} keahlian: {{list}}.",
+        "failed": "Keahlian gagal ditambahkan. Coba lagi.",
+        "dialogTitle": "Keahlian untuk {{name}}",
         "dialogSub": "Masing-masing berisi metode, daftar periksa, dan penilaian para terbaik di satu bidang. {{name}} tetap punya skill lainnya.",
         "suggested": "Untuk perannya",
         "has": "Sudah punya",
-        "search": "Cari playbook",
-        "noMatch": "Tidak ada playbook yang cocok dengan “{{q}}”.",
-        "pick": "Pilih playbook",
+        "search": "Cari keahlian",
+        "noMatch": "Tidak ada keahlian yang cocok dengan “{{q}}”.",
+        "pick": "Pilih keahlian",
         "pickAll": "Pilih semua",
-        "give_other": "Beri {{count}} playbook",
+        "give_other": "Beri {{count}} keahlian",
         "field": {
           "marketing": "Pemasaran",
           "sales": "Penjualan",
@@ -11113,10 +11114,10 @@
     "discard": "Buang"
   },
   "gyro": {
-    "title": "Gyro",
+    "title": "AI cepat",
     "about": "Model cepat untuk keputusan cepat. Orbit mengajukan pertanyaan kecil kepadanya, seperti siapa yang harus menjawab. Berjalan dengan kunci Gyro atau OpenRouter, dengan harga yang sama.",
     "lead": "Membantu agen-agenmu bekerja sebagai tim.",
-    "how": "Cara kerja Gyro",
+    "how": "Cara kerja AI cepat",
     "why": {
       "route": "Memilih siapa yang menjawab",
       "routeText": "Bahkan tanpa @sebutan.",
@@ -11125,8 +11126,8 @@
       "screen": "Melihat layar",
       "screenText": "Agen menemukan tombol dari sebuah deskripsi."
     },
-    "withoutHint": "Tanpa Gyro, model kecil di salah satu kunci API-mu yang memilih siapa yang menjawab. Tanpa kunci, paket Claude atau ChatGPT milik tiap orang yang memilih untuk pesan yang mereka tulis, dalam beberapa detik. Selain itu, balasan atau tindak lanjut tetap sampai ke agennya. Sebut agen untuk memanggilnya.",
-    "setUp": "Siapkan Gyro",
+    "withoutHint": "Tanpa AI cepat, model kecil di salah satu kunci API-mu yang memilih siapa yang menjawab. Tanpa kunci, paket Claude atau ChatGPT milik tiap orang yang memilih untuk pesan yang mereka tulis, dalam beberapa detik. Selain itu, balasan atau tindak lanjut tetap sampai ke agennya. Sebut agen untuk memanggilnya.",
+    "setUp": "Siapkan AI cepat",
     "steps": {
       "account": "Buat akun Gyro dan tambahkan saldo",
       "accountHint": "Gyro prabayar: US$ {{price}} per sejuta token. Memilih siapa yang menjawab biayanya sekitar US$ {{call}}.",
@@ -11172,7 +11173,7 @@
       "keyName": "Kunci OpenRouter",
       "same": "Yang ada di Kunci penyedia",
       "forAll": "Kunci ini membayar Gyro untuk semua ruang kerja di server ini.",
-      "turnOn": "Nyalakan Gyro",
+      "turnOn": "Nyalakan AI cepat",
       "otherKey": "Pakai kunci lain",
       "line": {
         "invalid": "OpenRouter tidak menerima kunci ini. Buat yang baru.",
@@ -11785,12 +11786,12 @@
   },
   "palette": {
     "roleKeywords": "peran buat baru izin",
-    "newWikiKeywords": "buku panduan halaman baru buat",
+    "newWikiKeywords": "pengetahuan basis buku panduan wiki halaman baru buat",
     "actions": "Tindakan",
     "inviteSub": "lewat email atau tautan",
     "inviteKeywords": "undang undangan anggota orang tim invite invitation member people team",
-    "wikiPage": "halaman buku panduan",
-    "wikiNew": "Halaman buku panduan baru",
+    "wikiPage": "halaman basis pengetahuan",
+    "wikiNew": "Halaman basis pengetahuan baru",
     "jump": "Buka…",
     "open": "Buka, atau tanya agen",
     "placeholder": "Buka, atau tanya agen…",
@@ -12203,10 +12204,10 @@
     }
   },
   "wiki": {
-    "title": "Buku panduan",
+    "title": "Pengetahuan",
     "subtitle": "Yang diketahui perusahaan, dalam halaman yang saling terhubung.",
-    "how": "Cara kerja buku panduan",
-    "nav": "Navigasi buku panduan",
+    "how": "Cara kerja basis pengetahuan",
+    "nav": "Navigasi basis pengetahuan",
     "tree": "Halaman",
     "new": "Halaman baru",
     "graph": "Grafik",
@@ -12219,7 +12220,7 @@
     "recent": "Baru diedit",
     "emptyTitle": "Simpan yang perlu diketahui tim",
     "emptyText": "Mulai dengan satu halaman. Struktur yang biasanya berhasil:",
-    "emptyViewer": "Yang mengedit buku panduan membuat halaman, dan halaman itu muncul di sini.",
+    "emptyViewer": "Yang mengedit basis pengetahuan membuat halaman, dan halaman itu muncul di sini.",
     "createFirst": "Buat halaman pertama",
     "useStarter": "Pakai struktur yang disarankan",
     "starter": "Struktur yang disarankan",
@@ -12237,7 +12238,7 @@
     "byFor": "oleh {{name}}, diminta oleh {{person}}",
     "missingTitle": "Halaman ini belum ada",
     "missingText": "Seseorang menautkannya. Buat halamannya dan tulis apa yang kurang.",
-    "missingViewer": "Seseorang menautkannya. Yang mengedit buku panduan bisa membuatnya.",
+    "missingViewer": "Seseorang menautkannya. Yang mengedit basis pengetahuan bisa membuatnya.",
     "missingHint": "{{title}} belum ada: klik untuk membuatnya",
     "previewOf": "Pratinjau {{title}}",
     "createPage": "Buat halaman",
@@ -12301,8 +12302,8 @@
       "hint": "[[ menautkan halaman lain · {{key}} S menyimpan"
     },
     "home": "Beranda",
-    "homeTitle": "Buku panduan {{org}}",
-    "searchPlaceholder": "Cari di buku panduan",
+    "homeTitle": "Basis pengetahuan {{org}}",
+    "searchPlaceholder": "Cari di basis pengetahuan",
     "results_other": "{{count}} hasil",
     "pinnedPages": "Disematkan",
     "fresh": "baru",
@@ -12310,7 +12311,7 @@
     "folders": "Folder",
     "pageCount_other": "{{count}} halaman",
     "topReads": "Yang paling sering dibaca agen",
-    "topReadsEmpty": "Saat agen memakai buku panduan untuk menjawab, halaman yang paling sering mereka baca muncul di sini.",
+    "topReadsEmpty": "Saat agen memakai basis pengetahuan untuk menjawab, halaman yang paling sering mereka baca muncul di sini.",
     "last7Days": "7 hari terakhir",
     "openGraph": "Lihat grafik",
     "graphText": "Setiap titik adalah halaman dan setiap garis adalah [[tautan]]. Klik untuk membuka.",
@@ -12342,7 +12343,7 @@
     "renameOrMove": "Ganti nama atau pindahkan",
     "pin": "Sematkan di atas",
     "unpin": "Lepas sematan",
-    "pinned": "Disematkan di atas buku panduan.",
+    "pinned": "Disematkan di atas basis pengetahuan.",
     "unpinned": "Tidak disematkan lagi.",
     "lock": "Kunci (hanya admin yang bisa mengedit)",
     "unlock": "Buka kunci",
@@ -12361,17 +12362,17 @@
     "audienceFolderText": "Berlaku untuk halaman di folder ini dan subfoldernya, juga yang ditambahkan nanti. Administrator selalu punya akses.",
     "audienceAgents": "Agen",
     "audienceAgentsAll": "Semua agen",
-    "audienceAgentsAllText": "Agen mana pun yang punya akses ke buku panduan",
+    "audienceAgentsAllText": "Agen mana pun yang punya akses ke basis pengetahuan",
     "audienceAgentsOnlyHint": "Hanya agen yang dipilih yang membaca halaman ini.",
     "audienceInFolder": "Di dalam {{folder}}, yang aksesnya terbatas: di sini kamu hanya bisa mempersempitnya lagi.",
     "audienceFollows": "Dari {{folder}}",
     "audienceUseFolder": "Atur untuk folder {{folder}}",
     "audienceFolderSaved": "Akses folder diperbarui.",
     "audienceFolderOpened": "Folder ini sekarang tidak dibatasi.",
-    "audienceRootTitle": "Akses ke seluruh buku panduan",
-    "audienceRootText": "Mencakup setiap halaman dan folder buku panduan, termasuk yang ditambahkan nanti.",
-    "audienceInRoot": "Seluruh buku panduan dibatasi: di sini kamu hanya bisa mempersempitnya lagi.",
-    "audienceFollowsRoot": "Dari seluruh buku panduan",
+    "audienceRootTitle": "Akses ke seluruh basis pengetahuan",
+    "audienceRootText": "Mencakup setiap halaman dan folder basis pengetahuan, termasuk yang ditambahkan nanti.",
+    "audienceInRoot": "Seluruh basis pengetahuan dibatasi: di sini kamu hanya bisa mempersempitnya lagi.",
+    "audienceFollowsRoot": "Dari seluruh basis pengetahuan",
     "context": {
       "on": "Selalu dalam konteks agen",
       "off": "Keluarkan dari konteks agen",
@@ -12391,7 +12392,7 @@
       "deleteTitle_other": "Hapus {{count}} halaman?",
       "deleteFolderTitle_other": "Hapus folder {{folder}} dan {{count}} halamannya?",
       "deleteImportTitle_other": "Hapus {{count}} halaman yang diimpor dari “{{name}}”?",
-      "deleteText": "Halaman masuk ke tempat sampah buku panduan selama 30 hari, dan kamu bisa memulihkannya dari sana.",
+      "deleteText": "Halaman masuk ke tempat sampah basis pengetahuan selama 30 hari, dan kamu bisa memulihkannya dari sana.",
       "deleteGo_other": "Pindahkan {{count}} halaman ke sampah",
       "deleted_other": "{{count}} halaman masuk ke sampah.",
       "kept_other": "{{count}} tetap di tempat: terkunci atau hanya beberapa orang yang mengeditnya.",
@@ -12418,7 +12419,7 @@
     "audienceLevelNone": "Tanpa akses",
     "audienceLevelView": "Lihat",
     "audienceLevelEdit": "Ubah",
-    "audienceEditNote": "Mengedit juga butuh izin mengedit buku panduan: peran seseorang, atau akses buku panduan sebuah agen.",
+    "audienceEditNote": "Mengedit juga butuh izin mengedit basis pengetahuan: peran seseorang, atau akses basis pengetahuan sebuah agen.",
     "readOnly": "Hanya baca",
     "readOnlyHint": "Kamu bisa membaca halaman ini tapi tidak bisa mengeditnya.",
     "audienceAdd": "Tambah orang, peran, atau agen",
@@ -12432,10 +12433,10 @@
     "audienceSaved": "Akses diperbarui.",
     "audienceOpened": "Semua orang bisa melihat dan mengeditnya.",
     "noAccessTitle": "Kamu tidak punya akses ke halaman ini",
-    "noAccessText": "Halaman ini hanya untuk orang tertentu. Jika kamu membutuhkannya, tanyakan ke yang mengurus buku panduan.",
+    "noAccessText": "Halaman ini hanya untuk orang tertentu. Jika kamu membutuhkannya, tanyakan ke yang mengurus basis pengetahuan.",
     "delete": "Pindahkan ke sampah",
     "deleteTitle": "Pindahkan {{title}} ke sampah?",
-    "deleteText": "Halaman masuk ke tempat sampah buku panduan selama 30 hari, dan kamu bisa memulihkannya dari sana. Sementara itu, tautan ke halaman ini menjadi “halaman yang perlu dibuat”.",
+    "deleteText": "Halaman masuk ke tempat sampah basis pengetahuan selama 30 hari, dan kamu bisa memulihkannya dari sana. Sementara itu, tautan ke halaman ini menjadi “halaman yang perlu dibuat”.",
     "deleted": "{{title}} dipindahkan ke sampah.",
     "noBacklinksHint": "Belum ada halaman yang menautkan ke sini. Tulis [[{{title}}]] di halaman lain.",
     "allVersions": "Lihat semua {{count}} versi",
@@ -12455,7 +12456,7 @@
     "access": {
       "label": "Siapa yang melihat: {{who}}",
       "everyone": "Seluruh ruang kerja",
-      "everyoneHint": "Setiap anggota dan setiap agen yang punya akses ke buku panduan membaca halaman ini.",
+      "everyoneHint": "Setiap anggota dan setiap agen yang punya akses ke basis pengetahuan membaca halaman ini.",
       "peopleAnd": "Semua orang dan {{agents}}",
       "peopleOnly": "Semua orang, tanpa agen",
       "ownersOnly": "Hanya administrator",
@@ -12499,7 +12500,7 @@
         "code": "Kode",
         "quote": "Kutipan",
         "rule": "Pemisah",
-        "link": "Halaman buku panduan"
+        "link": "Halaman basis pengetahuan"
       }
     },
     "ask": {
@@ -12517,7 +12518,7 @@
     "import": {
       "cta": "Impor",
       "short": "Impor",
-      "title": "Impor ke buku panduan",
+      "title": "Impor ke basis pengetahuan",
       "text": "Pilih dari mana catatan berasal.",
       "titleFrom": {
         "obsidian": "Impor dari Obsidian",
@@ -12563,7 +12564,7 @@
       "nothingYet": "Tidak ada yang masuk sebelum kamu meninjaunya.",
       "readingText": "Untuk sekarang hanya ada di browsermu. Belum ada yang dikirim.",
       "notesRead": "catatan dibaca",
-      "reviewText": "Tinjau dulu sebelum masuk ke buku panduan. Agen mulai membaca halaman ini begitu kamu mengimpor.",
+      "reviewText": "Tinjau dulu sebelum masuk ke basis pengetahuan. Agen mulai membaca halaman ini begitu kamu mengimpor.",
       "stat": {
         "notes_other": "catatan",
         "folders_other": "folder",
@@ -12574,7 +12575,7 @@
       "chosen": "{{count}} dari {{total}}",
       "rootNotes": "Catatan di akar",
       "where": "Ditaruh di mana",
-      "merge": "Gabungkan dengan buku panduan",
+      "merge": "Gabungkan dengan basis pengetahuan",
       "ownFolder": "Di folder tersendiri",
       "folderName": "Nama folder",
       "conflicts_other": "{{count}} catatan punya nama yang sama dengan halaman yang sudah ada",
@@ -12584,7 +12585,7 @@
       "how": "Hasilnya di sini",
       "map": {
         "links": "[[Tautan]], [[catatan|alias]], dan [[catatan#bagian]] tetap berfungsi",
-        "linksText": "Buku panduan memakai sintaks yang sama. Backlink dan grafnya langsung siap.",
+        "linksText": "Basis pengetahuan memakai sintaks yang sama. Backlink dan grafnya langsung siap.",
         "tags_other": "{{count}} tag dari frontmatter dan teks",
         "attachments_other": "{{count}} lampiran masuk ke Berkas",
         "attachmentsText": "{{size}}. Gambar dan file yang disematkan menjadi kartu di halaman.",
@@ -12603,7 +12604,7 @@
       "sendingFiles": "lampiran dikirim ke Berkas",
       "creatingPages": "halaman dibuat",
       "doneTitle": "Selesai",
-      "pages_other": "{{count}} halaman di buku panduan",
+      "pages_other": "{{count}} halaman di basis pengetahuan",
       "agentsRead_other": "{{names}} sekarang bisa membacanya. Halaman baru ditandai “baru”.",
       "newMarked": "Halaman baru ditandai “baru”.",
       "uploaded_other": "{{count}} lampiran ada di Berkas.",
@@ -12613,7 +12614,7 @@
       "stopping": "Menghentikan…",
       "partialTitle": "Tidak semuanya masuk",
       "partial_other": "{{count}} catatan: {{done}} masuk, {{failed}} tidak",
-      "partialText": "Halaman yang sudah masuk sudah ada di buku panduan.",
+      "partialText": "Halaman yang sudah masuk sudah ada di basis pengetahuan.",
       "whyTitle": "Yang tidak masuk",
       "why": {
         "batch_other": "{{count}} tidak terkirim: {{error}}",
@@ -12623,7 +12624,7 @@
         "skipped_other": "{{count}} sudah punya halaman dengan nama yang sama"
       },
       "retry_other": "Coba {{count}} lagi",
-      "overlayTitle": "Lepaskan untuk mengimpor ke buku panduan",
+      "overlayTitle": "Lepaskan untuk mengimpor ke basis pengetahuan",
       "overlayText": ".zip vault Obsidian, folder vault, atau file .md. Kamu meninjau semuanya sebelum masuk.",
       "error": {
         "empty": "Tidak ada catatan .md yang ditemukan. Kirim .zip folder vault, foldernya, atau file .md.",
@@ -12631,8 +12632,8 @@
         "unreadable": "File tidak bisa dibaca. Apakah ini .zip dari vault?"
       }
     },
-    "save": "Simpan ke buku panduan",
-    "saveTitle": "Simpan ke buku panduan",
+    "save": "Simpan ke basis pengetahuan",
+    "saveTitle": "Simpan ke basis pengetahuan",
     "saveText": "Pilih halaman atau buat yang baru. Teksnya ditaruh di akhir, dengan tautan ke percakapan.",
     "savePick": "Halaman",
     "saveNew": "Buat halaman {{title}}",
@@ -12978,7 +12979,7 @@
       "drive": "Berkas",
       "issues": "Tugas",
       "calendar": "Kalender",
-      "wiki": "Buku panduan",
+      "wiki": "Pengetahuan",
       "skills": "Skill",
       "schedule": "Pengingat dan rutinitas",
       "sandbox": "Jalankan kode",
@@ -13006,8 +13007,8 @@
         "write": "Melihat kalender dan mengusulkan acara. Orang yang meminta yang mengonfirmasi."
       },
       "wiki": {
-        "read": "Mencari dan membaca buku panduan.",
-        "write": "Membaca buku panduan dan mengeditnya saat ada yang meminta."
+        "read": "Mencari dan membaca basis pengetahuan.",
+        "write": "Membaca basis pengetahuan dan mengeditnya saat ada yang meminta."
       },
       "skills": {
         "read": "Memakai skill yang diaktifkan untuk agen."
@@ -15168,10 +15169,10 @@
       "list_reminders": "Daftar pengingat",
       "follow_up": "Tindak lanjuti nanti",
       "cancel_follow_up": "Batalkan tindak lanjut",
-      "create_wiki_page": "Buat halaman buku panduan",
-      "update_wiki_page": "Ubah halaman buku panduan",
-      "read_wiki_page": "Baca halaman buku panduan",
-      "search_wiki": "Cari di buku panduan",
+      "create_wiki_page": "Buat halaman basis pengetahuan",
+      "update_wiki_page": "Ubah halaman basis pengetahuan",
+      "read_wiki_page": "Baca halaman basis pengetahuan",
+      "search_wiki": "Cari di basis pengetahuan",
       "search_context": "Cari yang diketahui tim",
       "remember": "Simpan di memori",
       "forget": "Lupakan sesuatu",
@@ -15468,7 +15469,7 @@
       "createdDetail": "{{agent}} sudah mulai: ringkasan pertama masuk ke DM kamu.",
       "undo": "Urungkan",
       "undone": "Rutinitas diurungkan",
-      "notCreated": "Rutinitas tidak bisa dibuat. Kamu bisa membuatnya di Autopilot.",
+      "notCreated": "Rutinitas tidak bisa dibuat. Kamu bisa membuatnya di Rutinitas.",
       "mailboxOnly": "Hanya kotak surat {{address}}."
     },
     "git": {
@@ -16126,7 +16127,7 @@
     "kepler": {
       "cta": "Bangun dengan Kepler",
       "ctaHint": "Jawab beberapa pertanyaan. Kepler membaca situs web dan file Anda, lalu menulis halaman pertama untuk Anda.",
-      "title": "Bangun Buku panduan dengan Kepler",
+      "title": "Bangun Pengetahuan dengan Kepler",
       "intro": "Jawab yang Anda tahu dan lewati sisanya. Kepler membaca situs web dan file yang Anda hubungkan, lalu menulis halaman pertama di Kotak masuk untuk Anda tinjau.",
       "step": "Langkah {{n}} dari {{total}}",
       "q": {
@@ -16165,10 +16166,10 @@
       "placeholder": "Tulis catatan atau tempel tautan…",
       "keep": "Simpan",
       "saved": "Disimpan di Catatanku",
-      "savedTeam": "Ditambahkan ke Kotak masuk Buku panduan",
+      "savedTeam": "Ditambahkan ke Kotak masuk Pengetahuan",
       "onlyMine": "Hanya kamu yang melihatnya",
       "tip": "Hanya kamu yang melihatnya, di Catatanku. Simpan pesan dengan … dan halaman dengan ekstensi Orbit.",
-      "tipTeam": "Ini menjadi halaman di folder Kotak masuk Buku panduan, dan agen membacanya."
+      "tipTeam": "Ini menjadi halaman di folder Kotak masuk Pengetahuan, dan agen membacanya."
     },
     "scope": {
       "label": "Siapa yang melihat",
@@ -16178,14 +16179,14 @@
     },
     "notes": {
       "title": "Catatanku",
-      "subtitle": "Yang kamu simpan untuk dirimu. Tidak ada agen yang membacanya sampai kamu menjadikannya halaman Buku panduan."
+      "subtitle": "Yang kamu simpan untuk dirimu. Tidak ada agen yang membacanya sampai kamu menjadikannya halaman Pengetahuan."
     },
     "search": "Cari di catatanku",
     "filterTopic": "Tentang {{name}}",
     "clearTopic": "Tampilkan semua catatan",
     "empty": {
       "title": "Belum ada catatan",
-      "text": "Simpan catatan pertamamu di atas. Kalau tim perlu tahu, jadikan halaman Buku panduan."
+      "text": "Simpan catatan pertamamu di atas. Kalau tim perlu tahu, jadikan halaman Pengetahuan."
     },
     "noMatch": "Tidak ada catatan yang cocok.",
     "more": "Tampilkan catatan lama",
@@ -16225,9 +16226,9 @@
       "deleteTitle": "Hapus catatan ini?",
       "deleteText": "Catatan ini hilang selamanya.",
       "deleted": "Catatan dihapus",
-      "makePage": "Jadikan halaman Buku panduan",
-      "madePage": "“{{title}}” sekarang halaman Buku panduan",
-      "privateHint": "Hanya kamu yang melihat catatan ini. Jadikan halaman Buku panduan agar tim dan agennya membacanya.",
+      "makePage": "Jadikan halaman Pengetahuan",
+      "madePage": "“{{title}}” sekarang halaman Pengetahuan",
+      "privateHint": "Hanya kamu yang melihat catatan ini. Jadikan halaman Pengetahuan agar tim dan agennya membacanya.",
       "openLink": "Buka tautan",
       "openMessage": "Buka percakapan",
       "titleLabel": "Judul",
@@ -16246,9 +16247,9 @@
       "day": "Hari ini",
       "week": "Minggu ini",
       "rewrite": "Tulis ulang",
-      "empty": "Belum ada yang baru. Yang kamu simpan dan yang berubah di Buku panduan muncul di sini.",
+      "empty": "Belum ada yang baru. Yang kamu simpan dan yang berubah di Pengetahuan muncul di sini.",
       "newPlain_other": "Kamu menyimpan {{count}} catatan:",
-      "pagesPlain_other": "{{count}} halaman Buku panduan berubah:",
+      "pagesPlain_other": "{{count}} halaman Pengetahuan berubah:",
       "backPlain": "Dari catatanmu:",
       "plainHint": "Nyalakan komputer dengan paket Claude atau ChatGPT agar ringkasannya ditulis untukmu.",
       "kinds": {
@@ -16258,17 +16259,17 @@
       }
     },
     "ask": {
-      "label": "Tanya Buku panduan",
+      "label": "Tanya Pengetahuan",
       "question": "Pertanyaanmu",
       "placeholder": "Tanyakan apa saja yang sudah dicatat tim…",
       "button": "Tanya",
-      "thinking": "Membaca Buku panduan…",
+      "thinking": "Membaca Pengetahuan…",
       "pages": "Dari halaman-halaman ini",
       "sources": "Dari catatanmu",
-      "none": "Belum ada yang membahas ini di Buku panduan atau catatanmu.",
+      "none": "Belum ada yang membahas ini di Pengetahuan atau catatanmu.",
       "noAi": "Tidak ada AI yang bisa menjawab sekarang. Ini cocok dengan pertanyaanmu:",
       "busy": "Semua paket sedang sibuk. Ini cocok dengan pertanyaanmu:",
-      "hint": "Ia menjawab hanya dari halaman Buku panduan dan catatanmu, dan menunjukkan di mana ia membacanya.",
+      "hint": "Ia menjawab hanya dari halaman Pengetahuan dan catatanmu, dan menunjukkan di mana ia membacanya.",
       "cite": "Sumber {{n}}"
     },
     "import": {
@@ -16294,7 +16295,7 @@
       "importTooLarge": "File ini terlalu besar untuk diimpor sekaligus. Impor sebagian-sebagian.",
       "importBadZip": "File .zip ini tidak bisa dibuka. Ekspor lagi lalu coba sekali lagi.",
       "noAi": "AI belum bisa menjawab di sini.",
-      "handbookWriter": "Kamu tidak bisa menambah halaman ke Buku panduan di sini. Simpan hanya untukmu saja.",
+      "handbookWriter": "Kamu tidak bisa menambah halaman ke Pengetahuan di sini. Simpan hanya untukmu saja.",
       "noKepler": "Kepler belum ada di ruang kerja ini."
     },
     "planMove": {
@@ -16462,7 +16463,7 @@
       "githubNoNotes": "Tidak ada catatan Markdown di tautan ini.",
       "githubTooLarge": "Catatannya terlalu banyak untuk dibaca dari tautan. Unduh repositori sebagai .zip lalu impor di File.",
       "noAccess": "Kamu tidak punya akses ke halaman ini.",
-      "audienceForbidden": "Hanya yang mengedit buku panduan dan mengelola peran yang memilih siapa yang melihat halaman.",
+      "audienceForbidden": "Hanya yang mengedit basis pengetahuan dan mengelola peran yang memilih siapa yang melihat halaman.",
       "audienceExcludesYou": "Sertakan dirimu (salah satu peranmu, atau namamu) supaya tetap bisa melihat halaman ini.",
       "audienceWiderThanFolder": "Folder ini terbatas: di sini kamu hanya bisa mempersempitnya lagi. Untuk membukanya, ubah foldernya.",
       "editLimited": "Hanya orang yang dipilih yang bisa mengedit halaman ini.",
@@ -16637,7 +16638,7 @@
       "actionsNeedApprover": "Hanya pemilik agen atau orang yang menyetujui tindakannya yang bisa membiarkan rutinitas bertindak sendiri.",
       "editorOnly": "Hanya pembuat rutinitas, pemilik agen, yang bisa mengedit agen, atau Admin yang bisa mengubahnya.",
       "widgetFixed": "Rutinitas ini menjaga widget tetap terbaru. Ubah dari widget-nya.",
-      "flybyFixed": "Ini fly-by milik agen. Ubah di halamannya."
+      "flybyFixed": "Ini pemeriksaan milik agen. Ubah di halamannya."
     },
     "goal": {
       "tooMany": "Agen punya paling banyak lima tujuan.",
@@ -16772,9 +16773,9 @@
       "permissions": "Skill tidak bisa mengubah izin atau persetujuan."
     },
     "agentGroup": {
-      "notFound": "Skuad ini sudah tidak ada.",
-      "tooMany": "Ruang kerja ini sudah punya {{max}} skuad. Hapus satu dulu.",
-      "ambiguous": "Dua skuad bernama {{name}}. Ganti nama salah satunya, lalu coba lagi."
+      "notFound": "Departemen ini sudah tidak ada.",
+      "tooMany": "Ruang kerja ini sudah punya {{max}} departemen. Hapus satu dulu.",
+      "ambiguous": "Dua departemen bernama {{name}}. Ganti nama salah satunya, lalu coba lagi."
     },
     "rightHand": {
       "permanent": "Navigator adalah bagian dari ruang kerja dan berada di luar kanal. @sebutan menjangkaunya di kanal mana pun.",
@@ -18225,14 +18226,14 @@
       "write": "Membaca dan mengirim tugas ke agen",
       "writeHelp": "Mengirim pesan atas namamu dan membaca balasannya.",
       "manage": "Membuat dan mengedit agen, rutinitas, dan skill",
-      "manageHelp": "Juga membuat agen, rutinitas, skill, dan memori serta menulis halaman buku panduan untukmu, dengan izinmu.",
+      "manageHelp": "Juga membuat agen, rutinitas, skill, dan memori serta menulis halaman basis pengetahuan untukmu, dengan izinmu.",
       "read": "Hanya baca",
-      "readHelp": "Melihat agen, kanal, halaman buku panduan, dan balasan, tanpa mengirim apa pun.",
+      "readHelp": "Melihat agen, kanal, halaman basis pengetahuan, dan balasan, tanpa mengirim apa pun.",
       "can": "Diizinkan",
-      "canSee": "Melihat agen, kanal, dan halaman buku panduan yang kamu lihat.",
+      "canSee": "Melihat agen, kanal, dan halaman basis pengetahuan yang kamu lihat.",
       "canSend": "Mengirim pesan atas namamu, ditandai via {{app}}.",
       "canRead": "Membaca balasan dan apa yang sedang dikerjakan agen.",
-      "canManage": "Membuat dan mengedit agen, rutinitas, dan skill atas namamu, dengan pemberitahuan tentang yang dibuat. Menulis halaman buku panduan dan memindahkannya ke tempat sampah atas namamu.",
+      "canManage": "Membuat dan mengedit agen, rutinitas, dan skill atas namamu, dengan pemberitahuan tentang yang dibuat. Menulis halaman basis pengetahuan dan memindahkannya ke tempat sampah atas namamu.",
       "never": "Terlarang",
       "neverApprove": "Menyetujui tindakan agen. Persetujuan tetap di tangan orang di Orbit.",
       "neverSettings": "Mengubah pengaturan, anggota, atau izin.",
@@ -18358,8 +18359,8 @@
     },
     "change": {
       "mergedWithoutAsking": "Merge di {{repo}} tanpa bertanya",
-      "flybysChanged": "Mengubah fly-by agen",
-      "flybysOff": "Mematikan fly-by agen",
+      "flybysChanged": "Mengubah pemeriksaan agen",
+      "flybysOff": "Mematikan pemeriksaan agen",
       "goalAdded": "Menambahkan tujuan ke agen",
       "goalRemoved": "Menghapus tujuan agen",
       "foundingGranted": "Menandai anggota sebagai Founding Orbis",
@@ -18447,7 +18448,7 @@
       },
       "area": {
         "routine": "rutinitas",
-        "wiki": "halaman buku panduan",
+        "wiki": "halaman basis pengetahuan",
         "mission": "misi",
         "thread": "utas",
         "channel": "kanal",
@@ -18675,15 +18676,15 @@
         "list_detailed": "Lengkap",
         "list_compact": "Ringkas",
         "agents": "Agen di daftar",
-        "agentsHelp": "Bersama orang di Pesan langsung, atau terpisah: bagian Agen dan satu bagian per skuad",
+        "agentsHelp": "Bersama orang di Pesan langsung, atau terpisah: bagian Agen dan satu bagian per departemen",
         "agents_dms": "Bersama orang",
         "agents_sections": "Terpisah",
         "sample": {
           "ask": "Checklist peluncuran sudah selesai?",
           "answer": "Tinggal 3 item. Saya selesaikan?",
           "go": "Silakan.",
-          "send": "Bagikan rencana peluncuran ke kru.",
-          "sent": "Sudah dibagikan ke seluruh kru.",
+          "send": "Bagikan rencana peluncuran ke tim.",
+          "sent": "Sudah dibagikan ke seluruh tim.",
           "new1": "Peluncuran pindah ke Jumat.",
           "new2": "Anggaran baru saja disetujui.",
           "new3": "Dokumen siap ditinjau.",
@@ -18765,7 +18766,7 @@
     "contextHelp": "Tulis seolah menjelaskan {{name}} ke orang yang baru mulai hari ini.",
     "contextHelpPersonal": "Tulis seolah kamu memperkenalkan diri kepada orang yang akan membantumu setiap hari.",
     "timezone": "Zona waktu",
-    "timezoneHelp": "Autopilot dan ringkasan memakai zona waktu ini.",
+    "timezoneHelp": "Rutinitas dan ringkasan memakai zona waktu ini.",
     "actionCheck": "Agen memeriksa apa yang sudah dilakukan tim",
     "actionCheckPersonal": "Agen memeriksa apa yang sudah dilakukan",
     "actionCheckHelp": "Sebelum mengirim email, pesan, atau pull request, agen memeriksa apakah ada anggota tim yang sudah melakukannya ke orang atau tempat yang sama dalam 30 hari terakhir, dan tidak mengulanginya.",
@@ -18995,8 +18996,8 @@
           "title": "Hapus kunci GIPHY?",
           "text": "GIF hilang dari pemilih di setiap ruang kerja di server ini. Stiker tetap ada."
         },
-        "gyro": "Agen mengirim stiker sendiri hanya dengan Gyro.",
-        "gyroLink": "Siapkan Gyro"
+        "gyro": "Agen mengirim stiker sendiri hanya dengan AI cepat.",
+        "gyroLink": "Siapkan AI cepat"
       }
     }
   },
@@ -19185,7 +19186,7 @@
       "label": "Menurut jenis",
       "handoffs": "Serah terima antaragen",
       "people": "Percakapan dengan orang",
-      "routines": "Autopilot"
+      "routines": "Rutinitas"
     },
     "hint": {
       "handoffs": "Sebagian besar berasal dari serah terima antaragen.",
@@ -19657,9 +19658,9 @@
         "checkingComputer": "Memeriksa komputer",
         "checkingUsage": "Memeriksa pemakaiannya",
         "findingAgent": "Mencari rekan tim",
-        "writingWiki": "Menulis di buku panduan",
-        "readingWiki": "Membaca buku panduan",
-        "linkingWiki": "Menautkan halaman buku panduan",
+        "writingWiki": "Menulis di basis pengetahuan",
+        "readingWiki": "Membaca basis pengetahuan",
+        "linkingWiki": "Menautkan halaman basis pengetahuan",
         "creatingChannel": "Membuat kanal",
         "offeringConnectAi": "Menawarkan menghubungkan AI",
         "offeringConnectApp": "Menawarkan menghubungkan aplikasi",
@@ -19782,9 +19783,9 @@
       "checkingComputer": "memeriksa komputer",
       "checkingUsage": "memeriksa pemakaiannya",
       "findingAgent": "mencari rekan tim",
-      "writingWiki": "menulis di buku panduan",
-      "readingWiki": "membaca buku panduan",
-      "linkingWiki": "menautkan halaman buku panduan",
+      "writingWiki": "menulis di basis pengetahuan",
+      "readingWiki": "membaca basis pengetahuan",
+      "linkingWiki": "menautkan halaman basis pengetahuan",
       "creatingChannel": "membuat kanal",
       "offeringConnectAi": "menyiapkan AI untuk dihubungkan",
       "offeringConnectApp": "menyiapkan aplikasi untuk dihubungkan",
@@ -20239,23 +20240,23 @@
       "description": "Menyiapkan tindakan aplikasi yang terhubung untuk waktu tertentu. Seseorang menyetujuinya sekarang."
     },
     "search_wiki": {
-      "label": "Cari di buku panduan",
-      "description": "Mencari di halaman buku panduan ruang kerja."
+      "label": "Cari di basis pengetahuan",
+      "description": "Mencari di halaman basis pengetahuan ruang kerja."
     },
     "read_wiki_page": {
-      "label": "Baca halaman buku panduan",
-      "description": "Membaca satu halaman buku panduan utuh."
+      "label": "Baca halaman basis pengetahuan",
+      "description": "Membaca satu halaman basis pengetahuan utuh."
     },
     "create_wiki_page": {
-      "label": "Buat halaman buku panduan",
+      "label": "Buat halaman basis pengetahuan",
       "description": "Membuat halaman saat ada yang meminta."
     },
     "update_wiki_page": {
-      "label": "Edit halaman buku panduan",
+      "label": "Edit halaman basis pengetahuan",
       "description": "Menambah atau menulis ulang bagian saat ada yang meminta."
     },
     "link_to_wiki": {
-      "label": "Tautkan halaman buku panduan",
+      "label": "Tautkan halaman basis pengetahuan",
       "description": "Menautkan halaman ke halaman lain saat ada yang meminta."
     },
     "offer_connect_ai": {
@@ -21509,10 +21510,10 @@
     },
     "allWaiting_other": "Lihat {{count}} hal yang menunggumu",
     "actions": "Tindakan lain",
-    "openManager": "Buka dek kendali"
+    "openManager": "Buka Monitor"
   },
   "taskManager": {
-    "title": "Dek kendali",
+    "title": "Monitor",
     "subtitle": "Apa yang sedang dikerjakan agen dan apa yang selesai hari ini.",
     "search": "Cari tugas, agen, atau aplikasi",
     "working_other": "{{count}} sedang bekerja",
@@ -21540,7 +21541,7 @@
     "sections": {
       "asked": "Diminta oleh orang",
       "delegated": "Diminta agen",
-      "background": "Autopilot di latar belakang",
+      "background": "Rutinitas di latar belakang",
       "returns": "Tindak lanjut"
     },
     "state": {
@@ -21609,7 +21610,7 @@
       "stopAll": "Hentikan semua",
       "stopAllOf": "Hentikan semua tugas {{name}}",
       "open": "Buka di percakapan",
-      "openManager": "Buka di dek kendali",
+      "openManager": "Buka di Monitor",
       "more": "Tindakan lain"
     },
     "confirm": {
@@ -21787,7 +21788,7 @@
       "refresh": "Perbarui sekarang",
       "change": "Minta {{name}} mengubahnya",
       "schedule": "Ubah kapan diperbarui",
-      "removeHome": "Hapus dari Ikhtisar",
+      "removeHome": "Hapus dari Beranda",
       "removeBoard": "Hapus dari dasbor"
     },
     "organize": {
@@ -21896,13 +21897,13 @@
       "subtitle": "Data grafiknya tetap tersimpan. Agennya juga bisa menjaganya tetap terbaru.",
       "open": "Buka"
     },
-    "home": "Ikhtisarku",
+    "home": "Berandaku",
     "seeMore": "Lihat lainnya",
     "seeMoreHidden_other": "{{count}} lagi",
     "untitled": "Widget baru",
     "updatedAgo": "diperbarui {{when}}",
     "removed": {
-      "home": "“{{title}}” keluar dari Ikhtisar dan rutinitas {{name}} berhenti",
+      "home": "“{{title}}” keluar dari Beranda dan rutinitas {{name}} berhenti",
       "board": "“{{title}}” keluar dari dasbor dan rutinitas {{name}} berhenti"
     },
     "removeConfirm": {
@@ -21920,16 +21921,16 @@
     "more": "+{{count}}"
   },
   "dashboards": {
-    "title": "Telemetri",
+    "title": "Dasbor",
     "subtitle": "Angka dan grafik yang dijaga tetap terbaru oleh agen.",
     "new": "Dasbor baru",
-    "back": "Telemetri",
-    "home": "Ikhtisarku",
+    "back": "Dasbor",
+    "home": "Berandaku",
     "seeAll": "Lihat semua",
-    "useOnHome": "Pakai di Ikhtisar",
-    "stopOnHome": "Hapus dari Ikhtisar",
-    "onHome": "Di Ikhtisar",
-    "onHomeDone": "Ikhtisar sekarang menampilkan dasbor ini",
+    "useOnHome": "Pakai di Beranda",
+    "stopOnHome": "Hapus dari Beranda",
+    "onHome": "Di Beranda",
+    "onHomeDone": "Beranda sekarang menampilkan dasbor ini",
     "groups": {
       "workspace": "Ruang kerja",
       "workspaceHint": "semua orang melihat",
@@ -21941,7 +21942,7 @@
     "audience": {
       "label": "Siapa yang melihat",
       "workspace": "Seluruh ruang kerja",
-      "workspaceHint_other": "Semua {{count}} anggota melihatnya dan menemukannya di Telemetri",
+      "workspaceHint_other": "Semua {{count}} anggota melihatnya dan menemukannya di Dasbor",
       "roles": "Peran",
       "rolesHint": "Hanya orang dengan salah satu peran yang dipilih",
       "private": "Hanya kamu",
@@ -22044,7 +22045,7 @@
         "builds": "{{name}} membuatnya sekarang, dengan data nyata",
         "reads": "Membaca {{sources}}",
         "routine": "Membuat rutinitas “{{title}}”",
-        "routineHint": "{{schedule}} · tampil di Autopilot",
+        "routineHint": "{{schedule}} · tampil di Rutinitas",
         "noRoutine": "Tanpa rutinitas: diperbarui saat kamu minta",
         "alert": "Peringatan di “Menunggumu” jika {{condition}}",
         "alertHint": "Selain itu hanya memperbarui widget, tanpa pesan",
@@ -22095,7 +22096,7 @@
       "manualInline": "hanya saat saya minta",
       "noUpdate": "Jangan perbarui",
       "noUpdateInline": "tidak diperbarui",
-      "inRoutines": "rutinitasnya tampil di Autopilot",
+      "inRoutines": "rutinitasnya tampil di Rutinitas",
       "pinAsIs": "Tetap seperti adanya, tanpa rutinitas",
       "pinRedoes": "{{name}} membuatnya ulang {{schedule}} dengan rutinitas",
       "formatHints": {
@@ -22123,7 +22124,7 @@
     "errors": {
       "notFound": "Dasbor ini tidak ada, atau kamu tidak bisa melihatnya.",
       "forbidden": "Hanya yang mengedit dasbor ini yang bisa melakukannya.",
-      "homeFixed": "Ikhtisarmu tidak dibagikan atau dihapus.",
+      "homeFixed": "Berandamu tidak dibagikan atau dihapus.",
       "rolesRequired": "Pilih setidaknya satu peran.",
       "roleUnknown": "Salah satu peran ini sudah tidak ada di ruang kerja.",
       "titleRequired": "Beri nama dasbornya.",
@@ -22173,7 +22174,7 @@
     "send": "Kirim {{count}}",
     "card": {
       "new": "baru",
-      "routines": "Autopilot",
+      "routines": "Rutinitas",
       "skills": "Skill",
       "create": "Buat tim",
       "adjust": "Sesuaikan",
@@ -22559,7 +22560,7 @@
     "skills": {
       "voice": {
         "name": "Suara merek",
-        "line": "cara kru berbicara dengan pelanggan"
+        "line": "cara tim berbicara dengan pelanggan"
       },
       "dunning": {
         "name": "Jadwal penagihan",
@@ -22588,8 +22589,8 @@
   "firstArrival": {
     "title": "Selamat datang di kapal, {{first}}",
     "titleNoName": "Selamat datang di kapal",
-    "text": "Kru {{org}} ada di sini untuk bekerja bersamamu. Minta apa saja dari Ikhtisar atau lewat pesan langsung.",
-    "textAlone": "Ini {{org}}. Krumu akan muncul di sini saat agen bergabung.",
+    "text": "Tim {{org}} ada di sini untuk bekerja bersamamu. Minta apa saja dari Beranda atau lewat pesan langsung.",
+    "textAlone": "Ini {{org}}. Timmu akan muncul di sini saat agen bergabung.",
     "go": "Ayo mulai"
   },
   "paidMoment": {
@@ -22695,14 +22696,14 @@
           "d": "Kesehatan"
         },
         "ask": "Sudah ada yang membalas pelanggan kemarin?",
-        "answer": "Aku sudah membalas tadi pagi pukul 9.10 dan mencatat permintaannya di buku panduan.",
+        "answer": "Aku sudah membalas tadi pagi pukul 9.10 dan mencatat permintaannya di basis pengetahuan.",
         "askPersonal": "Tagihan listrik sudah dibayar?",
         "answerPersonal": "Kemarin pukul 14.20. Buktinya sudah kusimpan."
       },
       "wiki": {
-        "title": "Buku panduan adalah dokumentasi {{org}}",
-        "titlePersonal": "Buku panduan menyimpan yang penting",
-        "text": "Buku panduan krumu: proses, harga, cara bicara dengan pelanggan. Agen membukanya saat bekerja dan melengkapinya saat mempelajari hal baru.",
+        "title": "Basis pengetahuan adalah dokumentasi {{org}}",
+        "titlePersonal": "Basis pengetahuan menyimpan yang penting",
+        "text": "Basis pengetahuan timmu: proses, harga, cara bicara dengan pelanggan. Agen membukanya saat bekerja dan melengkapinya saat mempelajari hal baru.",
         "textPersonal": "Catatanmu di satu tempat: tagihan, dokumen, cara kamu suka sesuatu dikerjakan. Agen-agenmu membacanya sebelum menjawab dan menulis saat belajar hal baru.",
         "pages": {
           "left": "Harga",

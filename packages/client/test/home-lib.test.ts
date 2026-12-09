@@ -146,3 +146,25 @@ describe("what a person may do of a new workspace's setup", () => {
     expect(stepPermissions({ permissions: ["read"] }, null, agents).connectAi).toBe(false);
   });
 });
+
+describe("Needs you folds repeats", () => {
+  test("the same kind from the same agent is one row led by the newest; decisions stay one each", async () => {
+    const { groupAlike } = await import("../src/lib/home");
+    const kepler = [{ type: "agent" as const, id: "kepler" }];
+    const items = [
+      n({ id: "w1", kind: "team_watch", waiting: true, actors: kepler, updatedAt: at(30) }),
+      n({ id: "a1", kind: "approval", waiting: true, actors: kepler, updatedAt: at(20) }),
+      n({ id: "w2", kind: "team_watch", waiting: true, actors: kepler, updatedAt: at(5) }),
+      n({ id: "a2", kind: "approval", waiting: true, actors: kepler, updatedAt: at(4) }),
+      n({ id: "w3", kind: "team_watch", waiting: true, actors: kepler, updatedAt: at(10) }),
+      n({ id: "q1", kind: "agent_question", waiting: true, actors: [{ type: "agent", id: "vega" }] }),
+    ];
+    const groups = groupAlike(items);
+    expect(groups.map((g) => [g.n.id, g.alike.map((x) => x.id)])).toEqual([
+      ["w2", ["w3", "w1"]],
+      ["a1", []],
+      ["a2", []],
+      ["q1", []],
+    ]);
+  });
+});

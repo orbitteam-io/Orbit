@@ -91,7 +91,7 @@ describe("The Handbook as the second brain (ADR 0310, addendum of 2026-12-09)", 
     const [importButton] = screen().getAllByRole("button", { name: /^Importar$/ });
     if (!importButton) throw new Error("no import button");
     await click(importButton);
-    const dialog = screen().getByRole("dialog", { name: "Importar para o manual" });
+    const dialog = screen().getByRole("dialog", { name: "Importar para a base de conhecimento" });
     expect(within(dialog).getByRole("button", { name: "Notion" })).toBeTruthy();
     await click(within(dialog).getByRole("button", { name: "Google Docs" }));
     expect(within(dialog).getByText(/Google Takeout/)).toBeTruthy();

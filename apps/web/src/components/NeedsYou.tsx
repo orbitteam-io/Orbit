@@ -1,5 +1,5 @@
 import { useNotifications } from "@cyryx-orbit/client";
-import { HOME_ROWS, homeMentions, homeWaiting, homeWidgetFailures } from "@cyryx-orbit/client/lib/home";
+import { groupAlike, HOME_ROWS, homeMentions, homeWaiting, homeWidgetFailures } from "@cyryx-orbit/client/lib/home";
 import { waitingParts } from "@cyryx-orbit/client/lib/missions";
 import { allItems, widgetNoticeOf } from "@cyryx-orbit/client/lib/notifications";
 import { Link } from "@tanstack/react-router";
@@ -25,18 +25,19 @@ export function NeedsYou() {
   const waitingList = useNotifications(org.id, "waiting");
   const inbox = useNotifications(org.id, "all");
   const { missions: mine } = useMissionsWaitingYou();
-  const waiting = homeWaiting(allItems(waitingList.data), now);
+  // Repeats of one notice from one author are one row (`groupAlike`).
+  const waiting = groupAlike(homeWaiting(allItems(waitingList.data), now));
   const failures = homeWidgetFailures(allItems(inbox.data), now);
   const missions = mine.filter((m) => waitingParts(m).length > 0);
   const mentions = homeMentions(allItems(inbox.data), now);
   const count = waiting.length + failures.length + missions.length + mentions.length;
   const loaded = waitingList.isSuccess && inbox.isSuccess;
   const rows = [
-    ...waiting.map((n) =>
+    ...waiting.map(({ n, alike }) =>
       widgetNoticeOf(n) ? (
         <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />
       ) : (
-        <InboxRow key={n.id} n={n} dir={dir} now={now} />
+        <InboxRow key={n.id} n={n} dir={dir} now={now} alike={alike.length} />
       ),
     ),
     ...failures.map((n) => <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />),

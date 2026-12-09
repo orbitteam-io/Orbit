@@ -137,13 +137,15 @@ test("App settings › Servers and accounts: the server on the Tailscale network
       const add = [...el.querySelectorAll(".dk-crow")].at(-1);
       expect(add?.querySelector(".dk-crow__end button")?.textContent).toBe("Add a server…");
       // Gyro's key is a server's own: nothing about it for one this app only opens.
-      expect(el.textContent).not.toContain("Gyro");
+      expect(el.textContent).not.toContain("Quick AI");
     },
   ));
 
 test("App settings › About: the server here leads to Gyro's key in its Settings, with no state of its own", async () => {
   const gyro = (el: HTMLElement) =>
-    [...el.querySelectorAll(".dk-crow")].find((row) => row.querySelector(".dk-crow__title")?.textContent === "Gyro");
+    [...el.querySelectorAll(".dk-crow")].find(
+      (row) => row.querySelector(".dk-crow__title")?.textContent === "Quick AI",
+    );
   const openOf = (el: HTMLElement) => gyro(el)?.querySelector<HTMLButtonElement>(".dk-crow__end button");
   const about = <About />;
   await servers(
@@ -152,7 +154,7 @@ test("App settings › About: the server here leads to Gyro's key in its Setting
     async (el, opened) => {
       const row = gyro(el);
       // Its title's ⓘ says what Gyro is and where its key goes, no line under it, and only Open at the end.
-      expect(row?.querySelector("button.ac-hint")?.getAttribute("aria-label")).toBe("About Gyro");
+      expect(row?.querySelector("button.ac-hint")?.getAttribute("aria-label")).toBe("About Quick AI");
       expect(row?.querySelector(".dk-crow__text > small")).toBeNull();
       expect(row?.querySelector(".ac-chip")).toBeNull();
       expect([openOf(el)?.textContent, openOf(el)?.disabled]).toEqual(["Open", false]);

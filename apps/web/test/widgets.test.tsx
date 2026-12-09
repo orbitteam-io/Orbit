@@ -99,7 +99,7 @@ const open = async (path: string, s = setup()) => {
   return { ...s, router: view.router, services: view.services };
 };
 
-const mural = () => screen().getByRole("region", { name: "Minha visão geral" });
+const mural = () => screen().getByRole("region", { name: "Meu início" });
 const order = () => [...mural().querySelectorAll(".wb-cell")].map((c) => c.getAttribute("data-item"));
 const widget = (title: string) => within(mural()).getByRole("article", { name: title });
 const cellOf = (id: string) => mural().querySelector(`.wb-cell[data-item="${id}"]`) as HTMLElement;
@@ -157,7 +157,7 @@ describe("My Home as a mural (ADR 0135)", () => {
     expect(failed.getAttribute("data-state")).toBe("failed");
     expect(failed.textContent).toContain("A última atualização terminou sem dados.");
     // A widget is added from the header's pill (Organize and + Widget, one control): the board has no add tile.
-    const pill = within(mural()).getByRole("group", { name: "Minha visão geral" });
+    const pill = within(mural()).getByRole("group", { name: "Meu início" });
     expect(within(pill).getByRole("button", { name: "Organizar" }).getAttribute("aria-pressed")).toBe("false");
     expect(within(pill).getByRole("button", { name: "Adicionar widget" }).textContent).toBe("Widget");
     expect(within(mural()).getAllByRole("button", { name: "Adicionar widget" })).toHaveLength(1);
@@ -482,7 +482,7 @@ describe("My Home as a mural (ADR 0135)", () => {
     await pause(80);
 
     // Remove asks first (its agent's routine stops, its history goes), then it leaves, and its routine with it.
-    await click(within(widget("Pedidos por status")).getByRole("button", { name: "Tirar da Visão geral" }));
+    await click(within(widget("Pedidos por status")).getByRole("button", { name: "Tirar do Início" }));
     await settle(3);
     const confirm = screen().getByRole("dialog", { name: "Tirar “Pedidos por status”?" });
     expect(confirm.textContent).toContain("A rotina de Alya que o atualiza para");
@@ -492,7 +492,7 @@ describe("My Home as a mural (ADR 0135)", () => {
     expect(last(state, "dashboards.removeWidget")).toEqual([ORG_ID, orders.id]);
     expect(screen().queryByRole("dialog", { name: "Tirar “Pedidos por status”?" })).toBeNull();
     expect(within(mural()).queryByRole("article", { name: "Pedidos por status" })).toBeNull();
-    expect(document.body.textContent).toContain("“Pedidos por status” saiu da Visão geral e a rotina de Alya parou");
+    expect(document.body.textContent).toContain("“Pedidos por status” saiu do Início e a rotina de Alya parou");
 
     await click(within(mural()).getByRole("button", { name: "Pronto" }));
     expect(within(mural()).getByRole("button", { name: "Organizar" })).toBeTruthy();
@@ -508,7 +508,7 @@ describe("My Home as a mural (ADR 0135)", () => {
     );
     await settle(2);
     const menu = screen().getByRole("menu", { name: "Mais" });
-    await click(within(menu).getByRole("menuitem", { name: "Tirar da Visão geral" }));
+    await click(within(menu).getByRole("menuitem", { name: "Tirar do Início" }));
     await settle(3);
     const confirm = screen().getByRole("dialog", { name: "Tirar “Tempo de build”?" });
     expect(confirm.textContent).toContain("A rotina de Alya que o atualiza para");
@@ -692,7 +692,7 @@ describe("a widget's side panel", () => {
     const s = setup();
     const { state } = await open(`/org/${ORG_ID}/home?widget=${s.orders.id}`, s);
     const panel = screen().getByRole("dialog", { name: "Pedidos por status" });
-    await click(within(panel).getByRole("button", { name: "Tirar da Visão geral" }));
+    await click(within(panel).getByRole("button", { name: "Tirar do Início" }));
     await settle(3);
     expect(calls(state, "dashboards.removeWidget")).toHaveLength(0);
     const confirm = screen().getByRole("dialog", { name: "Tirar “Pedidos por status”?" });
@@ -854,7 +854,7 @@ describe("Pin from the chat", () => {
     await settle(4);
     const pinned = last(state, "dashboards.pinWidget");
     expect(pinned).toEqual([ORG_ID, s.home.id, { messageId: "m-chart", block: CHART, schedule: "day", size: "m" }]);
-    expect(document.body.textContent).toContain("Fixado em Minha visão geral · Alya refaz todo dia às 8h");
+    expect(document.body.textContent).toContain("Fixado em Meu início · Alya refaz todo dia às 8h");
     const added = s.fake.boards.find((b) => b.id === s.home.id)?.widgets.find((w: Widget) => w.sourceMessageId);
     expect(added?.title).toBe("Pedidos por canal");
   });

@@ -376,7 +376,9 @@
       "wiki.legend.notion",
       "wiki.legend.google_docs",
       "wiki.import.source.notion",
-      "wiki.import.source.google_docs"
+      "wiki.import.source.google_docs",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "es": [
       "look.accessories.halo",
@@ -700,7 +702,9 @@
       "wiki.legend.notion",
       "wiki.legend.google_docs",
       "wiki.import.source.notion",
-      "wiki.import.source.google_docs"
+      "wiki.import.source.google_docs",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "fr": [
       "approval.edit.field.message",
@@ -1821,7 +1825,10 @@
       "wiki.legend.notion",
       "wiki.legend.google_docs",
       "wiki.import.source.notion",
-      "wiki.import.source.google_docs"
+      "wiki.import.source.google_docs",
+      "shell.taskManager",
+      "team.view.constellation",
+      "taskManager.title"
     ],
     "it": [
       "connectors.browser.computer",
@@ -2259,7 +2266,9 @@
       "wiki.legend.notion",
       "wiki.legend.google_docs",
       "wiki.import.source.notion",
-      "wiki.import.source.google_docs"
+      "wiki.import.source.google_docs",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "nl": [
       "connectors.browser.computer",
@@ -2983,7 +2992,9 @@
       "wiki.legend.notion",
       "wiki.legend.google_docs",
       "wiki.import.source.notion",
-      "wiki.import.source.google_docs"
+      "wiki.import.source.google_docs",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "ja": [
       "newAgentCard.names.agenda",
@@ -3957,7 +3968,9 @@
       "wiki.legend.notion",
       "wiki.legend.google_docs",
       "wiki.import.source.notion",
-      "wiki.import.source.google_docs"
+      "wiki.import.source.google_docs",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "tr": [
       "newAgentCard.names.agenda",
@@ -4567,7 +4580,9 @@
       "wiki.legend.notion",
       "wiki.legend.google_docs",
       "wiki.import.source.notion",
-      "wiki.import.source.google_docs"
+      "wiki.import.source.google_docs",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "ru": [
       "newAgentCard.names.agenda",

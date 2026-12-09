@@ -213,7 +213,7 @@ function busy() {
 const section = (name: string) => screen().getByRole("region", { name });
 const rows = (name: string) => within(section(name)).getAllByRole("listitem");
 
-describe("Visão geral", () => {
+describe("Início", () => {
   test("what waits on me first, then who works, what got done and what comes next", async () => {
     const { api, state } = busy();
     const { router, services } = await renderApp(`/org/${ORG_ID}/home`, { api });
@@ -224,7 +224,7 @@ describe("Visão geral", () => {
     );
     expect(
       within(screen().getByRole("navigation", { name: "Navegação do workspace" })).getByRole("link", {
-        name: "Visão geral",
+        name: "Início",
       }),
     ).toBeTruthy();
 
@@ -429,7 +429,7 @@ describe("what opens when the app starts", () => {
     await renderApp(`/org/${ORG_ID}/home`, { api: backend(state) });
     await settle(4);
     const choice = screen().getByRole("combobox", { name: "Ao abrir o app" });
-    expect(choice.textContent).toBe("Visão geral");
+    expect(choice.textContent).toBe("Início");
     await pick(choice, "#eng");
     expect(state.calls).toContainEqual({
       method: "orgs.setStart",

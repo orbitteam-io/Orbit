@@ -102,15 +102,15 @@ describe("the GIPHY key in Configurações › GIFs e figurinhas (ADR 0091)", ()
     expect(card().textContent).toContain("Definida nas configurações deste servidor (GIPHY_API_KEY).");
     expect(within(card()).queryByRole("button", { name: "Trocar a chave" })).toBeNull();
     expect(within(card()).queryByRole("button", { name: "Apagar" })).toBeNull();
-    expect(card().textContent).toContain("Os agentes só mandam figurinhas por conta própria com o Gyro.");
-    expect(within(card()).getByRole("link", { name: "Configurar o Gyro" }).getAttribute("href")).toBe(
+    expect(card().textContent).toContain("Os agentes só mandam figurinhas por conta própria com a IA rápida.");
+    expect(within(card()).getByRole("link", { name: "Configurar a IA rápida" }).getAttribute("href")).toBe(
       `/org/${ORG_ID}/settings/usage#gyro`,
     );
   });
 
   test("with Gyro on the server, no word about it", async () => {
     await go({ gifKey: ON });
-    expect(within(card()).queryByRole("link", { name: "Configurar o Gyro" })).toBeNull();
+    expect(within(card()).queryByRole("link", { name: "Configurar a IA rápida" })).toBeNull();
     expect(card().textContent).not.toMatch(/\bGyro\b/);
   });
 });

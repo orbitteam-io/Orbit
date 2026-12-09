@@ -97,7 +97,9 @@ describe("the delivery card", () => {
     await settle(4);
     expect(calls[0]).toEqual({ method: "check", args: ["c1", true] });
     expect(within(card()).getByRole("region", { name: "O que conferir" }).textContent).toContain("1 de 2");
-    expect(within(card()).getByRole("switch", { name: "Salvar decisões e lições no manual" })).toBeTruthy();
+    expect(
+      within(card()).getByRole("switch", { name: "Salvar decisões e lições na base de conhecimento" }),
+    ).toBeTruthy();
     await act(async () => fireEvent.click(within(card()).getByRole("button", { name: "Concluir missão" })));
     await settle(4);
     expect(calls.at(-1)).toEqual({ method: "accept", args: [{ saveToWiki: true }] });
