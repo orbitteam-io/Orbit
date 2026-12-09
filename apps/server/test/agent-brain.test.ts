@@ -136,9 +136,9 @@ test("agent brain: defaults, who may, letting others talk to a plan, what the co
 
   // With a computer: Claude Code (a runner that doesn't list its CLIs is assumed to have it), no Codex.
   const mac = await pairMac(api);
-  // Before it is chosen, the page already knows what each computer offers (the agent moves to one that has it).
+  // The owner let it in, so their agent that had none uses it already; the page knows what each computer offers.
   const before = (await (await api(`/agents/${agentId}/brain`)).json()) as Brain;
-  expect(before.computer).toBeNull();
+  expect(before.computer).not.toBeNull();
   expect(before.machines.map((m) => m.name)).toEqual(["mac"]);
   expect(before.machines[0]?.options.find((o) => o.kind === "claude_code")?.available).toBe(true);
   await api(`/agents/${agentId}/computer/target`, { method: "PUT", json: { machineId: mac.machineId } });

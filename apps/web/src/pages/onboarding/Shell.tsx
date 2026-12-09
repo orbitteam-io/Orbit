@@ -415,10 +415,13 @@ export function Photo({
   cast,
   person,
   say,
+  confetti = true,
 }: {
   cast: readonly ShellFace[];
   person: { name: string; image: string | null };
   say?: string;
+  /** Off while the team can't work yet (no AI connected): a party before that would ring false. */
+  confetti?: boolean;
 }) {
   const options = useMemo(() => teamSky(1, 0), []);
   const [lead, ...rest] = cast;
@@ -437,7 +440,7 @@ export function Photo({
     <div className="onb-pass onb-photo" data-awake="" aria-hidden="true">
       <div className="team-scene team-scene--band onb-pass__sky">
         <PixelSky options={options} />
-        <Confetti />
+        {confetti && <Confetti />}
         <div className="team-scene__row">
           <div className="team-scene__cast" data-awake="">
             {lead && face(lead, 0)}

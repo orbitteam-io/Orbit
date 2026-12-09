@@ -1906,6 +1906,7 @@
       "eyebrowPersonal": "Agen-agenmu · sejak {{date}}",
       "title": "Selamat datang di tim {{org}}",
       "titlePersonal": "Selamat datang di timmu",
+      "titleAiLeft": "Tinggal 1 langkah: hubungkan AI",
       "you": "Kamu",
       "lead": "{{you}} dan {{agent}}, agen pertama tim. Mulai hari ini, bekerja bersama, siang dan malam.",
       "leadNoPlan": "{{you}} dan {{agent}}, agen pertama tim. Mulai hari ini, bekerja bersama.",
@@ -3905,7 +3906,7 @@
       "ready": "Komputernya sudah siap.",
       "useKey": "Pakai kunci API sekarang",
       "connecting": "Komputer server ini terhubung dalam semenit. Kamu bisa masuk di sini begitu terhubung.",
-      "computerLater": "Akun butuh komputer, dan ruang kerja ini belum punya. Kamu bisa menambahkannya begitu ruang kerja terbuka."
+      "computerLater": "Paket masuk lewat aplikasinya sendiri, yang berjalan di komputer tempat agen Anda bekerja. Hubungkan satu komputer setelah workspace terbuka, atau pakai API key sekarang."
     },
     "theComputer": "komputer",
     "own": {
@@ -6404,6 +6405,7 @@
         "v2": {
           "title": "Siapa yang berpikir untuk {{name}}",
           "only": "Hanya untuk {{name}}.",
+          "alsoOthers": "Agen Anda yang belum punya AI juga berpikir dengan paket ini.",
           "more": "Opsi lainnya",
           "limitBack": "{{account}} kembali {{when}}",
           "limitSoon": "{{account}} kembali saat paketnya diperbarui",
@@ -11311,7 +11313,7 @@
       "needs": {
         "keys": "Perbarui Orbit di komputer untuk memakai kunci paket"
       },
-      "noComputer": "Akun disimpan di komputer yang terhubung. Hubungkan salah satu komputermu dulu.",
+      "noComputer": "Paket masuk lewat aplikasinya sendiri, yang berjalan di komputer tempat agen Anda bekerja. Hubungkan satu dulu, hanya sekitar satu menit.",
       "addComputer": "Hubungkan komputer",
       "needsCloud": {
         "online": "{{computer}} sedang memulai ulang atau menyambung lagi. Ini berubah sendiri begitu ia kembali.",

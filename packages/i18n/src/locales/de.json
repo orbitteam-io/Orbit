@@ -1983,6 +1983,7 @@
       "eyebrowPersonal": "Deine Agenten · seit {{date}}",
       "title": "Willkommen im Team von {{org}}",
       "titlePersonal": "Willkommen in deinem Team",
+      "titleAiLeft": "Noch 1 Schritt: die KI verbinden",
       "you": "Du",
       "lead": "{{you}} und {{agent}}, der erste Agent im Team. Ab heute arbeitet ihr zusammen, Tag und Nacht.",
       "lead_female": "{{you}} und {{agent}}, die erste Agentin im Team. Ab heute arbeitet ihr zusammen, Tag und Nacht.",
@@ -4078,7 +4079,7 @@
       "ready": "Der Computer ist bereit.",
       "useKey": "Jetzt einen API-Schlüssel nutzen",
       "connecting": "Der Computer dieses Servers verbindet sich innerhalb einer Minute. Sobald er so weit ist, meldest du dich hier an.",
-      "computerLater": "Konten brauchen einen Computer, und dieser Workspace hat noch keinen. Du kannst einen hinzufügen, sobald der Workspace offen ist."
+      "computerLater": "Ein Plan meldet sich über seine eigene App an, die auf einem Computer läuft, auf dem deine Agenten arbeiten. Verbinde einen, sobald der Workspace offen ist, oder nutze jetzt einen API-Schlüssel."
     },
     "theComputer": "Computer",
     "own": {
@@ -6662,6 +6663,7 @@
         "v2": {
           "title": "Wer für {{name}} denkt",
           "only": "Gilt nur für {{name}}.",
+          "alsoOthers": "Deine Agenten ohne KI denken auch mit diesem Plan.",
           "more": "Weitere Optionen",
           "limitBack": "{{account}} ist {{when}} zurück",
           "limitSoon": "{{account}} ist zurück, wenn sich das Abo erneuert",
@@ -11744,7 +11746,7 @@
       "needs": {
         "keys": "Aktualisiere Orbit auf dem Computer, um den Schlüssel eines Abos zu nutzen"
       },
-      "noComputer": "Konten bleiben auf einem verbundenen Computer. Verbinde zuerst einen deiner Computer.",
+      "noComputer": "Ein Plan meldet sich über seine eigene App an, die auf einem Computer läuft, auf dem deine Agenten arbeiten. Verbinde zuerst einen, das dauert etwa eine Minute.",
       "addComputer": "Computer verbinden",
       "needsCloud": {
         "online": "{{computer}} startet neu oder verbindet sich wieder. Das ändert sich von selbst, sobald er zurück ist.",

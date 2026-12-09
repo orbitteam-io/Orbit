@@ -1108,7 +1108,13 @@ function BrainFlow({
       // At its limit, its owner's account with the most room, one click away.
       const best = atLimit && can("brain") ? s.offers[0] : undefined;
       return footer({
-        note: t("agentPage.work.brain.v2.only", g),
+        // A plan its owner picks here thinks for their agents without an AI too (sharePlanWithOwnAgents).
+        note: t(
+          view.brain !== "model" && view.account
+            ? "agentPage.work.brain.v2.alsoOthers"
+            : "agentPage.work.brain.v2.only",
+          g,
+        ),
         main: signIn ? (
           <Button
             variant="primary"

@@ -74,6 +74,7 @@ import {
   seesAgentFactsOnly,
   setAgentBrain,
   setReportsTo,
+  sharePlanWithOwnAgents,
   speakerOf,
   summaryModelReady,
   TEAM_TEMPLATES,
@@ -90,6 +91,7 @@ import { learnedPlanModels } from "@cyryx-orbit/providers/plans";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
   type AppDeps,
+  aiCheckOf,
   aiStatusDeps,
   body,
   createAppRouter,
@@ -2060,6 +2062,10 @@ export function agentRoutes(deps: AppDeps) {
               description:
                 "An account on the agent's computer of the brain's kind (ADR 0041); null = the computer's own sign-in; omitted = keep (cleared when the brain kind changes). One of the agent's owner's accounts, chosen by its owner or an admin (`account.not_owner`), or anyone's there that serves the whole workspace (`account.lent` in the audit).",
             }),
+            onlyThisAgent: z.boolean().optional().openapi({
+              description:
+                "With `account`: true keeps the plan to this agent; omitted or false, its owner's other agents on that computer with no AI at all think with it too (`sharePlanWithOwnAgents`, audited as `agent.brain` with `via: plan_shared`).",
+            }),
             moveAccount: z.boolean().optional().openapi({
               description: "The account thinks for another agent (`account.in_use`): take it from that one (audited).",
             }),
@@ -2083,10 +2089,16 @@ export function agentRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
       const input = c.req.valid("json");
+      const { onlyThisAgent, ...brainInput } = input;
       const view = await setAgentBrain({ db }, c.get("user").id, orgId, agentId, {
-        ...input,
+        ...brainInput,
         scope: input.scope ?? "mine",
       });
+      // A plan signed in once serves its owner's agents that have none (sharePlanWithOwnAgents).
+      const ai = aiCheckOf(deps);
+      if (typeof input.account === "string" && onlyThisAgent !== true && ai) {
+        await sharePlanWithOwnAgents({ db, ...ai }, c.get("user").id, orgId, agentId);
+      }
       // Its computers hear which account each agent thinks with (system mode lends the folders by it), on every save:
       // the one an old plan was on may be none the view shows (the team's right hand, which is on no computer).
       await publishMachineAgentsChanged(adapters.pubsub, orgId);

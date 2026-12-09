@@ -72,6 +72,8 @@ async function home() {
     .update(schema.machines)
     .set({ kind: "host", executors, access: ACCESS as never })
     .where(eq(schema.machines.id, paired.machineId));
+  // Pairing gave the owner's @deimos this computer; these tests are about the right hand's seats there alone.
+  await f.db.update(schema.agents).set({ machineId: null }).where(eq(schema.agents.id, f.agent.id));
   const ran: (string | undefined)[] = [];
   const runner = fakeRunner(hub, {
     exec(req) {

@@ -316,6 +316,7 @@ export * from "./person-usage-report";
 export * from "./pins";
 export * from "./plan-models";
 export * from "./plan-move";
+export * from "./plan-share";
 export * from "./plan-usage";
 export * from "./playbooks";
 export * from "./playbooks/expert";

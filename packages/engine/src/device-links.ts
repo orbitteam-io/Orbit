@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { and, type Database, eq, gt, isNull, schema } from "@cyryx-orbit/db";
+import { and, type Database, eq, gt, isNotNull, isNull, schema } from "@cyryx-orbit/db";
 import { recordAudit } from "./audit";
 import {
   cleanDeviceAudience,
@@ -281,6 +281,26 @@ export async function approveDeviceJoin(
     : { mode: link.kind === "server" ? ("everyone" as const) : ("owner" as const), userIds: [], roleIds: [] };
   const machine = await confirmPendingCode(deps, actorId, orgId, request, { name: input.name, audience });
   await resolveDeviceJoinRequest(deps, orgId, request.id).catch(() => undefined);
+  // The same computer's older asks (a line run twice, a dialog closed and opened again) are over now that it joined:
+  // they end as expired, so no "Let it join" is left waiting for a computer that is already in.
+  if (request.hostname) {
+    const now = nowOf(deps);
+    const stale = await deps.db
+      .update(machineDeviceCodes)
+      .set({ expiresAt: now })
+      .where(
+        and(
+          eq(machineDeviceCodes.orgId, orgId),
+          eq(machineDeviceCodes.status, "pending"),
+          eq(machineDeviceCodes.hostname, request.hostname),
+          eq(machineDeviceCodes.os, request.os),
+          gt(machineDeviceCodes.expiresAt, now),
+          isNotNull(machineDeviceCodes.linkId),
+        ),
+      )
+      .returning({ id: machineDeviceCodes.id });
+    for (const old of stale) await resolveDeviceJoinRequest(deps, orgId, old.id).catch(() => undefined);
+  }
   await publishDevicesChanged(deps.pubsub, orgId);
   return { machineId: machine.id };
 }

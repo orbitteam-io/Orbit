@@ -1978,6 +1978,7 @@
       "eyebrowPersonal": "Ajanlarınız · {{date}} tarihinden beri",
       "title": "{{org}} ekibine hoş geldiniz",
       "titlePersonal": "Ekibinize hoş geldiniz",
+      "titleAiLeft": "1 adım kaldı: yapay zekâyı bağla",
       "you": "Siz",
       "lead": "{{you}} ve {{agent}}, ekibin ilk ajanı. Bugünden itibaren birlikte, gece gündüz.",
       "leadNoPlan": "{{you}} ve {{agent}}, ekibin ilk ajanı. Bugünden itibaren birlikte.",
@@ -4051,7 +4052,7 @@
       "ready": "Bilgisayar hazır.",
       "useKey": "Şimdi bir API anahtarı kullan",
       "connecting": "Bu sunucunun bilgisayarı bir dakika içinde bağlanır. Bağlanır bağlanmaz burada giriş yaparsınız.",
-      "computerLater": "Hesapların bir bilgisayara ihtiyacı var ve bu çalışma alanında henüz yok. Çalışma alanı açılınca bir tane ekleyebilirsiniz."
+      "computerLater": "Plan kendi uygulamasıyla giriş yapar ve bu uygulama ajanlarının çalıştığı bir bilgisayarda çalışır. Workspace açılınca bir bilgisayar bağla ya da şimdilik bir API anahtarı kullan."
     },
     "theComputer": "bilgisayar",
     "own": {
@@ -6628,6 +6629,7 @@
         "v2": {
           "title": "{{name}} için kim düşünüyor",
           "only": "Yalnızca {{name}} için.",
+          "alsoOthers": "Yapay zekâsı olmayan ajanların da bu planla düşünür.",
           "more": "Diğer seçenekler",
           "limitBack": "{{account}} {{when}} geri dönüyor",
           "limitSoon": "{{account}} plan yenilenince geri dönüyor",
@@ -11672,7 +11674,7 @@
       "needs": {
         "keys": "Plan anahtarı kullanmak için bilgisayardaki Orbit uygulamasını güncelleyin"
       },
-      "noComputer": "Hesaplar bağlı bir bilgisayarda kalır. Önce kendi bilgisayarlarınızdan birini bağlayın.",
+      "noComputer": "Plan kendi uygulamasıyla giriş yapar ve bu uygulama ajanlarının çalıştığı bir bilgisayarda çalışır. Önce bir bilgisayar bağla, yaklaşık bir dakika sürer.",
       "addComputer": "Bilgisayar bağla",
       "needsCloud": {
         "online": "{{computer}} yeniden başlıyor ya da yeniden bağlanıyor. Geri döndüğünde bu kendiliğinden değişir.",

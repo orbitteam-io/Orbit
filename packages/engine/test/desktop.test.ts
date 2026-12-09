@@ -483,9 +483,10 @@ describe("the agents frame (protocol 9)", () => {
     f = await setup({ machines: true });
     const hub = f.machineHub as MachineHub;
     const paired = await pairMachine(deps(), f.owner.id, f.org.id, COMPUTER);
+    // Pairing gave the owner's @deimos this computer: it starts on none, to be pointed at it below.
     await f.db
       .update(schema.agents)
-      .set({ appearance: { color: "rose", eyes: "happy", accessory: "corona" } })
+      .set({ machineId: null, appearance: { color: "rose", eyes: "happy", accessory: "corona" } })
       .where(eq(schema.agents.id, f.agent.id));
     const runner = fakeRunner(hub);
     await runner.hello(paired.token);

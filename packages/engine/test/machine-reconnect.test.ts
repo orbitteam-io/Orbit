@@ -178,9 +178,10 @@ describe("reconnecting a computer", () => {
     const junk = await start("not-a-uuid", paired.token);
     expect((await confirmDeviceCode(deps(), f.owner.id, f.org.id, junk.userCode, {})).id).not.toBe(paired.machineId);
 
-    // The removed Mac is still removed, @deimos still with no computer.
+    // The removed Mac is still removed and @deimos never goes back to it: the first new computer its owner let in
+    // here is the one it uses now (an agent with none takes its owner's next computer).
     expect((await machineRow(paired.machineId)).deletedAt).not.toBeNull();
-    expect(await computerTarget(f.db, f.org.id, f.agent.id)).toEqual({ kind: "none" });
+    expect(await computerTarget(f.db, f.org.id, f.agent.id)).toMatchObject({ kind: "machine", machineId: fresh.id });
   });
 
   test("only the computer that held the machine's token: an id alone, or another machine's token, is a new computer", async () => {

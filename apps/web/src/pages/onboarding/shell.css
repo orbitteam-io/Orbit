@@ -671,6 +671,19 @@ html:not([data-pointer]) .onbx__back:focus-visible {
     }
   }
 }
+/*
+ * A laptop's window (1280x800, 1366x768 and shorter): a box held under the window's height left most of a step's
+ * answer (the work list, the apps, "Start free") in a scroll inside it with no sign that it scrolls. There the box
+ * grows with its step and the page scrolls as a document instead, so everything is a page's ordinary scroll away.
+ */
+@media (max-height: 900px) {
+  .onbx {
+    max-height: none;
+  }
+  .onbx .ac-dialog__body.onbx__body {
+    overflow-y: visible;
+  }
+}
 /* A short window keeps the work step's list in view: the apps' header with two rows. */
 @media (max-height: 860px) {
   .onb-wall {

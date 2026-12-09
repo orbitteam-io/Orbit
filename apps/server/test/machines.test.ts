@@ -90,7 +90,10 @@ test("connecting over HTTP: code, confirm page, confirm, the token once; errors 
   const confirmed = await api(`/machines/device/${code.userCode}/confirm`, { json: { name: "Servidor" } });
   expect(confirmed.status).toBe(201);
   const machine = (await confirmed.json()) as { id: string; name: string; paused: unknown; access: unknown };
-  expect(machine).toMatchObject({ name: "Servidor", paused: null, access: null, agents: [] });
+  // The person who lets a computer in gets it for their own agents that had none:
+  // Deimos is the owner's and had no computer, so it works here now.
+  expect(machine).toMatchObject({ name: "Servidor", paused: null, access: null });
+  expect((machine as unknown as { agents: { handle: string }[] }).agents.map((a) => a.handle)).toEqual(["deimos"]);
 
   const token = await poll();
   expect(token.status).toBe(200);

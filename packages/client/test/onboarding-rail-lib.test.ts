@@ -179,47 +179,32 @@ describe("the web onboarding's rail (ADR 0162, amended by ADR 0264's addendum of
 describe("Step N of M (stepCount)", () => {
   const count = (steps: RailStep[]) => (["who", ...steps] as const).map((s) => [s, stepCount(steps, s)] as const);
 
-  test("on Orbit Cloud: what it is for, the work, its agent and the plan; the AI and the photo past the count", () => {
+  test("on Orbit Cloud: what it is for, the work, its agent, the plan and the AI; the photo past the count", () => {
     expect(count(["area", "agent", "plan", "ai", "celebrate"])).toEqual([
+      ["who", { n: 1, total: 5 }],
+      ["area", { n: 2, total: 5 }],
+      ["agent", { n: 3, total: 5 }],
+      ["plan", { n: 4, total: 5 }],
+      ["ai", { n: 5, total: 5 }],
+      ["celebrate", null],
+    ]);
+  });
+
+  test("self-hosted, with no plan: four", () => {
+    expect(count(["area", "agent", "ai", "celebrate"])).toEqual([
       ["who", { n: 1, total: 4 }],
       ["area", { n: 2, total: 4 }],
       ["agent", { n: 3, total: 4 }],
-      ["plan", { n: 4, total: 4 }],
-      ["ai", null],
+      ["ai", { n: 4, total: 4 }],
       ["celebrate", null],
     ]);
   });
 
-  test("self-hosted, with no plan: three", () => {
-    expect(count(["area", "agent", "ai", "celebrate"])).toEqual([
-      ["who", { n: 1, total: 3 }],
-      ["area", { n: 2, total: 3 }],
-      ["agent", { n: 3, total: 3 }],
-      ["ai", null],
-      ["celebrate", null],
-    ]);
-  });
-
-  test("a team names its workspace second: five with a plan, four without", () => {
-    const named = (steps: RailStep[]) =>
-      (["who", "name", ...steps] as const).map((s) => [s, stepCount(steps, s, { named: true })] as const);
-    expect(named(["area", "agent", "plan", "ai", "celebrate"])).toEqual([
-      ["who", { n: 1, total: 5 }],
-      ["name", { n: 2, total: 5 }],
-      ["area", { n: 3, total: 5 }],
-      ["agent", { n: 4, total: 5 }],
-      ["plan", { n: 5, total: 5 }],
-      ["ai", null],
-      ["celebrate", null],
-    ]);
-    expect(named(["area", "agent", "ai", "celebrate"]).slice(0, 4)).toEqual([
-      ["who", { n: 1, total: 4 }],
-      ["name", { n: 2, total: 4 }],
-      ["area", { n: 3, total: 4 }],
-      ["agent", { n: 4, total: 4 }],
-    ]);
-    // No name step for a personal workspace: its name is the person's.
-    expect(stepCount(["area", "agent", "plan"], "name")).toBeNull();
+  test("a team's name is part of the first step: the total is the same for a team and for one person", () => {
+    const steps: RailStep[] = ["area", "agent", "plan", "ai", "celebrate"];
+    expect(stepCount(steps, "name")).toEqual(stepCount(steps, "who"));
+    expect(stepCount(steps, "name")).toEqual({ n: 1, total: 5 });
+    expect(stepCount(["area", "agent", "ai", "celebrate"], "name")).toEqual({ n: 1, total: 4 });
   });
 });
 
