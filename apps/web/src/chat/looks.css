@@ -35,22 +35,22 @@
   --msg-mine-mix: 30%;
 }
 /*
- * In the conversation an author's face is larger than a list row's (44px, not the sidebar's 32px), so each Orbi reads
+ * In the conversation an author's face is larger than a list row's (48px), so each Orbi reads
  * whole, its eyes and expressions included (owner 2026-12-08, ADR 0280).
  * Quiet rows (an event pill, a thread's line) on the text's column: the messages' side padding, the face and gap.
  */
 .channel__messages {
-  --name-face: 44px;
+  --name-face: 48px;
   --thread-indent: calc(16px + var(--name-face) + var(--space-3));
 }
 /*
- * An agent's face is drawn a little past its column (4px each side), so its painted ring takes the gap's room and the
+ * An agent's face is drawn a little past its column (5px each side), so its painted ring takes the gap's room and the
  * Orbi itself reads larger; the column and the words keep their places. A person's face keeps the column's size.
  */
 .channel__messages .ac-msg__avatar .ac-avatar.ac-avatar--agent {
-  width: calc(var(--name-face) + 8px);
-  height: calc(var(--name-face) + 8px);
-  margin: -4px;
+  width: calc(var(--name-face) + 10px);
+  height: calc(var(--name-face) + 10px);
+  margin: -5px;
 }
 /* Where the messages' side padding narrows to 12px and their gap to 10px (`responsive.css`). */
 @media (max-width: 760px) {
@@ -496,9 +496,9 @@
   font-size: 12px;
 }
 .channel__messages .ac-msg[data-look="compact"] .ac-msg__avatar .ac-avatar.ac-avatar--agent {
-  width: 34px;
-  height: 34px;
-  margin: -3px;
+  width: 38px;
+  height: 38px;
+  margin: -5px;
 }
 .ac-msg[data-look="compact"] .ac-msg__body {
   display: block;
