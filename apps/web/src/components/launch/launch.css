@@ -44,7 +44,10 @@
   top: 50%;
   width: max(100%, 100dvh * var(--ls-aspect));
   aspect-ratio: 16 / 9;
-  translate: -50% -50%;
+  /* Centred by its margins (a margin's percent is of the stage's width, as the width's is), never by `translate`
+     beside `transform`, which the build's minifier merges. */
+  margin-left: calc(max(100%, 100dvh * var(--ls-aspect)) / -2);
+  margin-top: calc(max(100%, 100dvh * var(--ls-aspect)) / var(--ls-aspect) / -2);
   transform: translate(calc(var(--lean-x, 0) * -0.7), calc(var(--lean-y, 0) * -0.5)) scale(1.03);
 }
 .ls__paint {
@@ -192,7 +195,7 @@
 @keyframes ls-arrive {
   from {
     scale: 1.35;
-    translate: -50% -38%;
+    translate: 0 12%;
     filter: brightness(0.25) saturate(0.6);
   }
 }
@@ -292,7 +295,7 @@
 @media (max-width: 720px) {
   /* The dawn in view on a narrow screen: the picture slides so its sunrise stands right of the middle. */
   .ls__world {
-    translate: -70% -50%;
+    margin-left: calc(max(100%, 100dvh * var(--ls-aspect)) * -0.7);
   }
   .ls__stage {
     place-items: start center;
