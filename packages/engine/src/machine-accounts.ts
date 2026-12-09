@@ -73,7 +73,7 @@ import {
   sharedSignIn,
 } from "@cyryx-orbit/providers/plans";
 import {
-  PLAN_PAUSE,
+  BACKGROUND_PAUSE,
   PLAN_STALE_MS,
   planCheckedAt,
   planFull,
@@ -1152,7 +1152,7 @@ export async function refreshAiAccounts(deps: MachineAccountHubDeps, userId: str
 /**
  * The sweep (every minute) that notices a plan freed before its stored reset (Claude's "reset for free", extra usage
  * bought, a new week): every account of a kind whose usage its computer reads (`USAGE_PROBE_KINDS`) whose last reading
- * is at its limit, or at the long-work pause line (`PLAN_PAUSE`)
+ * is at its limit, or at a long-work pause line (a routine's `BACKGROUND_PAUSE`, below `PLAN_PAUSE`)
  * with work waiting on it, is read again on its computer, and so, once, is one whose window reset since its reading
  * (`resetSinceRead`), so the meter doesn't keep a day-old reading. Also read again, while turns ran on the account
  * since: once, a window whose own reading went out of date (`windowStale`: a turn's event that doesn't name a window
@@ -1185,7 +1185,7 @@ export async function recheckStuckPlans(deps: Pick<MachineAccountHubDeps, "db" |
         isNotNull(machineAccounts.usage),
         sql`(${machineAccounts.usage}->>'limited' = 'true' or exists (
           select 1 from jsonb_array_elements(coalesce(${machineAccounts.usage}->'windows', '[]'::jsonb)) w
-          where (w->>'usedPercent')::numeric >= ${PLAN_PAUSE}
+          where (w->>'usedPercent')::numeric >= ${BACKGROUND_PAUSE}
             or (w->>'resetsAt' <= ${new Date(now).toISOString()}
               and w->>'resetsAt' > greatest(${machineAccounts.usage}->>'at', ${machineAccounts.usage}->>'checkedAt'))
             or (coalesce(w->>'at', ${machineAccounts.usage}->>'at') < ${new Date(now - PLAN_STALE_MS).toISOString()}
@@ -1236,7 +1236,7 @@ export async function recheckStuckPlans(deps: Pick<MachineAccountHubDeps, "db" |
     const key = usageWaitKey({ code: "plan_limit", machineId, kind, accountId });
     const every = token ? TOKEN_RECHECK_MS : PLAN_RECHECK_MS;
     const asked = Date.parse(usage.checkedAt ?? "") || 0;
-    const stuck = state === "limited" || (used >= PLAN_PAUSE && waiting.has(key)) || resetSinceRead(usage, now);
+    const stuck = state === "limited" || (used >= BACKGROUND_PAUSE && waiting.has(key)) || resetSinceRead(usage, now);
     if (!stuck || now - (Date.parse(planCheckedAt(usage) ?? "") || 0) < every) {
       if (!turns || !outdated(usage, turns, asked, every, now)) return;
     }

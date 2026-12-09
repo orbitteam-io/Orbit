@@ -272,6 +272,7 @@ export async function wakePlanWaits(
           .select({
             ...fields,
             waitModel: sql<string | null>`${runState}->'waitingForBrain'->>'model'`,
+            line: sql<string | null>`${runState}->'waitingForBrain'->>'line'`,
             brainAccountLentBy: runLentBy,
             builtin: agents.builtin,
           })
@@ -280,7 +281,9 @@ export async function wakePlanWaits(
           .where(parked(sql`${runState}->'waitingForBrain'->>'code' = 'usage_pause'`))
           .orderBy(agentRuns.createdAt)
           .limit(100)
-      ).filter((r) => longWorkHasRoom(planReading(reading, r.waitModel, paysExtraUsage(r), now)))
+      ).filter((r) =>
+        longWorkHasRoom(planReading(reading, r.waitModel, paysExtraUsage(r), now), Number(r.line) || PLAN_PAUSE),
+      )
     : [];
   const due = [...limits, ...pauses]
     .map((r) => ({ ...r, since: Number(r.since), parkedAt: Number(r.parkedAt ?? r.since) }))
@@ -417,9 +420,11 @@ export function planReading(
 /**
  * The gate's one rule (ADR 0118): long work goes on when nothing is known, its plan's or budget's reading is under the
  * pause line, or it may go on into the plan's paid extra usage. The executor pauses by it; a reading wakes by it.
+ * `line`: a routine's run pauses at `BACKGROUND_PAUSE`. Paid extra usage its payer turned on still lets it go on: the
+ * people it would wait for are already paid for past the plan.
  */
-export const longWorkHasRoom = (r: { used: number; extra?: boolean } | null) =>
-  !r || r.used < PLAN_PAUSE || r.extra === true;
+export const longWorkHasRoom = (r: { used: number; extra?: boolean } | null, line: number = PLAN_PAUSE) =>
+  !r || r.used < line || r.extra === true;
 
 /** The plan's own allowance: past it, long work goes on only into paid extra usage. */
 export const PLAN_FULL = 100;
@@ -592,6 +597,11 @@ export async function routineRunByHand(db: Executor, runId: string) {
  * isn't long work by kind and goes on until the plan's own limit, as a reply does.
  */
 export async function routineRunRefreshesWidget(db: Executor, runId: string) {
+  return (await routineRunTarget(db, runId)) === "widget";
+}
+
+/** What a routine's run works on (`routines.target.type`: `widget`, `flyby`…), null when no routine started it. */
+export async function routineRunTarget(db: Executor, runId: string): Promise<string | null> {
   const { routineRuns, routines } = schema;
   const [row] = await db
     .select({ target: sql<string | null>`${routines.target}->>'type'` })
@@ -599,7 +609,7 @@ export async function routineRunRefreshesWidget(db: Executor, runId: string) {
     .innerJoin(routines, eq(routines.id, routineRuns.routineId))
     .where(eq(routineRuns.agentRunId, runId))
     .limit(1);
-  return row?.target === "widget";
+  return row?.target ?? null;
 }
 
 /** `meta.actionCard` of a long-work pause's card (ADR 0118). Only the executor and Continuar agora write it. */

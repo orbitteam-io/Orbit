@@ -365,6 +365,12 @@ export function aroundOwnSignIn<A extends { usage?: PlanMeterUsage | null }>(
 
 /** From here long work pauses until the window resets (ADR 0118); replies to people go on until the limit. */
 export const PLAN_PAUSE = 99;
+/**
+ * From here a routine's run (Fly-bys included) pauses until the window resets, while every other run goes on to
+ * `PLAN_PAUSE`: the last quarter of each window is kept for work people asked for, so background work never leaves an
+ * agent with nothing to answer them with (ADR 0118 addendum of 2026-12-09).
+ */
+export const BACKGROUND_PAUSE = 75;
 /** From here an agent is told where its plan stands, so it can say a long task may pause. */
 export const PLAN_NOTICE = 90;
 

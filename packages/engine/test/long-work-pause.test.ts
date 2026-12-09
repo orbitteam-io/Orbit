@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { MACHINE_PROTOCOL_VERSION, userTopic } from "@cyryx-orbit/adapters";
 import { and, eq, schema } from "@cyryx-orbit/db";
-import { extraUsageLeft, planBinding } from "@cyryx-orbit/ui/plan-state";
+import { BACKGROUND_PAUSE, extraUsageLeft, planBinding } from "@cyryx-orbit/ui/plan-state";
 import {
   addChannelMember,
   answerNow,
@@ -448,6 +448,43 @@ test("a paused slot goes on once a newer reading puts its plan back under the pa
   await drainOutbox(f.db, handlers, { now: later(5 * 60_000) });
   expect(seen).toHaveLength(1);
   expect((await runs(f))[0]?.status).toBe("done");
+});
+
+test("a routine keeps the last quarter of the window for people: its slot pauses at 75%, a person's reply goes on", async () => {
+  f = await setup();
+  const machineId = await computerAgent(f);
+  const resetsAt = iso(26 * 3600_000);
+  const week = (used: number) => ({
+    windows: [{ kind: "seven_day" as const, usedPercent: used, resetsAt }],
+    source: "turn" as const,
+    at: iso(60_000),
+  });
+  await storeOwnUsage(f, machineId, reading([{ kind: "seven_day", usedPercent: BACKGROUND_PAUSE, resetsAt }]));
+  const { brain, seen } = scripted(() => [{ type: "done", text: "ok" }]);
+  const handlers = handlersWith(f, brain);
+  await scheduledSlot(f);
+  await drainOutbox(f.db, handlers);
+  expect(seen).toHaveLength(0);
+  const [paused] = await runs(f);
+  expect(paused?.status).toBe("waiting_input");
+  const wait = (paused?.transcript as { waitingForBrain?: { code: string; line?: number } } | undefined)
+    ?.waitingForBrain;
+  expect(wait).toMatchObject({ code: "usage_pause", line: BACKGROUND_PAUSE });
+
+  // A person asks on the same plan: answered at once.
+  await post(f, "@deimos oi");
+  await drainOutbox(f.db, handlers);
+  expect(seen).toHaveLength(1);
+
+  // A reading still over the routine's line, though under everyone else's, leaves the slot paused.
+  const deps = { db: f.db, pubsub: f.pubsub };
+  await reportOwnUsage(deps, f.org.id, machineId, { claude_code: week(90) });
+  await drainOutbox(f.db, handlers, { now: later(5 * 60_000) });
+  expect(seen).toHaveLength(1);
+  // Under it again: the slot goes on.
+  await reportOwnUsage(deps, f.org.id, machineId, { claude_code: week(60) });
+  await drainOutbox(f.db, handlers, { now: later(10 * 60_000) });
+  expect(seen).toHaveLength(2);
 });
 
 test("the plan's paid extra usage lets long work go on, never on someone else's plan lent to the agent", async () => {

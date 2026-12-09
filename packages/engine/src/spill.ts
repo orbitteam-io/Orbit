@@ -115,11 +115,29 @@ export interface AccountSwitch {
   from: { id: string; name: string };
   to: { id: string; name: string };
   /**
-   * What moved it: its plan's limit, the pause line (99%) of long work, the paid extra usage it would go into, or its
-   * sign-in thinking for all the runs it takes at once (`busy`).
+   * What moved it: its plan's limit, the pause line (99%) of long work, the paid extra usage it would go into, its
+   * sign-in thinking for all the runs it takes at once (`busy`), or another account with clearly more room (`balance`).
    */
-  cause: "limit" | "line" | "extra" | "busy";
+  cause: "limit" | "line" | "extra" | "busy" | "balance";
 }
+
+/**
+ * Spreading use over a workspace's plans (ADR 0041 addendum of 2026-12-09): a fresh run whose own account has used
+ * `BALANCE_FROM`% of its tightest window starts on the next account of the order that has used at least `BALANCE_GAP`
+ * points less, so the plans run down together and no agent is left at a limit while another plan sits unused. A run
+ * that would resume a session (its CLI's memory of the conversation) leaves it only from `BALANCE_RESUMED_FROM`%: a
+ * fresh session there reads the conversation again.
+ */
+export const BALANCE_FROM = 50;
+export const BALANCE_RESUMED_FROM = 75;
+export const BALANCE_GAP = 25;
+
+/**
+ * Whether an account that used `other`% (null: unknown, worth a try) takes a fresh run off its own account at `own`%:
+ * under the run's pause line `line`, and at least `BALANCE_GAP` points less used.
+ */
+export const balanceRoom = (own: number, other: number | null, line: number) =>
+  other === null || (other < line && other <= own - BALANCE_GAP);
 
 /** Where `nextAccountPlan` landed: the plan on the next account, else how many accounts are all limited and the first reset. */
 export type NextAccount =

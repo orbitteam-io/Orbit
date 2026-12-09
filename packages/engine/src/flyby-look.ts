@@ -17,7 +17,8 @@ export const FLYBY_TELLS = ["needs", "acted"] as const;
 /** When a fly-by tells its owner: `needs` (only what needs them) or `acted` (after each one that did something). */
 export type FlybyTell = (typeof FLYBY_TELLS)[number];
 export const FLYBY_CAPS = [2, 4, 6, 10] as const;
-export const FLYBY_DEFAULT_CAP = 6;
+/** Two a day unless its owner picks more: each Fly-by that acts spends the plan people's replies need (2026-12-09). */
+export const FLYBY_DEFAULT_CAP = 2;
 
 /** A fly-by routine's target: where its settings live (`routines.target`). */
 export interface FlybyTarget {

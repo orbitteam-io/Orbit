@@ -1282,7 +1282,8 @@ test("a run refused by the account it just moved to moves again with one note, n
 test("long work that would go into its owner's paid extra usage records the switch when it goes on with a free account", async () => {
   const { fx, account, usage } = await world({}, goesOn);
   await account(OWN2, fx.owner.id);
-  await usage(OWN2, 40);
+  // Close enough to its own that a fresh run doesn't start there to spread the load (`balanceRoom`).
+  await usage(OWN2, 80);
   const extraOpen = {
     ...reading(99),
     windows: [...reading(99).windows, { kind: "other", label: "Extra usage", usedPercent: 10 }],
@@ -1321,6 +1322,52 @@ test("long work that would go into its owner's paid extra usage records the swit
     cause: "extra",
   });
   expect(await movedLines(fx)).toHaveLength(0);
+});
+
+test("spreading the load: a fresh run starts on an account with clearly more room, the agent's own unchanged", async () => {
+  const { fx, account, usage } = await world();
+  await account(OWN2, fx.owner.id);
+  await usage(OWN1, 60);
+  await usage(OWN2, 20);
+  const { brain, seen } = scripted(() => answers);
+  await ask(fx);
+  await drainOutbox(fx.db, handlersWith(fx, brain));
+
+  expect(seen.map((t) => t.account?.id)).toEqual([OWN2]);
+  const [run] = await runs(fx);
+  expect(run?.status).toBe("done");
+  expect(switchOf(run)).toEqual({
+    from: { id: OWN1, name: "Conta a001" },
+    to: { id: OWN2, name: "Conta a002" },
+    cause: "balance",
+  });
+  expect(await movedLines(fx)).toHaveLength(0);
+  expect((await agentRow(fx))?.brainAccountId).toBe(OWN1);
+});
+
+test("spreading the load stays put under its threshold, without a clear gap, and for a pinned agent", async () => {
+  const { fx, account, usage } = await world();
+  await account(OWN2, fx.owner.id);
+  const { brain, seen } = scripted(() => answers);
+  const handlers = handlersWith(fx, brain);
+  // Own account under half used: it answers, whatever the other has.
+  await usage(OWN1, 45);
+  await usage(OWN2, 0);
+  await ask(fx);
+  await drainOutbox(fx.db, handlers);
+  // Well used, but the other is not at least 25 points freer.
+  await usage(OWN1, 70);
+  await usage(OWN2, 50);
+  await ask(fx, "@deimos de novo");
+  await drainOutbox(fx.db, handlers);
+  // Pinned to its account: it never leaves it before its limit.
+  await fx.db.update(schema.agents).set({ brainAccountPinned: true }).where(eq(schema.agents.id, fx.agent.id));
+  await usage(OWN1, 90);
+  await usage(OWN2, 10);
+  await ask(fx, "@deimos mais uma");
+  await drainOutbox(fx.db, handlers);
+  expect(seen.map((t) => t.account?.id)).toEqual([OWN1, OWN1, OWN1]);
+  for (const run of await runs(fx)) expect(switchOf(run)).toBeUndefined();
 });
 
 test("a budget wait never moves an account", async () => {

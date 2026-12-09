@@ -473,7 +473,7 @@ const Run = z
       .object({
         from: z.object({ id: z.uuid(), name: z.string() }),
         to: z.object({ id: z.uuid(), name: z.string() }),
-        cause: z.enum(["limit", "line", "extra", "busy"]),
+        cause: z.enum(["limit", "line", "extra", "busy", "balance"]),
       })
       .nullable()
       .openapi({
