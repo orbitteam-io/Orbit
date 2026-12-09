@@ -3783,7 +3783,7 @@
   },
   "routing": {
     "title": "Wer die Agenten auswählt",
-    "reflectionOff": "Das Gedächtnis lernt noch nicht aus beendeten Gesprächen: Dafür braucht es oben einen Anbieter-Schlüssel.",
+    "reflectionOff": "Das Gedächtnis lernt noch nicht: Schalte einen Computer mit einem Claude- oder ChatGPT-Plan ein oder füge oben einen Anbieterschlüssel hinzu.",
     "how": "Wie Agenten ausgewählt werden",
     "by": {
       "gyro": "Gyro wählt aus, wer auf jede Nachricht ohne Erwähnung antwortet.",
@@ -16241,7 +16241,7 @@
       "learnedLine_other": "Aus {{count}} gesendeten E-Mails gelernt · {{when}}",
       "notYet": "Agenten wissen noch nicht, wie du schreibst",
       "tooFew": "Aus diesem Postfach wurden noch nicht genug E-Mails gesendet. Sende ein paar und versuche es erneut.",
-      "unavailable": "Es gibt noch keine KI zum Lernen. Füge in den Einstellungen einen KI-Schlüssel hinzu.",
+      "unavailable": "Es gibt noch keine KI zum Lernen. Schalte einen Computer mit einem Claude- oder ChatGPT-Plan ein oder füge in den Einstellungen einen KI-Schlüssel hinzu.",
       "failed": "Dein Schreibstil konnte nicht gelernt werden. Versuche es gleich noch einmal.",
       "buttonName": "Schreibstil von {{name}}"
     },

@@ -4027,7 +4027,7 @@ export const ptBR = {
   routing: {
     title: "Quem escolhe os agentes",
     reflectionOff:
-      "A memória ainda não aprende com as conversas encerradas: para isso, adicione uma chave de provedor acima.",
+      "A memória ainda não está aprendendo: ligue um computador com um plano Claude ou ChatGPT, ou adicione uma chave de provedor acima.",
     how: "Como os agentes são escolhidos",
     by: {
       gyro: "O Gyro escolhe quem responde cada mensagem sem menção.",
@@ -16820,7 +16820,7 @@ export const ptBR = {
       learnedLine_other: "Aprendido de {{count}} e-mails enviados · {{when}}",
       notYet: "Os agentes ainda não sabem como você escreve",
       tooFew: "Ainda não há e-mails suficientes enviados desta caixa. Mande alguns e tente de novo.",
-      unavailable: "Ainda não há uma IA para aprender. Adicione uma chave de IA nas Configurações.",
+      unavailable: "Ainda não há uma IA para aprender. Ligue um computador com um plano Claude ou ChatGPT, ou adicione uma chave de IA nas Configurações.",
       failed: "Não deu para aprender o seu jeito de escrever. Tente de novo daqui a pouco.",
       buttonName: "Jeito de escrever de {{name}}",
     },

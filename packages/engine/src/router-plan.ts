@@ -8,11 +8,13 @@ import {
 } from "@cyryx-orbit/adapters";
 import { and, asc, type Database, type Executor, eq, inArray, isNotNull, isNull, schema } from "@cyryx-orbit/db";
 import { compareInOrder } from "@cyryx-orbit/providers/plans";
+import { BACKGROUND_PAUSE } from "@cyryx-orbit/ui/plan-state";
 import { audienceAllowsSql } from "./ai-accounts/serves";
 import { recordPlanUsage, toolOff } from "./brains/claude-code";
 import { publishChannelEvent } from "./events";
 import type { MachineCaller } from "./machine-hub";
 import { parseRouterJson, RouterSkip, type RouterStrategy, routerPrompt, scoresOf } from "./router";
+import { planReading } from "./usage-pause";
 
 const { agents, instanceTelemetry, machineAccounts, machines } = schema;
 
@@ -192,7 +194,13 @@ export async function answerOnPlan(
   deps: { db: Database; hub: Pick<MachineCaller, "call" | "status"> },
   orgId: string,
   who: { userId: string; agentIds: readonly string[] },
-  ask: { system: string; prompt: string; schema: Record<string, unknown> },
+  ask: {
+    system: string;
+    prompt: string;
+    schema: Record<string, unknown>;
+    /** Background work (memory): skip a sign-in whose window is past `BACKGROUND_PAUSE`, kept for people. */
+    keepForPeople?: boolean;
+  },
 ): Promise<{ json: Record<string, unknown> } | "none" | "busy"> {
   const [own, all] = await Promise.all([
     planSignInsOf(deps.db, deps.hub, orgId, who.userId, { routing: false }),
@@ -218,10 +226,12 @@ export async function answerOnPlan(
         ).map((r) => r.id)
       : [],
   );
-  const signIns = [...own, ...theirs.filter((s) => answers.has(s.accountId as string))].filter(
+  const found = [...own, ...theirs.filter((s) => answers.has(s.accountId as string))].filter(
     (s, i, list) => list.findIndex((o) => o.machineId === s.machineId && o.accountId === s.accountId) === i,
   );
-  if (signIns.length === 0) return "none";
+  if (found.length === 0) return "none";
+  const signIns = ask.keepForPeople ? await withRoomLeft(deps.db, orgId, found) : found;
+  if (signIns.length === 0) return "busy";
   for (const s of signIns) {
     const reply = await deps.hub
       .call(
@@ -256,6 +266,23 @@ export async function answerOnPlan(
     return { json: reply.json };
   }
   return "busy";
+}
+
+/**
+ * The sign-ins whose plan window is under `BACKGROUND_PAUSE` (or unread): background work leaves the rest of the
+ * window for what people ask (ADR 0118 addendum). A computer's own sign-in has no reading here and stays.
+ */
+async function withRoomLeft(db: Executor, orgId: string, signIns: PlanSignIn[]) {
+  const ids = signIns.flatMap((s) => (s.accountId ? [s.accountId] : []));
+  if (ids.length === 0) return signIns;
+  const rows = await db
+    .select({ id: machineAccounts.id, usage: machineAccounts.usage })
+    .from(machineAccounts)
+    .where(and(eq(machineAccounts.orgId, orgId), inArray(machineAccounts.id, ids)));
+  const full = new Set(
+    rows.filter((r) => (planReading(r.usage, null, false)?.used ?? 0) >= BACKGROUND_PAUSE).map((r) => r.id),
+  );
+  return signIns.filter((s) => !s.accountId || !full.has(s.accountId));
 }
 
 const tokens = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0);

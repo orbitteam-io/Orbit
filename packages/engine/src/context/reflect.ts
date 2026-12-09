@@ -17,6 +17,7 @@ import {
 } from "./items";
 import { overlap } from "./judgments";
 import { type Outcome, outcomesForThread } from "./outcomes";
+import { memoryComplete } from "./plan-memory";
 import { proposeFromItem } from "./proposals";
 import {
   authorOf,
@@ -26,7 +27,6 @@ import {
   judgeOf,
   loadThread,
   memoryJudging,
-  resolveSummaryModel,
 } from "./summaries";
 
 const { threadReflections, messageReactions, agents, contextItems } = schema;
@@ -209,10 +209,9 @@ export async function reflectThread(
     );
   });
 
-  const result = await deps.gateway.complete({
+  // On the summary model's key, else on a plan (ADR 0120 addendum of 2026-12-09).
+  const result = await memoryComplete(deps, {
     orgId: input.orgId,
-    kind: "summary",
-    model: await resolveSummaryModel(deps, input.orgId),
     system: (await isPersonalWorkspace(deps.db, input.orgId)) ? REFLECT_SYSTEM_PERSONAL : REFLECT_SYSTEM,
     messages: [{ role: "user", content: `<thread>\n${cutTextEnd(lines.join("\n"), 60_000)}\n</thread>` }],
     maxTokens: 8000,

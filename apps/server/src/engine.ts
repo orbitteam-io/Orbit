@@ -395,6 +395,8 @@ export function buildEngine(o: EngineOptions) {
     errors: o.errors,
     keyWrappers,
   });
+  // Memory learns on a plan sign-in when the summary model has no key (ADR 0120 addendum of 2026-12-09).
+  context.plans = machineHub;
   // Live files (ADR 0196): the documents this process hosts, for people's sockets and for agents' tools, which may run
   // in any process. A change crosses processes through the database and pub/sub, so it names this one (`replicaId`).
   const liveDeps: LiveDeps = {

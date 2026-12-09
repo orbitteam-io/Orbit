@@ -43,6 +43,7 @@ import {
   savedReceiptLine,
 } from "./items";
 import { changeSkillAsAgent } from "./learned-skills";
+import { memoryComplete, NoMemoryModelError } from "./plan-memory";
 import { type ContextDeps, isTrustedMessage, judgeOf, memoryJudging, resolveSummaryModel } from "./summaries";
 
 const {
@@ -590,20 +591,13 @@ export async function learnRun(
     `Already in memory: ${known.map((k) => k.title || k.subject).join("; ") || "nothing"}.`,
   ].join("\n");
 
-  let model: string;
+  let result: Awaited<ReturnType<typeof memoryComplete>>;
   try {
-    model = await resolveSummaryModel(deps, run.orgId);
-  } catch {
-    return { ...out, skipped: "no_model" };
-  }
-  let result: Awaited<ReturnType<typeof deps.gateway.complete>>;
-  try {
-    result = await deps.gateway.complete({
+    // On the summary model's key, else on a plan (ADR 0120 addendum of 2026-12-09).
+    result = await memoryComplete(deps, {
       orgId: run.orgId,
       agentId: agent.id,
       runId: run.id,
-      kind: "summary",
-      model,
       system: (await isPersonalWorkspace(deps.db, run.orgId)) ? LEARN_SYSTEM_PERSONAL : LEARN_SYSTEM,
       messages: [{ role: "user", content: `<turn>\n${cutTextEnd(text, LEARN_INPUT_CHARS)}\n</turn>` }],
       maxTokens: 3000,
@@ -611,8 +605,10 @@ export async function learnRun(
       outputSchema: LEARN_SCHEMA,
     });
   } catch (error) {
-    // A rate limit or an overload: the outbox tries again later.
+    if (error instanceof NoMemoryModelError) return { ...out, skipped: "no_model" };
+    // A rate limit, an overload or every plan busy: the outbox tries again later.
     if ((error as { retryable?: unknown } | null)?.retryable === true) throw error;
+    const model = await resolveSummaryModel(deps, run.orgId).catch(() => "unknown");
     const provider = modelInfo(model)?.provider ?? "unknown";
     reportLearnFailure(deps, "learn_call", error, {
       org_id: run.orgId,

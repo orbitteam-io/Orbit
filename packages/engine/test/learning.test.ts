@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { createFakeErrorReporter } from "@cyryx-orbit/adapters";
+import { createFakeErrorReporter, ROUTE_PROTOCOL } from "@cyryx-orbit/adapters";
 import { and, eq, schema } from "@cyryx-orbit/db";
 import { ProviderError, systemText } from "@cyryx-orbit/providers";
 import {
@@ -31,13 +31,16 @@ import {
   setSkillLocked,
   setSkillSettings,
   shareAcrossAgents,
+  summaryModelReady,
   type ToolContext,
   type ToolSource,
 } from "../src";
 import { learnTags, readsOutside, reportLearnFailure } from "../src/context/learn";
 import { continuationVerdict, runCalls } from "../src/continuation";
 import { createLlmJudge, judgeCallOf, withJudgeCall, withJudgeFallback } from "../src/judge";
+import type { MachineCaller } from "../src/machine-hub";
 import { addMember, setup as baseSetup, type Fixture } from "./fixtures";
+import { pairMachine } from "./machine-fixtures";
 
 let f: Fixture;
 afterEach(() => f?.close());
@@ -1674,5 +1677,124 @@ describe("quiet learning (ADR 0120 addendum)", () => {
       (await listAgentMemoryRows(f.db, userId, f.org.id, f.agent.id)).items.map((i) => i.kind).sort();
     expect(await seen(f.owner.id)).toEqual(["fact", "lesson"]);
     expect(await seen(bianca.id)).toEqual(["fact"]);
+  });
+});
+
+describe("memory on a plan (ADR 0120 addendum of 2026-12-09)", () => {
+  /** A computer online with a Claude plan, answering `brain.route` with `answer` (or busy). */
+  const planHub = (answer: () => Record<string, unknown> | "busy") => {
+    const calls: { machineId: string; request: { op: string; system?: string; prompt?: string } }[] = [];
+    const hub = {
+      async status(id: string) {
+        return {
+          id,
+          orgId: f.org.id,
+          name: "MacBook",
+          online: true,
+          execAllowed: true,
+          os: "darwin",
+          protocol: ROUTE_PROTOCOL,
+          executors: { claude: { version: "2.1.311", loggedIn: true, authMethod: "claude.ai" } },
+        };
+      },
+      async call(machineId: string, request: { op: string; system?: string; prompt?: string }) {
+        calls.push({ machineId, request });
+        const json = answer();
+        if (json === "busy") return { busy: true };
+        return { json, model: "claude-haiku-5-5", usage: { input: 1200, output: 200, cacheRead: 0, cacheWrite: 0 } };
+      },
+    } as unknown as Pick<MachineCaller, "call" | "status">;
+    return { hub, calls };
+  };
+
+  /** The agent thinking on the owner's Claude plan on a paired computer; returns the account's id. */
+  async function onPlan() {
+    const { machineId } = await pairMachine({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, { name: "MacBook" });
+    const accountId = crypto.randomUUID();
+    await f.db.insert(schema.machineAccounts).values({
+      id: accountId,
+      orgId: f.org.id,
+      machineId,
+      kind: "claude_code",
+      label: "Trabalho",
+      status: "active",
+      createdBy: f.owner.id,
+    });
+    await f.db
+      .update(schema.agents)
+      .set({ brain: "claude_code", machineId, brainAccountId: accountId })
+      .where(eq(schema.agents.id, f.agent.id));
+    return { machineId, accountId };
+  }
+
+  test("with no key a run learns on its agent's plan, recorded there; with no plan it waits for one", async () => {
+    f = await setup();
+    await f.db.update(schema.providerCredentials).set({ revokedAt: new Date() });
+    const learned = {
+      items: [
+        {
+          kind: "fact",
+          scope: "workspace",
+          about_person: "",
+          title: "Invoices go out on Fridays",
+          content: "Invoices go out on Fridays.",
+          refs: ["m1"],
+        },
+      ],
+      skill_fixes: [],
+    };
+    const { hub, calls } = planHub(() => learned);
+    const { run } = await personRun("@deimos remember that invoices go out on Fridays");
+    // No key, no plan: nothing to learn with, nothing called.
+    expect(await summaryModelReady(f.context, f.org.id)).toBe(false);
+    expect((await learnRun(f.context, { orgId: f.org.id, runId: run.id })).skipped).toBe("no_model");
+
+    const { machineId } = await onPlan();
+    const context = { ...f.context, plans: hub };
+    expect(await summaryModelReady(context, f.org.id)).toBe(true);
+    const { run: again } = await personRun("@deimos remember that invoices go out on Fridays");
+    const out = await learnRun(context, { orgId: f.org.id, runId: again.id });
+    expect(out.saved.length).toBe(1);
+    expect((await items()).map((i) => i.content)).toContain("Invoices go out on Fridays.");
+    expect(calls.map((c) => [c.machineId, c.request.op])).toEqual([[machineId, "brain.route"]]);
+    expect(calls[0]?.request.prompt).toContain("invoices go out on Fridays");
+    const [usage] = await f.db
+      .select()
+      .from(schema.usageRecords)
+      .where(and(eq(schema.usageRecords.agentId, f.agent.id), eq(schema.usageRecords.kind, "summary")));
+    expect(usage).toMatchObject({ inputTokens: 1200, outputTokens: 200, costNanoUsd: 0 });
+  });
+
+  test("memory leaves the quarter of a window kept for people, and a busy plan is tried again later", async () => {
+    f = await setup();
+    await f.db.update(schema.providerCredentials).set({ revokedAt: new Date() });
+    const { accountId } = await onPlan();
+    let busy = true;
+    const { hub, calls } = planHub(() => (busy ? "busy" : { items: [], skill_fixes: [] }));
+    const context = { ...f.context, plans: hub };
+    const { run } = await personRun("@deimos keep this in mind");
+    // Every sign-in busy (an agent's turn open there): retried by the outbox, nothing lost.
+    await expect(learnRun(context, { orgId: f.org.id, runId: run.id })).rejects.toMatchObject({
+      code: "memory.plan_busy",
+      retryable: true,
+    });
+    busy = false;
+    // Past the background line of its window: the plan isn't asked at all.
+    const resetsAt = new Date(Date.now() + 3600_000).toISOString();
+    await f.db
+      .update(schema.machineAccounts)
+      .set({
+        usage: {
+          windows: [{ kind: "five_hour", usedPercent: 80, resetsAt }],
+          source: "probe",
+          at: new Date().toISOString(),
+        },
+      })
+      .where(eq(schema.machineAccounts.id, accountId));
+    const before = calls.length;
+    await expect(learnRun(context, { orgId: f.org.id, runId: run.id })).rejects.toMatchObject({
+      code: "memory.plan_busy",
+    });
+    expect(calls.length).toBe(before);
   });
 });

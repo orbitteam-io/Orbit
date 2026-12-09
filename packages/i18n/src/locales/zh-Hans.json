@@ -3615,7 +3615,7 @@
   },
   "routing": {
     "title": "谁来挑选智能体",
-    "reflectionOff": "记忆还不会从结束的对话中学习：需要在上方添加一个服务商密钥。",
+    "reflectionOff": "记忆尚未开始学习：请开启一台登录了 Claude 或 ChatGPT 套餐的电脑，或在上方添加服务商密钥。",
     "how": "如何挑选智能体",
     "by": {
       "gyro": "对于没有提及的消息，由 Gyro 挑选回答者。",
@@ -15679,7 +15679,7 @@
       "learnedLine_other": "从 {{count}} 封已发送邮件中学习 · {{when}}",
       "notYet": "代理还不知道你的写作方式",
       "tooFew": "此邮箱发送的邮件还不够。先发几封再试一次。",
-      "unavailable": "还没有可用于学习的 AI。请在设置中添加 AI 密钥。",
+      "unavailable": "还没有可用于学习的 AI。请开启一台登录了 Claude 或 ChatGPT 套餐的电脑，或在设置中添加 AI 密钥。",
       "failed": "无法学习你的写作风格。请稍后再试。",
       "buttonName": "{{name}} 的写作风格"
     },

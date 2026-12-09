@@ -3779,7 +3779,7 @@
   },
   "routing": {
     "title": "Wie de agents kiest",
-    "reflectionOff": "Het geheugen leert nog niet van afgeronde gesprekken: daarvoor is een sleutel van een aanbieder nodig, hierboven.",
+    "reflectionOff": "Het geheugen leert nog niet: zet een computer aan met een Claude- of ChatGPT-abonnement, of voeg hierboven een providersleutel toe.",
     "how": "Hoe agents worden gekozen",
     "by": {
       "gyro": "Gyro kiest wie elk bericht zonder vermelding beantwoordt.",
@@ -16306,7 +16306,7 @@
       "learnedLine_other": "Geleerd van {{count}} verzonden e-mails · {{when}}",
       "notYet": "Agents weten nog niet hoe je schrijft",
       "tooFew": "Er zijn nog niet genoeg e-mails verzonden vanuit deze mailbox. Stuur er een paar en probeer het opnieuw.",
-      "unavailable": "Er is nog geen AI om mee te leren. Voeg een AI-sleutel toe in Instellingen.",
+      "unavailable": "Er is nog geen AI om mee te leren. Zet een computer aan met een Claude- of ChatGPT-abonnement, of voeg een AI-sleutel toe in Instellingen.",
       "failed": "Je schrijfstijl kon niet worden geleerd. Probeer het zo opnieuw.",
       "buttonName": "Schrijfstijl van {{name}}"
     },

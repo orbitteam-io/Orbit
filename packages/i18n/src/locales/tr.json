@@ -3771,7 +3771,7 @@
   },
   "routing": {
     "title": "Ajanları kim seçer",
-    "reflectionOff": "Hafıza henüz biten konuşmalardan öğrenmiyor: bunun için yukarıda bir sağlayıcı anahtarı gerekir.",
+    "reflectionOff": "Bellek henüz öğrenmiyor: Claude veya ChatGPT planı olan bir bilgisayarı açın ya da yukarıdan bir sağlayıcı anahtarı ekleyin.",
     "how": "Ajanlar nasıl seçilir",
     "by": {
       "gyro": "Bahsetme olmayan her mesajı kimin yanıtlayacağını Gyro seçer.",
@@ -16161,7 +16161,7 @@
       "learnedLine_other": "Gönderilen {{count}} e-postadan öğrenildi · {{when}}",
       "notYet": "Ajanlar henüz nasıl yazdığını bilmiyor",
       "tooFew": "Bu kutudan henüz yeterince e-posta gönderilmedi. Birkaç tane gönderip tekrar dene.",
-      "unavailable": "Öğrenmek için henüz bir yapay zekâ yok. Ayarlar'dan bir yapay zekâ anahtarı ekle.",
+      "unavailable": "Henüz öğrenecek bir yapay zekâ yok. Claude veya ChatGPT planı olan bir bilgisayarı açın ya da Ayarlar'dan bir yapay zekâ anahtarı ekleyin.",
       "failed": "Yazma tarzın öğrenilemedi. Biraz sonra tekrar dene.",
       "buttonName": "{{name}} yazma tarzı"
     },

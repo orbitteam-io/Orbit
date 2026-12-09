@@ -3944,7 +3944,7 @@
   },
   "routing": {
     "title": "Qui choisit les agents",
-    "reflectionOff": "La mémoire n’apprend pas encore des conversations terminées : il faut pour cela une clé de fournisseur, ci-dessus.",
+    "reflectionOff": "La mémoire n’apprend pas encore : allumez un ordinateur avec un forfait Claude ou ChatGPT, ou ajoutez une clé de fournisseur ci-dessus.",
     "how": "Comment les agents sont choisis",
     "by": {
       "gyro": "Gyro choisit qui répond à chaque message sans mention.",
@@ -16811,7 +16811,7 @@
       "learnedLine_other": "Appris de {{count}} e-mails envoyés · {{when}}",
       "notYet": "Les agents ne savent pas encore comment vous écrivez",
       "tooFew": "Il n’y a pas encore assez d’e-mails envoyés depuis cette boîte. Envoyez-en quelques-uns et réessayez.",
-      "unavailable": "Il n’y a pas encore d’IA pour apprendre. Ajoutez une clé d’IA dans les Réglages.",
+      "unavailable": "Il n’y a pas encore d’IA pour apprendre. Allumez un ordinateur avec un forfait Claude ou ChatGPT, ou ajoutez une clé d’IA dans les Réglages.",
       "failed": "Impossible d’apprendre votre style d’écriture. Réessayez dans un instant.",
       "buttonName": "Style d’écriture de {{name}}"
     },
