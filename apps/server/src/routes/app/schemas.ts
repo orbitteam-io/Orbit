@@ -741,6 +741,9 @@ export const Agent = z
           description:
             "An API brain on Automático: the maker its models come from (its own key's, else the workspace's), whose logo shows beside it.",
         }),
+        effort: z.string().optional().openapi({
+          description: "The effort it was set to (`low`…`max`, `auto`); absent: its brain's default.",
+        }),
       })
       .optional()
       .openapi({ description: "Who thinks for it (ADR 0032), to show next to its name." }),

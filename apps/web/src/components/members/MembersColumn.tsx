@@ -1,5 +1,5 @@
 import type { Agent, Channel, Member } from "@cyryx-orbit/client";
-import { agentStateIn, useChannelName, useRoles } from "@cyryx-orbit/client";
+import { agentStateIn, useAgentGroups, useChannelName, useRoles } from "@cyryx-orbit/client";
 import { WORK_TICK_MS, workLine } from "@cyryx-orbit/client/lib/agent-work";
 import { ErrorBoundary } from "@cyryx-orbit/client/lib/error-boundary";
 import { relativeTime } from "@cyryx-orbit/client/lib/format";
@@ -390,6 +390,8 @@ function AgentRow({
     clock,
   );
   const word = shown ? agentFaceWord(t, shown.presence) : null;
+  // An agent with no role reads as its squad under its name, never as a bare "Idle" where every other agent has a role.
+  const squad = useAgentGroups(org.id).data?.find((g) => g.agentIds.includes(agent.id))?.name;
   // One short line here; the whole one in the row's title and on its profile card.
   const line = shown?.line ? agentStatusShort(t, shown.line, i18n.language) : null;
   const full = agentLine(t, shown?.line ?? null, i18n.language)?.text;
@@ -448,8 +450,8 @@ function AgentRow({
             <StatusLine {...under.line} className="members-side__line" />
           ) : under?.why ? (
             <span className="members-side__line">{t(`presence.agentWhy.${under.why}`)}</span>
-          ) : agent.role ? (
-            <span className="members-side__line ac-tag">{agent.role}</span>
+          ) : agent.role || squad ? (
+            <span className="members-side__line ac-tag">{agent.role || squad}</span>
           ) : (
             word && <span className="members-side__line">{word}</span>
           )}

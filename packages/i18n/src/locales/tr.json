@@ -2969,6 +2969,11 @@
       "supervisorDone_other": "{{sector}} sektöründen {{count}} ajan artık {{name}} adlı ajana rapor veriyor",
       "supervisorCleared_one": "{{sector}} sektöründen {{count}} ajan artık bir yöneticiye rapor vermiyor",
       "supervisorCleared_other": "{{sector}} sektöründen {{count}} ajan artık bir yöneticiye rapor vermiyor",
+      "supervisorKept": "{{name}} artık {{sector}} süpervizörü",
+      "addAgent": "Ajan ekle",
+      "addTo": "{{name}} ekibine ajan ekle",
+      "addFrom": "{{name}} ({{from}} ekibinden)",
+      "added": "{{name}} artık {{sector}} ekibinde",
       "nobody": "Kimse",
       "none": "Yok",
       "channels": "Kanallar",
@@ -3759,6 +3764,7 @@
     "settings": {
       "label": "Ekibin haftası",
       "help": "{{name}} her hafta DM’inde ekibin nasıl geçtiğini ve neyin iyileştirilebileceğini anlatır. Yalnızca yöneticiler alır.",
+      "routine": "Ayrıca Otopilot'ta “{{routine}}” · {{state}}",
       "dayLabel": "Günün özeti",
       "dayHelp": "{{name}} her gün DM'inde seni neyin beklediğini, ajanlarının neyi bitirdiğini ve neyin takıldığını anlatır, yalnızca yeni bir şey olan günlerde."
     }
@@ -6866,7 +6872,12 @@
       "noChannels": "Kanal yok: @{{handle}} diye seslenin veya doğrudan mesaj gönderin.",
       "routines": "Otopilot",
       "nextRun": "sonraki: {{when}}",
+      "nextOf": "sıradaki: {{name}}, {{when}}",
       "paused": "duraklatıldı",
+      "pausedAll_one": "duraklatıldı",
+      "pausedAll_other": "{{count}} rutinin tümü duraklatıldı",
+      "pausedSome_one": "{{count}} duraklatıldı",
+      "pausedSome_other": "{{count}} duraklatıldı",
       "spentOf": "{{month}} ayında {{spent}} / {{limit}}",
       "percent": "Ajan bütçesinin {{percent}} kadarı",
       "percentDefault": "Çalışma alanı varsayılan bütçesinin {{percent}} kadarı",
@@ -16663,6 +16674,7 @@
       "checkAddress": "Adresi kontrol edip tekrar deneyin.",
       "privateNetwork": "Bu adres özel bir ağda. Herkese açık bir adres kullanın ya da kendi barındırdığınız sunucuda `OUTBOUND_ALLOW_CIDRS` ile izin verin.",
       "tooLong": "Bu çok uzun. Kısaltıp tekrar deneyin.",
+      "tooLongMax": "Bu çok uzun. Sınır {{max}} karakter. Kısaltıp yeniden deneyin.",
       "updateComputerApp": "Bilgisayardaki uygulama bunun için çok eski. Güncelleyip tekrar deneyin.",
       "cliNotFetched": "Bu bilgisayar o programı kendisi almıyor.",
       "computerUpdatesItself": "Çalışma alanının bilgisayarı bunun için kendini güncelliyor. Birazdan tekrar deneyin.",
@@ -17091,6 +17103,7 @@
     },
     "agent": {
       "ownerOrAdmin": "Bunu yalnızca ajanın sahibi veya bir yönetici yapabilir.",
+      "lineDeep": "Bu, {{max}} süpervizörden uzun bir zincir oluşturur. Kimseye bağlı olmayan bir süpervizör seçin ya da önce zincirini kısaltın.",
       "detailsHidden": "Nasıl çalıştığını yalnızca {{agentName}} ile konuşanlar görür.",
       "undoForbidden": "Bunu yalnızca ajanın çalıştığı kişi, sahibi veya bir yönetici geri alabilir.",
       "undoSkillsAdmins": "Becerilerindeki bir değişikliği yalnızca ajanı düzenleyebilenler geri alabilir veya yineleyebilir.",

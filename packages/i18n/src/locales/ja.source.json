@@ -7384,6 +7384,21 @@
       "other": "{{count}} agents of {{sector}} no longer report to a supervisor"
     }
   },
+  "team.sectors.supervisorKept": {
+    "value": "{{name}} is now the supervisor of {{sector}}"
+  },
+  "team.sectors.addAgent": {
+    "value": "Add an agent"
+  },
+  "team.sectors.addTo": {
+    "value": "Add an agent to {{name}}"
+  },
+  "team.sectors.addFrom": {
+    "value": "{{name}} (from {{from}})"
+  },
+  "team.sectors.added": {
+    "value": "{{name}} is now in {{sector}}"
+  },
   "team.sectors.nobody": {
     "value": "Nobody"
   },
@@ -9345,6 +9360,9 @@
   },
   "teamWeek.settings.help": {
     "value": "Every week {{name}} tells you in your DM how the team did and what to fix. Only admins get it."
+  },
+  "teamWeek.settings.routine": {
+    "value": "Also “{{routine}}” in Autopilot · {{state}}"
   },
   "teamWeek.settings.dayLabel": {
     "value": "Daily summary"
@@ -16939,8 +16957,23 @@
   "agentPage.overview.nextRun": {
     "value": "next: {{when}}"
   },
+  "agentPage.overview.nextOf": {
+    "value": "next: {{name}}, {{when}}"
+  },
   "agentPage.overview.paused": {
     "value": "paused"
+  },
+  "agentPage.overview.pausedAll": {
+    "value": {
+      "one": "paused",
+      "other": "all {{count}} paused"
+    }
+  },
+  "agentPage.overview.pausedSome": {
+    "value": {
+      "one": "{{count}} paused",
+      "other": "{{count}} paused"
+    }
   },
   "agentPage.overview.spentOf": {
     "value": "{{spent}} of {{limit}} in {{month}}"
@@ -41031,6 +41064,9 @@
   "errors.said.tooLong": {
     "value": "That's too long. Shorten it and try again."
   },
+  "errors.said.tooLongMax": {
+    "value": "That's too long. The limit is {{max}} characters. Shorten it and try again."
+  },
   "errors.said.updateComputerApp": {
     "value": "The computer's app is too old for this. Update it and try again."
   },
@@ -42092,6 +42128,9 @@
   },
   "errors.agent.ownerOrAdmin": {
     "value": "Only the agent's owner or an admin can do this."
+  },
+  "errors.agent.lineDeep": {
+    "value": "That would make a chain of more than {{max}} supervisors. Pick a supervisor that reports to nobody, or shorten its chain first."
   },
   "errors.agent.detailsHidden": {
     "value": "Only who talks to {{agentName}} sees how it works."

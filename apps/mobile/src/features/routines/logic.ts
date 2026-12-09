@@ -247,9 +247,7 @@ export function nextLine(
   if (!r.nextRunAt) return { kind: "none" };
   const ms = new Date(r.nextRunAt).getTime() - now.getTime();
   if (ms <= 60_000) return { kind: "soon" };
-  if (ms < 3_600_000) return { kind: "minutes", minutes: Math.floor(ms / 60_000) };
-  if (ms < 20 * 3_600_000)
-    return { kind: "hours", h: Math.floor(ms / 3_600_000), m: Math.floor((ms % 3_600_000) / 60_000) };
+  // One way to say when, near or far (as the web's list): never a countdown beside a date.
   return { kind: "at", iso: r.nextRunAt };
 }
 

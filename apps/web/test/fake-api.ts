@@ -2782,6 +2782,22 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         state.agentGroups = moveInGroups(state.agentGroups ?? [], agentId, input.groupId, input.index);
         return structuredClone(state.agentGroups);
       },
+      // The server's `setSectorSupervisor` in short: the others of the squad report to the pick, kept on the squad.
+      setSupervisor: async (orgId, groupId, supervisorAgentId) => {
+        state.calls.push({ method: "agentGroups.setSupervisor", args: [orgId, groupId, supervisorAgentId] });
+        const group = (state.agentGroups ?? []).find((g) => g.id === groupId);
+        const previousSupervisorId = group?.supervisorAgentId ?? null;
+        const previous = (group?.agentIds ?? []).flatMap((id) => {
+          const agent = state.agents.find((a) => a.id === id);
+          const to = id === supervisorAgentId ? (agent?.reportsToAgentId ?? null) : supervisorAgentId;
+          if (!agent || (agent.reportsToAgentId ?? null) === to) return [];
+          const was = { agentId: id, reportsToAgentId: agent.reportsToAgentId ?? null };
+          agent.reportsToAgentId = to;
+          return [was];
+        });
+        if (group) group.supervisorAgentId = supervisorAgentId;
+        return { groups: structuredClone(state.agentGroups ?? []), previous, previousSupervisorId };
+      },
     },
     agents: {
       // An agent's fly-bys and goals (ADR 0276): kept in memory, managed by whoever the fake signs in as.

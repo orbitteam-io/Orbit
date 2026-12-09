@@ -8,7 +8,7 @@ import {
 } from "@cyryx-orbit/client";
 import { createsRoutinesFor } from "@cyryx-orbit/client/lib/audience";
 import { knownErrorText } from "@cyryx-orbit/client/lib/errors";
-import { relativeTime, toYmd, whenAt } from "@cyryx-orbit/client/lib/format";
+import { relativeTime, toYmd, upcomingAt, whenAt } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import {
   atWorkWords,
@@ -91,7 +91,7 @@ export function useWhenText() {
   );
 }
 
-/** "Próxima em 10 min" (within a day), else "Próxima: sex 16 out, 10:00"; a one-off, an event, a pause. */
+/** "Próxima: hoje 10:00", "Próxima: sex 10:00" (one way, near or far); a one-off, an event, a pause. */
 export function useNextText() {
   const { t, i18n } = useTranslation();
   const say = useSay();
@@ -124,7 +124,7 @@ export function useNextText() {
             when: n.m ? t("routines.hoursMinutes", { h: n.h, m: n.m }) : t("format.inHours", { count: n.h }),
           });
         case "at":
-          return t("routines.next", { when: nextLabel(i18n.language, n.iso) });
+          return t("routines.next", { when: upcomingAt(t, i18n.language, n.iso, now) });
       }
     },
     [t, i18n.language, say],

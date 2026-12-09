@@ -2863,6 +2863,11 @@
       "apply": "적용",
       "supervisorDone_other": "{{sector}}의 에이전트 {{count}}명이 이제 {{name}}에게 보고해요",
       "supervisorCleared_other": "{{sector}}의 에이전트 {{count}}명이 더 이상 감독에게 보고하지 않아요",
+      "supervisorKept": "이제 {{name}}이(가) {{sector}}의 감독자입니다",
+      "addAgent": "에이전트 추가",
+      "addTo": "{{name}}에 에이전트 추가",
+      "addFrom": "{{name}} ({{from}}에서)",
+      "added": "이제 {{name}}이(가) {{sector}}에 있습니다",
       "nobody": "없음",
       "none": "없음",
       "channels": "채널",
@@ -3604,6 +3609,7 @@
     "settings": {
       "label": "팀의 한 주",
       "help": "매주 {{name}} 님이 DM으로 팀의 한 주와 개선할 점을 알려 줘요. 관리자만 받아요.",
+      "routine": "“{{routine}}”도 오토파일럿에 있습니다 · {{state}}",
       "dayLabel": "오늘의 정리",
       "dayHelp": "매일 {{name}}이(가) DM으로 당신을 기다리는 일, 당신의 에이전트가 끝낸 일, 막힌 일을 알려줘요. 새로운 것이 있는 날에만요."
     }
@@ -6606,7 +6612,10 @@
       "noChannels": "채널 없음: @{{handle}}을(를) 부르거나 다이렉트 메시지를 보내세요.",
       "routines": "오토파일럿",
       "nextRun": "다음: {{when}}",
+      "nextOf": "다음: {{name}}, {{when}}",
       "paused": "일시 중지됨",
+      "pausedAll_other": "{{count}}개 모두 일시 중지됨",
+      "pausedSome_other": "{{count}}개 일시 중지됨",
       "spentOf": "{{month}} {{limit}} 중 {{spent}}",
       "percent": "에이전트 예산의 {{percent}}",
       "percentDefault": "워크스페이스 기본 예산의 {{percent}}",
@@ -16097,6 +16106,7 @@
       "checkAddress": "주소를 확인하고 다시 시도해 주세요.",
       "privateNetwork": "이 주소는 사설 네트워크에 있어요. 공개 주소를 쓰거나, 직접 호스팅하는 서버라면 `OUTBOUND_ALLOW_CIDRS`로 허용해 주세요.",
       "tooLong": "너무 길어요. 줄이고 다시 시도해 주세요.",
+      "tooLongMax": "너무 깁니다. 최대 {{max}}자입니다. 줄인 다음 다시 시도하세요.",
       "updateComputerApp": "컴퓨터의 앱이 너무 오래됐어요. 업데이트하고 다시 시도해 주세요.",
       "cliNotFetched": "이 컴퓨터는 그 프로그램을 스스로 받지 않아요.",
       "computerUpdatesItself": "워크스페이스 컴퓨터가 이를 위해 스스로 업데이트돼요. 잠시 후 다시 시도하세요.",
@@ -16524,6 +16534,7 @@
     },
     "agent": {
       "ownerOrAdmin": "에이전트 소유자나 관리자만 할 수 있어요.",
+      "lineDeep": "감독자 단계가 {{max}}단계를 넘게 됩니다. 아무에게도 보고하지 않는 감독자를 고르거나, 먼저 그 단계를 줄이세요.",
       "detailsHidden": "{{agentName}}에게 말할 수 있는 사람만 작동 방식을 볼 수 있어요.",
       "undoForbidden": "에이전트가 도와준 사람, 에이전트 소유자 또는 관리자만 되돌릴 수 있어요.",
       "undoSkillsAdmins": "스킬 변경은 에이전트를 편집할 수 있는 사람만 되돌리거나 다시 할 수 있어요.",

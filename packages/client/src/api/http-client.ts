@@ -993,6 +993,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
             json: input,
           })
         ).groups,
+      setSupervisor: (orgId, groupId, supervisorAgentId) =>
+        request(`${org(orgId)}/agent-groups/${enc(groupId)}/supervisor`, {
+          method: "PUT",
+          json: { supervisorAgentId },
+        }),
     },
     agents: {
       list: async (orgId) => (await request<{ agents: Agent[] }>(`${org(orgId)}/agents`)).agents,

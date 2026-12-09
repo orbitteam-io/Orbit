@@ -5,7 +5,7 @@ import { widgetWaitOf, widgetWaitText } from "../dashboards/lib";
 import { refusalText } from "./audience";
 import { billingHoldOf } from "./billing";
 import { MAX_UPLOAD_MB } from "./files";
-import { joinNames, lowerFirst } from "./format";
+import { formatInt, joinNames, lowerFirst } from "./format";
 import { agentGrammar } from "./grammar";
 import { limitRefusalText } from "./limits";
 import { providerOf } from "./providers";
@@ -83,6 +83,8 @@ const KNOWN = {
   "agent.right_hand_permanent": "errors.rightHand.permanent",
   "agent.right_hand_computer": "errors.rightHand.computer",
   "agent.not_owner": "errors.agent.ownerOrAdmin",
+  // A squad's supervisor that reports to someone already can make a line past `MAX_LINE_DEPTH` (`setReportsTo`).
+  "agent.line_deep": "errors.agent.lineDeep",
   "usage_queue.cancel_forbidden": "errors.agent.ownerOrAdmin",
   "agent.details_hidden": "errors.agent.detailsHidden",
   // Who answers for an agent (ADR 0085, addendum of 2026-11-21): a person or a role, never both.
@@ -1019,6 +1021,9 @@ export function knownErrorText(t: TFunction, error: unknown, locale = "en"): str
   if (key) return t(key, { max: MAX_UPLOAD_MB, ...error.params });
   // The server's validator refused a field: its English is for developers, never shown in any language.
   const issue = error.code === "invalid_request" ? error.params?.issue : undefined;
+  // A text past its field's limit says the limit (`issueParams` sends it), so the person knows how much to cut.
+  if (issue === "too_long" && typeof error.params?.max === "number")
+    return t("errors.said.tooLongMax", { max: formatInt(locale, error.params.max) });
   if (typeof issue === "string")
     return t(
       Object.hasOwn(FIELD_ISSUES, issue) ? FIELD_ISSUES[issue as keyof typeof FIELD_ISSUES] : "errors.said.input",

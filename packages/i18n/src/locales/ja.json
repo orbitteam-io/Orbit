@@ -2863,6 +2863,11 @@
       "apply": "適用",
       "supervisorDone_other": "{{sector}} のエージェント {{count}} 件が {{name}} に報告するようになりました",
       "supervisorCleared_other": "{{sector}} のエージェント {{count}} 件は監督に報告しなくなりました",
+      "supervisorKept": "{{name}}が{{sector}}のスーパーバイザーになりました",
+      "addAgent": "エージェントを追加",
+      "addTo": "{{name}}にエージェントを追加",
+      "addFrom": "{{name}}（{{from}}から）",
+      "added": "{{name}}は{{sector}}に入りました",
       "nobody": "なし",
       "none": "なし",
       "channels": "チャンネル",
@@ -3604,6 +3609,7 @@
     "settings": {
       "label": "チームの1週間",
       "help": "毎週 {{name}} があなたの DM で、チームの様子と改善できることを伝えます。管理者だけが受け取ります。",
+      "routine": "「{{routine}}」もオートパイロットにあります · {{state}}",
       "dayLabel": "今日のまとめ",
       "dayHelp": "毎日 {{name}} があなたの DM で、あなたを待っていること、あなたのエージェントが終えたこと、止まっていることを伝えます。新しいことがある日だけです。"
     }
@@ -6608,7 +6614,10 @@
       "noChannels": "チャンネルなし: @{{handle}}で呼ぶか、ダイレクトメッセージを送ってください。",
       "routines": "オートパイロット",
       "nextRun": "次回: {{when}}",
+      "nextOf": "次: {{name}}、{{when}}",
       "paused": "一時停止中",
+      "pausedAll_other": "{{count}}件すべて一時停止中",
+      "pausedSome_other": "{{count}}件が一時停止中",
       "spentOf": "{{month}}: {{spent}} / {{limit}}",
       "percent": "エージェントの予算の{{percent}}",
       "percentDefault": "ワークスペースのデフォルト予算の{{percent}}",
@@ -16103,6 +16112,7 @@
       "checkAddress": "アドレスを確認して、もう一度お試しください。",
       "privateNetwork": "このアドレスはプライベートネットワーク上にあります。公開アドレスを使うか、セルフホストのサーバーでは `OUTBOUND_ALLOW_CIDRS` で許可してください。",
       "tooLong": "長すぎます。短くして、もう一度お試しください。",
+      "tooLongMax": "長すぎます。上限は{{max}}文字です。短くしてもう一度お試しください。",
       "updateComputerApp": "コンピューターのアプリが古すぎます。更新して、もう一度お試しください。",
       "cliNotFetched": "このコンピューターはそのプログラムを自分で取得しません。",
       "computerUpdatesItself": "ワークスペースのコンピューターはこのために自動で更新されます。少ししてからもう一度お試しください。",
@@ -16530,6 +16540,7 @@
     },
     "agent": {
       "ownerOrAdmin": "これができるのは、エージェントのオーナーか管理者だけです。",
+      "lineDeep": "スーパーバイザーの階層が{{max}}段を超えてしまいます。誰にも報告していないスーパーバイザーを選ぶか、先にその階層を短くしてください。",
       "detailsHidden": "仕組みを見られるのは、{{agentName}} と話す人だけです。",
       "undoForbidden": "元に戻せるのは、エージェントが作業した相手、そのオーナー、または管理者だけです。",
       "undoSkillsAdmins": "スキルの変更を元に戻したりやり直したりできるのは、エージェントを編集できる人だけです。",

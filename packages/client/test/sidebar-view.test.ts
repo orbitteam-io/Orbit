@@ -75,7 +75,14 @@ test("a group's order: the workspace's, mine first or working first, each keepin
 
 test("an agent put in a group by hand leaves the pins (it lands where it was dropped); Desfazer pins it back in its place", () => {
   const view = { ...SIDEBAR_VIEW_DEFAULT, pins: { agents: ["a", "b", "c"], channels: ["x"], people: [] } };
-  expect(unpinAgents(view, ["b"])).toEqual({ ...view, pins: { agents: ["a", "c"], channels: ["x"], people: [] } });
+  // Favoritos never saved came from those pins: they are kept as they were, the agent moved still among them.
+  expect(unpinAgents(view, ["b"])).toEqual({
+    ...view,
+    favorites: ["agent:a", "agent:b", "agent:c", "channel:x"],
+    pins: { agents: ["a", "c"], channels: ["x"], people: [] },
+  });
+  const saved = { ...view, favorites: ["channel:x"] };
+  expect(unpinAgents(saved, ["b"])?.favorites).toEqual(["channel:x"]);
   // Nothing pinned to take off, or day one (no saved pins): nothing to save.
   expect(unpinAgents(view, ["z"])).toBeNull();
   expect(unpinAgents(SIDEBAR_VIEW_DEFAULT, ["a"])).toBeNull();

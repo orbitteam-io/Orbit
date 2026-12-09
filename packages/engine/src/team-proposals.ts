@@ -58,6 +58,7 @@ import { billingHold } from "./standing";
 import { APPROVAL_TTL_MS } from "./tools/gateway";
 import type { JsonSchema } from "./tools/json-schema";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
+import { WEEKLY_CHECK_PROMPT, WEEKLY_CHECK_PROMPT_PERSONAL } from "./weekly-check";
 import { isPersonalWorkspace } from "./workspace-mode";
 
 const { agentRuns, agentSkills, agents, channelMembers, channels, messages, skills, users } = schema;
@@ -80,14 +81,6 @@ export const MAX_ANSWER_CHOICES = 8;
 export const TEAM_UNDO_MS = 24 * 3600_000;
 /** Kepler's weekly check (concept C) is one of the team's routines: Fridays at 17h in the person's time zone. */
 export const WEEKLY_CHECK_CRON = "0 17 * * 5";
-const WEEKLY_CHECK_PROMPT =
-  "Write this week's check of the team for the person in this conversation, in their language: four numbers (runs, failed runs, approvals waiting, questions nobody answered), what worked, then one fix per problem (an agent stuck or in no channel, a budget near its limit, a request made by hand more than once), each as one of your cards. When there is nothing to say, write one short line.";
-/**
- * The same in a personal workspace (ADR 0159): how the person's own agents did. An agent there may live in its DM
- * with no channel, which is no problem to fix.
- */
-const WEEKLY_CHECK_PROMPT_PERSONAL =
-  "Write this week's look at how their agents did for the person in this conversation, in their language: four numbers (runs, failed runs, approvals waiting, questions nobody answered), what worked, then one fix per problem (an agent stuck, a budget near its limit, something they asked for by hand more than once), each as one of your cards. When there is nothing to say, write one short line.";
 
 export interface TeamAgent {
   name: string;
