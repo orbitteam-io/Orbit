@@ -288,7 +288,6 @@
     border-box;
   box-shadow: var(--ls-shadow);
   backdrop-filter: blur(30px) saturate(1.5);
-  -webkit-backdrop-filter: blur(30px) saturate(1.5);
   border-radius: 24px;
 }
 

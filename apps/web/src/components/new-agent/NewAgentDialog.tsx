@@ -330,11 +330,13 @@ export function NewAgentDialog({
    * apps are suggested by its chat's checklist.
    */
   // The names the team's agents already have: a ready-made role's or starter's own name gives way to a free one, so a
-  // new agent never reads as a teammate with another job.
-  const takenNames = useMemo(
+  // new agent never reads as a teammate with another job. Held from Criar on, like the @ below: the agent being made
+  // reaches the list before Criar is answered and must not push its own card to another name.
+  const names = useMemo(
     () => new Set((agents.data ?? []).map((a) => a.name.trim().toLocaleLowerCase())),
     [agents.data],
   );
+  const takenNames = useHeldWhile(names, busy);
   const freeName = (name: string) => {
     if (!takenNames.has(name.trim().toLocaleLowerCase())) return name;
     const pool = tt("newAgentCard.names.any")

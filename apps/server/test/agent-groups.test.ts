@@ -57,6 +57,8 @@ test("agent groups API: owners and admins change them, members read them, agents
       icon: "person",
       leadUserId: null,
       backupUserId: null,
+      // No supervisor picked yet (ADR 0148 addendum of 2026-12-09).
+      supervisorAgentId: null,
     },
   ]);
   const id = groups[0]?.id ?? "";
