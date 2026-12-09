@@ -313,9 +313,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "Beynimde sakla",
-    "toBrainSub": "Metinler ve bağlantılar bir nota dönüşür, kendiliğinden düzenlenir",
-    "keepBrain": "Beynimde sakla",
+    "toBrain": "Notlarım'da sakla",
+    "toBrainSub": "Yalnızca sen görürsün, El kitabındaki Notlarım'da",
+    "keepBrain": "Notlarım'da sakla",
     "title": "Paylaş",
     "to": "Kime",
     "line": "İsterseniz birkaç kelime ekleyin",

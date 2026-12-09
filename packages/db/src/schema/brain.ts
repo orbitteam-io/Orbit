@@ -130,6 +130,8 @@ export const brainNoteTopics = pgTable(
 export interface BrainBriefLine {
   text: string;
   noteIds: string[];
+  /** Handbook pages the line speaks of, as they were named when it was written (ADR 0310, addendum of 2026-12-09). */
+  pages?: { slug: string; title: string }[];
   /** `new` (kept in the period), `back` (an older note brought back) or `next` (something to do). */
   kind: "new" | "back" | "next";
 }

@@ -111,13 +111,13 @@
     "message": "Agents can only use web pages (https)."
   },
   "keep": {
-    "message": "Save to Brain"
+    "message": "Save to My notes"
   },
   "keeping": {
     "message": "Saving…"
   },
   "kept": {
-    "message": "Saved to your Brain. Find it in Orbit under Brain."
+    "message": "Saved to My notes. Find it in Orbit, in the Handbook under My notes."
   },
   "keepFailed": {
     "message": "Couldn't save this page. Try again."

@@ -1,4 +1,12 @@
-import { keys, useCatalog, useWikiTree, type WikiImportNote, type WikiImportSource } from "@cyryx-orbit/client";
+import {
+  IMPORT_ACCEPT,
+  keys,
+  useCatalog,
+  useImportNotes,
+  useWikiTree,
+  type WikiImportNote,
+  type WikiImportSource,
+} from "@cyryx-orbit/client";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { joinNames } from "@cyryx-orbit/client/lib/format";
 import { can } from "@cyryx-orbit/client/lib/permissions";
@@ -388,7 +396,15 @@ export function VaultReading({
 }
 
 const GITHUB_MARK = { iconUrl: "/connectors/github.svg", brandColor: null };
-const SOURCES: WikiImportSource[] = ["obsidian", "github", "files"];
+const SOURCES: WikiImportSource[] = ["obsidian", "notion", "google_docs", "github", "files"];
+/** Read on the server, by the Handbook's own import (ADR 0310 addendum of 2026-12-09): an export, not a vault. */
+type AppSource = "notion" | "google_docs";
+const APP_SOURCES: readonly WikiImportSource[] = ["notion", "google_docs"];
+const isAppSource = (s: WikiImportSource | null): s is AppSource => s !== null && APP_SOURCES.includes(s);
+const APP_MARKS: Record<AppSource, { iconUrl: string; brandColor: null; label: string }> = {
+  notion: { iconUrl: "/connectors/notion.svg", brandColor: null, label: "Notion" },
+  google_docs: { iconUrl: "/connectors/googledocs.svg", brandColor: null, label: "Google Docs" },
+};
 
 /**
  * "Importar", in two steps: where the notes come from, as a grid of cards (an Obsidian vault, a GitHub link,
@@ -432,6 +448,34 @@ export function WikiImportDialog({
   /** A link the workspace's GitHub couldn't read either. */
   const [hidden, setHidden] = useState<ReturnType<typeof hiddenRepoOf>>(null);
   const [flow, setFlow] = useState<FlowState | null>(null);
+  /** Notion's or Google Docs' export, picked here and read on the server. */
+  const [appFiles, setAppFiles] = useState<File[]>([]);
+  const appInput = useRef<HTMLInputElement | null>(null);
+  const importApp = useImportNotes(org.id);
+  const sendApp = (source: AppSource) => {
+    const name = APP_MARKS[source].label;
+    importApp.mutate(
+      { source, scope: "team", name, files: appFiles },
+      {
+        onSuccess: (made) => {
+          setAppFiles([]);
+          setDone({
+            total: made.notes,
+            count: made.notes,
+            uploaded: 0,
+            failures: [],
+            skipped: [],
+            retry: [],
+            importId: made.id,
+            name,
+            source,
+            onConflict: "keep_both",
+          });
+        },
+        onError: (e) => toast.show(errorText(t, e, i18n.language), "error"),
+      },
+    );
+  };
   const catalog = useCatalog();
   const github = catalog.data?.connectors.find((c) => c.id === "github");
 
@@ -791,6 +835,8 @@ export function WikiImportDialog({
               <span className="imp-mark" aria-hidden="true">
                 {source === "obsidian" ? (
                   <ObsidianMark size={20} />
+                ) : isAppSource(source) ? (
+                  <ConnectorIcon def={APP_MARKS[source]} label={APP_MARKS[source].label} />
                 ) : source === "github" ? (
                   <GitHubMark size={20} />
                 ) : (
@@ -845,6 +891,30 @@ export function WikiImportDialog({
             </div>
           )}
         </form>
+      ) : isAppSource(from) ? (
+        <div className="vault-dialog">
+          <p className="vault-notice">{t(`secondBrain.import.how.${from}`)}</p>
+          <input
+            ref={appInput}
+            type="file"
+            accept={IMPORT_ACCEPT}
+            multiple
+            hidden
+            aria-label={t("secondBrain.import.pickFiles")}
+            onChange={(e) => {
+              setAppFiles(Array.from(e.target.files ?? []));
+              e.target.value = "";
+            }}
+          />
+          <div className="row">
+            <Button icon="upload" onClick={() => appInput.current?.click()}>
+              {t("secondBrain.import.pickFiles")}
+            </Button>
+            {appFiles.length > 0 && (
+              <span className="small muted">{t("secondBrain.import.picked", { count: appFiles.length })}</span>
+            )}
+          </div>
+        </div>
       ) : from === "obsidian" ? (
         <>
           <VaultDropZone onFiles={(f, n) => void read(f, n, "obsidian")} />
@@ -864,12 +934,23 @@ export function WikiImportDialog({
           <Button
             onClick={() => {
               setFrom(null);
+              setAppFiles([]);
               setLinkError(null);
               setHidden(null);
             }}
           >
             {t("common.back")}
           </Button>
+          {isAppSource(from) && (
+            <Button
+              variant="primary"
+              disabled={appFiles.length === 0}
+              loading={importApp.isPending}
+              onClick={() => sendApp(from)}
+            >
+              {importApp.isPending ? t("secondBrain.import.importing") : t("secondBrain.import.start")}
+            </Button>
+          )}
           {from === "github" && (
             <Button
               type="submit"

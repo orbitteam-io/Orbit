@@ -303,9 +303,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "留在我的大脑",
-    "toBrainSub": "文字和链接会变成一条笔记，自动整理",
-    "keepBrain": "留在我的大脑",
+    "toBrain": "留在我的笔记中",
+    "toBrainSub": "只有你能看到，在手册的我的笔记中",
+    "keepBrain": "留在我的笔记中",
     "title": "分享",
     "to": "发给",
     "line": "愿意的话，附上一句话",

@@ -54,7 +54,7 @@ const THUMB = 64;
 const THUMBS = 4;
 /** How long the agent's face takes to catch what was sent before its conversation opens. */
 const CATCH_MS = 280;
-/** The share sheet's own target for the Second Brain, beside the agents. */
+/** The share sheet's own target for My notes in the Handbook (ADR 0310 addendum of 2026-12-09), beside the agents. */
 const BRAIN_TARGET = "brain";
 
 /** Shared, nothing arrived from the system after this long: say there's nothing to send. */
@@ -111,7 +111,7 @@ export function ShareScreen() {
   }));
 
   const picked = agents.find((a) => a.id === to) ?? null;
-  // "Keep in my Brain" (ADR 0310): words and links shared from another app become a note, no agent needed.
+  // "Keep in My notes" (ADR 0310): words and links shared from another app become a note only this person sees.
   const toBrain = to === BRAIN_TARGET;
   // Picked among the share sheet's suggestions (ADR 0213): that agent, chosen already, unless the person chose another.
   const suggested = shared?.to?.orgId === orgId ? shared.to.agentId : null;

@@ -4970,6 +4970,8 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
   const missions = createFakeMissions(ctx, (method, ...args) => state.calls.push({ method, args }));
   state.openThread = threads.openByReply;
   const machines = createFakeMachines(ctx, (method, ...args) => state.calls.push({ method, args }));
+  const wiki = createFakeWiki(ctx, (method, ...args) => state.calls.push({ method, args }));
+  const brain = createFakeBrain(ctx, (method, ...args) => state.calls.push({ method, args }), wiki);
   const devices = createFakeDevices(
     (method, ...args) => state.calls.push({ method, args }),
     ctx.now,
@@ -5029,8 +5031,8 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
       },
       (method, ...args) => state.calls.push({ method, args }),
     ),
-    wiki: createFakeWiki(ctx, (method, ...args) => state.calls.push({ method, args })),
-    brain: createFakeBrain(ctx, (method, ...args) => state.calls.push({ method, args })),
+    wiki,
+    brain,
     threads: {
       ...threads,
       // Like the server, a thread names the mission in it.

@@ -333,9 +333,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "Zachowaj w moim Mózgu",
-    "toBrainSub": "Teksty i linki stają się notatką, uporządkowaną samodzielnie",
-    "keepBrain": "Zachowaj w moim Mózgu",
+    "toBrain": "Zachowaj w Moich notatkach",
+    "toBrainSub": "Widzisz to tylko ty, w Moich notatkach Podręcznika",
+    "keepBrain": "Zachowaj w Moich notatkach",
     "title": "Udostępnij",
     "to": "Do",
     "line": "Dopisz coś, jeśli chcesz",

@@ -41,7 +41,6 @@ import { Route as OrgOrgIdRouteImport } from './routes/org.$orgId'
 import { Route as WelcomeOrgIdRouteImport } from './routes/welcome.$orgId'
 import { Route as OrgOrgIdIndexRouteImport } from './routes/org.$orgId.index'
 import { Route as OrgOrgIdApprovalsRouteImport } from './routes/org.$orgId.approvals'
-import { Route as OrgOrgIdBrainRouteImport } from './routes/org.$orgId.brain'
 import { Route as OrgOrgIdCalendarRouteImport } from './routes/org.$orgId.calendar'
 import { Route as OrgOrgIdConnectorsRouteImport } from './routes/org.$orgId.connectors'
 import { Route as OrgOrgIdDriveRouteImport } from './routes/org.$orgId.drive'
@@ -242,11 +241,6 @@ const OrgOrgIdIndexRoute = OrgOrgIdIndexRouteImport.update({
 const OrgOrgIdApprovalsRoute = OrgOrgIdApprovalsRouteImport.update({
   id: '/approvals',
   path: '/approvals',
-  getParentRoute: () => OrgOrgIdRoute,
-} as any)
-const OrgOrgIdBrainRoute = OrgOrgIdBrainRouteImport.update({
-  id: '/brain',
-  path: '/brain',
   getParentRoute: () => OrgOrgIdRoute,
 } as any)
 const OrgOrgIdCalendarRoute = OrgOrgIdCalendarRouteImport.update({
@@ -496,7 +490,6 @@ export interface FileRoutesByFullPath {
   '/org/$orgId': typeof OrgOrgIdRouteWithChildren
   '/welcome/$orgId': typeof WelcomeOrgIdRoute
   '/org/$orgId/approvals': typeof OrgOrgIdApprovalsRoute
-  '/org/$orgId/brain': typeof OrgOrgIdBrainRoute
   '/org/$orgId/calendar': typeof OrgOrgIdCalendarRoute
   '/org/$orgId/connectors': typeof OrgOrgIdConnectorsRoute
   '/org/$orgId/drive': typeof OrgOrgIdDriveRoute
@@ -571,7 +564,6 @@ export interface FileRoutesByTo {
   '/invite/$token': typeof InviteTokenRoute
   '/welcome/$orgId': typeof WelcomeOrgIdRoute
   '/org/$orgId/approvals': typeof OrgOrgIdApprovalsRoute
-  '/org/$orgId/brain': typeof OrgOrgIdBrainRoute
   '/org/$orgId/calendar': typeof OrgOrgIdCalendarRoute
   '/org/$orgId/connectors': typeof OrgOrgIdConnectorsRoute
   '/org/$orgId/drive': typeof OrgOrgIdDriveRoute
@@ -648,7 +640,6 @@ export interface FileRoutesById {
   '/org/$orgId': typeof OrgOrgIdRouteWithChildren
   '/welcome/$orgId': typeof WelcomeOrgIdRoute
   '/org/$orgId/approvals': typeof OrgOrgIdApprovalsRoute
-  '/org/$orgId/brain': typeof OrgOrgIdBrainRoute
   '/org/$orgId/calendar': typeof OrgOrgIdCalendarRoute
   '/org/$orgId/connectors': typeof OrgOrgIdConnectorsRoute
   '/org/$orgId/drive': typeof OrgOrgIdDriveRoute
@@ -726,7 +717,6 @@ export interface FileRouteTypes {
     | '/org/$orgId'
     | '/welcome/$orgId'
     | '/org/$orgId/approvals'
-    | '/org/$orgId/brain'
     | '/org/$orgId/calendar'
     | '/org/$orgId/connectors'
     | '/org/$orgId/drive'
@@ -801,7 +791,6 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/welcome/$orgId'
     | '/org/$orgId/approvals'
-    | '/org/$orgId/brain'
     | '/org/$orgId/calendar'
     | '/org/$orgId/connectors'
     | '/org/$orgId/drive'
@@ -877,7 +866,6 @@ export interface FileRouteTypes {
     | '/org/$orgId'
     | '/welcome/$orgId'
     | '/org/$orgId/approvals'
-    | '/org/$orgId/brain'
     | '/org/$orgId/calendar'
     | '/org/$orgId/connectors'
     | '/org/$orgId/drive'
@@ -1181,13 +1169,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrgOrgIdApprovalsRouteImport
       parentRoute: typeof OrgOrgIdRoute
     }
-    '/org/$orgId/brain': {
-      id: '/org/$orgId/brain'
-      path: '/brain'
-      fullPath: '/org/$orgId/brain'
-      preLoaderRoute: typeof OrgOrgIdBrainRouteImport
-      parentRoute: typeof OrgOrgIdRoute
-    }
     '/org/$orgId/calendar': {
       id: '/org/$orgId/calendar'
       path: '/calendar'
@@ -1480,7 +1461,6 @@ declare module '@tanstack/react-router' {
 
 interface OrgOrgIdRouteChildren {
   OrgOrgIdApprovalsRoute: typeof OrgOrgIdApprovalsRoute
-  OrgOrgIdBrainRoute: typeof OrgOrgIdBrainRoute
   OrgOrgIdCalendarRoute: typeof OrgOrgIdCalendarRoute
   OrgOrgIdConnectorsRoute: typeof OrgOrgIdConnectorsRoute
   OrgOrgIdDriveRoute: typeof OrgOrgIdDriveRoute
@@ -1527,7 +1507,6 @@ interface OrgOrgIdRouteChildren {
 
 const OrgOrgIdRouteChildren: OrgOrgIdRouteChildren = {
   OrgOrgIdApprovalsRoute: OrgOrgIdApprovalsRoute,
-  OrgOrgIdBrainRoute: OrgOrgIdBrainRoute,
   OrgOrgIdCalendarRoute: OrgOrgIdCalendarRoute,
   OrgOrgIdConnectorsRoute: OrgOrgIdConnectorsRoute,
   OrgOrgIdDriveRoute: OrgOrgIdDriveRoute,

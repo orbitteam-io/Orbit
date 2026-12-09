@@ -313,9 +313,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "Bewaren in mijn Brein",
-    "toBrainSub": "Tekst en links worden een notitie, vanzelf geordend",
-    "keepBrain": "Bewaren in mijn Brein",
+    "toBrain": "Bewaren in Mijn notities",
+    "toBrainSub": "Alleen jij ziet het, in Mijn notities van het Handboek",
+    "keepBrain": "Bewaren in Mijn notities",
     "title": "Delen",
     "to": "Aan wie",
     "line": "Schrijf er iets bij, als je wilt",

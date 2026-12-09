@@ -1990,8 +1990,6 @@
     "openComputer": "컴퓨터 열기",
     "linkCopied": "링크를 복사했어요.",
     "saveToWiki": "핸드북에 저장",
-    "saveToBrain": "브레인에 저장",
-    "brainSaved": "내 브레인에 저장했어요",
     "pin": "메시지 고정",
     "unpin": "메시지 고정 해제",
     "pinned": "메시지를 고정했어요.",
@@ -2309,8 +2307,6 @@
     "unshown": "표시할 수 없어요",
     "more": "더 보기",
     "moreWhat": {
-      "brain": "남긴 모든 것이 저절로 정리돼요",
-      "brainPersonal": "남긴 모든 것이 저절로 정리돼요",
       "waiting": "내 답을 기다리는 모든 것",
       "approvals": "에이전트가 허락을 구하는 일",
       "proposals": "에이전트가 바꾼 것과 그 이유",
@@ -2444,7 +2440,6 @@
     "dashboards": "텔레메트리",
     "skills": "스킬",
     "taskManager": "플라이트 덱",
-    "brain": "브레인",
     "code": "코드",
     "calendar": "캘린더",
     "drive": "파일",
@@ -12261,6 +12256,8 @@
       "imported": "가져온 페이지",
       "obsidian": "Obsidian",
       "github": "GitHub",
+      "notion": "Notion",
+      "google_docs": "Google Docs",
       "files": "가져옴"
     },
     "blankPage": "빈 페이지",
@@ -12270,7 +12267,9 @@
     "from": {
       "obsidian": "Obsidian에서 가져옴",
       "github": "GitHub에서 가져옴",
-      "files": "가져옴"
+      "files": "가져옴",
+      "notion": "Notion에서 가져옴",
+      "google_docs": "Google Docs에서 가져옴"
     },
     "more": "작업 더 보기",
     "copyLink": "링크 복사",
@@ -12457,17 +12456,23 @@
       "text": "노트를 어디서 가져올지 고르세요.",
       "titleFrom": {
         "obsidian": "Obsidian에서 가져오기",
+        "notion": "Notion에서 가져오기",
+        "google_docs": "Google Docs에서 가져오기",
         "github": "GitHub에서 가져오기",
         "files": "파일 가져오기"
       },
       "textFrom": {
         "obsidian": "보관함 전체를 가져오세요. 폴더, 태그, 별칭, [[링크]]가 여기서도 그대로 작동해요.",
         "github": "저장소의 Markdown 노트가 폴더 구조 그대로 페이지가 돼요.",
-        "files": "어떤 앱의 Markdown 노트든 괜찮아요. .md 파일, 폴더, .zip 모두 돼요."
+        "files": "어떤 앱의 Markdown 노트든 괜찮아요. .md 파일, 폴더, .zip 모두 돼요.",
+        "notion": "Notion 내보내기가 폴더 그대로 페이지가 돼요.",
+        "google_docs": "문서가 페이지가 돼요: Word, HTML 또는 Takeout .zip."
       },
       "from": "가져올 곳",
       "source": {
         "obsidian": "Obsidian",
+        "notion": "Notion",
+        "google_docs": "Google Docs",
         "github": "GitHub",
         "files": "파일"
       },
@@ -16052,36 +16057,36 @@
     }
   },
   "secondBrain": {
-    "title": "브레인",
-    "subtitle": "무엇이든 남기세요. 저절로 정리되고, 질문할 수도 있어요.",
-    "tabs": {
-      "notes": "메모",
-      "ask": "질문",
-      "map": "지도",
-      "import": "가져오기"
+    "nav": {
+      "ask": "질문하기",
+      "notes": "내 메모"
     },
     "capture": {
       "label": "새 메모",
       "placeholder": "메모를 쓰거나 링크를 붙여넣으세요…",
       "keep": "남기기",
-      "saved": "내 브레인에 남겼어요",
-      "savedTeam": "팀 브레인에 남겼어요",
-      "tip": "메시지는 … 에서 브레인에 저장, 페이지는 Orbit 확장 프로그램, 휴대폰에서는 공유로 무엇이든 남기세요."
+      "saved": "내 메모에 남겼어요",
+      "savedTeam": "핸드북 받은편지함에 추가했어요",
+      "onlyMine": "나만 볼 수 있어요",
+      "tip": "나만 볼 수 있어요, 내 메모에서. 메시지는 …로, 페이지는 Orbit 확장 프로그램으로 저장하세요.",
+      "tipTeam": "핸드북의 받은편지함 폴더에 페이지가 되고, 에이전트가 읽어요."
     },
     "scope": {
       "label": "볼 수 있는 사람",
       "personal": "나만",
       "team": "팀",
-      "all": "전체",
-      "mine": "내 것만",
       "teamBadge": "팀"
     },
-    "search": "메모 검색",
+    "notes": {
+      "title": "내 메모",
+      "subtitle": "나를 위해 남긴 것. 핸드북 페이지로 만들기 전까지 어떤 에이전트도 읽지 않아요."
+    },
+    "search": "내 메모 검색",
     "filterTopic": "{{name}} 관련",
     "clearTopic": "모든 메모 보기",
     "empty": {
-      "title": "브레인이 비어 있어요",
-      "text": "위에서 첫 메모를 남기거나 Notion, Obsidian, Google Docs에서 메모를 가져오세요."
+      "title": "아직 메모가 없어요",
+      "text": "위에 첫 메모를 남기세요. 팀이 알아야 할 때는 핸드북 페이지로 만드세요."
     },
     "noMatch": "맞는 메모가 없어요.",
     "more": "이전 메모 보기",
@@ -16119,12 +16124,11 @@
       "cancel": "취소",
       "delete": "삭제",
       "deleteTitle": "이 메모를 삭제할까요?",
-      "deleteText": "브레인에서 완전히 사라져요.",
+      "deleteText": "완전히 사라져요.",
       "deleted": "메모를 삭제했어요",
-      "moveTeam": "팀과 공유",
-      "moveMine": "나만 보기",
-      "movedTeam": "팀과 공유했어요",
-      "movedMine": "이제 나만 볼 수 있어요",
+      "makePage": "핸드북 페이지로 만들기",
+      "madePage": "“{{title}}”이(가) 이제 핸드북 페이지예요",
+      "privateHint": "이 메모는 나만 볼 수 있어요. 팀과 에이전트가 읽도록 핸드북 페이지로 만드세요.",
       "openLink": "링크 열기",
       "openMessage": "대화 열기",
       "titleLabel": "제목",
@@ -16136,17 +16140,16 @@
     },
     "topics": {
       "title": "주제",
-      "empty": "메모가 정리되면 주제, 사람, 프로젝트가 여기에 나타나요.",
-      "notes_other": "메모 {{count}}개",
-      "related": "연결됨"
+      "empty": "메모가 정리되면 주제, 사람, 프로젝트가 여기에 나타나요."
     },
     "brief": {
       "label": "요약",
       "day": "오늘",
       "week": "이번 주",
       "rewrite": "다시 쓰기",
-      "empty": "아직 남긴 것이 없어요. 남긴 것이 여기에 나타나요.",
+      "empty": "아직 새로운 것이 없어요. 남긴 것과 핸드북에서 바뀐 것이 여기에 나타나요.",
       "newPlain_other": "메모 {{count}}개를 남겼어요:",
+      "pagesPlain_other": "핸드북 페이지 {{count}}개가 바뀌었어요:",
       "backPlain": "내 메모에서:",
       "plainHint": "Claude 또는 ChatGPT 플랜이 있는 컴퓨터를 켜면 글로 받아볼 수 있어요.",
       "kinds": {
@@ -16156,51 +16159,28 @@
       }
     },
     "ask": {
-      "label": "브레인에 질문하기",
-      "placeholder": "남긴 것에 대해 무엇이든 물어보세요…",
+      "label": "핸드북에 질문하기",
+      "question": "질문",
+      "placeholder": "팀이 적어 둔 것이라면 무엇이든 물어보세요…",
       "button": "질문",
-      "thinking": "메모를 읽는 중…",
-      "sources": "참고한 메모",
-      "none": "아직 이 내용을 다룬 메모가 없어요. 관련 메모를 남기고 다시 물어보세요.",
-      "noAi": "지금은 AI가 답할 수 없어요. 질문과 맞는 메모예요:",
-      "busy": "지금은 모든 플랜이 바빠요. 질문과 맞는 메모예요:",
-      "hint": "내 메모와 팀 메모로만 답하고, 어디서 읽었는지 보여줘요.",
-      "cite": "메모 {{n}}"
-    },
-    "map": {
-      "label": "내 브레인 지도",
-      "empty": "메모가 주제, 사람, 프로젝트로 정리되면 지도가 밝아져요.",
-      "legend": "별 하나하나가 주제, 사람, 프로젝트예요. 선은 메모가 함께 다루는 것을 이어요.",
-      "open": "메모 보기"
+      "thinking": "핸드북을 읽는 중…",
+      "pages": "이 페이지에서",
+      "sources": "내 메모에서",
+      "none": "핸드북이나 내 메모에 아직 이에 대한 내용이 없어요.",
+      "noAi": "지금은 답할 수 있는 AI가 없어요. 질문과 맞는 항목:",
+      "busy": "지금은 모든 플랜이 사용 중이에요. 질문과 맞는 항목:",
+      "hint": "핸드북 페이지와 내 메모만으로 답하고, 어디서 읽었는지 보여 줘요.",
+      "cite": "출처 {{n}}"
     },
     "import": {
-      "title": "메모 가져오기",
-      "lead": "다른 앱의 메모를 가져오세요. 파일마다 메모가 되고 저절로 정리돼요.",
-      "source": {
-        "notion": "Notion",
-        "obsidian": "Obsidian",
-        "google_docs": "Google Docs",
-        "files": "파일"
-      },
       "how": {
         "notion": "Notion에서 설정을 열고 모든 콘텐츠를 Markdown 및 CSV로 내보내기를 고른 뒤, 여기서 .zip을 선택하세요.",
-        "obsidian": "Vault 폴더나 그 .zip을 선택하세요.",
-        "google_docs": "문서를 Word(.docx)나 HTML, 또는 Google Takeout .zip으로 내려받아 여기서 선택하세요.",
-        "files": "Markdown, 텍스트, HTML, Word 파일 또는 그 .zip."
+        "google_docs": "문서를 Word(.docx)나 HTML, 또는 Google Takeout .zip으로 내려받아 여기서 선택하세요."
       },
       "pickFiles": "파일 선택",
-      "pickFolder": "폴더 선택",
       "picked_other": "파일 {{count}}개 선택됨",
       "start": "가져오기",
-      "importing": "가져오는 중…",
-      "done_other": "메모 {{count}}개를 가져왔어요",
-      "skipped_other": "파일 {{count}}개는 메모가 아니었어요",
-      "past": "가져온 기록",
-      "remove": "가져오기 삭제",
-      "removeTitle": "이 가져오기를 삭제할까요?",
-      "removeText_other": "메모 {{count}}개가 브레인에서 사라져요.",
-      "removed": "가져오기를 삭제했어요",
-      "none": "아직 가져온 것이 없어요."
+      "importing": "가져오는 중…"
     }
   },
   "errors": {
@@ -16214,7 +16194,8 @@
       "importEmpty": "이 파일들에서 메모를 찾지 못했어요.",
       "importTooLarge": "한 번에 가져오기엔 파일이 너무 커요. 나눠서 가져오세요.",
       "importBadZip": "이 .zip을 열 수 없어요. 다시 내보낸 뒤 한 번 더 시도하세요.",
-      "noAi": "여기서는 아직 AI가 답할 수 없어요."
+      "noAi": "여기서는 아직 AI가 답할 수 없어요.",
+      "handbookWriter": "여기서는 핸드북에 페이지를 추가할 수 없어요. 대신 나만 보도록 남겨 두세요."
     },
     "planMove": {
       "notPayer": "요금제를 결제하는 사람만 옮길 수 있어요.",

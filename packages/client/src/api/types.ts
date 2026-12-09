@@ -6451,7 +6451,7 @@ export interface WikiImportNote {
 }
 
 /** Where an import's notes came from: an Obsidian vault, a GitHub link, or Markdown files. */
-export type WikiImportSource = "obsidian" | "github" | "files";
+export type WikiImportSource = "obsidian" | "github" | "files" | "notion" | "google_docs";
 
 export interface WikiImportInput {
   source: { type: WikiImportSource; name: string };
@@ -8461,8 +8461,7 @@ export type SidebarItem =
   | "skills"
   | "dashboards"
   | "taskManager"
-  | "code"
-  | "brain";
+  | "code";
 /** `always` in the list, `more` only in the More menu, `auto` in the list while its count is above zero. */
 export type SidebarPlace = "always" | "more" | "auto";
 /** Where I put each tool I moved, in one workspace (`GET …/me/sidebar`); the others keep their default. */

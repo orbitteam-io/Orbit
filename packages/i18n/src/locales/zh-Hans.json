@@ -1990,8 +1990,6 @@
     "openComputer": "打开电脑",
     "linkCopied": "链接已复制。",
     "saveToWiki": "保存到手册",
-    "saveToBrain": "存入大脑",
-    "brainSaved": "已存入你的大脑",
     "pin": "置顶消息",
     "unpin": "取消置顶",
     "pinned": "消息已置顶。",
@@ -2309,8 +2307,6 @@
     "unshown": "无法显示",
     "more": "更多",
     "moreWhat": {
-      "brain": "你留下的一切，都会自动整理",
-      "brainPersonal": "你留下的一切，都会自动整理",
       "waiting": "所有等你答复的事",
       "approvals": "智能体请求你允许的事",
       "proposals": "智能体改了什么，以及原因",
@@ -2444,7 +2440,6 @@
     "dashboards": "遥测",
     "skills": "技能",
     "taskManager": "飞行甲板",
-    "brain": "大脑",
     "code": "代码",
     "calendar": "日历",
     "drive": "文件",
@@ -12339,6 +12334,8 @@
       "imported": "已导入",
       "obsidian": "Obsidian",
       "github": "GitHub",
+      "notion": "Notion",
+      "google_docs": "Google Docs",
       "files": "已导入"
     },
     "blankPage": "空白页面",
@@ -12348,7 +12345,9 @@
     "from": {
       "obsidian": "来自 Obsidian",
       "github": "来自 GitHub",
-      "files": "已导入"
+      "files": "已导入",
+      "notion": "来自 Notion",
+      "google_docs": "来自 Google Docs"
     },
     "more": "更多操作",
     "copyLink": "复制链接",
@@ -12535,17 +12534,23 @@
       "text": "选择笔记的来源。",
       "titleFrom": {
         "obsidian": "从 Obsidian 导入",
+        "notion": "从 Notion 导入",
+        "google_docs": "从 Google Docs 导入",
         "github": "从 GitHub 导入",
         "files": "导入文件"
       },
       "textFrom": {
         "obsidian": "导入整个仓库：文件夹、标签、别名和 [[链接]] 在这里都能继续使用。",
         "github": "代码库中的 Markdown 笔记会变成页面，并保留它的文件夹。",
-        "files": "任何应用的 Markdown 笔记：.md 文件、文件夹或 .zip。"
+        "files": "任何应用的 Markdown 笔记：.md 文件、文件夹或 .zip。",
+        "notion": "你的 Notion 导出会变成页面，保留其文件夹。",
+        "google_docs": "你的文档会变成页面：Word、HTML 或 Takeout 的 .zip。"
       },
       "from": "从哪里导入",
       "source": {
         "obsidian": "Obsidian",
+        "notion": "Notion",
+        "google_docs": "Google Docs",
         "github": "GitHub",
         "files": "文件"
       },
@@ -16127,36 +16132,36 @@
     }
   },
   "secondBrain": {
-    "title": "大脑",
-    "subtitle": "留下任何东西。它会自动整理，你还能向它提问。",
-    "tabs": {
-      "notes": "笔记",
+    "nav": {
       "ask": "提问",
-      "map": "地图",
-      "import": "导入"
+      "notes": "我的笔记"
     },
     "capture": {
       "label": "新笔记",
       "placeholder": "写一条笔记或粘贴链接…",
       "keep": "留下",
-      "saved": "已留在你的大脑",
-      "savedTeam": "已留在团队的大脑",
-      "tip": "用 … 里的“存入大脑”保存消息，用 Orbit 扩展保存网页，在手机上用“分享”保存任何内容。"
+      "saved": "已留在我的笔记中",
+      "savedTeam": "已加入手册的收件箱",
+      "onlyMine": "只有你能看到",
+      "tip": "只有你能看到，在我的笔记中。用 … 保存消息，用 Orbit 扩展保存网页。",
+      "tipTeam": "它会成为手册收件箱文件夹中的一页，智能体会读到它。"
     },
     "scope": {
       "label": "谁能看到",
       "personal": "仅自己",
       "team": "团队",
-      "all": "全部",
-      "mine": "仅我的",
       "teamBadge": "团队"
     },
-    "search": "搜索你的笔记",
+    "notes": {
+      "title": "我的笔记",
+      "subtitle": "你为自己留下的内容。在你把它变成手册页面之前，没有智能体会读。"
+    },
+    "search": "搜索我的笔记",
     "filterTopic": "关于 {{name}}",
     "clearTopic": "显示全部笔记",
     "empty": {
-      "title": "你的大脑还是空的",
-      "text": "在上方留下第一条笔记，或从 Notion、Obsidian、Google 文档导入笔记。"
+      "title": "还没有笔记",
+      "text": "在上方留下你的第一条笔记。团队需要知道时，把它变成手册页面。"
     },
     "noMatch": "没有匹配的笔记。",
     "more": "显示更早的笔记",
@@ -16194,12 +16199,11 @@
       "cancel": "取消",
       "delete": "删除",
       "deleteTitle": "删除这条笔记？",
-      "deleteText": "它会从你的大脑中永久移除。",
+      "deleteText": "它会被永久删除。",
       "deleted": "笔记已删除",
-      "moveTeam": "与团队共享",
-      "moveMine": "仅自己可见",
-      "movedTeam": "已与团队共享",
-      "movedMine": "现在仅你可见",
+      "makePage": "变成手册页面",
+      "madePage": "“{{title}}”现在是手册页面了",
+      "privateHint": "只有你能看到这条笔记。把它变成手册页面，团队和智能体就能读到。",
       "openLink": "打开链接",
       "openMessage": "打开对话",
       "titleLabel": "标题",
@@ -16211,17 +16215,16 @@
     },
     "topics": {
       "title": "主题",
-      "empty": "笔记整理后，主题、人物和项目会显示在这里。",
-      "notes_other": "{{count}} 条笔记",
-      "related": "相关"
+      "empty": "笔记整理后，主题、人物和项目会显示在这里。"
     },
     "brief": {
       "label": "简报",
       "day": "今天",
       "week": "本周",
       "rewrite": "重新撰写",
-      "empty": "还没有留下任何内容。你留下的东西会显示在这里。",
+      "empty": "还没有新内容。你留下的内容和手册中的变化会显示在这里。",
       "newPlain_other": "你留下了 {{count}} 条笔记：",
+      "pagesPlain_other": "有 {{count}} 个手册页面有变化：",
       "backPlain": "来自你的笔记：",
       "plainHint": "打开一台有 Claude 或 ChatGPT 套餐的电脑，就能收到写好的简报。",
       "kinds": {
@@ -16231,51 +16234,28 @@
       }
     },
     "ask": {
-      "label": "向你的大脑提问",
-      "placeholder": "就你留下的内容随便问…",
+      "label": "问问手册",
+      "question": "你的问题",
+      "placeholder": "问任何团队记下的内容…",
       "button": "提问",
-      "thinking": "正在读你的笔记…",
-      "sources": "来自这些笔记",
-      "none": "还没有笔记谈到这件事。留下相关笔记后再问一次。",
-      "noAi": "现在没有 AI 能回答。这些笔记与你的问题相符：",
-      "busy": "现在所有套餐都在忙。这些笔记与你的问题相符：",
-      "hint": "它只根据你和团队的笔记回答，并标出读到的出处。",
-      "cite": "笔记 {{n}}"
-    },
-    "map": {
-      "label": "你的大脑地图",
-      "empty": "笔记整理成主题、人物和项目后，地图就会亮起来。",
-      "legend": "每颗星是一个主题、一个人或一个项目。线条连接你的笔记共同提到的内容。",
-      "open": "查看相关笔记"
+      "thinking": "正在读手册…",
+      "pages": "来自这些页面",
+      "sources": "来自你的笔记",
+      "none": "手册和你的笔记中还没有提到这件事。",
+      "noAi": "现在没有 AI 能回答。这些与你的问题相符：",
+      "busy": "现在所有套餐都在忙。这些与你的问题相符：",
+      "hint": "只根据手册页面和你的笔记回答，并标明读到的出处。",
+      "cite": "来源 {{n}}"
     },
     "import": {
-      "title": "导入笔记",
-      "lead": "把其他应用里的笔记带过来。每个文件都会变成一条笔记，并自动整理。",
-      "source": {
-        "notion": "Notion",
-        "obsidian": "Obsidian",
-        "google_docs": "Google 文档",
-        "files": "文件"
-      },
       "how": {
         "notion": "在 Notion 中打开设置，选择以 Markdown 和 CSV 导出全部内容，然后在这里选择 .zip。",
-        "obsidian": "选择你的库文件夹，或它的 .zip。",
-        "google_docs": "把文档下载为 Word（.docx）或 HTML，或 Google Takeout 的 .zip，然后在这里选择。",
-        "files": "Markdown、文本、HTML 或 Word 文件，或它们的 .zip。"
+        "google_docs": "把文档下载为 Word（.docx）或 HTML，或 Google Takeout 的 .zip，然后在这里选择。"
       },
       "pickFiles": "选择文件",
-      "pickFolder": "选择文件夹",
       "picked_other": "已选择 {{count}} 个文件",
       "start": "导入",
-      "importing": "正在导入…",
-      "done_other": "已导入 {{count}} 条笔记",
-      "skipped_other": "{{count}} 个文件不是笔记",
-      "past": "你的导入",
-      "remove": "删除导入",
-      "removeTitle": "删除这次导入？",
-      "removeText_other": "它的 {{count}} 条笔记会从你的大脑中移除。",
-      "removed": "导入已删除",
-      "none": "还没有导入任何内容。"
+      "importing": "正在导入…"
     }
   },
   "errors": {
@@ -16289,7 +16269,8 @@
       "importEmpty": "这些文件里没有找到笔记。",
       "importTooLarge": "这些文件太大，无法一次导入。请分批导入。",
       "importBadZip": "这个 .zip 打不开。请重新导出后再试一次。",
-      "noAi": "这里的 AI 还不能回答。"
+      "noAi": "这里的 AI 还不能回答。",
+      "handbookWriter": "你不能在这里向手册添加页面。请改为只留给自己。"
     },
     "planMove": {
       "notPayer": "只有支付套餐的人可以移动它。",

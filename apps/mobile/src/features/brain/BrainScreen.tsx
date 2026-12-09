@@ -5,27 +5,25 @@ import {
   type BrainPeriod,
   type BrainTopic,
   citedParts,
-  constellation,
   keys,
   noteHost,
   noteLine,
-  topicKindKey,
   useAskBrain,
   useBrainBrief,
-  useBrainGraph,
   useBrainNotes,
   useCaptureNote,
   useDeleteNote,
-  useUpdateNote,
+  useMakePage,
 } from "@cyryx-orbit/client";
 import { relativeTime } from "@cyryx-orbit/client/lib/format";
+import { can } from "@cyryx-orbit/client/lib/permissions";
 import { useQueryClient } from "@tanstack/react-query";
 import { openBrowserAsync } from "expo-web-browser";
-import { useDeferredValue, useMemo, useState } from "react";
+import { useDeferredValue, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Linking, Pressable, RefreshControl, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Linking, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import Svg, { Circle, Line, Text as SvgText } from "react-native-svg";
+import { useOrg } from "@/providers/org";
 import {
   Button,
   Card,
@@ -42,57 +40,50 @@ import {
   useReducedMotion,
   useToast,
 } from "@/ui";
+import { router } from "@/ui/navigation";
 import { confirmAction } from "../settings/parts";
 import { LoadFailed } from "../shared/FirstUse";
 import { useColors, useErrorToast, useOrgId, usePullRefresh } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
 import { TextArea } from "../shared/TextArea";
 
-type Tab = "notes" | "ask" | "map";
+type Tab = "notes" | "ask";
 
-const STAR: Record<BrainTopic["kind"], string> = { topic: "#8fb0ff", person: "#ffc27a", project: "#7fe0b0" };
+const openPage = (slug: string) => router.push(`/wiki/${encodeURIComponent(slug)}`);
 
 /**
- * The Second Brain on the phone (ADR 0310): keep a note, the day's or the week's brief, the notes with their topics,
- * Ask with its sources, and the map of topics as stars. Imports stay on the web, where the files are.
+ * The Handbook as the team's second brain on the phone (ADR 0310, addendum of 2026-12-09): My notes (keep a note,
+ * the day's or the week's brief, my notes with their topics) and Ask the Handbook, with its pages and notes as
+ * sources. The map is the Handbook's own; imports stay on the web, where the files are.
  */
-export function BrainScreen() {
+export function BrainScreen({ initialTab = "notes" }: { initialTab?: Tab }) {
   const { t } = useTranslation();
-  const [tab, setTab] = useState<Tab>("notes");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [topic, setTopic] = useState<BrainTopic | null>(null);
   const orgId = useOrgId();
   const qc = useQueryClient();
   const pull = usePullRefresh(() => qc.invalidateQueries({ queryKey: keys.brain(orgId) }));
   return (
     <PushedLargeTitle
-      title={t("secondBrain.title")}
+      title={t(tab === "ask" ? "secondBrain.ask.label" : "secondBrain.notes.title")}
       grouped
       refreshControl={<RefreshControl refreshing={pull.refreshing} onRefresh={pull.onRefresh} />}
     >
       <View style={styles.in}>
-        <Text variant="subhead" tone="muted">
-          {t("secondBrain.subtitle")}
-        </Text>
         <Segmented
           wide
           value={tab}
           onChange={(key) => setTab(key as Tab)}
           items={[
-            { key: "notes", label: t("secondBrain.tabs.notes") },
-            { key: "ask", label: t("secondBrain.tabs.ask") },
-            { key: "map", label: t("secondBrain.tabs.map") },
+            { key: "notes", label: t("secondBrain.nav.notes") },
+            { key: "ask", label: t("secondBrain.nav.ask") },
           ]}
         />
+        <Text variant="subhead" tone="muted">
+          {t(tab === "ask" ? "secondBrain.ask.hint" : "secondBrain.notes.subtitle")}
+        </Text>
         {tab === "notes" && <NotesTab topic={topic} onTopic={setTopic} />}
         {tab === "ask" && <AskTab />}
-        {tab === "map" && (
-          <MapTab
-            onTopic={(picked) => {
-              setTopic(picked);
-              setTab("notes");
-            }}
-          />
-        )}
       </View>
     </PushedLargeTitle>
   );
@@ -103,7 +94,7 @@ function NotesTab({ topic, onTopic }: { topic: BrainTopic | null; onTopic: (topi
   const orgId = useOrgId();
   const [q, setQ] = useState("");
   const words = useDeferredValue(q.trim());
-  const notes = useBrainNotes(orgId, { q: words || undefined, topicId: topic?.id });
+  const notes = useBrainNotes(orgId, { q: words || undefined, scope: "personal", topicId: topic?.id });
   const list = notes.data?.pages.flatMap((p) => p.notes) ?? [];
   const [open, setOpen] = useState<string | null>(null);
   return (
@@ -175,8 +166,11 @@ function Capture() {
   const toast = useToast();
   const failed = useErrorToast();
   const capture = useCaptureNote(orgId);
+  const { org } = useOrg();
+  const writes = can(org, "edit_wiki");
   const [text, setText] = useState("");
-  const [scope, setScope] = useState<BrainNoteScope>("personal");
+  const [picked, setScope] = useState<BrainNoteScope>("personal");
+  const scope = writes ? picked : "personal";
   const keep = () => {
     const body = text.trim();
     if (!body || capture.isPending) return;
@@ -206,15 +200,21 @@ function Capture() {
       />
       <View style={styles.bar}>
         <View style={styles.grow}>
-          <Segmented
-            wide="fit"
-            value={scope}
-            onChange={(key) => setScope(key as BrainNoteScope)}
-            items={[
-              { key: "personal", label: t("secondBrain.scope.personal") },
-              { key: "team", label: t("secondBrain.scope.team") },
-            ]}
-          />
+          {writes ? (
+            <Segmented
+              wide="fit"
+              value={scope}
+              onChange={(key) => setScope(key as BrainNoteScope)}
+              items={[
+                { key: "personal", label: t("secondBrain.scope.personal") },
+                { key: "team", label: t("secondBrain.scope.team") },
+              ]}
+            />
+          ) : (
+            <Text variant="footnote" tone="muted">
+              {t("secondBrain.capture.onlyMine")}
+            </Text>
+          )}
         </View>
         <Button
           variant="primary"
@@ -225,6 +225,9 @@ function Capture() {
           onPress={keep}
         />
       </View>
+      <Text variant="footnote" tone="faint">
+        {t(scope === "team" ? "secondBrain.capture.tipTeam" : "secondBrain.capture.tip")}
+      </Text>
     </Card>
   );
 }
@@ -257,17 +260,31 @@ function Brief() {
         </Text>
       ) : (
         lines.map((line) => (
-          <View key={`${line.kind}-${line.text}-${line.notes.map((n) => n.id).join()}`} style={styles.briefLine}>
+          <View
+            key={`${line.kind}-${line.text}-${line.notes.map((n) => n.id).join()}-${line.pages.map((p) => p.slug).join()}`}
+            style={styles.briefLine}
+          >
             <Text variant="caption" tone="faint">
               {t(`secondBrain.brief.kinds.${line.kind}`)}
             </Text>
             <Text variant="body">
               {line.text ||
                 (line.kind === "new"
-                  ? t("secondBrain.brief.newPlain", { count: line.notes.length })
+                  ? line.notes.length
+                    ? t("secondBrain.brief.newPlain", { count: line.notes.length })
+                    : t("secondBrain.brief.pagesPlain", { count: line.pages.length })
                   : t("secondBrain.brief.backPlain"))}
               {line.notes.length > 0 && !line.text ? ` ${line.notes.map((n) => n.title).join(" · ")}` : ""}
             </Text>
+            {line.pages.length > 0 && (
+              <View style={styles.tags}>
+                {line.pages.map((page) => (
+                  <Pressable key={page.slug} accessibilityRole="link" onPress={() => openPage(page.slug)}>
+                    <Chip label={page.title} />
+                  </Pressable>
+                ))}
+              </View>
+            )}
           </View>
         ))
       )}
@@ -289,8 +306,10 @@ function NoteOpen({
   const c = useColors();
   const toast = useToast();
   const failed = useErrorToast();
-  const update = useUpdateNote(orgId);
+  const makePage = useMakePage(orgId);
   const remove = useDeleteNote(orgId);
+  const { org } = useOrg();
+  const writes = can(org, "edit_wiki");
   return (
     <Animated.View
       entering={useReducedMotion() ? undefined : FadeIn}
@@ -333,21 +352,21 @@ function NoteOpen({
             }}
           />
         ) : null}
-        {note.mine && (
+        {note.mine && note.scope === "personal" && writes && (
           <Button
             variant="secondary"
             size="sm"
-            label={t(note.scope === "team" ? "secondBrain.note.moveMine" : "secondBrain.note.moveTeam")}
-            loading={update.isPending}
+            label={t("secondBrain.note.makePage")}
+            loading={makePage.isPending}
             onPress={() =>
-              update.mutate(
-                { id: note.id, scope: note.scope === "team" ? "personal" : "team" },
+              makePage.mutate(
+                { noteId: note.id },
                 {
-                  onSuccess: () =>
-                    toast({
-                      title: t(note.scope === "team" ? "secondBrain.note.movedMine" : "secondBrain.note.movedTeam"),
-                      icon: "check",
-                    }),
+                  onSuccess: (page) => {
+                    onClose();
+                    toast({ title: t("secondBrain.note.madePage", { title: page.title }), icon: "check" });
+                    openPage(page.slug);
+                  },
                   onError: failed,
                 },
               )
@@ -388,6 +407,7 @@ function AskTab() {
   const orgId = useOrgId();
   const failed = useErrorToast();
   const ask = useAskBrain(orgId);
+  const reduced = useReducedMotion();
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState<BrainAnswer | null>(null);
   const send = () => {
@@ -395,6 +415,7 @@ function AskTab() {
     if (!words || ask.isPending) return;
     ask.mutate({ question: words }, { onSuccess: setAnswer, onError: failed });
   };
+  const pages = answer?.pages ?? [];
   const reason =
     answer?.reason === "nothing"
       ? t("secondBrain.ask.none")
@@ -427,7 +448,7 @@ function AskTab() {
         />
       </Card>
       {answer && !ask.isPending && (
-        <Animated.View entering={FadeIn}>
+        <Animated.View entering={reduced ? undefined : FadeIn}>
           {answer.answer ? (
             <Card style={styles.card}>
               <Text variant="body">
@@ -442,6 +463,23 @@ function AskTab() {
               {reason}
             </Text>
           ) : null}
+          {pages.length > 0 && (
+            <>
+              <GroupedHeader>{t("secondBrain.ask.pages")}</GroupedHeader>
+              <GroupedList>
+                {pages.map((page, i) => (
+                  <GroupedRow
+                    key={page.slug}
+                    label={`${i + 1}. ${page.title}`}
+                    labelLines={2}
+                    sub={page.excerpt || page.folder || t("wiki.root")}
+                    chevron
+                    onPress={() => openPage(page.slug)}
+                  />
+                ))}
+              </GroupedList>
+            </>
+          )}
           {answer.sources.length > 0 && (
             <>
               <GroupedHeader>{t("secondBrain.ask.sources")}</GroupedHeader>
@@ -449,7 +487,7 @@ function AskTab() {
                 {answer.sources.map((note, i) => (
                   <GroupedRow
                     key={note.id}
-                    label={`${i + 1}. ${note.title || t(`secondBrain.noteKind.${note.kind}`)}`}
+                    label={`${pages.length + i + 1}. ${note.title || t(`secondBrain.noteKind.${note.kind}`)}`}
                     labelLines={2}
                     sub={noteSub(t, note)}
                   />
@@ -459,96 +497,6 @@ function AskTab() {
           )}
         </Animated.View>
       )}
-    </>
-  );
-}
-
-function MapTab({ onTopic }: { onTopic: (topic: BrainTopic) => void }) {
-  const { t } = useTranslation();
-  const orgId = useOrgId();
-  const graph = useBrainGraph(orgId);
-  const { width } = useWindowDimensions();
-  const w = Math.max(280, width - 32);
-  const h = Math.round(w * 1.1);
-  const sky = useMemo(() => (graph.data ? constellation(graph.data, w, h) : null), [graph.data, w, h]);
-  if (graph.isLoading) return <SkeletonList rows={3} />;
-  if (graph.isError && !graph.data) return <LoadFailed onRetry={() => void graph.refetch()} />;
-  if (!sky || sky.stars.length === 0)
-    return (
-      <EmptyState
-        size="panel"
-        icon="sparkle"
-        title={t("secondBrain.map.label")}
-        subtitle={t("secondBrain.map.empty")}
-      />
-    );
-  return (
-    <>
-      <View style={[styles.sky, { width: w, height: h }]}>
-        <Svg width={w} height={h} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {sky.links.map((l) => (
-            <Line
-              key={`${l.from.topic.id}-${l.to.topic.id}`}
-              x1={l.from.x}
-              y1={l.from.y}
-              x2={l.to.x}
-              y2={l.to.y}
-              stroke="#9fb4ff"
-              strokeOpacity={0.3}
-              strokeWidth={0.6 + l.weight * 1.6}
-            />
-          ))}
-          {sky.stars.map((s) => (
-            <Circle
-              key={`g-${s.topic.id}`}
-              cx={s.x}
-              cy={s.y}
-              r={s.r * 2.2}
-              fill={STAR[s.topic.kind]}
-              fillOpacity={0.18}
-            />
-          ))}
-          {sky.stars.map((s) => (
-            <Circle
-              key={s.topic.id}
-              cx={s.x}
-              cy={s.y}
-              r={s.r}
-              fill={STAR[s.topic.kind]}
-              stroke="#ffffff"
-              strokeOpacity={0.7}
-            />
-          ))}
-          {sky.stars.map((s) => (
-            <SvgText
-              key={`t-${s.topic.id}`}
-              x={s.x}
-              y={s.y + s.r + 14}
-              fill="#e6ecff"
-              fontSize={12}
-              fontWeight="600"
-              textAnchor="middle"
-            >
-              {s.topic.name}
-            </SvgText>
-          ))}
-        </Svg>
-        {sky.stars.map((s) => (
-          <Pressable
-            key={`p-${s.topic.id}`}
-            accessibilityRole="button"
-            accessibilityLabel={`${s.topic.name}, ${t(topicKindKey(s.topic.kind))}, ${t("secondBrain.topics.notes", { count: s.topic.notes })}`}
-            onPress={() => {
-              haptics.selection();
-              onTopic(s.topic);
-            }}
-            style={[styles.starHit, { left: s.x - 22, top: s.y - 22 }]}
-          />
-        ))}
-      </View>
-      <Text variant="footnote" tone="muted">
-        {t("secondBrain.map.legend")}
-      </Text>
     </>
   );
 }
@@ -563,6 +511,4 @@ const styles = StyleSheet.create({
   open: { padding: 16, gap: 8 },
   tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   acts: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
-  sky: { borderRadius: 24, overflow: "hidden", backgroundColor: "#070b16", alignSelf: "center" },
-  starHit: { position: "absolute", width: 44, height: 44, borderRadius: 22 },
 });

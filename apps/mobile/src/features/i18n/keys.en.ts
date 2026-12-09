@@ -338,9 +338,9 @@ export const featureKeysEn = {
   },
   /** "Compartilhar com…": what another app shared (the system's share sheet), sent to one agent. */
   share: {
-    toBrain: "Keep in my Brain",
-    toBrainSub: "Words and links become a note, organized on its own",
-    keepBrain: "Keep in my Brain",
+    toBrain: "Keep in My notes",
+    toBrainSub: "Only you see it, in the Handbook's My notes",
+    keepBrain: "Keep in My notes",
     title: "Share",
     to: "To",
     line: "Add a line, if you like",

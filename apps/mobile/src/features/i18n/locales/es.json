@@ -323,9 +323,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "Guardar en mi Cerebro",
-    "toBrainSub": "Textos y enlaces se vuelven una nota, organizada sola",
-    "keepBrain": "Guardar en mi Cerebro",
+    "toBrain": "Guardar en Mis notas",
+    "toBrainSub": "Solo tú lo ves, en Mis notas del Manual",
+    "keepBrain": "Guardar en Mis notas",
     "title": "Compartir",
     "to": "Para",
     "line": "Escribe algo, si quieres",

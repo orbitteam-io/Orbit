@@ -78,8 +78,19 @@ export interface BrainGraph {
   notes: number;
 }
 
+/** A Handbook page an answer read. */
+export interface BrainPageSource {
+  slug: string;
+  title: string;
+  folder: string;
+  excerpt: string;
+  updatedAt: string;
+}
+
+/** The Handbook pages first, numbered [1]…, then the notes, numbered after them. */
 export interface BrainAnswer {
   answer: string | null;
+  pages: BrainPageSource[];
   sources: BrainNote[];
   used: number[];
   reason: "no_ai" | "busy" | "nothing" | null;
@@ -89,6 +100,8 @@ export interface BrainBriefLine {
   text: string;
   kind: "new" | "back" | "next";
   notes: { id: string; title: string }[];
+  /** Handbook pages the line speaks of. */
+  pages: { slug: string; title: string }[];
 }
 
 export interface BrainBrief {

@@ -5074,12 +5074,6 @@
   "contextMenu.saveToWiki": {
     "value": "Save to handbook"
   },
-  "contextMenu.saveToBrain": {
-    "value": "Save to Brain"
-  },
-  "contextMenu.brainSaved": {
-    "value": "Saved to your Brain"
-  },
   "contextMenu.pin": {
     "value": "Pin message"
   },
@@ -5848,12 +5842,6 @@
   "shell.more": {
     "value": "More"
   },
-  "shell.moreWhat.brain": {
-    "value": "Everything you keep, organized on its own"
-  },
-  "shell.moreWhat.brainPersonal": {
-    "value": "Everything you keep, organized on its own"
-  },
   "shell.moreWhat.waiting": {
     "value": "Everything waiting for your answer"
   },
@@ -6237,9 +6225,6 @@
   },
   "shell.taskManager": {
     "value": "Flight deck"
-  },
-  "shell.brain": {
-    "value": "Brain"
   },
   "shell.code": {
     "value": "Code"
@@ -31085,6 +31070,12 @@
   "wiki.legend.github": {
     "value": "GitHub"
   },
+  "wiki.legend.notion": {
+    "value": "Notion"
+  },
+  "wiki.legend.google_docs": {
+    "value": "Google Docs"
+  },
   "wiki.legend.files": {
     "value": "Imported"
   },
@@ -31108,6 +31099,12 @@
   },
   "wiki.from.files": {
     "value": "Imported"
+  },
+  "wiki.from.notion": {
+    "value": "From Notion"
+  },
+  "wiki.from.google_docs": {
+    "value": "From Google Docs"
   },
   "wiki.more": {
     "value": "More actions"
@@ -31658,6 +31655,12 @@
   "wiki.import.titleFrom.obsidian": {
     "value": "Import from Obsidian"
   },
+  "wiki.import.titleFrom.notion": {
+    "value": "Import from Notion"
+  },
+  "wiki.import.titleFrom.google_docs": {
+    "value": "Import from Google Docs"
+  },
   "wiki.import.titleFrom.github": {
     "value": "Import from GitHub"
   },
@@ -31673,11 +31676,23 @@
   "wiki.import.textFrom.files": {
     "value": "Markdown notes from any app: .md files, a folder or a .zip."
   },
+  "wiki.import.textFrom.notion": {
+    "value": "Your Notion export becomes pages, in its folders."
+  },
+  "wiki.import.textFrom.google_docs": {
+    "value": "Your docs become pages: Word, HTML or a Takeout .zip."
+  },
   "wiki.import.from": {
     "value": "Where to import from"
   },
   "wiki.import.source.obsidian": {
     "value": "Obsidian"
+  },
+  "wiki.import.source.notion": {
+    "value": "Notion"
+  },
+  "wiki.import.source.google_docs": {
+    "value": "Google Docs"
   },
   "wiki.import.source.github": {
     "value": "GitHub"
@@ -40935,23 +40950,11 @@
   "files.nav.place": {
     "value": "{{index}} of {{count}}"
   },
-  "secondBrain.title": {
-    "value": "Brain"
-  },
-  "secondBrain.subtitle": {
-    "value": "Keep anything. It organizes itself, and you can ask it."
-  },
-  "secondBrain.tabs.notes": {
-    "value": "Notes"
-  },
-  "secondBrain.tabs.ask": {
+  "secondBrain.nav.ask": {
     "value": "Ask"
   },
-  "secondBrain.tabs.map": {
-    "value": "Map"
-  },
-  "secondBrain.tabs.import": {
-    "value": "Import"
+  "secondBrain.nav.notes": {
+    "value": "My notes"
   },
   "secondBrain.capture.label": {
     "value": "New note"
@@ -40963,13 +40966,19 @@
     "value": "Keep"
   },
   "secondBrain.capture.saved": {
-    "value": "Kept in your Brain"
+    "value": "Kept in My notes"
   },
   "secondBrain.capture.savedTeam": {
-    "value": "Kept in the team's Brain"
+    "value": "Added to the Handbook's Inbox"
+  },
+  "secondBrain.capture.onlyMine": {
+    "value": "Only you see it"
   },
   "secondBrain.capture.tip": {
-    "value": "Save messages with … and Save to Brain, pages with the Orbit extension, and anything from your phone with Share."
+    "value": "Only you see it, in My notes. Save messages with … and pages with the Orbit extension."
+  },
+  "secondBrain.capture.tipTeam": {
+    "value": "It becomes a page in the Handbook's Inbox folder, and the agents read it."
   },
   "secondBrain.scope.label": {
     "value": "Who sees it"
@@ -40980,17 +40989,17 @@
   "secondBrain.scope.team": {
     "value": "Team"
   },
-  "secondBrain.scope.all": {
-    "value": "All"
-  },
-  "secondBrain.scope.mine": {
-    "value": "Only mine"
-  },
   "secondBrain.scope.teamBadge": {
     "value": "Team"
   },
+  "secondBrain.notes.title": {
+    "value": "My notes"
+  },
+  "secondBrain.notes.subtitle": {
+    "value": "What you keep for yourself. No agent reads it until you make it a Handbook page."
+  },
   "secondBrain.search": {
-    "value": "Search your notes"
+    "value": "Search my notes"
   },
   "secondBrain.filterTopic": {
     "value": "About {{name}}"
@@ -40999,10 +41008,10 @@
     "value": "Show every note"
   },
   "secondBrain.empty.title": {
-    "value": "Your Brain is empty"
+    "value": "No notes yet"
   },
   "secondBrain.empty.text": {
-    "value": "Keep your first note above, or import notes from Notion, Obsidian or Google Docs."
+    "value": "Keep your first note above. When the team should know it, make it a Handbook page."
   },
   "secondBrain.noMatch": {
     "value": "No note matches."
@@ -41086,22 +41095,19 @@
     "value": "Delete this note?"
   },
   "secondBrain.note.deleteText": {
-    "value": "It leaves your Brain for good."
+    "value": "It's gone for good."
   },
   "secondBrain.note.deleted": {
     "value": "Note deleted"
   },
-  "secondBrain.note.moveTeam": {
-    "value": "Share with the team"
+  "secondBrain.note.makePage": {
+    "value": "Make it a Handbook page"
   },
-  "secondBrain.note.moveMine": {
-    "value": "Keep only for me"
+  "secondBrain.note.madePage": {
+    "value": "“{{title}}” is now a Handbook page"
   },
-  "secondBrain.note.movedTeam": {
-    "value": "Shared with the team"
-  },
-  "secondBrain.note.movedMine": {
-    "value": "Now only yours"
+  "secondBrain.note.privateHint": {
+    "value": "Only you see this note. Make it a Handbook page so the team and its agents read it."
   },
   "secondBrain.note.openLink": {
     "value": "Open link"
@@ -41133,15 +41139,6 @@
   "secondBrain.topics.empty": {
     "value": "Topics, people and projects show up here as your notes are organized."
   },
-  "secondBrain.topics.notes": {
-    "value": {
-      "one": "{{count}} note",
-      "other": "{{count}} notes"
-    }
-  },
-  "secondBrain.topics.related": {
-    "value": "Linked to"
-  },
   "secondBrain.brief.label": {
     "value": "Brief"
   },
@@ -41155,12 +41152,18 @@
     "value": "Write again"
   },
   "secondBrain.brief.empty": {
-    "value": "Nothing kept yet. What you keep shows up here."
+    "value": "Nothing new yet. What you keep and what changes in the Handbook show up here."
   },
   "secondBrain.brief.newPlain": {
     "value": {
       "one": "You kept {{count}} note:",
       "other": "You kept {{count}} notes:"
+    }
+  },
+  "secondBrain.brief.pagesPlain": {
+    "value": {
+      "one": "{{count}} Handbook page changed:",
+      "other": "{{count}} Handbook pages changed:"
     }
   },
   "secondBrain.brief.backPlain": {
@@ -41179,82 +41182,49 @@
     "value": "Next"
   },
   "secondBrain.ask.label": {
-    "value": "Ask your Brain"
+    "value": "Ask the Handbook"
+  },
+  "secondBrain.ask.question": {
+    "value": "Your question"
   },
   "secondBrain.ask.placeholder": {
-    "value": "Ask anything about what you kept…"
+    "value": "Ask anything the team wrote down…"
   },
   "secondBrain.ask.button": {
     "value": "Ask"
   },
   "secondBrain.ask.thinking": {
-    "value": "Reading your notes…"
+    "value": "Reading the Handbook…"
+  },
+  "secondBrain.ask.pages": {
+    "value": "From these pages"
   },
   "secondBrain.ask.sources": {
-    "value": "From these notes"
+    "value": "From your notes"
   },
   "secondBrain.ask.none": {
-    "value": "No note speaks of this yet. Keep notes about it and ask again."
+    "value": "Nothing in the Handbook or your notes speaks of this yet."
   },
   "secondBrain.ask.noAi": {
-    "value": "No AI can answer now. These notes match your question:"
+    "value": "No AI can answer now. These match your question:"
   },
   "secondBrain.ask.busy": {
-    "value": "Every plan is busy now. These notes match your question:"
+    "value": "Every plan is busy now. These match your question:"
   },
   "secondBrain.ask.hint": {
-    "value": "It answers only from your notes and the team's, and shows where it read it."
+    "value": "It answers only from the Handbook's pages and your notes, and shows where it read it."
   },
   "secondBrain.ask.cite": {
-    "value": "Note {{n}}"
-  },
-  "secondBrain.map.label": {
-    "value": "Map of your Brain"
-  },
-  "secondBrain.map.empty": {
-    "value": "The map lights up as your notes are organized into topics, people and projects."
-  },
-  "secondBrain.map.legend": {
-    "value": "Each star is a topic, a person or a project. Lines join the ones your notes share."
-  },
-  "secondBrain.map.open": {
-    "value": "Show its notes"
-  },
-  "secondBrain.import.title": {
-    "value": "Import notes"
-  },
-  "secondBrain.import.lead": {
-    "value": "Bring your notes from another app. Each file becomes a note and is organized on its own."
-  },
-  "secondBrain.import.source.notion": {
-    "value": "Notion"
-  },
-  "secondBrain.import.source.obsidian": {
-    "value": "Obsidian"
-  },
-  "secondBrain.import.source.google_docs": {
-    "value": "Google Docs"
-  },
-  "secondBrain.import.source.files": {
-    "value": "Files"
+    "value": "Source {{n}}"
   },
   "secondBrain.import.how.notion": {
     "value": "In Notion, open Settings, choose Export all workspace content as Markdown & CSV, then pick the .zip here."
   },
-  "secondBrain.import.how.obsidian": {
-    "value": "Pick your vault's folder, or a .zip of it."
-  },
   "secondBrain.import.how.google_docs": {
     "value": "Download your docs as Word (.docx) or HTML, or a Google Takeout .zip, then pick them here."
   },
-  "secondBrain.import.how.files": {
-    "value": "Markdown, text, HTML or Word files, or a .zip of them."
-  },
   "secondBrain.import.pickFiles": {
     "value": "Pick files"
-  },
-  "secondBrain.import.pickFolder": {
-    "value": "Pick a folder"
   },
   "secondBrain.import.picked": {
     "value": {
@@ -41267,39 +41237,6 @@
   },
   "secondBrain.import.importing": {
     "value": "Importing…"
-  },
-  "secondBrain.import.done": {
-    "value": {
-      "one": "Imported {{count}} note",
-      "other": "Imported {{count}} notes"
-    }
-  },
-  "secondBrain.import.skipped": {
-    "value": {
-      "one": "{{count}} file wasn't a note",
-      "other": "{{count}} files weren't notes"
-    }
-  },
-  "secondBrain.import.past": {
-    "value": "Your imports"
-  },
-  "secondBrain.import.remove": {
-    "value": "Delete import"
-  },
-  "secondBrain.import.removeTitle": {
-    "value": "Delete this import?"
-  },
-  "secondBrain.import.removeText": {
-    "value": {
-      "one": "Its {{count}} note leaves your Brain.",
-      "other": "Its {{count}} notes leave your Brain."
-    }
-  },
-  "secondBrain.import.removed": {
-    "value": "Import deleted"
-  },
-  "secondBrain.import.none": {
-    "value": "Nothing imported yet."
   },
   "errors.secondBrain.empty": {
     "value": "Write something or paste a link first."
@@ -41330,6 +41267,9 @@
   },
   "errors.secondBrain.noAi": {
     "value": "The AI can't answer here yet."
+  },
+  "errors.secondBrain.handbookWriter": {
+    "value": "You can't add pages to the Handbook here. Keep it only for you instead."
   },
   "errors.planMove.notPayer": {
     "value": "Only the person who pays for the plan can move it."

@@ -6,6 +6,7 @@ import {
   brainGraph,
   captureMessage,
   captureNote,
+  createWikiPage,
   deleteImport,
   deleteNote,
   frontMatter,
@@ -15,6 +16,7 @@ import {
   listImports,
   listNotes,
   listTopics,
+  makePage,
   notionName,
   organizeNote,
   ownTopicsOf,
@@ -253,5 +255,114 @@ describe("Second Brain: imports", () => {
       .from(schema.brainTopics)
       .where(and(eq(schema.brainTopics.orgId, f.org.id)));
     expect(left).toEqual([]);
+  });
+});
+
+describe("the Handbook is the team's second brain (ADR 0310, addendum of 2026-12-09)", () => {
+  test("a team note, once organized, becomes a Handbook page in the Inbox with its topics as tags", async () => {
+    f = await setup({
+      reply: answering({
+        title: "Launch on Friday",
+        summary: "The launch moves to Friday.",
+        topics: [{ name: "Launch", kind: "project" }],
+      }),
+    });
+    const note = await captureNote(deps(), f.owner.id, f.org.id, {
+      via: "app",
+      scope: "team",
+      body: "We launch on Friday, not Thursday #release",
+    });
+    expect(await organizeNote(f.context, { orgId: f.org.id, noteId: note.id })).toBe("published");
+    const [page] = await f.db.select().from(schema.wikiPages).where(eq(schema.wikiPages.orgId, f.org.id));
+    expect(page).toMatchObject({ title: "Launch on Friday", folder: "Inbox" });
+    expect(page?.body).toContain("We launch on Friday, not Thursday");
+    expect([...(page?.tags ?? [])].sort()).toEqual(["launch", "release"]);
+    // The note became the page: it is no note any more, and its topics went with it.
+    expect((await listNotes(deps(), f.owner.id, f.org.id)).notes).toEqual([]);
+    expect(await f.db.select().from(schema.brainTopics)).toEqual([]);
+  });
+
+  test("a personal note stays a note until its owner makes it a page; who can't edit the Handbook keeps notes for themselves", async () => {
+    f = await setup();
+    await f.db.update(schema.providerCredentials).set({ revokedAt: new Date() });
+    const note = await captureNote(deps(), f.owner.id, f.org.id, { via: "app", body: "Refund rule: 30 days #support" });
+    expect(await organizeNote(f.context, { orgId: f.org.id, noteId: note.id })).toBe("plain");
+    expect(await f.db.select().from(schema.wikiPages)).toEqual([]);
+    const bianca = await addMember(f.db, f.org.id, "member", "Bianca");
+    await expect(makePage(deps(), bianca.id, f.org.id, note.id)).rejects.toThrow();
+    const page = await makePage(deps(), f.owner.id, f.org.id, note.id, "Support");
+    expect(page.title).toBe("Refund rule: 30 days support");
+    const [row] = await f.db.select().from(schema.wikiPages).where(eq(schema.wikiPages.slug, page.slug));
+    expect(row).toMatchObject({ folder: "Support", tags: ["support"] });
+    expect((await listNotes(deps(), f.owner.id, f.org.id)).notes).toEqual([]);
+
+    const [everyone] = await f.db
+      .select()
+      .from(schema.orgRoles)
+      .where(and(eq(schema.orgRoles.orgId, f.org.id), eq(schema.orgRoles.kind, "everyone")));
+    await f.db
+      .update(schema.orgRoles)
+      .set({ permissions: (everyone?.permissions ?? []).filter((k) => k !== "edit_wiki") })
+      .where(eq(schema.orgRoles.id, everyone?.id ?? ""));
+    await expect(
+      captureNote(deps(), bianca.id, f.org.id, { via: "app", scope: "team", body: "For everyone" }),
+    ).rejects.toMatchObject({ code: "brain.handbook_writer" });
+    expect(await captureNote(deps(), bianca.id, f.org.id, { via: "app", body: "Just for me" })).toMatchObject({
+      scope: "personal",
+    });
+  });
+
+  test("asking reads the Handbook pages first, then my notes, numbered as the answer cites them", async () => {
+    f = await setup({ reply: answering({ answer: "Refunds take 30 days [1]; Ana asked for 45 [2].", used: [1, 2] }) });
+    await createWikiPage(deps(), { type: "person", userId: f.owner.id }, f.org.id, {
+      title: "Refund policy",
+      body: "Refunds are accepted for 30 days after purchase.",
+    });
+    await captureNote(deps(), f.owner.id, f.org.id, { via: "app", body: "Ana asked for refunds of 45 days" });
+    const out = await askBrain(f.context, f.owner.id, f.org.id, { question: "How many days for refunds?" });
+    expect(out.pages.map((p) => p.title)).toEqual(["Refund policy"]);
+    expect(out.sources.map((s) => s.title)).toEqual(["Ana asked for refunds of 45 days"]);
+    expect(out.used).toEqual([1, 2]);
+    const prompt = JSON.stringify(f.provider.calls.at(-1)?.request);
+    expect(prompt).toContain("[1] Handbook page: Refund policy");
+    expect(prompt).toContain("[2] Note: Ana asked for refunds of 45 days");
+  });
+
+  test("the brief names the Handbook pages that changed, as links", async () => {
+    const now = new Date();
+    f = await setup({
+      reply: answering({ lines: [{ text: "The refund policy changed.", kind: "new", notes: [1] }] }),
+    });
+    await createWikiPage(deps(), { type: "person", userId: f.owner.id }, f.org.id, {
+      title: "Refund policy",
+      body: "30 days.",
+    });
+    const brief = await getBrief({ ...f.context, now: () => now }, f.owner.id, f.org.id, { period: "day" });
+    expect(brief.lines[0]).toMatchObject({ text: "The refund policy changed.", notes: [] });
+    expect(brief.lines[0]?.pages.map((p) => p.title)).toEqual(["Refund policy"]);
+  });
+
+  test("an import for the team lands as Handbook pages under its name; deleting it sends them to the trash", async () => {
+    f = await setup();
+    const done = await importNotes(deps(), f.owner.id, f.org.id, {
+      source: "notion",
+      name: "Notion",
+      scope: "team",
+      files: [
+        { name: "Sales/Playbook 0123456789abcdef0123456789abcdef.md", bytes: enc("# Playbook\nCall first #sales") },
+        { name: "Ideas.md", bytes: enc("More ideas") },
+      ],
+    });
+    expect(done).toMatchObject({ source: "notion", scope: "team", notes: 2 });
+    const pages = await f.db.select().from(schema.wikiPages).where(eq(schema.wikiPages.orgId, f.org.id));
+    expect(pages.map((p) => [p.folder, p.title]).sort()).toEqual([
+      ["Notion", "Ideas"],
+      ["Notion/Sales", "Playbook"],
+    ]);
+    expect((await listNotes(deps(), f.owner.id, f.org.id)).notes).toEqual([]);
+    await deleteImport(deps(), f.owner.id, f.org.id, done.id);
+    const after = await f.db.select().from(schema.wikiPages).where(eq(schema.wikiPages.orgId, f.org.id));
+    expect(after.every((p) => p.deletedAt !== null)).toBe(true);
+    expect(await listImports(deps(), f.owner.id, f.org.id)).toEqual([]);
   });
 });

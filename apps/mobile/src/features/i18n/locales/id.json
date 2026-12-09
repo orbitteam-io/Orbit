@@ -303,9 +303,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "Simpan di Otak saya",
-    "toBrainSub": "Teks dan tautan jadi catatan, tertata sendiri",
-    "keepBrain": "Simpan di Otak saya",
+    "toBrain": "Simpan di Catatanku",
+    "toBrainSub": "Hanya kamu yang melihatnya, di Catatanku dalam Buku panduan",
+    "keepBrain": "Simpan di Catatanku",
     "title": "Bagikan",
     "to": "Kepada",
     "line": "Tambahkan pesan, kalau mau",

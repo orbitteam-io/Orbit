@@ -313,9 +313,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "In meinem Gehirn behalten",
-    "toBrainSub": "Texte und Links werden eine Notiz, von selbst geordnet",
-    "keepBrain": "In meinem Gehirn behalten",
+    "toBrain": "In Meine Notizen behalten",
+    "toBrainSub": "Nur du siehst es, in Meine Notizen des Handbuchs",
+    "keepBrain": "In Meine Notizen behalten",
     "title": "Teilen",
     "to": "An",
     "line": "Schreib etwas dazu, wenn du magst",

@@ -5,7 +5,9 @@ import { cutText } from "../format";
 import { docxToMarkdown } from "../office/docx-html";
 import { requireActiveMembership } from "../organizations";
 import { enqueue } from "../outbox";
+import { deleteWikiPages, importWikiPages, WIKI_IMPORT_MAX_NOTES, type WikiDeps } from "../wiki";
 import { readZip } from "../zip";
+import { requireHandbookWriter } from "./handbook";
 import {
   BRAIN_BODY_MAX,
   BRAIN_ORGANIZE_JOB,
@@ -178,15 +180,17 @@ const importView = (row: typeof brainImports.$inferSelect): BrainImportView => (
 });
 
 export async function importNotes(
-  deps: BrainDeps,
+  deps: BrainDeps & { wiki?: WikiDeps },
   userId: string,
   orgId: string,
   input: { source: BrainImportSource; name: string; scope: BrainNoteScope; files: ImportFile[] },
 ): Promise<BrainImportView> {
   await requireActiveMembership(deps.db, userId, orgId);
+  if (input.scope === "team") await requireHandbookWriter(deps.db, userId, orgId);
   if (input.files.length === 0) throw new ValidationError("Pick files to import", "brain.import_empty");
   const parsed = await parseImport(input.files);
   if (parsed.notes.length === 0) throw new ValidationError("No notes were found in these files", "brain.import_empty");
+  if (input.scope === "team") return importToHandbook(deps, userId, orgId, input, parsed);
   const row = await deps.db.transaction(async (tx) => {
     const [made] = await tx
       .insert(brainImports)
@@ -238,6 +242,60 @@ export async function importNotes(
   return importView(row);
 }
 
+/**
+ * An import for the team lands in the Handbook (ADR 0310, addendum of 2026-12-09): each note a page under a folder
+ * named for the import, its own folders kept below it, its #tags as the page's tags. The import's row keeps the count
+ * and is the handle that deletes its pages together.
+ */
+async function importToHandbook(
+  deps: BrainDeps & { wiki?: WikiDeps },
+  userId: string,
+  orgId: string,
+  input: { source: BrainImportSource; name: string },
+  parsed: { notes: ParsedNote[]; skipped: number },
+): Promise<BrainImportView> {
+  const name = cutText(input.name.trim() || HANDBOOK_SOURCE_NAME[input.source], 200);
+  const [made] = await deps.db
+    .insert(brainImports)
+    .values({ orgId, userId, source: input.source, name, scope: "team", notes: 0, skipped: parsed.skipped })
+    .returning();
+  if (!made) throw new Error("import not written");
+  const wiki = deps.wiki ?? { db: deps.db, pubsub: deps.pubsub };
+  let pages = 0;
+  let failed = 0;
+  for (let i = 0; i < parsed.notes.length; i += WIKI_IMPORT_MAX_NOTES) {
+    const batch = parsed.notes.slice(i, i + WIKI_IMPORT_MAX_NOTES);
+    const done = await importWikiPages(wiki, userId, orgId, {
+      source: { type: input.source, name },
+      notes: batch.map((n) => ({
+        title: n.title,
+        folder: n.path.split("/").slice(0, -1).map(notionName).join("/"),
+        body: n.body,
+        tags: n.topics,
+      })),
+      folder: name,
+      onConflict: "keep_both",
+      importId: made.id,
+    });
+    pages += done.created.length;
+    failed += done.failed.length + done.skipped.length;
+  }
+  const [row] = await deps.db
+    .update(brainImports)
+    .set({ notes: pages, skipped: parsed.skipped + failed })
+    .where(eq(brainImports.id, made.id))
+    .returning();
+  return importView(row ?? made);
+}
+
+/** An import's folder name in the Handbook when it has no name of its own. */
+const HANDBOOK_SOURCE_NAME: Record<BrainImportSource, string> = {
+  notion: "Notion",
+  obsidian: "Obsidian",
+  google_docs: "Google Docs",
+  files: "Files",
+};
+
 export async function listImports(deps: BrainDeps, userId: string, orgId: string): Promise<BrainImportView[]> {
   await requireActiveMembership(deps.db, userId, orgId);
   const rows = await deps.db
@@ -249,7 +307,12 @@ export async function listImports(deps: BrainDeps, userId: string, orgId: string
 }
 
 /** Deletes an import and every note it brought (only who imported it). */
-export async function deleteImport(deps: BrainDeps, userId: string, orgId: string, importId: string): Promise<void> {
+export async function deleteImport(
+  deps: BrainDeps & { wiki?: WikiDeps },
+  userId: string,
+  orgId: string,
+  importId: string,
+): Promise<void> {
   await requireActiveMembership(deps.db, userId, orgId);
   const [row] = await deps.db
     .select()
@@ -257,6 +320,12 @@ export async function deleteImport(deps: BrainDeps, userId: string, orgId: strin
     .where(and(eq(brainImports.orgId, orgId), eq(brainImports.id, importId)));
   if (!row) throw new NotFoundError("Import not found", "brain.import_not_found");
   if (row.userId !== userId) throw new ForbiddenError("Only who imported it deletes it", "brain.not_yours");
+  if (row.scope === "team") {
+    // Its pages go to the Handbook's trash together, where they can be brought back for a while.
+    await deleteWikiPages(deps.wiki ?? { db: deps.db, pubsub: deps.pubsub }, userId, orgId, { importId });
+    await deps.db.delete(brainImports).where(eq(brainImports.id, importId));
+    return;
+  }
   await deps.db.transaction(async (tx) => {
     await tx.delete(brainNotes).where(and(eq(brainNotes.orgId, orgId), eq(brainNotes.importId, importId)));
     await tx.delete(brainImports).where(eq(brainImports.id, importId));

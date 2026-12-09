@@ -1,6 +1,7 @@
 /*
- * The Second Brain (ADR 0310): keep, the brief, the notes with their topics beside them, the answer with its sources,
- * the constellation and the import. Tokens only; the sky's stars twinkle only for who did not turn motion off.
+ * The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): keep, the brief, my notes with their
+ * topics beside them and the answer with its sources. Tokens only; the thinking line breathes only for who did not turn
+ * motion off.
  */
 
 .brain__notes {
@@ -15,6 +16,19 @@
   flex-direction: column;
   gap: var(--space-4);
   min-width: 0;
+}
+
+.brain__view {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.brain__home {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
 }
 
 /* Keep */
@@ -106,6 +120,11 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+.brain__ref--page {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
 .brain__ref:hover {
   text-decoration-color: currentColor;
 }
@@ -120,10 +139,6 @@ html:not([data-pointer]) .brain__ref:focus-visible {
   color: var(--muted);
   font-size: var(--text-sm);
 }
-.brain__lead {
-  margin: 0;
-  color: var(--ink2);
-}
 .brain__filter {
   display: flex;
   align-items: center;
@@ -132,8 +147,7 @@ html:not([data-pointer]) .brain__ref:focus-visible {
 
 /* The notes */
 .brain__list,
-.brain__sources,
-.brain__imports {
+.brain__sources {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -201,16 +215,6 @@ html:not([data-pointer]) .brain__row:focus-visible {
   font-size: var(--text-xs);
   line-height: 20px;
 }
-.brain__tag--button {
-  border: 1px solid var(--line);
-  font: inherit;
-  font-size: var(--text-xs);
-  cursor: pointer;
-}
-.brain__tag--button:hover {
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
 .brain__more {
   align-self: center;
 }
@@ -262,10 +266,6 @@ html:not([data-pointer]) .brain__topic:focus-visible {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.brain__topic-scope {
-  color: var(--faint);
-  font-size: var(--text-xs);
 }
 .brain__topic-count {
   color: var(--faint);
@@ -348,180 +348,6 @@ html:not([data-pointer]) .brain__cite:focus-visible {
   animation: brain-breathe 1.6s ease-in-out infinite;
 }
 
-/* The constellation */
-.brain__map {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
-}
-.brain__sky {
-  width: 100%;
-  height: auto;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-xl);
-  background:
-    radial-gradient(80% 90% at 30% 20%, color-mix(in oklab, var(--info) 18%, transparent), transparent 70%),
-    radial-gradient(70% 80% at 80% 90%, color-mix(in oklab, var(--agent) 14%, transparent), transparent 70%), #070b16;
-}
-[data-theme="light"] .brain__sky {
-  background:
-    radial-gradient(80% 90% at 30% 20%, color-mix(in oklab, var(--info) 22%, transparent), transparent 70%),
-    radial-gradient(70% 80% at 80% 90%, color-mix(in oklab, var(--agent) 16%, transparent), transparent 70%), #0d1428;
-}
-.brain__sky-link {
-  stroke: #9fb4ff;
-  stroke-opacity: 0.22;
-  transition: stroke-opacity 0.2s ease;
-}
-.brain__sky-link[data-lit="true"] {
-  stroke-opacity: 0.5;
-}
-.brain__star,
-.brain__star--topic {
-  --star: #8fb0ff;
-  transition: opacity 0.2s ease;
-}
-.brain__star--person {
-  --star: #ffc27a;
-}
-.brain__star--project {
-  --star: #7fe0b0;
-}
-.brain__star[data-lit="false"] {
-  opacity: 0.28;
-}
-.brain__star-glow {
-  opacity: 0.55;
-  fill: var(--star);
-  fill-opacity: 0.3;
-  filter: blur(4px);
-}
-.brain__star-core {
-  fill: var(--star);
-  stroke: #ffffff;
-  stroke-opacity: 0.7;
-  stroke-width: 1;
-}
-.brain__star-name {
-  fill: #e6ecff;
-  font-size: 12px;
-  font-weight: 600;
-  paint-order: stroke;
-  stroke: #070b16;
-  stroke-width: 3px;
-  stroke-opacity: 0.7;
-  pointer-events: none;
-}
-.brain__sky-wrap {
-  position: relative;
-}
-.brain__star-btn {
-  position: absolute;
-  translate: -50% -50%;
-  padding: 0;
-  border: 0;
-  border-radius: var(--radius-full);
-  background: transparent;
-  cursor: pointer;
-}
-html:not([data-pointer]) .brain__star-btn:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-.brain__legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-.brain__legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-.brain__legend-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: var(--radius-full);
-  background: var(--star);
-  box-shadow: 0 0 8px var(--star);
-}
-
-/* Import */
-.brain__import {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  margin-top: var(--space-4);
-}
-.brain__sources-pick {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: var(--space-3);
-}
-.brain__source-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--raised);
-  color: inherit;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-.brain__source-card:hover {
-  border-color: var(--line-strong);
-}
-.brain__source-card[data-on="true"] {
-  border-color: var(--info);
-  background: var(--chosen-bg);
-  box-shadow: var(--chosen-shadow);
-}
-html:not([data-pointer]) .brain__source-card:has(input:focus-visible) {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-.brain__source-name {
-  color: var(--ink);
-  font-weight: 600;
-}
-.brain__source-how {
-  color: var(--muted);
-  font-size: var(--text-sm);
-}
-.brain__import-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-}
-.brain__import-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  padding: var(--row-py) var(--space-3);
-  border-radius: var(--radius-md);
-}
-.brain__import-row:hover {
-  background: var(--sunken);
-}
-.brain__import-name {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  color: var(--ink);
-}
-
 /* A note */
 .brain__read,
 .brain__edit {
@@ -546,24 +372,9 @@ html:not([data-pointer]) .brain__source-card:has(input:focus-visible) {
   gap: var(--space-4);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .brain__star-glow {
-    animation: brain-twinkle 4s ease-in-out infinite;
-    animation-delay: inherit;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   .brain__thinking {
     animation: none;
-  }
-}
-@keyframes brain-twinkle {
-  0%,
-  100% {
-    opacity: 0.45;
-  }
-  50% {
-    opacity: 0.8;
   }
 }
 @keyframes brain-breathe {

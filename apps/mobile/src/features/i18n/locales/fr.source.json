@@ -729,13 +729,13 @@
     "value": "+{{count}}"
   },
   "share.toBrain": {
-    "value": "Keep in my Brain"
+    "value": "Keep in My notes"
   },
   "share.toBrainSub": {
-    "value": "Words and links become a note, organized on its own"
+    "value": "Only you see it, in the Handbook's My notes"
   },
   "share.keepBrain": {
-    "value": "Keep in my Brain"
+    "value": "Keep in My notes"
   },
   "share.title": {
     "value": "Share"

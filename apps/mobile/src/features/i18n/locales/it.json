@@ -323,9 +323,9 @@
     "more": "+{{count}}"
   },
   "share": {
-    "toBrain": "Tieni nel mio Cervello",
-    "toBrainSub": "Testi e link diventano una nota, ordinata da sola",
-    "keepBrain": "Tieni nel mio Cervello",
+    "toBrain": "Tieni in Le mie note",
+    "toBrainSub": "Lo vedi solo tu, in Le mie note del Manuale",
+    "keepBrain": "Tieni in Le mie note",
     "title": "Condividi",
     "to": "A chi",
     "line": "Scrivi qualcosa, se vuoi",

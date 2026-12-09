@@ -368,6 +368,24 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
         )
       ) : home ? (
         <Animated.View key="home" {...fade}>
+          {/* The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): ask it, and my own notes. */}
+          <ListRow
+            leading={<Tile icon="sparkle" size={ROW_TILE} />}
+            title={t("secondBrain.ask.label")}
+            sub={t("secondBrain.ask.hint")}
+            subLines={2}
+            chevron
+            onPress={() => router.push({ pathname: "/wiki-brain", params: { tab: "ask" } })}
+          />
+          <ListRow
+            divider
+            leading={<Tile icon="note" size={ROW_TILE} />}
+            title={t("secondBrain.notes.title")}
+            sub={t("secondBrain.notes.subtitle")}
+            subLines={2}
+            chevron
+            onPress={() => router.push({ pathname: "/wiki-brain", params: { tab: "notes" } })}
+          />
           {hasMap && map && sky && star ? (
             <>
               <SectionHeader
