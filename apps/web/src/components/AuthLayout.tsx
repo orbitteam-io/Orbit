@@ -61,7 +61,7 @@ export function AuthFrame({
       {host && languages && <HostAccent accent={host.accent} />}
       <main className="auth__col">
         {!host && (
-          <div className="auth__hero" aria-hidden="true">
+          <div className="auth__hero">
             <Logo size={44} className="auth__crown" />
             <b>{t("auth.sky.title")}</b>
             <span>{t("auth.sky.text")}</span>

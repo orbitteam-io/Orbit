@@ -607,7 +607,7 @@ describe("Configurações do workspace", () => {
     expect(document.body.textContent).not.toMatch(/gyro|typesafe/i);
   });
 
-  test("on the Cloud, Gyro is named only in who picks the agents: no card, no TypeSafe", async () => {
+  test("on the Cloud, the quick AI is named only in who picks the agents: no card, no TypeSafe", async () => {
     const state = seedState({
       aiStatus: {
         any: true,

@@ -236,6 +236,26 @@ describe("propose_agent", () => {
     );
   });
 
+  test("a new agent never takes a teammate's name; a deleted one's name is free again", async () => {
+    f = await setup();
+    const alya = await createAgent(
+      f.db,
+      f.owner.id,
+      f.org.id,
+      { name: "Alya", handle: "alya", role: "Designer", instructions: "Desenha." },
+      NEW_AGENT_DEFAULTS,
+    );
+    const ctx = await runFor(f, f.owner.id, "cria outra Alya para revisar textos");
+    const same = await propose(f, ctx, { ...ALYA, name: " alya ", handle: "alya-2", role: "Revisora", also_new: true });
+    expect(same.isError).toBe(true);
+    expect(same.content).toBe(
+      "Nothing was posted: Alya already works here (Designer). Propose it again with a name no agent here has.",
+    );
+    await f.db.update(schema.agents).set({ deletedAt: new Date() }).where(eq(schema.agents.id, alya.id));
+    const again = await propose(f, ctx, { ...ALYA, handle: "alya-2", role: "Revisora", also_new: true });
+    expect(again.content).toStartWith("Posted the proposal of Alya");
+  });
+
   test("starting over: an agent the person asked to remove doesn't stop the one that replaces it", async () => {
     f = await setup();
     await createAgent(
@@ -795,10 +815,14 @@ describe("one request, one card: channels, mailboxes and a routine", () => {
     const github = await connect(f, "github", "GitHub");
     await mailbox(f, f.owner.id, "ana@acme.com");
     const ctx = await runFor(f, f.owner.id, "cria um agente que lê meus emails");
-    // The same agent on each card, on purpose: each is decided by someone else.
+    // The same agent on each card, on purpose: each is decided by someone else. Each its own name, since a new agent
+    // never takes a teammate's.
+    let cards = 0;
     const card = async () => {
+      cards += 1;
       const out = await propose(f, ctx, {
         ...COSMO,
+        name: `${COSMO.name} ${cards}`,
         handle: `cosmo-${crypto.randomUUID().slice(0, 4)}`,
         channels: ["general"],
         access: [

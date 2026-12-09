@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
+import { FLYBY_DEFAULT_CAP } from "@cyryx-orbit/engine";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -14,8 +15,12 @@ test("an agent's goals and fly-bys over the API (ADR 0276)", async () => {
   const api = (path: string, init?: Parameters<typeof owner>[1]) =>
     owner(`/api/app/organizations/${orgId}/agents/${agentId}${path}`, init);
 
-  // New fly-bys start at 2 a day, kept for people's own work on a plan (FLYBY_DEFAULT_CAP).
-  expect(await (await api("/flyby")).json()).toMatchObject({ on: false, cadence: "thrice", cap: 2, canManage: true });
+  expect(await (await api("/flyby")).json()).toMatchObject({
+    on: false,
+    cadence: "thrice",
+    cap: FLYBY_DEFAULT_CAP,
+    canManage: true,
+  });
   const on = await api("/flyby", { method: "PUT", json: { on: true, cadence: "hourly", tell: "acted" } });
   expect(on.status).toBe(200);
   expect(await on.json()).toMatchObject({ on: true, cadence: "hourly", tell: "acted" });
