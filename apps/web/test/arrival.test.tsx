@@ -73,7 +73,7 @@ describe("the welcome wizard, right after the onboarding", () => {
       WELCOME,
       "Cada agente ganha um computador próprio",
       "Cada assunto no seu canal",
-      "O manual é a documentação da Acme",
+      "A base de conhecimento é a documentação da Acme",
       "Eles lembram do que importa",
       "Trabalho que acontece sozinho",
       READY,
@@ -305,7 +305,7 @@ describe("the welcome wizard, right after the onboarding", () => {
     await press(/^Próximo/);
     expect(title()).toBe("Cada assunto na sua conversa");
     await press(/^Próximo/);
-    expect(title()).toBe("O manual guarda o que importa");
+    expect(title()).toBe("A base de conhecimento guarda o que importa");
   });
 });
 

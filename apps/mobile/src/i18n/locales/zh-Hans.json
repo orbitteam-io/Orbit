@@ -11,8 +11,8 @@
     "or": "或"
   },
   "flybys": {
-    "title": "目标与飞掠",
-    "off": "飞掠已关闭",
+    "title": "目标与巡检",
+    "off": "巡检已关闭",
     "goals_other": "{{count}} 个目标",
     "today": "今天"
   },

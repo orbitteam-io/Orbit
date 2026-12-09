@@ -11,8 +11,8 @@
     "or": "oder"
   },
   "flybys": {
-    "title": "Ziele und Fly-bys",
-    "off": "Fly-bys aus",
+    "title": "Ziele und Check-ins",
+    "off": "Check-ins aus",
     "goals_one": "{{count}} Ziel",
     "goals_other": "{{count}} Ziele",
     "today": "Heute"

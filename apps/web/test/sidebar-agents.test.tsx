@@ -155,7 +155,7 @@ describe("agents in Mensagens diretas", () => {
     if (alya) alya.audience = { mode: "owner", userIds: [] };
     await go(state);
     expect(rowsIn(section("Mensagens diretas"))).toEqual(["Argo"]);
-    expect(within(nav()).getByRole("link", { name: "Mais 1 agente na Tripulação" }).getAttribute("href")).toBe(
+    expect(within(nav()).getByRole("link", { name: "Mais 1 agente na Equipe" }).getAttribute("href")).toBe(
       `/org/${ORG_ID}/team`,
     );
     const menu = await openMenu("Opções de Mensagens diretas");

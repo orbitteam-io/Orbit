@@ -14,10 +14,10 @@ export const mobileEn = {
     loading: "Loading",
     or: "or",
   },
-  /** An agent's goals and fly-bys (ADR 0276): the row on its page and their screen. */
+  /** An agent's goals and check-ins (ADR 0276): the row on its page and their screen. */
   flybys: {
-    title: "Goals and fly-bys",
-    off: "Fly-bys off",
+    title: "Goals and check-ins",
+    off: "Check-ins off",
     goals_one: "{{count}} goal",
     goals_other: "{{count}} goals",
     today: "Today",

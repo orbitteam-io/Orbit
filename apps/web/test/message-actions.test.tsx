@@ -98,7 +98,7 @@ describe("message action bars", () => {
       "Copiar texto",
       "Copiar link da mensagem",
       "Fixar mensagem",
-      "Salvar no manual",
+      "Salvar no conhecimento",
     ]);
   });
 
@@ -304,7 +304,7 @@ describe("message action bars", () => {
         "Copiar texto",
         "Copiar link da mensagem",
         "Fixar mensagem",
-        "Salvar no manual",
+        "Salvar no conhecimento",
       ]);
       expect(document.querySelector('article[data-message-id="m-1"]')?.getAttribute("data-menu-open")).toBe("true");
       await click(within(reactions).getByRole("menuitem", { name: "Adicionar reação" }));
@@ -333,7 +333,7 @@ describe("message action bars", () => {
         "Copiar texto",
         "Copiar link da mensagem",
         "Fixar mensagem",
-        "Salvar no manual",
+        "Salvar no conhecimento",
       ]);
       await click(within(agent).getByRole("menuitem", { name: "Corrigir resposta" }));
       await settle(2);

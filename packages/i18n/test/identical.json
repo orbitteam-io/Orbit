@@ -371,7 +371,9 @@
       "look.worlds.lava",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "es": [
       "look.accessories.halo",
@@ -691,7 +693,9 @@
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
       "skills.agentTab.expert.field.marketing",
-      "skills.agentTab.expert.field.personal"
+      "skills.agentTab.expert.field.personal",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "fr": [
       "approval.edit.field.message",
@@ -1796,7 +1800,10 @@
       "look.worlds.lava",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "shell.taskManager",
+      "team.view.constellation",
+      "taskManager.title"
     ],
     "it": [
       "connectors.browser.computer",
@@ -2225,7 +2232,9 @@
       "look.worlds.lava",
       "look.worlds.canyon",
       "agentPage.missions.flybys",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "nl": [
       "connectors.browser.computer",
@@ -2941,7 +2950,9 @@
       "team.sectorsCount",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "ja": [
       "newAgentCard.names.agenda",
@@ -3896,7 +3907,9 @@
       "portrait.options.shine.nebula",
       "portrait.options.mouth.open",
       "look.worlds.lava",
-      "look.worlds.nebula"
+      "look.worlds.nebula",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "tr": [
       "newAgentCard.names.agenda",
@@ -4497,7 +4510,9 @@
       "teamPlan.card.routines",
       "look.worlds.ocean",
       "agentPage.missions.flybys",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "shell.taskManager",
+      "taskManager.title"
     ],
     "ru": [
       "newAgentCard.names.agenda",

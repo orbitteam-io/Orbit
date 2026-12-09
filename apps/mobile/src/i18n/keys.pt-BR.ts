@@ -18,10 +18,10 @@ export const mobilePtBR = {
     loading: "Carregando",
     or: "ou",
   },
-  /** An agent's goals and fly-bys (ADR 0276): the row on its page and their screen. */
+  /** An agent's goals and check-ins (ADR 0276): the row on its page and their screen. */
   flybys: {
-    title: "Objetivos e fly-bys",
-    off: "Fly-bys desligados",
+    title: "Objetivos e checagens",
+    off: "Checagens desligadas",
     goals_one: "{{count}} objetivo",
     goals_other: "{{count}} objetivos",
     today: "Hoje",
