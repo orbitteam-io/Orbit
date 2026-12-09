@@ -1,13 +1,14 @@
-import { Logo, LogoMark } from "@cyryx-orbit/ui";
-import { useEffect, useRef, useState } from "react";
+import { type AgentOrbi, Logo } from "@cyryx-orbit/ui";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 import "./entry.css";
 
 /*
  * Entering a workspace: the brand's own moment between signing in and the shell. One scene serves the wait while the
  * workspace opens (`BootSplash`) and the short arrival played once in a browser over the shell (`WorkspaceArrival`):
- * stars come out of a jump and settle, the planet mark grows out of its glow with its ring drawing round it, and the
- * word and the workspace's name follow. Decoration only: hidden from screen readers (the splash says what happens in
+ * stars come out of a jump over a painted world at dawn, Kepler flies in out of the depth and stays, large and alive,
+ * while the family crosses the sky, and the logo and the line follow. Decoration only: hidden from screen readers (the splash says what happens in
  * its own status line); with reduced motion everything stands still and the arrival is skipped.
  */
 
@@ -90,26 +91,56 @@ function Warp({ calm }: { calm: boolean }) {
   return <canvas className="entry__warp" ref={canvas} />;
 }
 
-/** The scene itself: warp, nebulae, the big mark in its orbit, the word and a line under it. */
+/**
+ * The family flying past while the workspace opens: three depths of the painted Orbis (ADR 0280), far ones small and
+ * slow along the horizon, near ones large and out of focus. Never Kepler, who leads the scene.
+ */
+const FLEET: readonly { orbi: AgentOrbi; lane: "far" | "mid" | "near"; at: number }[] = [
+  { orbi: "argo", lane: "far", at: 0 },
+  { orbi: "lyra", lane: "far", at: 0.55 },
+  { orbi: "nova", lane: "mid", at: 0.2 },
+  { orbi: "orb-21", lane: "mid", at: 0.7 },
+  { orbi: "cosmo", lane: "near", at: 0.35 },
+];
+
+/**
+ * The scene itself: the painted world at dawn seen from orbit (the launch stage's, `/launch/orbit-dawn.webp`), stars
+ * out of a jump, Kepler flying in large and alive at the middle, the family crossing the sky behind and in front, the
+ * official logo and a line under it with a beam of light running while the wait lasts. The same picture in both
+ * themes, as the launch stage (ADR 0280 addendum of 2026-12-09).
+ */
 export function EntryScene({ line, leaving = false }: { line?: string; leaving?: boolean }) {
   const reduced = usePrefersReducedMotion();
   return (
     <div className={`entry${leaving ? " is-leaving" : ""}${reduced ? " is-still" : ""}`}>
-      <span className="entry__nebula entry__nebula--a" />
-      <span className="entry__nebula entry__nebula--b" />
+      <span className="entry__world" />
       <Warp calm={reduced} />
-      <span className="entry__horizon" />
+      <span className="entry__shade" />
+      {!reduced && (
+        <div className="entry__fleet" aria-hidden="true">
+          {FLEET.map((f) => (
+            <span
+              key={f.orbi}
+              className={`entry__ship entry__ship--${f.lane}`}
+              style={{ "--at": f.at } as CSSProperties}
+            >
+              <AgentAvatar name="" appearance={{ orbi: f.orbi }} size="xl" framed={false} state="idle" />
+            </span>
+          ))}
+        </div>
+      )}
       <div className="entry__stage" aria-hidden="true">
-        <div className="entry__mark">
+        <div className="entry__hero">
           <span className="entry__glow" />
-          <svg className="entry__orbit" viewBox="0 0 400 400" aria-hidden="true" focusable="false">
-            <ellipse cx="200" cy="200" rx="186" ry="186" pathLength="1" />
-          </svg>
-          <span className="entry__moon" />
-          <LogoMark className="entry__planet" />
+          <span className="entry__lift">
+            <span className="entry__float">
+              <AgentAvatar name="" appearance={{ navigator: true }} size="xl" framed={false} state="idle" />
+            </span>
+          </span>
         </div>
         <Logo className="entry__word" />
         {line && <p className="entry__line">{line}</p>}
+        <span className="entry__beam" />
       </div>
       <span className="entry__flare" />
     </div>
