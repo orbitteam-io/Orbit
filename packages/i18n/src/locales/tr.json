@@ -3764,7 +3764,7 @@
     "settings": {
       "label": "Ekibin haftası",
       "help": "{{name}} her hafta DM’inde ekibin nasıl geçtiğini ve neyin iyileştirilebileceğini anlatır. Yalnızca yöneticiler alır.",
-      "routine": "Ayrıca Otopilot'ta “{{routine}}” · {{state}}",
+      "routine": "Ayrıca Rutinler'de “{{routine}}” · {{state}}",
       "dayLabel": "Günün özeti",
       "dayHelp": "{{name}} her gün DM'inde seni neyin beklediğini, ajanlarının neyi bitirdiğini ve neyin takıldığını anlatır, yalnızca yeni bir şey olan günlerde."
     }

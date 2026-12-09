@@ -4091,7 +4091,7 @@
     "settings": {
       "label": "Tydzień zespołu",
       "help": "Co tydzień {{name}} opowiada ci w DM, jak poszło zespołowi i co poprawić. Dostają go tylko admini.",
-      "routine": "Także „{{routine}}” w Autopilocie · {{state}}",
+      "routine": "Także „{{routine}}” w Rutynach · {{state}}",
       "dayLabel": "Podsumowanie dnia",
       "dayHelp": "Codziennie {{name}} mówi ci w DM, co na ciebie czeka, co skończyli twoi agenci i co utknęło, tylko w dni, gdy jest coś nowego."
     }

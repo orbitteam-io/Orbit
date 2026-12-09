@@ -9362,7 +9362,7 @@
     "value": "Every week {{name}} tells you in your DM how the team did and what to fix. Only admins get it."
   },
   "teamWeek.settings.routine": {
-    "value": "Also “{{routine}}” in Autopilot · {{state}}"
+    "value": "Also “{{routine}}” in Routines · {{state}}"
   },
   "teamWeek.settings.dayLabel": {
     "value": "Daily summary"
