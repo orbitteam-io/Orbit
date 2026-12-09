@@ -227,7 +227,7 @@ describe("Permissões: the Todos trap is gone", () => {
       "Conversas",
       "Agentes",
       "Apps e computadores",
-      "Manual e arquivos",
+      "Conhecimento e arquivos",
       "Workspace",
       "Avançado",
     ]);

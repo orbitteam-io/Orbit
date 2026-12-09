@@ -15,6 +15,7 @@ import { canTalk, listsAgent } from "@cyryx-orbit/client/lib/audience";
 import { firstName, relativeTime, timeLeft, upcomingAt } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import {
+  groupAlike,
   HOME_ROWS,
   homeDone,
   homeMentions,
@@ -74,7 +75,8 @@ export function HomePage() {
   const composer = useRef<HTMLTextAreaElement>(null);
 
   const listed = (id: string) => listsAgent(org, dir.agentById.get(id));
-  const waiting = homeWaiting(allItems(waitingList.data), now);
+  // Repeats of one notice from one author are one row (`groupAlike`): five alike checks read as one.
+  const waiting = groupAlike(homeWaiting(allItems(waitingList.data), now));
   // My widgets that stopped updating wait on me too (ADR 0135), with Resolve.
   const failures = homeWidgetFailures(allItems(inbox.data), now);
   const missions = mine.filter((m) => waitingParts(m).length > 0);
@@ -181,11 +183,11 @@ export function HomePage() {
             waitingCount > 0 ? (
               <ul className="home-list">
                 {[
-                  ...waiting.map((n) =>
+                  ...waiting.map(({ n, alike }) =>
                     widgetNoticeOf(n) ? (
                       <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />
                     ) : (
-                      <InboxRow key={n.id} n={n} dir={dir} now={now} />
+                      <InboxRow key={n.id} n={n} dir={dir} now={now} alike={alike.length} />
                     ),
                   ),
                   ...failures.map((n) => <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />),
@@ -426,7 +428,7 @@ function RowBody({
 }
 
 /** An inbox item: what waits on me, a mention, or what an agent finished. It opens where the inbox would. */
-export function InboxRow({ n, dir, now }: { n: AppNotification; dir: Dir; now: number }) {
+export function InboxRow({ n, dir, now, alike = 0 }: { n: AppNotification; dir: Dir; now: number; alike?: number }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const channels = useChannels(org.id);
@@ -441,6 +443,8 @@ export function InboxRow({ n, dir, now }: { n: AppNotification; dir: Dir; now: n
       ? latestText(t, n.latest)
       : (n.source.label ?? n.latest.title ?? n.latest.text);
   const meta = [
+    // Older ones of the same kind from the same author folded into this row (`groupAlike`).
+    alike > 0 ? t("home.alike", { count: alike }) : "",
     left ? t("approvals.left", { time: left }) : "",
     relativeTime(t, i18n.language, n.updatedAt, new Date(now)),
   ]

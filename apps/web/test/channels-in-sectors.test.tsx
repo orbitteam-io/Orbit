@@ -77,7 +77,7 @@ describe("Criar canal", () => {
     await click(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Novo canal" }));
     const dialog = screen().getByRole("dialog", { name: "Criar canal" });
     await act(async () => fireEvent.change(within(dialog).getByLabelText("Nome"), { target: { value: "vendas" } }));
-    const picker = within(dialog).getByRole("combobox", { name: "Esquadrão" });
+    const picker = within(dialog).getByRole("combobox", { name: "Setor" });
     picker.focus();
     await act(async () => fireEvent.keyDown(picker, { key: "Enter" }));
     await click(screen().getByRole("option", { name: "Vendas" }));

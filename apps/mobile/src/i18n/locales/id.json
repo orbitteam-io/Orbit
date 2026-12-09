@@ -11,8 +11,8 @@
     "or": "atau"
   },
   "flybys": {
-    "title": "Tujuan dan fly-by",
-    "off": "Fly-by mati",
+    "title": "Tujuan dan pemeriksaan",
+    "off": "Pemeriksaan mati",
     "goals_other": "{{count}} tujuan",
     "today": "Hari ini"
   },

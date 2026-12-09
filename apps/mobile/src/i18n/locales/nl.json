@@ -11,8 +11,8 @@
     "or": "of"
   },
   "flybys": {
-    "title": "Doelen en fly-bys",
-    "off": "Fly-bys uit",
+    "title": "Doelen en check-ins",
+    "off": "Check-ins uit",
     "goals_one": "{{count}} doel",
     "goals_other": "{{count}} doelen",
     "today": "Vandaag"

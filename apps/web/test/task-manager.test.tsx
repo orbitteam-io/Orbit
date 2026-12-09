@@ -442,7 +442,7 @@ describe("the task manager page", () => {
   test("the agents as cards, then the tasks by agent with what each uses and how long; no money", async () => {
     const state = seedState({ taskManager: busy() });
     await open(state, "task-manager");
-    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Ponte de comando");
+    expect(screen().getByRole("heading", { level: 1 }).textContent).toBe("Monitor");
     expect(document.querySelector(".tm-sum")?.textContent).toBe("3 trabalhando1 espera você");
     const calls = state.calls.filter((c) => c.method === "working.taskManager");
     expect(calls.length).toBeGreaterThan(0);
@@ -468,7 +468,7 @@ describe("the task manager page", () => {
     expect(document.querySelector(".tm-cell--where")).toBeNull();
     const asked = screen().getByRole("region", { name: "Pedidas por pessoas" });
     expect(asked.querySelector(".tm-sec")?.textContent).toBe("Pedidas por pessoas3");
-    const background = screen().getByRole("region", { name: "Piloto automático em segundo plano" });
+    const background = screen().getByRole("region", { name: "Rotinas em segundo plano" });
     expect(within(background).getByRole("button", { name: "Backups" })).toBeTruthy();
     expect(rowOf("Backups").textContent).toContain("Alya · Rotina «Backups»");
 
@@ -955,7 +955,7 @@ describe("the task manager page", () => {
     const nav = document.getElementById("app-nav") as HTMLElement;
     await click(within(nav).getByRole("button", { name: "Mais" }));
     const more = screen().getByRole("dialog", { name: "Mais" });
-    const link = within(more).getByRole("link", { name: /Ponte de comando/ });
+    const link = within(more).getByRole("link", { name: /Monitor/ });
     expect(link.getAttribute("href")).toBe(`/org/${ORG_ID}/task-manager`);
   });
 });

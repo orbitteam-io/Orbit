@@ -183,7 +183,7 @@ describe("humanized activity", () => {
     expect(step("upload_artifact")).toBe("Mandou um arquivo para Arquivos");
     expect(step("get_context")).toBe("Consultou o contexto");
     expect(step("computer_status")).toBe("Conferiu o PC");
-    expect(step("search_wiki")).toBe("Leu o manual");
+    expect(step("search_wiki")).toBe("Leu a base de conhecimento");
     expect(step("mcp__github__list_prs")).toBe("Consultou o GitHub");
     // Unknown: a generic sentence around the humanized name.
     expect(step("send_email")).toBe("Usou a ferramenta enviar e-mail");
