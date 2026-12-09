@@ -42,8 +42,12 @@ const TEXT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
-/** A memory call: an `OrgCall` whose model is the workspace's summary model, picked here. */
-export type MemoryCall = Omit<OrgCall, "model" | "kind">;
+/**
+ * A memory call: an `OrgCall` whose model is the workspace's summary model, picked here. `forUserId`: a person's own
+ * work (their Second Brain, ADR 0310), answered on their plan first. `interactive`: the person waits for it, so it may
+ * use the quarter kept for people.
+ */
+export type MemoryCall = Omit<OrgCall, "model" | "kind"> & { forUserId?: string; interactive?: boolean };
 
 /** Whether the workspace's summary model has a key (its own or the server's). */
 async function keyedModel(deps: ContextDeps, orgId: string): Promise<string | null> {
@@ -55,7 +59,14 @@ async function keyedModel(deps: ContextDeps, orgId: string): Promise<string | nu
 }
 
 /** Whom a plan answers for here: the agent's owner (else the workspace's), and the agents whose plans may answer. */
-async function whoFor(deps: ContextDeps, orgId: string, agentId: string | null | undefined) {
+async function whoFor(deps: ContextDeps, orgId: string, agentId: string | null | undefined, forUserId?: string) {
+  if (forUserId) {
+    const team = await deps.db
+      .select({ id: agents.id })
+      .from(agents)
+      .where(and(eq(agents.orgId, orgId), isNull(agents.archivedAt)));
+    return { userId: forUserId, agentIds: team.map((a) => a.id) };
+  }
   const [owner] = await deps.db
     .select({ userId: organizationMembers.userId })
     .from(organizationMembers)
@@ -82,10 +93,10 @@ async function whoFor(deps: ContextDeps, orgId: string, agentId: string | null |
  * Whether memory can learn here now: the summary model has a key, or a plan sign-in that could answer is online.
  * Reflection, summaries and learning are queued only then (`summaryModelReady`).
  */
-export async function memoryModelReady(deps: ContextDeps, orgId: string): Promise<boolean> {
+export async function memoryModelReady(deps: ContextDeps, orgId: string, userId?: string): Promise<boolean> {
   if (await keyedModel(deps, orgId)) return true;
   if (!deps.plans) return false;
-  const signIns = await planSignInsOf(deps.db, deps.plans, orgId, undefined, { routing: false }).catch(() => []);
+  const signIns = await planSignInsOf(deps.db, deps.plans, orgId, userId, { routing: false }).catch(() => []);
   return signIns.length > 0;
 }
 
@@ -96,8 +107,9 @@ export async function memoryModelReady(deps: ContextDeps, orgId: string): Promis
  */
 export async function memoryComplete(
   deps: ContextDeps,
-  call: MemoryCall,
+  memoryCall: MemoryCall,
 ): Promise<{ text: string; via: "key" | "plan" }> {
+  const { forUserId, interactive, ...call } = memoryCall;
   const model = await keyedModel(deps, call.orgId);
   if (model) {
     const result = await deps.gateway.complete({ ...call, kind: "summary", model });
@@ -113,13 +125,13 @@ export async function memoryComplete(
   );
   if (system.length > ROUTE_LIMITS.system || JSON.stringify(schemaOf).length > ROUTE_LIMITS.schema)
     throw new NoMemoryModelError();
-  const who = await whoFor(deps, call.orgId, call.agentId);
+  const who = await whoFor(deps, call.orgId, call.agentId, forUserId);
   if (!who) throw new NoMemoryModelError();
   const answer = await answerOnPlan({ db: deps.db, hub: deps.plans }, call.orgId, who, {
     system,
     prompt,
     schema: schemaOf as Record<string, unknown>,
-    keepForPeople: true,
+    keepForPeople: !interactive,
   });
   if (answer === "none") throw new NoMemoryModelError();
   if (answer === "busy") throw new MemoryPlanBusyError();

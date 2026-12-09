@@ -5074,6 +5074,12 @@
   "contextMenu.saveToWiki": {
     "value": "Save to handbook"
   },
+  "contextMenu.saveToBrain": {
+    "value": "Save to Brain"
+  },
+  "contextMenu.brainSaved": {
+    "value": "Saved to your Brain"
+  },
   "contextMenu.pin": {
     "value": "Pin message"
   },
@@ -5842,6 +5848,12 @@
   "shell.more": {
     "value": "More"
   },
+  "shell.moreWhat.brain": {
+    "value": "Everything you keep, organized on its own"
+  },
+  "shell.moreWhat.brainPersonal": {
+    "value": "Everything you keep, organized on its own"
+  },
   "shell.moreWhat.waiting": {
     "value": "Everything waiting for your answer"
   },
@@ -6225,6 +6237,9 @@
   },
   "shell.taskManager": {
     "value": "Flight deck"
+  },
+  "shell.brain": {
+    "value": "Brain"
   },
   "shell.code": {
     "value": "Code"
@@ -40919,6 +40934,402 @@
   },
   "files.nav.place": {
     "value": "{{index}} of {{count}}"
+  },
+  "secondBrain.title": {
+    "value": "Brain"
+  },
+  "secondBrain.subtitle": {
+    "value": "Keep anything. It organizes itself, and you can ask it."
+  },
+  "secondBrain.tabs.notes": {
+    "value": "Notes"
+  },
+  "secondBrain.tabs.ask": {
+    "value": "Ask"
+  },
+  "secondBrain.tabs.map": {
+    "value": "Map"
+  },
+  "secondBrain.tabs.import": {
+    "value": "Import"
+  },
+  "secondBrain.capture.label": {
+    "value": "New note"
+  },
+  "secondBrain.capture.placeholder": {
+    "value": "Write a note or paste a link…"
+  },
+  "secondBrain.capture.keep": {
+    "value": "Keep"
+  },
+  "secondBrain.capture.saved": {
+    "value": "Kept in your Brain"
+  },
+  "secondBrain.capture.savedTeam": {
+    "value": "Kept in the team's Brain"
+  },
+  "secondBrain.capture.tip": {
+    "value": "Save messages with … and Save to Brain, pages with the Orbit extension, and anything from your phone with Share."
+  },
+  "secondBrain.scope.label": {
+    "value": "Who sees it"
+  },
+  "secondBrain.scope.personal": {
+    "value": "Only me"
+  },
+  "secondBrain.scope.team": {
+    "value": "Team"
+  },
+  "secondBrain.scope.all": {
+    "value": "All"
+  },
+  "secondBrain.scope.mine": {
+    "value": "Only mine"
+  },
+  "secondBrain.scope.teamBadge": {
+    "value": "Team"
+  },
+  "secondBrain.search": {
+    "value": "Search your notes"
+  },
+  "secondBrain.filterTopic": {
+    "value": "About {{name}}"
+  },
+  "secondBrain.clearTopic": {
+    "value": "Show every note"
+  },
+  "secondBrain.empty.title": {
+    "value": "Your Brain is empty"
+  },
+  "secondBrain.empty.text": {
+    "value": "Keep your first note above, or import notes from Notion, Obsidian or Google Docs."
+  },
+  "secondBrain.noMatch": {
+    "value": "No note matches."
+  },
+  "secondBrain.more": {
+    "value": "Show older notes"
+  },
+  "secondBrain.organizing": {
+    "value": "Organizing…"
+  },
+  "secondBrain.kind.topic": {
+    "value": "Topic"
+  },
+  "secondBrain.kind.person": {
+    "value": "Person"
+  },
+  "secondBrain.kind.project": {
+    "value": "Project"
+  },
+  "secondBrain.kinds.topic": {
+    "value": "Topics"
+  },
+  "secondBrain.kinds.person": {
+    "value": "People"
+  },
+  "secondBrain.kinds.project": {
+    "value": "Projects"
+  },
+  "secondBrain.via.app": {
+    "value": "Kept here"
+  },
+  "secondBrain.via.chat": {
+    "value": "From a conversation"
+  },
+  "secondBrain.via.agent": {
+    "value": "Saved by an agent"
+  },
+  "secondBrain.via.extension": {
+    "value": "From your browser"
+  },
+  "secondBrain.via.phone": {
+    "value": "From your phone"
+  },
+  "secondBrain.via.import": {
+    "value": "Imported"
+  },
+  "secondBrain.noteKind.note": {
+    "value": "Note"
+  },
+  "secondBrain.noteKind.link": {
+    "value": "Link"
+  },
+  "secondBrain.noteKind.message": {
+    "value": "Message"
+  },
+  "secondBrain.noteKind.file": {
+    "value": "File"
+  },
+  "secondBrain.noteKind.voice": {
+    "value": "Voice message"
+  },
+  "secondBrain.noteKind.email": {
+    "value": "Email"
+  },
+  "secondBrain.noteKind.import": {
+    "value": "Imported note"
+  },
+  "secondBrain.note.edit": {
+    "value": "Edit"
+  },
+  "secondBrain.note.save": {
+    "value": "Save"
+  },
+  "secondBrain.note.cancel": {
+    "value": "Cancel"
+  },
+  "secondBrain.note.delete": {
+    "value": "Delete"
+  },
+  "secondBrain.note.deleteTitle": {
+    "value": "Delete this note?"
+  },
+  "secondBrain.note.deleteText": {
+    "value": "It leaves your Brain for good."
+  },
+  "secondBrain.note.deleted": {
+    "value": "Note deleted"
+  },
+  "secondBrain.note.moveTeam": {
+    "value": "Share with the team"
+  },
+  "secondBrain.note.moveMine": {
+    "value": "Keep only for me"
+  },
+  "secondBrain.note.movedTeam": {
+    "value": "Shared with the team"
+  },
+  "secondBrain.note.movedMine": {
+    "value": "Now only yours"
+  },
+  "secondBrain.note.openLink": {
+    "value": "Open link"
+  },
+  "secondBrain.note.openMessage": {
+    "value": "Open the conversation"
+  },
+  "secondBrain.note.titleLabel": {
+    "value": "Title"
+  },
+  "secondBrain.note.bodyLabel": {
+    "value": "Note"
+  },
+  "secondBrain.note.about": {
+    "value": "About"
+  },
+  "secondBrain.note.notOrganized": {
+    "value": "Not organized yet"
+  },
+  "secondBrain.note.kept": {
+    "value": "Kept {{when}}"
+  },
+  "secondBrain.note.close": {
+    "value": "Close"
+  },
+  "secondBrain.topics.title": {
+    "value": "Topics"
+  },
+  "secondBrain.topics.empty": {
+    "value": "Topics, people and projects show up here as your notes are organized."
+  },
+  "secondBrain.topics.notes": {
+    "value": {
+      "one": "{{count}} note",
+      "other": "{{count}} notes"
+    }
+  },
+  "secondBrain.topics.related": {
+    "value": "Linked to"
+  },
+  "secondBrain.brief.label": {
+    "value": "Brief"
+  },
+  "secondBrain.brief.day": {
+    "value": "Today"
+  },
+  "secondBrain.brief.week": {
+    "value": "This week"
+  },
+  "secondBrain.brief.rewrite": {
+    "value": "Write again"
+  },
+  "secondBrain.brief.empty": {
+    "value": "Nothing kept yet. What you keep shows up here."
+  },
+  "secondBrain.brief.newPlain": {
+    "value": {
+      "one": "You kept {{count}} note:",
+      "other": "You kept {{count}} notes:"
+    }
+  },
+  "secondBrain.brief.backPlain": {
+    "value": "From your notes:"
+  },
+  "secondBrain.brief.plainHint": {
+    "value": "Turn on a computer with a Claude or ChatGPT plan to get it written for you."
+  },
+  "secondBrain.brief.kinds.new": {
+    "value": "New"
+  },
+  "secondBrain.brief.kinds.back": {
+    "value": "Back"
+  },
+  "secondBrain.brief.kinds.next": {
+    "value": "Next"
+  },
+  "secondBrain.ask.label": {
+    "value": "Ask your Brain"
+  },
+  "secondBrain.ask.placeholder": {
+    "value": "Ask anything about what you kept…"
+  },
+  "secondBrain.ask.button": {
+    "value": "Ask"
+  },
+  "secondBrain.ask.thinking": {
+    "value": "Reading your notes…"
+  },
+  "secondBrain.ask.sources": {
+    "value": "From these notes"
+  },
+  "secondBrain.ask.none": {
+    "value": "No note speaks of this yet. Keep notes about it and ask again."
+  },
+  "secondBrain.ask.noAi": {
+    "value": "No AI can answer now. These notes match your question:"
+  },
+  "secondBrain.ask.busy": {
+    "value": "Every plan is busy now. These notes match your question:"
+  },
+  "secondBrain.ask.hint": {
+    "value": "It answers only from your notes and the team's, and shows where it read it."
+  },
+  "secondBrain.ask.cite": {
+    "value": "Note {{n}}"
+  },
+  "secondBrain.map.label": {
+    "value": "Map of your Brain"
+  },
+  "secondBrain.map.empty": {
+    "value": "The map lights up as your notes are organized into topics, people and projects."
+  },
+  "secondBrain.map.legend": {
+    "value": "Each star is a topic, a person or a project. Lines join the ones your notes share."
+  },
+  "secondBrain.map.open": {
+    "value": "Show its notes"
+  },
+  "secondBrain.import.title": {
+    "value": "Import notes"
+  },
+  "secondBrain.import.lead": {
+    "value": "Bring your notes from another app. Each file becomes a note and is organized on its own."
+  },
+  "secondBrain.import.source.notion": {
+    "value": "Notion"
+  },
+  "secondBrain.import.source.obsidian": {
+    "value": "Obsidian"
+  },
+  "secondBrain.import.source.google_docs": {
+    "value": "Google Docs"
+  },
+  "secondBrain.import.source.files": {
+    "value": "Files"
+  },
+  "secondBrain.import.how.notion": {
+    "value": "In Notion, open Settings, choose Export all workspace content as Markdown & CSV, then pick the .zip here."
+  },
+  "secondBrain.import.how.obsidian": {
+    "value": "Pick your vault's folder, or a .zip of it."
+  },
+  "secondBrain.import.how.google_docs": {
+    "value": "Download your docs as Word (.docx) or HTML, or a Google Takeout .zip, then pick them here."
+  },
+  "secondBrain.import.how.files": {
+    "value": "Markdown, text, HTML or Word files, or a .zip of them."
+  },
+  "secondBrain.import.pickFiles": {
+    "value": "Pick files"
+  },
+  "secondBrain.import.pickFolder": {
+    "value": "Pick a folder"
+  },
+  "secondBrain.import.picked": {
+    "value": {
+      "one": "{{count}} file picked",
+      "other": "{{count}} files picked"
+    }
+  },
+  "secondBrain.import.start": {
+    "value": "Import"
+  },
+  "secondBrain.import.importing": {
+    "value": "Importing…"
+  },
+  "secondBrain.import.done": {
+    "value": {
+      "one": "Imported {{count}} note",
+      "other": "Imported {{count}} notes"
+    }
+  },
+  "secondBrain.import.skipped": {
+    "value": {
+      "one": "{{count}} file wasn't a note",
+      "other": "{{count}} files weren't notes"
+    }
+  },
+  "secondBrain.import.past": {
+    "value": "Your imports"
+  },
+  "secondBrain.import.remove": {
+    "value": "Delete import"
+  },
+  "secondBrain.import.removeTitle": {
+    "value": "Delete this import?"
+  },
+  "secondBrain.import.removeText": {
+    "value": {
+      "one": "Its {{count}} note leaves your Brain.",
+      "other": "Its {{count}} notes leave your Brain."
+    }
+  },
+  "secondBrain.import.removed": {
+    "value": "Import deleted"
+  },
+  "secondBrain.import.none": {
+    "value": "Nothing imported yet."
+  },
+  "errors.secondBrain.empty": {
+    "value": "Write something or paste a link first."
+  },
+  "errors.secondBrain.notYours": {
+    "value": "Only who kept this note can change it."
+  },
+  "errors.secondBrain.notFound": {
+    "value": "This note isn't here any more."
+  },
+  "errors.secondBrain.confidential": {
+    "value": "A confidential message stays in its own thread."
+  },
+  "errors.secondBrain.emptyQuestion": {
+    "value": "Write a question first."
+  },
+  "errors.secondBrain.questionLong": {
+    "value": "The question is too long. Keep it under {{max}} characters."
+  },
+  "errors.secondBrain.importEmpty": {
+    "value": "No notes were found in these files."
+  },
+  "errors.secondBrain.importTooLarge": {
+    "value": "These files are too large to import at once. Import them in parts."
+  },
+  "errors.secondBrain.importBadZip": {
+    "value": "This .zip can't be opened. Export it again and try once more."
+  },
+  "errors.secondBrain.noAi": {
+    "value": "The AI can't answer here yet."
   },
   "errors.planMove.notPayer": {
     "value": "Only the person who pays for the plan can move it."

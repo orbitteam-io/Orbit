@@ -132,6 +132,7 @@ describe("a personal workspace's sidebar", () => {
       "Manual",
       "Telemetria",
       "Ponte de comando",
+      "Cérebro",
     ]);
     expect(within(menu).getByRole("button", { name: /Ir para…/ })).toBeTruthy();
     const tasks = within(menu).getByRole("link", { name: /Tarefas/ });

@@ -137,6 +137,8 @@ export const MULTIPART_PATHS = [
   // The app's picture of the place a comment points at in a picture, a video or a PDF (ADR 0208).
   /\/organizations\/[^/]+\/artifacts\/[^/]+\/marks$/,
   /\/organizations\/[^/]+\/imports\/files$/,
+  // A Second Brain import's files (ADR 0310).
+  /\/organizations\/[^/]+\/brain\/imports$/,
   /\/organizations\/[^/]+\/channels\/[^/]+\/voice$/,
   /\/feedback\/files$/,
 ];

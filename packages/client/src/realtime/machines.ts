@@ -680,6 +680,11 @@ export function applyWorkspaceEvent(qc: QueryClient, orgId: string, event: { typ
     readList(qc, `${orgId}:calendar`, { queryKey: keys.calendar(orgId) });
     return true;
   }
+  // The Second Brain changed (a note kept, organized, edited, imported): everything of it is read again.
+  if (event.type === "brain.changed") {
+    readList(qc, `${orgId}:brain`, { queryKey: keys.brain(orgId) });
+    return true;
+  }
   // What agents learned on their own: every agent's memory list (the event names none).
   if (event.type === "memory.changed") {
     readList(qc, `${orgId}:memory`, {

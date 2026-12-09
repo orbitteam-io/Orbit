@@ -69,7 +69,13 @@ const HELLO_MS = 10_000;
 const DEFAULT_CALL_MS = 120_000;
 const MAX_FRAME = 16 * 1024 * 1024;
 
-export function createChromeHub(deps: { db: Database; helloMs?: number }): ChromeHub {
+/** What a page kept from the extension becomes (a Second Brain note, ADR 0310 §2); absent: refused. */
+export type ChromeKeep = (
+  identity: ChromeLinkIdentity,
+  page: { url: string; title: string; note?: string },
+) => Promise<void>;
+
+export function createChromeHub(deps: { db: Database; helloMs?: number; keep?: ChromeKeep }): ChromeHub {
   const live = new Map<string, ChromeSocket>();
   const pending = new Map<
     string,
@@ -187,6 +193,22 @@ export function createChromeHub(deps: { db: Database; helloMs?: number }): Chrom
           return;
         case "ping":
           return send(s, { t: "pong" });
+        case "keep": {
+          const id = String(frame.id ?? "").slice(0, 64);
+          const identity = s.identity;
+          try {
+            if (!deps.keep) throw new Error("not_here");
+            await deps.keep(identity, {
+              url: String(frame.url ?? "").slice(0, 2_000),
+              title: String(frame.title ?? "").slice(0, 200),
+              note: typeof frame.note === "string" ? frame.note.slice(0, 5_000) : undefined,
+            });
+            return send(s, { t: "kept", id, ok: true });
+          } catch (error) {
+            const code = (error as { code?: unknown }).code;
+            return send(s, { t: "kept", id, ok: false, error: typeof code === "string" ? code : "failed" });
+          }
+        }
         case "answer": {
           const p = pending.get(String(frame.id));
           // Only the socket a call was sent to answers it.

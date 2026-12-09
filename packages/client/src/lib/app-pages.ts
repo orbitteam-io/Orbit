@@ -77,6 +77,7 @@ export const APP_PAGES = {
   routines: { web: "/routines", phone: "/routines", may: null, label: "shell.routines" },
   drive: { web: "/drive", phone: "/drive", may: null, label: "shell.drive" },
   wiki: { web: "/wiki", phone: "/wiki", may: null, label: "shell.wiki" },
+  brain: { web: "/brain", phone: "/brain", may: null, label: "shell.brain" },
   issues: { web: "/issues", phone: "/issues", may: null, label: "shell.issues" },
   calendar: { web: "/calendar", phone: null, may: null, label: "shell.calendar" },
   vault: { web: "/settings/vault", phone: "/settings/vault", may: null, label: "settings.section.vault" },

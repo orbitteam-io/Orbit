@@ -109,5 +109,20 @@
   },
   "problemNotWeb": {
     "message": "Os agentes só usam páginas da web (https)."
+  },
+  "keep": {
+    "message": "Salvar no Cérebro"
+  },
+  "keeping": {
+    "message": "Salvando…"
+  },
+  "kept": {
+    "message": "Salvo no seu Cérebro. Veja no Orbit, em Cérebro."
+  },
+  "keepFailed": {
+    "message": "Não deu para salvar esta página. Tente de novo."
+  },
+  "keepOffline": {
+    "message": "Conecte ao Orbit antes de salvar páginas."
   }
 }

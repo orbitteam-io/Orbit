@@ -26,6 +26,7 @@ import {
   CodexBrain,
   type ContextDeps,
   CursorBrain,
+  captureNote,
   composioConnectorsOf,
   connectOverHttp,
   connectorMediaLinks,
@@ -499,7 +500,19 @@ export function buildEngine(o: EngineOptions) {
     vault,
   });
   // The person's own Chrome through Orbit's extension (ADR 0277): the tabs they shared, for the requests they typed.
-  const chromeHub = createChromeHub({ db });
+  // A page kept from the person's browser goes to their Second Brain (ADR 0310 §2).
+  const chromeHub = createChromeHub({
+    db,
+    keep: async (who, page) => {
+      await captureNote({ db, pubsub: adapters.pubsub }, who.userId, who.orgId, {
+        via: "extension",
+        kind: "link",
+        url: page.url,
+        title: page.title,
+        body: page.note,
+      });
+    },
+  });
   // The workspace's cap of live background works (ADR 0121 §7).
   setWorkOrgCap(config.AGENT_WORK_MAX_PER_ORG);
   const tools = createToolGateway({

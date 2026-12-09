@@ -335,12 +335,17 @@ export function NewAgentDialog({
     () => new Set((agents.data ?? []).map((a) => a.name.trim().toLocaleLowerCase())),
     [agents.data],
   );
+  // Read once, as the team was when the dialog opened: the agent this dialog is making joins the list before Criar is
+  // answered, and its own name must not read as taken then.
+  const takenAtOpen = useRef<Set<string> | null>(null);
+  if (takenAtOpen.current === null && agents.data) takenAtOpen.current = takenNames;
   const freeName = (name: string) => {
-    if (!takenNames.has(name.trim().toLocaleLowerCase())) return name;
+    const taken = takenAtOpen.current ?? takenNames;
+    if (!taken.has(name.trim().toLocaleLowerCase())) return name;
     const pool = tt("newAgentCard.names.any")
       .split(",")
       .map((n) => n.trim())
-      .filter((n) => n && !takenNames.has(n.toLocaleLowerCase()));
+      .filter((n) => n && !taken.has(n.toLocaleLowerCase()));
     return pool[0] ?? name;
   };
   const fresh = (pick: Pick): Draft => {

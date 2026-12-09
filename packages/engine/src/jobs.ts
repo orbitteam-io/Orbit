@@ -20,6 +20,7 @@ import { PLAN_OPENED_JOB } from "./audience";
 import { routinePostRun, runAuthorityById } from "./authority";
 import { AUTONOMY_REPORT_JOB, queueAutonomyEmail } from "./autonomy-report";
 import { closePoll, POLL_CLOSE_JOB } from "./blocks";
+import { BRAIN_ORGANIZE_JOB, organizeNote } from "./brain";
 import { PLAN_LENT_JOB } from "./brain-settings";
 import { type BrakeReport, brakeWakes, callableAgents, LATER_JOB, notCallableWhy } from "./brakes";
 import { HANDOFF_REMIND_JOB, remindBrowserHandoff } from "./browser/handoff";
@@ -979,6 +980,11 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
       // Its run went on after the turn that queued it: the outbox's backoff brings it back once the run ends.
       if (res.skipped === "running") throw Object.assign(new Error("its run is still going"), { retryable: true });
       if (res.saved.length > 0) await publishListChanged(deps.pubsub, orgOf(job), "memory");
+    },
+    // A Second Brain note's summary and topics (ADR 0310); a busy plan throws a retryable error.
+    [BRAIN_ORGANIZE_JOB]: async (job) => {
+      if (!deps.context) return;
+      await organizeNote(deps.context, { orgId: orgOf(job), noteId: String(job.payload.noteId) });
     },
     // New proposals no person decided at once: the agent's review applies or leaves out each (ADR 0219).
     [SETTLE_JOB]: async (job) => {
