@@ -55,6 +55,7 @@ import {
   type McpOAuthDeps,
   oauthScope,
   probeMcpServer,
+  scopeWithin,
   serverKey,
 } from "./oauth-mcp";
 import { oauthReturnTo } from "./oauth-return";
@@ -1053,7 +1054,9 @@ export async function beginMcpOAuth(
   const loopback = deps.atLoopback && deps.loopbackUrl ? oauthRedirectUri(deps.loopbackUrl) : null;
   const redirectUri = loopback && client.redirectUris?.includes(loopback) ? loopback : oauthRedirectUri(deps.publicUrl);
   // An admin's own app asks for the scopes they typed, when they typed any.
-  const scope = (client.providedByPerson && client.scope) || asked;
+  const scope =
+    (client.providedByPerson && client.scope) ||
+    scopeWithin(asked, "granted" in client ? (client.granted ?? null) : null);
   const state = randomToken(32);
   const verifier = randomToken(48);
   const challenge = createHash("sha256").update(verifier).digest("base64url");
