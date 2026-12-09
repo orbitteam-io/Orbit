@@ -67,7 +67,7 @@ describe("one list, two looks", () => {
     { kind: "item", id: "copy", label: "Copiar texto", run },
     { kind: "separator" },
     { kind: "separator" },
-    { kind: "item", id: "wiki", label: "Salvar no manual", disabled: true, run },
+    { kind: "item", id: "wiki", label: "Salvar no conhecimento", disabled: true, run },
     { kind: "separator" },
   ];
 
@@ -89,7 +89,7 @@ describe("one list, two looks", () => {
       { type: "separator" },
       { type: "item", id: "copy", label: "Copiar texto" },
       { type: "separator" },
-      { type: "item", id: "wiki", label: "Salvar no manual", disabled: true },
+      { type: "item", id: "wiki", label: "Salvar no conhecimento", disabled: true },
     ]);
     expect([...runs.keys()]).toEqual(["react-0", "react-1", "copy", "wiki"]);
   });
@@ -119,7 +119,7 @@ describe("right click on a message", () => {
       "Copiar texto",
       "Copiar link da mensagem",
       "Fixar mensagem",
-      "Salvar no manual",
+      "Salvar no conhecimento",
     ]);
 
     await act(async () => fireEvent.click(within(menu).getByRole("menuitem", { name: "Copiar link da mensagem" })));

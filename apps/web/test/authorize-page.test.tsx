@@ -67,7 +67,7 @@ describe("/autorizar: an AI app asks to act as this person (ADR 0119)", () => {
     ).toBe("true");
     const can = page().querySelector(".consent__list--can") as HTMLElement;
     expect([...can.querySelectorAll("li")].map((li) => li.textContent)).toEqual([
-      "Ver os agentes, os canais e as páginas do manual que você vê.",
+      "Ver os agentes, os canais e as páginas da base de conhecimento que você vê.",
       "Mandar mensagens como você, marcadas com via Claude.",
       "Ler as respostas e o que os agentes estão fazendo.",
     ]);
@@ -255,7 +255,7 @@ describe("/autorizar: an AI app asks to act as this person (ADR 0119)", () => {
     expect(can.textContent).not.toContain("Criar e editar");
     await click(within(page()).getByRole("radio", { name: /Criar e editar agentes, rotinas e skills/ }));
     expect(can.textContent).toContain("Criar e editar agentes, rotinas e skills como você, com um aviso");
-    expect(can.textContent).toContain("Escrever páginas do manual e mandá-las para a lixeira como você.");
+    expect(can.textContent).toContain("Escrever páginas da base de conhecimento e mandá-las para a lixeira como você.");
     await click(within(page()).getByRole("button", { name: "Permitir" }));
     expect(calls(state, "apps.decide")).toEqual([[REQ, { decision: "allow", orgId: ORG_ID, access: "manage" }]]);
   });

@@ -350,7 +350,7 @@
       "chat": "对话",
       "agents": "智能体",
       "tools": "应用和电脑",
-      "knowledge": "手册和文件",
+      "knowledge": "知识库和文件",
       "org": "工作区"
     },
     "administrator": {
@@ -391,7 +391,7 @@
     },
     "view_all_agents": {
       "title": "查看所有智能体",
-      "desc": "在机组和侧边栏中，不包括别人的个人智能体。没有此权限时，只显示会回复你的智能体。",
+      "desc": "在团队和侧边栏中，不包括别人的个人智能体。没有此权限时，只显示会回复你的智能体。",
       "short": "查看所有智能体",
       "say": "查看所有智能体"
     },
@@ -468,10 +468,10 @@
       "say": "管理 AI 密钥"
     },
     "edit_wiki": {
-      "title": "编辑手册",
+      "title": "编辑知识库",
       "desc": "创建和修改页面。",
-      "short": "编辑手册",
-      "say": "编辑手册"
+      "short": "编辑知识库",
+      "say": "编辑知识库"
     },
     "upload_files": {
       "title": "上传到文件",
@@ -631,7 +631,7 @@
     "termsAfter": "。",
     "poweredBy": "由 Orbit 提供支持",
     "sky": {
-      "title": "你的机组和它的智能体，同一个系统。",
+      "title": "你的团队和它的智能体，同一个系统。",
       "text": "每个智能体都是轨道上的一个世界，与人并肩工作。"
     },
     "signOut": "退出登录",
@@ -928,7 +928,7 @@
       "agents": "智能体",
       "computer": "电脑",
       "ai": "AI",
-      "team": "机组",
+      "team": "团队",
       "done": "完成"
     },
     "hosts": {
@@ -1005,7 +1005,7 @@
       "personal": "给我自己用",
       "personalText": "照顾你一天的智能体。",
       "team": "给我的团队用",
-      "teamText": "整个机组在同一轨道上：频道、角色和审批。",
+      "teamText": "整个团队在同一轨道上：频道、角色和审批。",
       "personalExamples": "早上7点的一天 · 账单 · 训练",
       "teamExamples": "客户支持 · 财务 · 报告",
       "personalLine": "更简洁的视图，功能一个不少。",
@@ -1042,10 +1042,10 @@
     },
     "vault": {
       "title": "已经在 Obsidian 中写过文档？",
-      "text": "它会成为工作区的手册。",
+      "text": "它会成为工作区的知识库。",
       "ready": "已就绪",
       "optional": "可选",
-      "when": "继续后会放进手册。"
+      "when": "继续后会放进知识库。"
     },
     "context": {
       "title": "公司是做什么的？",
@@ -1256,7 +1256,7 @@
         "agent": "智能体",
         "skill": "技能",
         "channel": "频道",
-        "routine": "自动驾驶",
+        "routine": "例行任务",
         "note": "记忆"
       },
       "bringAll": "带上 {{group}} 中的全部内容",
@@ -1466,7 +1466,7 @@
           "routine_other": "{{count}} 个例行工作",
           "note_other": "{{count}} 条记忆"
         },
-        "openRoutines": "打开自动驾驶",
+        "openRoutines": "打开例行任务",
         "openSkills": "打开技能",
         "kept_other": "{{count}} 项已经存在，保持原样。",
         "capped_other": "{{count}} 个例行工作以暂停状态导入：它们的智能体已达到活跃例行工作的上限。",
@@ -1543,7 +1543,7 @@
     },
     "gyro": {
       "title": "帮你的智能体像团队一样协作",
-      "lead": "Orbit 搭配 Gyro 效果最佳，这是一个为团队做小决定的快速模型。",
+      "lead": "Orbit 搭配快速 AI（快速 AI）效果最佳，这是一个为团队做小决定的快速模型。",
       "without": "没有它，智能体照常工作，你用 @ 叫每一个。",
       "viaOpenRouter": "改用 OpenRouter",
       "viaTypesafe": "改用 Gyro",
@@ -1626,8 +1626,8 @@
       "inGeneralMany": "{{names}} 已在 #general 中。",
       "textNone": "#general 已就绪。随时可以创建智能体。",
       "invited_other": "我们已通过邮件发送 {{count}} 份邀请。",
-      "wikiImporting": "你的 Obsidian 笔记仍在导入手册。",
-      "wikiPages_other": "手册中有 {{count}} 个来自 Obsidian 的页面。",
+      "wikiImporting": "你的 Obsidian 笔记仍在导入知识库。",
+      "wikiPages_other": "知识库中有 {{count}} 个来自 Obsidian 的页面。",
       "computerPending": "待处理",
       "open": "打开 #general",
       "first": {
@@ -1989,7 +1989,7 @@
     "copyLink": "复制链接",
     "openComputer": "打开电脑",
     "linkCopied": "链接已复制。",
-    "saveToWiki": "保存到手册",
+    "saveToWiki": "保存到知识库",
     "pin": "置顶消息",
     "unpin": "取消置顶",
     "pinned": "消息已置顶。",
@@ -2268,7 +2268,7 @@
         "help": "分配给你的任务、评论，以及任务阶段变化时"
       },
       "routines": {
-        "title": "自动驾驶和专项任务",
+        "title": "例行任务和专项任务",
         "help": "它们停止、失败或等待电脑时"
       },
       "computers": {
@@ -2404,7 +2404,7 @@
     "serverOffline": "自 {{time}} 起离线",
     "serverSignedOut": "未登录",
     "serverSignIn": "登录",
-    "wiki": "手册",
+    "wiki": "知识",
     "settings": "设置",
     "workspaceMenu": "工作区菜单",
     "workspaceMenuOf": "{{name}} 工作区菜单",
@@ -2435,11 +2435,11 @@
     "threads": "话题",
     "resizeSidebar": "侧边栏宽度",
     "resizeSidebarHint": "拖动以调整宽度。双击恢复默认宽度。",
-    "routines": "自动驾驶",
-    "team": "机组",
-    "dashboards": "遥测",
+    "routines": "例行任务",
+    "team": "团队",
+    "dashboards": "仪表盘",
     "skills": "技能",
-    "taskManager": "飞行甲板",
+    "taskManager": "监控",
     "code": "代码",
     "calendar": "日历",
     "drive": "文件",
@@ -2475,7 +2475,7 @@
     "gallery": "组件库",
     "unread_other": "{{count}} 条未读消息",
     "pendingApprovals_other": "{{count}} 个待审批",
-    "home": "概览",
+    "home": "首页",
     "notifications": "通知",
     "unreadMark": "未读",
     "unreadMentions_other": "{{count}} 条提及你的消息",
@@ -2483,20 +2483,20 @@
     "unreadNotifications_other": "{{count}} 条未读通知"
   },
   "agentGroups": {
-    "group": "小队",
-    "none": "无小队",
-    "newGroup": "新建小队",
-    "newFromAgent": "新建小队…",
+    "group": "部门",
+    "none": "无部门",
+    "newGroup": "新建部门",
+    "newFromAgent": "新建部门…",
     "nameLabel": "名称",
     "namePlaceholder": "例如：销售",
-    "create": "创建小队",
-    "renameTitle": "编辑小队",
+    "create": "创建部门",
+    "renameTitle": "编辑部门",
     "rename": "编辑",
     "options": "{{name}} 选项",
     "moveUp": "上移",
     "moveDown": "下移",
-    "delete": "删除小队",
-    "deleteTitle": "删除小队“{{name}}”？",
+    "delete": "删除部门",
+    "deleteTitle": "删除部门“{{name}}”？",
     "deleteText": "其中的智能体会回到“智能体”。",
     "deleteChannels": "其中的频道会回到“频道”。",
     "dropHere": "把智能体拖到这里",
@@ -2505,7 +2505,7 @@
     "undo": "撤销"
   },
   "sidebarAgents": {
-    "more_other": "机组中还有 {{count}} 个智能体",
+    "more_other": "团队中还有 {{count}} 个智能体",
     "newAgent": "新智能体",
     "count_other": "{{count}} 个智能体",
     "workingIn": "正在 #{{channel}} 工作",
@@ -2566,7 +2566,7 @@
     "more_other": "还有 {{count}} 条消息",
     "emptyTitle": "全部看完了",
     "emptyText": "新消息和等你处理的事项会显示在这里。",
-    "emptyAction": "返回概览",
+    "emptyAction": "返回首页",
     "markedAll": "已全部标为已读"
   },
   "appsDownload": {
@@ -2738,22 +2738,22 @@
     }
   },
   "team": {
-    "title": "机组",
+    "title": "团队",
     "people_other": "{{count}} 人",
     "agents_other": "{{count}} 个智能体",
-    "sectorsCount_other": "{{count}} 个小队",
-    "viewLabel": "机组视图",
+    "sectorsCount_other": "{{count}} 个部门",
+    "viewLabel": "团队视图",
     "view": {
-      "constellation": "星座",
+      "constellation": "看板",
       "list": "列表",
       "chart": "组织架构图",
       "map": "地图",
-      "sectors": "小队",
+      "sectors": "部门",
       "usage": "治理与用量"
     },
     "noOwner": "管理员",
     "workingNow": "正在工作",
-    "fuel": "本月燃料",
+    "fuel": "本月用量",
     "available": "空闲",
     "archived": "已归档",
     "restore": "恢复",
@@ -2776,7 +2776,7 @@
       },
       "groupBy": "分组方式",
       "by": {
-        "sector": "分组依据：小队",
+        "sector": "分组依据：部门",
         "owner": "分组方式：负责人",
         "none": "不分组"
       },
@@ -2800,13 +2800,13 @@
         "pickAll": "选择所有智能体",
         "clear": "清除选择",
         "ai": "更换 AI",
-        "sector": "更改小队",
+        "sector": "更改部门",
         "owner": "更换负责人",
         "apply_other": "应用到 {{count}} 个智能体",
-        "cannotSector_other": "{{names}} 保持不变。只有管理智能体的人才能更改它的小队。",
+        "cannotSector_other": "{{names}} 保持不变。只有管理智能体的人才能更改它的部门。",
         "cannotOwner_other": "{{names}} 保持不变。只有管理智能体的人才能更换它的负责人。",
         "movedTo_other": "{{names}} 已移到 {{sector}}。",
-        "movedOut_other": "{{names}} 现在不属于任何小队。",
+        "movedOut_other": "{{names}} 现在不属于任何部门。",
         "ownerSet_other": "现在由 {{owner}} 负责 {{names}}。",
         "ownerNone_other": "现在由管理员负责 {{names}}。",
         "failed_other": "{{names}} 没有更改。请重试。",
@@ -2821,9 +2821,9 @@
     "chart": {
       "byLabel": "组织架构图方式",
       "byPerson": "按人员",
-      "bySector": "按小队",
-      "subPerson": "每个智能体排在负责它的人下面，没有负责人时排在其小队队长下面。",
-      "subSector": "每个小队及其智能体。{{name}} 与所有人合作。",
+      "bySector": "按部门",
+      "subPerson": "每个智能体排在负责它的人下面，没有负责人时排在其部门队长下面。",
+      "subSector": "每个部门及其智能体。{{name}} 与所有人合作。",
       "workspace": "工作区",
       "responsible": "负责人：{{names}}",
       "kepler": "和你一起关注一切",
@@ -2850,9 +2850,9 @@
       "reportsTo": "向 {{name}} 汇报"
     },
     "sectors": {
-      "lead": "每个小队都有队长、副队长、智能体，以及它们的频道和例程。",
+      "lead": "每个部门都有队长、副队长、智能体，以及它们的频道和例程。",
       "ask": "和 {{name}} 对话",
-      "askText": "帮我把团队分成小队。",
+      "askText": "帮我把团队分成部门。",
       "leadLabel": "负责人",
       "backupLabel": "替补",
       "leadOf": "{{name}} 的负责人",
@@ -2871,18 +2871,18 @@
       "nobody": "无人",
       "none": "无",
       "channels": "频道",
-      "routines": "自动驾驶",
+      "routines": "例行任务",
       "leads": "负责 {{name}}",
       "covers": "替补 {{name}}",
-      "placeHint": "把智能体拖到某个小队上，即可放进该小队。",
+      "placeHint": "把智能体拖到某个部门上，即可放进该部门。",
       "gap": {
-        "noLead": "还没有队长。选择谁来负责这个小队。",
+        "noLead": "还没有队长。选择谁来负责这个部门。",
         "noBackup": "没有替补。负责人不在时，没人接手。"
       },
       "emptyTitle": "按领域整理团队",
-      "empty": "每个小队都有队长，大家都能看到谁负责什么。",
+      "empty": "每个部门都有队长，大家都能看到谁负责什么。",
       "emptyViewerTitle": "看看谁负责什么",
-      "emptyViewer": "管理智能体的人创建小队后，小队会显示在这里。"
+      "emptyViewer": "管理智能体的人创建部门后，部门会显示在这里。"
     },
     "reportsTo": {
       "label": "汇报对象",
@@ -3321,7 +3321,7 @@
       "help": "只有你的领航员能做这些事。",
       "team": "通过由人来应用的卡片搭建和调整整个团队，包括智能体、成员和工作区设置",
       "routines": "运行和删除你有权管理的任何智能体的例行任务",
-      "asYou": "在你自己的对话中，读取文件、手册和你能看到的任务",
+      "asYou": "在你自己的对话中，读取文件、知识库和你能看到的任务",
       "mentions": "不是成员也能回应任何频道里的 @提及，以及最适合由它回答的消息"
     },
     "card": {
@@ -3360,7 +3360,7 @@
       "channel": "频道",
       "name": "名称",
       "look": "外观",
-      "group": "小队",
+      "group": "部门",
       "reports_to": "汇报对象",
       "skill": "技能 {{name}}"
     },
@@ -3608,7 +3608,7 @@
     "settings": {
       "label": "团队周报",
       "help": "每周 {{name}} 会在你的私信里告诉你团队的情况和可以改进的地方。只有管理员会收到。",
-      "routine": "自动驾驶中还有“{{routine}}” · {{state}}",
+      "routine": "例行任务中还有“{{routine}}” · {{state}}",
       "dayLabel": "每日摘要",
       "dayHelp": "{{name}} 每天在你的私信里告诉你有什么在等你、你的智能体完成了什么、什么卡住了，只在有新消息的日子。"
     }
@@ -3618,7 +3618,7 @@
     "reflectionOff": "记忆还不会从结束的对话中学习：需要在上方添加一个服务商密钥。",
     "how": "如何挑选智能体",
     "by": {
-      "gyro": "对于没有提及的消息，由 Gyro 挑选回答者。",
+      "gyro": "对于没有提及的消息，由 快速 AI 挑选回答者。",
       "model": "对于没有提及的消息，由 {{model}} 挑选回答者。",
       "plans": "每个套餐只为其所有者的消息挑选。",
       "rules": "智能体会回应提及、回复和后续消息。",
@@ -4301,9 +4301,9 @@
       "created": "创建了频道 <b>#{{name}}</b>"
     },
     "wiki": {
-      "page_created": "创建了手册页面 <b>{{title}}</b>",
-      "page_edited": "编辑了手册页面 <b>{{title}}</b>",
-      "page_edited_restricted": "编辑了一个受限的手册页面"
+      "page_created": "创建了知识库页面 <b>{{title}}</b>",
+      "page_edited": "编辑了知识库页面 <b>{{title}}</b>",
+      "page_edited_restricted": "编辑了一个受限的知识库页面"
     },
     "thread": {
       "renamed": "将对话重命名为 <b>{{to}}</b>",
@@ -4414,8 +4414,8 @@
         "created": "创建了频道 {{refs}}"
       },
       "wiki": {
-        "page_created": "创建了手册页面 {{refs}}",
-        "page_edited": "编辑了手册页面 {{refs}}"
+        "page_created": "创建了知识库页面 {{refs}}",
+        "page_edited": "编辑了知识库页面 {{refs}}"
       },
       "thread": {
         "closed": "关闭了对话 {{refs}}"
@@ -4471,7 +4471,7 @@
     "privatePersonal": "只有我添加的人",
     "privateDesc": "只有被添加的人。",
     "privateDescPersonal": "只有你添加的人能看到。",
-    "roles": "小队或角色",
+    "roles": "部门或角色",
     "rolesDesc": "拥有所选角色之一的人可以看到并加入，包括之后获得角色的人。",
     "rolesPick": "可以看到频道的角色",
     "rolesNone": "工作区还没有角色。",
@@ -4632,7 +4632,7 @@
       "browsing": "正在浏览网页",
       "coding": "正在写代码",
       "files": "正在处理文件",
-      "wiki": "正在写入手册",
+      "wiki": "正在写入知识库",
       "planning": "正在整理任务",
       "data": "正在分析数据",
       "mail": "正在处理邮件",
@@ -5486,6 +5486,7 @@
     }
   },
   "home": {
+    "alike_other": "另有 {{count}} 条类似",
     "greeting": {
       "morning": "早上好，{{name}}",
       "afternoon": "下午好，{{name}}",
@@ -5499,7 +5500,7 @@
     },
     "start": {
       "label": "打开应用时",
-      "home": "概览",
+      "home": "首页",
       "last": "上次离开的位置",
       "channels": "某个频道"
     },
@@ -5513,7 +5514,7 @@
       "send": "发送"
     },
     "waiting": {
-      "title": "由你决定"
+      "title": "需要你"
     },
     "working": {
       "title": "正在工作",
@@ -5526,7 +5527,7 @@
       "title": "自你上次来过之后"
     },
     "orbit": {
-      "title": "轨道上的机组",
+      "title": "轨道上的团队",
       "live": "正在飞行：{{count}}",
       "flying": "飞行中",
       "idle": "待命"
@@ -6055,7 +6056,7 @@
   "agentPage": {
     "missions": {
       "goals": "目标",
-      "goalsAbout": "{{name}} 无需提醒也会持续推进的事。每次飞掠都会检查，并处理偏离的目标。",
+      "goalsAbout": "{{name}} 无需提醒也会持续推进的事。每次巡检都会检查，并处理偏离的目标。",
       "addGoal": "添加目标",
       "noGoals": "还没有目标。给 {{name}} 设定最多五件要关注的事。",
       "maxGoals": "最多五个目标",
@@ -6065,11 +6066,11 @@
         "drift": "偏离",
         "new": "尚无读数"
       },
-      "firstReading": "下次飞掠时首次读取",
+      "firstReading": "下次巡检时首次读取",
       "readAt": "读取于 {{when}}",
       "newGoal": "新目标",
       "editGoal": "编辑目标",
-      "dialogHint": "{{name}} 每次飞掠都会检查，偏离时就采取行动。",
+      "dialogHint": "{{name}} 每次巡检都会检查，偏离时就采取行动。",
       "goal": "目标",
       "goalExample": "所有客服邮件在 4 小时内回复",
       "measure": "如何判断进展正常",
@@ -6086,7 +6087,7 @@
       "save": "保存",
       "remove": "移除目标",
       "removed": "已移除目标",
-      "flybys": "飞掠",
+      "flybys": "巡检",
       "flybysAbout": "{{name}} 按时经过，查看变化并推进目标。查看是免费的：只有发生变化时才使用 AI。",
       "howOften": "频率",
       "cadence": {
@@ -6095,15 +6096,15 @@
         "hourly": "每小时"
       },
       "cap": "最多思考",
-      "capAbout": "一天内使用 AI 的飞掠次数。其余只查看。",
+      "capAbout": "一天内使用 AI 的巡检次数。其余只查看。",
       "capValue": "每天 {{count}} 次",
       "tell": "通知你",
-      "tellAbout": "需要你时，飞掠总会在你与 {{name}} 的私信中说明。",
+      "tellAbout": "需要你时，巡检总会在你与 {{name}} 的私信中说明。",
       "tells": {
         "needs": "仅在需要你时",
-        "acted": "每次有行动的飞掠后"
+        "acted": "每次有行动的巡检后"
       },
-      "next": "下次飞掠",
+      "next": "下次巡检",
       "pass": {
         "quiet": "没有新情况",
         "quietDetail": "只查看，未使用 AI",
@@ -6123,7 +6124,7 @@
         "meeting": "即将开会：{{label}}",
         "quiet": "停滞：{{label}}"
       },
-      "today": "今天：思考的飞掠 {{used}}/{{cap}} · {{hours}}",
+      "today": "今天：思考的巡检 {{used}}/{{cap}} · {{hours}}",
       "hours": {
         "daily": "工作日 9 点",
         "thrice": "工作日 9 点、13 点和 17 点",
@@ -6241,7 +6242,7 @@
           "standard": "标准",
           "fast": "快速"
         },
-        "speedText": "在对话中回复更快，套餐消耗速度为 2.5 倍。自动驾驶和长任务保持标准速度。",
+        "speedText": "在对话中回复更快，套餐消耗速度为 2.5 倍。例行任务和长任务保持标准速度。",
         "modelLine": {
           "fable": "能力最强，套餐额度消耗快得多。",
           "opus": "能力很强，套餐额度消耗更快。",
@@ -6539,7 +6540,7 @@
       "machine": "电脑",
       "brain": "思考方式",
       "repos": "GitHub 仓库",
-      "group": "小队",
+      "group": "部门",
       "handle": "提及"
     },
     "lines": {
@@ -6643,7 +6644,7 @@
       "where": "他在哪里工作",
       "where_female": "她在哪里工作",
       "noChannels": "没有频道：@{{handle}} 或发私信即可。",
-      "routines": "自动驾驶",
+      "routines": "例行任务",
       "nextRun": "下次：{{when}}",
       "nextOf": "下一个：{{name}}，{{when}}",
       "paused": "已暂停",
@@ -6763,7 +6764,7 @@
         "all": "全部",
         "failed": "失败",
         "waiting": "等待中",
-        "routines": "自动驾驶"
+        "routines": "例行任务"
       },
       "noneFilter": "此筛选下没有内容。",
       "emptyTitle": "查看每项工作",
@@ -7350,7 +7351,7 @@
         "name": "产品经理",
         "agent": "Tycho",
         "desc": "整理任务和摘要。",
-        "instructions": "先自己查找（任务、话题、手册、反馈），只问剩下的问题。\n整理任务，总结长讨论，并让路线图保持最新。",
+        "instructions": "先自己查找（任务、话题、知识库、反馈），只问剩下的问题。\n整理任务，总结长讨论，并让路线图保持最新。",
         "tasks": {
           "a": "总结团队这周做了什么",
           "b": "哪些任务卡住了？",
@@ -7394,7 +7395,7 @@
         "name": "内容",
         "agent": "Castor",
         "desc": "撰写和编辑文本、文章和简报。",
-        "instructions": "写作前，先阅读该主题已有的内容（手册、文档、对话），并确认文本写给谁。\n交付清晰简短的草稿，文末附上来源。修改时，说明改了什么以及原因。\n从不编造数据或引文。只有获得批准才会对外发布或发送。",
+        "instructions": "写作前，先阅读该主题已有的内容（知识库、文档、对话），并确认文本写给谁。\n交付清晰简短的草稿，文末附上来源。修改时，说明改了什么以及原因。\n从不编造数据或引文。只有获得批准才会对外发布或发送。",
         "tasks": {
           "a": "撰写本月的新闻简报",
           "b": "审阅最新的博客文章",
@@ -7427,7 +7428,7 @@
         "name": "人事",
         "agent": "Celeste",
         "desc": "协助招聘、入职和团队的各种问题。",
-        "instructions": "回答前，先查阅政策、手册和团队文档，并说明在哪里找到的答案。\n用清晰的清单组织招聘职位、面试和新人入职的头几天。\n谨慎处理个人数据，只与需要的人分享。只有获得批准才会联系候选人。",
+        "instructions": "回答前，先查阅政策、知识库和团队文档，并说明在哪里找到的答案。\n用清晰的清单组织招聘职位、面试和新人入职的头几天。\n谨慎处理个人数据，只与需要的人分享。只有获得批准才会联系候选人。",
         "tasks": {
           "a": "为周一入职的同事规划第一周",
           "b": "休假规定是什么？",
@@ -7438,7 +7439,7 @@
         "name": "研究",
         "agent": "Halley",
         "desc": "研究某个主题，交付附带来源的摘要。",
-        "instructions": "先看团队已有的资料（手册、文档、对话），再看外部来源。\n交付一份简短总结，包含主要发现、尚不清楚的内容以及每一点的来源。\n区分事实与观点，从不编造数据或引文。",
+        "instructions": "先看团队已有的资料（知识库、文档、对话），再看外部来源。\n交付一份简短总结，包含主要发现、尚不清楚的内容以及每一点的来源。\n区分事实与观点，从不编造数据或引文。",
         "tasks": {
           "a": "调研最大的 5 个竞争对手",
           "b": "总结我们对市场已经了解的内容",
@@ -7839,8 +7840,8 @@
         "label": "例行任务",
         "lead": "{{when}}，在 {{channel}}。",
         "leadDm": "{{when}}，在它和你的对话里。",
-        "starts": "{{name}} 创建后即开始。在自动驾驶中修改时间和内容。",
-        "startsBlank": "创建后即开始。在自动驾驶中修改时间和内容。",
+        "starts": "{{name}} 创建后即开始。在例行任务中修改时间和内容。",
+        "startsBlank": "创建后即开始。在例行任务中修改时间和内容。",
         "remove": "移除例行任务"
       }
     },
@@ -8396,12 +8397,12 @@
       "description": "加载为智能体启用的技能。"
     },
     "wiki_read": {
-      "label": "阅读手册",
-      "description": "搜索并阅读工作区的手册页面。"
+      "label": "阅读知识库",
+      "description": "搜索并阅读工作区的知识库页面。"
     },
     "wiki_write": {
-      "label": "写入手册",
-      "description": "仅在有人要求时创建和编辑手册页面。"
+      "label": "写入知识库",
+      "description": "仅在有人要求时创建和编辑知识库页面。"
     },
     "schedule_write": {
       "label": "日程安排",
@@ -9074,7 +9075,7 @@
     "inChannel": "在 #{{channel}}",
     "inThread": "在 #{{channel}}（话题）",
     "inConversation": "在一个对话中",
-    "title": "自动驾驶",
+    "title": "例行任务",
     "subtitle": "智能体按计划或在某事发生时自己完成的工作。",
     "new": "新建例行工作",
     "deliversTo": "{{agent}} · 发送到{{target}}",
@@ -9775,7 +9776,7 @@
       "sendChanges": "发送修改意见",
       "noteLabel": "要修改的内容",
       "notePlaceholder": "说明还缺什么或要改什么",
-      "saveToWiki": "把决策和经验保存到手册",
+      "saveToWiki": "把决策和经验保存到知识库",
       "readOnly": "由专项任务的负责人结束任务或要求修改。",
       "accepted": "专项任务已结束",
       "changesAsked": "已要求修改",
@@ -10174,8 +10175,8 @@
       "doneText": "目标已达成。话题会关闭，专项任务进入历史记录。",
       "canceled": "已取消",
       "canceledText": "到此为止。已完成的工作会保留在分支和话题中。",
-      "wiki": "把决策和经验保存到手册",
-      "wikiText": "{{name}} 会在手册中写下“{{title}}”，包括决策、有效的做法和无效的做法。",
+      "wiki": "把决策和经验保存到知识库",
+      "wikiText": "{{name}} 会在知识库中写下“{{title}}”，包括决策、有效的做法和无效的做法。",
       "running_other": "结束后，{{computer}} 上正在运行的 {{count}} 个任务会停止。分支会保留。",
       "runningNoComputer_other": "结束后，正在运行的 {{count}} 个任务会停止。分支会保留。",
       "confirmDone": "标记为已完成",
@@ -10190,8 +10191,8 @@
         "canceled": "专项任务已取消"
       },
       "toastWiki": {
-        "done": "专项任务已完成。{{name}} 正在手册中写“{{title}}”。",
-        "canceled": "专项任务已取消。{{name}} 正在手册中写“{{title}}”。"
+        "done": "专项任务已完成。{{name}} 正在知识库中写“{{title}}”。",
+        "canceled": "专项任务已取消。{{name}} 正在知识库中写“{{title}}”。"
       }
     },
     "share": {
@@ -11063,20 +11064,20 @@
         "line": "让 {{name}} 掌握其领域顶尖专业人士的方法：{{list}}。",
         "emptyLine": "一键让它成为本领域专家，或用文字教它点什么。",
         "make": "设为专家",
-        "choose": "选择手册",
-        "more": "手册",
+        "choose": "选择专长",
+        "more": "专长",
         "craft": "本职",
-        "done_other": "{{name}} 现在使用 {{count}} 份手册：{{list}}。",
-        "failed": "手册没有添加成功，请重试。",
-        "dialogTitle": "{{name}} 的专家手册",
+        "done_other": "{{name}} 现在使用 {{count}} 项专长：{{list}}。",
+        "failed": "专长没有添加成功，请重试。",
+        "dialogTitle": "{{name}} 的专长",
         "dialogSub": "每份手册都是某个领域顶尖者的方法、清单和判断。{{name}} 的其他技能保持不变。",
         "suggested": "适合其角色",
         "has": "已有",
-        "search": "搜索手册",
-        "noMatch": "没有与“{{q}}”匹配的手册。",
-        "pick": "选择手册",
+        "search": "搜索专长",
+        "noMatch": "没有与“{{q}}”匹配的专长。",
+        "pick": "选择专长",
         "pickAll": "全选",
-        "give_other": "添加 {{count}} 份手册",
+        "give_other": "添加 {{count}} 项专长",
         "field": {
           "marketing": "营销",
           "sales": "销售",
@@ -11100,10 +11101,10 @@
     "discard": "放弃"
   },
   "gyro": {
-    "title": "Gyro",
+    "title": "快速 AI",
     "about": "为快速决策而生的快速模型。Orbit 会问它一些小问题，比如该由谁来回答。使用 Gyro 或 OpenRouter 的密钥即可运行，价格相同。",
     "lead": "帮你的智能体像团队一样协作。",
-    "how": "Gyro 如何工作",
+    "how": "快速 AI 如何工作",
     "why": {
       "route": "决定谁来回复",
       "routeText": "即使没有 @提及。",
@@ -11112,8 +11113,8 @@
       "screen": "看得见屏幕",
       "screenText": "智能体凭描述就能找到按钮。"
     },
-    "withoutHint": "没有 Gyro 时，由你某个 API 密钥上的小模型决定谁来回复。没有密钥时，每个人自己的 Claude 或 ChatGPT 套餐会为他发的消息做决定，只需几秒。除此之外，回复或跟进消息仍会送达对应的智能体。提及某个智能体即可叫它。",
-    "setUp": "设置 Gyro",
+    "withoutHint": "没有 快速 AI 时，由你某个 API 密钥上的小模型决定谁来回复。没有密钥时，每个人自己的 Claude 或 ChatGPT 套餐会为他发的消息做决定，只需几秒。除此之外，回复或跟进消息仍会送达对应的智能体。提及某个智能体即可叫它。",
+    "setUp": "设置 快速 AI",
     "steps": {
       "account": "创建 Gyro 账号并充值",
       "accountHint": "Gyro 采用预付费：每百万 token US$ {{price}}。决定一次谁来回复大约花费 US$ {{call}}。",
@@ -11159,7 +11160,7 @@
       "keyName": "OpenRouter 密钥",
       "same": "服务商密钥中的那个",
       "forAll": "它为此服务器上所有工作区的 Gyro 付费。",
-      "turnOn": "开启 Gyro",
+      "turnOn": "开启 快速 AI",
       "otherKey": "使用其他密钥",
       "line": {
         "invalid": "OpenRouter 不接受这个密钥。请创建一个新的。",
@@ -11798,12 +11799,12 @@
   },
   "palette": {
     "roleKeywords": "角色 创建 新建 权限",
-    "newWikiKeywords": "手册 新页面 创建 新建 页面",
+    "newWikiKeywords": "知识 知识库 手册 wiki 新页面 创建",
     "actions": "操作",
     "inviteSub": "通过邮件或链接",
     "inviteKeywords": "邀请 邀请函 成员 人 团队 invite member people team",
-    "wikiPage": "手册页面",
-    "wikiNew": "新建手册页面",
+    "wikiPage": "知识库页面",
+    "wikiNew": "新建知识库页面",
     "jump": "前往…",
     "open": "前往，或询问智能体",
     "placeholder": "前往，或询问智能体…",
@@ -12216,10 +12217,10 @@
     }
   },
   "wiki": {
-    "title": "手册",
+    "title": "知识",
     "subtitle": "公司的知识，以互相链接的页面呈现。",
-    "how": "手册如何运作",
-    "nav": "手册导航",
+    "how": "知识库如何运作",
+    "nav": "知识库导航",
     "tree": "页面",
     "new": "新建页面",
     "graph": "关系图",
@@ -12232,7 +12233,7 @@
     "recent": "最近编辑",
     "emptyTitle": "留下团队需要知道的内容",
     "emptyText": "从一个页面开始。一个通常好用的结构：",
-    "emptyViewer": "编辑手册的人创建页面后，页面会显示在这里。",
+    "emptyViewer": "编辑知识库的人创建页面后，页面会显示在这里。",
     "createFirst": "创建第一个页面",
     "useStarter": "使用推荐的结构",
     "starter": "推荐的结构",
@@ -12250,7 +12251,7 @@
     "byFor": "由 {{name}} 撰写，应 {{person}} 的要求",
     "missingTitle": "这个页面还不存在",
     "missingText": "有人链接到了它。创建它并补充缺少的内容吧。",
-    "missingViewer": "有人链接到了这里。编辑手册的人可以创建它。",
+    "missingViewer": "有人链接到了这里。编辑知识库的人可以创建它。",
     "missingHint": "{{title}} 还不存在：点击创建",
     "previewOf": "{{title}} 的预览",
     "createPage": "创建页面",
@@ -12314,8 +12315,8 @@
       "hint": "[[ 链接其他页面 · {{key}} S 保存"
     },
     "home": "首页",
-    "homeTitle": "{{org}} 手册",
-    "searchPlaceholder": "搜索手册",
+    "homeTitle": "{{org}} 知识库",
+    "searchPlaceholder": "搜索知识库",
     "results_other": "{{count}} 个结果",
     "pinnedPages": "已置顶",
     "fresh": "新",
@@ -12323,7 +12324,7 @@
     "folders": "文件夹",
     "pageCount_other": "{{count}} 个页面",
     "topReads": "智能体最常阅读的页面",
-    "topReadsEmpty": "当智能体用手册回答问题时，它们读得最多的页面会显示在这里。",
+    "topReadsEmpty": "当智能体用知识库回答问题时，它们读得最多的页面会显示在这里。",
     "last7Days": "最近 7 天",
     "openGraph": "查看关系图",
     "graphText": "每个点是一个页面，每条线是一个 [[链接]]。点击即可打开。",
@@ -12351,7 +12352,7 @@
     "renameOrMove": "重命名或移动",
     "pin": "置顶",
     "unpin": "取消置顶",
-    "pinned": "已固定在手册顶部。",
+    "pinned": "已固定在知识库顶部。",
     "unpinned": "已取消置顶。",
     "lock": "锁定（仅管理员可编辑）",
     "unlock": "解锁",
@@ -12370,17 +12371,17 @@
     "audienceFolderText": "适用于此文件夹及其子文件夹中的页面，包括以后添加的页面。管理员始终有访问权限。",
     "audienceAgents": "智能体",
     "audienceAgentsAll": "所有智能体",
-    "audienceAgentsAllText": "任何可以访问手册的智能体",
+    "audienceAgentsAllText": "任何可以访问知识库的智能体",
     "audienceAgentsOnlyHint": "只有被选中的智能体能阅读这个页面。",
     "audienceInFolder": "位于受限的 {{folder}} 中：在这里只能进一步缩小范围。",
     "audienceFollows": "来自 {{folder}}",
     "audienceUseFolder": "为文件夹 {{folder}} 设置",
     "audienceFolderSaved": "文件夹访问权限已更新。",
     "audienceFolderOpened": "文件夹现在没有限制了。",
-    "audienceRootTitle": "访问整个手册",
-    "audienceRootText": "适用于手册的每个页面和文件夹，包括以后添加的。",
-    "audienceInRoot": "整个手册已受限：这里只能进一步缩小范围。",
-    "audienceFollowsRoot": "来自整个手册",
+    "audienceRootTitle": "访问整个知识库",
+    "audienceRootText": "适用于知识库的每个页面和文件夹，包括以后添加的。",
+    "audienceInRoot": "整个知识库已受限：这里只能进一步缩小范围。",
+    "audienceFollowsRoot": "来自整个知识库",
     "context": {
       "on": "始终放入智能体的上下文",
       "off": "移出智能体的上下文",
@@ -12400,7 +12401,7 @@
       "deleteTitle_other": "删除 {{count}} 页？",
       "deleteFolderTitle_other": "删除文件夹 {{folder}} 及其中的 {{count}} 页？",
       "deleteImportTitle_other": "删除从“{{name}}”导入的 {{count}} 页？",
-      "deleteText": "它们会在手册回收站保留 30 天，你可以从那里恢复。",
+      "deleteText": "它们会在知识库回收站保留 30 天，你可以从那里恢复。",
       "deleteGo_other": "将 {{count}} 页移到回收站",
       "deleted_other": "{{count}} 页已移到回收站。",
       "kept_other": "{{count}} 页保留了：已锁定，或只有部分人可编辑。",
@@ -12427,7 +12428,7 @@
     "audienceLevelNone": "无访问权限",
     "audienceLevelView": "查看",
     "audienceLevelEdit": "编辑",
-    "audienceEditNote": "编辑还需要编辑手册的权限：成员的角色，或智能体的手册访问权限。",
+    "audienceEditNote": "编辑还需要编辑知识库的权限：成员的角色，或智能体的知识库访问权限。",
     "readOnly": "只读",
     "readOnlyHint": "你可以阅读这个页面，但不能编辑。",
     "audienceAdd": "添加成员、角色或智能体",
@@ -12441,10 +12442,10 @@
     "audienceSaved": "访问权限已更新。",
     "audienceOpened": "所有人都可以查看和编辑。",
     "noAccessTitle": "你没有这个页面的访问权限",
-    "noAccessText": "它只对部分人开放。如果你需要，请联系负责手册的人。",
+    "noAccessText": "它只对部分人开放。如果你需要，请联系负责知识库的人。",
     "delete": "移到回收站",
     "deleteTitle": "将 {{title}} 移到回收站？",
-    "deleteText": "它会在手册回收站保留 30 天，你可以从那里恢复。在此期间，指向它的链接会变成“待创建页面”。",
+    "deleteText": "它会在知识库回收站保留 30 天，你可以从那里恢复。在此期间，指向它的链接会变成“待创建页面”。",
     "deleted": "{{title}} 已移到回收站。",
     "noBacklinksHint": "还没有页面链接到这里。在其他页面中写下 [[{{title}}]] 即可。",
     "allVersions": "查看全部 {{count}} 个版本",
@@ -12464,7 +12465,7 @@
     "access": {
       "label": "谁能看到：{{who}}",
       "everyone": "整个工作区",
-      "everyoneHint": "任何成员和任何可以访问手册的智能体都能阅读此页面。",
+      "everyoneHint": "任何成员和任何可以访问知识库的智能体都能阅读此页面。",
       "peopleAnd": "所有人和{{agents}}",
       "peopleOnly": "所有人，不含智能体",
       "ownersOnly": "仅管理员",
@@ -12508,7 +12509,7 @@
         "code": "代码",
         "quote": "引用",
         "rule": "分隔线",
-        "link": "手册页面"
+        "link": "知识库页面"
       }
     },
     "ask": {
@@ -12526,7 +12527,7 @@
     "import": {
       "cta": "导入",
       "short": "导入",
-      "title": "导入到手册",
+      "title": "导入到知识库",
       "text": "选择笔记的来源。",
       "titleFrom": {
         "obsidian": "从 Obsidian 导入",
@@ -12566,7 +12567,7 @@
       "nothingYet": "在你检查之前，不会导入任何内容。",
       "readingText": "目前只在你的浏览器中处理，还没有发送任何内容。",
       "notesRead": "篇笔记已读取",
-      "reviewText": "在进入手册之前先检查一下。导入后智能体会立即开始阅读这些页面。",
+      "reviewText": "在进入知识库之前先检查一下。导入后智能体会立即开始阅读这些页面。",
       "stat": {
         "notes_other": "篇笔记",
         "folders_other": "个文件夹",
@@ -12577,7 +12578,7 @@
       "chosen": "{{count}}/{{total}}",
       "rootNotes": "根目录中的笔记",
       "where": "放在哪里",
-      "merge": "与手册合并",
+      "merge": "与知识库合并",
       "ownFolder": "放在单独的文件夹中",
       "folderName": "文件夹名称",
       "conflicts_other": "{{count}} 篇笔记与已有页面同名",
@@ -12587,7 +12588,7 @@
       "how": "导入后的样子",
       "map": {
         "links": "[[链接]]、[[笔记|别名]] 和 [[笔记#章节]] 都能继续使用",
-        "linksText": "手册使用相同的语法。反向链接和关系图立即可用。",
+        "linksText": "知识库使用相同的语法。反向链接和关系图立即可用。",
         "tags_other": "来自 frontmatter 和正文的 {{count}} 个标签",
         "attachments_other": "{{count}} 个附件放进文件",
         "attachmentsText": "{{size}}。嵌入的图片和文件会变成页面上的卡片。",
@@ -12606,7 +12607,7 @@
       "sendingFiles": "个附件已发送到文件",
       "creatingPages": "个页面已创建",
       "doneTitle": "完成",
-      "pages_other": "手册中的 {{count}} 个页面",
+      "pages_other": "知识库中的 {{count}} 个页面",
       "agentsRead_other": "{{names}} 现在可以阅读它们了。新页面会标记为“新”。",
       "newMarked": "新页面会标记为“新”。",
       "uploaded_other": "{{count}} 个附件已在文件中。",
@@ -12616,7 +12617,7 @@
       "stopping": "正在停止…",
       "partialTitle": "没有全部导入",
       "partial_other": "{{count}} 条笔记：{{done}} 条已导入，{{failed}} 条没有",
-      "partialText": "已到达的页面已经在手册中。",
+      "partialText": "已到达的页面已经在知识库中。",
       "whyTitle": "没有导入的内容",
       "why": {
         "batch_other": "{{count}} 条未发送：{{error}}",
@@ -12626,7 +12627,7 @@
         "skipped_other": "{{count}} 条已有同名页面"
       },
       "retry_other": "重试 {{count}} 条",
-      "overlayTitle": "拖放到此处导入手册",
+      "overlayTitle": "拖放到此处导入知识库",
       "overlayText": "Obsidian 仓库的 .zip、仓库文件夹或 .md 文件。导入前你会检查所有内容。",
       "error": {
         "empty": "没有找到 .md 笔记。请发送仓库文件夹的 .zip、文件夹本身或 .md 文件。",
@@ -12634,8 +12635,8 @@
         "unreadable": "无法读取文件。这是仓库的 .zip 吗？"
       }
     },
-    "save": "保存到手册",
-    "saveTitle": "保存到手册",
+    "save": "保存到知识库",
+    "saveTitle": "保存到知识库",
     "saveText": "选择页面或新建一个。文本会添加到末尾，并附上对话链接。",
     "savePick": "页面",
     "saveNew": "创建页面 {{title}}",
@@ -12981,7 +12982,7 @@
       "drive": "文件",
       "issues": "任务",
       "calendar": "日历",
-      "wiki": "手册",
+      "wiki": "知识",
       "skills": "技能",
       "schedule": "提醒和例行工作",
       "sandbox": "运行代码",
@@ -13009,8 +13010,8 @@
         "write": "查看日历并提议日程，由提出请求的人确认。"
       },
       "wiki": {
-        "read": "搜索和阅读手册。",
-        "write": "阅读手册，并在有人要求时编辑。"
+        "read": "搜索和阅读知识库。",
+        "write": "阅读知识库，并在有人要求时编辑。"
       },
       "skills": {
         "read": "使用为该智能体开启的技能。"
@@ -15167,10 +15168,10 @@
       "list_reminders": "列出提醒",
       "follow_up": "稍后跟进",
       "cancel_follow_up": "取消跟进",
-      "create_wiki_page": "创建手册页面",
-      "update_wiki_page": "修改手册页面",
-      "read_wiki_page": "读取手册页面",
-      "search_wiki": "搜索手册",
+      "create_wiki_page": "创建知识库页面",
+      "update_wiki_page": "修改知识库页面",
+      "read_wiki_page": "读取知识库页面",
+      "search_wiki": "搜索知识库",
       "search_context": "搜索团队所知内容",
       "remember": "记住内容",
       "forget": "忘记内容",
@@ -15467,7 +15468,7 @@
       "createdDetail": "{{agent}} 已经开始：第一份摘要会发到你的私信。",
       "undo": "撤销",
       "undone": "已撤销例行工作",
-      "notCreated": "无法创建例程。你可以在自动驾驶中创建。",
+      "notCreated": "无法创建例程。你可以在例行任务中创建。",
       "mailboxOnly": "仅限邮箱 {{address}}。"
     },
     "git": {
@@ -16287,7 +16288,7 @@
       "githubNoNotes": "此链接中没有 Markdown 笔记。",
       "githubTooLarge": "笔记太多，无法通过链接读取。请将代码库下载为 .zip，然后在“文件”中导入。",
       "noAccess": "你无权访问此页面。",
-      "audienceForbidden": "只有编辑手册且管理角色的人才能选择谁能看到某个页面。",
+      "audienceForbidden": "只有编辑知识库且管理角色的人才能选择谁能看到某个页面。",
       "audienceExcludesYou": "请把你自己（你的某个角色或你的名字）包括在内，才能继续看到此页面。",
       "audienceWiderThanFolder": "这个文件夹的范围有限：在这里只能进一步缩小范围。要放开，请修改文件夹。",
       "editLimited": "只有被选中的成员可以编辑此页面。",
@@ -16462,7 +16463,7 @@
       "actionsNeedApprover": "只有智能体负责人或批准其操作的人可以让例行工作自行执行。",
       "editorOnly": "只有例行工作的创建者、智能体负责人、能编辑该智能体的人或管理员可以修改它。",
       "widgetFixed": "这项例行工作负责保持小组件最新。请从小组件修改。",
-      "flybyFixed": "这是智能体的飞掠。请在它的页面上修改。"
+      "flybyFixed": "这是智能体的巡检。请在它的页面上修改。"
     },
     "goal": {
       "tooMany": "一个智能体最多有五个目标。",
@@ -16597,9 +16598,9 @@
       "permissions": "技能不能更改权限或审批。"
     },
     "agentGroup": {
-      "notFound": "这个小队已不存在。",
-      "tooMany": "此工作区已有 {{max}} 个小队。请先删除一个。",
-      "ambiguous": "有两个小队都叫“{{name}}”。请重命名其中一个，然后再试一次。"
+      "notFound": "这个部门已不存在。",
+      "tooMany": "此工作区已有 {{max}} 个部门。请先删除一个。",
+      "ambiguous": "有两个部门都叫“{{name}}”。请重命名其中一个，然后再试一次。"
     },
     "rightHand": {
       "permanent": "领航员是工作区的一部分，不在任何频道中。在任意频道 @提及 都能找到它。",
@@ -18050,14 +18051,14 @@
       "write": "查看任务并发送给智能体",
       "writeHelp": "以你的身份发送消息并读取回复。",
       "manage": "创建和编辑智能体、例行工作和技能",
-      "manageHelp": "还会以你的权限为你创建智能体、例程、技能和记忆，并撰写手册页面。",
+      "manageHelp": "还会以你的权限为你创建智能体、例程、技能和记忆，并撰写知识库页面。",
       "read": "只读",
-      "readHelp": "查看智能体、频道、手册页面和回复，不发送任何内容。",
+      "readHelp": "查看智能体、频道、知识库页面和回复，不发送任何内容。",
       "can": "已获准",
-      "canSee": "查看你能看到的智能体、频道和手册页面。",
+      "canSee": "查看你能看到的智能体、频道和知识库页面。",
       "canSend": "以你的身份发送消息，并标注“通过 {{app}}”。",
       "canRead": "读取回复以及智能体正在做的事。",
-      "canManage": "以你的身份创建和编辑智能体、例程和技能，并告知创建了什么。以你的身份撰写手册页面并将其移到回收站。",
+      "canManage": "以你的身份创建和编辑智能体、例程和技能，并告知创建了什么。以你的身份撰写知识库页面并将其移到回收站。",
       "never": "禁区",
       "neverApprove": "批准智能体的操作。审批始终由 Orbit 中的成员负责。",
       "neverSettings": "更改设置、成员或权限。",
@@ -18183,8 +18184,8 @@
     },
     "change": {
       "mergedWithoutAsking": "未经询问在 {{repo}} 中合并",
-      "flybysChanged": "更改了智能体的飞掠",
-      "flybysOff": "关闭了智能体的飞掠",
+      "flybysChanged": "更改了智能体的巡检",
+      "flybysOff": "关闭了智能体的巡检",
       "goalAdded": "为智能体添加了目标",
       "goalRemoved": "移除了智能体的目标",
       "foundingGranted": "将一名成员标记为 Founding Orbis",
@@ -18272,7 +18273,7 @@
       },
       "area": {
         "routine": "一项例行工作",
-        "wiki": "一个手册页面",
+        "wiki": "一个知识库页面",
         "mission": "一项专项任务",
         "thread": "一个话题",
         "channel": "一个频道",
@@ -18500,15 +18501,15 @@
         "list_detailed": "详细",
         "list_compact": "紧凑",
         "agents": "列表中的智能体",
-        "agentsHelp": "与人员一起放在私信中，或分开：一个智能体分区，每个小队一个分区",
+        "agentsHelp": "与人员一起放在私信中，或分开：一个智能体分区，每个部门一个分区",
         "agents_dms": "与人一起",
         "agents_sections": "单独列出",
         "sample": {
           "ask": "发射检查清单完成了吗？",
           "answer": "还剩 3 项。要我完成吗？",
           "go": "去吧。",
-          "send": "把发射计划分享给机组。",
-          "sent": "已分享给全体机组。",
+          "send": "把发射计划分享给团队。",
+          "sent": "已分享给全体团队。",
           "new1": "起飞改到周五。",
           "new2": "预算刚刚批准。",
           "new3": "文档已可审阅。",
@@ -18590,7 +18591,7 @@
     "contextHelp": "就像向今天刚入职的人介绍 {{name}} 一样来写。",
     "contextHelpPersonal": "就像向每天都会帮助你的人介绍自己一样来写。",
     "timezone": "时区",
-    "timezoneHelp": "自动驾驶和摘要使用此时区。",
+    "timezoneHelp": "例行任务和摘要使用此时区。",
     "actionCheck": "智能体会检查团队已经做过的事",
     "actionCheckPersonal": "智能体会检查已经做过的事",
     "actionCheckHelp": "在发送邮件、消息或 Pull Request 之前，智能体会检查过去 30 天内团队中是否已有人对同一个人或同一个地方做过同样的事，避免重复。",
@@ -18820,8 +18821,8 @@
           "title": "移除 GIPHY 密钥？",
           "text": "这台服务器上所有工作区的选择器中都将不再有 GIF。贴纸会保留。"
         },
-        "gyro": "只有使用 Gyro 时，智能体才会主动发送贴纸。",
-        "gyroLink": "设置 Gyro"
+        "gyro": "只有使用 快速 AI 时，智能体才会主动发送贴纸。",
+        "gyroLink": "设置 快速 AI"
       }
     }
   },
@@ -19010,7 +19011,7 @@
       "label": "按类型",
       "handoffs": "智能体之间的交接",
       "people": "与人的对话",
-      "routines": "自动驾驶"
+      "routines": "例行任务"
     },
     "hint": {
       "handoffs": "大部分来自智能体之间的交接。",
@@ -19488,9 +19489,9 @@
         "checkingComputer": "检查了电脑",
         "checkingUsage": "查看了自己的用量",
         "findingAgent": "查找了队友",
-        "writingWiki": "写入了手册",
-        "readingWiki": "读取了手册",
-        "linkingWiki": "链接了一个手册页面",
+        "writingWiki": "写入了知识库",
+        "readingWiki": "读取了知识库",
+        "linkingWiki": "链接了一个知识库页面",
         "creatingChannel": "创建了频道",
         "offeringConnectAi": "提议连接 AI",
         "offeringConnectApp": "提议连接一个应用",
@@ -19613,9 +19614,9 @@
       "checkingComputer": "检查电脑",
       "checkingUsage": "查看自己的用量",
       "findingAgent": "查找队友",
-      "writingWiki": "正在写入手册",
-      "readingWiki": "正在读取手册",
-      "linkingWiki": "正在链接手册页面",
+      "writingWiki": "正在写入知识库",
+      "readingWiki": "正在读取知识库",
+      "linkingWiki": "正在链接知识库页面",
       "creatingChannel": "创建频道",
       "offeringConnectAi": "准备连接 AI",
       "offeringConnectApp": "准备连接应用",
@@ -20071,23 +20072,23 @@
       "description": "为已连接应用的操作设定执行时间，由成员现在批准。"
     },
     "search_wiki": {
-      "label": "搜索手册",
-      "description": "搜索工作区的手册页面。"
+      "label": "搜索知识库",
+      "description": "搜索工作区的知识库页面。"
     },
     "read_wiki_page": {
-      "label": "读取手册页面",
-      "description": "读取整个手册页面。"
+      "label": "读取知识库页面",
+      "description": "读取整个知识库页面。"
     },
     "create_wiki_page": {
-      "label": "创建手册页面",
+      "label": "创建知识库页面",
       "description": "有人要求时创建页面。"
     },
     "update_wiki_page": {
-      "label": "编辑手册页面",
+      "label": "编辑知识库页面",
       "description": "有人要求时添加或重写某一节。"
     },
     "link_to_wiki": {
-      "label": "链接手册页面",
+      "label": "链接知识库页面",
       "description": "有人要求时把页面链接到其他页面。"
     },
     "offer_connect_ai": {
@@ -21402,10 +21403,10 @@
     },
     "allWaiting_other": "查看 {{count}} 件等你处理的事",
     "actions": "更多操作",
-    "openManager": "打开飞行甲板"
+    "openManager": "打开监控"
   },
   "taskManager": {
-    "title": "飞行甲板",
+    "title": "监控",
     "subtitle": "智能体现在在做什么，以及今天完成了什么。",
     "search": "搜索任务、智能体或应用",
     "working_other": "{{count}} 个进行中",
@@ -21433,7 +21434,7 @@
     "sections": {
       "asked": "成员的请求",
       "delegated": "智能体发起",
-      "background": "后台自动驾驶",
+      "background": "后台例行任务",
       "returns": "跟进"
     },
     "state": {
@@ -21502,7 +21503,7 @@
       "stopAll": "全部停止",
       "stopAllOf": "停止 {{name}} 的全部任务",
       "open": "在对话中打开",
-      "openManager": "在飞行甲板中打开",
+      "openManager": "在监控中打开",
       "more": "更多操作"
     },
     "confirm": {
@@ -21680,7 +21681,7 @@
       "refresh": "立即更新",
       "change": "请 {{name}} 修改",
       "schedule": "更改更新时间",
-      "removeHome": "从概览中移除",
+      "removeHome": "从首页中移除",
       "removeBoard": "从仪表盘移除"
     },
     "organize": {
@@ -21789,13 +21790,13 @@
       "subtitle": "它会保留图表的数据。它的智能体也可以让它保持最新。",
       "open": "打开"
     },
-    "home": "我的概览",
+    "home": "我的首页",
     "seeMore": "查看更多",
     "seeMoreHidden_other": "还有 {{count}} 项",
     "untitled": "新小组件",
     "updatedAgo": "{{when}}更新",
     "removed": {
-      "home": "“{{title}}”已从概览中移除，{{name}} 的例程已停止",
+      "home": "“{{title}}”已从首页中移除，{{name}} 的例程已停止",
       "board": "“{{title}}”已移出仪表盘，{{name}} 的例行工作已停止"
     },
     "removeConfirm": {
@@ -21813,16 +21814,16 @@
     "more": "+{{count}}"
   },
   "dashboards": {
-    "title": "遥测",
+    "title": "仪表盘",
     "subtitle": "智能体保持更新的数字和图表。",
     "new": "新建仪表盘",
-    "back": "遥测",
-    "home": "我的概览",
+    "back": "仪表盘",
+    "home": "我的首页",
     "seeAll": "查看全部",
-    "useOnHome": "在概览中使用",
-    "stopOnHome": "从概览中移除",
-    "onHome": "在概览中",
-    "onHomeDone": "概览现在显示此仪表盘",
+    "useOnHome": "在首页中使用",
+    "stopOnHome": "从首页中移除",
+    "onHome": "在首页中",
+    "onHomeDone": "首页现在显示此仪表盘",
     "groups": {
       "workspace": "工作区",
       "workspaceHint": "所有人可见",
@@ -21834,7 +21835,7 @@
     "audience": {
       "label": "谁能看到",
       "workspace": "整个工作区",
-      "workspaceHint_other": "全部 {{count}} 位成员都能看到，并可在遥测中找到",
+      "workspaceHint_other": "全部 {{count}} 位成员都能看到，并可在仪表盘中找到",
       "roles": "角色",
       "rolesHint": "仅限拥有所选角色之一的人",
       "private": "仅你自己",
@@ -21937,7 +21938,7 @@
         "builds": "{{name}} 现在用真实数据创建",
         "reads": "读取 {{sources}}",
         "routine": "创建例行工作“{{title}}”",
-        "routineHint": "{{schedule}} · 显示在自动驾驶中",
+        "routineHint": "{{schedule}} · 显示在例行任务中",
         "noRoutine": "没有例行工作：在你要求时更新",
         "alert": "如果{{condition}}，在“等你处理”中提醒",
         "alertHint": "否则只更新小组件，不发消息",
@@ -21988,7 +21989,7 @@
       "manualInline": "仅在我要求时",
       "noUpdate": "不更新",
       "noUpdateInline": "不更新",
-      "inRoutines": "例程显示在自动驾驶中",
+      "inRoutines": "例程显示在例行任务中",
       "pinAsIs": "保持原样，不建例行工作",
       "pinRedoes": "{{name}} 通过例行工作{{schedule}}重新制作",
       "formatHints": {
@@ -22016,7 +22017,7 @@
     "errors": {
       "notFound": "这个仪表盘不存在，或者你无法查看。",
       "forbidden": "只有能编辑这个仪表盘的人才能这样做。",
-      "homeFixed": "你的概览不能共享或删除。",
+      "homeFixed": "你的首页不能共享或删除。",
       "rolesRequired": "请至少选择一个角色。",
       "roleUnknown": "其中一个角色已不在工作区中。",
       "titleRequired": "给仪表盘起个名字。",
@@ -22066,7 +22067,7 @@
     "send": "发送 {{count}} 项",
     "card": {
       "new": "新",
-      "routines": "自动驾驶",
+      "routines": "例行任务",
       "skills": "技能",
       "create": "创建团队",
       "adjust": "调整",
@@ -22452,7 +22453,7 @@
     "skills": {
       "voice": {
         "name": "品牌语调",
-        "line": "机组如何与客户沟通"
+        "line": "团队如何与客户沟通"
       },
       "dunning": {
         "name": "催款规则",
@@ -22481,8 +22482,8 @@
   "firstArrival": {
     "title": "欢迎登船，{{first}}",
     "titleNoName": "欢迎登船",
-    "text": "{{org}} 的船员在这里和你一起工作。在概览或私信里提出任何需求。",
-    "textAlone": "这里是 {{org}}。智能体加入后，你的船员会出现在这里。",
+    "text": "{{org}} 的团队在这里和你一起工作。在首页或私信里提出任何需求。",
+    "textAlone": "这里是 {{org}}。智能体加入后，你的团队会出现在这里。",
     "go": "出发吧"
   },
   "paidMoment": {
@@ -22588,14 +22589,14 @@
           "d": "健康"
         },
         "ask": "昨天那位客户有人回复了吗？",
-        "answer": "我今早 9:10 回复了，并把请求记在了手册里。",
+        "answer": "我今早 9:10 回复了，并把请求记在了知识库里。",
         "askPersonal": "电费交了吗？",
         "answerPersonal": "昨天 14:20 交的。我把收据存好了。"
       },
       "wiki": {
-        "title": "手册是 {{org}} 的文档",
-        "titlePersonal": "手册保存重要的内容",
-        "text": "你机组的手册：流程、价格、如何与客户沟通。智能体工作时会查阅它，学到新东西时会补充进去。",
+        "title": "知识库是 {{org}} 的文档",
+        "titlePersonal": "知识库保存重要的内容",
+        "text": "你团队的知识库：流程、价格、如何与客户沟通。智能体工作时会查阅它，学到新东西时会补充进去。",
         "textPersonal": "你的笔记集中在一处：账单、证件、你喜欢的做事方式。你的智能体在回答前会先读，学到新东西时会写进去。",
         "pages": {
           "left": "价格",

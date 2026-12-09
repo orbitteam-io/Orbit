@@ -1546,7 +1546,9 @@ describe("Gyro's key, for the server's owner with none (ADR 0073 §10)", () => {
   test("after the AI, its own step: the team with Gyro's mark, why, its steps; Do it later goes on with no key", async () => {
     const state = await atAi({ ...noKey });
     expect(heading()).toBe(GYRO);
-    expect(lead()).toBe("O Orbit funciona melhor com o Gyro, um modelo rápido que toma as pequenas decisões do time.");
+    expect(lead()).toBe(
+      "O Orbit funciona melhor com a IA rápida (Gyro), um modelo rápido que toma as pequenas decisões do time.",
+    );
     // On the box: the team, and Gyro's mark at the end of their trail.
     expect(document.querySelector(".onbw__cast [data-mark='gyro']")).toBeTruthy();
     expect(box().querySelector(".gyro-why")).toBeTruthy();
@@ -1554,9 +1556,9 @@ describe("Gyro's key, for the server's owner with none (ADR 0073 §10)", () => {
       "Sem ele os agentes continuam trabalhando, e você chama cada um com @. Prefiro uma chave do Gyro",
     );
     expect(footNote()).toBe("Fazer depois");
-    expect(footActs()).toEqual([expect.stringMatching(/^Ligar o Gyro/)]);
+    expect(footActs()).toEqual([expect.stringMatching(/^Ligar a IA rápida/)]);
     // Nothing to turn on yet: no key typed.
-    expect((button(/^Ligar o Gyro/) as HTMLButtonElement).disabled).toBe(true);
+    expect((button(/^Ligar a IA rápida/) as HTMLButtonElement).disabled).toBe(true);
     // Nothing is kept while it shows: the AI step is answered once Gyro's is.
     expect(calls(state, "orgs.saveOnboarding")).toEqual([]);
     await click(button("Fazer depois"), 16);
@@ -1570,12 +1572,12 @@ describe("Gyro's key, for the server's owner with none (ADR 0073 §10)", () => {
     await click(button("Prefiro uma chave do Gyro"), 4);
     state.gyroVerdicts = { "ts-recusada-123": "invalid" };
     await type("Cole aqui", "ts-recusada-123");
-    await click(button(/^Ligar o Gyro/), 12);
+    await click(button(/^Ligar a IA rápida/), 12);
     expect(heading()).toBe(GYRO);
     expect(box().textContent).toContain("O Gyro não aceitou");
     expect(calls(state, "orgs.saveOnboarding")).toEqual([]);
     await type("Cole aqui", "ts-boa-4567");
-    await click(button(/^Ligar o Gyro/), 16);
+    await click(button(/^Ligar a IA rápida/), 16);
     expect(calls(state, "system.saveGyro").map((c) => c.args)).toEqual([["ts-recusada-123"], ["ts-boa-4567"]]);
     expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([[ORG_ID, { step: "ai" }]]);
     expect(heading()).toBe(TEAM_PHOTO);
@@ -1586,12 +1588,12 @@ describe("Gyro's key, for the server's owner with none (ADR 0073 §10)", () => {
     expect(box().textContent).toContain("Crie uma chave no OpenRouter");
     expect(box().querySelector(".onbx__help button")?.textContent).toBe("Prefiro uma chave do Gyro");
     await type("Cole aqui", "ts-nao-e-openrouter");
-    await click(button(/^Ligar o Gyro/), 8);
+    await click(button(/^Ligar a IA rápida/), 8);
     expect(box().textContent).toContain("As chaves do OpenRouter começam com sk-or-v1-.");
     expect(calls(state, "system.saveGyro")).toEqual([]);
     // A made-up key in OpenRouter's shape, built here so it never reads as a real one.
     await type("Cole aqui", `sk-or-v1-${"x".repeat(40)}`);
-    await click(button(/^Ligar o Gyro/), 16);
+    await click(button(/^Ligar a IA rápida/), 16);
     expect(calls(state, "system.saveGyro")).toHaveLength(1);
     expect(heading()).toBe(TEAM_PHOTO);
   });

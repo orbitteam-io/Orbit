@@ -983,6 +983,64 @@ export async function resolveBrain(
     }
     if (standIn?.brain === "model") return { kind: "model", standIn };
   }
+  // Any other agent at its plan's limit, with no account of its own kind left (the executor moves within the kind
+  // first): another plan's sign-in on the same computer answers, with one line under the reply saying so (ADR 0041
+  // addendum of 2026-12-09). Never for a pinned agent, a mission, a code session's place or a turn already redirected.
+  if (
+    unavailable?.code === "plan_limit" &&
+    !unavailable.scope &&
+    !isRightHand(agent) &&
+    !mission &&
+    !place &&
+    !options.thinker &&
+    !options.peek &&
+    machineId &&
+    account &&
+    !agent.brainAccountPinned
+  ) {
+    const { otherPlanFor } = await import("../ai-accounts/other-plan");
+    const { nextAccountPlan } = await import("../spill");
+    const { runAsker } = await import("../ai-accounts/reply");
+    const asker = await runAsker(deps.db, agent, run).catch(() => null);
+    const probe: BrainPlan = {
+      kind,
+      account,
+      ...(runs ? { model: runs } : {}),
+      session: { id: "", resume: false, machineId, cwd: "" },
+    };
+    const sameKind = await nextAccountPlan(deps, agent, probe, [account.id], { asker }).catch(() => null);
+    // A confidential thread's words stay with the one AI that first read them (ADR 0190): no other plan there.
+    const { threadIsConfidential } = await import("../confidential");
+    const sealed = run.threadRootId
+      ? await threadIsConfidential(deps.db, run.orgId, run.threadRootId).catch(() => true)
+      : false;
+    const other =
+      sameKind?.plan || sealed ? null : await otherPlanFor(deps, agent, kind, machineId, asker).catch(() => null);
+    if (other) {
+      const thinker: Agent = {
+        ...agent,
+        brain: other.kind,
+        brainModel: AUTO_MODEL,
+        brainEffort: null,
+        brainAccountId: other.accountId,
+        brainAccountLentBy: null,
+      };
+      const there = await resolveBrain(deps, given, run, conversation, { ...options, thinker });
+      if (!there.unavailable)
+        return {
+          ...there,
+          standIn: {
+            brain: other.kind,
+            brainAccountId: other.accountId,
+            machineId,
+            ownerUserId: agent.ownerUserId ?? null,
+            via: other.label,
+            plan: account.label,
+            code: unavailable.code,
+          },
+        };
+    }
+  }
   // A mission's main session stays (its decisions, inbox and items point at it): `settingsChanged` brings the edit.
   const settingsChanged =
     mission?.session?.resume && options.promptKey !== undefined

@@ -246,7 +246,9 @@ describe("the wiki", () => {
     await act(() => new Promise((r) => setTimeout(r, 0)));
     await click(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Mover para a lixeira" }));
     const dialog = screen().getByRole("dialog", { name: "Mover Deploy para a lixeira?" });
-    expect(dialog.textContent).toContain("Vai para a Lixeira do manual por 30 dias, e dá para restaurar de lá.");
+    expect(dialog.textContent).toContain(
+      "Vai para a Lixeira da base de conhecimento por 30 dias, e dá para restaurar de lá.",
+    );
     await click(within(dialog).getByRole("button", { name: "Mover para a lixeira" }));
     await settle(6);
     await click(screen().getByRole("button", { name: /^Lixeira/ }));
@@ -558,8 +560,8 @@ describe("links everywhere", () => {
       fireEvent.keyUp(more, { key: "Enter" });
     });
     await act(() => new Promise((r) => setTimeout(r, 0)));
-    await click(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Salvar no manual" }));
-    const dialog = screen().getByRole("dialog", { name: "Salvar no manual" });
+    await click(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Salvar no conhecimento" }));
+    const dialog = screen().getByRole("dialog", { name: "Salvar no conhecimento" });
     await click(within(dialog).getByRole("button", { name: /Glossário/ }));
     await settle(6);
     const call = state.calls.find((c) => c.method === "wiki.append");
@@ -818,7 +820,7 @@ describe("Obsidian vaults", () => {
     ).toBeTruthy();
     const [open] = screen().getAllByRole("button", { name: /^Importar$/ });
     await click(open as HTMLElement);
-    const dialog = screen().getByRole("dialog", { name: "Importar para o manual" });
+    const dialog = screen().getByRole("dialog", { name: "Importar para a base de conhecimento" });
     await click(within(dialog).getByRole("button", { name: "Obsidian" }));
     const input = within(dialog).getByLabelText("Escolher .zip ou .md") as HTMLInputElement;
     await act(async () => {
@@ -848,7 +850,7 @@ describe("Obsidian vaults", () => {
         { title: "Notas", aliases: ["N"] },
       ],
     });
-    expect(document.body.textContent).toContain("2 páginas no manual");
+    expect(document.body.textContent).toContain("2 páginas na base de conhecimento");
     await click(screen().getByRole("button", { name: "Abrir Início" }));
     await settle(6);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/wiki/inicio`);
@@ -860,9 +862,9 @@ describe("the wiki's header", () => {
     await go("wiki");
     const head = document.querySelector(".ac-pagehead") as HTMLElement;
     expect(head.querySelector(".ac-pagehead__meta")?.textContent).toBe(
-      "O que a empresa sabe, em páginas ligadas. Como o manual funciona",
+      "O que a empresa sabe, em páginas ligadas. Como a base de conhecimento funciona",
     );
-    const how = within(head).getByRole("link", { name: "Como o manual funciona" });
+    const how = within(head).getByRole("link", { name: "Como a base de conhecimento funciona" });
     expect(how.getAttribute("href")).toBe("https://orbitteam.io/pt/docs/wiki");
     expect(how.getAttribute("target")).toBe("_blank");
     expect(how.getAttribute("rel")).toBe("noopener noreferrer");

@@ -55,7 +55,7 @@ describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () =
     const tools = [...nav().querySelectorAll('[data-section="tools"] > .sidebar__tools > a.sidebar__item')].map(
       (l) => l.textContent,
     );
-    expect(tools).not.toContain("Telemetria");
+    expect(tools).not.toContain("Painéis");
     const active = () =>
       [...nav().querySelectorAll('.sidebar__more-active > [data-status="active"]')].map(
         (l) => l.getAttribute("aria-label") ?? l.textContent,
@@ -64,20 +64,20 @@ describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () =
     await click(within(nav()).getByRole("button", { name: "Mais" }));
     await settle(3);
     const more = screen().getByRole("dialog", { name: "Mais" });
-    const row = within(more).getByRole("link", { name: /Telemetria/ });
+    const row = within(more).getByRole("link", { name: /Painéis/ });
     expect(row.getAttribute("href")).toBe(`/org/${ORG_ID}/dashboards`);
     expect(row.textContent).toContain("Números e gráficos que os agentes mantêm em dia");
     await click(row);
     await settle(6);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dashboards`);
-    expect(screen().getByRole("heading", { name: "Telemetria", level: 1 })).toBeTruthy();
-    expect(active()).toEqual(["Telemetria"]);
+    expect(screen().getByRole("heading", { name: "Painéis", level: 1 })).toBeTruthy();
+    expect(active()).toEqual(["Painéis"]);
     await act(() =>
       router.navigate({ to: "/org/$orgId/dashboards/$dashboardId", params: { orgId: ORG_ID, dashboardId: "dash-m" } }),
     );
     await settle(6);
     expect(screen().getByRole("heading", { name: "Metas", level: 1 })).toBeTruthy();
-    expect(active()).toEqual(["Telemetria"]);
+    expect(active()).toEqual(["Painéis"]);
   });
 
   test("My Home first, then the workspace's, the roles' and only mine, each card with who made it", async () => {
@@ -98,7 +98,7 @@ describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () =
       const mine = fake.addBoard({ title: "Minhas metas", audience: "private" });
       fake.addWidget(mine.id, { agentId: ARGO_ID, title: "Meta", layout: { position: 0, w: 2, h: 1 } });
     });
-    const home = within(section("Minha visão geral")).getByRole("link", { name: /Minha visão geral/ });
+    const home = within(section("Meu início")).getByRole("link", { name: /Meu início/ });
     expect(home.getAttribute("href")).toBe(`/org/${ORG_ID}/home`);
     const workspace = section("Do workspace");
     expect(workspace.textContent).toContain("todo mundo vê");
@@ -134,8 +134,8 @@ describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () =
       },
       withRightHand(seedState()),
     );
-    const home = section("Minha visão geral");
-    expect(within(home).getByRole("link", { name: /Minha visão geral/ })).toBeTruthy();
+    const home = section("Meu início");
+    expect(within(home).getByRole("link", { name: /Meu início/ })).toBeTruthy();
     const empty = document.querySelector(".ac-empty") as HTMLElement;
     expect(empty.querySelector(".ac-empty__agent")).not.toBeNull();
     expect(empty.querySelector(".ac-empty__title")?.textContent).toBe("Monte o primeiro painel do time");
@@ -174,7 +174,7 @@ describe("a board's page", () => {
     // Organize needs widgets to move.
     expect(screen().queryByRole("button", { name: "Organizar" })).toBeNull();
     const crumb = document.querySelector(".db-crumb") as HTMLAnchorElement;
-    expect(crumb.textContent).toBe("Telemetria");
+    expect(crumb.textContent).toBe("Painéis");
     await click(crumb);
     await settle(6);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dashboards`);
@@ -320,9 +320,9 @@ describe("a board in a workspace being deleted (ADR 0088 §7)", () => {
       share: true,
       organize: true,
       refresh: true,
-      menu: ["Usar na Visão geral", "Renomear", "Fixar no topo", "Apagar painel"],
+      menu: ["Usar no Início", "Renomear", "Fixar no topo", "Apagar painel"],
     });
-    expect(await shown(true)).toEqual({ share: false, organize: false, refresh: false, menu: ["Usar na Visão geral"] });
+    expect(await shown(true)).toEqual({ share: false, organize: false, refresh: false, menu: ["Usar no Início"] });
   });
 });
 
@@ -339,13 +339,13 @@ describe("a board on Início (ADR 0135 §18)", () => {
       .find((b) => b.closest(".ac-pagehead__actions")) as HTMLElement;
     trigger.focus();
     await key(trigger, "Enter");
-    await click(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Usar na Visão geral" }));
+    await click(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Usar no Início" }));
     await settle(4);
     expect(s.state.calls.find((c) => c.method === "dashboards.setHome")?.args).toEqual([ORG_ID, "dash-m"]);
-    expect(screen().getByText("A Visão geral agora mostra este painel")).toBeTruthy();
+    expect(screen().getByText("O Início agora mostra este painel")).toBeTruthy();
     trigger.focus();
     await key(trigger, "Enter");
-    expect(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Tirar da Visão geral" })).toBeTruthy();
+    expect(within(screen().getByRole("menu")).getByRole("menuitem", { name: "Tirar do Início" })).toBeTruthy();
   });
 
   test("Início shows the board with See all; Dashboards marks it and My Home is a page", async () => {
@@ -368,9 +368,9 @@ describe("a board on Início (ADR 0135 §18)", () => {
       metas(fake);
       fake.homeDashboardId = "dash-m";
     });
-    const home = within(section("Minha visão geral")).getByRole("link", { name: /Minha visão geral/ });
+    const home = within(section("Meu início")).getByRole("link", { name: /Meu início/ });
     expect(home.getAttribute("href")).toBe(`/org/${ORG_ID}/dashboards/home`);
-    expect(within(section("Só seus")).getByRole("link", { name: "Metas" }).textContent).toContain("Na Visão geral");
+    expect(within(section("Só seus")).getByRole("link", { name: "Metas" }).textContent).toContain("No Início");
   });
 });
 

@@ -350,7 +350,7 @@
       "chat": "대화",
       "agents": "에이전트",
       "tools": "앱과 컴퓨터",
-      "knowledge": "핸드북과 파일",
+      "knowledge": "지식 베이스와 파일",
       "org": "워크스페이스"
     },
     "administrator": {
@@ -391,7 +391,7 @@
     },
     "view_all_agents": {
       "title": "모든 에이전트 보기",
-      "desc": "크루와 사이드바에서, 다른 사람의 개인 에이전트는 빼고요. 이 권한이 없으면 나에게 답하는 에이전트만 보여요.",
+      "desc": "팀과 사이드바에서, 다른 사람의 개인 에이전트는 빼고요. 이 권한이 없으면 나에게 답하는 에이전트만 보여요.",
       "short": "모든 에이전트 보기",
       "say": "모든 에이전트 보기"
     },
@@ -468,10 +468,10 @@
       "say": "AI 키 관리"
     },
     "edit_wiki": {
-      "title": "핸드북 편집",
+      "title": "지식 베이스 편집",
       "desc": "페이지를 만들고 수정해요.",
-      "short": "핸드북 편집하기",
-      "say": "핸드북을 편집해요"
+      "short": "지식 베이스 편집하기",
+      "say": "지식 베이스를 편집해요"
     },
     "upload_files": {
       "title": "파일에 업로드",
@@ -631,7 +631,7 @@
     "termsAfter": "에 동의하게 돼요.",
     "poweredBy": "Orbit 기반",
     "sky": {
-      "title": "크루와 에이전트가 하나의 시스템으로.",
+      "title": "팀과 에이전트가 하나의 시스템으로.",
       "text": "에이전트 하나하나가 궤도를 도는 세계이며, 사람과 나란히 일합니다."
     },
     "signOut": "로그아웃",
@@ -928,7 +928,7 @@
       "agents": "에이전트",
       "computer": "컴퓨터",
       "ai": "AI",
-      "team": "크루",
+      "team": "팀",
       "done": "완료"
     },
     "hosts": {
@@ -1005,7 +1005,7 @@
       "personal": "나를 위해",
       "personalText": "당신의 하루를 챙기는 에이전트.",
       "team": "내 팀을 위해",
-      "teamText": "크루 전체가 하나의 궤도에: 채널, 역할, 승인.",
+      "teamText": "팀 전체가 하나의 궤도에: 채널, 역할, 승인.",
       "personalExamples": "아침 7시의 하루 · 청구서 · 운동",
       "teamExamples": "고객 지원 · 재무 · 보고서",
       "personalLine": "더 단순한 화면, 모든 기능은 그대로.",
@@ -1042,10 +1042,10 @@
     },
     "vault": {
       "title": "이미 Obsidian에 문서화해 두었나요?",
-      "text": "워크스페이스의 핸드북이 돼요.",
+      "text": "워크스페이스의 지식 베이스가 돼요.",
       "ready": "준비됨",
       "optional": "선택 사항",
-      "when": "계속하면 핸드북에 들어가요."
+      "when": "계속하면 지식 베이스에 들어가요."
     },
     "context": {
       "title": "회사는 어떤 일을 하나요?",
@@ -1256,7 +1256,7 @@
         "agent": "에이전트",
         "skill": "스킬",
         "channel": "채널",
-        "routine": "오토파일럿",
+        "routine": "루틴",
         "note": "메모리"
       },
       "bringAll": "{{group}} 모두 가져오기",
@@ -1466,7 +1466,7 @@
           "routine_other": "루틴 {{count}}개",
           "note_other": "메모리 {{count}}개"
         },
-        "openRoutines": "오토파일럿 열기",
+        "openRoutines": "루틴 열기",
         "openSkills": "스킬 열기",
         "kept_other": "항목 {{count}}개는 이미 여기 있어서 그대로 유지돼요.",
         "capped_other": "루틴 {{count}}개가 일시 중지된 상태로 왔어요. 해당 에이전트가 활성 루틴 한도에 도달했어요.",
@@ -1543,7 +1543,7 @@
     },
     "gyro": {
       "title": "에이전트가 팀으로 일하도록 도와주세요",
-      "lead": "Orbit은 Gyro와 함께할 때 가장 잘 작동해요. 팀의 작은 결정을 빠르게 내리는 모델이에요.",
+      "lead": "Orbit은 빠른 AI(빠른 AI)와 함께할 때 가장 잘 작동해요. 팀의 작은 결정을 빠르게 내리는 모델이에요.",
       "without": "없어도 에이전트는 계속 일해요. 각자를 @로 부르면 돼요.",
       "viaOpenRouter": "OpenRouter를 쓸게요",
       "viaTypesafe": "Gyro를 쓸게요",
@@ -1626,8 +1626,8 @@
       "inGeneralMany": "{{names}}이(가) 이미 #general에 있어요.",
       "textNone": "#general이 준비됐어요. 원할 때 에이전트를 만드세요.",
       "invited_other": "초대 {{count}}개를 이메일로 보냈어요.",
-      "wikiImporting": "Obsidian 노트가 아직 핸드북으로 들어오고 있어요.",
-      "wikiPages_other": "핸드북에 Obsidian에서 온 페이지가 {{count}}개 있어요.",
+      "wikiImporting": "Obsidian 노트가 아직 지식 베이스로 들어오고 있어요.",
+      "wikiPages_other": "지식 베이스에 Obsidian에서 온 페이지가 {{count}}개 있어요.",
       "computerPending": "대기 중",
       "open": "#general 열기",
       "first": {
@@ -1989,7 +1989,7 @@
     "copyLink": "링크 복사",
     "openComputer": "컴퓨터 열기",
     "linkCopied": "링크를 복사했어요.",
-    "saveToWiki": "핸드북에 저장",
+    "saveToWiki": "지식 베이스에 저장",
     "pin": "메시지 고정",
     "unpin": "메시지 고정 해제",
     "pinned": "메시지를 고정했어요.",
@@ -2268,7 +2268,7 @@
         "help": "나에게 배정된 작업, 댓글, 작업 단계가 바뀔 때"
       },
       "routines": {
-        "title": "오토파일럿과 미션",
+        "title": "루틴과 미션",
         "help": "멈추거나, 실패하거나, 컴퓨터를 기다릴 때"
       },
       "computers": {
@@ -2404,7 +2404,7 @@
     "serverOffline": "{{time}}부터 오프라인",
     "serverSignedOut": "로그인 안 됨",
     "serverSignIn": "로그인",
-    "wiki": "핸드북",
+    "wiki": "지식",
     "settings": "설정",
     "workspaceMenu": "워크스페이스 메뉴",
     "workspaceMenuOf": "{{name}} 워크스페이스 메뉴",
@@ -2435,11 +2435,11 @@
     "threads": "스레드",
     "resizeSidebar": "사이드바 너비",
     "resizeSidebarHint": "드래그해서 너비를 바꿔요. 두 번 클릭하면 기본 너비로 돌아가요.",
-    "routines": "오토파일럿",
-    "team": "크루",
-    "dashboards": "텔레메트리",
+    "routines": "루틴",
+    "team": "팀",
+    "dashboards": "대시보드",
     "skills": "스킬",
-    "taskManager": "플라이트 덱",
+    "taskManager": "모니터",
     "code": "코드",
     "calendar": "캘린더",
     "drive": "파일",
@@ -2475,7 +2475,7 @@
     "gallery": "컴포넌트 갤러리",
     "unread_other": "읽지 않은 메시지 {{count}}개",
     "pendingApprovals_other": "대기 중인 승인 {{count}}개",
-    "home": "개요",
+    "home": "홈",
     "notifications": "알림",
     "unreadMark": "읽지 않음",
     "unreadMentions_other": "나를 언급한 메시지 {{count}}개",
@@ -2483,20 +2483,20 @@
     "unreadNotifications_other": "읽지 않은 알림 {{count}}개"
   },
   "agentGroups": {
-    "group": "스쿼드",
-    "none": "스쿼드 없음",
-    "newGroup": "새 스쿼드",
-    "newFromAgent": "새 스쿼드…",
+    "group": "부서",
+    "none": "부서 없음",
+    "newGroup": "새 부서",
+    "newFromAgent": "새 부서…",
     "nameLabel": "이름",
     "namePlaceholder": "예: 영업",
-    "create": "스쿼드 만들기",
-    "renameTitle": "스쿼드 편집",
+    "create": "부서 만들기",
+    "renameTitle": "부서 편집",
     "rename": "편집",
     "options": "{{name}} 옵션",
     "moveUp": "위로 이동",
     "moveDown": "아래로 이동",
-    "delete": "스쿼드 삭제",
-    "deleteTitle": "{{name}} 스쿼드를 삭제할까요?",
+    "delete": "부서 삭제",
+    "deleteTitle": "{{name}} 부서를 삭제할까요?",
     "deleteText": "그룹의 에이전트는 에이전트 목록으로 돌아가요.",
     "deleteChannels": "그룹의 채널은 채널 목록으로 돌아가요.",
     "dropHere": "에이전트를 여기로 드래그하세요",
@@ -2505,7 +2505,7 @@
     "undo": "실행 취소"
   },
   "sidebarAgents": {
-    "more_other": "크루에 에이전트 {{count}}개 더",
+    "more_other": "팀에 에이전트 {{count}}개 더",
     "newAgent": "새 에이전트",
     "count_other": "에이전트 {{count}}개",
     "workingIn": "#{{channel}}에서 작업 중",
@@ -2566,7 +2566,7 @@
     "more_other": "메시지 {{count}}개 더",
     "emptyTitle": "모두 확인했습니다",
     "emptyText": "새 메시지와 나를 기다리는 일이 여기에 표시됩니다.",
-    "emptyAction": "개요로 돌아가기",
+    "emptyAction": "홈으로 돌아가기",
     "markedAll": "모두 읽음으로 표시했습니다"
   },
   "appsDownload": {
@@ -2738,22 +2738,22 @@
     }
   },
   "team": {
-    "title": "크루",
+    "title": "팀",
     "people_other": "{{count}}명",
     "agents_other": "에이전트 {{count}}개",
-    "sectorsCount_other": "스쿼드 {{count}}개",
-    "viewLabel": "크루 보기",
+    "sectorsCount_other": "부서 {{count}}개",
+    "viewLabel": "팀 보기",
     "view": {
-      "constellation": "별자리",
+      "constellation": "보드",
       "list": "목록",
       "chart": "조직도",
       "map": "지도",
-      "sectors": "스쿼드",
+      "sectors": "부서",
       "usage": "거버넌스와 사용량"
     },
     "noOwner": "관리자",
     "workingNow": "지금 작업 중",
-    "fuel": "이번 달 연료",
+    "fuel": "이번 달 사용량",
     "available": "대기 중",
     "archived": "보관됨",
     "restore": "복원",
@@ -2776,7 +2776,7 @@
       },
       "groupBy": "묶기 기준",
       "by": {
-        "sector": "그룹 기준: 스쿼드",
+        "sector": "그룹 기준: 부서",
         "owner": "묶기 기준: 담당자",
         "none": "묶지 않기"
       },
@@ -2800,13 +2800,13 @@
         "pickAll": "모든 에이전트 선택",
         "clear": "선택 해제",
         "ai": "AI 변경",
-        "sector": "스쿼드 변경",
+        "sector": "부서 변경",
         "owner": "소유자 변경",
         "apply_other": "에이전트 {{count}}개에 적용",
-        "cannotSector_other": "{{names}}은(는) 그대로예요. 에이전트의 스쿼드는 그 에이전트를 관리하는 사람만 바꿀 수 있어요.",
+        "cannotSector_other": "{{names}}은(는) 그대로예요. 에이전트의 부서는 그 에이전트를 관리하는 사람만 바꿀 수 있어요.",
         "cannotOwner_other": "{{names}}은(는) 그대로예요. 에이전트를 관리하는 사람만 소유자를 바꿀 수 있어요.",
         "movedTo_other": "{{names}}이(가) {{sector}}(으)로 옮겨졌어요.",
-        "movedOut_other": "{{names}}은(는) 이제 스쿼드가 없어요.",
+        "movedOut_other": "{{names}}은(는) 이제 부서가 없어요.",
         "ownerSet_other": "이제 {{owner}}이(가) {{names}}을(를) 담당해요.",
         "ownerNone_other": "이제 관리자가 {{names}}을(를) 담당해요.",
         "failed_other": "{{names}}은(는) 바뀌지 않았어요. 다시 시도해 주세요.",
@@ -2821,9 +2821,9 @@
     "chart": {
       "byLabel": "조직도 기준",
       "byPerson": "사람별",
-      "bySector": "스쿼드별",
-      "subPerson": "각 에이전트를 담당자 아래에, 담당자가 없으면 스쿼드 리더 아래에 표시해요.",
-      "subSector": "스쿼드마다 소속 에이전트를 보여 줘요. {{name}}은(는) 모두와 함께 일해요.",
+      "bySector": "부서별",
+      "subPerson": "각 에이전트를 담당자 아래에, 담당자가 없으면 부서 리더 아래에 표시해요.",
+      "subSector": "부서마다 소속 에이전트를 보여 줘요. {{name}}은(는) 모두와 함께 일해요.",
       "workspace": "워크스페이스",
       "responsible": "담당자: {{names}}",
       "kepler": "당신과 함께 모든 것을 지켜봐요",
@@ -2850,9 +2850,9 @@
       "reportsTo": "{{name}}에게 보고"
     },
     "sectors": {
-      "lead": "스쿼드마다 리더, 대리, 에이전트, 그리고 그들의 채널과 루틴이 있어요.",
+      "lead": "부서마다 리더, 대리, 에이전트, 그리고 그들의 채널과 루틴이 있어요.",
       "ask": "{{name}}과(와) 대화",
-      "askText": "팀을 스쿼드로 나누는 걸 도와줘.",
+      "askText": "팀을 부서로 나누는 걸 도와줘.",
       "leadLabel": "담당자",
       "backupLabel": "대리",
       "leadOf": "{{name}} 담당자",
@@ -2871,18 +2871,18 @@
       "nobody": "없음",
       "none": "없음",
       "channels": "채널",
-      "routines": "오토파일럿",
+      "routines": "루틴",
       "leads": "{{name}} 담당자",
       "covers": "{{name}} 대리",
-      "placeHint": "에이전트를 스쿼드 위로 끌어다 놓으면 그곳에 들어가요.",
+      "placeHint": "에이전트를 부서 위로 끌어다 놓으면 그곳에 들어가요.",
       "gap": {
-        "noLead": "아직 리더가 없어요. 이 스쿼드를 맡을 사람을 골라 주세요.",
+        "noLead": "아직 리더가 없어요. 이 부서를 맡을 사람을 골라 주세요.",
         "noBackup": "대리가 없어요. 담당자가 없을 때 대신할 사람이 없어요."
       },
       "emptyTitle": "팀을 분야별로 정리해 보세요",
-      "empty": "스쿼드마다 리더가 있어서 누가 무엇을 맡는지 모두가 알 수 있어요.",
+      "empty": "부서마다 리더가 있어서 누가 무엇을 맡는지 모두가 알 수 있어요.",
       "emptyViewerTitle": "누가 무엇을 맡는지 확인해요",
-      "emptyViewer": "에이전트를 관리하는 사람이 스쿼드를 만들면 여기에 나타나요."
+      "emptyViewer": "에이전트를 관리하는 사람이 부서를 만들면 여기에 나타나요."
     },
     "reportsTo": {
       "label": "보고 대상",
@@ -3322,7 +3322,7 @@
       "help": "이 일은 나의 내비게이터만 해요.",
       "team": "사람이 적용하는 카드로 팀 전체를 꾸리고 바꿔요. 에이전트, 사람, 워크스페이스 설정이 대상이에요",
       "routines": "내가 관리할 수 있는 루틴이면 어느 에이전트의 것이든 실행하고 삭제해요",
-      "asYou": "나만의 대화에서 파일, 핸드북, 내가 볼 수 있는 작업을 읽어요",
+      "asYou": "나만의 대화에서 파일, 지식 베이스, 내가 볼 수 있는 작업을 읽어요",
       "mentions": "멤버가 아니어도 모든 채널의 @멘션과 자기가 가장 잘 맞는 메시지에 답해요"
     },
     "card": {
@@ -3361,7 +3361,7 @@
       "channel": "채널",
       "name": "이름",
       "look": "모습",
-      "group": "스쿼드",
+      "group": "부서",
       "reports_to": "보고 대상",
       "skill": "스킬 {{name}}"
     },
@@ -3609,7 +3609,7 @@
     "settings": {
       "label": "팀의 한 주",
       "help": "매주 {{name}} 님이 DM으로 팀의 한 주와 개선할 점을 알려 줘요. 관리자만 받아요.",
-      "routine": "“{{routine}}”도 오토파일럿에 있습니다 · {{state}}",
+      "routine": "“{{routine}}”도 루틴에 있습니다 · {{state}}",
       "dayLabel": "오늘의 정리",
       "dayHelp": "매일 {{name}}이(가) DM으로 당신을 기다리는 일, 당신의 에이전트가 끝낸 일, 막힌 일을 알려줘요. 새로운 것이 있는 날에만요."
     }
@@ -3619,7 +3619,7 @@
     "reflectionOff": "메모리는 아직 끝난 대화에서 배우지 않습니다: 그러려면 위에서 제공업체 키를 추가하세요.",
     "how": "에이전트를 고르는 방식",
     "by": {
-      "gyro": "멘션 없는 메시지마다 Gyro가 답할 에이전트를 골라요.",
+      "gyro": "멘션 없는 메시지마다 빠른 AI가 답할 에이전트를 골라요.",
       "model": "멘션 없는 메시지마다 {{model}}이(가) 답할 에이전트를 골라요.",
       "plans": "각 요금제는 소유자의 메시지에 대해서만 에이전트를 골라요.",
       "rules": "에이전트는 멘션, 답장, 이어지는 대화에 답해요.",
@@ -4299,9 +4299,9 @@
       "created": "채널 <b>#{{name}}</b>을(를) 만들었어요"
     },
     "wiki": {
-      "page_created": "핸드북 페이지 <b>{{title}}</b>을(를) 만들었어요",
-      "page_edited": "핸드북 페이지 <b>{{title}}</b>을(를) 편집했어요",
-      "page_edited_restricted": "제한된 핸드북 페이지를 편집했어요"
+      "page_created": "지식 베이스 페이지 <b>{{title}}</b>을(를) 만들었어요",
+      "page_edited": "지식 베이스 페이지 <b>{{title}}</b>을(를) 편집했어요",
+      "page_edited_restricted": "제한된 지식 베이스 페이지를 편집했어요"
     },
     "thread": {
       "renamed": "대화 이름을 <b>{{to}}</b>(으)로 바꿨어요",
@@ -4412,8 +4412,8 @@
         "created": "채널을 만들었어요: {{refs}}"
       },
       "wiki": {
-        "page_created": "핸드북 페이지 {{refs}}을(를) 만들었어요",
-        "page_edited": "핸드북 페이지 {{refs}}을(를) 편집했어요"
+        "page_created": "지식 베이스 페이지 {{refs}}을(를) 만들었어요",
+        "page_edited": "지식 베이스 페이지 {{refs}}을(를) 편집했어요"
       },
       "thread": {
         "closed": "대화를 닫았어요: {{refs}}"
@@ -4469,7 +4469,7 @@
     "privatePersonal": "내가 추가한 사람만",
     "privateDesc": "추가된 사람만 참여해요.",
     "privateDescPersonal": "내가 추가한 사람만 볼 수 있어요.",
-    "roles": "스쿼드 또는 역할",
+    "roles": "부서 또는 역할",
     "rolesDesc": "선택한 역할이 있는 사람은 지금이든 나중이든 채널을 보고 참여할 수 있어요.",
     "rolesPick": "채널을 볼 수 있는 역할",
     "rolesNone": "워크스페이스에 아직 역할이 없어요.",
@@ -4630,7 +4630,7 @@
       "browsing": "웹 탐색 중",
       "coding": "코딩 중",
       "files": "파일 작업 중",
-      "wiki": "핸드북에 쓰는 중",
+      "wiki": "지식 베이스에 쓰는 중",
       "planning": "작업 정리 중",
       "data": "데이터 분석 중",
       "mail": "이메일 처리 중",
@@ -5484,6 +5484,7 @@
     }
   },
   "home": {
+    "alike_other": "비슷한 항목 {{count}}개 더",
     "greeting": {
       "morning": "좋은 아침이에요, {{name}}님",
       "afternoon": "좋은 오후예요, {{name}}님",
@@ -5497,7 +5498,7 @@
     },
     "start": {
       "label": "앱을 열 때",
-      "home": "개요",
+      "home": "홈",
       "last": "마지막으로 보던 곳",
       "channels": "채널"
     },
@@ -5509,7 +5510,7 @@
       "send": "보내기"
     },
     "waiting": {
-      "title": "내가 결정할 일"
+      "title": "나를 기다리는 일"
     },
     "working": {
       "title": "지금 작업 중",
@@ -5522,7 +5523,7 @@
       "title": "마지막 방문 이후"
     },
     "orbit": {
-      "title": "궤도 위의 크루",
+      "title": "궤도 위의 팀",
       "live": "지금 비행 중: {{count}}",
       "flying": "비행 중",
       "idle": "대기 중"
@@ -6043,7 +6044,7 @@
   "agentPage": {
     "missions": {
       "goals": "목표",
-      "goalsAbout": "{{name}}이(가) 요청 없이도 꾸준히 해 나가는 일. 플라이바이마다 확인하고 벗어난 목표에 대응합니다.",
+      "goalsAbout": "{{name}}이(가) 요청 없이도 꾸준히 해 나가는 일. 체크인마다 확인하고 벗어난 목표에 대응합니다.",
       "addGoal": "목표 추가",
       "noGoals": "아직 목표가 없어요. {{name}}에게 지켜볼 일을 최대 5개까지 정해 주세요.",
       "maxGoals": "목표는 최대 5개",
@@ -6053,11 +6054,11 @@
         "drift": "벗어남",
         "new": "아직 측정 없음"
       },
-      "firstReading": "다음 플라이바이에서 첫 측정",
+      "firstReading": "다음 체크인에서 첫 측정",
       "readAt": "{{when}} 측정",
       "newGoal": "새 목표",
       "editGoal": "목표 편집",
-      "dialogHint": "{{name}}이(가) 플라이바이마다 확인하고 벗어나면 대응합니다.",
+      "dialogHint": "{{name}}이(가) 체크인마다 확인하고 벗어나면 대응합니다.",
       "goal": "목표",
       "goalExample": "모든 지원 이메일에 4시간 안에 답장",
       "measure": "순조로운지 아는 방법",
@@ -6067,14 +6068,14 @@
         "reply": "간단한 질문에 답하기",
         "task": "작업 만들기",
         "files": "파일에 초안 쓰기",
-        "crew": "크루에게 묻기",
+        "crew": "팀에게 묻기",
         "email": "이메일 보내기"
       },
       "safety": "보내기, 삭제, 결제, 게시는 계속 {{name}}의 승인을 따릅니다.",
       "save": "저장",
       "remove": "목표 삭제",
       "removed": "목표를 삭제했어요",
-      "flybys": "플라이바이",
+      "flybys": "체크인",
       "flybysAbout": "{{name}}이(가) 정해진 시간에 들러 바뀐 것을 보고 목표를 진행합니다. 보는 것은 무료이며, AI는 무언가 바뀌었을 때만 씁니다.",
       "howOften": "빈도",
       "cadence": {
@@ -6083,15 +6084,15 @@
         "hourly": "매시간"
       },
       "cap": "최대 생각 횟수",
-      "capAbout": "하루에 AI를 쓰는 플라이바이 수. 나머지는 보기만 해요.",
+      "capAbout": "하루에 AI를 쓰는 체크인 수. 나머지는 보기만 해요.",
       "capValue": "하루 {{count}}번",
       "tell": "알림",
-      "tellAbout": "당신이 필요한 플라이바이는 항상 {{name}}과의 DM에서 알려 줘요.",
+      "tellAbout": "당신이 필요한 체크인은 항상 {{name}}과의 DM에서 알려 줘요.",
       "tells": {
         "needs": "당신이 필요할 때만",
-        "acted": "행동한 플라이바이마다"
+        "acted": "행동한 체크인마다"
       },
-      "next": "다음 플라이바이",
+      "next": "다음 체크인",
       "pass": {
         "quiet": "새로운 것 없음",
         "quietDetail": "보기만 함, AI 미사용",
@@ -6111,7 +6112,7 @@
         "meeting": "곧 있을 회의: {{label}}",
         "quiet": "멈춤: {{label}}"
       },
-      "today": "오늘: 생각한 플라이바이 {{used}}/{{cap}} · {{hours}}",
+      "today": "오늘: 생각한 체크인 {{used}}/{{cap}} · {{hours}}",
       "hours": {
         "daily": "평일 오전 9시",
         "thrice": "평일 오전 9시, 오후 1시, 5시",
@@ -6218,7 +6219,7 @@
           "standard": "표준",
           "fast": "빠름"
         },
-        "speedText": "대화에서 더 빨리 답하고 플랜을 2.5배 빠르게 써요. 오토파일럿과 긴 작업은 표준 속도를 유지해요.",
+        "speedText": "대화에서 더 빨리 답하고 플랜을 2.5배 빠르게 써요. 루틴과 긴 작업은 표준 속도를 유지해요.",
         "modelLine": {
           "fable": "가장 뛰어나요. 요금제를 훨씬 빨리 소진해요.",
           "opus": "매우 뛰어나요. 요금제를 더 빨리 소진해요.",
@@ -6510,7 +6511,7 @@
       "machine": "컴퓨터",
       "brain": "생각하는 AI",
       "repos": "GitHub 저장소",
-      "group": "스쿼드",
+      "group": "부서",
       "handle": "멘션"
     },
     "lines": {
@@ -6610,7 +6611,7 @@
       "where": "일하는 곳",
       "where_female": "일하는 곳",
       "noChannels": "채널 없음: @{{handle}}을(를) 부르거나 다이렉트 메시지를 보내세요.",
-      "routines": "오토파일럿",
+      "routines": "루틴",
       "nextRun": "다음: {{when}}",
       "nextOf": "다음: {{name}}, {{when}}",
       "paused": "일시 중지됨",
@@ -6729,7 +6730,7 @@
         "all": "전체",
         "failed": "실패",
         "waiting": "대기 중",
-        "routines": "오토파일럿"
+        "routines": "루틴"
       },
       "noneFilter": "이 필터에 해당하는 항목이 없어요.",
       "emptyTitle": "모든 작업을 확인하세요",
@@ -7311,7 +7312,7 @@
         "name": "PM",
         "agent": "Tycho",
         "desc": "작업과 요약을 정리해요.",
-        "instructions": "먼저 직접 찾아보고(작업, 스레드, 핸드북, 피드백) 남은 것만 물어봐요.\n작업을 정리하고, 긴 논의를 요약하고, 로드맵을 최신으로 유지해요.",
+        "instructions": "먼저 직접 찾아보고(작업, 스레드, 지식 베이스, 피드백) 남은 것만 물어봐요.\n작업을 정리하고, 긴 논의를 요약하고, 로드맵을 최신으로 유지해요.",
         "tasks": {
           "a": "이번 주에 팀이 한 일을 요약해 줘",
           "b": "막힌 작업은 어떤 게 있나요?",
@@ -7355,7 +7356,7 @@
         "name": "콘텐츠",
         "agent": "Castor",
         "desc": "글, 아티클, 뉴스레터를 쓰고 편집해요.",
-        "instructions": "쓰기 전에 주제에 관해 이미 있는 것(핸드북, 문서, 대화)을 읽고 누구를 위한 글인지 확인해요.\n출처를 끝에 단 짧고 명확한 초안을 전달해요. 편집할 때는 무엇이 왜 바뀌었는지 설명해요.\n데이터나 인용을 지어내지 않아요. 팀 밖으로의 게시나 발송은 승인이 있을 때만 해요.",
+        "instructions": "쓰기 전에 주제에 관해 이미 있는 것(지식 베이스, 문서, 대화)을 읽고 누구를 위한 글인지 확인해요.\n출처를 끝에 단 짧고 명확한 초안을 전달해요. 편집할 때는 무엇이 왜 바뀌었는지 설명해요.\n데이터나 인용을 지어내지 않아요. 팀 밖으로의 게시나 발송은 승인이 있을 때만 해요.",
         "tasks": {
           "a": "이번 달 뉴스레터를 써 줘",
           "b": "최근 블로그 글을 검토해 줘",
@@ -7388,7 +7389,7 @@
         "name": "인사",
         "agent": "Celeste",
         "desc": "채용, 온보딩, 팀의 질문을 도와요.",
-        "instructions": "답하기 전에 정책, 핸드북, 팀 문서를 찾아보고 어디서 답을 찾았는지 알려 줘요.\n채용 공고, 면접, 새 동료의 첫 며칠을 명확한 체크리스트로 정리해요.\n개인 정보를 조심스럽게 다루고 필요한 사람과만 공유해요. 지원자에게는 승인이 있을 때만 연락해요.",
+        "instructions": "답하기 전에 정책, 지식 베이스, 팀 문서를 찾아보고 어디서 답을 찾았는지 알려 줘요.\n채용 공고, 면접, 새 동료의 첫 며칠을 명확한 체크리스트로 정리해요.\n개인 정보를 조심스럽게 다루고 필요한 사람과만 공유해요. 지원자에게는 승인이 있을 때만 연락해요.",
         "tasks": {
           "a": "월요일에 입사하는 사람의 첫 주를 계획해 줘",
           "b": "휴가 규정이 어떻게 되나요?",
@@ -7399,7 +7400,7 @@
         "name": "리서치",
         "agent": "Halley",
         "desc": "주제를 조사하고 출처가 담긴 요약을 전달해요.",
-        "instructions": "먼저 팀이 이미 가진 것(핸드북, 문서, 대화)을 보고, 그다음 외부 자료를 찾아요.\n주요 발견, 아직 모르는 것, 각 항목의 출처를 담은 짧은 요약을 전달해요.\n사실과 의견을 구분하고 데이터나 인용을 지어내지 않아요.",
+        "instructions": "먼저 팀이 이미 가진 것(지식 베이스, 문서, 대화)을 보고, 그다음 외부 자료를 찾아요.\n주요 발견, 아직 모르는 것, 각 항목의 출처를 담은 짧은 요약을 전달해요.\n사실과 의견을 구분하고 데이터나 인용을 지어내지 않아요.",
         "tasks": {
           "a": "가장 큰 경쟁사 5곳을 조사해 줘",
           "b": "시장에 대해 이미 아는 것을 요약해 줘",
@@ -7799,8 +7800,8 @@
         "label": "루틴",
         "lead": "{{when}}, {{channel}}에서.",
         "leadDm": "{{when}}, 나와의 채팅에서.",
-        "starts": "{{name}}이(가) 만들어지면 시작돼요. 시간과 내용은 오토파일럿에서 바꿔요.",
-        "startsBlank": "만들어지면 시작돼요. 시간과 내용은 오토파일럿에서 바꿔요.",
+        "starts": "{{name}}이(가) 만들어지면 시작돼요. 시간과 내용은 루틴에서 바꿔요.",
+        "startsBlank": "만들어지면 시작돼요. 시간과 내용은 루틴에서 바꿔요.",
         "remove": "루틴 빼기"
       }
     },
@@ -8356,12 +8357,12 @@
       "description": "에이전트에 켜진 스킬을 불러와요."
     },
     "wiki_read": {
-      "label": "핸드북 읽기",
-      "description": "워크스페이스의 핸드북 페이지를 검색하고 읽어요."
+      "label": "지식 베이스 읽기",
+      "description": "워크스페이스의 지식 베이스 페이지를 검색하고 읽어요."
     },
     "wiki_write": {
-      "label": "핸드북에 쓰기",
-      "description": "사람이 요청할 때만 핸드북 페이지를 만들고 편집해요."
+      "label": "지식 베이스에 쓰기",
+      "description": "사람이 요청할 때만 지식 베이스 페이지를 만들고 편집해요."
     },
     "schedule_write": {
       "label": "일정",
@@ -9026,7 +9027,7 @@
     "inChannel": "#{{channel}}",
     "inThread": "#{{channel}}(스레드)",
     "inConversation": "대화",
-    "title": "오토파일럿",
+    "title": "루틴",
     "subtitle": "에이전트가 일정에 맞춰, 또는 어떤 일이 생겼을 때 스스로 하는 일이에요.",
     "new": "새 루틴",
     "deliversTo": "{{agent}} · {{target}}에 전달",
@@ -9728,7 +9729,7 @@
       "sendChanges": "변경 사항 보내기",
       "noteLabel": "바꿀 내용",
       "notePlaceholder": "아직 부족한 점이나 바꿀 점을 알려 주세요",
-      "saveToWiki": "결정과 교훈을 핸드북에 저장",
+      "saveToWiki": "결정과 교훈을 지식 베이스에 저장",
       "readOnly": "미션 책임자가 완료 처리하거나 변경을 요청해요.",
       "accepted": "미션 완료 처리됨",
       "changesAsked": "변경 요청됨",
@@ -10125,8 +10126,8 @@
       "doneText": "목표를 달성했어요. 스레드가 닫히고 미션은 기록으로 옮겨져요.",
       "canceled": "취소",
       "canceledText": "여기서 멈춰요. 완료된 작업은 브랜치와 스레드에 남아요.",
-      "wiki": "결정과 교훈을 핸드북에 저장",
-      "wikiText": "{{name}}이(가) 결정, 잘된 점, 안된 점을 담아 핸드북에 “{{title}}”을(를) 써요.",
+      "wiki": "결정과 교훈을 지식 베이스에 저장",
+      "wikiText": "{{name}}이(가) 결정, 잘된 점, 안된 점을 담아 지식 베이스에 “{{title}}”을(를) 써요.",
       "running_other": "{{computer}}에서 실행 중인 작업 {{count}}개는 종료하면 멈춰요. 브랜치는 남아요.",
       "runningNoComputer_other": "실행 중인 작업 {{count}}개는 종료하면 멈춰요. 브랜치는 남아요.",
       "confirmDone": "완료로 표시",
@@ -10141,8 +10142,8 @@
         "canceled": "미션 취소됨"
       },
       "toastWiki": {
-        "done": "미션 완료. {{name}}이(가) 핸드북에 “{{title}}”을(를) 쓰고 있어요.",
-        "canceled": "미션 취소. {{name}}이(가) 핸드북에 “{{title}}”을(를) 쓰고 있어요."
+        "done": "미션 완료. {{name}}이(가) 지식 베이스에 “{{title}}”을(를) 쓰고 있어요.",
+        "canceled": "미션 취소. {{name}}이(가) 지식 베이스에 “{{title}}”을(를) 쓰고 있어요."
       }
     },
     "share": {
@@ -11014,20 +11015,20 @@
         "line": "{{name}}에게 그 분야 최고 전문가들의 방법을 줍니다: {{list}}.",
         "emptyLine": "클릭 한 번으로 그 분야의 전문가로 만들거나, 말로 무언가를 가르쳐 보세요.",
         "make": "전문가로 만들기",
-        "choose": "플레이북 선택",
-        "more": "플레이북",
+        "choose": "전문 분야 선택",
+        "more": "전문 분야",
         "craft": "전문 분야",
-        "done_other": "이제 {{name}}은(는) 플레이북 {{count}}개로 일해요: {{list}}.",
-        "failed": "플레이북을 추가하지 못했어요. 다시 시도하세요.",
-        "dialogTitle": "{{name}}의 전문가 플레이북",
+        "done_other": "이제 {{name}}은(는) 전문 분야 {{count}}개로 일해요: {{list}}.",
+        "failed": "전문 분야를 추가하지 못했어요. 다시 시도하세요.",
+        "dialogTitle": "{{name}}의 전문 분야",
         "dialogSub": "각각은 한 분야 최고들의 방법, 체크리스트, 판단 기준입니다. {{name}}의 다른 스킬은 그대로 유지돼요.",
         "suggested": "역할에 맞게",
         "has": "보유 중",
-        "search": "플레이북 검색",
-        "noMatch": "“{{q}}”에 맞는 플레이북이 없어요.",
-        "pick": "플레이북을 고르세요",
+        "search": "전문 분야 검색",
+        "noMatch": "“{{q}}”에 맞는 전문 분야가 없어요.",
+        "pick": "전문 분야를 고르세요",
         "pickAll": "모두 선택",
-        "give_other": "플레이북 {{count}}개 주기",
+        "give_other": "전문 분야 {{count}}개 주기",
         "field": {
           "marketing": "마케팅",
           "sales": "영업",
@@ -11051,10 +11052,10 @@
     "discard": "버리기"
   },
   "gyro": {
-    "title": "Gyro",
+    "title": "빠른 AI",
     "about": "빠른 결정을 위해 만든 빠른 모델이에요. Orbit이 누가 답해야 하는지 같은 작은 질문을 해요. Gyro 또는 OpenRouter 키로 작동하고 가격은 같아요.",
     "lead": "에이전트들이 팀으로 일하도록 도와요.",
-    "how": "Gyro 작동 방식",
+    "how": "빠른 AI 작동 방식",
     "why": {
       "route": "누가 답할지 골라요",
       "routeText": "@멘션이 없어도요.",
@@ -11063,8 +11064,8 @@
       "screen": "화면을 봐요",
       "screenText": "에이전트가 설명만으로 버튼을 찾아요."
     },
-    "withoutHint": "Gyro가 없으면 API 키 중 하나로 작은 모델이 누가 답할지 골라요. 키도 없으면 각 사람의 Claude 또는 ChatGPT 요금제가 그 사람이 쓴 메시지에 대해 몇 초 안에 골라요. 그 밖의 경우에도 답장이나 후속 메시지는 해당 에이전트에게 전달돼요. 에이전트를 부르려면 멘션하세요.",
-    "setUp": "Gyro 설정",
+    "withoutHint": "빠른 AI가 없으면 API 키 중 하나로 작은 모델이 누가 답할지 골라요. 키도 없으면 각 사람의 Claude 또는 ChatGPT 요금제가 그 사람이 쓴 메시지에 대해 몇 초 안에 골라요. 그 밖의 경우에도 답장이나 후속 메시지는 해당 에이전트에게 전달돼요. 에이전트를 부르려면 멘션하세요.",
+    "setUp": "빠른 AI 설정",
     "steps": {
       "account": "Gyro 계정을 만들고 크레딧 충전하기",
       "accountHint": "Gyro는 선불이에요. 100만 토큰당 US$ {{price}}예요. 누가 답할지 고르는 데 약 US$ {{call}}이 들어요.",
@@ -11110,7 +11111,7 @@
       "keyName": "OpenRouter 키",
       "same": "제공업체 키에 있는 키",
       "forAll": "이 키로 이 서버의 모든 워크스페이스에서 쓰는 Gyro 비용을 내요.",
-      "turnOn": "Gyro 켜기",
+      "turnOn": "빠른 AI 켜기",
       "otherKey": "다른 키 사용",
       "line": {
         "invalid": "OpenRouter가 이 키를 받지 않았어요. 새 키를 만드세요.",
@@ -11720,12 +11721,12 @@
   },
   "palette": {
     "roleKeywords": "역할 만들기 새 권한",
-    "newWikiKeywords": "핸드북 새 페이지 만들기 생성 문서",
+    "newWikiKeywords": "지식 핸드북 위키 새 페이지 만들기",
     "actions": "작업",
     "inviteSub": "이메일 또는 링크로",
     "inviteKeywords": "초대 초대장 초대하기 멤버 사람 팀 동료",
-    "wikiPage": "핸드북 페이지",
-    "wikiNew": "새 핸드북 페이지",
+    "wikiPage": "지식 베이스 페이지",
+    "wikiNew": "새 지식 베이스 페이지",
     "jump": "이동…",
     "open": "이동하거나 에이전트에게 물어보기",
     "placeholder": "이동하거나 에이전트에게 물어보기…",
@@ -12138,10 +12139,10 @@
     }
   },
   "wiki": {
-    "title": "핸드북",
+    "title": "지식",
     "subtitle": "회사가 아는 것을 서로 연결된 페이지로 정리해요.",
-    "how": "핸드북 사용법",
-    "nav": "핸드북 탐색",
+    "how": "지식 베이스 사용법",
+    "nav": "지식 베이스 탐색",
     "tree": "페이지",
     "new": "새 페이지",
     "graph": "그래프",
@@ -12154,7 +12155,7 @@
     "recent": "최근 편집",
     "emptyTitle": "팀이 알아야 할 것을 남겨 두세요",
     "emptyText": "페이지 하나로 시작해 보세요. 이런 구조가 대체로 잘 맞아요:",
-    "emptyViewer": "핸드북을 편집하는 사람이 페이지를 만들면 여기에 나타나요.",
+    "emptyViewer": "지식 베이스를 편집하는 사람이 페이지를 만들면 여기에 나타나요.",
     "createFirst": "첫 페이지 만들기",
     "useStarter": "추천 구조 사용",
     "starter": "추천 구조",
@@ -12172,7 +12173,7 @@
     "byFor": "작성: {{name}}, 요청: {{person}}",
     "missingTitle": "아직 없는 페이지예요",
     "missingText": "누군가 이 페이지에 링크를 걸었어요. 페이지를 만들고 빠진 내용을 적어 주세요.",
-    "missingViewer": "누군가 이 페이지에 링크했어요. 핸드북을 편집하는 사람이 만들 수 있어요.",
+    "missingViewer": "누군가 이 페이지에 링크했어요. 지식 베이스를 편집하는 사람이 만들 수 있어요.",
     "missingHint": "{{title}}은(는) 아직 없어요. 클릭해서 만드세요",
     "previewOf": "{{title}} 미리보기",
     "createPage": "페이지 만들기",
@@ -12236,8 +12237,8 @@
       "hint": "[[로 다른 페이지 연결 · {{key}} S로 저장"
     },
     "home": "홈",
-    "homeTitle": "{{org}} 핸드북",
-    "searchPlaceholder": "핸드북 검색",
+    "homeTitle": "{{org}} 지식 베이스",
+    "searchPlaceholder": "지식 베이스 검색",
     "results_other": "결과 {{count}}개",
     "pinnedPages": "고정됨",
     "fresh": "새 페이지",
@@ -12245,7 +12246,7 @@
     "folders": "폴더",
     "pageCount_other": "페이지 {{count}}개",
     "topReads": "에이전트가 가장 많이 읽는 페이지",
-    "topReadsEmpty": "에이전트가 핸드북으로 답하면 가장 많이 읽은 페이지가 여기에 나타나요.",
+    "topReadsEmpty": "에이전트가 지식 베이스로 답하면 가장 많이 읽은 페이지가 여기에 나타나요.",
     "last7Days": "최근 7일",
     "openGraph": "그래프 보기",
     "graphText": "점은 페이지, 선은 [[링크]]예요. 클릭하면 열려요.",
@@ -12273,7 +12274,7 @@
     "renameOrMove": "이름 변경 또는 이동",
     "pin": "맨 위에 고정",
     "unpin": "고정 해제",
-    "pinned": "핸드북 맨 위에 고정했어요.",
+    "pinned": "지식 베이스 맨 위에 고정했어요.",
     "unpinned": "고정을 해제했어요.",
     "lock": "잠그기(관리자만 편집)",
     "unlock": "잠금 해제",
@@ -12292,17 +12293,17 @@
     "audienceFolderText": "이 폴더와 하위 폴더의 페이지, 그리고 나중에 추가될 페이지에도 적용돼요. 관리자는 항상 접근할 수 있어요.",
     "audienceAgents": "에이전트",
     "audienceAgentsAll": "모든 에이전트",
-    "audienceAgentsAllText": "핸드북에 접근할 수 있는 모든 에이전트",
+    "audienceAgentsAllText": "지식 베이스에 접근할 수 있는 모든 에이전트",
     "audienceAgentsOnlyHint": "선택한 에이전트만 이 페이지를 읽어요.",
     "audienceInFolder": "제한된 {{folder}} 폴더 안에 있어요. 여기서는 범위를 더 좁히기만 할 수 있어요.",
     "audienceFollows": "{{folder}}에서 상속",
     "audienceUseFolder": "{{folder}} 폴더에 설정",
     "audienceFolderSaved": "폴더 접근 권한을 업데이트했어요.",
     "audienceFolderOpened": "이제 폴더에 제한이 없어요.",
-    "audienceRootTitle": "핸드북 전체에 대한 접근",
-    "audienceRootText": "핸드북의 모든 페이지와 폴더, 나중에 추가되는 것까지 적용돼요.",
-    "audienceInRoot": "핸드북 전체가 제한되어 있어요. 여기서는 더 좁히기만 할 수 있어요.",
-    "audienceFollowsRoot": "핸드북 전체에서",
+    "audienceRootTitle": "지식 베이스 전체에 대한 접근",
+    "audienceRootText": "지식 베이스의 모든 페이지와 폴더, 나중에 추가되는 것까지 적용돼요.",
+    "audienceInRoot": "지식 베이스 전체가 제한되어 있어요. 여기서는 더 좁히기만 할 수 있어요.",
+    "audienceFollowsRoot": "지식 베이스 전체에서",
     "context": {
       "on": "항상 에이전트 컨텍스트에 넣기",
       "off": "에이전트 컨텍스트에서 빼기",
@@ -12322,7 +12323,7 @@
       "deleteTitle_other": "{{count}}페이지를 삭제할까요?",
       "deleteFolderTitle_other": "{{folder}} 폴더와 {{count}}페이지를 삭제할까요?",
       "deleteImportTitle_other": "“{{name}}”에서 가져온 {{count}}페이지를 삭제할까요?",
-      "deleteText": "핸드북 휴지통에 30일 동안 보관되고, 거기서 복원할 수 있어요.",
+      "deleteText": "지식 베이스 휴지통에 30일 동안 보관되고, 거기서 복원할 수 있어요.",
       "deleteGo_other": "{{count}}페이지를 휴지통으로 이동",
       "deleted_other": "{{count}}페이지를 휴지통으로 옮겼어요.",
       "kept_other": "{{count}}페이지는 남았어요. 잠겨 있거나 일부 사람만 편집해요.",
@@ -12349,7 +12350,7 @@
     "audienceLevelNone": "접근 안 함",
     "audienceLevelView": "보기",
     "audienceLevelEdit": "편집",
-    "audienceEditNote": "편집하려면 핸드북 편집 권한도 필요해요. 사람은 역할, 에이전트는 핸드북 접근 권한이에요.",
+    "audienceEditNote": "편집하려면 지식 베이스 편집 권한도 필요해요. 사람은 역할, 에이전트는 지식 베이스 접근 권한이에요.",
     "readOnly": "읽기 전용",
     "readOnlyHint": "이 페이지를 읽을 수는 있지만 편집할 수는 없어요.",
     "audienceAdd": "사람, 역할 또는 에이전트 추가",
@@ -12363,10 +12364,10 @@
     "audienceSaved": "접근 권한을 업데이트했어요.",
     "audienceOpened": "이제 모두가 보고 편집할 수 있어요.",
     "noAccessTitle": "이 페이지에 접근할 권한이 없어요",
-    "noAccessText": "일부 사람만 볼 수 있어요. 필요하면 핸드북을 맡은 사람에게 요청하세요.",
+    "noAccessText": "일부 사람만 볼 수 있어요. 필요하면 지식 베이스를 맡은 사람에게 요청하세요.",
     "delete": "휴지통으로 이동",
     "deleteTitle": "{{title}}을(를) 휴지통으로 옮길까요?",
-    "deleteText": "핸드북 휴지통에 30일 동안 보관되고, 거기서 복원할 수 있어요. 그동안 이 페이지로 가는 링크는 “만들 페이지”가 돼요.",
+    "deleteText": "지식 베이스 휴지통에 30일 동안 보관되고, 거기서 복원할 수 있어요. 그동안 이 페이지로 가는 링크는 “만들 페이지”가 돼요.",
     "deleted": "{{title}}을(를) 휴지통으로 옮겼어요.",
     "noBacklinksHint": "아직 이 페이지로 연결된 페이지가 없어요. 다른 페이지에 [[{{title}}]]을(를) 적어 보세요.",
     "allVersions": "버전 {{count}}개 모두 보기",
@@ -12386,7 +12387,7 @@
     "access": {
       "label": "볼 수 있는 사람: {{who}}",
       "everyone": "워크스페이스 전체",
-      "everyoneHint": "핸드북에 접근할 수 있는 모든 멤버와 에이전트가 이 페이지를 읽어요.",
+      "everyoneHint": "지식 베이스에 접근할 수 있는 모든 멤버와 에이전트가 이 페이지를 읽어요.",
       "peopleAnd": "모든 사람과 {{agents}}",
       "peopleOnly": "모든 사람, 에이전트 없음",
       "ownersOnly": "관리자만",
@@ -12430,7 +12431,7 @@
         "code": "코드",
         "quote": "인용",
         "rule": "구분선",
-        "link": "핸드북 페이지"
+        "link": "지식 베이스 페이지"
       }
     },
     "ask": {
@@ -12448,7 +12449,7 @@
     "import": {
       "cta": "가져오기",
       "short": "가져오기",
-      "title": "핸드북으로 가져오기",
+      "title": "지식 베이스로 가져오기",
       "text": "노트를 어디서 가져올지 고르세요.",
       "titleFrom": {
         "obsidian": "Obsidian에서 가져오기",
@@ -12488,7 +12489,7 @@
       "nothingYet": "검토하기 전에는 아무것도 들어가지 않아요.",
       "readingText": "지금은 브라우저에서만 처리해요. 아직 아무것도 보내지 않았어요.",
       "notesRead": "읽은 노트",
-      "reviewText": "핸드북에 들어가기 전에 확인하세요. 가져오는 즉시 에이전트가 이 페이지들을 읽기 시작해요.",
+      "reviewText": "지식 베이스에 들어가기 전에 확인하세요. 가져오는 즉시 에이전트가 이 페이지들을 읽기 시작해요.",
       "stat": {
         "notes_other": "노트",
         "folders_other": "폴더",
@@ -12499,7 +12500,7 @@
       "chosen": "{{total}}개 중 {{count}}개",
       "rootNotes": "최상위 노트",
       "where": "넣을 위치",
-      "merge": "핸드북과 병합",
+      "merge": "지식 베이스와 병합",
       "ownFolder": "별도 폴더에",
       "folderName": "폴더 이름",
       "conflicts_other": "노트 {{count}}개가 이미 있는 페이지와 이름이 같아요",
@@ -12509,7 +12510,7 @@
       "how": "가져온 후 모습",
       "map": {
         "links": "[[링크]], [[노트|별칭]], [[노트#섹션]]이 그대로 작동해요",
-        "linksText": "핸드북은 같은 문법을 써요. 백링크와 그래프가 바로 준비돼요.",
+        "linksText": "지식 베이스는 같은 문법을 써요. 백링크와 그래프가 바로 준비돼요.",
         "tags_other": "프런트매터와 본문의 태그 {{count}}개",
         "attachments_other": "첨부 파일 {{count}}개가 파일로 들어가요",
         "attachmentsText": "{{size}}. 삽입된 이미지와 파일은 페이지에서 카드로 표시돼요.",
@@ -12528,7 +12529,7 @@
       "sendingFiles": "파일로 보낸 첨부 파일",
       "creatingPages": "만든 페이지",
       "doneTitle": "완료",
-      "pages_other": "핸드북에 페이지 {{count}}개",
+      "pages_other": "지식 베이스에 페이지 {{count}}개",
       "agentsRead_other": "이제 {{names}}이(가) 읽을 수 있어요. 새 페이지에는 “새 페이지” 표시가 붙어요.",
       "newMarked": "새 페이지에는 “새 페이지” 표시가 붙어요.",
       "uploaded_other": "첨부 파일 {{count}}개가 파일에 있어요.",
@@ -12538,7 +12539,7 @@
       "stopping": "중지하는 중…",
       "partialTitle": "모두 들어오지는 않았어요",
       "partial_other": "노트 {{count}}개: {{done}}개 들어옴, {{failed}}개 안 들어옴",
-      "partialText": "들어온 페이지는 이미 핸드북에 있어요.",
+      "partialText": "들어온 페이지는 이미 지식 베이스에 있어요.",
       "whyTitle": "들어오지 않은 것",
       "why": {
         "batch_other": "{{count}}개를 보내지 못했어요: {{error}}",
@@ -12548,7 +12549,7 @@
         "skipped_other": "{{count}}개는 이미 같은 이름의 페이지가 있었어요"
       },
       "retry_other": "{{count}}개 다시 시도",
-      "overlayTitle": "놓으면 핸드북으로 가져와요",
+      "overlayTitle": "놓으면 지식 베이스로 가져와요",
       "overlayText": "Obsidian 보관함 .zip, 보관함 폴더 또는 .md 파일. 넣기 전에 모두 검토할 수 있어요.",
       "error": {
         "empty": ".md 노트를 찾지 못했어요. 보관함 폴더의 .zip, 폴더 또는 .md 파일을 보내세요.",
@@ -12556,8 +12557,8 @@
         "unreadable": "파일을 읽지 못했어요. 보관함의 .zip 파일이 맞나요?"
       }
     },
-    "save": "핸드북에 저장",
-    "saveTitle": "핸드북에 저장",
+    "save": "지식 베이스에 저장",
+    "saveTitle": "지식 베이스에 저장",
     "saveText": "페이지를 고르거나 새로 만드세요. 텍스트는 대화 링크와 함께 맨 끝에 들어가요.",
     "savePick": "페이지",
     "saveNew": "{{title}} 페이지 만들기",
@@ -12902,7 +12903,7 @@
       "drive": "파일",
       "issues": "작업",
       "calendar": "캘린더",
-      "wiki": "핸드북",
+      "wiki": "지식",
       "skills": "스킬",
       "schedule": "리마인더와 루틴",
       "sandbox": "코드 실행",
@@ -12930,8 +12931,8 @@
         "write": "캘린더를 확인하고 일정을 제안해요. 요청한 사람이 확정해요."
       },
       "wiki": {
-        "read": "핸드북을 검색하고 읽어요.",
-        "write": "핸드북을 읽고, 누군가 요청하면 편집해요."
+        "read": "지식 베이스를 검색하고 읽어요.",
+        "write": "지식 베이스를 읽고, 누군가 요청하면 편집해요."
       },
       "skills": {
         "read": "에이전트에게 켜진 스킬을 사용해요."
@@ -15092,10 +15093,10 @@
       "list_reminders": "리마인더 목록 조회",
       "follow_up": "나중에 후속 확인",
       "cancel_follow_up": "후속 확인 취소",
-      "create_wiki_page": "핸드북 페이지 만들기",
-      "update_wiki_page": "핸드북 페이지 변경",
-      "read_wiki_page": "핸드북 페이지 읽기",
-      "search_wiki": "핸드북 검색",
+      "create_wiki_page": "지식 베이스 페이지 만들기",
+      "update_wiki_page": "지식 베이스 페이지 변경",
+      "read_wiki_page": "지식 베이스 페이지 읽기",
+      "search_wiki": "지식 베이스 검색",
       "search_context": "팀 지식 검색",
       "remember": "기억하기",
       "forget": "잊기",
@@ -15392,7 +15393,7 @@
       "createdDetail": "{{agent}}이(가) 시작했어요. 첫 요약이 DM으로 와요.",
       "undo": "실행 취소",
       "undone": "루틴을 취소했어요",
-      "notCreated": "루틴을 만들지 못했어요. 오토파일럿에서 만들 수 있어요.",
+      "notCreated": "루틴을 만들지 못했어요. 루틴에서 만들 수 있어요.",
       "mailboxOnly": "{{address}} 메일함만."
     },
     "git": {
@@ -16212,7 +16213,7 @@
       "githubNoNotes": "이 링크에는 Markdown 노트가 없어요.",
       "githubTooLarge": "링크로 읽기에는 노트가 너무 많아요. 저장소를 .zip으로 내려받아 파일에서 가져오세요.",
       "noAccess": "이 페이지에 접근할 수 없어요.",
-      "audienceForbidden": "페이지를 볼 사람은 핸드북을 편집하고 역할을 관리하는 사람만 정할 수 있어요.",
+      "audienceForbidden": "페이지를 볼 사람은 지식 베이스를 편집하고 역할을 관리하는 사람만 정할 수 있어요.",
       "audienceExcludesYou": "계속 이 페이지를 보려면 나 자신(내 역할 중 하나나 내 이름)을 포함하세요.",
       "audienceWiderThanFolder": "이 폴더는 제한되어 있어서 여기서는 범위를 더 좁히기만 할 수 있어요. 넓히려면 폴더를 변경하세요.",
       "editLimited": "선택된 사람만 이 페이지를 편집할 수 있어요.",
@@ -16387,7 +16388,7 @@
       "actionsNeedApprover": "에이전트 소유자나 그 작업을 승인하는 사람만 루틴이 스스로 실행하게 할 수 있어요.",
       "editorOnly": "루틴을 만든 사람, 에이전트 소유자, 에이전트를 편집할 수 있는 사람 또는 관리자만 바꿀 수 있어요.",
       "widgetFixed": "이 루틴은 위젯을 최신으로 유지해요. 위젯에서 바꾸세요.",
-      "flybyFixed": "에이전트의 플라이바이예요. 에이전트 페이지에서 바꾸세요."
+      "flybyFixed": "에이전트의 체크인이에요. 에이전트 페이지에서 바꾸세요."
     },
     "goal": {
       "tooMany": "에이전트의 목표는 최대 5개예요.",
@@ -16522,9 +16523,9 @@
       "permissions": "스킬은 권한이나 승인을 바꿀 수 없어요."
     },
     "agentGroup": {
-      "notFound": "이 스쿼드는 더 이상 없어요.",
-      "tooMany": "이 워크스페이스에는 이미 스쿼드가 {{max}}개 있어요. 먼저 하나를 삭제하세요.",
-      "ambiguous": "이름이 {{name}}인 스쿼드가 두 개예요. 하나의 이름을 바꾼 뒤 다시 시도하세요."
+      "notFound": "이 부서는 더 이상 없어요.",
+      "tooMany": "이 워크스페이스에는 이미 부서가 {{max}}개 있어요. 먼저 하나를 삭제하세요.",
+      "ambiguous": "이름이 {{name}}인 부서가 두 개예요. 하나의 이름을 바꾼 뒤 다시 시도하세요."
     },
     "rightHand": {
       "permanent": "내비게이터는 워크스페이스의 일부라 채널 밖에 있어요. @멘션하면 어느 채널에서든 닿아요.",
@@ -17973,14 +17974,14 @@
       "write": "에이전트에게 작업 읽기 및 보내기",
       "writeHelp": "나를 대신해 메시지를 보내고 답장을 읽어요.",
       "manage": "에이전트, 루틴, 스킬 만들기 및 편집",
-      "manageHelp": "내 권한으로 에이전트, 루틴, 스킬, 메모리를 만들고 핸드북 페이지도 써요.",
+      "manageHelp": "내 권한으로 에이전트, 루틴, 스킬, 메모리를 만들고 지식 베이스 페이지도 써요.",
       "read": "읽기 전용",
-      "readHelp": "아무것도 보내지 않고 에이전트, 채널, 핸드북 페이지, 답글을 봐요.",
+      "readHelp": "아무것도 보내지 않고 에이전트, 채널, 지식 베이스 페이지, 답글을 봐요.",
       "can": "허용",
-      "canSee": "내가 보는 에이전트, 채널, 핸드북 페이지를 봐요.",
+      "canSee": "내가 보는 에이전트, 채널, 지식 베이스 페이지를 봐요.",
       "canSend": "{{app}} 경유 표시와 함께 나를 대신해 메시지 보내기.",
       "canRead": "답장과 에이전트가 하는 일 읽기.",
-      "canManage": "나로서 에이전트, 루틴, 스킬을 만들고 편집하며, 만든 것을 알려 줘요. 나로서 핸드북 페이지를 쓰고 휴지통으로 옮겨요.",
+      "canManage": "나로서 에이전트, 루틴, 스킬을 만들고 편집하며, 만든 것을 알려 줘요. 나로서 지식 베이스 페이지를 쓰고 휴지통으로 옮겨요.",
       "never": "금지 구역",
       "neverApprove": "에이전트의 작업 승인. 승인은 Orbit에서 사람이 해요.",
       "neverSettings": "설정, 멤버, 권한 변경.",
@@ -18106,8 +18107,8 @@
     },
     "change": {
       "mergedWithoutAsking": "{{repo}}에서 묻지 않고 병합했어요",
-      "flybysChanged": "에이전트의 플라이바이를 변경함",
-      "flybysOff": "에이전트의 플라이바이를 끔",
+      "flybysChanged": "에이전트의 체크인을 변경함",
+      "flybysOff": "에이전트의 체크인을 끔",
       "goalAdded": "에이전트에 목표를 추가함",
       "goalRemoved": "에이전트의 목표를 삭제함",
       "foundingGranted": "멤버를 Founding Orbis로 표시함",
@@ -18195,7 +18196,7 @@
       },
       "area": {
         "routine": "루틴",
-        "wiki": "핸드북 페이지",
+        "wiki": "지식 베이스 페이지",
         "mission": "미션",
         "thread": "스레드",
         "channel": "채널",
@@ -18423,15 +18424,15 @@
         "list_detailed": "자세히",
         "list_compact": "간결하게",
         "agents": "목록의 에이전트",
-        "agentsHelp": "다이렉트 메시지에서 사람들과 함께, 또는 따로: 에이전트 섹션과 스쿼드별 섹션",
+        "agentsHelp": "다이렉트 메시지에서 사람들과 함께, 또는 따로: 에이전트 섹션과 부서별 섹션",
         "agents_dms": "사람과 함께",
         "agents_sections": "따로",
         "sample": {
           "ask": "발사 체크리스트 끝났나요?",
           "answer": "3개 남았어요. 마무리할까요?",
           "go": "진행해 주세요.",
-          "send": "발사 계획을 크루와 공유해 주세요.",
-          "sent": "크루 전원에게 공유했어요.",
+          "send": "발사 계획을 팀과 공유해 주세요.",
+          "sent": "팀 전원에게 공유했어요.",
           "new1": "발사가 금요일로 바뀌었어요.",
           "new2": "예산이 방금 승인됐어요.",
           "new3": "문서 검토 준비가 됐어요.",
@@ -18513,7 +18514,7 @@
     "contextHelp": "오늘 처음 온 사람에게 {{name}}을(를) 설명하듯이 적어 주세요.",
     "contextHelpPersonal": "매일 나를 도와줄 사람에게 나를 소개하듯이 적어 주세요.",
     "timezone": "시간대",
-    "timezoneHelp": "오토파일럿과 요약은 이 시간대를 써요.",
+    "timezoneHelp": "루틴과 요약은 이 시간대를 써요.",
     "actionCheck": "에이전트가 팀이 이미 한 일을 확인해요",
     "actionCheckPersonal": "에이전트가 이미 한 일을 확인해요",
     "actionCheckHelp": "이메일, 메시지, 풀 리퀘스트를 보내기 전에 지난 30일 동안 팀의 누군가가 같은 사람이나 같은 곳에 이미 같은 일을 했는지 확인하고, 반복하지 않아요.",
@@ -18743,8 +18744,8 @@
           "title": "GIPHY 키를 삭제할까요?",
           "text": "이 서버의 모든 워크스페이스에서 선택 창의 GIF가 사라져요. 스티커는 남아요."
         },
-        "gyro": "에이전트가 스스로 스티커를 보내는 건 Gyro를 쓸 때만 가능해요.",
-        "gyroLink": "Gyro 설정"
+        "gyro": "에이전트가 스스로 스티커를 보내는 건 빠른 AI를 쓸 때만 가능해요.",
+        "gyroLink": "빠른 AI 설정"
       }
     }
   },
@@ -18933,7 +18934,7 @@
       "label": "종류별",
       "handoffs": "에이전트 간 인계",
       "people": "사람과의 대화",
-      "routines": "오토파일럿"
+      "routines": "루틴"
     },
     "hint": {
       "handoffs": "대부분 에이전트 간 인계에서 나왔어요.",
@@ -19405,9 +19406,9 @@
         "checkingComputer": "컴퓨터를 확인했어요",
         "checkingUsage": "사용량을 확인했어요",
         "findingAgent": "팀원을 찾아봤어요",
-        "writingWiki": "핸드북에 썼어요",
-        "readingWiki": "핸드북을 읽었어요",
-        "linkingWiki": "핸드북 페이지를 연결했어요",
+        "writingWiki": "지식 베이스에 썼어요",
+        "readingWiki": "지식 베이스를 읽었어요",
+        "linkingWiki": "지식 베이스 페이지를 연결했어요",
         "creatingChannel": "채널을 만들었어요",
         "offeringConnectAi": "AI 연결을 제안했어요",
         "offeringConnectApp": "앱 연결을 제안했어요",
@@ -19530,9 +19531,9 @@
       "checkingComputer": "컴퓨터를 확인하는 중",
       "checkingUsage": "사용량을 확인하는 중",
       "findingAgent": "팀원을 찾아보는 중",
-      "writingWiki": "핸드북에 쓰는 중",
-      "readingWiki": "핸드북 읽는 중",
-      "linkingWiki": "핸드북 페이지 연결 중",
+      "writingWiki": "지식 베이스에 쓰는 중",
+      "readingWiki": "지식 베이스 읽는 중",
+      "linkingWiki": "지식 베이스 페이지 연결 중",
       "creatingChannel": "채널을 만드는 중",
       "offeringConnectAi": "AI 연결을 준비하는 중",
       "offeringConnectApp": "앱 연결을 준비하는 중",
@@ -19987,23 +19988,23 @@
       "description": "연결된 앱의 작업을 정해진 시간에 실행하도록 준비해요. 승인은 지금 사람이 해요."
     },
     "search_wiki": {
-      "label": "핸드북 검색",
-      "description": "워크스페이스의 핸드북 페이지를 검색해요."
+      "label": "지식 베이스 검색",
+      "description": "워크스페이스의 지식 베이스 페이지를 검색해요."
     },
     "read_wiki_page": {
-      "label": "핸드북 페이지 읽기",
-      "description": "핸드북 페이지 전체를 읽어요."
+      "label": "지식 베이스 페이지 읽기",
+      "description": "지식 베이스 페이지 전체를 읽어요."
     },
     "create_wiki_page": {
-      "label": "핸드북 페이지 만들기",
+      "label": "지식 베이스 페이지 만들기",
       "description": "누군가 요청하면 페이지를 만들어요."
     },
     "update_wiki_page": {
-      "label": "핸드북 페이지 편집",
+      "label": "지식 베이스 페이지 편집",
       "description": "누군가 요청하면 섹션을 추가하거나 다시 써요."
     },
     "link_to_wiki": {
-      "label": "핸드북 페이지 연결",
+      "label": "지식 베이스 페이지 연결",
       "description": "누군가 요청하면 페이지를 다른 페이지와 연결해요."
     },
     "offer_connect_ai": {
@@ -21211,10 +21212,10 @@
     },
     "allWaiting_other": "내 확인 대기 {{count}}개 보기",
     "actions": "더 보기",
-    "openManager": "플라이트 덱 열기"
+    "openManager": "모니터 열기"
   },
   "taskManager": {
-    "title": "플라이트 덱",
+    "title": "모니터",
     "subtitle": "에이전트가 지금 하는 일과 오늘 끝난 일이에요.",
     "search": "작업, 에이전트, 앱 검색",
     "working_other": "{{count}}개 작업 중",
@@ -21242,7 +21243,7 @@
     "sections": {
       "asked": "사람이 요청한 작업",
       "delegated": "에이전트가 요청한 작업",
-      "background": "백그라운드 오토파일럿",
+      "background": "백그라운드 루틴",
       "returns": "후속 확인"
     },
     "state": {
@@ -21311,7 +21312,7 @@
       "stopAll": "모두 중지",
       "stopAllOf": "{{name}}의 작업 모두 중지",
       "open": "대화에서 열기",
-      "openManager": "플라이트 덱에서 열기",
+      "openManager": "모니터에서 열기",
       "more": "더 보기"
     },
     "confirm": {
@@ -21489,7 +21490,7 @@
       "refresh": "지금 업데이트",
       "change": "{{name}}에게 변경 요청",
       "schedule": "업데이트 시점 변경",
-      "removeHome": "개요에서 빼기",
+      "removeHome": "홈에서 빼기",
       "removeBoard": "대시보드에서 제거"
     },
     "organize": {
@@ -21598,13 +21599,13 @@
       "subtitle": "차트의 데이터를 그대로 보관해요. 담당 에이전트가 최신 상태로 유지할 수도 있어요.",
       "open": "열기"
     },
-    "home": "내 개요",
+    "home": "내 홈",
     "seeMore": "더 보기",
     "seeMoreHidden_other": "{{count}}개 더",
     "untitled": "새 위젯",
     "updatedAgo": "{{when}} 업데이트",
     "removed": {
-      "home": "“{{title}}”을(를) 개요에서 뺐고 {{name}}의 루틴이 멈췄어요",
+      "home": "“{{title}}”을(를) 홈에서 뺐고 {{name}}의 루틴이 멈췄어요",
       "board": "“{{title}}”이(가) 대시보드에서 빠지고 {{name}}의 루틴이 멈췄어요"
     },
     "removeConfirm": {
@@ -21622,16 +21623,16 @@
     "more": "+{{count}}"
   },
   "dashboards": {
-    "title": "텔레메트리",
+    "title": "대시보드",
     "subtitle": "에이전트가 최신 상태로 유지하는 숫자와 차트예요.",
     "new": "새 대시보드",
-    "back": "텔레메트리",
-    "home": "내 개요",
+    "back": "대시보드",
+    "home": "내 홈",
     "seeAll": "모두 보기",
-    "useOnHome": "개요에 쓰기",
-    "stopOnHome": "개요에서 빼기",
-    "onHome": "개요에 있음",
-    "onHomeDone": "이제 개요에 이 대시보드가 보여요",
+    "useOnHome": "홈에 쓰기",
+    "stopOnHome": "홈에서 빼기",
+    "onHome": "홈에 있음",
+    "onHomeDone": "이제 홈에 이 대시보드가 보여요",
     "groups": {
       "workspace": "워크스페이스",
       "workspaceHint": "모두가 봐요",
@@ -21643,7 +21644,7 @@
     "audience": {
       "label": "볼 수 있는 사람",
       "workspace": "워크스페이스 전체",
-      "workspaceHint_other": "멤버 {{count}}명 모두가 보고 텔레메트리에서 찾을 수 있어요",
+      "workspaceHint_other": "멤버 {{count}}명 모두가 보고 대시보드에서 찾을 수 있어요",
       "roles": "역할",
       "rolesHint": "선택한 역할 중 하나가 있는 사람만",
       "private": "나만",
@@ -21746,7 +21747,7 @@
         "builds": "{{name}}이(가) 실제 데이터로 지금 만들어요",
         "reads": "{{sources}}을(를) 읽어요",
         "routine": "루틴 “{{title}}”을(를) 만들어요",
-        "routineHint": "{{schedule}} · 오토파일럿에 표시",
+        "routineHint": "{{schedule}} · 루틴에 표시",
         "noRoutine": "루틴 없음: 요청할 때 업데이트해요",
         "alert": "{{condition}}(이)면 “내 확인 대기”로 알림",
         "alertHint": "그 외에는 메시지 없이 위젯만 업데이트해요",
@@ -21797,7 +21798,7 @@
       "manualInline": "요청할 때만",
       "noUpdate": "업데이트 안 함",
       "noUpdateInline": "업데이트 안 함",
-      "inRoutines": "루틴이 오토파일럿에 보여요",
+      "inRoutines": "루틴이 루틴에 보여요",
       "pinAsIs": "그대로 두기, 루틴 없음",
       "pinRedoes": "{{name}}이(가) 루틴으로 {{schedule}} 다시 만들어요",
       "formatHints": {
@@ -21825,7 +21826,7 @@
     "errors": {
       "notFound": "이 대시보드가 없거나 볼 수 없어요.",
       "forbidden": "이 대시보드를 편집할 수 있는 사람만 할 수 있어요.",
-      "homeFixed": "내 개요는 공유하거나 삭제할 수 없어요.",
+      "homeFixed": "내 홈은 공유하거나 삭제할 수 없어요.",
       "rolesRequired": "역할을 하나 이상 고르세요.",
       "roleUnknown": "이 역할 중 하나가 더 이상 워크스페이스에 없어요.",
       "titleRequired": "대시보드 이름을 정하세요.",
@@ -21875,7 +21876,7 @@
     "send": "{{count}}개 보내기",
     "card": {
       "new": "새로 만듦",
-      "routines": "오토파일럿",
+      "routines": "루틴",
       "skills": "스킬",
       "create": "팀 만들기",
       "adjust": "조정",
@@ -22261,7 +22262,7 @@
     "skills": {
       "voice": {
         "name": "브랜드 보이스",
-        "line": "크루가 고객과 이야기하는 방식"
+        "line": "팀이 고객과 이야기하는 방식"
       },
       "dunning": {
         "name": "독촉 일정",
@@ -22290,8 +22291,8 @@
   "firstArrival": {
     "title": "탑승을 환영해요, {{first}}님",
     "titleNoName": "탑승을 환영해요",
-    "text": "{{org}}의 크루가 함께 일하려고 기다리고 있어요. 개요나 다이렉트 메시지에서 무엇이든 요청하세요.",
-    "textAlone": "여기는 {{org}}입니다. 에이전트가 합류하면 여기에 크루가 나타나요.",
+    "text": "{{org}}의 팀이 함께 일하려고 기다리고 있어요. 홈이나 다이렉트 메시지에서 무엇이든 요청하세요.",
+    "textAlone": "여기는 {{org}}입니다. 에이전트가 합류하면 여기에 팀이 나타나요.",
     "go": "시작하기"
   },
   "paidMoment": {
@@ -22397,14 +22398,14 @@
           "d": "건강"
         },
         "ask": "어제 그 고객에게 누가 답장했나요?",
-        "answer": "오늘 아침 9:10에 답했고 요청은 핸드북에 적어 뒀어요.",
+        "answer": "오늘 아침 9:10에 답했고 요청은 지식 베이스에 적어 뒀어요.",
         "askPersonal": "전기 요금 냈나요?",
         "answerPersonal": "어제 14:20에 냈어요. 영수증을 저장해 뒀어요."
       },
       "wiki": {
-        "title": "핸드북은 {{org}}의 문서예요",
-        "titlePersonal": "핸드북이 중요한 것을 지켜요",
-        "text": "크루의 핸드북: 절차, 가격, 고객과 이야기하는 법. 에이전트는 일하면서 참고하고 새로 배운 것을 더해요.",
+        "title": "지식 베이스는 {{org}}의 문서예요",
+        "titlePersonal": "지식 베이스가 중요한 것을 지켜요",
+        "text": "팀의 지식 베이스: 절차, 가격, 고객과 이야기하는 법. 에이전트는 일하면서 참고하고 새로 배운 것을 더해요.",
         "textPersonal": "내 메모를 한곳에. 고지서, 서류, 내가 좋아하는 방식. 에이전트는 답하기 전에 읽고, 새로운 걸 배우면 적어 둬요.",
         "pages": {
           "left": "가격",
