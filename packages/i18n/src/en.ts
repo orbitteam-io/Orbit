@@ -2954,6 +2954,18 @@ export const en = {
       doneTitle: "WhatsApp is connected",
       doneText: "Send {{assistant}} a message there. It answers you on WhatsApp from now on.",
     },
+    /**
+     * A chat for each of the person's agents (ADR 0281 addendum of 2026-12-09): WhatsApp lets a person add {{max}}
+     * agents, each its own chat, and each one here answers as the agent picked for it.
+     */
+    agents: {
+      add: "Add an agent",
+      addHint: "Each agent you add in WhatsApp answers in a chat of its own. Up to {{max}} chats.",
+      choose: "Choose",
+      pickTitle: "Who answers on WhatsApp",
+      pickText: "Then add an agent with that name in WhatsApp and paste its key.",
+      full: "WhatsApp takes {{max}} agents. Unlink one to add another.",
+    },
   },
   /** An outside chat app linked to a person's account (ADR 0187). {{surface}} is that app's name, as the server sets it. */
   surface: {
@@ -17267,6 +17279,7 @@ export const en = {
       keyRefused: "WhatsApp didn't accept this key. Make a new one in the agent's chat info and paste it.",
       keyInUse: "Another app is reading this WhatsApp agent. Stop it there, or make a new key.",
       unreachable: "WhatsApp didn't answer. Try again in a minute.",
+      tooMany: "WhatsApp takes {{max}} agents at most. Unlink one first.",
     },
     surface: {
       off: "Linking chat apps was turned off. Reload to see your settings as they are now.",

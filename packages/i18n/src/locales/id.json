@@ -2625,6 +2625,14 @@
       "taken": "Agen WhatsApp ini terhubung ke akun Orbit lain. Putuskan dulu di sana.",
       "doneTitle": "WhatsApp terhubung",
       "doneText": "Kirim pesan ke {{assistant}} di sana. Mulai sekarang ia membalasmu di WhatsApp."
+    },
+    "agents": {
+      "add": "Tambah agen",
+      "addHint": "Setiap agen yang Anda tambahkan di WhatsApp menjawab di chat-nya sendiri. Hingga {{max}} chat.",
+      "choose": "Pilih",
+      "pickTitle": "Siapa yang menjawab di WhatsApp",
+      "pickText": "Lalu tambahkan agen dengan nama itu di WhatsApp dan tempel kuncinya.",
+      "full": "WhatsApp menerima {{max}} agen. Putuskan satu untuk menambah yang lain."
     }
   },
   "surface": {
@@ -16106,7 +16114,8 @@
       "keyShape": "Itu bukan kunci agen WhatsApp. Salin lagi dari info chat agen.",
       "keyRefused": "WhatsApp tidak menerima kunci ini. Buat yang baru di info chat agen lalu tempel.",
       "keyInUse": "Aplikasi lain sedang membaca agen WhatsApp ini. Hentikan di sana atau buat kunci baru.",
-      "unreachable": "WhatsApp tidak merespons. Coba lagi dalam satu menit."
+      "unreachable": "WhatsApp tidak merespons. Coba lagi dalam satu menit.",
+      "tooMany": "WhatsApp menerima paling banyak {{max}} agen. Putuskan satu dulu."
     },
     "surface": {
       "off": "Penautan aplikasi chat sudah dimatikan. Muat ulang untuk melihat pengaturanmu yang sekarang.",

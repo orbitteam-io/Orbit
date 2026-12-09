@@ -10,7 +10,7 @@ import {
   type WhatsAppInbound,
   type WhatsAppMediaKind,
 } from "@cyryx-orbit/adapters";
-import { and, type Database, eq, schema, sql } from "@cyryx-orbit/db";
+import { and, asc, type Database, eq, isNull, schema, sql } from "@cyryx-orbit/db";
 import { serverText } from "@cyryx-orbit/i18n";
 import { isAppLocale } from "@cyryx-orbit/i18n/locale";
 import { artifactFile } from "../artifacts";
@@ -25,7 +25,7 @@ import {
 } from "../errors";
 import { publishUserEvent } from "../events";
 import { getMembership } from "../organizations";
-import { keplerFor } from "../right-hand-proactive";
+import { surfaceAgentFor } from "./agent";
 import { WHATSAPP_SURFACE, whatsappOn } from "./config";
 import { closePushed, pushableDelivery, type SurfaceDeliveryView } from "./deliveries";
 import { postFromSurface, type SurfaceInboundDeps, type SurfacePost } from "./inbound";
@@ -38,7 +38,10 @@ import { queueLinkedEmail } from "./links";
  * becomes, what a surface turn may do, the PIN page and the fallback to the app, is the surface's (ADR 0187, 0226).
  */
 
-const { surfaceLinks, whatsappAgentKeys, organizations } = schema;
+const { surfaceLinks, whatsappAgentKeys, organizations, agents } = schema;
+
+/** WhatsApp lets a person add this many agents; each chat answers as one of theirs here. */
+export const WHATSAPP_MAX_AGENTS = 5;
 
 export type WhatsAppDeps = SurfaceInboundDeps & {
   keyWrappers: KeyWrapper[];
@@ -82,30 +85,43 @@ export interface WhatsAppLinkView {
   confirmedAt: string | null;
   lastSeenAt: string | null;
   pinSet: boolean;
+  /** Who answers in that chat: null for the workspace's right hand, else the agent it was made for. */
+  agent: { id: string; name: string; handle: string } | null;
 }
 
-/** What the apps read: whether this server offers WhatsApp, and the account's link there. */
-export async function whatsappStatus(
-  db: Database,
-  userId: string,
-): Promise<{ on: boolean; link: WhatsAppLinkView | null }> {
-  if (!whatsappOn()) return { on: false, link: null };
-  const [row] = await db
-    .select({ link: surfaceLinks, key: whatsappAgentKeys, orgName: organizations.name })
+export interface WhatsAppStatus {
+  on: boolean;
+  /** The right hand's chat, as before agents could each have one; the first chat when only agents have one. */
+  link: WhatsAppLinkView | null;
+  /** Every chat of the account, the right hand's first, then the agents' by when they were linked. */
+  links: WhatsAppLinkView[];
+  max: number;
+}
+
+/** What the apps read: whether this server offers WhatsApp, and the account's chats there. */
+export async function whatsappStatus(db: Database, userId: string): Promise<WhatsAppStatus> {
+  if (!whatsappOn()) return { on: false, link: null, links: [], max: WHATSAPP_MAX_AGENTS };
+  const rows = await db
+    .select({
+      link: surfaceLinks,
+      key: whatsappAgentKeys,
+      orgName: organizations.name,
+      agent: { id: agents.id, name: agents.name, handle: agents.handle },
+    })
     .from(surfaceLinks)
     .innerJoin(whatsappAgentKeys, eq(whatsappAgentKeys.linkId, surfaceLinks.id))
     .leftJoin(organizations, eq(organizations.id, surfaceLinks.orgId))
+    .leftJoin(agents, eq(agents.id, surfaceLinks.agentId))
     .where(
       and(
         eq(surfaceLinks.userId, userId),
         eq(surfaceLinks.surface, WHATSAPP_SURFACE.id),
         eq(surfaceLinks.status, "active"),
       ),
-    );
-  if (!row) return { on: true, link: null };
-  return {
-    on: true,
-    link: {
+    )
+    .orderBy(sql`${surfaceLinks.agentId} is not null`, asc(surfaceLinks.confirmedAt), asc(surfaceLinks.id));
+  const links = rows.map(
+    (row): WhatsAppLinkView => ({
       id: row.link.id,
       orgId: row.link.orgId,
       orgName: row.link.orgId ? row.orgName : null,
@@ -117,30 +133,37 @@ export async function whatsappStatus(
       confirmedAt: row.link.confirmedAt?.toISOString() ?? null,
       lastSeenAt: row.link.lastSeenAt?.toISOString() ?? null,
       pinSet: row.link.pinHash !== null,
-    },
-  };
+      agent: row.link.agentId && row.agent ? row.agent : null,
+    }),
+  );
+  return { on: true, link: links[0] ?? null, links, max: WHATSAPP_MAX_AGENTS };
 }
 
 /**
- * Links the key the person pasted, answering in `orgId`: WhatsApp is asked once that the key works (which also finds
- * where its updates start, so nothing sent before is replayed), then it replaces the account's earlier WhatsApp link.
- * Pasting it in the signed-in app is the confirmation: only the agent's maker sees its key, and only they can write to
- * it. Refusals: `whatsapp.key_shape`, `whatsapp.key_refused`, `whatsapp.key_in_use`, `whatsapp.unreachable`,
- * `surface.taken`, `surface.no_assistant`.
+ * Links the key the person pasted, answering in `orgId` as `agentId` (the right hand when null): WhatsApp is asked once
+ * that the key works (which also finds where its updates start, so nothing sent before is replayed), then it replaces
+ * the account's earlier WhatsApp link for that same agent, and the same key's link for another one. Up to
+ * `WHATSAPP_MAX_AGENTS` chats, as WhatsApp allows. Pasting it in the signed-in app is the confirmation: only the
+ * agent's maker sees its key, and only they can write to it. Refusals: `whatsapp.key_shape`, `whatsapp.key_refused`,
+ * `whatsapp.key_in_use`, `whatsapp.unreachable`, `whatsapp.too_many`, `surface.taken`, `surface.no_assistant`.
  */
 export async function linkWhatsApp(
   deps: WhatsAppDeps,
   userId: string,
   orgId: string,
   pasted: string,
+  wanted: string | null = null,
 ): Promise<WhatsAppLinkView> {
   if (!whatsappOn()) throw new NotFoundError("WhatsApp is off on this server", "surface.off");
   const key = pasted.trim();
   if (!KEY_SHAPE.test(key))
     throw new ValidationError("That doesn't look like a WhatsApp agent key", "whatsapp.key_shape");
   if (!(await getMembership(deps.db, userId, orgId))) throw new ForbiddenError();
-  if (!(await keplerFor(deps.db, orgId, userId))) {
-    throw new ConflictError("The assistant of this workspace can't talk to you", "surface.no_assistant");
+  // The right hand's own id names its chat as no agent does: it is the chat every link had before.
+  const rightHand = await surfaceAgentFor(deps.db, orgId, userId, null);
+  const agentId = wanted && wanted !== rightHand?.id ? wanted : null;
+  if (!(await surfaceAgentFor(deps.db, orgId, userId, agentId))) {
+    throw new ConflictError("This agent can't talk to you", "surface.no_assistant");
   }
   const head = await deps.whatsapp.updates(key, { offset: null, timeoutS: 0, limit: 1 }).catch((error: unknown) => {
     if (!(error instanceof WhatsAppAgentError)) throw error;
@@ -170,13 +193,41 @@ export async function linkWhatsApp(
     if (taken && taken.userId !== userId) {
       throw new ConflictError("This WhatsApp agent is linked to another account", "surface.taken");
     }
-    // The account's earlier WhatsApp link, and its key with it (cascade): one chat answers at a time.
+    // The account's earlier chat for this agent, and this key's chat for another one, with their keys (cascade).
     const replaced = await tx
       .delete(surfaceLinks)
-      .where(and(eq(surfaceLinks.userId, userId), eq(surfaceLinks.surface, WHATSAPP_SURFACE.id)))
+      .where(
+        and(
+          eq(surfaceLinks.userId, userId),
+          eq(surfaceLinks.surface, WHATSAPP_SURFACE.id),
+          sql`(${agentId ? sql`${surfaceLinks.agentId} = ${agentId}` : isNull(surfaceLinks.agentId)} or ${surfaceLinks.externalId} = ${externalId})`,
+        ),
+      )
       .returning();
-    // The same key pasted again keeps the person's PIN (ADR 0226), as a moved bridge link does.
-    const same = replaced.find((old) => old.externalId === externalId);
+    const [kept] = await tx
+      .select({ n: sql<number>`count(*)::int` })
+      .from(surfaceLinks)
+      .where(and(eq(surfaceLinks.userId, userId), eq(surfaceLinks.surface, WHATSAPP_SURFACE.id)));
+    if ((kept?.n ?? 0) >= WHATSAPP_MAX_AGENTS) {
+      throw new ConflictError(`WhatsApp takes ${WHATSAPP_MAX_AGENTS} agents at most`, "whatsapp.too_many", {
+        max: WHATSAPP_MAX_AGENTS,
+      });
+    }
+    // The same key pasted again keeps the person's PIN (ADR 0226), as a moved bridge link does; a new chat takes the
+    // PIN of their other WhatsApp chats, since they keep one PIN there.
+    const [sibling] = await tx
+      .select()
+      .from(surfaceLinks)
+      .where(
+        and(
+          eq(surfaceLinks.userId, userId),
+          eq(surfaceLinks.surface, WHATSAPP_SURFACE.id),
+          eq(surfaceLinks.status, "active"),
+          sql`${surfaceLinks.pinHash} is not null`,
+        ),
+      )
+      .limit(1);
+    const same = replaced.find((old) => old.externalId === externalId) ?? sibling;
     const now = new Date();
     const [link] = await tx
       .insert(surfaceLinks)
@@ -191,6 +242,7 @@ export async function linkWhatsApp(
         confirmedAt: now,
         pinHash: same?.pinHash ?? null,
         pinLockedUntil: same?.pinLockedUntil ?? null,
+        agentId,
       })
       .returning();
     if (!link) throw new Error("whatsapp link not written");
@@ -228,7 +280,7 @@ export async function linkWhatsApp(
     linkId: link.id,
     status: "active",
   });
-  const { link: view } = await whatsappStatus(deps.db, userId);
+  const view = (await whatsappStatus(deps.db, userId)).links.find((l) => l.id === link.id);
   if (!view) throw new NotFoundError("This link is gone", "surface.link_gone");
   return view;
 }

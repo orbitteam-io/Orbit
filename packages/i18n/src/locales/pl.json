@@ -2884,6 +2884,14 @@
       "taken": "Ten agent WhatsAppa jest połączony z innym kontem Orbit. Najpierw go tam odłącz.",
       "doneTitle": "WhatsApp połączony",
       "doneText": "Wyślij tam wiadomość do {{assistant}}. Od teraz odpowiada ci na WhatsAppie."
+    },
+    "agents": {
+      "add": "Dodaj agenta",
+      "addHint": "Każdy agent dodany w WhatsAppie odpowiada we własnym czacie. Do {{max}} czatów.",
+      "choose": "Wybierz",
+      "pickTitle": "Kto odpowiada na WhatsAppie",
+      "pickText": "Potem dodaj w WhatsAppie agenta o tej nazwie i wklej jego klucz.",
+      "full": "WhatsApp przyjmuje {{max}} agentów. Odłącz jednego, aby dodać kolejnego."
     }
   },
   "surface": {
@@ -17862,7 +17870,8 @@
       "keyShape": "To nie jest klucz agenta WhatsAppa. Skopiuj go ponownie z informacji o czacie agenta.",
       "keyRefused": "WhatsApp nie przyjął tego klucza. Utwórz nowy w informacjach o czacie agenta i wklej go.",
       "keyInUse": "Inna aplikacja odczytuje tego agenta WhatsAppa. Zatrzymaj ją tam albo utwórz nowy klucz.",
-      "unreachable": "WhatsApp nie odpowiedział. Spróbuj ponownie za minutę."
+      "unreachable": "WhatsApp nie odpowiedział. Spróbuj ponownie za minutę.",
+      "tooMany": "WhatsApp przyjmuje najwyżej {{max}} agentów. Najpierw odłącz jednego."
     },
     "surface": {
       "off": "Łączenie aplikacji czatu zostało wyłączone. Odśwież stronę, aby zobaczyć aktualne ustawienia.",

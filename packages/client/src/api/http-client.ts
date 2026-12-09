@@ -760,7 +760,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       setPin: (linkId, pin) =>
         request<void>(`/api/app/me/surface-links/${enc(linkId)}/pin`, { method: "PUT", json: { pin } }),
       whatsapp: () => request<WhatsAppStatus>("/api/app/me/whatsapp"),
-      linkWhatsApp: (orgId, apiKey) => request<WhatsAppLink>(`${org(orgId)}/whatsapp`, { json: { apiKey } }),
+      linkWhatsApp: (orgId, apiKey, agentId) =>
+        request<WhatsAppLink>(`${org(orgId)}/whatsapp`, { json: agentId ? { apiKey, agentId } : { apiKey } }),
       undo: (token) =>
         request<{ unlinked: boolean; surface: string; display: string | null }>("/api/app/surface-undo", {
           json: { token },

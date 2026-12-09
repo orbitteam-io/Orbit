@@ -8,14 +8,14 @@ import { surfaceWordsMeta } from "../message-origin";
 import { fileIdsOf, MAX_MESSAGE_ATTACHMENTS, postPersonMessage, sentWithClientId } from "../messages";
 import { getMembership } from "../organizations";
 import { personLocale } from "../requester";
-import { keplerFor } from "../right-hand-proactive";
 import { acceptVoiceClip, type VoiceDeps } from "../voice";
+import { surfaceAgentFor } from "./agent";
 import { surfaceAllowedFor, surfaceNamed, surfaceOn } from "./config";
 import { activeLink, takeSurfaceCap } from "./links";
 
 /**
  * A linked sender's message from the outside chat surface (ADR 0187), posted as that person in their DM with the
- * workspace's right hand, so its run starts as for any DM message.
+ * workspace's right hand, or with the agent the link names, so its run starts as for any DM message.
  */
 
 const { voiceClips, surfaceLinks, users } = schema;
@@ -116,8 +116,9 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
     if (clip) return answer(clip.messageId || clip.status === "dropped" ? "duplicate" : "queued", clip.messageId);
   }
 
-  const kepler = await keplerFor(db, orgId, userId);
-  if (!kepler)
+  // The right hand, or the agent the link names (a WhatsApp chat made for one agent, ADR 0281 addendum).
+  const answerer = await surfaceAgentFor(db, orgId, userId, link.agentId);
+  if (!answerer)
     throw new ConflictError("The assistant of this workspace can't talk to this person", "surface.no_assistant");
   if (input.files.length > MAX_MESSAGE_ATTACHMENTS) {
     throw new ValidationError(`At most ${MAX_MESSAGE_ATTACHMENTS} files per message`, "message.too_many_attachments");
@@ -126,7 +127,7 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
   await takeLimit(deps.rateLimiter, `surface:post-day:${userId}`, PER_DAY, "day");
   await takeSurfaceCap({ db, rateLimiter: deps.rateLimiter, warn: deps.warn }, "posts");
 
-  const dm = await openPersonAgentDm(db, orgId, userId, kepler.id);
+  const dm = await openPersonAgentDm(db, orgId, userId, answerer.id);
   const actor = { type: "person" as const, userId };
   const attachments: string[] = [];
   for (const file of input.files) {

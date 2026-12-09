@@ -229,8 +229,11 @@ export interface FakeState {
    * The outside chat surface (`surfaces.*`, ADR 0187); unset: the server bridges none. Set, `authConfig.surface` is
    * true. `undo` is what `surfaces.undo` answers, or the error it throws.
    */
-  /** WhatsApp's agents (ADR 0281): on, my link, and the refusal the next link answers with. */
-  whatsapp?: { link: WhatsAppLink | null; linkError?: ApiError };
+  /**
+   * WhatsApp's agents (ADR 0281): on, the right hand's chat, the agents' chats (its addendum of 2026-12-09), and the
+   * refusal the next link answers with.
+   */
+  whatsapp?: { link: WhatsAppLink | null; agentLinks?: WhatsAppLink[]; linkError?: ApiError };
   /** Instagram's direct messages (ADR 0283): linked with a code, like the bridge's surface. */
   instagram?: { links: SurfaceLink[] };
   surface?: {
@@ -1991,6 +1994,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
           state.whatsapp.link = null;
           return;
         }
+        if (state.whatsapp?.agentLinks?.some((l) => l.id === linkId)) {
+          state.whatsapp.agentLinks = state.whatsapp.agentLinks.filter((l) => l.id !== linkId);
+          return;
+        }
         if (state.instagram?.links.some((l) => l.id === linkId)) {
           state.instagram.links = state.instagram.links.filter((l) => l.id !== linkId);
           return;
@@ -2052,14 +2059,17 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       whatsapp: async () => {
         log("surfaces.whatsapp");
-        return state.whatsapp ? { on: true, link: state.whatsapp.link } : { on: false, link: null };
+        if (!state.whatsapp) return { on: false, link: null, links: [], max: 5 };
+        const links = [...(state.whatsapp.link ? [state.whatsapp.link] : []), ...(state.whatsapp.agentLinks ?? [])];
+        return { on: true, link: links[0] ?? null, links, max: 5 };
       },
-      linkWhatsApp: async (orgId, apiKey) => {
-        log("surfaces.linkWhatsApp", { orgId, apiKey });
+      linkWhatsApp: async (orgId, apiKey, agentId) => {
+        log("surfaces.linkWhatsApp", agentId ? { orgId, apiKey, agentId } : { orgId, apiKey });
         const wa = state.whatsapp;
         if (!wa) throw new ApiError(404, "surface.off", "WhatsApp is off on this server");
         if (wa.linkError) throw wa.linkError;
-        wa.link = {
+        const agent = agentId ? state.agents.find((a) => a.id === agentId) : undefined;
+        const made: WhatsAppLink = {
           id: crypto.randomUUID(),
           orgId,
           orgName: "Acme",
@@ -2071,8 +2081,11 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
           confirmedAt: new Date().toISOString(),
           lastSeenAt: null,
           pinSet: false,
+          agent: agent ? { id: agent.id, name: agent.name, handle: agent.handle } : null,
         };
-        return wa.link;
+        if (agent) wa.agentLinks = [...(wa.agentLinks ?? []).filter((l) => l.agent?.id !== agent.id), made];
+        else wa.link = made;
+        return made;
       },
     },
     push: {

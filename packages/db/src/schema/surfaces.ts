@@ -11,6 +11,7 @@ import {
   uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import { agents } from "./agents";
 import { users } from "./auth";
 import { organizations } from "./tenancy";
 
@@ -60,6 +61,12 @@ export const surfaceLinks = pgTable(
     quietTo: smallint().notNull().default(8),
     /** The last nudge queued: at most one a day. */
     nudgedAt: timestamp({ withTimezone: true }),
+    /**
+     * The agent who answers on this link, for a surface where each chat is one agent (WhatsApp's agents, ADR 0281
+     * addendum of 2026-12-09). Null is the workspace's right hand, as every link was before. An agent removed takes
+     * its link with it.
+     */
+    agentId: uuid().references(() => agents.id, { onDelete: "cascade" }),
   },
   (t) => [
     check("surface_links_status", sql`${t.status} in ('pending', 'active')`),
@@ -68,7 +75,13 @@ export const surfaceLinks = pgTable(
       sql`${t.nudgeAfterHours} between 1 and 24 and ${t.quietFrom} between 0 and 23 and ${t.quietTo} between 0 and 23`,
     ),
     uniqueIndex("surface_links_one_per_sender").on(t.surface, t.externalId).where(sql`${t.status} = 'active'`),
-    uniqueIndex("surface_links_one_per_account").on(t.userId, t.surface).where(sql`${t.status} = 'active'`),
+    // One right hand link per account and surface, and one link per account, surface and agent besides.
+    uniqueIndex("surface_links_one_per_account")
+      .on(t.userId, t.surface)
+      .where(sql`${t.status} = 'active' and ${t.agentId} is null`),
+    uniqueIndex("surface_links_one_per_agent")
+      .on(t.userId, t.surface, t.agentId)
+      .where(sql`${t.status} = 'active' and ${t.agentId} is not null`),
     index().on(t.userId),
   ],
 );

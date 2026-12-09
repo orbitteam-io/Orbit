@@ -2625,6 +2625,14 @@
       "taken": "这个 WhatsApp 智能体已关联到另一个 Orbit 账号。请先在那里取消关联。",
       "doneTitle": "WhatsApp 已连接",
       "doneText": "在那里给 {{assistant}} 发消息。从现在起它会在 WhatsApp 上回复你。"
+    },
+    "agents": {
+      "add": "添加智能体",
+      "addHint": "你在 WhatsApp 中添加的每个智能体都在自己的聊天中回答。最多 {{max}} 个聊天。",
+      "choose": "选择",
+      "pickTitle": "谁在 WhatsApp 上回答",
+      "pickText": "然后在 WhatsApp 中添加一个同名的智能体，并粘贴它的密钥。",
+      "full": "WhatsApp 最多接受 {{max}} 个智能体。取消关联一个才能添加新的。"
     }
   },
   "surface": {
@@ -16115,7 +16123,8 @@
       "keyShape": "这不是 WhatsApp 智能体的密钥。请从智能体的聊天信息中重新复制。",
       "keyRefused": "WhatsApp 没有接受这个密钥。请在智能体的聊天信息中生成新密钥并粘贴。",
       "keyInUse": "另一个应用正在读取这个 WhatsApp 智能体。请在那里停止它，或生成新密钥。",
-      "unreachable": "WhatsApp 没有响应。请一分钟后再试。"
+      "unreachable": "WhatsApp 没有响应。请一分钟后再试。",
+      "tooMany": "WhatsApp 最多接受 {{max}} 个智能体。请先取消关联一个。"
     },
     "surface": {
       "off": "聊天应用关联已关闭。刷新页面即可查看当前设置。",

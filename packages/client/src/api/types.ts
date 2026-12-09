@@ -501,12 +501,19 @@ export interface WhatsAppLink {
   lastSeenAt: string | null;
   /** A PIN confirms actions asked from WhatsApp (ADR 0226). */
   pinSet: boolean;
+  /** Who answers in that chat: null for the workspace's right hand, else the agent it was made for (2026-12-09). */
+  agent: { id: string; name: string; handle: string } | null;
 }
 
 /** `GET /me/whatsapp`: `on` false where the server doesn't carry WhatsApp's agents. */
 export interface WhatsAppStatus {
   on: boolean;
+  /** The first of `links`: the right hand's chat when there is one. */
   link: WhatsAppLink | null;
+  /** Every chat of mine, the right hand's first, then each agent's. */
+  links: WhatsAppLink[];
+  /** How many chats WhatsApp allows. */
+  max: number;
 }
 
 /** A code to type on the surface, 10 minutes, once. */

@@ -2718,6 +2718,14 @@
       "taken": "Dieser WhatsApp-Agent ist mit einem anderen Orbit-Konto verbunden. Trenne ihn dort zuerst.",
       "doneTitle": "WhatsApp ist verbunden",
       "doneText": "Schreib {{assistant}} dort eine Nachricht. Ab jetzt antwortet er dir auf WhatsApp."
+    },
+    "agents": {
+      "add": "Agent hinzufügen",
+      "addHint": "Jeder Agent, den du in WhatsApp hinzufügst, antwortet in einem eigenen Chat. Bis zu {{max}} Chats.",
+      "choose": "Auswählen",
+      "pickTitle": "Wer auf WhatsApp antwortet",
+      "pickText": "Füge dann in WhatsApp einen Agenten mit diesem Namen hinzu und füge seinen Schlüssel ein.",
+      "full": "WhatsApp erlaubt {{max}} Agenten. Trenne einen, um einen weiteren hinzuzufügen."
     }
   },
   "surface": {
@@ -16686,7 +16694,8 @@
       "keyShape": "Das ist kein Schlüssel eines WhatsApp-Agenten. Kopiere ihn erneut aus den Chat-Infos des Agenten.",
       "keyRefused": "WhatsApp hat diesen Schlüssel nicht angenommen. Erstelle in den Chat-Infos des Agenten einen neuen und füge ihn ein.",
       "keyInUse": "Eine andere App liest diesen WhatsApp-Agenten. Stoppe sie dort oder erstelle einen neuen Schlüssel.",
-      "unreachable": "WhatsApp hat nicht geantwortet. Versuch es in einer Minute noch einmal."
+      "unreachable": "WhatsApp hat nicht geantwortet. Versuch es in einer Minute noch einmal.",
+      "tooMany": "WhatsApp erlaubt höchstens {{max}} Agenten. Trenne zuerst einen."
     },
     "surface": {
       "off": "Das Verknüpfen von Chat-Apps wurde ausgeschaltet. Lade neu, um deine Einstellungen im aktuellen Stand zu sehen.",

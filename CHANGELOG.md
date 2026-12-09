@@ -9,6 +9,8 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ### Added
 
+- Each of a person's WhatsApp agents can answer as one of their Orbit agents, up to five chats, with one PIN
+  across them (ADR 0281 addendum).
 - Every agent's face is one of seven painted Orbis, chosen by its color, with thirteen expressions
   made from each painting's own eyes, a manner of its own at rest and a serious look at work; the
   phone bundles the pictures and draws them through Skia (ADR 0280).

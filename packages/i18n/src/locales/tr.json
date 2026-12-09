@@ -2710,6 +2710,14 @@
       "taken": "Bu WhatsApp ajanı başka bir Orbit hesabına bağlı. Önce oradan bağlantısını kaldır.",
       "doneTitle": "WhatsApp bağlandı",
       "doneText": "Orada {{assistant}} adlı asistana mesaj gönder. Artık sana WhatsApp'tan yanıt verecek."
+    },
+    "agents": {
+      "add": "Ajan ekle",
+      "addHint": "WhatsApp'ta eklediğiniz her ajan kendi sohbetinde yanıt verir. En fazla {{max}} sohbet.",
+      "choose": "Seç",
+      "pickTitle": "WhatsApp'ta kim yanıt verir",
+      "pickText": "Ardından WhatsApp'ta bu adla bir ajan ekleyin ve anahtarını yapıştırın.",
+      "full": "WhatsApp {{max}} ajan kabul eder. Başka birini eklemek için birinin bağlantısını kaldırın."
     }
   },
   "surface": {
@@ -16606,7 +16614,8 @@
       "keyShape": "Bu bir WhatsApp ajan anahtarı değil. Ajanın sohbet bilgilerinden tekrar kopyala.",
       "keyRefused": "WhatsApp bu anahtarı kabul etmedi. Ajanın sohbet bilgilerinden yeni bir anahtar oluştur ve yapıştır.",
       "keyInUse": "Başka bir uygulama bu WhatsApp ajanını okuyor. Onu orada durdur veya yeni bir anahtar oluştur.",
-      "unreachable": "WhatsApp yanıt vermedi. Bir dakika sonra tekrar dene."
+      "unreachable": "WhatsApp yanıt vermedi. Bir dakika sonra tekrar dene.",
+      "tooMany": "WhatsApp en fazla {{max}} ajan kabul eder. Önce birinin bağlantısını kaldırın."
     },
     "surface": {
       "off": "Sohbet uygulamalarını bağlama kapatıldı. Ayarlarınızın şu anki halini görmek için sayfayı yenileyin.",

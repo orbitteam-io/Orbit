@@ -1,9 +1,12 @@
-import { useLinkWhatsApp, useRemoveSurfaceLink, useWhatsApp, type WhatsAppLink } from "@cyryx-orbit/client";
+import { useAgents, useLinkWhatsApp, useRemoveSurfaceLink, useWhatsApp, type WhatsAppLink } from "@cyryx-orbit/client";
+import { canTalk } from "@cyryx-orbit/client/lib/audience";
 import { errorCode, errorText } from "@cyryx-orbit/client/lib/errors";
 import { formatPhone } from "@cyryx-orbit/i18n/format";
 import { Alert, Button, Dialog, DialogBody, DialogFooter, Field, Input } from "@cyryx-orbit/ui";
 import { type FormEvent, useEffect, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentAvatar } from "@/components/AgentAvatar";
+import { AgentPickerDialog } from "@/components/agents/AgentPickerDialog";
 import { Step } from "@/components/devices/Step";
 import { PrefRow } from "@/components/NoticePrefs";
 import { useOrg } from "@/components/org-context";
@@ -19,6 +22,8 @@ const HELP_URL = "https://faq.whatsapp.com/1022679690578731";
  * Settings › Notifications › Where they arrive: WhatsApp's own agents (ADR 0281), where the server carries them. None:
  * Connect, which walks through making an agent in WhatsApp and pasting its key. Linked: who WhatsApp says wrote, a
  * line while it waits for the first message or when WhatsApp stopped taking the key, the PIN (ADR 0226) and Unlink.
+ * Under it, a chat for each of the person's agents (ADR 0281 addendum of 2026-12-09): one row per agent's chat, and
+ * Add an agent, which picks who answers before the same three steps.
  */
 export function WhatsAppPrefRow() {
   const { t } = useTranslation();
@@ -30,18 +35,30 @@ export function WhatsAppPrefRow() {
   const [open, setOpen] = useOpenParam("whatsapp");
   const [pinOpen, setPinOpen] = useOpenParam("whatsappPin");
   const [unlinking, setUnlinking] = useState<WhatsAppLink | null>(null);
+  const [picking, setPicking] = useState(false);
+  const [forAgent, setForAgent] = useState<{ id: string; name: string } | null>(null);
+  const agents = useAgents(org.id, status.data?.on === true).data ?? [];
   if (!status.data?.on) return null;
-  const link = status.data.link;
-  const sender = link ? [link.display && formatPhone(link.display), link.profileName].filter(Boolean) : [];
-  const line = !link
-    ? undefined
-    : link.failure === "auth"
+  const links = status.data.links ?? (status.data.link ? [status.data.link] : []);
+  const max = status.data.max ?? 5;
+  // The right hand's chat, as before; the agents' chats are their own rows below.
+  const link = links.find((l) => !l.agent) ?? null;
+  const agentLinks = links.filter((l) => l.agent !== null);
+  const linkedAgents = new Set(agentLinks.map((l) => l.agent?.id));
+  const choices = agents.filter((a) => !a.former && !a.builtin && canTalk(a) && !linkedAgents.has(a.id));
+  const full = links.length >= max;
+  const lineOf = (l: WhatsAppLink, name: string) => {
+    const sender = [l.display && formatPhone(l.display), l.profileName].filter(Boolean);
+    return l.failure === "auth"
       ? t("whatsapp.row.refused")
-      : link.waitingFirstMessage
-        ? t("whatsapp.row.waiting", { assistant })
+      : l.waitingFirstMessage
+        ? t("whatsapp.row.waiting", { assistant: name })
         : sender.length > 0
           ? sender.join(" · ")
           : undefined;
+  };
+  const line = link ? lineOf(link, assistant) : undefined;
+  const pinLink = links[0] ?? null;
 
   return (
     <>
@@ -63,7 +80,41 @@ export function WhatsAppPrefRow() {
           )
         }
       />
-      {link && (
+      {agentLinks.map((l) => (
+        <PrefRow
+          key={l.id}
+          id={`notice-whatsapp-${l.id}`}
+          lead={<AgentAvatar agentId={l.agent?.id} name={l.agent?.name ?? ""} size="xs" state="idle" />}
+          label={l.agent?.name ?? ""}
+          status={lineOf(l, l.agent?.name ?? "")}
+          control={
+            l.failure !== "auth" ? (
+              <Button size="sm" icon="block" onClick={() => setUnlinking(l)}>
+                {t("surface.row.unlink")}
+              </Button>
+            ) : (
+              <Button size="sm" icon="link" onClick={() => l.agent && setForAgent(l.agent)}>
+                {t("whatsapp.row.newKey")}
+              </Button>
+            )
+          }
+        />
+      ))}
+      {(choices.length > 0 || agentLinks.length > 0) && (
+        <PrefRow
+          id="notice-whatsapp-agents"
+          icon="plus"
+          label={t("whatsapp.agents.add")}
+          hint={t("whatsapp.agents.addHint", { max })}
+          status={full ? t("whatsapp.agents.full", { max }) : undefined}
+          control={
+            <Button size="sm" onClick={() => setPicking(true)} disabled={full || choices.length === 0}>
+              {t("whatsapp.agents.choose")}
+            </Button>
+          }
+        />
+      )}
+      {pinLink && (
         <PrefRow
           id="notice-whatsapp-pin"
           icon="lock"
@@ -71,18 +122,37 @@ export function WhatsAppPrefRow() {
           hint={t("surface.pin.text", { surface: SURFACE })}
           control={
             <Button size="sm" onClick={() => setPinOpen(1)}>
-              {link.pinSet ? t("surface.pin.change") : t("surface.pin.set")}
+              {pinLink.pinSet ? t("surface.pin.change") : t("surface.pin.set")}
             </Button>
           }
         />
       )}
       <WhatsAppLinkDialog open={open !== null} onClose={() => setOpen(null)} assistant={assistant} />
-      <SurfacePinDialog link={pinOpen !== null ? link : null} surface={SURFACE} onClose={() => setPinOpen(null)} />
+      <WhatsAppLinkDialog
+        open={forAgent !== null}
+        onClose={() => setForAgent(null)}
+        assistant={forAgent?.name ?? assistant}
+        agentId={forAgent?.id}
+      />
+      <AgentPickerDialog
+        open={picking}
+        onClose={() => setPicking(false)}
+        agents={choices}
+        value={undefined}
+        title={t("whatsapp.agents.pickTitle")}
+        description={t("whatsapp.agents.pickText")}
+        onPick={(id) => {
+          const agent = choices.find((a) => a.id === id);
+          setPicking(false);
+          if (agent) setForAgent({ id: agent.id, name: agent.name });
+        }}
+      />
+      <SurfacePinDialog link={pinOpen !== null ? pinLink : null} surface={SURFACE} onClose={() => setPinOpen(null)} />
       <Dialog
         open={unlinking !== null}
         onOpenChange={(o) => !o && !remove.isPending && setUnlinking(null)}
         title={t("surface.row.unlinkTitle", { surface: SURFACE })}
-        description={t("surface.row.unlinkText", { assistant })}
+        description={t("surface.row.unlinkText", { assistant: unlinking?.agent?.name ?? assistant })}
         closeLabel={t("common.close")}
         width={440}
       >
@@ -115,16 +185,18 @@ export function WhatsAppPrefRow() {
 /**
  * Connecting WhatsApp in three steps, the way WhatsApp hands its agents to an outside AI: make an agent there, copy its
  * key, paste it here. The key is checked with WhatsApp before anything is saved; the link answers in the workspace
- * these settings are in.
+ * these settings are in, as the right hand or as `agentId`, whose name `assistant` then is.
  */
 export function WhatsAppLinkDialog({
   open,
   onClose,
   assistant,
+  agentId,
 }: {
   open: boolean;
   onClose: () => void;
   assistant: string;
+  agentId?: string;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -141,7 +213,7 @@ export function WhatsAppLinkDialog({
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (link.isPending || !key.trim()) return;
-    link.mutate({ orgId: org.id, apiKey: key.trim() });
+    link.mutate({ orgId: org.id, apiKey: key.trim(), agentId: agentId ?? null });
   };
   const failure = link.isError
     ? errorCode(link.error) === "surface.taken"

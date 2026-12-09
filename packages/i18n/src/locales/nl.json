@@ -2715,6 +2715,14 @@
       "taken": "Deze WhatsApp-agent is gekoppeld aan een ander Orbit-account. Ontkoppel hem daar eerst.",
       "doneTitle": "WhatsApp is gekoppeld",
       "doneText": "Stuur {{assistant}} daar een bericht. Vanaf nu antwoordt hij je op WhatsApp."
+    },
+    "agents": {
+      "add": "Agent toevoegen",
+      "addHint": "Elke agent die je in WhatsApp toevoegt, antwoordt in een eigen chat. Tot {{max}} chats.",
+      "choose": "Kiezen",
+      "pickTitle": "Wie antwoordt op WhatsApp",
+      "pickText": "Voeg daarna in WhatsApp een agent met die naam toe en plak de sleutel.",
+      "full": "WhatsApp staat {{max}} agents toe. Ontkoppel er een om een andere toe te voegen."
     }
   },
   "surface": {
@@ -16751,7 +16759,8 @@
       "keyShape": "Dat is geen sleutel van een WhatsApp-agent. Kopieer hem opnieuw uit de chatinfo van de agent.",
       "keyRefused": "WhatsApp heeft deze sleutel niet geaccepteerd. Maak een nieuwe in de chatinfo van de agent en plak hem.",
       "keyInUse": "Een andere app leest deze WhatsApp-agent. Stop die daar of maak een nieuwe sleutel.",
-      "unreachable": "WhatsApp gaf geen antwoord. Probeer het over een minuut opnieuw."
+      "unreachable": "WhatsApp gaf geen antwoord. Probeer het over een minuut opnieuw.",
+      "tooMany": "WhatsApp staat maximaal {{max}} agents toe. Ontkoppel er eerst een."
     },
     "surface": {
       "off": "Het koppelen van chat-apps is uitgezet. Laad opnieuw om je instellingen te zien zoals ze nu zijn.",

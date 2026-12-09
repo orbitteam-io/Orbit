@@ -517,6 +517,10 @@ export function surfaceRoutes(deps: AppDeps) {
       confirmedAt: z.string().nullable(),
       lastSeenAt: z.string().nullable(),
       pinSet: z.boolean(),
+      agent: z
+        .object({ id: z.uuid(), name: z.string(), handle: z.string() })
+        .nullable()
+        .openapi({ description: "Who answers in that chat: null for the workspace's right hand." }),
     })
     .openapi("WhatsAppLink");
 
@@ -527,10 +531,18 @@ export function surfaceRoutes(deps: AppDeps) {
       path: "/me/whatsapp",
       tags,
       security,
-      summary: "Whether this server carries WhatsApp's agent chats, and my link there",
-      description: "ADR 0281. `on` false: no WhatsApp row in the apps.",
+      summary: "Whether this server carries WhatsApp's agent chats, and my chats there",
+      description:
+        "ADR 0281 and its addendum of 2026-12-09. `on` false: no WhatsApp row in the apps. `links`: every chat, the right hand's first, then each agent's. `link`: the first of them. `max`: how many chats WhatsApp allows.",
       responses: {
-        200: json(z.object({ on: z.boolean(), link: WhatsAppLink.nullable() })),
+        200: json(
+          z.object({
+            on: z.boolean(),
+            link: WhatsAppLink.nullable(),
+            links: z.array(WhatsAppLink),
+            max: z.number().int(),
+          }),
+        ),
         401: errors[401],
       },
     }),
@@ -545,15 +557,20 @@ export function surfaceRoutes(deps: AppDeps) {
       security,
       summary: "Link my WhatsApp agent: the API key I made in WhatsApp, answering in this workspace",
       description:
-        "ADR 0281. WhatsApp is asked once that the key works; it then replaces my earlier WhatsApp link. The key is sealed and never shown again, only its last four characters. 10 tries an hour.",
-      request: { params: OrgParams, body: body(z.object({ apiKey: z.string().min(1).max(600) })) },
+        "ADR 0281 and its addendum of 2026-12-09. WhatsApp is asked once that the key works; it then replaces my earlier WhatsApp chat for the same agent, and this key's chat for another one. `agentId`: the agent who answers there, the right hand when absent. Up to `max` chats. The key is sealed and never shown again, only its last four characters. 10 tries an hour.",
+      request: {
+        params: OrgParams,
+        body: body(z.object({ apiKey: z.string().min(1).max(600), agentId: z.uuid().nullable().optional() })),
+      },
       responses: {
         201: json(WhatsAppLink),
         400: errorResponse("Not a key's shape (`whatsapp.key_shape`), or WhatsApp refused it (`whatsapp.key_refused`)"),
         401: errors[401],
         403: errorResponse("Not a member (`forbidden`)"),
         404: off,
-        409: errorResponse("`whatsapp.key_in_use`, `whatsapp.unreachable`, `surface.taken` or `surface.no_assistant`"),
+        409: errorResponse(
+          "`whatsapp.key_in_use`, `whatsapp.unreachable`, `whatsapp.too_many`, `surface.taken` or `surface.no_assistant`",
+        ),
         429: errorResponse("Too many tries (`rate_limited`)"),
       },
     }),
@@ -565,7 +582,8 @@ export function surfaceRoutes(deps: AppDeps) {
       if (!(await adapters.rateLimiter.consume(`whatsapp-link:${user.id}`, CODES_PER_HOUR)).allowed) {
         return apiError(c, 429, "rate_limited", "Too many tries. Try again later.");
       }
-      return c.json(await linkWhatsApp(whatsapp, user.id, orgId, c.req.valid("json").apiKey), 201);
+      const input = c.req.valid("json");
+      return c.json(await linkWhatsApp(whatsapp, user.id, orgId, input.apiKey, input.agentId ?? null), 201);
     },
   );
 
