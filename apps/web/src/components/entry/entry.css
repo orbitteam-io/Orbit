@@ -1,13 +1,28 @@
-/* Entering a workspace (WorkspaceEntry.tsx): one dark scene whatever the theme, the brand's own moment. */
+/*
+ * Entering a workspace (WorkspaceEntry.tsx): one scene whatever the theme, the brand's own moment. The painted world at
+ * dawn, Kepler large at the middle, the family crossing the sky (ADR 0280 addendum of 2026-12-09). Every moving part
+ * moves by `transform`, `opacity` or `filter` alone, and never by `translate`/`scale` beside `transform` in one rule,
+ * which the build's minifier merges.
+ */
 
 .entry {
-  --entry-mark: clamp(168px, 34vmin, 300px);
+  --entry-hero: clamp(200px, 44vmin, 420px);
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 50% 46%, #0d1530 0%, #070a16 46%, #04050a 100%);
+  background: #03040a;
   color: #fff;
   isolation: isolate;
+}
+
+/* The painted world: it comes out of the dark as the jump ends, then the camera keeps pushing in, slowly. */
+.entry__world {
+  position: absolute;
+  inset: -6%;
+  background: url("/launch/orbit-dawn.webp") center 58% / cover no-repeat;
+  animation:
+    entry-world-in 2.6s cubic-bezier(0.16, 1, 0.3, 1) both,
+    entry-push 26s 2.6s ease-in-out infinite alternate;
 }
 
 .entry__warp {
@@ -15,52 +30,62 @@
   inset: 0;
   width: 100%;
   height: 100%;
+  /* Stars over the sky only, never over the world below the horizon. */
+  mask-image: linear-gradient(to bottom, #000 38%, transparent 62%);
 }
 
-/* Two slow clouds of light behind the mark: the brand's blue and a violet. */
-.entry__nebula {
+/* Night at the edges and under the words, so the logo and the line read over the sea. */
+.entry__shade {
   position: absolute;
-  border-radius: 50%;
-  filter: blur(40px);
-  opacity: 0;
-  animation:
-    entry-fade 1.6s 0.2s ease-out forwards,
-    entry-drift 14s ease-in-out infinite alternate;
-}
-.entry__nebula--a {
-  width: 70vmax;
-  height: 46vmax;
-  left: 50%;
-  top: 50%;
-  margin: -30vmax 0 0 -44vmax;
-  background: radial-gradient(closest-side, rgba(47, 107, 255, 0.38), transparent);
-}
-.entry__nebula--b {
-  width: 56vmax;
-  height: 40vmax;
-  left: 50%;
-  top: 50%;
-  margin: -6vmax 0 0 -8vmax;
-  background: radial-gradient(closest-side, rgba(140, 96, 255, 0.26), transparent);
-  animation-delay: 0.4s, -6s;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 40%, transparent 40%, rgba(2, 3, 8, 0.7) 100%),
+    linear-gradient(to bottom, transparent 55%, rgba(2, 3, 8, 0.72) 100%);
+  pointer-events: none;
 }
 
-/* A faint curve of a world below, catching the light. */
-.entry__horizon {
+/* The family crossing: far along the horizon, mid across the sky, near out of focus in front. */
+.entry__fleet {
   position: absolute;
-  left: 50%;
-  bottom: -128vmax;
-  width: 180vmax;
-  height: 140vmax;
-  margin-left: -90vmax;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, #05070f 97%, transparent);
-  box-shadow:
-    0 -2px 0 rgba(127, 168, 255, 0.5),
-    0 -18px 60px rgba(47, 107, 255, 0.35);
+  inset: 0;
+  pointer-events: none;
   opacity: 0;
-  transform: translateY(8vmax);
-  animation: entry-rise 1.8s 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+  animation: entry-fade 1.2s 1.6s ease-out forwards;
+}
+.entry__ship {
+  position: absolute;
+  left: 0;
+  will-change: transform;
+}
+.entry__ship .ac-avatar {
+  width: var(--ship);
+  height: var(--ship);
+}
+.entry__ship--far {
+  --ship: clamp(44px, 7vmin, 72px);
+  --run: 46s;
+  top: 50%;
+  filter: blur(0.6px) brightness(0.8);
+  animation: entry-cross-back var(--run) linear infinite;
+  animation-delay: calc(var(--run) * var(--at) * -1);
+}
+.entry__ship--mid {
+  --ship: clamp(70px, 12vmin, 128px);
+  --run: 30s;
+  top: 14%;
+  animation: entry-cross var(--run) linear infinite;
+  animation-delay: calc(var(--run) * var(--at) * -1);
+}
+.entry__ship--mid:nth-child(4) {
+  top: 26%;
+}
+.entry__ship--near {
+  --ship: clamp(170px, 30vmin, 320px);
+  --run: 21s;
+  top: 64%;
+  filter: blur(5px) brightness(0.9);
+  animation: entry-pass var(--run) cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation-delay: calc(var(--run) * var(--at) * -1);
 }
 
 .entry__stage {
@@ -70,114 +95,111 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 3.4vmin, 32px);
-  padding: 0 16px;
+  gap: clamp(10px, 2.2vmin, 22px);
+  padding: 0 16px 6vh;
   text-align: center;
 }
 
-.entry__mark {
+/* Kepler: flies in out of the depth, then floats, its eyes alive (a painted Orbi is never frozen). */
+.entry__hero {
   position: relative;
-  width: var(--entry-mark);
-  height: var(--entry-mark);
-  display: grid;
-  place-items: center;
-  animation: entry-float 6s 2.2s ease-in-out infinite;
+  width: var(--entry-hero);
+  height: var(--entry-hero);
+  margin-bottom: calc(var(--entry-hero) * -0.12);
 }
-
 .entry__glow {
   position: absolute;
-  inset: -45%;
+  inset: -30%;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(110, 150, 255, 0.55), rgba(47, 107, 255, 0.16) 55%, transparent);
+  /* Blurred, so the light has no edge where it ends. */
+  filter: blur(28px);
+  background: radial-gradient(
+    closest-side,
+    rgba(96, 214, 220, 0.3),
+    rgba(70, 160, 240, 0.14) 32%,
+    rgba(47, 107, 255, 0.05) 58%,
+    rgba(47, 107, 255, 0.015) 76%,
+    transparent
+  );
   opacity: 0;
   animation:
-    entry-glow-in 1.4s 0.15s ease-out forwards,
-    entry-breathe 4.5s 1.6s ease-in-out infinite;
+    entry-glow-in 1.6s 0.7s ease-out forwards,
+    entry-breathe 5s 2.3s ease-in-out infinite;
 }
-
-.entry__planet.ac-logo__mark {
-  position: relative;
+.entry__lift {
+  position: absolute;
+  inset: 0;
+  animation: entry-hero-in 1.9s 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+.entry__float {
+  position: absolute;
+  inset: 0;
+  animation: entry-float 7s 2.2s ease-in-out infinite;
+}
+.entry__float .ac-avatar {
   width: 100%;
   height: 100%;
-  filter: drop-shadow(0 0 28px rgba(110, 150, 255, 0.45));
-  opacity: 0;
-  transform: scale(0.55);
-  animation: entry-planet-in 1.5s 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
-/* A wide orbit drawn round the mark, with a small moon going round it. */
-.entry__orbit {
-  position: absolute;
-  inset: -34%;
-  width: 168%;
-  height: 168%;
-  transform: rotateX(70deg);
-  overflow: visible;
-}
-.entry__orbit ellipse {
-  fill: none;
-  stroke: rgba(170, 198, 255, 0.55);
-  stroke-width: 1.2;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: entry-draw 1.6s 0.7s cubic-bezier(0.65, 0, 0.35, 1) forwards;
-}
-.entry__moon {
-  position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  left: 50%;
-  top: 50%;
-  border-radius: 50%;
-  background: #e5322d;
-  box-shadow: 0 0 14px rgba(229, 50, 45, 0.8);
-  offset-path: ellipse(calc(var(--entry-mark) * 0.78) calc(var(--entry-mark) * 0.267) at 50% 50%);
-  offset-rotate: 0deg;
-  opacity: 0;
-  animation:
-    entry-fade 0.6s 1.9s ease-out forwards,
-    entry-orbit 9s 1.9s linear infinite;
+  filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 36px rgba(96, 214, 220, 0.28));
 }
 
 .entry__word.ac-logo {
-  /* Over the size the component writes inline: the word scales with the screen. */
-  font-size: clamp(48px, 10vmin, 96px) !important;
+  /* Over the size the component writes inline: the logo scales with the screen. */
+  font-size: clamp(40px, 8vmin, 76px) !important;
   color: #fff;
-  gap: 0;
   letter-spacing: -0.045em;
   text-shadow: 0 0 32px rgba(110, 150, 255, 0.35);
   opacity: 0;
-  animation: entry-word-in 1.3s 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-.entry__word .ac-logo__mark {
-  display: none;
+  animation: entry-word-in 1.3s 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .entry__line {
   margin: 0;
   max-width: min(560px, 100%);
-  font-size: clamp(15px, 2.2vmin, 19px);
+  font-size: clamp(13px, 1.9vmin, 17px);
   font-weight: 500;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.2em;
   text-transform: uppercase;
-  color: rgba(214, 226, 255, 0.78);
+  color: rgba(214, 226, 255, 0.82);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.8);
   overflow-wrap: anywhere;
   opacity: 0;
-  animation: entry-line-in 1s 1.35s ease-out forwards;
+  animation: entry-line-in 1s 1.7s ease-out forwards;
 }
 
-/* A sweep of light across the scene as the word lands. */
+/* The wait itself: a thin track with a light running along it while the workspace opens. */
+.entry__beam {
+  position: relative;
+  width: clamp(140px, 26vmin, 240px);
+  height: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+  border-radius: 1px;
+  background: rgba(214, 226, 255, 0.18);
+  opacity: 0;
+  animation: entry-fade 0.8s 2s ease-out forwards;
+}
+.entry__beam::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, transparent, #bfe8ff, transparent);
+  transform: translateX(-100%);
+  animation: entry-run 1.6s 2s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+/* A sweep of light across the scene as the logo lands. */
 .entry__flare {
   position: absolute;
   inset: -20% -60%;
   background: linear-gradient(105deg, transparent 42%, rgba(200, 220, 255, 0.12) 50%, transparent 58%);
   transform: translateX(-60%);
-  animation: entry-sweep 1.8s 1s ease-in-out forwards;
+  animation: entry-sweep 1.8s 1.2s ease-in-out forwards;
   pointer-events: none;
 }
 
-/* Leaving: the camera flies through the mark into the shell. */
+/* Leaving: the camera flies through Kepler into the shell. */
 .entry.is-leaving {
   animation: entry-leave 0.65s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
@@ -198,19 +220,14 @@
 .entry.is-still {
   animation: none !important;
 }
-.entry.is-still .entry__nebula,
-.entry.is-still .entry__horizon,
 .entry.is-still .entry__glow,
-.entry.is-still .entry__planet.ac-logo__mark,
 .entry.is-still .entry__word.ac-logo,
-.entry.is-still .entry__line {
+.entry.is-still .entry__line,
+.entry.is-still .entry__beam {
   opacity: 1;
   transform: none;
 }
-.entry.is-still .entry__orbit ellipse {
-  stroke-dashoffset: 0;
-}
-.entry.is-still .entry__moon,
+.entry.is-still .entry__beam::after,
 .entry.is-still .entry__flare {
   display: none;
 }
@@ -220,15 +237,45 @@
     opacity: 1;
   }
 }
-@keyframes entry-drift {
-  to {
-    transform: translate(3vmax, -2vmax) scale(1.08);
+@keyframes entry-world-in {
+  from {
+    transform: scale(1.3) translateY(10%);
+    filter: brightness(0.15) saturate(0.6);
   }
 }
-@keyframes entry-rise {
+@keyframes entry-push {
+  from {
+    transform: none;
+  }
   to {
+    transform: scale(1.07) translateY(-1%);
+  }
+}
+@keyframes entry-hero-in {
+  0% {
+    opacity: 0;
+    transform: translateY(28vh) scale(0.12);
+    filter: blur(10px) brightness(2.2);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
     opacity: 1;
     transform: none;
+    filter: none;
+  }
+}
+@keyframes entry-float {
+  0%,
+  100% {
+    transform: none;
+  }
+  30% {
+    transform: translateY(-14px) rotate(-1.6deg);
+  }
+  65% {
+    transform: translateY(6px) rotate(1.2deg);
   }
 }
 @keyframes entry-glow-in {
@@ -243,44 +290,44 @@
 }
 @keyframes entry-breathe {
   50% {
-    transform: scale(1.08);
-    opacity: 0.8;
+    transform: scale(1.1);
+    opacity: 0.75;
   }
 }
-@keyframes entry-planet-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.55);
-    filter: blur(14px) drop-shadow(0 0 28px rgba(110, 150, 255, 0.45));
+/* Mid: left to right high in the sky, rising a little as it goes. */
+@keyframes entry-cross {
+  from {
+    transform: translate(-20vw, 4vh) rotate(-6deg);
   }
-  60% {
-    opacity: 1;
+  50% {
+    transform: translate(50vw, -2vh) rotate(0deg);
+  }
+  to {
+    transform: translate(120vw, 3vh) rotate(6deg);
+  }
+}
+/* Far: right to left along the horizon, from the sun. */
+@keyframes entry-cross-back {
+  from {
+    transform: translate(112vw, -2vh);
+  }
+  to {
+    transform: translate(-14vw, 2vh);
+  }
+}
+/* Near: in front of the camera from the left, out to the right, low; resting out of sight between passes. */
+@keyframes entry-pass {
+  0% {
+    transform: translate(-45vw, 8vh) rotate(-10deg);
+  }
+  55% {
+    transform: translate(120vw, -6vh) rotate(8deg);
   }
   100% {
-    opacity: 1;
-    transform: none;
-    filter: blur(0) drop-shadow(0 0 28px rgba(110, 150, 255, 0.45));
+    transform: translate(120vw, -6vh) rotate(8deg);
   }
 }
-@keyframes entry-draw {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes entry-orbit {
-  from {
-    offset-distance: 0%;
-  }
-  to {
-    offset-distance: 100%;
-  }
-}
-@keyframes entry-float {
-  50% {
-    transform: translateY(-8px);
-  }
-}
-/* The word spreads in by a transform, never by its letter spacing: spacing lays the scene out again every frame
+/* The logo spreads in by a transform, never by its letter spacing: spacing lays the scene out again every frame
    (a layout shift under the arrival), a transform only moves pixels. */
 @keyframes entry-word-in {
   from {
@@ -304,6 +351,11 @@
     transform: none;
   }
 }
+@keyframes entry-run {
+  to {
+    transform: translateX(250%);
+  }
+}
 @keyframes entry-sweep {
   to {
     transform: translateX(60%);
@@ -320,12 +372,22 @@
     filter: blur(6px);
   }
 }
+/* A phone: Kepler takes more of the width, and the far lane, which crosses where the logo stands, stays out. */
+@media (max-width: 600px) {
+  .entry {
+    --entry-hero: min(64vw, 300px);
+  }
+  .entry__ship--far {
+    display: none;
+  }
+}
 /* With reduced motion the scene holds still: nothing loops. */
 @media (prefers-reduced-motion: reduce) {
-  .entry__nebula,
-  .entry__mark,
+  .entry__world,
   .entry__glow,
-  .entry__moon {
+  .entry__lift,
+  .entry__float,
+  .entry__beam::after {
     animation: none;
   }
 }

@@ -155,15 +155,17 @@
       /* Before the app's CSS: the theme's own colour, never white (packages/ui tokens.css --side). */
       html { background: #f6f6f4; }
       html[data-theme="dark"] { background: #0c0c0b; }
-      /* Only when the app takes long (first open, slow network): the boot sky (BootSplash) with the mark.
-         Opening from the browser's cache renders the app before it shows. React replaces it. */
-      .boot { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 60%, #12151d, #07080b 70%);
+      /* Only when the app takes long (first open, slow network): the boot sky (BootSplash) with the mark, over the
+         same painted world at dawn the splash opens on, so the handover shows no seam. React replaces it. */
+      .boot { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+        background: radial-gradient(120% 80% at 50% 40%, rgba(3, 4, 10, 0.2) 40%, rgba(2, 3, 8, 0.75)), url("/launch/orbit-dawn.webp") center 58% / cover no-repeat, #03040a;
         opacity: 0; animation: boot-in 0.3s ease-out 0.5s forwards; }
-      .boot img { width: 40px; height: 40px; animation: boot-breathe 2.4s ease-in-out 0.8s infinite; }
+      .boot img { width: 112px; height: 112px; margin-bottom: 6vh; filter: drop-shadow(0 0 28px rgba(110, 150, 255, 0.45)); animation: boot-breathe 3.2s ease-in-out 0.8s infinite; }
       @keyframes boot-in { to { opacity: 1; } }
-      @keyframes boot-breathe { 50% { transform: translateY(-3px); } }
+      @keyframes boot-breathe { 50% { transform: translateY(-6px) scale(1.03); } }
       @media (prefers-reduced-motion: reduce) { .boot { animation-duration: 0s; } .boot img { animation: none; } }
       /* A registered host (ADR 0194; the server sets data-host): not the product's mark before the app knows the host. */
+      [data-host] .boot { background: radial-gradient(ellipse at 50% 60%, #12151d, #07080b 70%); }
       [data-host] .boot img { display: none; }
       /* A boot that failed (the script above): white on the sky, the primary button in white. */
       .boot__box { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 420px;
