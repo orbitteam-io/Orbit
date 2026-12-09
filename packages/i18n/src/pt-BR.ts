@@ -5287,6 +5287,7 @@ export const ptBR = {
     line: "Seguiu na conta <to/> porque a conta <from/> está perto do limite",
     extra: "Seguiu na conta <to/> porque a conta <from/> entraria no uso extra pago",
     busy: "Seguiu na conta <to/> porque a conta <from/> já estava respondendo o máximo de conversas ao mesmo tempo",
+    balance: "Seguiu na conta <to/> porque ela tinha mais crédito sobrando que a conta <from/>",
   },
   channelRefs: {
     list: "Canais",

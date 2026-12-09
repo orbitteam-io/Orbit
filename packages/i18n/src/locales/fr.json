@@ -5083,7 +5083,8 @@
     "limit": "A continué avec le compte <to/> car le compte <from/> a atteint sa limite",
     "line": "A continué avec le compte <to/> car le compte <from/> approche de sa limite",
     "extra": "A continué avec le compte <to/> car le compte <from/> passerait en usage supplémentaire payant",
-    "busy": "A continué avec le compte <to/> car le compte <from/> répondait déjà à autant de conversations qu'il peut à la fois"
+    "busy": "A continué avec le compte <to/> car le compte <from/> répondait déjà à autant de conversations qu'il peut à la fois",
+    "balance": "A continué avec le compte <to/> parce qu’il lui restait plus de marge qu’au compte <from/>"
   },
   "channelRefs": {
     "list": "Canaux",

@@ -5421,6 +5421,7 @@ export const en = {
     line: "Went on with the <to/> account because the <from/> account is near its limit",
     extra: "Went on with the <to/> account because the <from/> account would go into paid extra usage",
     busy: "Went on with the <to/> account because the <from/> account was already answering as many conversations as it can at once",
+    balance: "Went on with the <to/> account because it had more room left than the <from/> account",
   },
   channelRefs: {
     list: "Channels",

@@ -132,7 +132,7 @@ describe("chooseAutoModel", () => {
     ).toMatchObject({ tier: "large", source: "conversation" });
   });
 
-  test("high effort below the large tier only when the judge is sure, where a person waits: else medium", async () => {
+  test("high effort below the large tier only when the judge is sure, a routine's too: else medium", async () => {
     const judged = (tier: "small" | "medium" | "large", p?: number): Judge => ({
       name: "judged",
       ask: async () => ({
@@ -147,10 +147,39 @@ describe("chooseAutoModel", () => {
     expect(await chooseAutoModel(judged("medium", 0.6), asked)).toMatchObject({ effort: "high" });
     // A judge that gives no probabilities is taken at its word.
     expect(await chooseAutoModel(judged("medium"), asked)).toMatchObject({ effort: "high" });
-    // Hard work, a routine nobody waits on and a mission's plan keep the judge's pick.
+    // Hard work and a mission's plan keep the judge's pick.
     expect(await chooseAutoModel(judged("large", 0.4), asked)).toMatchObject({ tier: "large", effort: "high" });
-    expect(await chooseAutoModel(judged("medium", 0.4), { ...asked, routine: true })).toMatchObject({ effort: "high" });
     expect(await chooseAutoModel(judged("medium", 0.4), { ...asked, mission: true })).toMatchObject({ effort: "high" });
+    // A routine spends the plan people's replies need: high only when the judge is sure of it.
+    expect(await chooseAutoModel(judged("medium", 0.4), { ...asked, routine: true })).toMatchObject({
+      effort: "medium",
+    });
+    expect(await chooseAutoModel(judged("medium", 0.7), { ...asked, routine: true })).toMatchObject({ effort: "high" });
+    expect(await chooseAutoModel(judged("large", 0.4), { ...asked, routine: true })).toMatchObject({
+      tier: "large",
+      effort: "high",
+    });
+  });
+
+  test("a Fly-by never goes past the everyday model or medium effort", async () => {
+    const judged = (tier: "small" | "medium" | "large", effort: "low" | "medium" | "high"): Judge => ({
+      name: "judged",
+      ask: async () => ({
+        tier: { choice: tier, probabilities: { [tier]: 0.9 } },
+        effort: { choice: effort, probabilities: { [effort]: 0.9 } },
+      }),
+    });
+    const flyby = { ...input, mission: false, routine: true, flyby: true };
+    const big = await chooseAutoModel(judged("large", "high"), flyby);
+    expect(big).toMatchObject({ tier: "medium", effort: "medium", source: "judge" });
+    expect(big.reason).toBe("Everyday work; a Fly-by: everyday model, medium effort.");
+    expect(big).not.toHaveProperty("tierP");
+    expect(await chooseAutoModel(judged("medium", "high"), flyby)).toMatchObject({ tier: "medium", effort: "medium" });
+    expect(await chooseAutoModel(judged("large", "low"), flyby)).toMatchObject({ tier: "medium", effort: "low" });
+    // Below the cap the judge's pick stands.
+    expect(await chooseAutoModel(judged("medium", "low"), flyby)).toMatchObject({ tier: "medium", effort: "low" });
+    // Any other routine keeps a large tier.
+    expect(await chooseAutoModel(judged("large", "high"), { ...flyby, flyby: false })).toMatchObject({ tier: "large" });
   });
 
   test("never blocks the run: a timeout, a failure or an answer off the list is medium/medium, and says why", async () => {

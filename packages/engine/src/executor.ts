@@ -41,7 +41,7 @@ import {
   textOf,
 } from "@cyryx-orbit/providers";
 import { autoPlanModel, droppedPlanModel, ownLimitsModel, planModel, planOf } from "@cyryx-orbit/providers/plans";
-import { PLAN_NOTICE, PLAN_PAUSE } from "@cyryx-orbit/ui/plan-state";
+import { BACKGROUND_PAUSE, PLAN_NOTICE, PLAN_PAUSE } from "@cyryx-orbit/ui/plan-state";
 import { pendingConnectors } from "./access";
 import { linkRunActions, publishMessageActions } from "./agent-actions";
 import { withTimeout } from "./agent-media";
@@ -414,6 +414,9 @@ import type { VoiceStatus } from "./speech-settings";
 import {
   type AccountMove,
   type AccountSwitch,
+  BALANCE_FROM,
+  BALANCE_RESUMED_FROM,
+  balanceRoom,
   chosenComputerFree,
   movedAccountPlan,
   type NextAccount,
@@ -478,6 +481,7 @@ import {
   retimeLine,
   routineRunByHand,
   routineRunRefreshesWidget,
+  routineRunTarget,
   turnStaysOnItsComputer,
   UNKNOWN_RESET_NOTICE_MS,
   USAGE_WAIT_CODES,
@@ -849,6 +853,8 @@ export interface Transcript {
     steady?: true;
     /** A plan pause's: where its plan was read. */
     reading?: PlanReadingRef;
+    /** A plan pause's line when it isn't `PLAN_PAUSE` (a routine's, `BACKGROUND_PAUSE`): a reading wakes it under it. */
+    line?: number;
     /** Its computer is just gone (within the outage grace): it waits without a word, and no outage shows yet. */
     quiet?: boolean;
     /** Its computer is away moving to another server (`shownMoving`): the apps say so, not that it is offline. */
@@ -2097,8 +2103,12 @@ async function executeRunInner(
     const who = isRightHand(agent)
       ? { name: agent.name, role: RIGHT_HAND_AUTO.role, instructions: RIGHT_HAND_AUTO.instructions }
       : { name: agent.name, role: agent.role, instructions: agent.instructions };
-    return Promise.all([recentMessages(), inMission(db, run).catch(() => false)])
-      .then(([recent, mission]) =>
+    return Promise.all([
+      recentMessages(),
+      inMission(db, run).catch(() => false),
+      run.background ? routineRunTarget(db, run.id).catch(() => null) : null,
+    ])
+      .then(([recent, mission, target]) =>
         chooseAutoModel(judge, {
           orgId: run.orgId,
           agentId: agent.id,
@@ -2107,6 +2117,7 @@ async function executeRunInner(
           message,
           recent,
           routine: run.background || Boolean(trigger?.meta?.routine),
+          ...(target === "flyby" ? { flyby: true } : {}),
           mission,
           computer,
           tools: hasTools,
@@ -4040,12 +4051,19 @@ async function executeRunInner(
    * person), not more of the mission's work: read once.
    */
   let missionWork: boolean | null = null;
+  /**
+   * Where long work pauses on its plan: a routine's run (not Rodar agora, not a widget's refresh) at
+   * `BACKGROUND_PAUSE`, keeping the rest of the window for what people ask; everything else at `PLAN_PAUSE`. Set
+   * by `longNow`, which every reader of the line calls first.
+   */
+  let pauseLine = PLAN_PAUSE;
   /** Whether this run is long work now (ADR 0118): by kind, after a pause, or by its size in this claim. */
   const longNow = async () => {
     if (run.background && refreshesWidget === null) {
       refreshesWidget = await routineRunRefreshesWidget(db, run.id).catch(() => false);
       notLongByKind = await routineRunByHand(db, run.id).catch(() => false);
     }
+    pauseLine = run.background && !notLongByKind && !refreshesWidget ? BACKGROUND_PAUSE : PLAN_PAUSE;
     if (refreshesWidget) return false;
     if (plan.missionId && missionWork === null)
       missionWork = !(await personOfMessage(db, run.orgId, run.triggerMessageId).catch(() => null));
@@ -4059,8 +4077,9 @@ async function executeRunInner(
       elapsedMs: Date.now() - claimedAt,
     });
   };
-  /** Long work goes on only with an account under the pause line, never into a lent plan's extra usage. */
-  const underTheLine = (usage: PlanUsage | null) => longWorkHasRoom(planReading(usage, plan.model ?? null, false));
+  /** Long work goes on only with an account under its pause line, never into a lent plan's extra usage. */
+  const underTheLine = (usage: PlanUsage | null) =>
+    longWorkHasRoom(planReading(usage, plan.model ?? null, false), pauseLine);
   /** Accounts this claim thought with or was refused on: each at most once (a park with a timer separates claims). */
   const triedThisClaim = new Set<string>();
   /**
@@ -5106,6 +5125,7 @@ async function executeRunInner(
               ...(plan.account?.id ? { accountId: plan.account.id } : {}),
               model: plan.model ?? null,
             },
+            ...(pauseLine !== PLAN_PAUSE ? { line: pauseLine } : {}),
           }
         : {}),
     };
@@ -5269,8 +5289,9 @@ async function executeRunInner(
     }
     if (!(await longNow())) return null;
     const now = await usageReading();
+    const line = now?.source === "plan" ? pauseLine : PLAN_PAUSE;
     intoExtra = now?.source === "plan" && now.used >= PLAN_PAUSE && now.extra === true;
-    if (longWorkHasRoom(now)) return null;
+    if (longWorkHasRoom(now, line)) return null;
     // Told in the chat to go past the line: as after Continuar agora, up to the plan's own allowance.
     if (await usageGranted(db, run.id, t)) return continuesPastPlan(now) ? now : null;
     return now;
@@ -5461,7 +5482,8 @@ async function executeRunInner(
         const back = await moveToNextAccount(
           "line",
           (usage, id) =>
-            id === moved.from && longWorkHasRoom(planReading(usage, plan.model ?? null, paysExtraUsage(agent))),
+            id === moved.from &&
+            longWorkHasRoom(planReading(usage, plan.model ?? null, paysExtraUsage(agent)), pauseLine),
         );
         if (back?.plan) continue;
         const machineId = plan.session?.machineId ?? agent.machineId;
@@ -5558,7 +5580,22 @@ async function executeRunInner(
           else if (lookedAt === undefined) delete transcript.spillLookedAt;
           else transcript.spillLookedAt = lookedAt;
         }
-        let behind = isRightHand(agent) ? null : await roomGate(db, run, askOn, place, slotOf(plan));
+        // Its own account well used while another of the order has clearly more room: a fresh run starts there, so
+        // the team's plans run down together instead of one after the other (`balanceRoom`).
+        let balanced = false;
+        if (run.turns === 0 && !transcript.spill && !transcript.accountMove && plan.account) {
+          const own = planReading(plan.usage ?? null, plan.model ?? null, false)?.used ?? null;
+          const resumes = Boolean(plan.session?.resume);
+          if (own !== null && own >= (resumes ? BALANCE_RESUMED_FROM : BALANCE_FROM)) {
+            const next = await moveToNextAccount("balance", (usage) =>
+              balanceRoom(own, planReading(usage, plan.model ?? null, false)?.used ?? null, pauseLine),
+            );
+            balanced = Boolean(next?.plan);
+          }
+        }
+        let behind = isRightHand(agent)
+          ? null
+          : await roomGate(db, run, askOn, balanced ? { ...place, warmOn: null } : place, slotOf(plan));
         // Behind others, or refused for room before: a person's reply looks for another computer at once, any other
         // fresh turn once it waited `SPILL_AFTER_MS`, then once per `SPILL_AFTER_MS` (`spillOver`).
         const waited = Date.now() - (transcript.roomWaitSince ?? Date.now());

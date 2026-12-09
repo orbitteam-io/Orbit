@@ -12003,6 +12003,9 @@
   "accountSwitch.busy": {
     "value": "Went on with the <to/> account because the <from/> account was already answering as many conversations as it can at once"
   },
+  "accountSwitch.balance": {
+    "value": "Went on with the <to/> account because it had more room left than the <from/> account"
+  },
   "channelRefs.list": {
     "value": "Channels"
   },

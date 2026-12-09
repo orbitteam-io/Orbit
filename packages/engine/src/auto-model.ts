@@ -118,6 +118,8 @@ export async function chooseAutoModel(
     recent: string[];
     /** Started by a routine (background work, nobody waiting on the answer). */
     routine: boolean;
+    /** A Fly-by (ADR 0276): the routine's own look already found what changed; never past the medium tier or effort. */
+    flyby?: boolean;
     /** Part of a mission (its main session works through a plan). */
     mission: boolean;
     /** Thinks on a computer (Claude Code, Codex), with files and a shell. */
@@ -204,20 +206,25 @@ async function askAutoChoice(
     }
     const tierP = percent(answers.tier?.probabilities?.[tier]);
     const sure = answers.effort?.probabilities?.[effort];
-    const unsureHigh =
-      effort === "high" && tier !== "large" && !input.routine && !input.mission && (sure ?? 1) < AUTO_HIGH_P;
-    const effortWhy = unsureHigh
-      ? `medium effort (high not sure enough${percent(sure)})`
-      : `${effort} effort${percent(sure)}`;
-    const reason = `${TIER_REASON[tier]}${tierP}; ${effortWhy}.`;
+    const unsureHigh = effort === "high" && tier !== "large" && !input.mission && (sure ?? 1) < AUTO_HIGH_P;
+    // A Fly-by thinks on the everyday model at ordinary effort: it runs on its own, several times a day, on the plan
+    // people's replies need (ADR 0276 addendum of 2026-12-09).
+    const flybyCut = input.flyby === true && (tier === "large" || effort === "high");
+    const effortWhy = flybyCut
+      ? "a Fly-by: everyday model, medium effort"
+      : unsureHigh
+        ? `medium effort (high not sure enough${percent(sure)})`
+        : `${effort} effort${percent(sure)}`;
+    const shownTier: ModelTier = flybyCut && tier === "large" ? "medium" : tier;
+    const reason = `${TIER_REASON[shownTier]}${flybyCut ? "" : tierP}; ${effortWhy}.`;
     const p = answers.tier?.probabilities?.[tier];
     return flooredAutoChoice(
       {
-        tier,
-        effort: unsureHigh ? "medium" : effort,
+        tier: shownTier,
+        effort: unsureHigh || (flybyCut && effort === "high") ? "medium" : effort,
         reason: reason.charAt(0).toUpperCase() + reason.slice(1),
         source: "judge",
-        ...(typeof p === "number" ? { tierP: p } : {}),
+        ...(typeof p === "number" && shownTier === tier ? { tierP: p } : {}),
       },
       input,
     );
@@ -240,8 +247,9 @@ export const AUTO_SMALL_P = 0.75;
  * reply: higher effort thinks longer and makes more tool calls on the same task. Measured in production
  * (2026-11-24 to 26, a person's message on the medium tier): half of the judge's high picks came under 60%, and a
  * reply took a median 32 s at high against 21 s at medium on Claude Code, 52 s against 35 s on Codex. Medium is what
- * Claude's own guidance starts agentic work at on Sonnet 5.5 and Opus 5.5's default. Routines and missions, with
- * nobody waiting, keep the judge's pick, and the large tier keeps its effort.
+ * Claude's own guidance starts agentic work at on Sonnet 5.5 and Opus 5.5's default. Routines follow the same rule
+ * (they spend the plan people's replies need, ADR 0118 addendum of 2026-12-09); missions keep the judge's pick, and
+ * the large tier keeps its effort.
  */
 export const AUTO_HIGH_P = 0.6;
 
