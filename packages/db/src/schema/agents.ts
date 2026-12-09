@@ -122,6 +122,11 @@ export const agentGroups = pgTable(
     leadUserId: text().references(() => users.id, { onDelete: "set null" }),
     /** Who covers for the lead. */
     backupUserId: text().references(() => users.id, { onDelete: "set null" }),
+    /**
+     * The squad's supervisor as a person picked it (ADR 0148 addendum of 2026-12-09): the agent its agents report to.
+     * Kept as chosen, so the pick holds whatever the lines say since; the lines themselves stay on each agent.
+     */
+    supervisorAgentId: uuid().references((): AnyPgColumn => agents.id, { onDelete: "set null" }),
     createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [index().on(t.orgId, t.position)],

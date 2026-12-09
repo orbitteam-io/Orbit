@@ -1,9 +1,16 @@
-import type { AgentLineChange, TeamAgent } from "@cyryx-orbit/client";
-import { useSetAgentLines, useTeam } from "@cyryx-orbit/client";
+import type { AgentGroup, AgentLineChange, TeamAgent } from "@cyryx-orbit/client";
+import { useSetAgentLines, useSetSquadSupervisor, useTeam } from "@cyryx-orbit/client";
 import { managesAgent } from "@cyryx-orbit/client/lib/audience";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { rightHandOf } from "@cyryx-orbit/client/lib/right-hand";
-import { mayReportTo, mayUndoLines, reportsOf, supervisorOf } from "@cyryx-orbit/client/lib/team-views";
+import {
+  mayReportTo,
+  mayUndoLines,
+  reportsOf,
+  sectorLineChanges,
+  sectorSupervisor,
+  supervisorOf,
+} from "@cyryx-orbit/client/lib/team-views";
 import { Field, Icon, MenuRadioGroup, Select } from "@cyryx-orbit/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
@@ -52,6 +59,58 @@ export function useSetReportsTo() {
         );
       },
     });
+}
+
+/**
+ * A squad's Supervisor (ADR 0148 addendum of 2026-12-09), from its picker or a drag on the chart: the pick is kept on
+ * the squad and its agents report to it in one call (`setSectorSupervisor`), so the picker shows what was picked. Says
+ * so with Undo, which puts the kept supervisor and the lines back as they were.
+ */
+export function useSetSectorSupervisor() {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const dir = useDirectory(org.id);
+  const toast = useToast();
+  const setSupervisor = useSetSquadSupervisor(org.id);
+  const setLines = useSetAgentLines(org.id);
+  return (group: AgentGroup, team: readonly TeamAgent[], supervisorId: string | null) => {
+    const now = sectorSupervisor(group, team);
+    const changes = sectorLineChanges(group, team, supervisorId, now?.supervisor.id);
+    if (changes.length === 0 && (group.supervisorAgentId ?? null) === supervisorId) return;
+    const name = supervisorId ? (team.find((a) => a.id === supervisorId)?.name ?? "") : "";
+    const count = changes.length;
+    const said = !supervisorId
+      ? t("team.sectors.supervisorCleared", { count, sector: group.name })
+      : count > 0
+        ? t("team.sectors.supervisorDone", { count, sector: group.name, name })
+        : t("team.sectors.supervisorKept", { sector: group.name, name });
+    const failed = (e: unknown) => toast.show(errorText(t, e), "error");
+    setSupervisor.mutate(
+      { groupId: group.id, supervisorAgentId: supervisorId },
+      {
+        onError: failed,
+        onSuccess: ({ previous, previousSupervisorId }) =>
+          toast.show(
+            said,
+            "info",
+            mayUndoLines(previous, dir.agents)
+              ? {
+                  label: t("agentGroups.undo"),
+                  run: () =>
+                    setSupervisor.mutate(
+                      { groupId: group.id, supervisorAgentId: previousSupervisorId },
+                      {
+                        onError: failed,
+                        // Clearing a supervisor clears only the lines to it: the rest of what was is put back here.
+                        onSuccess: () => previous.length > 0 && setLines.mutate(previous, { onError: failed }),
+                      },
+                    ),
+                }
+              : undefined,
+          ),
+      },
+    );
+  };
 }
 
 /**

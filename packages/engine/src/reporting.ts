@@ -35,17 +35,27 @@ interface LineRow {
  * agent not here, a loop, or a line deeper than `MAX_LINE_DEPTH` agents.
  */
 export function lineRefusal(rows: ReadonlyMap<string, LineRow>, agentId: string, to: string | null): string | null {
+  return lineCheck(rows, agentId, to)?.why ?? null;
+}
+
+/** `lineRefusal` with whether it is the line's depth (`deep`), which a person meets and the apps say in words. */
+function lineCheck(
+  rows: ReadonlyMap<string, LineRow>,
+  agentId: string,
+  to: string | null,
+): { why: string; deep?: true } | null {
+  const why = (text: string) => ({ why: text });
   const agent = rows.get(agentId);
-  if (!agent) return "That agent isn't in this workspace.";
-  if (agent.builtin) return "The right hand reports to nobody: it works with each person directly.";
+  if (!agent) return why("That agent isn't in this workspace.");
+  if (agent.builtin) return why("The right hand reports to nobody: it works with each person directly.");
   if (to === null) return null;
-  if (to === agentId) return "An agent can't report to itself.";
+  if (to === agentId) return why("An agent can't report to itself.");
   const sup = rows.get(to);
-  if (!sup) return "That supervisor isn't an agent of this workspace.";
-  if (sup.builtin) return "Nobody reports to the right hand: it already reaches everyone each person reaches.";
+  if (!sup) return why("That supervisor isn't an agent of this workspace.");
+  if (sup.builtin) return why("Nobody reports to the right hand: it already reaches everyone each person reaches.");
   const above: string[] = [];
   for (let at: string | null = to; at; at = rows.get(at)?.reportsToAgentId ?? null) {
-    if (at === agentId) return "That would make a loop: the supervisor already reports to this agent.";
+    if (at === agentId) return why("That would make a loop: the supervisor already reports to this agent.");
     if (above.includes(at)) break;
     above.push(at);
   }
@@ -57,7 +67,7 @@ export function lineRefusal(rows: ReadonlyMap<string, LineRow>, agentId: string,
     return deepest + 1;
   };
   if (above.length + below(agentId, new Set([agentId])) > MAX_LINE_DEPTH)
-    return `A line holds at most ${MAX_LINE_DEPTH} agents, top to bottom.`;
+    return { why: `A line holds at most ${MAX_LINE_DEPTH} agents, top to bottom.`, deep: true };
   return null;
 }
 
@@ -108,8 +118,10 @@ export async function setReportsTo(
     for (const c of changes) {
       const row = rows.get(c.agentId);
       if (!row) throw new NotFoundError("Agent not found");
-      const why = lineRefusal(rows, c.agentId, c.reportsToAgentId);
-      if (why) throw new ValidationError(why, "agent.reports_to");
+      const refused = lineCheck(rows, c.agentId, c.reportsToAgentId);
+      // Too deep is what a person meets (a squad's supervisor that reports to someone already): said in words.
+      if (refused?.deep) throw new ValidationError(refused.why, "agent.line_deep", { max: MAX_LINE_DEPTH });
+      if (refused) throw new ValidationError(refused.why, "agent.reports_to");
       if (row.reportsToAgentId === c.reportsToAgentId) continue;
       // Putting an agent under another changes that one too: its brakes no longer keep it from calling its new report
       // (`inLine`), its "# Your line" tells it to hand them work and it gets team_status. So only who manages the

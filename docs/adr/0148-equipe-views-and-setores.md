@@ -72,3 +72,17 @@ A customer wanted to put one agent of his own between himself and the sectors in
 
 - An agent moved into a setor later doesn't inherit its supervisor: the setor card says so with Aplicar. A setor column (`agent_groups.lead_agent_id`) waits until that is annoying.
 - A failed routine doesn't wake its supervisor on its own; its prompt says to ask it.
+
+## Addendum (2026-12-09): a squad keeps the supervisor a person picked
+
+A squad's Supervisor was read from its lines: the agent most of its agents report to. A pick could then show another
+agent (a tie with the line the supervisor itself had, or a refusal that left the lines as they were), and a squad of
+one had no lines to read it from. The pick is now kept on the squad, `agent_groups.supervisor_agent_id` (null when
+none, set null when that agent is deleted, read as none while it is archived), through one call,
+`setSectorSupervisor` (`PUT …/agent-groups/{groupId}/supervisor`): every other agent of the squad reports to it, a
+supervisor inside the squad that answered up its line to one of the squad's own agents reports to nobody first so no
+loop is made, and the lines are all or none as in `setReportsTo`. A line past `MAX_LINE_DEPTH` is refused with its own
+code, `agent.line_deep` with `max`, so the person reads why in words. Clearing it clears the lines to the one before.
+The apps read the kept supervisor first, else the one the lines say, an agent inside the squad first on a tie
+(`sectorSupervisor`). The squad's card also gets "Add an agent", a picker that does what dragging a chip onto it does,
+for keyboard, screen reader and touch.

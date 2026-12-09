@@ -4,7 +4,7 @@ import { managesAgent } from "@cyryx-orbit/client/lib/audience";
 import { setDraftFor } from "@cyryx-orbit/client/lib/drafts";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { can } from "@cyryx-orbit/client/lib/permissions";
-import { sectorGap, sectorLineChanges, sectorReach, sectorSupervisor } from "@cyryx-orbit/client/lib/team-views";
+import { sectorGap, sectorReach, sectorSupervisor } from "@cyryx-orbit/client/lib/team-views";
 import { AvatarStack, Button, Card, Icon, Select } from "@cyryx-orbit/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useState } from "react";
@@ -21,7 +21,7 @@ import { useOrg } from "@/components/org-context";
 import { colorOf } from "@/components/Sky";
 import { useToast } from "@/lib/toast";
 import { useWhen } from "@/pages/RoutinesPage";
-import { useSetReportsTo } from "./ReportsTo";
+import { useSetSectorSupervisor } from "./ReportsTo";
 import { ChannelName, NoSectors, SectorMark, sectorStyle, useTeamLookups } from "./shared";
 
 const NOBODY = "none";
@@ -253,6 +253,7 @@ function SectorCard({
           ) : (
             <span className="muted">{arranges ? t("agentGroups.dropHere") : t("team.sectors.none")}</span>
           )}
+          {arranges && <AddToSector group={group} team={team} groups={groups} />}
         </dd>
         <dt>{t("team.list.people")}</dt>
         <dd>
@@ -322,6 +323,47 @@ function SectorCard({
 }
 
 /**
+ * "Add an agent" on a setor's card: the same move as dragging a chip onto it (`useAgentGroupAction` "move"), for whoever
+ * can't or won't drag (keyboard, screen reader, touch). It lists the agents the person manages that aren't in it yet,
+ * with the setor each one leaves; an agent's own page keeps its own picker.
+ */
+function AddToSector({ group, team, groups }: { group: AgentGroup; team: Team; groups: AgentGroup[] }) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const look = useTeamLookups(groups);
+  const action = useAgentGroupAction(org.id);
+  const toast = useToast();
+  const fromOf = (id: string) => groups.find((g) => g.agentIds.includes(id));
+  const choices = team.agents.filter((a) => !look.isKepler(a) && managesAgent(a) && !group.agentIds.includes(a.id));
+  if (choices.length === 0) return null;
+  const add = (agentId: string) => {
+    const name = choices.find((a) => a.id === agentId)?.name ?? "";
+    action.mutate(
+      { type: "move", agentId, groupId: group.id },
+      {
+        onError: (e) => toast.show(errorText(t, e), "error"),
+        onSuccess: () => toast.show(t("team.sectors.added", { name, sector: group.name }), "info"),
+      },
+    );
+  };
+  return (
+    <span className="team-sector-card__add">
+      <Select
+        size="sm"
+        aria-label={t("team.sectors.addTo", { name: group.name })}
+        placeholder={t("team.sectors.addAgent")}
+        value={undefined}
+        onValueChange={add}
+        options={choices.map((a) => {
+          const from = fromOf(a.id);
+          return { value: a.id, label: from ? t("team.sectors.addFrom", { name: a.name, from: from.name }) : a.name };
+        })}
+      />
+    </span>
+  );
+}
+
+/**
  * A setor's "Supervisor" (ADR 0148 addendum): the agent its agents report to, set for all of them at once with
  * Desfazer, and "1 agente sem supervisor · Aplicar" when one of them doesn't (an agent moved in later keeps its own).
  * The server applies all of the lines or none, each only for who manages its agent and the agent it goes under, which
@@ -342,19 +384,9 @@ function SectorSupervisor({
 }) {
   const { t } = useTranslation();
   const look = useTeamLookups(groups);
-  const setReportsTo = useSetReportsTo();
+  const pickSupervisor = useSetSectorSupervisor();
   const now = sectorSupervisor(group, team.agents);
-  const apply = (supervisorId: string | null) => {
-    const changes = sectorLineChanges(group, team.agents, supervisorId, now?.supervisor.id);
-    if (changes.length === 0) return;
-    const name = supervisorId ? (team.agents.find((a) => a.id === supervisorId)?.name ?? "") : "";
-    setReportsTo(
-      changes,
-      supervisorId
-        ? t("team.sectors.supervisorDone", { count: changes.length, sector: group.name, name })
-        : t("team.sectors.supervisorCleared", { count: changes.length, sector: group.name }),
-    );
-  };
+  const apply = (supervisorId: string | null) => pickSupervisor(group, team.agents, supervisorId);
   const off = now?.off.length ?? 0;
   const mine = group.agentIds.flatMap((id) => team.agents.find((a) => a.id === id) ?? []);
   const picks = arranges && mine.every((a) => managesAgent(a));

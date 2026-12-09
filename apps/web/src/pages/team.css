@@ -693,6 +693,11 @@
 }
 
 /* Setores: the Supervisor row, and the agents that don't report to it yet. */
+/* "Add an agent": the picker under a setor's chips, the drag's twin for keyboard and touch. */
+.team-sector-card__add {
+  display: flex;
+  margin-top: 8px;
+}
 .team-sector-card__sup {
   display: flex;
   flex-wrap: wrap;

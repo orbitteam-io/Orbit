@@ -164,18 +164,26 @@ export function sharedSupervisor(agents: readonly TeamAgent[], team: readonly Te
 }
 
 /**
- * A setor's supervisor (its "Supervisor" row): the agent most of its agents report to, and how many of the others
- * (not the supervisor itself) don't, for "1 agente sem supervisor · Aplicar". Null when none of them reports to one.
+ * A setor's supervisor (its "Supervisor" row): the one a person picked, kept on the squad (`supervisorAgentId`, ADR
+ * 0148 addendum of 2026-12-09), else the agent most of its agents report to, one inside the squad first on a tie (a
+ * supervisor inside it that reports up to someone else counts once for that one too). With it, how many of the others
+ * (not the supervisor itself) don't report to it, for "1 agente sem supervisor · Aplicar". Null when there's none.
  */
 export function sectorSupervisor(group: AgentGroup, team: readonly TeamAgent[]) {
   const mine = group.agentIds.flatMap((id) => team.find((a) => a.id === id) ?? []);
-  const count = new Map<string, number>();
-  for (const a of mine) if (a.reportsToAgentId) count.set(a.reportsToAgentId, (count.get(a.reportsToAgentId) ?? 0) + 1);
-  const [top] = [...count].sort((x, y) => y[1] - x[1]);
-  const supervisor = top ? team.find((a) => a.id === top[0]) : undefined;
+  const kept = group.supervisorAgentId ? team.find((a) => a.id === group.supervisorAgentId) : undefined;
+  const supervisor = kept ?? derivedSupervisor(group, mine, team);
   if (!supervisor) return null;
   const off = mine.filter((a) => a.id !== supervisor.id && a.reportsToAgentId !== supervisor.id);
   return { supervisor, off };
+}
+
+function derivedSupervisor(group: AgentGroup, mine: readonly TeamAgent[], team: readonly TeamAgent[]) {
+  const count = new Map<string, number>();
+  for (const a of mine) if (a.reportsToAgentId) count.set(a.reportsToAgentId, (count.get(a.reportsToAgentId) ?? 0) + 1);
+  const inside = (id: string) => (group.agentIds.includes(id) ? 1 : 0);
+  const [top] = [...count].sort((x, y) => y[1] - x[1] || inside(y[0]) - inside(x[0]));
+  return top ? team.find((a) => a.id === top[0]) : undefined;
 }
 
 /**
