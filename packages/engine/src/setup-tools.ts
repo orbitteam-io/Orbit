@@ -11,6 +11,7 @@ import {
   checkAgentDraft,
   deciderCanOpen,
   mayCreateAgents,
+  notLeavingFor,
   type SuggestedAi,
   suggestAgentAi,
   supersedeOlderProposals,
@@ -817,7 +818,7 @@ export function createSetupToolSource(deps: {
           const like = input.also_new === true ? [] : await agentsLike(ctx.db, ctx.orgId, [input], forUserId);
           if (like.length > 0) return { content: agentsLikeText(like, PROPOSE_AGENT_TOOL) };
           // A new agent named like a teammate reads as that teammate in every list and mention: ask for another name.
-          const namesake = await agentNamed(ctx.db, ctx.orgId, str(input.name));
+          const namesake = await agentNamed(ctx.db, ctx.orgId, str(input.name), forUserId);
           if (namesake) {
             return {
               content: `Nothing was posted: ${namesake.name} already works here${namesake.role ? ` (${namesake.role})` : ""}. Propose it again with a name no agent here has.`,
@@ -2236,8 +2237,12 @@ function settingsTool(deps: { pubsub?: PubSub }, own = false): ToolDefinition {
   };
 }
 
-/** The active agent of this workspace already called `name` (letter case and spaces aside), if any. */
-async function agentNamed(db: Database, orgId: string, name: string) {
+/**
+ * The active agent of this workspace already called `name` (letter case and spaces aside), if any. A deleted one's
+ * name is free again, and so is the name of one `personId` asked to remove on a card still open: starting the team
+ * over, its replacement may keep the name (`notLeavingFor`).
+ */
+async function agentNamed(db: Database, orgId: string, name: string, personId: string | null) {
   const wanted = name.trim();
   if (!wanted) return null;
   const [row] = await db
@@ -2247,7 +2252,9 @@ async function agentNamed(db: Database, orgId: string, name: string) {
       and(
         eq(schema.agents.orgId, orgId),
         isNull(schema.agents.archivedAt),
+        isNull(schema.agents.deletedAt),
         sql`lower(trim(${schema.agents.name})) = lower(${wanted})`,
+        notLeavingFor(personId),
       ),
     )
     .limit(1);

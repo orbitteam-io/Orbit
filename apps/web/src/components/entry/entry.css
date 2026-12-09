@@ -387,7 +387,10 @@
   .entry__glow,
   .entry__lift,
   .entry__float,
-  .entry__beam::after {
+  .entry__beam::after,
+  .entry__ship--far,
+  .entry__ship--mid,
+  .entry__ship--near {
     animation: none;
   }
 }

@@ -162,7 +162,7 @@ describe("Responde a, by clicking (ADR 0148 addendum)", () => {
     state.agentGroups = [{ id: "g-int", name: "Integrations", agentIds: [ALYA_ID, ARGO_ID] }];
     await team(state, "sectors");
     await pick("Supervisor de Integrations", "Argo");
-    // The pick is kept on the setor, and its agents report to it in the same call (ADR 0148 addendum of 2026-12-09).
+    // The pick is kept on the setor and its agents report to it in one call (ADR 0148 addendum of 2026-12-09).
     expect(calls(state, "agentGroups.setSupervisor")).toEqual([["g-int", ARGO_ID]]);
     expect(state.agents.find((a) => a.id === ALYA_ID)?.reportsToAgentId).toBe(ARGO_ID);
     expect(document.body.textContent).toContain("1 agente de Integrations agora responde a Argo");

@@ -427,6 +427,19 @@ export interface AgentLike {
 }
 
 /**
+ * The agents `personId` hasn't asked to remove on a card still open (archive or delete): one they asked to remove is
+ * on its way out, so starting the team over, its replacement repeats nobody. Undefined (no filter) without a person.
+ */
+export function notLeavingFor(personId: string | null) {
+  return personId
+    ? sql`not exists (select 1 from ${contextProposals} where ${contextProposals.orgId} = ${agents.orgId}
+        and ${contextProposals.agentId} = ${agents.id} and ${contextProposals.requestedByUserId} = ${personId}
+        and ${contextProposals.status} = 'pending' and ${contextProposals.target} = 'agent_settings'
+        and (${contextProposals.settings} @> '[{"field":"archive"}]' or ${contextProposals.settings} @> '[{"field":"delete"}]'))`
+    : undefined;
+}
+
+/**
  * Active agents that new ones would repeat: the same name, or the same role, case, accents and spacing aside. The
  * tools that propose agents post nothing then until the person says to make another (`also_new`), since a free
  * handle alone would put a second one on the team. One `personId` asked to remove, on a card still open, is on its
@@ -438,12 +451,7 @@ export async function agentsLike(
   drafts: { name?: unknown; role?: unknown }[],
   personId: string | null,
 ): Promise<AgentLike[]> {
-  const leaving = personId
-    ? sql`not exists (select 1 from ${contextProposals} where ${contextProposals.orgId} = ${agents.orgId}
-        and ${contextProposals.agentId} = ${agents.id} and ${contextProposals.requestedByUserId} = ${personId}
-        and ${contextProposals.status} = 'pending' and ${contextProposals.target} = 'agent_settings'
-        and (${contextProposals.settings} @> '[{"field":"archive"}]' or ${contextProposals.settings} @> '[{"field":"delete"}]'))`
-    : undefined;
+  const leaving = notLeavingFor(personId);
   const team = await db
     .select({ name: agents.name, handle: agents.handle, role: agents.role })
     .from(agents)

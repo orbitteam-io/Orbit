@@ -29,7 +29,7 @@ test("management API: settings, overview, people, invitations, credentials, agen
   await t.drain();
 
   const overview = (await (await api("/overview")).json()) as Record<string, number>;
-  // Deimos alone, as Crew counts: the right hand (ADR 0137) is each person's navigator, not one of the crew.
+  // Deimos alone: the right hand is each person's navigator, not one of the crew, so the bar and Crew say the same.
   expect(overview).toMatchObject({ people: 1, agents: 1, approvalsWaitingForMe: 0 });
   // A percentage of the budgets (dev has US$ 50), never money.
   expect(overview.budgetUsedPercent).toBe(0);
