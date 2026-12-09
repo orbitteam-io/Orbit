@@ -123,7 +123,7 @@ test("an open account lists its use by kind under the agents, handoffs first, an
   expect(rows).toEqual([
     "Handoffs between agents · 37% · 6.9M tokens",
     "Conversations with people · 27% · 5M tokens",
-    "Autopilot · 7% · 1.4M tokens",
+    "Routines · 7% · 1.4M tokens",
   ]);
   const hint = body.querySelector(".plan-kinds__hint") as HTMLElement;
   expect(hint.textContent).toContain("Most of it came from handoffs between agents.");

@@ -607,7 +607,7 @@ describe("Configurações do workspace", () => {
     expect(document.body.textContent).not.toMatch(/gyro|typesafe/i);
   });
 
-  test("on the Cloud, Gyro is named only in who picks the agents: no card, no TypeSafe", async () => {
+  test("on the Cloud, the quick AI is named only in who picks the agents: no card, no TypeSafe", async () => {
     const state = seedState({
       aiStatus: {
         any: true,
@@ -619,7 +619,7 @@ describe("Configurações do workspace", () => {
     await go(state, "settings/keys");
     const section = screen().getByRole("region", { name: "Quem escolhe os agentes" });
     expect(section.textContent).toBe(
-      "Quem escolhe os agentesComo os agentes são escolhidosO Gyro escolhe quem responde cada mensagem sem menção.",
+      "Quem escolhe os agentesComo os agentes são escolhidosA IA rápida escolhe quem responde cada mensagem sem menção.",
     );
     expect(screen().queryByRole("region", { name: "Gyro" })).toBeNull();
     expect(document.body.textContent).not.toMatch(/typesafe/i);
