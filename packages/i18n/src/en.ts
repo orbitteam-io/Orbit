@@ -4157,7 +4157,7 @@ export const en = {
       label: "Team week",
       help: "Every week {{name}} tells you in your DM how the team did and what to fix. Only admins get it.",
       /** Under the card: the weekly check a team card made, a routine apart from it, with its state (Active, Paused). */
-      routine: "Also “{{routine}}” in Autopilot · {{state}}",
+      routine: "Also “{{routine}}” in Routines · {{state}}",
       /** "Resumo do dia": the day's card, which everyone gets unless they stop it. */
       dayLabel: "Daily summary",
       dayHelp:

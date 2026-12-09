@@ -3776,7 +3776,7 @@
     "settings": {
       "label": "Teamwoche",
       "help": "Jede Woche erzählt dir {{name}} in deiner DM, wie es im Team lief und was sich verbessern lässt. Nur Admins bekommen sie.",
-      "routine": "Außerdem „{{routine}}“ im Autopilot · {{state}}",
+      "routine": "Außerdem „{{routine}}“ in den Routinen · {{state}}",
       "dayLabel": "Tageszusammenfassung",
       "dayHelp": "Jeden Tag erzählt dir {{name}} in deiner DM, was auf dich wartet, was deine Agenten erledigt haben und was feststeckt, nur an Tagen mit etwas Neuem."
     }

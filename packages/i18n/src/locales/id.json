@@ -3609,7 +3609,7 @@
     "settings": {
       "label": "Minggu tim",
       "help": "Setiap minggu {{name}} menceritakan di DM-mu bagaimana tim bekerja dan apa yang bisa diperbaiki. Hanya admin yang menerimanya.",
-      "routine": "Juga “{{routine}}” di Autopilot · {{state}}",
+      "routine": "Juga “{{routine}}” di Rutinitas · {{state}}",
       "dayLabel": "Ringkasan harian",
       "dayHelp": "Setiap hari {{name}} memberi tahu di DM-mu apa yang menunggumu, apa yang diselesaikan agenmu, dan apa yang macet, hanya pada hari yang ada kabar baru."
     }

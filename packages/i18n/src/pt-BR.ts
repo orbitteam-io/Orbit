@@ -4015,7 +4015,7 @@ export const ptBR = {
       help_female:
         "Toda semana a {{name}} conta na sua DM como foi o time e o que dá para melhorar. Só admins recebem.",
       /** Under the card: the weekly check a team card made, a routine apart from it, with its state (Active, Paused). */
-      routine: "Também “{{routine}}” no Piloto automático · {{state}}",
+      routine: "Também “{{routine}}” em Rotinas · {{state}}",
       /** "Resumo do dia": o cartão do dia, que todos recebem até pararem. */
       dayLabel: "Resumo do dia",
       dayHelp:

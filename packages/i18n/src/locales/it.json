@@ -3927,7 +3927,7 @@
     "settings": {
       "label": "Settimana del team",
       "help": "Ogni settimana {{name}} ti racconta nella tua DM com’è andato il team e cosa migliorare. La ricevono solo gli admin.",
-      "routine": "Anche “{{routine}}” in Pilota automatico · {{state}}",
+      "routine": "Anche “{{routine}}” in Routine · {{state}}",
       "dayLabel": "Riepilogo del giorno",
       "dayHelp": "Ogni giorno {{name}} ti racconta nella tua DM cosa ti aspetta, cosa hanno finito i tuoi agenti e cosa è bloccato, solo nei giorni in cui c'è qualcosa di nuovo."
     }
