@@ -94,6 +94,8 @@ const AREAS = "O que o seu primeiro agente vai fazer?";
 const AI = "Agora, dê a eles a sua própria IA";
 const OTHER = "Crie o seu agente";
 const TEAM_PHOTO = "Boas-vindas ao time da Acme";
+// The photo while the AI is still off: what is left, no welcome and no confetti yet.
+const AI_LEFT = "Falta 1 passo: conectar a IA";
 const GREETING = "Oi, eu sou o Kepler. Monto o time com você.";
 
 /** The work step's rows: each one's title, its line, and how many app marks end it. */
@@ -317,10 +319,10 @@ const refocus = async () => {
 };
 
 describe("what the workspace is for, first (ADR 0159)", () => {
-  test("two answers that say what each view is, a note that it can change, step 1 of 5 on Orbit Cloud (of 4 for me)", async () => {
+  test("two answers that say what each view is, a note that it can change, step 1 of 5 on Orbit Cloud for a team and for me", async () => {
     await open(newcomer(true), "/onboarding", 10);
     expect(heading()).toBe(PURPOSE);
-    // A team is the answer to start with: its name step counts.
+    // One count from the first screen to the AI: a team's name is part of this first step.
     expect(eyebrow()).toBe("Passo 1 de 5");
     expect(answerText(/^Para mim(?!ha)/)).toContain("Uma visão mais simples, com todos os recursos.");
     expect(answerText(/Para meu time/)).toContain("A visão completa, com canais e pessoas.");
@@ -330,28 +332,28 @@ describe("what the workspace is for, first (ADR 0159)", () => {
     expect(document.querySelector(".onbw__say")).toBeNull();
     // Nobody to go back to: no way out in the top bar.
     expect(document.querySelector(".onbw__top a")).toBeNull();
-    // "For me" has no name step.
+    // "For me" has no name step, and the total stays: "Step 1 of 4" never follows "Step 1 of 5".
     await click(answer(/^Para mim(?!ha)/), 4);
-    expect(eyebrow()).toBe("Passo 1 de 4");
+    expect(eyebrow()).toBe("Passo 1 de 5");
   });
 
-  test("self-hosted, with no plan: four steps for a team, three for me", async () => {
+  test("self-hosted, with no plan: four steps for a team and for me, the name inside the first", async () => {
     await open(newcomer(false), "/onboarding", 10);
     expect(eyebrow()).toBe("Passo 1 de 4");
     await click(button(/^Continuar/), 8);
     expect(heading()).toBe(NAME);
-    expect(eyebrow()).toBe("Passo 2 de 4");
+    expect(eyebrow()).toBe("Passo 1 de 4");
     await click(button(/^Continuar/), 16);
     expect(heading()).toBe(AREAS);
-    expect(eyebrow()).toBe("Passo 3 de 4");
+    expect(eyebrow()).toBe("Passo 2 de 4");
     cleanup();
 
     await open(newcomer(false), "/onboarding", 10);
     await click(answer(/^Para mim(?!ha)/), 4);
-    expect(eyebrow()).toBe("Passo 1 de 3");
+    expect(eyebrow()).toBe("Passo 1 de 4");
     await click(button(/^Continuar/), 16);
     expect(heading()).toBe(AREAS);
-    expect(eyebrow()).toBe("Passo 2 de 3");
+    expect(eyebrow()).toBe("Passo 2 de 4");
   });
 
   test("Enter on an answer presses the step's button, and the focus goes to the new step's title", async () => {
@@ -379,13 +381,13 @@ describe("what the workspace is for, first (ADR 0159)", () => {
 describe("a team's workspace named before it exists (ADR 0162)", () => {
   const nameField = () => screen().getByLabelText("Nome") as HTMLInputElement;
 
-  test("For my team: its name from the work e-mail, the zone, step 2 of 5; Back to the question, nothing made", async () => {
+  test("For my team: its name from the work e-mail, the zone, still step 1 of 5; Back to the question, nothing made", async () => {
     const state = newcomer(true);
     await open(state, "/onboarding", 10);
     await click(answer(/Para meu time/), 4);
     await click(button(/^Continuar/), 8);
     expect(heading()).toBe(NAME);
-    expect(eyebrow()).toBe("Passo 2 de 5");
+    expect(eyebrow()).toBe("Passo 1 de 5");
     expect(lead()).toBe("É onde o time e os agentes conversam.");
     expect(nameField().value).toBe("Acme");
     expect(nameField().getAttribute("spellcheck")).toBe("false");
@@ -451,7 +453,7 @@ describe("a team's workspace named before it exists (ADR 0162)", () => {
       "orgs.setLogo",
     ]);
     expect(heading()).toBe(AREAS);
-    expect(eyebrow()).toBe("Passo 3 de 5");
+    expect(eyebrow()).toBe("Passo 2 de 5");
     expect(document.querySelector(".onb-place-line")?.textContent).toMatch(/^Acme Clínicas · /);
     // Nothing is finished.
     expect(calls(state, "orgs.saveOnboarding")).toEqual([]);
@@ -684,7 +686,7 @@ describe("the work its first agent does (ADR 0264)", () => {
     expect(calls(state, "firstAgents.pick").map((c) => c.args)).toEqual([[ORG_ID, "fa-1", 0]]);
     expect(screen().queryByRole("dialog")).toBeNull();
     expect(heading()).toBe("Cosmo");
-    expect(eyebrow()).toBe("Passo 4 de 4 · O seu primeiro agente");
+    expect(eyebrow()).toBe("Passo 3 de 4 · O seu primeiro agente");
     expect(lead()).toBe("Cobrança: toda segunda, 8:00, lista o que atrasou");
     // Asked of the AI: nothing has to be connected first.
     expect(continueOff()).toBe(false);
@@ -989,7 +991,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     const state = settingUp({ held: true, area: "support" });
     await open(state);
     expect(heading()).toBe("Vega, do atendimento");
-    expect(eyebrow()).toBe("Passo 4 de 5 · O seu primeiro agente");
+    expect(eyebrow()).toBe("Passo 3 de 5 · O seu primeiro agente");
     expect(lead()).toBe(
       "Responde e-mails e chamados de clientes, com um rascunho pronto em cada um. Nada sai sem o seu ok.",
     );
@@ -1192,7 +1194,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     await open(state);
     await click(area("Outro"), 10);
     expect(heading()).toBe(OTHER);
-    expect(eyebrow()).toBe("Passo 4 de 4 · O seu primeiro agente");
+    expect(eyebrow()).toBe("Passo 3 de 4 · O seu primeiro agente");
     expect(continueOff()).toBe(true);
     // Under "Apps it uses": no list to scroll past, only Search apps, led by a few apps' marks. It waits for the agent's
     // name and work.
@@ -1294,7 +1296,7 @@ describe("the plan (Orbit Cloud, ADR 0079)", () => {
     const state = settingUp({ held: true, step: "agents", area: "support" });
     await open(state);
     expect(heading()).toBe("O time da Acme começa com a Vega");
-    expect(eyebrow()).toBe("Passo 5 de 5");
+    expect(eyebrow()).toBe("Passo 4 de 5");
     // One line: what it delivers today (the plan's own line says agents have no limit).
     expect(lead()).toBe("Hoje ela já entrega os e-mails que pedem resposta.");
     // On the band: four empty places around the agent; no words on the sky.
@@ -1456,7 +1458,7 @@ describe("back from Checkout: the AI the person already pays for", () => {
     if (org) delete org.standing;
     await refocus();
     expect(heading()).toBe(AI);
-    expect(eyebrow()).toBe("Plano Equipe ativo");
+    expect(eyebrow()).toBe("Passo 5 de 5 · Plano Equipe ativo");
     expect(lead()).toBe(
       "A Vega pensa com ela, sem custo a mais aqui. Assim que conectar, ela começa a primeira entrega.",
     );
@@ -1488,7 +1490,7 @@ describe("back from Checkout: the AI the person already pays for", () => {
     await click(button("Conectar depois"), 6);
     await click(within(screen().getByRole("dialog")).getByRole("button", { name: "Continuar sem IA" }), 16);
     expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([[ORG_ID, { step: "ai" }]]);
-    expect(heading()).toBe(TEAM_PHOTO);
+    expect(heading()).toBe(AI_LEFT);
   });
 });
 
@@ -1634,7 +1636,7 @@ describe("the team's photo, the onboarding's end", () => {
   test("the AI left for later: Connect the AI to do, the first delivery waiting, muted, with no working sign", async () => {
     plans(PLANS);
     await open(noAiYet(settingUp({ billing: true, step: "ai", area: "support" })), "/onboarding", 18);
-    expect(heading()).toBe(TEAM_PHOTO);
+    expect(heading()).toBe(AI_LEFT);
     expect(photoRows()).toEqual([
       { text: "Plano Equipe ativo (concluído)", done: true, working: false },
       { text: "2Conectar a IA", done: false, working: false },
@@ -1943,7 +1945,7 @@ describe("the worst case, measured by CI's geometry in German and Russian too", 
     await languages(r.services);
     await click(button("Conectar depois"), 6);
     await click(within(screen().getByRole("dialog")).getByRole("button", { name: "Continuar sem IA" }), 16);
-    expect(heading()).toBe(`Boas-vindas ao time da ${LONG}`);
+    expect(heading()).toBe(AI_LEFT);
     await languages(r.services);
   });
 

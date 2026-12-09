@@ -1906,6 +1906,7 @@
       "eyebrowPersonal": "你的智能体 · 自 {{date}} 起",
       "title": "欢迎加入 {{org}} 团队",
       "titlePersonal": "欢迎来到你的团队",
+      "titleAiLeft": "还差 1 步:连接 AI",
       "you": "你",
       "lead": "{{you}}和团队的第一个智能体 {{agent}}。从今天起，日日夜夜一起工作。",
       "leadNoPlan": "{{you}}和团队的第一个智能体 {{agent}}。从今天起，一起工作。",
@@ -3890,7 +3891,7 @@
       "ready": "电脑已就绪。",
       "useKey": "现在使用 API 密钥",
       "connecting": "这台服务器的电脑会在一分钟内连接。连接后你就可以在这里登录。",
-      "computerLater": "账号需要一台电脑，而这个工作区还没有。工作区打开后就可以添加一台。"
+      "computerLater": "套餐通过它自己的应用登录,这个应用运行在你的智能体工作的电脑上。工作区打开后连接一台电脑,或者现在先用 API 密钥。"
     },
     "theComputer": "电脑",
     "own": {
@@ -6403,6 +6404,7 @@
         "v2": {
           "title": "{{name}} 的思考方式",
           "only": "仅适用于 {{name}}。",
+          "alsoOthers": "你没有 AI 的智能体也会用这个套餐思考。",
           "more": "更多选项",
           "limitBack": "{{account}} {{when}}恢复",
           "limitSoon": "{{account}} 会在套餐续期后恢复",
@@ -11306,7 +11308,7 @@
       "needs": {
         "keys": "在电脑上更新 Orbit，即可使用套餐密钥"
       },
-      "noComputer": "账号保存在已连接的电脑上。请先连接一台你的电脑。",
+      "noComputer": "套餐通过它自己的应用登录,这个应用运行在你的智能体工作的电脑上。请先连接一台电脑,大约需要一分钟。",
       "addComputer": "连接电脑",
       "needsCloud": {
         "online": "{{computer}} 正在重启或重新连接。它回来后这里会自动更新。",

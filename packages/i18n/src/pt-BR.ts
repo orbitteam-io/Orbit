@@ -2100,6 +2100,8 @@ export const ptBR = {
       eyebrowPersonal: "Seus agentes · desde {{date}}",
       title: "Boas-vindas ao time da {{org}}",
       titlePersonal: "Boas-vindas ao seu time",
+      /** The title while no AI is connected: nothing to celebrate yet, the one thing left leads. */
+      titleAiLeft: "Falta 1 passo: conectar a IA",
       you: "Você",
       lead: "{{you}} e {{agent}}, o primeiro do time. A partir de hoje, trabalhando juntos, de dia e de noite.",
       lead_female: "{{you}} e {{agent}}, a primeira do time. A partir de hoje, trabalhando juntos, de dia e de noite.",
@@ -4382,7 +4384,7 @@ export const ptBR = {
       connecting: "O computador deste servidor conecta em até um minuto. Você entra aqui assim que ele conectar.",
       /** On the onboarding with no computer: one is connected only once the workspace opens. */
       computerLater:
-        "As contas precisam de um computador, e este workspace ainda não tem. Dá para adicionar um assim que o workspace abrir.",
+        "Um plano entra pelo próprio app, que roda num computador onde seus agentes trabalham. Conecte um quando o workspace abrir, ou use uma chave de API agora.",
     },
     /** Without its article: the sentences carry it ("Enviar ao {{computer}}", "O {{computer}} está…"). */
     theComputer: "computador",
@@ -7138,6 +7140,8 @@ export const ptBR = {
           /** The first screen's footer note: one line. */
           only: "Vale só para o {{name}}.",
           only_female: "Vale só para a {{name}}.",
+          /** On a plan: its owner's other agents with no AI at all think with it too. */
+          alsoOthers: "Seus agentes sem IA também pensam com este plano.",
           /** A line on the first screen that opens effort, speed, context and the rest. */
           more: "Mais opções",
           /** `when` is a day and a time ("sábado às 18:00"). */
@@ -12335,7 +12339,8 @@ export const ptBR = {
       needs: {
         keys: "Atualize o Orbit no computador para usar a chave de um plano",
       },
-      noComputer: "As contas ficam num computador conectado. Conecte um seu primeiro.",
+      noComputer:
+        "Um plano entra pelo próprio app, que roda num computador onde seus agentes trabalham. Conecte um primeiro, leva cerca de um minuto.",
       addComputer: "Conectar um computador",
       /**
        * The Cloud's: why a plan can't sign in on the workspace's computer yet (`gateLine`), with what happens next.

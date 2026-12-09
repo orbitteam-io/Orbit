@@ -2054,6 +2054,7 @@
       "eyebrowPersonal": "Vos agents · depuis le {{date}}",
       "title": "Bienvenue dans l'équipe de {{org}}",
       "titlePersonal": "Bienvenue dans votre équipe",
+      "titleAiLeft": "Plus qu'une étape : connecter l'IA",
       "you": "Vous",
       "lead": "{{you}} et {{agent}}, le premier de l'équipe. Dès aujourd'hui, ensemble au travail, jour et nuit.",
       "lead_female": "{{you}} et {{agent}}, la première de l'équipe. Dès aujourd'hui, ensemble au travail, jour et nuit.",
@@ -4231,7 +4232,7 @@
       "ready": "L'ordinateur est prêt.",
       "useKey": "Utiliser une clé API maintenant",
       "connecting": "L'ordinateur de ce serveur se connecte en moins d'une minute. Vous vous connectez ici dès que c'est fait.",
-      "computerLater": "Les comptes ont besoin d'un ordinateur, et cet espace de travail n'en a pas encore. Vous pourrez en ajouter un dès que l'espace de travail sera ouvert."
+      "computerLater": "Un forfait se connecte avec sa propre app, qui tourne sur un ordinateur où travaillent vos agents. Connectez-en un dès que le workspace est ouvert, ou utilisez une clé d'API maintenant."
     },
     "theComputer": "ordinateur",
     "own": {
@@ -6906,6 +6907,7 @@
         "v2": {
           "title": "Qui réfléchit pour {{name}}",
           "only": "Seulement pour {{name}}.",
+          "alsoOthers": "Vos agents sans IA réfléchissent aussi avec ce forfait.",
           "more": "Plus d'options",
           "limitBack": "{{account}} revient {{when}}",
           "limitSoon": "{{account}} revient quand l'abonnement se renouvelle",
@@ -12182,7 +12184,7 @@
       "needs": {
         "keys": "Mettez à jour Orbit sur l'ordinateur pour utiliser la clé d'un abonnement"
       },
-      "noComputer": "Les comptes restent sur un ordinateur connecté. Connectez d'abord l'un des vôtres.",
+      "noComputer": "Un forfait se connecte avec sa propre app, qui tourne sur un ordinateur où travaillent vos agents. Connectez-en un d'abord, cela prend environ une minute.",
       "addComputer": "Connecter un ordinateur",
       "needsCloud": {
         "online": "{{computer}} redémarre ou se reconnecte. Ceci change tout seul dès son retour.",

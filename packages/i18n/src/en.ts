@@ -2148,6 +2148,8 @@ export const en = {
       eyebrowPersonal: "Your agents · since {{date}}",
       title: "Welcome to the {{org}} team",
       titlePersonal: "Welcome to your team",
+      /** The title while no AI is connected: nothing to celebrate yet, the one thing left leads. */
+      titleAiLeft: "One step left: connect the AI",
       you: "You",
       lead: "{{you}} and {{agent}}, the team's first. From today on, working together, day and night.",
       /** The same where there is no plan to wait for (a self-hosted server): its computers aren't ours to keep on. */
@@ -4500,7 +4502,7 @@ export const en = {
       connecting: "This server's computer connects within a minute. You sign in here as soon as it does.",
       /** On the onboarding with no computer: one is connected only once the workspace opens. */
       computerLater:
-        "Accounts need a computer, and this workspace has none yet. You can add one once the workspace opens.",
+        "A plan signs in through its own app, which runs on a computer your agents work on. Connect one once the workspace opens, or use an API key now.",
     },
     /** The Cloud's one computer in a plan's sign-in, unnamed: "Send to the computer". */
     theComputer: "the computer",
@@ -7263,6 +7265,8 @@ export const en = {
           title: "Who thinks for {{name}}",
           /** The first screen's footer note: one line. */
           only: "Only for {{name}}.",
+          /** On a plan: its owner's other agents with no AI at all think with it too. */
+          alsoOthers: "Your agents without an AI think with this plan too.",
           /** A line on the first screen that opens effort, speed, context and the rest. */
           more: "More options",
           /** `when` is a day and a time ("Saturday at 18:00"). */
@@ -12354,7 +12358,9 @@ export const en = {
       needs: {
         keys: "Update Orbit on the computer to use a plan's key",
       },
-      noComputer: "Accounts stay on a connected computer. Connect one of yours first.",
+      /** Why a plan needs a computer: its own app signs in and runs there, never in the browser. */
+      noComputer:
+        "A plan signs in through its own app, which runs on a computer your agents work on. Connect one first, it takes about a minute.",
       addComputer: "Connect a computer",
       /**
        * The Cloud's: why a plan can't sign in on the workspace's computer yet (`gateLine`), with what happens next.

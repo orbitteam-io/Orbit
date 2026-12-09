@@ -4849,6 +4849,9 @@
   "onboarding.celebrate.titlePersonal": {
     "value": "Welcome to your team"
   },
+  "onboarding.celebrate.titleAiLeft": {
+    "value": "One step left: connect the AI"
+  },
   "onboarding.celebrate.you": {
     "value": "You"
   },
@@ -10003,7 +10006,7 @@
     "value": "This server's computer connects within a minute. You sign in here as soon as it does."
   },
   "connectAi.wait.computerLater": {
-    "value": "Accounts need a computer, and this workspace has none yet. You can add one once the workspace opens."
+    "value": "A plan signs in through its own app, which runs on a computer your agents work on. Connect one once the workspace opens, or use an API key now."
   },
   "connectAi.theComputer": {
     "value": "the computer"
@@ -16337,6 +16340,9 @@
   },
   "agentPage.work.brain.v2.only": {
     "value": "Only for {{name}}."
+  },
+  "agentPage.work.brain.v2.alsoOthers": {
+    "value": "Your agents without an AI think with this plan too."
   },
   "agentPage.work.brain.v2.more": {
     "value": "More options"
@@ -28479,7 +28485,7 @@
     "value": "Update Orbit on the computer to use a plan's key"
   },
   "aiAccounts.connect.noComputer": {
-    "value": "Accounts stay on a connected computer. Connect one of yours first."
+    "value": "A plan signs in through its own app, which runs on a computer your agents work on. Connect one first, it takes about a minute."
   },
   "aiAccounts.connect.addComputer": {
     "value": "Connect a computer"

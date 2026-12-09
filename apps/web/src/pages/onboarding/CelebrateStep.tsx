@@ -34,6 +34,7 @@ export function TeamWelcome({
   ai,
   leaving,
   onNext,
+  onConnectAi,
 }: {
   /** The workspace's name. */
   org: string;
@@ -53,6 +54,8 @@ export function TeamWelcome({
   /** Its button is opening the workspace. */
   leaving: boolean;
   onNext: () => void;
+  /** Back to the AI step, while no AI is connected: then it is the main action and the photo has no confetti. */
+  onConnectAi?: () => void;
 }) {
   const { t, i18n } = useTranslation();
   const toast = useToast();
@@ -79,6 +82,8 @@ export function TeamWelcome({
     ? t("onboarding.celebrate.eyebrowPersonal", { date })
     : t("onboarding.celebrate.eyebrow", { org, date });
   const say = first ? t("onboarding.celebrate.say", { first }) : t("onboarding.celebrate.sayAny");
+  // No AI yet (and not only a plan left for later): the step left leads, the party waits for the team to work.
+  const aiLeft = ai === null && !planWaiting && onConnectAi !== undefined;
   const title = personal ? t("onboarding.celebrate.titlePersonal") : t("onboarding.celebrate.title", { org });
   const rows = [
     ...(plan !== null
@@ -139,9 +144,9 @@ export function TeamWelcome({
 
   return (
     <Box
-      cover={<Photo cast={[agent]} person={person} say={say} />}
+      cover={<Photo cast={[agent]} person={person} say={say} confetti={!aiLeft} />}
       eyebrow={eyebrow}
-      title={title}
+      title={aiLeft ? t("onboarding.celebrate.titleAiLeft") : title}
       lead={leadFor(t("onboarding.celebrate.you"))}
       note={
         <button
@@ -156,9 +161,20 @@ export function TeamWelcome({
         </button>
       }
       acts={
-        <Button variant="primary" kbd={["↵"]} data-enter="" loading={leaving} disabled={leaving} onClick={onNext}>
-          {t("onboarding.celebrate.enter")}
-        </Button>
+        aiLeft ? (
+          <>
+            <Button loading={leaving} disabled={leaving} onClick={onNext}>
+              {t("onboarding.celebrate.enter")}
+            </Button>
+            <Button variant="primary" kbd={["↵"]} data-enter="" disabled={leaving} onClick={onConnectAi}>
+              {t("onboarding.celebrate.connect")}
+            </Button>
+          </>
+        ) : (
+          <Button variant="primary" kbd={["↵"]} data-enter="" loading={leaving} disabled={leaving} onClick={onNext}>
+            {t("onboarding.celebrate.enter")}
+          </Button>
+        )
       }
     >
       <ol className="onb-next">

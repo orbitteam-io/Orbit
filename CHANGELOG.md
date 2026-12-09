@@ -48,9 +48,18 @@ its page under GitHub Releases that repeats its section here. How a version is c
 - X always goes through the person's own browser while it is connected.
 - A painted Orbi is the painting alone, framed on a smooth night in its color; at work its orbit
   glyph and crew card breathe a light.
+- A plan connected for one agent is shared with the person's other agents that have no AI yet,
+  unless the request says only that agent.
+- The onboarding counts its steps once, from the first to the AI, fits a 1280x800 or 1366x768
+  screen without inner scrolling, and keeps the confetti for when the AI is on.
+- Connecting an agent's AI from its setup card opens the AI dialog in place.
+- Asking for a plan without a computer says why a plan needs one.
 
 ### Fixed
 
+- A computer the person lets in serves their own agents that had none, so the plan step no longer
+  asks for a computer again, and the same computer's older join requests expire.
+- A computer's request to join stays in sight while the onboarding goes on, with "Let it join".
 - The phone's sticker test draws the engine planet whatever loader another test file left behind.
 
 ## Foundation

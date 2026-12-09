@@ -66,6 +66,7 @@ import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { DeleteAccountDialog } from "@/components/DeleteAccount";
 import { DeleteWorkspaceDialog } from "@/components/DeleteWorkspace";
 import { useDesktopOrgs } from "@/components/DesktopMenus";
+import { PendingJoins } from "@/components/devices/PendingJoins";
 import { ErrorState } from "@/components/Loading";
 import { OrgProvider } from "@/components/org-context";
 import { ImageCropDialog, OrgMark } from "@/components/ProfilePhoto";
@@ -636,9 +637,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   // "Step N of 5": what it is for, a team's name, the work, the agent and the plan (no plan on a self-hosted server, no
   // name for a personal workspace).
   // "Other" before its agent exists is the agent's step already.
-  const counted = stepCount(steps, asking ? (naming ? "name" : "who") : step === "area" && custom ? "agent" : step, {
-    named: !personalNow,
-  });
+  const counted = stepCount(steps, asking ? (naming ? "name" : "who") : step === "area" && custom ? "agent" : step);
   const stepLine = counted ? t("onboarding.flow.stepOf", counted) : undefined;
   const aiLabel = aiPick && aiPick !== "key" ? planLabel(t, aiPick) : null;
 
@@ -960,6 +959,8 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
             leaving={open.isPending}
             // Without a plan, the right hand's DM, whose card leads with the plan; else the first agent's.
             onNext={() => open.mutate(rail.planLater && held ? "skipped" : "done")}
+            // No AI yet: back to its step, the main action here.
+            {...(rail.steps.includes("ai") ? { onConnectAi: () => setPicked("ai") } : {})}
           />
         ),
       };
@@ -986,16 +987,20 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
         <Box
           // No computer on it: whether it is on yet is not this step's to say.
           cover={<Pass day={1} awake cast={agentFace ? [agentFace] : [keplerFace]} computer={false} />}
-          // The plan bought, by its name, over the question it leads to; nothing while it still waits ("Not now").
+          // Its place in the one count, then the plan bought, by its name, over the question it leads to (nothing
+          // while it still waits, "Not now").
           eyebrow={
             hasPlanStep && !held ? (
               <span className="onb-active ac-iconline">
                 <Icon name="check" size={14} />
                 <span>
+                  {stepLine ? `${stepLine} · ` : ""}
                   {planName ? t("onboarding.celebrate.plan", { name: planName }) : t("onboarding.celebrate.planAny")}
                 </span>
               </span>
-            ) : undefined
+            ) : (
+              stepLine
+            )
           }
           title={t("onboarding.flow.ai.title")}
           lead={t("onboarding.flow.ai.lead", agentGrammar(agentFace?.name ?? keplerName))}
@@ -1185,16 +1190,19 @@ function StepHost({
   me: Me;
   children: ReactNode;
 }) {
+  // A computer that asks to join waits for its answer on every step, the dialog that made its link closed or not.
   if (org && (step === "ai" || step === "celebrate"))
     return (
       <AiHost org={org} me={me}>
         {children}
+        <PendingJoins />
       </AiHost>
     );
   if (org && step !== null)
     return (
       <OrgProvider org={org} me={me}>
         {children}
+        <PendingJoins />
       </OrgProvider>
     );
   return <>{children}</>;

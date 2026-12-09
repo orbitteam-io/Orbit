@@ -1983,6 +1983,7 @@
       "eyebrowPersonal": "Je agents · sinds {{date}}",
       "title": "Welkom in het team van {{org}}",
       "titlePersonal": "Welkom in je team",
+      "titleAiLeft": "Nog 1 stap: verbind de AI",
       "you": "Jij",
       "lead": "{{you}} en {{agent}}, de eerste van het team. Vanaf vandaag samen aan het werk, dag en nacht.",
       "leadNoPlan": "{{you}} en {{agent}}, de eerste van het team. Vanaf vandaag samen aan het werk.",
@@ -4075,7 +4076,7 @@
       "ready": "De computer is klaar.",
       "useKey": "Nu een API-sleutel gebruiken",
       "connecting": "De computer van deze server maakt binnen een minuut verbinding. Je logt hier in zodra dat gebeurt.",
-      "computerLater": "Accounts hebben een computer nodig, en deze werkruimte heeft er nog geen. Je kunt er een toevoegen zodra de werkruimte open is."
+      "computerLater": "Een abonnement meldt zich aan via een eigen app, die draait op een computer waar je agents werken. Verbind er een zodra de workspace open is, of gebruik nu een API-sleutel."
     },
     "theComputer": "de computer",
     "own": {
@@ -6680,6 +6681,7 @@
         "v2": {
           "title": "Wie denkt voor {{name}}",
           "only": "Alleen voor {{name}}.",
+          "alsoOthers": "Je agents zonder AI denken ook met dit abonnement.",
           "more": "Meer opties",
           "limitBack": "{{account}} is {{when}} terug",
           "limitSoon": "{{account}} is terug als het abonnement vernieuwt",
@@ -11792,7 +11794,7 @@
       "needs": {
         "keys": "Werk Orbit bij op de computer om de sleutel van een abonnement te gebruiken"
       },
-      "noComputer": "Accounts blijven op een gekoppelde computer. Koppel eerst een van jouw computers.",
+      "noComputer": "Een abonnement meldt zich aan via een eigen app, die draait op een computer waar je agents werken. Verbind er eerst een, dat duurt ongeveer een minuut.",
       "addComputer": "Computer koppelen",
       "needsCloud": {
         "online": "{{computer}} start opnieuw op of maakt opnieuw verbinding. Dit verandert vanzelf zodra hij terug is.",

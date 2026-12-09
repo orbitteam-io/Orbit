@@ -14,6 +14,7 @@ import {
   type MachineRow,
   type MachineView,
   machineView,
+  mayBeHome,
   publishMachineAgentsChanged,
   sha256Hex,
 } from "./machines";
@@ -544,6 +545,26 @@ export async function confirmPendingCode(
         .insert(machines)
         .values({ orgId, name, pairedByUserId: actorId, ...reported, ...rule, createdAt: now, updatedAt: now })
         .returning();
+      if (row && mayBeHome(row)) {
+        // The agents of whoever connects it that have no computer yet start using it, as a host or managed computer
+        // takes the workspace's (`joined` in host-computer.ts): without one a plan can't sign in for them, and the
+        // first agent made in onboarding would ask for a computer again right after this one joined. Where the
+        // workspace has a computer of its own, a brought one is never an agent's home (`mayBeHome`).
+        const given = await tx
+          .update(agents)
+          .set({ machineId: row.id, updatedAt: now })
+          .where(
+            and(
+              eq(agents.orgId, orgId),
+              eq(agents.ownerUserId, actorId),
+              isNull(agents.machineId),
+              isNull(agents.archivedAt),
+              isNull(agents.builtin),
+            ),
+          )
+          .returning({ id: agents.id });
+        restored = given.map((a) => a.id);
+      }
     }
     if (!row) throw new Error("machine write returned nothing");
     await tx.update(machineDeviceCodes).set({ machineId: row.id }).where(eq(machineDeviceCodes.id, claimed.id));
@@ -559,8 +580,8 @@ export async function confirmPendingCode(
     ip: machine.ip,
     ...(machine.location ? { location: machine.location } : {}),
   };
+  for (const agentId of restored) caches.agents.delete(`${orgId}:${agentId}`);
   if (previous) {
-    for (const agentId of restored) caches.agents.delete(`${orgId}:${agentId}`);
     // A socket still open with the old token (another copy of the runner) is closed.
     await deps.pubsub
       ?.publish(MACHINE_CONTROL_TOPIC, { type: "machine.revoke", machineId: row.id })
@@ -578,7 +599,7 @@ export async function confirmPendingCode(
       actor: { type: "person", id: actorId },
       action: "machine.connected",
       target: { type: "machine", id: row.id },
-      details: where,
+      details: restored.length > 0 ? { ...where, agents: restored } : where,
     });
   }
   await publishOrgEvent(deps.pubsub, {

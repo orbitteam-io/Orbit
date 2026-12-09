@@ -2049,6 +2049,7 @@
       "eyebrowPersonal": "I tuoi agenti · dal {{date}}",
       "title": "Ti diamo il benvenuto nel team di {{org}}",
       "titlePersonal": "Ti diamo il benvenuto nel tuo team",
+      "titleAiLeft": "Manca 1 passo: collegare l'IA",
       "you": "Tu",
       "lead": "{{you}} e {{agent}}, il primo del team. Da oggi, al lavoro insieme, giorno e notte.",
       "lead_female": "{{you}} e {{agent}}, la prima del team. Da oggi, al lavoro insieme, giorno e notte.",
@@ -4236,7 +4237,7 @@
       "ready": "Il computer è pronto.",
       "useKey": "Usa una chiave API ora",
       "connecting": "Il computer di questo server si collega entro un minuto. Accedi qui appena è collegato.",
-      "computerLater": "Gli account hanno bisogno di un computer, e questo spazio di lavoro non ne ha ancora. Puoi aggiungerne uno appena si apre lo spazio di lavoro."
+      "computerLater": "Un piano accede con la sua app, che gira su un computer dove lavorano i tuoi agenti. Collegane uno quando il workspace si apre, o usa ora una chiave API."
     },
     "theComputer": "computer",
     "own": {
@@ -6911,6 +6912,7 @@
         "v2": {
           "title": "Chi pensa per {{name}}",
           "only": "Vale solo per {{name}}.",
+          "alsoOthers": "Anche i tuoi agenti senza IA pensano con questo piano.",
           "more": "Altre opzioni",
           "limitBack": "{{account}} torna {{when}}",
           "limitSoon": "{{account}} torna quando il piano si rinnova",
@@ -12207,7 +12209,7 @@
       "needs": {
         "keys": "Aggiorna Orbit sul computer per usare la chiave di un piano"
       },
-      "noComputer": "Gli account restano su un computer collegato. Prima collega uno dei tuoi.",
+      "noComputer": "Un piano accede con la sua app, che gira su un computer dove lavorano i tuoi agenti. Collegane prima uno, ci vuole circa un minuto.",
       "addComputer": "Collega un computer",
       "needsCloud": {
         "online": "{{computer}} si sta riavviando o riconnettendo. Questo cambia da solo appena torna.",

@@ -1283,6 +1283,8 @@ describe("tools on a connected machine", () => {
     const hub = f.machineHub as MachineHub;
     await grantScopes(f.db, f.org.id, f.agent.id, SANDBOX);
     const paired = await pair();
+    // Pairing gave the owner's @deimos this computer: it starts on none, to hear the refusal first.
+    await f.db.update(schema.agents).set({ machineId: null }).where(eq(schema.agents.id, f.agent.id));
     const commands: string[] = [];
     const runner = fakeRunner(hub, {
       exec(req) {

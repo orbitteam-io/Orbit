@@ -2122,6 +2122,7 @@
       "eyebrowPersonal": "Twoi agenci · od {{date}}",
       "title": "Witaj w zespole {{org}}",
       "titlePersonal": "Witaj w swoim zespole",
+      "titleAiLeft": "Został 1 krok: połącz AI",
       "you": "Ty",
       "lead": "{{you}} i {{agent}}, pierwszy w zespole. Od dziś razem w pracy, dzień i noc.",
       "lead_female": "{{you}} i {{agent}}, pierwsza w zespole. Od dziś razem w pracy, dzień i noc.",
@@ -4391,7 +4392,7 @@
       "ready": "Komputer jest gotowy.",
       "useKey": "Użyj teraz klucza API",
       "connecting": "Komputer tego serwera połączy się w ciągu minuty. Zalogujesz się tutaj, gdy tylko to nastąpi.",
-      "computerLater": "Konta potrzebują komputera, a ta przestrzeń robocza jeszcze go nie ma. Możesz go dodać, gdy tylko otworzy się przestrzeń robocza."
+      "computerLater": "Plan loguje się przez własną aplikację, która działa na komputerze, na którym pracują Twoi agenci. Połącz komputer, gdy workspace się otworzy, albo użyj teraz klucza API."
     },
     "theComputer": "komputer",
     "own": {
@@ -7165,6 +7166,7 @@
         "v2": {
           "title": "Kto myśli za agenta {{name}}",
           "only": "Tylko dla: {{name}}.",
+          "alsoOthers": "Twoi agenci bez AI też myślą z tym planem.",
           "more": "Więcej opcji",
           "limitBack": "{{account}} wraca {{when}}",
           "limitSoon": "{{account}} wraca, gdy plan się odnowi",
@@ -12609,7 +12611,7 @@
       "needs": {
         "keys": "Zaktualizuj Orbit na komputerze, żeby używać klucza planu"
       },
-      "noComputer": "Konta zostają na połączonym komputerze. Najpierw połącz jeden ze swoich.",
+      "noComputer": "Plan loguje się przez własną aplikację, która działa na komputerze, na którym pracują Twoi agenci. Najpierw połącz komputer, to zajmie około minuty.",
       "addComputer": "Połącz komputer",
       "needsCloud": {
         "online": "{{computer}} uruchamia się ponownie albo łączy się od nowa. To zmieni się samo, gdy wróci.",

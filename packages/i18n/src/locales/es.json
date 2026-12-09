@@ -2049,6 +2049,7 @@
       "eyebrowPersonal": "Tus agentes · desde {{date}}",
       "title": "Te damos la bienvenida al equipo de {{org}}",
       "titlePersonal": "Te damos la bienvenida a tu equipo",
+      "titleAiLeft": "Falta 1 paso: conectar la IA",
       "you": "Tú",
       "lead": "{{you}} y {{agent}}, el primero del equipo. Desde hoy, trabajando juntos, de día y de noche.",
       "lead_female": "{{you}} y {{agent}}, la primera del equipo. Desde hoy, trabajando juntos, de día y de noche.",
@@ -4222,7 +4223,7 @@
       "ready": "La computadora está lista.",
       "useKey": "Usar una clave de API ahora",
       "connecting": "La computadora de este servidor se conecta en menos de un minuto. Inicias sesión aquí en cuanto lo haga.",
-      "computerLater": "Las cuentas necesitan una computadora, y este espacio de trabajo aún no tiene. Puedes añadir una en cuanto se abra el espacio de trabajo."
+      "computerLater": "Un plan inicia sesión con su propia app, que funciona en un ordenador donde trabajan tus agentes. Conecta uno cuando el workspace se abra, o usa ahora una clave de API."
     },
     "theComputer": "la computadora",
     "own": {
@@ -6877,6 +6878,7 @@
         "v2": {
           "title": "Quién piensa por {{name}}",
           "only": "Solo para {{name}}.",
+          "alsoOthers": "Tus agentes sin IA también piensan con este plan.",
           "more": "Más opciones",
           "limitBack": "{{account}} vuelve {{when}}",
           "limitSoon": "{{account}} vuelve cuando se renueve el plan",
@@ -12123,7 +12125,7 @@
       "needs": {
         "keys": "Actualiza Orbit en la computadora para usar la clave de un plan"
       },
-      "noComputer": "Las cuentas quedan en una computadora conectada. Primero conecta una de las tuyas.",
+      "noComputer": "Un plan inicia sesión con su propia app, que funciona en un ordenador donde trabajan tus agentes. Conecta uno primero, tarda cerca de un minuto.",
       "addComputer": "Conectar una computadora",
       "needsCloud": {
         "online": "{{computer}} se está reiniciando o reconectando. Esto cambia solo cuando vuelva.",
