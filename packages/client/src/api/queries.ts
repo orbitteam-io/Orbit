@@ -627,15 +627,15 @@ export function useWhatsApp() {
     queryKey: keys.whatsapp,
     queryFn: () => api.surfaces.whatsapp(),
     enabled: on,
-    refetchInterval: (q) => (q.state.data?.link?.waitingFirstMessage ? 5_000 : false),
+    refetchInterval: (q) => (q.state.data?.links?.some((l) => l.waitingFirstMessage) ? 5_000 : false),
   });
 }
 
 /** Links the pasted key in `orgId`. Unlinking and the PIN are the surface links' (`useRemoveSurfaceLink`, `useSetSurfacePin`). */
 export function useLinkWhatsApp() {
   const api = useApi();
-  return useSurfaceLinkMutation((input: { orgId: string; apiKey: string }) =>
-    api.surfaces.linkWhatsApp(input.orgId, input.apiKey),
+  return useSurfaceLinkMutation((input: { orgId: string; apiKey: string; agentId?: string | null }) =>
+    api.surfaces.linkWhatsApp(input.orgId, input.apiKey, input.agentId),
   );
 }
 

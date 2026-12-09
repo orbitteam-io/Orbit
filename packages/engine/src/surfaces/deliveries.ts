@@ -28,7 +28,8 @@ import { getMembership } from "../organizations";
 import { enqueue } from "../outbox";
 import { personLocale } from "../requester";
 import { RIGHT_HAND } from "../right-hand";
-import { keplerFor, postFromKepler } from "../right-hand-proactive";
+import { postFromKepler } from "../right-hand-proactive";
+import { surfaceAgentFor } from "./agent";
 import { anySurfaceOn, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
 import { activeLinkById, type SurfaceLinkRow } from "./links";
 import { unreadFor } from "./nudge";
@@ -122,9 +123,9 @@ export async function surfaceOfRun(
 }
 
 /**
- * Called by the message's `notifications.message` job: a reply of the right hand to a surface turn, in the linked
- * person's DM with it, becomes a delivery (and its fallback job) instead of an in-app notification. False, with
- * nothing written, for anything else.
+ * Called by the message's `notifications.message` job: a reply of the right hand, or of the agent the link names, to a
+ * surface turn, in the linked person's DM with it, becomes a delivery (and its fallback job) instead of an in-app
+ * notification. False, with nothing written, for anything else.
  */
 export async function queueSurfaceDelivery(db: Database, orgId: string, messageId: string): Promise<boolean> {
   if (!anySurfaceOn()) return false;
@@ -135,6 +136,7 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
       channelId: messages.channelId,
       runId: messages.agentRunId,
       meta: messages.meta,
+      agentId: agents.id,
       builtin: agents.builtin,
       channelKind: channels.kind,
     })
@@ -149,7 +151,7 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
         isNull(messages.deletedAt),
       ),
     );
-  if (!message?.runId || message.builtin !== RIGHT_HAND || message.channelKind !== "dm") return false;
+  if (!message?.runId || message.channelKind !== "dm") return false;
   if (quietForPeople(message.meta) || isMediaAfterReply(message.meta)) return false;
   const turn = await surfaceOfRun(db, orgId, message.runId);
   if (!turn) return false;
@@ -166,6 +168,8 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
   if (!member) return false;
   const link = await activeLinkById(db, turn.linkId);
   if (!link || link.userId !== turn.userId || link.orgId !== orgId) return false;
+  // Only who answers on that link: the right hand, or the agent the link names (ADR 0281 addendum).
+  if (link.agentId ? message.agentId !== link.agentId : message.builtin !== RIGHT_HAND) return false;
   await db.transaction((tx) =>
     insertReply(tx, { orgId, linkId: link.id, surface: link.surface, message, inReplyTo: turn.messageId }),
   );
@@ -359,7 +363,7 @@ async function viewOf(
   const membership = await getMembership(db, link.userId, row.orgId);
   const message = row.messageId ? await messageOf(db, row.orgId, row.messageId, row.messageCreatedAt) : null;
   const gone = row.kind === "reply" && (!message || message.deletedAt);
-  if (!membership || gone || !(await keplerFor(db, row.orgId, link.userId))) {
+  if (!membership || gone || !(await surfaceAgentFor(db, row.orgId, link.userId, link.agentId))) {
     await close(db, [row.id], "dropped");
     return null;
   }

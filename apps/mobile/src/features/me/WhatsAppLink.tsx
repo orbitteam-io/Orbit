@@ -1,16 +1,20 @@
 import { useAgents, useLinkWhatsApp, useRemoveSurfaceLink, useWhatsApp, type WhatsAppLink } from "@cyryx-orbit/client";
+import { canTalk } from "@cyryx-orbit/client/lib/audience";
 import { errorCode, errorText } from "@cyryx-orbit/client/lib/errors";
 import { rightHandName } from "@cyryx-orbit/client/lib/right-hand";
 import { surfaceMarkUrl } from "@cyryx-orbit/client/lib/surface-links";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, TextInput, View } from "react-native";
 import { serverUrl } from "@/lib/server";
 import { useOrg } from "@/providers/org";
-import { Button, GroupedList, GroupedRow, haptics, Sheet, Text, useToast } from "@/ui";
+import { Button, GroupedList, GroupedRow, haptics, OPTION_ROW, Sheet, Text, useToast } from "@/ui";
+import { router } from "@/ui/navigation";
 import { openPage } from "../ai/parts";
 import { iconUri } from "../connectors/logic";
+import { closeAgentPick, openAgentPick } from "../dashboards/agent-pick";
 import { confirmAction } from "../settings/parts";
+import { AgentFace } from "../shared/Face";
 import { useColors } from "../shared/hooks";
 import { SurfacePinSheet } from "./SurfaceLink";
 import { whatsAppLine } from "./surface";
@@ -22,7 +26,9 @@ const HELP_URL = "https://faq.whatsapp.com/1022679690578731";
 /**
  * Notificações: WhatsApp's own agents (ADR 0281), where the server carries them, as on the web. None: Connect, a
  * sheet that walks through making an agent in WhatsApp and pasting its key. Linked: the line under it, the PIN
- * (ADR 0226) and Unlink. A key WhatsApp stopped taking offers a new one.
+ * (ADR 0226) and Unlink. A key WhatsApp stopped taking offers a new one. Under it, a chat for each of the person's
+ * agents (ADR 0281 addendum of 2026-12-09): a row per agent's chat, and Add an agent, which pushes the app's agent
+ * picker before the same sheet.
  */
 export function WhatsAppRow() {
   const { t } = useTranslation();
@@ -33,15 +39,38 @@ export function WhatsAppRow() {
   const remove = useRemoveSurfaceLink();
   const [open, setOpen] = useState(false);
   const [pinOpen, setPinOpen] = useState(false);
+  const [forAgent, setForAgent] = useState<{ id: string; name: string } | null>(null);
+  useEffect(() => () => closeAgentPick(), []);
   if (!status.data?.on) return null;
-  const link = status.data.link;
+  const links = status.data.links ?? (status.data.link ? [status.data.link] : []);
+  const max = status.data.max ?? 5;
+  // The right hand's chat, as before; the agents' chats are their own rows below.
+  const link = links.find((l) => !l.agent) ?? null;
+  const agentLinks = links.filter((l) => l.agent !== null);
+  const linkedAgents = new Set(agentLinks.map((l) => l.agent?.id));
+  const choices = (agents.data ?? []).filter((a) => !a.former && !a.builtin && canTalk(a) && !linkedAgents.has(a.id));
+  const full = links.length >= max;
+  const pinLink = links[0] ?? null;
   const assistant = rightHandName(agents.data) ?? t("rightHand.labelCapitalized");
   const line = whatsAppLine(t, link, assistant);
   const refused = link?.failure === "auth";
+  const pickAgent = () => {
+    openAgentPick({
+      agentId: null,
+      apply: (id) => {
+        const agent = choices.find((a) => a.id === id);
+        if (agent) setForAgent({ id: agent.id, name: agent.name });
+      },
+      title: t("whatsapp.agents.pickTitle"),
+      note: t("whatsapp.agents.pickText"),
+      ids: choices.map((a) => a.id),
+    });
+    router.push("/agent-pick");
+  };
   const unlink = (l: WhatsAppLink) =>
     confirmAction({
       title: t("surface.row.unlinkTitle", { surface: SURFACE }),
-      text: t("surface.row.unlinkText", { assistant }),
+      text: t("surface.row.unlinkText", { assistant: l.agent?.name ?? assistant }),
       action: t("surface.row.unlink"),
       cancel: t("mobile.common.cancel"),
       onConfirm: () =>
@@ -70,26 +99,82 @@ export function WhatsAppRow() {
                 onPress: () => setOpen(true),
               })}
         />
-        {link ? (
+        {agentLinks.map((l) => {
+          const name = l.agent?.name ?? "";
+          const sub = whatsAppLine(t, l, name);
+          const off = l.failure === "auth";
+          return (
+            <GroupedRow
+              key={l.id}
+              media
+              leading={<AgentFace agentId={l.agent?.id ?? ""} size={OPTION_ROW.face} live={false} />}
+              label={name}
+              labelLines={0}
+              {...(sub ? { sub, subLines: 0, ...(off ? { subTone: "amber" as const } : {}) } : {})}
+              disabled={remove.isPending}
+              {...(off
+                ? { value: t("whatsapp.row.newKey"), chevron: true, onPress: () => l.agent && setForAgent(l.agent) }
+                : { remove: { label: t("surface.row.unlink"), onPress: () => unlink(l) } })}
+            />
+          );
+        })}
+        {choices.length > 0 || agentLinks.length > 0 ? (
+          <GroupedRow
+            icon="plus"
+            label={t("whatsapp.agents.add")}
+            labelLines={0}
+            {...(full ? { sub: t("whatsapp.agents.full", { max }), subLines: 0 } : {})}
+            hint={{
+              name: t("common.about", { label: t("whatsapp.agents.add") }),
+              text: t("whatsapp.agents.addHint", { max }),
+            }}
+            disabled={full || choices.length === 0}
+            chevron
+            onPress={pickAgent}
+          />
+        ) : null}
+        {pinLink ? (
           <GroupedRow
             icon="lock"
-            label={link.pinSet ? t("surface.pin.change") : t("surface.pin.set")}
+            label={pinLink.pinSet ? t("surface.pin.change") : t("surface.pin.set")}
             chevron
             onPress={() => setPinOpen(true)}
           />
         ) : null}
       </GroupedList>
       <WhatsAppSheet open={open} onClose={() => setOpen(false)} assistant={assistant} />
-      <SurfacePinSheet open={pinOpen} onClose={() => setPinOpen(false)} linkId={link?.id ?? null} surface={SURFACE} />
+      <WhatsAppSheet
+        open={forAgent !== null}
+        onClose={() => setForAgent(null)}
+        assistant={forAgent?.name ?? assistant}
+        agentId={forAgent?.id}
+      />
+      <SurfacePinSheet
+        open={pinOpen}
+        onClose={() => setPinOpen(false)}
+        linkId={pinLink?.id ?? null}
+        surface={SURFACE}
+      />
     </>
   );
 }
 
 /**
  * Connecting in three steps, the way WhatsApp hands its agents to an outside AI: make an agent there, copy its key,
- * paste it here. The key is checked with WhatsApp before anything is saved; the link answers in this workspace.
+ * paste it here. The key is checked with WhatsApp before anything is saved; the link answers in this workspace, as the
+ * right hand or as `agentId`, whose name `assistant` then is.
  */
-function WhatsAppSheet({ open, onClose, assistant }: { open: boolean; onClose: () => void; assistant: string }) {
+function WhatsAppSheet({
+  open,
+  onClose,
+  assistant,
+  agentId,
+}: {
+  open: boolean;
+  onClose: () => void;
+  assistant: string;
+  agentId?: string;
+}) {
   const { t } = useTranslation();
   const c = useColors();
   const { orgId } = useOrg();
@@ -103,7 +188,7 @@ function WhatsAppSheet({ open, onClose, assistant }: { open: boolean; onClose: (
   const submit = () => {
     if (link.isPending || !key.trim()) return;
     link.mutate(
-      { orgId, apiKey: key.trim() },
+      { orgId, apiKey: key.trim(), agentId: agentId ?? null },
       { onSuccess: () => haptics.success(), onError: () => haptics.warning() },
     );
   };

@@ -59,6 +59,7 @@ const KNOWN = {
   "whatsapp.key_refused": "errors.whatsapp.keyRefused",
   "whatsapp.key_in_use": "errors.whatsapp.keyInUse",
   "whatsapp.unreachable": "errors.whatsapp.unreachable",
+  "whatsapp.too_many": "errors.whatsapp.tooMany",
   // A new-password link an owner can't make (ADR 0158).
   "password_link.email": "errors.passwordLink.email",
   "password_link.server_owner": "errors.passwordLink.serverOwner",

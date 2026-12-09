@@ -2797,6 +2797,14 @@
       "taken": "Questo agente WhatsApp è collegato a un altro account Orbit. Scollegalo prima lì.",
       "doneTitle": "WhatsApp è collegato",
       "doneText": "Scrivi a {{assistant}} lì. Da ora ti risponde su WhatsApp."
+    },
+    "agents": {
+      "add": "Aggiungi un agente",
+      "addHint": "Ogni agente che aggiungi in WhatsApp risponde in una chat tutta sua. Fino a {{max}} chat.",
+      "choose": "Scegli",
+      "pickTitle": "Chi risponde su WhatsApp",
+      "pickText": "Poi aggiungi in WhatsApp un agente con quel nome e incolla la sua chiave.",
+      "full": "WhatsApp accetta {{max}} agenti. Scollegane uno per aggiungerne un altro."
     }
   },
   "surface": {
@@ -17285,7 +17293,8 @@
       "keyShape": "Questa non è una chiave di un agente WhatsApp. Copiala di nuovo dalle info della chat dell'agente.",
       "keyRefused": "WhatsApp non ha accettato questa chiave. Creane una nuova nelle info della chat dell'agente e incollala.",
       "keyInUse": "Un'altra app sta leggendo questo agente WhatsApp. Fermala lì o crea una nuova chiave.",
-      "unreachable": "WhatsApp non ha risposto. Riprova tra un minuto."
+      "unreachable": "WhatsApp non ha risposto. Riprova tra un minuto.",
+      "tooMany": "WhatsApp accetta al massimo {{max}} agenti. Scollegane prima uno."
     },
     "surface": {
       "off": "Il collegamento delle app di chat è stato disattivato. Ricarica per vedere le impostazioni come sono ora.",

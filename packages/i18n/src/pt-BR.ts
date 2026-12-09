@@ -2857,6 +2857,14 @@ export const ptBR = {
       doneTitle: "WhatsApp conectado",
       doneText: "Mande uma mensagem para {{assistant}} lá. A partir de agora ele responde você pelo WhatsApp.",
     },
+    agents: {
+      add: "Adicionar um agente",
+      addHint: "Cada agente que você adiciona no WhatsApp responde num chat próprio. Até {{max}} chats.",
+      choose: "Escolher",
+      pickTitle: "Quem responde no WhatsApp",
+      pickText: "Depois adicione no WhatsApp um agente com esse nome e cole a chave dele.",
+      full: "O WhatsApp aceita {{max}} agentes. Desvincule um para adicionar outro.",
+    },
   },
   surface: {
     link: {
@@ -17201,6 +17209,7 @@ export const ptBR = {
       keyRefused: "O WhatsApp não aceitou essa chave. Gere uma nova nas informações do chat do agente e cole aqui.",
       keyInUse: "Outro app está lendo esse agente do WhatsApp. Pare ele lá ou gere uma chave nova.",
       unreachable: "O WhatsApp não respondeu. Tente de novo em um minuto.",
+      tooMany: "O WhatsApp aceita no máximo {{max}} agentes. Desvincule um primeiro.",
     },
     surface: {
       off: "A vinculação de apps de chat foi desligada. Recarregue para ver suas configurações como estão agora.",
