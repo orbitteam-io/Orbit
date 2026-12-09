@@ -34,7 +34,7 @@ let socket: WebSocket | null = null;
 let ping: ReturnType<typeof setInterval> | null = null;
 let retry: ReturnType<typeof setTimeout> | null = null;
 let retries = 0;
-/** Pages sent to the Second Brain, waiting for the server's answer. */
+/** Pages sent to My notes in the Handbook, waiting for the server's answer. */
 const keeps = new Map<string, (answer: { ok: boolean; error?: string }) => void>();
 const KEEP_MS = 15_000;
 /** One batch at a time per tab: a plan's commands never interleave with another's. */
@@ -290,7 +290,7 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   return true;
 });
 
-/** Sends a page to the Second Brain and waits for the server to keep it. */
+/** Sends a page to My notes in the Handbook and waits for the server to keep it. */
 async function keepPage(page: {
   url: string;
   title: string;

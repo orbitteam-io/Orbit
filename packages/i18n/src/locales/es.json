@@ -2136,8 +2136,6 @@
     "openComputer": "Abrir la computadora",
     "linkCopied": "Enlace copiado.",
     "saveToWiki": "Guardar en el manual",
-    "saveToBrain": "Guardar en el Cerebro",
-    "brainSaved": "Guardado en tu Cerebro",
     "pin": "Fijar mensaje",
     "unpin": "Dejar de fijar mensaje",
     "pinned": "Mensaje fijado.",
@@ -2455,8 +2453,6 @@
     "unshown": "No se pudo mostrar",
     "more": "Más",
     "moreWhat": {
-      "brain": "Todo lo que guardas, organizado solo",
-      "brainPersonal": "Todo lo que guardas, organizado solo",
       "waiting": "Todo lo que espera tu respuesta",
       "approvals": "Lo que los agentes te piden permitir",
       "proposals": "Lo que cambiaron los agentes, y por qué",
@@ -2594,7 +2590,6 @@
     "dashboards": "Telemetría",
     "skills": "Habilidades",
     "taskManager": "Puente de mando",
-    "brain": "Cerebro",
     "code": "Código",
     "calendar": "Calendario",
     "drive": "Archivos",
@@ -13184,6 +13179,8 @@
       "imported": "Importadas",
       "obsidian": "Obsidian",
       "github": "GitHub",
+      "notion": "Notion",
+      "google_docs": "Google Docs",
       "files": "Importada"
     },
     "blankPage": "Página en blanco",
@@ -13193,7 +13190,9 @@
     "from": {
       "obsidian": "De Obsidian",
       "github": "De GitHub",
-      "files": "Importada"
+      "files": "Importada",
+      "notion": "De Notion",
+      "google_docs": "De Google Docs"
     },
     "more": "Más acciones",
     "copyLink": "Copiar enlace",
@@ -13402,17 +13401,23 @@
       "text": "Elige de dónde vienen las notas.",
       "titleFrom": {
         "obsidian": "Importar desde Obsidian",
+        "notion": "Importar desde Notion",
+        "google_docs": "Importar desde Google Docs",
         "github": "Importar desde GitHub",
         "files": "Importar archivos"
       },
       "textFrom": {
         "obsidian": "Trae el vault entero: carpetas, etiquetas, alias y [[enlaces]] siguen funcionando aquí.",
         "github": "Las notas en Markdown del repositorio se convierten en páginas, con sus carpetas.",
-        "files": "Notas en Markdown de cualquier app: archivos .md, una carpeta o un .zip."
+        "files": "Notas en Markdown de cualquier app: archivos .md, una carpeta o un .zip.",
+        "notion": "Tu exportación de Notion se convierte en páginas, con sus carpetas.",
+        "google_docs": "Tus documentos se convierten en páginas: Word, HTML o un .zip de Takeout."
       },
       "from": "De dónde importar",
       "source": {
         "obsidian": "Obsidian",
+        "notion": "Notion",
+        "google_docs": "Google Docs",
         "github": "GitHub",
         "files": "Archivos"
       },
@@ -17202,36 +17207,36 @@
     }
   },
   "secondBrain": {
-    "title": "Cerebro",
-    "subtitle": "Guarda cualquier cosa. Se organiza solo y puedes preguntarle.",
-    "tabs": {
-      "notes": "Notas",
+    "nav": {
       "ask": "Preguntar",
-      "map": "Mapa",
-      "import": "Importar"
+      "notes": "Mis notas"
     },
     "capture": {
       "label": "Nueva nota",
       "placeholder": "Escribe una nota o pega un enlace…",
       "keep": "Guardar",
-      "saved": "Guardado en tu Cerebro",
-      "savedTeam": "Guardado en el Cerebro del equipo",
-      "tip": "Guarda mensajes con … y Guardar en el Cerebro, páginas con la extensión de Orbit y lo que sea desde el móvil con Compartir."
+      "saved": "Guardada en Mis notas",
+      "savedTeam": "Añadida a la Bandeja de entrada del Manual",
+      "onlyMine": "Solo tú lo ves",
+      "tip": "Solo tú lo ves, en Mis notas. Guarda mensajes con … y páginas con la extensión de Orbit.",
+      "tipTeam": "Se convierte en una página de la carpeta Bandeja de entrada del Manual, y los agentes la leen."
     },
     "scope": {
       "label": "Quién lo ve",
       "personal": "Solo yo",
       "team": "Equipo",
-      "all": "Todo",
-      "mine": "Solo mías",
       "teamBadge": "Equipo"
     },
-    "search": "Buscar en tus notas",
+    "notes": {
+      "title": "Mis notas",
+      "subtitle": "Lo que guardas para ti. Ningún agente lo lee hasta que lo conviertas en una página del Manual."
+    },
+    "search": "Buscar en mis notas",
     "filterTopic": "Sobre {{name}}",
     "clearTopic": "Mostrar todas las notas",
     "empty": {
-      "title": "Tu Cerebro está vacío",
-      "text": "Guarda tu primera nota arriba, o importa notas de Notion, Obsidian o Google Docs."
+      "title": "Aún no hay notas",
+      "text": "Guarda tu primera nota arriba. Cuando el equipo deba saberlo, conviértela en una página del Manual."
     },
     "noMatch": "Ninguna nota coincide.",
     "more": "Mostrar notas más antiguas",
@@ -17269,12 +17274,11 @@
       "cancel": "Cancelar",
       "delete": "Eliminar",
       "deleteTitle": "¿Eliminar esta nota?",
-      "deleteText": "Sale de tu Cerebro para siempre.",
+      "deleteText": "Desaparece para siempre.",
       "deleted": "Nota eliminada",
-      "moveTeam": "Compartir con el equipo",
-      "moveMine": "Dejar solo para mí",
-      "movedTeam": "Compartida con el equipo",
-      "movedMine": "Ahora solo tuya",
+      "makePage": "Convertir en página del Manual",
+      "madePage": "«{{title}}» ya es una página del Manual",
+      "privateHint": "Solo tú ves esta nota. Conviértela en una página del Manual para que el equipo y sus agentes la lean.",
       "openLink": "Abrir enlace",
       "openMessage": "Abrir la conversación",
       "titleLabel": "Título",
@@ -17286,21 +17290,20 @@
     },
     "topics": {
       "title": "Temas",
-      "empty": "Los temas, personas y proyectos aparecen aquí a medida que se organizan tus notas.",
-      "notes_one": "{{count}} nota",
-      "notes_many": "{{count}} notas",
-      "notes_other": "{{count}} notas",
-      "related": "Enlazado con"
+      "empty": "Los temas, personas y proyectos aparecen aquí a medida que se organizan tus notas."
     },
     "brief": {
       "label": "Resumen",
       "day": "Hoy",
       "week": "Esta semana",
       "rewrite": "Escribir de nuevo",
-      "empty": "Aún no hay nada guardado. Lo que guardes aparece aquí.",
+      "empty": "Nada nuevo todavía. Lo que guardes y lo que cambie en el Manual aparece aquí.",
       "newPlain_one": "Guardaste {{count}} nota:",
       "newPlain_many": "Guardaste {{count}} notas:",
       "newPlain_other": "Guardaste {{count}} notas:",
+      "pagesPlain_one": "Cambió {{count}} página del Manual:",
+      "pagesPlain_many": "Cambiaron {{count}} páginas del Manual:",
+      "pagesPlain_other": "Cambiaron {{count}} páginas del Manual:",
       "backPlain": "De tus notas:",
       "plainHint": "Enciende un ordenador con un plan de Claude o ChatGPT para recibirlo escrito.",
       "kinds": {
@@ -17310,59 +17313,30 @@
       }
     },
     "ask": {
-      "label": "Pregúntale a tu Cerebro",
-      "placeholder": "Pregunta lo que quieras sobre lo que guardaste…",
+      "label": "Pregunta al Manual",
+      "question": "Tu pregunta",
+      "placeholder": "Pregunta cualquier cosa que el equipo haya anotado…",
       "button": "Preguntar",
-      "thinking": "Leyendo tus notas…",
-      "sources": "De estas notas",
-      "none": "Ninguna nota habla de esto todavía. Guarda notas sobre ello y vuelve a preguntar.",
-      "noAi": "Ninguna IA puede responder ahora. Estas notas encajan con tu pregunta:",
-      "busy": "Todos los planes están ocupados ahora. Estas notas encajan con tu pregunta:",
-      "hint": "Responde solo con tus notas y las del equipo, y muestra dónde lo leyó.",
-      "cite": "Nota {{n}}"
-    },
-    "map": {
-      "label": "Mapa de tu Cerebro",
-      "empty": "El mapa se enciende a medida que tus notas se organizan en temas, personas y proyectos.",
-      "legend": "Cada estrella es un tema, una persona o un proyecto. Las líneas unen los que comparten tus notas.",
-      "open": "Ver sus notas"
+      "thinking": "Leyendo el Manual…",
+      "pages": "De estas páginas",
+      "sources": "De tus notas",
+      "none": "Nada en el Manual ni en tus notas habla de esto todavía.",
+      "noAi": "Ninguna IA puede responder ahora. Esto coincide con tu pregunta:",
+      "busy": "Todos los planes están ocupados ahora. Esto coincide con tu pregunta:",
+      "hint": "Responde solo con las páginas del Manual y tus notas, y muestra dónde lo leyó.",
+      "cite": "Fuente {{n}}"
     },
     "import": {
-      "title": "Importar notas",
-      "lead": "Trae tus notas de otra app. Cada archivo se vuelve una nota y se organiza solo.",
-      "source": {
-        "notion": "Notion",
-        "obsidian": "Obsidian",
-        "google_docs": "Google Docs",
-        "files": "Archivos"
-      },
       "how": {
         "notion": "En Notion, abre Configuración, elige Exportar todo el contenido en Markdown y CSV y elige el .zip aquí.",
-        "obsidian": "Elige la carpeta de tu bóveda, o un .zip de ella.",
-        "google_docs": "Descarga tus documentos como Word (.docx) o HTML, o un .zip de Google Takeout, y elígelos aquí.",
-        "files": "Archivos Markdown, de texto, HTML o Word, o un .zip de ellos."
+        "google_docs": "Descarga tus documentos como Word (.docx) o HTML, o un .zip de Google Takeout, y elígelos aquí."
       },
       "pickFiles": "Elegir archivos",
-      "pickFolder": "Elegir carpeta",
       "picked_one": "{{count}} archivo elegido",
       "picked_many": "{{count}} archivos elegidos",
       "picked_other": "{{count}} archivos elegidos",
       "start": "Importar",
-      "importing": "Importando…",
-      "done_one": "{{count}} nota importada",
-      "done_many": "{{count}} notas importadas",
-      "done_other": "{{count}} notas importadas",
-      "skipped_one": "{{count}} archivo no era una nota",
-      "skipped_many": "{{count}} archivos no eran notas",
-      "skipped_other": "{{count}} archivos no eran notas",
-      "past": "Tus importaciones",
-      "remove": "Eliminar importación",
-      "removeTitle": "¿Eliminar esta importación?",
-      "removeText_one": "Su {{count}} nota sale de tu Cerebro.",
-      "removeText_many": "Sus {{count}} notas salen de tu Cerebro.",
-      "removeText_other": "Sus {{count}} notas salen de tu Cerebro.",
-      "removed": "Importación eliminada",
-      "none": "Aún no has importado nada."
+      "importing": "Importando…"
     }
   },
   "errors": {
@@ -17376,7 +17350,8 @@
       "importEmpty": "No se encontraron notas en estos archivos.",
       "importTooLarge": "Estos archivos son demasiado grandes para importarlos de una vez. Impórtalos por partes.",
       "importBadZip": "Este .zip no se abre. Expórtalo de nuevo e inténtalo otra vez.",
-      "noAi": "La IA aún no puede responder aquí."
+      "noAi": "La IA aún no puede responder aquí.",
+      "handbookWriter": "Aquí no puedes añadir páginas al Manual. Guárdalo solo para ti."
     },
     "planMove": {
       "notPayer": "Solo la persona que paga el plan puede moverlo.",

@@ -6,6 +6,8 @@ import { cutText } from "../format";
 import { can, type Membership, requireActiveMembership } from "../organizations";
 import { enqueue } from "../outbox";
 
+import { requireHandbookWriter } from "./handbook";
+
 const { brainNotes, brainNoteTopics, brainTopics } = schema;
 
 /*
@@ -237,6 +239,7 @@ export async function captureNote(
   input: CaptureInput,
 ): Promise<BrainNoteView> {
   const membership = await requireActiveMembership(deps.db, userId, orgId);
+  if (input.scope === "team") await requireHandbookWriter(deps.db, userId, orgId);
   const row = await insertNote(deps.db, orgId, userId, input);
   await brainChanged(deps.pubsub, orgId, row.scope as BrainNoteScope, userId);
   return noteView(row, [], userId, membership, true);
@@ -338,6 +341,7 @@ export async function updateNote(
   if (patch.scope && patch.scope !== row.scope && row.ownerUserId !== userId) {
     throw new ForbiddenError("Only who kept this note moves it", "brain.not_yours");
   }
+  if (patch.scope === "team" && row.scope !== "team") await requireHandbookWriter(deps.db, userId, orgId);
   const body = patch.body === undefined ? row.body : cutText(patch.body.trim(), BRAIN_BODY_MAX);
   const url = patch.url === undefined ? row.url : cleanUrl(patch.url);
   const title = patch.title === undefined ? row.title : cutText(patch.title.trim(), BRAIN_TITLE_MAX);

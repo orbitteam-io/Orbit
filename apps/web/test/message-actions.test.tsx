@@ -99,7 +99,6 @@ describe("message action bars", () => {
       "Copiar link da mensagem",
       "Fixar mensagem",
       "Salvar no manual",
-      "Salvar no Cérebro",
     ]);
   });
 
@@ -306,7 +305,6 @@ describe("message action bars", () => {
         "Copiar link da mensagem",
         "Fixar mensagem",
         "Salvar no manual",
-        "Salvar no Cérebro",
       ]);
       expect(document.querySelector('article[data-message-id="m-1"]')?.getAttribute("data-menu-open")).toBe("true");
       await click(within(reactions).getByRole("menuitem", { name: "Adicionar reação" }));
@@ -336,7 +334,6 @@ describe("message action bars", () => {
         "Copiar link da mensagem",
         "Fixar mensagem",
         "Salvar no manual",
-        "Salvar no Cérebro",
       ]);
       await click(within(agent).getByRole("menuitem", { name: "Corrigir resposta" }));
       await settle(2);

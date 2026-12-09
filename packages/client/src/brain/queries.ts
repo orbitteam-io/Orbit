@@ -122,6 +122,21 @@ export const useDeleteNote = (orgId: string) => {
   });
 };
 
+/** "Make it a page": the note becomes a Handbook page; the Handbook's lists read it again. */
+export const useMakePage = (orgId: string) => {
+  const api = useApi();
+  const qc = useQueryClient();
+  const readBrain = useReadBrain(orgId);
+  return useMutation({
+    mutationFn: ({ noteId, folder }: { noteId: string; folder?: string }) => api.brain.makePage(orgId, noteId, folder),
+    onSuccess: async () => {
+      await readBrain();
+      await qc.invalidateQueries({ queryKey: keys.wiki(orgId) });
+    },
+    meta: { silent: true },
+  });
+};
+
 export const useAskBrain = (orgId: string) => {
   const api = useApi();
   return useMutation({
@@ -133,20 +148,30 @@ export const useAskBrain = (orgId: string) => {
 
 export const useImportNotes = (orgId: string) => {
   const api = useApi();
+  const qc = useQueryClient();
   const readBrain = useReadBrain(orgId);
   return useMutation({
     mutationFn: (input: BrainImportInput) => api.brain.importNotes(orgId, input),
-    onSuccess: readBrain,
+    // A team import is Handbook pages.
+    onSuccess: async () => {
+      await readBrain();
+      await qc.invalidateQueries({ queryKey: keys.wiki(orgId) });
+    },
     meta: { silent: true },
   });
 };
 
 export const useDeleteImport = (orgId: string) => {
   const api = useApi();
+  const qc = useQueryClient();
   const readBrain = useReadBrain(orgId);
   return useMutation({
     mutationFn: (importId: string) => api.brain.removeImport(orgId, importId),
-    onSuccess: readBrain,
+    // A team import is Handbook pages.
+    onSuccess: async () => {
+      await readBrain();
+      await qc.invalidateQueries({ queryKey: keys.wiki(orgId) });
+    },
     meta: { silent: true },
   });
 };

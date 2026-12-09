@@ -43,7 +43,7 @@ describe("the tools' order", () => {
 
   test("the setup dialog moves a tool one place in the whole order", () => {
     expect(moveSection(order, "issues", -1).slice(1, 4)).toEqual(["proposals", "issues", "threads"]);
-    expect(moveSection(order, "brain", 1)).toEqual(order);
+    expect(moveSection(order, "taskManager", 1)).toEqual(order);
   });
 });
 

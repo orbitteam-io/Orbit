@@ -5,6 +5,7 @@ import type { ContextDeps } from "../context/summaries";
 import { cutText } from "../format";
 import { fetchPublicDocument } from "../net-guard";
 import { untrustedBlock } from "../untrusted";
+import { publishNote } from "./handbook";
 import {
   BRAIN_BODY_MAX,
   BRAIN_TOPIC_KINDS,
@@ -131,7 +132,13 @@ async function defaultReadPage(url: string): Promise<string | null> {
   return null;
 }
 
-export type OrganizeResult = "organized" | "plain" | "gone";
+export type OrganizeResult = "organized" | "plain" | "gone" | "published";
+
+/** A team note, once organized as far as it goes, becomes a Handbook page (ADR 0310, addendum of 2026-12-09). */
+async function handOn(deps: OrganizeDeps, orgId: string, noteId: string, scope: BrainNoteScope, done: OrganizeResult) {
+  if (scope !== "team") return done;
+  return (await publishNote(deps, orgId, noteId)) ? "published" : done;
+}
 
 /** The `brain.organize` job: one note's summary and topics. Throws a retryable error when the plan is busy. */
 export async function organizeNote(
@@ -204,7 +211,7 @@ export async function organizeNote(
       .set({ organizeSkipped: "none", organizedAt: null })
       .where(eq(brainNotes.id, note.id));
     await brainChanged(deps.pubsub, note.orgId, scope, note.ownerUserId);
-    return "plain";
+    return handOn(deps, note.orgId, note.id, scope, "plain");
   }
   const topics = (answer.topics ?? [])
     .filter(
@@ -230,7 +237,7 @@ export async function organizeNote(
       .where(eq(brainNotes.id, note.id));
   });
   await brainChanged(deps.pubsub, note.orgId, scope, note.ownerUserId);
-  return "organized";
+  return handOn(deps, note.orgId, note.id, scope, "organized");
 }
 
 const hostOf = (url: string) => {

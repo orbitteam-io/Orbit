@@ -1131,7 +1131,7 @@ export interface WikiImportNote {
 }
 
 /** Where an import's notes came from: an Obsidian vault, a GitHub link, or Markdown files. */
-export const WIKI_IMPORT_SOURCES = ["obsidian", "github", "files"] as const;
+export const WIKI_IMPORT_SOURCES = ["obsidian", "github", "files", "notion", "google_docs"] as const;
 
 export interface WikiImportInput {
   source: { type: (typeof WIKI_IMPORT_SOURCES)[number]; name: string };
@@ -1159,6 +1159,8 @@ const SOURCE_NAME: Record<WikiImportInput["source"]["type"], string> = {
   obsidian: "Obsidian",
   github: "GitHub",
   files: "Markdown",
+  notion: "Notion",
+  google_docs: "Google Docs",
 };
 
 /**

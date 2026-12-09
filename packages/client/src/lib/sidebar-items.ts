@@ -15,7 +15,6 @@ export const SIDEBAR_ITEMS: readonly SidebarItem[] = [
   "dashboards",
   "code",
   "taskManager",
-  "brain",
 ];
 
 /** Where each tool goes for someone who never moved it. */
@@ -36,8 +35,6 @@ export const SIDEBAR_DEFAULTS: Record<SidebarItem, SidebarPlace> = {
   taskManager: "more",
   // Code sessions (ADR 0215): in More, and only where it has anything (`offersCode`).
   code: "more",
-  // The Second Brain (ADR 0310): in More, where anyone moves it into sight.
-  brain: "more",
 };
 
 /**
@@ -62,8 +59,6 @@ export const PERSONAL_SIDEBAR_DEFAULTS: Record<SidebarItem, SidebarPlace> = {
   taskManager: "more",
   // Code sessions (ADR 0215): in More, and only where it has anything (`offersCode`).
   code: "more",
-  // The Second Brain (ADR 0310): in More, where anyone moves it into sight.
-  brain: "more",
 };
 
 /** Where each tool goes by default in a workspace of this mode (`personal`: ADR 0159). */
@@ -87,7 +82,6 @@ export const PERSONAL_SIDEBAR_ITEMS: readonly SidebarItem[] = [
   "dashboards",
   "code",
   "taskManager",
-  "brain",
 ];
 
 /** The tools' default order in a workspace of this mode: the list's and More's. */

@@ -253,7 +253,6 @@ test("the tools' order: each person's own, per workspace, every tool once, besid
     "dashboards",
     "code",
     "taskManager",
-    "brain",
   ];
   const saved = await put({ order: driveFirst });
   expect(saved.status).toBe(200);

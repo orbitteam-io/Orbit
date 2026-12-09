@@ -373,9 +373,10 @@
       "skills.agentTab.expert.more",
       "skills.agentTab.expert.field.marketing",
       "secondBrain.noteKind.link",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "es": [
       "look.accessories.halo",
@@ -696,9 +697,10 @@
       "skills.agentTab.expert.more",
       "skills.agentTab.expert.field.marketing",
       "skills.agentTab.expert.field.personal",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "fr": [
       "approval.edit.field.message",
@@ -1255,14 +1257,14 @@
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
       "skills.agentTab.expert.field.marketing",
-      "secondBrain.tabs.notes",
       "secondBrain.noteKind.note",
       "secondBrain.noteKind.message",
       "secondBrain.note.bodyLabel",
       "secondBrain.ask.cite",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "de": [
       "approval.edit.field.body",
@@ -1816,9 +1818,10 @@
       "secondBrain.scope.teamBadge",
       "secondBrain.kind.person",
       "secondBrain.noteKind.link",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "it": [
       "connectors.browser.computer",
@@ -2253,9 +2256,10 @@
       "secondBrain.noteKind.link",
       "secondBrain.noteKind.file",
       "secondBrain.noteKind.email",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "nl": [
       "connectors.browser.computer",
@@ -2976,9 +2980,10 @@
       "secondBrain.scope.teamBadge",
       "secondBrain.kind.project",
       "secondBrain.noteKind.link",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "ja": [
       "newAgentCard.names.agenda",
@@ -3181,8 +3186,10 @@
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
       "sidebarDms.agentTag",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "ko": [
       "newAgentCard.names.agenda",
@@ -3378,9 +3385,10 @@
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
       "sidebarDms.agentTag",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "zh-Hans": [
       "newAgentCard.names.agenda",
@@ -3565,8 +3573,10 @@
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
       "sidebarDms.agentTag",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "id": [
       "approval.edit.start",
@@ -3944,9 +3954,10 @@
       "secondBrain.noteKind.file",
       "secondBrain.noteKind.email",
       "secondBrain.note.edit",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "tr": [
       "newAgentCard.names.agenda",
@@ -4179,9 +4190,10 @@
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
       "portrait.options.mouth.open",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "pl": [
       "settings.station.agents",
@@ -4551,11 +4563,11 @@
       "look.worlds.ocean",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.field.marketing",
-      "secondBrain.tabs.import",
       "secondBrain.noteKind.link",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ],
     "ru": [
       "newAgentCard.names.agenda",
@@ -4754,9 +4766,10 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "secondBrain.import.source.notion",
-      "secondBrain.import.source.obsidian",
-      "secondBrain.import.source.google_docs"
+      "wiki.legend.notion",
+      "wiki.legend.google_docs",
+      "wiki.import.source.notion",
+      "wiki.import.source.google_docs"
     ]
   },
   "mobile-base": {

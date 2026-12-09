@@ -9,11 +9,11 @@ let state: PanelState | null = null;
 let current: chrome.tabs.Tab | null = null;
 let editing = false;
 let note: string | null = null;
-/** The page just kept in the Second Brain, and whether one is on its way. */
+/** The page just kept in My notes in the Handbook, and whether one is on its way. */
 let keptUrl: string | null = null;
 let keeping = false;
 
-/** "Save to Brain": the current page in the person's Second Brain (ADR 0310 §2). */
+/** "Save to My notes": the current page in the person's My notes (ADR 0310 §2). */
 async function keep(url: string, title: string) {
   keeping = true;
   render();

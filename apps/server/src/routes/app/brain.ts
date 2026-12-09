@@ -26,6 +26,7 @@ import {
   listNotes,
   listTopics,
   MisconfiguredError,
+  makePage,
   updateNote,
   ValidationError,
 } from "@cyryx-orbit/engine";
@@ -83,9 +84,14 @@ const Graph = z
   })
   .openapi("BrainGraph");
 
+const PageSource = z
+  .object({ slug: z.string(), title: z.string(), folder: z.string(), excerpt: z.string(), updatedAt: z.string() })
+  .openapi("BrainPageSource");
+
 const Answer = z
   .object({
     answer: z.string().nullable(),
+    pages: z.array(PageSource),
     sources: z.array(Note),
     used: z.array(z.number()),
     reason: z.enum(["no_ai", "busy", "nothing"]).nullable(),
@@ -101,6 +107,7 @@ const Brief = z
         text: z.string(),
         kind: z.enum(["new", "back", "next"]),
         notes: z.array(z.object({ id: z.string(), title: z.string() })),
+        pages: z.array(z.object({ slug: z.string(), title: z.string() })),
       }),
     ),
     via: z.enum(["ai", "plain"]),
@@ -145,7 +152,17 @@ const IMPORT_REQUEST_MAX = BRAIN_IMPORT_MAX_BYTES + 1024 * 1024;
 export function brainRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
-  const brainDeps = { db: deps.db, pubsub: deps.adapters.pubsub };
+  // The Handbook is where team notes and imports land (ADR 0310, addendum of 2026-12-09), searched like its own pages.
+  const wiki = {
+    db: deps.db,
+    pubsub: deps.adapters.pubsub,
+    search: {
+      db: deps.db,
+      search: deps.adapters.search,
+      gateway: { embed: deps.extras?.embed ?? (async () => null) },
+    },
+  };
+  const brainDeps = { db: deps.db, pubsub: deps.adapters.pubsub, wiki };
   const contextDeps = () => {
     const context = deps.extras?.context;
     if (!context) throw new MisconfiguredError("The AI isn't set up on this server", "brain.no_ai");
@@ -314,7 +331,7 @@ export function brainRoutes(deps: AppDeps) {
       path: "/organizations/{orgId}/brain/ask",
       tags,
       security,
-      summary: "Ask my brain: an answer from my notes and the team's, with its sources",
+      summary: "Ask: an answer from the Handbook and my notes, with its sources",
       request: {
         params: OrgParams,
         body: body(z.object({ question: z.string().min(1).max(BRAIN_QUESTION_MAX), scope: Scope.optional() })),
@@ -323,7 +340,7 @@ export function brainRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId } = c.req.valid("param");
-      return c.json(await askBrain(contextDeps(), c.get("user").id, orgId, c.req.valid("json")), 200);
+      return c.json(await askBrain({ ...contextDeps(), wiki }, c.get("user").id, orgId, c.req.valid("json")), 200);
     },
   );
 
@@ -363,6 +380,22 @@ export function brainRoutes(deps: AppDeps) {
       const { orgId } = c.req.valid("param");
       const input = c.req.valid("json");
       return c.json(await getBrief(contextDeps(), c.get("user").id, orgId, { ...input, refresh: true }), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/brain/notes/{noteId}/page",
+      tags,
+      security,
+      summary: "Make one of my notes a Handbook page (the note becomes the page)",
+      request: { params: NoteParams, body: body(z.object({ folder: z.string().max(200).optional() })) },
+      responses: { 201: json(z.object({ slug: z.string(), title: z.string() }).openapi("BrainPage")), ...errors },
+    }),
+    async (c) => {
+      const { orgId, noteId } = c.req.valid("param");
+      return c.json(await makePage(brainDeps, c.get("user").id, orgId, noteId, c.req.valid("json").folder), 201);
     },
   );
 

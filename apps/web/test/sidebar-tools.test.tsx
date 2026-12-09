@@ -117,7 +117,6 @@ describe("the tools on top", () => {
       "Skills",
       "Telemetria",
       "Ponte de comando",
-      "Cérebro",
     ]);
     expect(
       within(more)
@@ -293,7 +292,6 @@ describe("the tools on top", () => {
       "Skills",
       "Telemetria",
       "Ponte de comando",
-      "Cérebro",
     ]);
   });
 
@@ -376,7 +374,6 @@ describe("the tools on top", () => {
           "dashboards",
           "code",
           "taskManager",
-          "brain",
         ],
       ]);
       expect(tool("Arquivos").getAttribute("aria-keyshortcuts")).toBe("Alt+Shift+ArrowUp Alt+Shift+ArrowDown");
@@ -420,7 +417,6 @@ describe("the tools on top", () => {
         "dashboards",
         "code",
         "taskManager",
-        "brain",
       ]);
     });
 

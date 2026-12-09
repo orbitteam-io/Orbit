@@ -74,7 +74,13 @@ const lower = (s: string) => s.toLowerCase();
 const decoder = new TextDecoder();
 
 /** An import's name when what was read has none of its own. */
-const FALLBACK_NAME: Record<WikiImportSource, string> = { obsidian: "Obsidian", github: "GitHub", files: "Markdown" };
+const FALLBACK_NAME: Record<WikiImportSource, string> = {
+  obsidian: "Obsidian",
+  github: "GitHub",
+  files: "Markdown",
+  notion: "Notion",
+  google_docs: "Google Docs",
+};
 
 export class VaultError extends Error {
   constructor(readonly code: "empty" | "too_big" | "unreadable") {

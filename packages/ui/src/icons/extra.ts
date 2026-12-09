@@ -738,13 +738,6 @@ export const extraIcons = {
   triangle: [["path", { d: "M10 4.25 16.5 15.5h-13z" }]],
   /** A star. */
   star: [["path", { d: "m10 3.5 1.95 4.05 4.45.55-3.3 3.05.88 4.4L10 13.35l-3.98 2.2.88-4.4-3.3-3.05 4.45-.55z" }]],
-  /** The Second Brain (ADR 0310): three stars of a constellation and the lines between them. */
-  constellation: [
-    ["circle", { cx: "5", cy: "6", r: "1.7" }],
-    ["circle", { cx: "15", cy: "4.5", r: "1.7" }],
-    ["circle", { cx: "11", cy: "15", r: "2.2" }],
-    ["path", { d: "M6.6 6 13.3 4.8M5.8 7.5l3.9 5.8M14.5 6.1l-2.6 6.9" }],
-  ],
   /** A line with no heads. */
   line: [["path", { d: "M4.5 15.5 15.5 4.5" }]],
   /** An arrow with a head at each end. */

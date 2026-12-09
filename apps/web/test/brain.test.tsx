@@ -18,58 +18,82 @@ const type = async (el: Element, value: string) => {
   await settle(1);
 };
 const notes = () => document.querySelector(".brain__list") as HTMLElement;
-const open = async (tab?: string) => {
+const open = async (view?: "ask" | "notes") => {
   const state = seedState();
   const api = createFakeApi(state);
-  await renderApp(`/org/${ORG_ID}/brain${tab ? `?tab=${tab}` : ""}`, { api });
+  const r = await renderApp(`/org/${ORG_ID}/wiki${view ? `?view=${view}` : ""}`, { api });
   await settle(8);
-  return { state };
+  return { state, api, router: r.router };
 };
+const created = (state: ReturnType<typeof seedState>) =>
+  state.calls.filter((c) => c.method === "wiki.create").map((c) => c.args[1] as { title: string; folder?: string });
 
-describe("Second Brain (ADR 0310)", () => {
-  test("lists what was kept, with its topics, and keeps a new note", async () => {
+describe("The Handbook as the second brain (ADR 0310, addendum of 2026-12-09)", () => {
+  test("the home keeps a note only for me, and shows the brief with the pages that changed", async () => {
     const { state } = await open();
-    expect(screen().getByRole("heading", { name: "Cérebro", level: 1 })).toBeTruthy();
-    expect(within(notes()).getByText("Pricing call with Ana")).toBeTruthy();
-    const topics = screen().getByRole("complementary", { name: "Assuntos" });
-    expect(within(topics).getByRole("button", { name: "Launch 2" })).toBeTruthy();
-    const box = screen().getByRole("textbox", { name: "Nova nota" });
-    await type(box, "Call the bank about the card #finance");
+    const brief = screen().getByRole("region", { name: "Resumo" });
+    expect(within(brief).getByRole("link", { name: /Visão geral/ })).toBeTruthy();
+    await type(screen().getByRole("textbox", { name: "Nova nota" }), "Call the bank about the card #finance");
     await click(screen().getByRole("button", { name: "Guardar" }));
     expect(state.calls.some((c) => c.method === "brain.capture")).toBe(true);
-    expect(within(notes()).getAllByText("Call the bank about the card #finance").length).toBeGreaterThan(0);
+    expect(created(state)).toEqual([]);
   });
 
-  test("a topic filters the notes and can be cleared", async () => {
-    await open();
+  test("a note for the team becomes a page in the Inbox, which the agents read", async () => {
+    const { state } = await open();
+    await type(screen().getByRole("textbox", { name: "Nova nota" }), "Refunds within 30 days #support");
+    await click(screen().getByRole("radio", { name: "Equipe" }));
+    expect(screen().getByText(/os agentes leem/)).toBeTruthy();
+    await click(screen().getByRole("button", { name: "Guardar" }));
+    expect(created(state)).toEqual([
+      expect.objectContaining({ title: "Refunds within 30 days #support", folder: "Inbox" }),
+    ]);
+  });
+
+  test("My notes lists what I kept, filters by topic and makes a note a Handbook page", async () => {
+    const { state, router } = await open("notes");
+    expect(screen().getByRole("heading", { name: "Minhas notas", level: 1 })).toBeTruthy();
     const topics = screen().getByRole("complementary", { name: "Assuntos" });
     await click(within(topics).getByRole("button", { name: /Ana/ }));
     expect(screen().getByText("Sobre Ana")).toBeTruthy();
     expect(within(notes()).queryByText("How to write a launch post")).toBeNull();
     await click(screen().getByRole("button", { name: "Mostrar todas as notas" }));
-    expect(within(notes()).getByText("How to write a launch post")).toBeTruthy();
+    await click(within(notes()).getByText("How to write a launch post"));
+    const dialog = screen().getByRole("dialog");
+    await click(within(dialog).getByRole("button", { name: "Transformar em página do Manual" }));
+    expect(created(state)).toEqual([expect.objectContaining({ title: "How to write a launch post", folder: "Inbox" })]);
+    await settle(4);
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/wiki/how-to-write-a-launch-post`);
   });
 
-  test("asks the brain and opens a cited note", async () => {
-    await open("ask");
-    await type(screen().getByRole("textbox", { name: /Pergunte ao seu Cérebro/ }), "What did Ana want for pricing?");
+  test("Ask answers from the Handbook's pages first, then my notes, and a cite opens its page", async () => {
+    const { router } = await open("ask");
+    const form = document.querySelector(".brain__ask") as HTMLElement;
+    await type(within(form).getByRole("textbox", { name: "Sua pergunta" }), "How does the deploy and pricing work?");
+    await click(within(form).getByRole("button", { name: "Perguntar" }));
+    expect(screen().getByText("Destas páginas")).toBeTruthy();
+    expect(screen().getByText("Das suas notas")).toBeTruthy();
+    await click(screen().getByRole("button", { name: "Fonte 1" }));
+    await settle(4);
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/wiki/deploy`);
+  });
+
+  test("the Handbook's rows open Ask and My notes", async () => {
+    await open();
     await click(screen().getByRole("button", { name: "Perguntar" }));
-    const cite = screen().getByRole("button", { name: "Nota 1" });
-    await click(cite);
-    expect(screen().getByRole("dialog")).toBeTruthy();
+    expect(screen().getByRole("heading", { name: "Pergunte ao Manual", level: 1 })).toBeTruthy();
+    await click(screen().getByRole("button", { name: "Minhas notas" }));
+    expect(screen().getByRole("heading", { name: "Minhas notas", level: 1 })).toBeTruthy();
   });
 
-  test("the map shows each topic as a star that opens its notes", async () => {
-    await open("map");
-    const star = screen().getByRole("button", { name: /^Launch, Projeto/ });
-    await click(star);
-    expect(screen().getByText("Sobre Launch")).toBeTruthy();
-  });
-
-  test("import offers the four sources", async () => {
-    await open("import");
-    for (const name of ["Notion", "Obsidian", "Google Docs", "Arquivos"])
-      expect(screen().getByRole("radio", { name: new RegExp(name) })).toBeTruthy();
-    expect(screen().getByText("Nada importado ainda.")).toBeTruthy();
+  test("the Handbook's import offers Notion and Google Docs", async () => {
+    await open();
+    const [importButton] = screen().getAllByRole("button", { name: /^Importar$/ });
+    if (!importButton) throw new Error("no import button");
+    await click(importButton);
+    const dialog = screen().getByRole("dialog", { name: "Importar para o manual" });
+    expect(within(dialog).getByRole("button", { name: "Notion" })).toBeTruthy();
+    await click(within(dialog).getByRole("button", { name: "Google Docs" }));
+    expect(within(dialog).getByText(/Google Takeout/)).toBeTruthy();
   });
 });

@@ -1990,8 +1990,6 @@
     "openComputer": "コンピューターを開く",
     "linkCopied": "リンクをコピーしました。",
     "saveToWiki": "ハンドブックに保存",
-    "saveToBrain": "ブレインに保存",
-    "brainSaved": "ブレインに保存しました",
     "pin": "メッセージをピン留め",
     "unpin": "ピン留めを外す",
     "pinned": "メッセージをピン留めしました。",
@@ -2309,8 +2307,6 @@
     "unshown": "表示できませんでした",
     "more": "その他",
     "moreWhat": {
-      "brain": "残したものすべてが、ひとりでに整理されます",
-      "brainPersonal": "残したものすべてが、ひとりでに整理されます",
       "waiting": "あなたの返事を待っているものすべて",
       "approvals": "エージェントからの許可のお願い",
       "proposals": "エージェントが変えたことと、その理由",
@@ -2444,7 +2440,6 @@
     "dashboards": "テレメトリー",
     "skills": "スキル",
     "taskManager": "フライトデッキ",
-    "brain": "ブレイン",
     "code": "コード",
     "calendar": "カレンダー",
     "drive": "ファイル",
@@ -12267,6 +12262,8 @@
       "imported": "インポート済み",
       "obsidian": "Obsidian",
       "github": "GitHub",
+      "notion": "Notion",
+      "google_docs": "Google Docs",
       "files": "インポート済み"
     },
     "blankPage": "空白のページ",
@@ -12276,7 +12273,9 @@
     "from": {
       "obsidian": "Obsidianから",
       "github": "GitHubから",
-      "files": "インポート済み"
+      "files": "インポート済み",
+      "notion": "Notionから",
+      "google_docs": "Google Docsから"
     },
     "more": "その他のアクション",
     "copyLink": "リンクをコピー",
@@ -12463,17 +12462,23 @@
       "text": "ノートの取り込み元を選んでください。",
       "titleFrom": {
         "obsidian": "Obsidianからインポート",
+        "notion": "Notionからインポート",
+        "google_docs": "Google Docsからインポート",
         "github": "GitHubからインポート",
         "files": "ファイルをインポート"
       },
       "textFrom": {
         "obsidian": "Vault全体を取り込めます。フォルダ、タグ、エイリアス、[[リンク]]はここでもそのまま使えます。",
         "github": "リポジトリのMarkdownノートが、フォルダ構成のままページになります。",
-        "files": "どのアプリのMarkdownノートでも取り込めます。.mdファイル、フォルダ、.zipに対応しています。"
+        "files": "どのアプリのMarkdownノートでも取り込めます。.mdファイル、フォルダ、.zipに対応しています。",
+        "notion": "Notionのエクスポートがフォルダごとページになります。",
+        "google_docs": "ドキュメントがページになります：Word、HTML、またはTakeoutの.zip。"
       },
       "from": "インポート元",
       "source": {
         "obsidian": "Obsidian",
+        "notion": "Notion",
+        "google_docs": "Google Docs",
         "github": "GitHub",
         "files": "ファイル"
       },
@@ -16058,36 +16063,36 @@
     }
   },
   "secondBrain": {
-    "title": "ブレイン",
-    "subtitle": "何でも残せます。ひとりでに整理され、質問もできます。",
-    "tabs": {
-      "notes": "メモ",
-      "ask": "質問",
-      "map": "マップ",
-      "import": "インポート"
+    "nav": {
+      "ask": "質問する",
+      "notes": "マイメモ"
     },
     "capture": {
       "label": "新しいメモ",
       "placeholder": "メモを書くかリンクを貼り付け…",
       "keep": "残す",
-      "saved": "ブレインに残しました",
-      "savedTeam": "チームのブレインに残しました",
-      "tip": "メッセージは … から「ブレインに保存」、ページは Orbit 拡張機能、スマホからは共有で何でも残せます。"
+      "saved": "マイメモに残しました",
+      "savedTeam": "ハンドブックの受信箱に追加しました",
+      "onlyMine": "あなただけに表示",
+      "tip": "あなただけに表示され、マイメモに入ります。メッセージは … から、ページはOrbit拡張機能で保存できます。",
+      "tipTeam": "ハンドブックの受信箱フォルダのページになり、エージェントが読みます。"
     },
     "scope": {
       "label": "見える人",
       "personal": "自分だけ",
       "team": "チーム",
-      "all": "すべて",
-      "mine": "自分のみ",
       "teamBadge": "チーム"
     },
-    "search": "メモを検索",
+    "notes": {
+      "title": "マイメモ",
+      "subtitle": "自分のために残したもの。ハンドブックのページにするまで、どのエージェントも読みません。"
+    },
+    "search": "マイメモを検索",
     "filterTopic": "{{name}} について",
     "clearTopic": "すべてのメモを表示",
     "empty": {
-      "title": "ブレインは空です",
-      "text": "上で最初のメモを残すか、Notion、Obsidian、Google ドキュメントからインポートしましょう。"
+      "title": "まだメモはありません",
+      "text": "上で最初のメモを残しましょう。チームが知るべきことは、ハンドブックのページにしましょう。"
     },
     "noMatch": "一致するメモはありません。",
     "more": "古いメモを表示",
@@ -16125,12 +16130,11 @@
       "cancel": "キャンセル",
       "delete": "削除",
       "deleteTitle": "このメモを削除しますか？",
-      "deleteText": "ブレインから完全に消えます。",
+      "deleteText": "完全に削除されます。",
       "deleted": "メモを削除しました",
-      "moveTeam": "チームと共有",
-      "moveMine": "自分だけにする",
-      "movedTeam": "チームと共有しました",
-      "movedMine": "自分だけのメモになりました",
+      "makePage": "ハンドブックのページにする",
+      "madePage": "「{{title}}」がハンドブックのページになりました",
+      "privateHint": "このメモはあなただけに表示されます。チームとエージェントが読めるよう、ハンドブックのページにしましょう。",
       "openLink": "リンクを開く",
       "openMessage": "会話を開く",
       "titleLabel": "タイトル",
@@ -16142,17 +16146,16 @@
     },
     "topics": {
       "title": "トピック",
-      "empty": "メモが整理されると、トピック、人物、プロジェクトがここに表示されます。",
-      "notes_other": "メモ {{count}} 件",
-      "related": "つながり"
+      "empty": "メモが整理されると、トピック、人物、プロジェクトがここに表示されます。"
     },
     "brief": {
       "label": "まとめ",
       "day": "今日",
       "week": "今週",
       "rewrite": "書き直す",
-      "empty": "まだ何もありません。残したものがここに表示されます。",
+      "empty": "まだ新しいものはありません。残したものとハンドブックの変更がここに表示されます。",
       "newPlain_other": "{{count}} 件のメモを残しました:",
+      "pagesPlain_other": "ハンドブックのページが {{count}} 件変わりました:",
       "backPlain": "あなたのメモから:",
       "plainHint": "Claude または ChatGPT のプランがあるコンピューターをオンにすると、文章で届きます。",
       "kinds": {
@@ -16162,51 +16165,28 @@
       }
     },
     "ask": {
-      "label": "ブレインに質問",
-      "placeholder": "残したことについて何でも質問…",
+      "label": "ハンドブックに質問",
+      "question": "あなたの質問",
+      "placeholder": "チームが書き留めたことを何でも質問…",
       "button": "質問",
-      "thinking": "メモを読んでいます…",
-      "sources": "参照したメモ",
-      "none": "まだこれについてのメモはありません。メモを残してから、もう一度質問してください。",
-      "noAi": "今は AI が回答できません。質問に合うメモはこちら:",
-      "busy": "今はすべてのプランが混み合っています。質問に合うメモはこちら:",
-      "hint": "あなたとチームのメモだけから回答し、どこで読んだかを示します。",
-      "cite": "メモ {{n}}"
-    },
-    "map": {
-      "label": "ブレインのマップ",
-      "empty": "メモがトピック、人物、プロジェクトに整理されると、マップが輝きます。",
-      "legend": "星はそれぞれトピック、人物、プロジェクトです。線はメモで共通するものをつなぎます。",
-      "open": "メモを表示"
+      "thinking": "ハンドブックを読んでいます…",
+      "pages": "これらのページから",
+      "sources": "あなたのメモから",
+      "none": "ハンドブックにもメモにも、まだこれについての記述はありません。",
+      "noAi": "今はどのAIも回答できません。質問に合うもの:",
+      "busy": "今はすべてのプランが使用中です。質問に合うもの:",
+      "hint": "ハンドブックのページとあなたのメモだけから答え、どこで読んだかを示します。",
+      "cite": "出典 {{n}}"
     },
     "import": {
-      "title": "メモをインポート",
-      "lead": "ほかのアプリからメモを持ち込めます。ファイルごとにメモになり、ひとりでに整理されます。",
-      "source": {
-        "notion": "Notion",
-        "obsidian": "Obsidian",
-        "google_docs": "Google ドキュメント",
-        "files": "ファイル"
-      },
       "how": {
         "notion": "Notion で設定を開き、すべてのコンテンツを Markdown と CSV でエクスポートを選んで、ここで .zip を選びます。",
-        "obsidian": "Vault のフォルダ、またはその .zip を選びます。",
-        "google_docs": "ドキュメントを Word (.docx) か HTML、または Google Takeout の .zip でダウンロードし、ここで選びます。",
-        "files": "Markdown、テキスト、HTML、Word のファイル、またはそれらの .zip。"
+        "google_docs": "ドキュメントを Word (.docx) か HTML、または Google Takeout の .zip でダウンロードし、ここで選びます。"
       },
       "pickFiles": "ファイルを選ぶ",
-      "pickFolder": "フォルダを選ぶ",
       "picked_other": "{{count}} 件のファイルを選択",
       "start": "インポート",
-      "importing": "インポート中…",
-      "done_other": "{{count}} 件のメモをインポートしました",
-      "skipped_other": "{{count}} 件のファイルはメモではありませんでした",
-      "past": "インポート履歴",
-      "remove": "インポートを削除",
-      "removeTitle": "このインポートを削除しますか？",
-      "removeText_other": "{{count}} 件のメモがブレインから消えます。",
-      "removed": "インポートを削除しました",
-      "none": "まだインポートはありません。"
+      "importing": "インポート中…"
     }
   },
   "errors": {
@@ -16220,7 +16200,8 @@
       "importEmpty": "これらのファイルにメモが見つかりませんでした。",
       "importTooLarge": "一度にインポートするにはファイルが大きすぎます。分けてインポートしてください。",
       "importBadZip": "この .zip は開けません。もう一度エクスポートしてやり直してください。",
-      "noAi": "ここではまだ AI が回答できません。"
+      "noAi": "ここではまだ AI が回答できません。",
+      "handbookWriter": "ここではハンドブックにページを追加できません。自分だけのメモとして残してください。"
     },
     "planMove": {
       "notPayer": "プランを移せるのは支払っている人だけです。",

@@ -2062,8 +2062,6 @@
     "openComputer": "Bilgisayarı aç",
     "linkCopied": "Bağlantı kopyalandı.",
     "saveToWiki": "El kitabına kaydet",
-    "saveToBrain": "Beyne kaydet",
-    "brainSaved": "Beynine kaydedildi",
     "pin": "Mesajı sabitle",
     "unpin": "Mesajın sabitlemesini kaldır",
     "pinned": "Mesaj sabitlendi.",
@@ -2381,8 +2379,6 @@
     "unshown": "Gösterilemedi",
     "more": "Daha fazla",
     "moreWhat": {
-      "brain": "Sakladığın her şey kendiliğinden düzenlenir",
-      "brainPersonal": "Sakladığın her şey kendiliğinden düzenlenir",
       "waiting": "Yanıtınızı bekleyen her şey",
       "approvals": "Ajanların sizden izin istedikleri",
       "proposals": "Ajanların değiştirdikleri ve nedenleri",
@@ -2518,7 +2514,6 @@
     "dashboards": "Telemetri",
     "skills": "Beceriler",
     "taskManager": "Kumanda köprüsü",
-    "brain": "Beyin",
     "code": "Kod",
     "calendar": "Takvim",
     "drive": "Dosyalar",
@@ -12707,6 +12702,8 @@
       "imported": "İçe aktarılanlar",
       "obsidian": "Obsidian",
       "github": "GitHub",
+      "notion": "Notion",
+      "google_docs": "Google Docs",
       "files": "İçe aktarıldı"
     },
     "blankPage": "Boş sayfa",
@@ -12716,7 +12713,9 @@
     "from": {
       "obsidian": "Obsidian'dan",
       "github": "GitHub'dan",
-      "files": "İçe aktarıldı"
+      "files": "İçe aktarıldı",
+      "notion": "Notion'dan",
+      "google_docs": "Google Docs'tan"
     },
     "more": "Diğer eylemler",
     "copyLink": "Bağlantıyı kopyala",
@@ -12921,17 +12920,23 @@
       "text": "Notların nereden geleceğini seçin.",
       "titleFrom": {
         "obsidian": "Obsidian'dan içe aktar",
+        "notion": "Notion'dan içe aktar",
+        "google_docs": "Google Docs'tan içe aktar",
         "github": "GitHub'dan içe aktar",
         "files": "Dosyaları içe aktar"
       },
       "textFrom": {
         "obsidian": "Kasanın tamamını getirin: klasörler, etiketler, takma adlar ve [[bağlantılar]] burada da çalışmaya devam eder.",
         "github": "Depodaki Markdown notları, klasörleriyle birlikte sayfaya dönüşür.",
-        "files": "Herhangi bir uygulamadan Markdown notları: .md dosyaları, bir klasör ya da bir .zip."
+        "files": "Herhangi bir uygulamadan Markdown notları: .md dosyaları, bir klasör ya da bir .zip.",
+        "notion": "Notion dışa aktarımın, klasörleriyle birlikte sayfalara dönüşür.",
+        "google_docs": "Belgelerin sayfalara dönüşür: Word, HTML veya bir Takeout .zip'i."
       },
       "from": "Nereden içe aktarılsın",
       "source": {
         "obsidian": "Obsidian",
+        "notion": "Notion",
+        "google_docs": "Google Docs",
         "github": "GitHub",
         "files": "Dosyalar"
       },
@@ -16620,36 +16625,36 @@
     }
   },
   "secondBrain": {
-    "title": "Beyin",
-    "subtitle": "Her şeyi sakla. Kendini düzenler ve ona soru sorabilirsin.",
-    "tabs": {
-      "notes": "Notlar",
+    "nav": {
       "ask": "Sor",
-      "map": "Harita",
-      "import": "İçe aktar"
+      "notes": "Notlarım"
     },
     "capture": {
       "label": "Yeni not",
       "placeholder": "Bir not yaz ya da bağlantı yapıştır…",
       "keep": "Sakla",
-      "saved": "Beynine saklandı",
-      "savedTeam": "Ekibin beynine saklandı",
-      "tip": "Mesajları … ve Beyne kaydet ile, sayfaları Orbit eklentisiyle, telefondan her şeyi Paylaş ile sakla."
+      "saved": "Notlarım'da saklandı",
+      "savedTeam": "El kitabının Gelen kutusuna eklendi",
+      "onlyMine": "Yalnızca sen görürsün",
+      "tip": "Yalnızca sen görürsün, Notlarım'da. Mesajları … ile, sayfaları Orbit uzantısıyla kaydet.",
+      "tipTeam": "El kitabının Gelen kutusu klasöründe bir sayfa olur ve ajanlar onu okur."
     },
     "scope": {
       "label": "Kimler görür",
       "personal": "Yalnızca ben",
       "team": "Ekip",
-      "all": "Tümü",
-      "mine": "Yalnızca benimkiler",
       "teamBadge": "Ekip"
     },
-    "search": "Notlarında ara",
+    "notes": {
+      "title": "Notlarım",
+      "subtitle": "Kendin için sakladıkların. Bir El kitabı sayfası yapana kadar hiçbir ajan okumaz."
+    },
+    "search": "Notlarımda ara",
     "filterTopic": "{{name}} hakkında",
     "clearTopic": "Tüm notları göster",
     "empty": {
-      "title": "Beynin boş",
-      "text": "İlk notunu yukarıda sakla ya da Notion, Obsidian veya Google Docs'tan not içe aktar."
+      "title": "Henüz not yok",
+      "text": "İlk notunu yukarıda sakla. Ekibin bilmesi gerektiğinde onu El kitabı sayfası yap."
     },
     "noMatch": "Eşleşen not yok.",
     "more": "Daha eski notları göster",
@@ -16687,12 +16692,11 @@
       "cancel": "Vazgeç",
       "delete": "Sil",
       "deleteTitle": "Bu not silinsin mi?",
-      "deleteText": "Beyninden kalıcı olarak çıkar.",
+      "deleteText": "Tamamen silinir.",
       "deleted": "Not silindi",
-      "moveTeam": "Ekiple paylaş",
-      "moveMine": "Yalnızca bende kalsın",
-      "movedTeam": "Ekiple paylaşıldı",
-      "movedMine": "Artık yalnızca senin",
+      "makePage": "El kitabı sayfası yap",
+      "madePage": "“{{title}}” artık bir El kitabı sayfası",
+      "privateHint": "Bu notu yalnızca sen görüyorsun. Ekip ve ajanları okusun diye onu El kitabı sayfası yap.",
       "openLink": "Bağlantıyı aç",
       "openMessage": "Sohbeti aç",
       "titleLabel": "Başlık",
@@ -16704,19 +16708,18 @@
     },
     "topics": {
       "title": "Konular",
-      "empty": "Notların düzenlendikçe konular, kişiler ve projeler burada görünür.",
-      "notes_one": "{{count}} not",
-      "notes_other": "{{count}} not",
-      "related": "Bağlantılı"
+      "empty": "Notların düzenlendikçe konular, kişiler ve projeler burada görünür."
     },
     "brief": {
       "label": "Özet",
       "day": "Bugün",
       "week": "Bu hafta",
       "rewrite": "Yeniden yaz",
-      "empty": "Henüz bir şey saklanmadı. Sakladıkların burada görünür.",
+      "empty": "Henüz yeni bir şey yok. Sakladıkların ve El kitabında değişenler burada görünür.",
       "newPlain_one": "{{count}} not sakladın:",
       "newPlain_other": "{{count}} not sakladın:",
+      "pagesPlain_one": "{{count}} El kitabı sayfası değişti:",
+      "pagesPlain_other": "{{count}} El kitabı sayfası değişti:",
       "backPlain": "Notlarından:",
       "plainHint": "Yazılı hâlini almak için Claude ya da ChatGPT planı olan bir bilgisayarı aç.",
       "kinds": {
@@ -16726,55 +16729,29 @@
       }
     },
     "ask": {
-      "label": "Beynine sor",
-      "placeholder": "Sakladıkların hakkında ne istersen sor…",
+      "label": "El kitabına sor",
+      "question": "Sorun",
+      "placeholder": "Ekibin yazdığı her şeyi sor…",
       "button": "Sor",
-      "thinking": "Notların okunuyor…",
-      "sources": "Bu notlardan",
-      "none": "Henüz bundan bahseden bir not yok. Bununla ilgili notlar sakla ve yeniden sor.",
-      "noAi": "Şu an hiçbir yapay zekâ yanıt veremiyor. Sorunla eşleşen notlar:",
-      "busy": "Şu an tüm planlar meşgul. Sorunla eşleşen notlar:",
-      "hint": "Yalnızca senin ve ekibin notlarından yanıt verir, nerede okuduğunu gösterir.",
-      "cite": "Not {{n}}"
-    },
-    "map": {
-      "label": "Beyninin haritası",
-      "empty": "Notların konulara, kişilere ve projelere ayrıldıkça harita aydınlanır.",
-      "legend": "Her yıldız bir konu, bir kişi ya da bir projedir. Çizgiler notlarının ortak olanları birleştirir.",
-      "open": "Notlarını göster"
+      "thinking": "El kitabı okunuyor…",
+      "pages": "Bu sayfalardan",
+      "sources": "Notlarından",
+      "none": "El kitabında ya da notlarında henüz bundan söz eden bir şey yok.",
+      "noAi": "Şu an hiçbir yapay zekâ yanıt veremiyor. Sorunla eşleşenler:",
+      "busy": "Şu an tüm planlar meşgul. Sorunla eşleşenler:",
+      "hint": "Yalnızca El kitabının sayfalarından ve notlarından yanıt verir, nerede okuduğunu gösterir.",
+      "cite": "Kaynak {{n}}"
     },
     "import": {
-      "title": "Not içe aktar",
-      "lead": "Notlarını başka bir uygulamadan getir. Her dosya bir not olur ve kendiliğinden düzenlenir.",
-      "source": {
-        "notion": "Notion",
-        "obsidian": "Obsidian",
-        "google_docs": "Google Docs",
-        "files": "Dosyalar"
-      },
       "how": {
         "notion": "Notion'da Ayarlar'ı aç, Tüm içeriği Markdown ve CSV olarak dışa aktar'ı seç, sonra .zip dosyasını burada seç.",
-        "obsidian": "Kasanın klasörünü ya da onun .zip dosyasını seç.",
-        "google_docs": "Belgelerini Word (.docx) ya da HTML olarak veya Google Takeout .zip olarak indir, sonra burada seç.",
-        "files": "Markdown, metin, HTML ya da Word dosyaları veya bunların .zip dosyası."
+        "google_docs": "Belgelerini Word (.docx) ya da HTML olarak veya Google Takeout .zip olarak indir, sonra burada seç."
       },
       "pickFiles": "Dosya seç",
-      "pickFolder": "Klasör seç",
       "picked_one": "{{count}} dosya seçildi",
       "picked_other": "{{count}} dosya seçildi",
       "start": "İçe aktar",
-      "importing": "İçe aktarılıyor…",
-      "done_one": "{{count}} not içe aktarıldı",
-      "done_other": "{{count}} not içe aktarıldı",
-      "skipped_one": "{{count}} dosya not değildi",
-      "skipped_other": "{{count}} dosya not değildi",
-      "past": "İçe aktarımların",
-      "remove": "İçe aktarımı sil",
-      "removeTitle": "Bu içe aktarım silinsin mi?",
-      "removeText_one": "{{count}} notu beyninden çıkar.",
-      "removeText_other": "{{count}} notu beyninden çıkar.",
-      "removed": "İçe aktarım silindi",
-      "none": "Henüz bir şey içe aktarılmadı."
+      "importing": "İçe aktarılıyor…"
     }
   },
   "errors": {
@@ -16788,7 +16765,8 @@
       "importEmpty": "Bu dosyalarda not bulunamadı.",
       "importTooLarge": "Bu dosyalar bir kerede içe aktarmak için çok büyük. Parça parça içe aktar.",
       "importBadZip": "Bu .zip açılmıyor. Yeniden dışa aktar ve bir kez daha dene.",
-      "noAi": "Yapay zekâ burada henüz yanıt veremiyor."
+      "noAi": "Yapay zekâ burada henüz yanıt veremiyor.",
+      "handbookWriter": "Burada El kitabına sayfa ekleyemezsin. Bunun yerine yalnızca kendin için sakla."
     },
     "planMove": {
       "notPayer": "Planı yalnızca planın ödemesini yapan kişi taşıyabilir.",

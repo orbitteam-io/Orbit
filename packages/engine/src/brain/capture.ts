@@ -5,6 +5,7 @@ import { ForbiddenError, NotFoundError } from "../errors";
 import { readableBody } from "../message-preview";
 import { getMessage } from "../messages";
 import { requireActiveMembership } from "../organizations";
+import { requireHandbookWriter } from "./handbook";
 import { type BrainDeps, type BrainNoteScope, type BrainNoteView, brainChanged, insertNote, noteView } from "./notes";
 
 const { agents, channels, users } = schema;
@@ -22,6 +23,7 @@ export async function captureMessage(
 ): Promise<BrainNoteView> {
   const membership = await requireActiveMembership(deps.db, userId, orgId);
   await requireChannelAccess(deps.db, userId, orgId, input.channelId);
+  if (input.scope === "team") await requireHandbookWriter(deps.db, userId, orgId);
   const m = await getMessage(deps.db, orgId, input.messageId);
   if (!m || m.deletedAt || m.channelId !== input.channelId) {
     throw new NotFoundError("Message not found", "message.not_found");

@@ -29,7 +29,7 @@ export type FromExtension =
   | { t: "tabs"; tabs: ChromeTab[] }
   | { t: "answer"; id: string; answers?: ChromeAnswer[]; image?: ChromeImage | null; error?: string }
   | { t: "ping" }
-  /** "Save to Brain": the person keeps the page they are on in their Second Brain (ADR 0310 §2). */
+  /** "Save to My notes": the person keeps the page they are on in their own notes (ADR 0310 §2). */
   | { t: "keep"; id: string; url: string; title: string; note?: string };
 
 export interface ChromeImage {

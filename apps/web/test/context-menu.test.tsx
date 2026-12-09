@@ -96,7 +96,7 @@ describe("one list, two looks", () => {
 });
 
 describe("right click on a message", () => {
-  test("in the app: our menu with reactions, Responder, Copiar texto, Copiar link, Fixar, Salvar na wiki, Salvar no Cérebro", async () => {
+  test("in the app: our menu with reactions, Responder, Copiar texto, Copiar link, Fixar, Salvar na wiki", async () => {
     inTheApp();
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(seedState()) });
     await settle(8);
@@ -120,7 +120,6 @@ describe("right click on a message", () => {
       "Copiar link da mensagem",
       "Fixar mensagem",
       "Salvar no manual",
-      "Salvar no Cérebro",
     ]);
 
     await act(async () => fireEvent.click(within(menu).getByRole("menuitem", { name: "Copiar link da mensagem" })));

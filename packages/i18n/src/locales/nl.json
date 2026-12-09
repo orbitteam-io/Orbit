@@ -2067,8 +2067,6 @@
     "openComputer": "Computer openen",
     "linkCopied": "Link gekopieerd.",
     "saveToWiki": "Opslaan in het handboek",
-    "saveToBrain": "Bewaren in het Brein",
-    "brainSaved": "Bewaard in je Brein",
     "pin": "Bericht vastzetten",
     "unpin": "Bericht losmaken",
     "pinned": "Bericht vastgezet.",
@@ -2386,8 +2384,6 @@
     "unshown": "Kon niet worden getoond",
     "more": "Meer",
     "moreWhat": {
-      "brain": "Alles wat je bewaart, vanzelf geordend",
-      "brainPersonal": "Alles wat je bewaart, vanzelf geordend",
       "waiting": "Alles wat op jouw antwoord wacht",
       "approvals": "Wat agents je vragen toe te staan",
       "proposals": "Wat agents hebben veranderd, en waarom",
@@ -2523,7 +2519,6 @@
     "dashboards": "Telemetrie",
     "skills": "Skills",
     "taskManager": "Commandobrug",
-    "brain": "Brein",
     "code": "Code",
     "calendar": "Agenda",
     "drive": "Bestanden",
@@ -12849,6 +12844,8 @@
       "imported": "Geïmporteerd",
       "obsidian": "Obsidian",
       "github": "GitHub",
+      "notion": "Notion",
+      "google_docs": "Google Docs",
       "files": "Geïmporteerd"
     },
     "blankPage": "Lege pagina",
@@ -12858,7 +12855,9 @@
     "from": {
       "obsidian": "Uit Obsidian",
       "github": "Uit GitHub",
-      "files": "Geïmporteerd"
+      "files": "Geïmporteerd",
+      "notion": "Uit Notion",
+      "google_docs": "Uit Google Docs"
     },
     "more": "Meer acties",
     "copyLink": "Link kopiëren",
@@ -13063,17 +13062,23 @@
       "text": "Kies waar de notities vandaan komen.",
       "titleFrom": {
         "obsidian": "Importeren uit Obsidian",
+        "notion": "Importeren uit Notion",
+        "google_docs": "Importeren uit Google Docs",
         "github": "Importeren uit GitHub",
         "files": "Bestanden importeren"
       },
       "textFrom": {
         "obsidian": "Haal de hele vault binnen: mappen, tags, aliassen en [[links]] blijven hier werken.",
         "github": "De Markdown-notities van de repository worden pagina's, in de mappen ervan.",
-        "files": "Markdown-notities uit elke app: .md-bestanden, een map of een .zip."
+        "files": "Markdown-notities uit elke app: .md-bestanden, een map of een .zip.",
+        "notion": "Je Notion-export wordt pagina's, in zijn mappen.",
+        "google_docs": "Je documenten worden pagina's: Word, HTML of een Takeout-.zip."
       },
       "from": "Waarvandaan importeren",
       "source": {
         "obsidian": "Obsidian",
+        "notion": "Notion",
+        "google_docs": "Google Docs",
         "github": "GitHub",
         "files": "Bestanden"
       },
@@ -16765,36 +16770,36 @@
     }
   },
   "secondBrain": {
-    "title": "Brein",
-    "subtitle": "Bewaar wat je wilt. Het ordent zichzelf en je kunt het vragen stellen.",
-    "tabs": {
-      "notes": "Notities",
+    "nav": {
       "ask": "Vragen",
-      "map": "Kaart",
-      "import": "Importeren"
+      "notes": "Mijn notities"
     },
     "capture": {
       "label": "Nieuwe notitie",
       "placeholder": "Schrijf een notitie of plak een link…",
       "keep": "Bewaren",
-      "saved": "Bewaard in je Brein",
-      "savedTeam": "Bewaard in het Brein van het team",
-      "tip": "Bewaar berichten met … en Bewaren in het Brein, pagina's met de Orbit-extensie en alles vanaf je telefoon met Delen."
+      "saved": "Bewaard in Mijn notities",
+      "savedTeam": "Toegevoegd aan de Inbox van het Handboek",
+      "onlyMine": "Alleen jij ziet het",
+      "tip": "Alleen jij ziet het, in Mijn notities. Bewaar berichten met … en pagina's met de Orbit-extensie.",
+      "tipTeam": "Het wordt een pagina in de map Inbox van het Handboek, en de agents lezen het."
     },
     "scope": {
       "label": "Wie het ziet",
       "personal": "Alleen ik",
       "team": "Team",
-      "all": "Alles",
-      "mine": "Alleen de mijne",
       "teamBadge": "Team"
     },
-    "search": "Zoek in je notities",
+    "notes": {
+      "title": "Mijn notities",
+      "subtitle": "Wat je voor jezelf bewaart. Geen agent leest het tot je er een Handboekpagina van maakt."
+    },
+    "search": "Zoek in mijn notities",
     "filterTopic": "Over {{name}}",
     "clearTopic": "Alle notities tonen",
     "empty": {
-      "title": "Je Brein is leeg",
-      "text": "Bewaar hierboven je eerste notitie, of importeer notities uit Notion, Obsidian of Google Docs."
+      "title": "Nog geen notities",
+      "text": "Bewaar hierboven je eerste notitie. Als het team het moet weten, maak er een Handboekpagina van."
     },
     "noMatch": "Geen notitie past.",
     "more": "Oudere notities tonen",
@@ -16832,12 +16837,11 @@
       "cancel": "Annuleren",
       "delete": "Verwijderen",
       "deleteTitle": "Deze notitie verwijderen?",
-      "deleteText": "Ze verlaat je Brein voorgoed.",
+      "deleteText": "Het is voorgoed weg.",
       "deleted": "Notitie verwijderd",
-      "moveTeam": "Delen met het team",
-      "moveMine": "Alleen voor mij houden",
-      "movedTeam": "Gedeeld met het team",
-      "movedMine": "Nu alleen van jou",
+      "makePage": "Maak er een Handboekpagina van",
+      "madePage": "“{{title}}” is nu een Handboekpagina",
+      "privateHint": "Alleen jij ziet deze notitie. Maak er een Handboekpagina van zodat het team en zijn agents haar lezen.",
       "openLink": "Link openen",
       "openMessage": "Gesprek openen",
       "titleLabel": "Titel",
@@ -16849,19 +16853,18 @@
     },
     "topics": {
       "title": "Onderwerpen",
-      "empty": "Onderwerpen, personen en projecten verschijnen hier zodra je notities geordend zijn.",
-      "notes_one": "{{count}} notitie",
-      "notes_other": "{{count}} notities",
-      "related": "Verbonden met"
+      "empty": "Onderwerpen, personen en projecten verschijnen hier zodra je notities geordend zijn."
     },
     "brief": {
       "label": "Overzicht",
       "day": "Vandaag",
       "week": "Deze week",
       "rewrite": "Opnieuw schrijven",
-      "empty": "Nog niets bewaard. Wat je bewaart, verschijnt hier.",
+      "empty": "Nog niets nieuws. Wat je bewaart en wat in het Handboek verandert, verschijnt hier.",
       "newPlain_one": "Je bewaarde {{count}} notitie:",
       "newPlain_other": "Je bewaarde {{count}} notities:",
+      "pagesPlain_one": "{{count}} Handboekpagina is veranderd:",
+      "pagesPlain_other": "{{count}} Handboekpagina's zijn veranderd:",
       "backPlain": "Uit je notities:",
       "plainHint": "Zet een computer met een Claude- of ChatGPT-abonnement aan om het uitgeschreven te krijgen.",
       "kinds": {
@@ -16871,55 +16874,29 @@
       }
     },
     "ask": {
-      "label": "Vraag het je Brein",
-      "placeholder": "Vraag wat je wilt over wat je bewaard hebt…",
+      "label": "Vraag het Handboek",
+      "question": "Je vraag",
+      "placeholder": "Vraag alles wat het team heeft opgeschreven…",
       "button": "Vragen",
-      "thinking": "Je notities lezen…",
-      "sources": "Uit deze notities",
-      "none": "Nog geen notitie gaat hierover. Bewaar er notities over en vraag het opnieuw.",
-      "noAi": "Er kan nu geen AI antwoorden. Deze notities passen bij je vraag:",
-      "busy": "Alle abonnementen zijn nu bezet. Deze notities passen bij je vraag:",
-      "hint": "Het antwoordt alleen uit je eigen notities en die van het team, en laat zien waar het dat las.",
-      "cite": "Notitie {{n}}"
-    },
-    "map": {
-      "label": "Kaart van je Brein",
-      "empty": "De kaart licht op zodra je notities in onderwerpen, personen en projecten geordend zijn.",
-      "legend": "Elke ster is een onderwerp, een persoon of een project. Lijnen verbinden wat je notities delen.",
-      "open": "Notities tonen"
+      "thinking": "Het Handboek lezen…",
+      "pages": "Uit deze pagina's",
+      "sources": "Uit je notities",
+      "none": "Niets in het Handboek of in je notities gaat hier nog over.",
+      "noAi": "Er kan nu geen AI antwoorden. Dit past bij je vraag:",
+      "busy": "Alle abonnementen zijn nu bezet. Dit past bij je vraag:",
+      "hint": "Het antwoordt alleen vanuit de pagina's van het Handboek en je notities, en laat zien waar het dat las.",
+      "cite": "Bron {{n}}"
     },
     "import": {
-      "title": "Notities importeren",
-      "lead": "Haal je notities uit een andere app. Elk bestand wordt een notitie en ordent zichzelf.",
-      "source": {
-        "notion": "Notion",
-        "obsidian": "Obsidian",
-        "google_docs": "Google Docs",
-        "files": "Bestanden"
-      },
       "how": {
         "notion": "Open in Notion de Instellingen, kies Alle inhoud exporteren als Markdown & CSV en kies hier de .zip.",
-        "obsidian": "Kies de map van je vault, of een .zip ervan.",
-        "google_docs": "Download je documenten als Word (.docx) of HTML, of een Google Takeout-.zip, en kies ze hier.",
-        "files": "Markdown-, tekst-, HTML- of Word-bestanden, of een .zip ervan."
+        "google_docs": "Download je documenten als Word (.docx) of HTML, of een Google Takeout-.zip, en kies ze hier."
       },
       "pickFiles": "Bestanden kiezen",
-      "pickFolder": "Map kiezen",
       "picked_one": "{{count}} bestand gekozen",
       "picked_other": "{{count}} bestanden gekozen",
       "start": "Importeren",
-      "importing": "Importeren…",
-      "done_one": "{{count}} notitie geïmporteerd",
-      "done_other": "{{count}} notities geïmporteerd",
-      "skipped_one": "{{count}} bestand was geen notitie",
-      "skipped_other": "{{count}} bestanden waren geen notities",
-      "past": "Je imports",
-      "remove": "Import verwijderen",
-      "removeTitle": "Deze import verwijderen?",
-      "removeText_one": "De {{count}} notitie ervan verlaat je Brein.",
-      "removeText_other": "De {{count}} notities ervan verlaten je Brein.",
-      "removed": "Import verwijderd",
-      "none": "Nog niets geïmporteerd."
+      "importing": "Importeren…"
     }
   },
   "errors": {
@@ -16933,7 +16910,8 @@
       "importEmpty": "In deze bestanden zijn geen notities gevonden.",
       "importTooLarge": "Deze bestanden zijn te groot om in één keer te importeren. Importeer ze in delen.",
       "importBadZip": "Deze .zip gaat niet open. Exporteer hem opnieuw en probeer het nog eens.",
-      "noAi": "De AI kan hier nog niet antwoorden."
+      "noAi": "De AI kan hier nog niet antwoorden.",
+      "handbookWriter": "Je kunt hier geen pagina's aan het Handboek toevoegen. Bewaar het in plaats daarvan alleen voor jezelf."
     },
     "planMove": {
       "notPayer": "Alleen wie het abonnement betaalt, kan het verplaatsen.",
