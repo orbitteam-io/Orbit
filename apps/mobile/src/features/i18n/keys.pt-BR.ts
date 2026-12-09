@@ -334,6 +334,9 @@ export const featureKeysPtBR = {
   },
   /** "Compartilhar com…": what another app shared (the system's share sheet), sent to one agent. */
   share: {
+    toBrain: "Guardar no meu Cérebro",
+    toBrainSub: "Textos e links viram uma nota, organizada sozinha",
+    keepBrain: "Guardar no meu Cérebro",
     title: "Compartilhar",
     to: "Para quem",
     line: "Escreva algo, se quiser",

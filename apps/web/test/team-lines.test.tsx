@@ -162,7 +162,9 @@ describe("Responde a, by clicking (ADR 0148 addendum)", () => {
     state.agentGroups = [{ id: "g-int", name: "Integrations", agentIds: [ALYA_ID, ARGO_ID] }];
     await team(state, "sectors");
     await pick("Supervisor de Integrations", "Argo");
-    expect(calls(state, "agents.setLines")).toEqual([[[{ agentId: ALYA_ID, reportsToAgentId: ARGO_ID }]]]);
+    // The pick is kept on the setor, and its agents report to it in the same call (ADR 0148 addendum of 2026-12-09).
+    expect(calls(state, "agentGroups.setSupervisor")).toEqual([["g-int", ARGO_ID]]);
+    expect(state.agents.find((a) => a.id === ALYA_ID)?.reportsToAgentId).toBe(ARGO_ID);
     expect(document.body.textContent).toContain("1 agente de Integrations agora responde a Argo");
     cleanup();
     const off = withRightHand(seedState());
@@ -179,7 +181,8 @@ describe("Responde a, by clicking (ADR 0148 addendum)", () => {
     await team(off, "sectors");
     expect(document.body.textContent).toContain("1 agente sem supervisor");
     await click(screen().getByRole("button", { name: "Aplicar" }));
-    expect(calls(off, "agents.setLines")).toEqual([[[{ agentId: BIANCA, reportsToAgentId: ARGO_ID }]]]);
+    expect(calls(off, "agentGroups.setSupervisor")).toEqual([["g-int", ARGO_ID]]);
+    expect(off.agents.find((a) => a.id === BIANCA)?.reportsToAgentId).toBe(ARGO_ID);
   });
 
   test("Lista: the row's menu has Responde a, the way without a mouse", async () => {

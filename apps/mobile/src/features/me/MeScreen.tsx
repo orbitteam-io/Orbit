@@ -78,6 +78,7 @@ type WorkRow =
   | "wiki"
   | "dashboards"
   | "memory"
+  | "brain"
   | "threads"
   | "team"
   | "archived";
@@ -99,6 +100,7 @@ const TEAM_WORK: WorkRow[] = [
   "wiki",
   "dashboards",
   "memory",
+  "brain",
   "archived",
 ];
 /**
@@ -117,6 +119,7 @@ const PERSONAL_WORK: WorkRow[] = [
   "wiki",
   "dashboards",
   "memory",
+  "brain",
   "team",
   "archived",
 ];
@@ -350,6 +353,8 @@ function MePage() {
     memory: (
       <GroupedRow key="memory" icon="brain" label={t("mobile.memory.title")} chevron onPress={() => open("/memory")} />
     ),
+    // The Second Brain (ADR 0310): what this person keeps, organized on its own.
+    brain: <GroupedRow key="brain" icon="sparkle" label={t("shell.brain")} chevron onPress={() => open("/brain")} />,
     // Threads and missions, pushed (no tab: the bar has the Drive), in either workspace.
     threads: (
       <GroupedRow

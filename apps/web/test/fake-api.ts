@@ -136,6 +136,7 @@ import { driveFolder, isSecretFile } from "@cyryx-orbit/ui/names";
 import { createFakeAccess } from "./fakes/access";
 import { createFakeApps, type FakeApps } from "./fakes/apps";
 import { createMockArtifacts } from "./fakes/artifacts";
+import { createFakeBrain } from "./fakes/brain";
 import { createFakeBrowser, type FakeBrowser } from "./fakes/browser";
 import type { MockContext } from "./fakes/context";
 import { createMockCustomConnectors } from "./fakes/custom-connectors";
@@ -1343,6 +1344,7 @@ type FakedParts =
   | "apps"
   | "integrationApps"
   | "wiki"
+  | "brain"
   | "notifications"
   | "sandbox"
   | "machines"
@@ -5028,6 +5030,7 @@ export function createFakeApi(state: FakeState = seedState(), options: { seed?: 
       (method, ...args) => state.calls.push({ method, args }),
     ),
     wiki: createFakeWiki(ctx, (method, ...args) => state.calls.push({ method, args })),
+    brain: createFakeBrain(ctx, (method, ...args) => state.calls.push({ method, args })),
     threads: {
       ...threads,
       // Like the server, a thread names the mission in it.

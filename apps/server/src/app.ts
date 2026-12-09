@@ -39,6 +39,7 @@ import { artifactRoutes } from "./routes/app/artifacts";
 import { auditRoutes } from "./routes/app/audit";
 import { billingRoutes } from "./routes/app/billing";
 import { bootRoutes } from "./routes/app/boot";
+import { brainRoutes } from "./routes/app/brain";
 import { browserRoutes } from "./routes/app/browser";
 import { browserProfileRoutes } from "./routes/app/browser-profiles";
 import { calendarRoutes } from "./routes/app/calendar";
@@ -298,6 +299,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", voiceRoutes(deps));
     api.route("/app", readAloudRoutes(deps));
     api.route("/app", flybyRoutes(deps));
+    api.route("/app", brainRoutes(deps));
     api.route("/app", surfaceRoutes(deps));
     api.route("/app", webhookAdminRoutes(deps));
     // Integration apps (ADR 0251): Settings › Integrations, and their own public API.

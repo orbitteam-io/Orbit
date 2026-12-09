@@ -2682,6 +2682,13 @@
       "when": 1796788348854,
       "tag": "0391_squad_supervisor",
       "breakpoints": true
+    },
+    {
+      "idx": 385,
+      "version": "7",
+      "when": 1796792280012,
+      "tag": "0400_second_brain",
+      "breakpoints": true
     }
   ]
 }

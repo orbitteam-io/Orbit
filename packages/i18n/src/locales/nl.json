@@ -2067,6 +2067,8 @@
     "openComputer": "Computer openen",
     "linkCopied": "Link gekopieerd.",
     "saveToWiki": "Opslaan in het handboek",
+    "saveToBrain": "Bewaren in het Brein",
+    "brainSaved": "Bewaard in je Brein",
     "pin": "Bericht vastzetten",
     "unpin": "Bericht losmaken",
     "pinned": "Bericht vastgezet.",
@@ -2384,6 +2386,8 @@
     "unshown": "Kon niet worden getoond",
     "more": "Meer",
     "moreWhat": {
+      "brain": "Alles wat je bewaart, vanzelf geordend",
+      "brainPersonal": "Alles wat je bewaart, vanzelf geordend",
       "waiting": "Alles wat op jouw antwoord wacht",
       "approvals": "Wat agents je vragen toe te staan",
       "proposals": "Wat agents hebben veranderd, en waarom",
@@ -2519,6 +2523,7 @@
     "dashboards": "Telemetrie",
     "skills": "Skills",
     "taskManager": "Commandobrug",
+    "brain": "Brein",
     "code": "Code",
     "calendar": "Agenda",
     "drive": "Bestanden",
@@ -16759,7 +16764,177 @@
       "place": "{{index}} van {{count}}"
     }
   },
+  "secondBrain": {
+    "title": "Brein",
+    "subtitle": "Bewaar wat je wilt. Het ordent zichzelf en je kunt het vragen stellen.",
+    "tabs": {
+      "notes": "Notities",
+      "ask": "Vragen",
+      "map": "Kaart",
+      "import": "Importeren"
+    },
+    "capture": {
+      "label": "Nieuwe notitie",
+      "placeholder": "Schrijf een notitie of plak een link…",
+      "keep": "Bewaren",
+      "saved": "Bewaard in je Brein",
+      "savedTeam": "Bewaard in het Brein van het team",
+      "tip": "Bewaar berichten met … en Bewaren in het Brein, pagina's met de Orbit-extensie en alles vanaf je telefoon met Delen."
+    },
+    "scope": {
+      "label": "Wie het ziet",
+      "personal": "Alleen ik",
+      "team": "Team",
+      "all": "Alles",
+      "mine": "Alleen de mijne",
+      "teamBadge": "Team"
+    },
+    "search": "Zoek in je notities",
+    "filterTopic": "Over {{name}}",
+    "clearTopic": "Alle notities tonen",
+    "empty": {
+      "title": "Je Brein is leeg",
+      "text": "Bewaar hierboven je eerste notitie, of importeer notities uit Notion, Obsidian of Google Docs."
+    },
+    "noMatch": "Geen notitie past.",
+    "more": "Oudere notities tonen",
+    "organizing": "Wordt geordend…",
+    "kind": {
+      "topic": "Onderwerp",
+      "person": "Persoon",
+      "project": "Project"
+    },
+    "kinds": {
+      "topic": "Onderwerpen",
+      "person": "Personen",
+      "project": "Projecten"
+    },
+    "via": {
+      "app": "Hier bewaard",
+      "chat": "Uit een gesprek",
+      "agent": "Bewaard door een agent",
+      "extension": "Uit je browser",
+      "phone": "Van je telefoon",
+      "import": "Geïmporteerd"
+    },
+    "noteKind": {
+      "note": "Notitie",
+      "link": "Link",
+      "message": "Bericht",
+      "file": "Bestand",
+      "voice": "Spraakbericht",
+      "email": "E-mail",
+      "import": "Geïmporteerde notitie"
+    },
+    "note": {
+      "edit": "Bewerken",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "delete": "Verwijderen",
+      "deleteTitle": "Deze notitie verwijderen?",
+      "deleteText": "Ze verlaat je Brein voorgoed.",
+      "deleted": "Notitie verwijderd",
+      "moveTeam": "Delen met het team",
+      "moveMine": "Alleen voor mij houden",
+      "movedTeam": "Gedeeld met het team",
+      "movedMine": "Nu alleen van jou",
+      "openLink": "Link openen",
+      "openMessage": "Gesprek openen",
+      "titleLabel": "Titel",
+      "bodyLabel": "Notitie",
+      "about": "Over",
+      "notOrganized": "Nog niet geordend",
+      "kept": "Bewaard {{when}}",
+      "close": "Sluiten"
+    },
+    "topics": {
+      "title": "Onderwerpen",
+      "empty": "Onderwerpen, personen en projecten verschijnen hier zodra je notities geordend zijn.",
+      "notes_one": "{{count}} notitie",
+      "notes_other": "{{count}} notities",
+      "related": "Verbonden met"
+    },
+    "brief": {
+      "label": "Overzicht",
+      "day": "Vandaag",
+      "week": "Deze week",
+      "rewrite": "Opnieuw schrijven",
+      "empty": "Nog niets bewaard. Wat je bewaart, verschijnt hier.",
+      "newPlain_one": "Je bewaarde {{count}} notitie:",
+      "newPlain_other": "Je bewaarde {{count}} notities:",
+      "backPlain": "Uit je notities:",
+      "plainHint": "Zet een computer met een Claude- of ChatGPT-abonnement aan om het uitgeschreven te krijgen.",
+      "kinds": {
+        "new": "Nieuw",
+        "back": "Terug",
+        "next": "Volgende"
+      }
+    },
+    "ask": {
+      "label": "Vraag het je Brein",
+      "placeholder": "Vraag wat je wilt over wat je bewaard hebt…",
+      "button": "Vragen",
+      "thinking": "Je notities lezen…",
+      "sources": "Uit deze notities",
+      "none": "Nog geen notitie gaat hierover. Bewaar er notities over en vraag het opnieuw.",
+      "noAi": "Er kan nu geen AI antwoorden. Deze notities passen bij je vraag:",
+      "busy": "Alle abonnementen zijn nu bezet. Deze notities passen bij je vraag:",
+      "hint": "Het antwoordt alleen uit je eigen notities en die van het team, en laat zien waar het dat las.",
+      "cite": "Notitie {{n}}"
+    },
+    "map": {
+      "label": "Kaart van je Brein",
+      "empty": "De kaart licht op zodra je notities in onderwerpen, personen en projecten geordend zijn.",
+      "legend": "Elke ster is een onderwerp, een persoon of een project. Lijnen verbinden wat je notities delen.",
+      "open": "Notities tonen"
+    },
+    "import": {
+      "title": "Notities importeren",
+      "lead": "Haal je notities uit een andere app. Elk bestand wordt een notitie en ordent zichzelf.",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google Docs",
+        "files": "Bestanden"
+      },
+      "how": {
+        "notion": "Open in Notion de Instellingen, kies Alle inhoud exporteren als Markdown & CSV en kies hier de .zip.",
+        "obsidian": "Kies de map van je vault, of een .zip ervan.",
+        "google_docs": "Download je documenten als Word (.docx) of HTML, of een Google Takeout-.zip, en kies ze hier.",
+        "files": "Markdown-, tekst-, HTML- of Word-bestanden, of een .zip ervan."
+      },
+      "pickFiles": "Bestanden kiezen",
+      "pickFolder": "Map kiezen",
+      "picked_one": "{{count}} bestand gekozen",
+      "picked_other": "{{count}} bestanden gekozen",
+      "start": "Importeren",
+      "importing": "Importeren…",
+      "done_one": "{{count}} notitie geïmporteerd",
+      "done_other": "{{count}} notities geïmporteerd",
+      "skipped_one": "{{count}} bestand was geen notitie",
+      "skipped_other": "{{count}} bestanden waren geen notities",
+      "past": "Je imports",
+      "remove": "Import verwijderen",
+      "removeTitle": "Deze import verwijderen?",
+      "removeText_one": "De {{count}} notitie ervan verlaat je Brein.",
+      "removeText_other": "De {{count}} notities ervan verlaten je Brein.",
+      "removed": "Import verwijderd",
+      "none": "Nog niets geïmporteerd."
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "Schrijf eerst iets of plak een link.",
+      "notYours": "Alleen wie deze notitie bewaarde, kan haar wijzigen.",
+      "notFound": "Deze notitie is er niet meer.",
+      "confidential": "Een vertrouwelijk bericht blijft in zijn eigen gesprek.",
+      "emptyQuestion": "Schrijf eerst een vraag.",
+      "questionLong": "De vraag is te lang. Blijf onder {{max}} tekens.",
+      "importEmpty": "In deze bestanden zijn geen notities gevonden.",
+      "importTooLarge": "Deze bestanden zijn te groot om in één keer te importeren. Importeer ze in delen.",
+      "importBadZip": "Deze .zip gaat niet open. Exporteer hem opnieuw en probeer het nog eens.",
+      "noAi": "De AI kan hier nog niet antwoorden."
+    },
     "planMove": {
       "notPayer": "Alleen wie het abonnement betaalt, kan het verplaatsen.",
       "same": "Kies een andere werkruimte om het abonnement naartoe te verplaatsen.",

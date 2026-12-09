@@ -1990,6 +1990,8 @@
     "openComputer": "컴퓨터 열기",
     "linkCopied": "링크를 복사했어요.",
     "saveToWiki": "핸드북에 저장",
+    "saveToBrain": "브레인에 저장",
+    "brainSaved": "내 브레인에 저장했어요",
     "pin": "메시지 고정",
     "unpin": "메시지 고정 해제",
     "pinned": "메시지를 고정했어요.",
@@ -2307,6 +2309,8 @@
     "unshown": "표시할 수 없어요",
     "more": "더 보기",
     "moreWhat": {
+      "brain": "남긴 모든 것이 저절로 정리돼요",
+      "brainPersonal": "남긴 모든 것이 저절로 정리돼요",
       "waiting": "내 답을 기다리는 모든 것",
       "approvals": "에이전트가 허락을 구하는 일",
       "proposals": "에이전트가 바꾼 것과 그 이유",
@@ -2440,6 +2444,7 @@
     "dashboards": "텔레메트리",
     "skills": "스킬",
     "taskManager": "플라이트 덱",
+    "brain": "브레인",
     "code": "코드",
     "calendar": "캘린더",
     "drive": "파일",
@@ -16046,7 +16051,171 @@
       "place": "{{count}}개 중 {{index}}번째"
     }
   },
+  "secondBrain": {
+    "title": "브레인",
+    "subtitle": "무엇이든 남기세요. 저절로 정리되고, 질문할 수도 있어요.",
+    "tabs": {
+      "notes": "메모",
+      "ask": "질문",
+      "map": "지도",
+      "import": "가져오기"
+    },
+    "capture": {
+      "label": "새 메모",
+      "placeholder": "메모를 쓰거나 링크를 붙여넣으세요…",
+      "keep": "남기기",
+      "saved": "내 브레인에 남겼어요",
+      "savedTeam": "팀 브레인에 남겼어요",
+      "tip": "메시지는 … 에서 브레인에 저장, 페이지는 Orbit 확장 프로그램, 휴대폰에서는 공유로 무엇이든 남기세요."
+    },
+    "scope": {
+      "label": "볼 수 있는 사람",
+      "personal": "나만",
+      "team": "팀",
+      "all": "전체",
+      "mine": "내 것만",
+      "teamBadge": "팀"
+    },
+    "search": "메모 검색",
+    "filterTopic": "{{name}} 관련",
+    "clearTopic": "모든 메모 보기",
+    "empty": {
+      "title": "브레인이 비어 있어요",
+      "text": "위에서 첫 메모를 남기거나 Notion, Obsidian, Google Docs에서 메모를 가져오세요."
+    },
+    "noMatch": "맞는 메모가 없어요.",
+    "more": "이전 메모 보기",
+    "organizing": "정리하는 중…",
+    "kind": {
+      "topic": "주제",
+      "person": "사람",
+      "project": "프로젝트"
+    },
+    "kinds": {
+      "topic": "주제",
+      "person": "사람",
+      "project": "프로젝트"
+    },
+    "via": {
+      "app": "여기서 남김",
+      "chat": "대화에서",
+      "agent": "에이전트가 저장",
+      "extension": "브라우저에서",
+      "phone": "휴대폰에서",
+      "import": "가져옴"
+    },
+    "noteKind": {
+      "note": "메모",
+      "link": "링크",
+      "message": "메시지",
+      "file": "파일",
+      "voice": "음성 메시지",
+      "email": "이메일",
+      "import": "가져온 메모"
+    },
+    "note": {
+      "edit": "편집",
+      "save": "저장",
+      "cancel": "취소",
+      "delete": "삭제",
+      "deleteTitle": "이 메모를 삭제할까요?",
+      "deleteText": "브레인에서 완전히 사라져요.",
+      "deleted": "메모를 삭제했어요",
+      "moveTeam": "팀과 공유",
+      "moveMine": "나만 보기",
+      "movedTeam": "팀과 공유했어요",
+      "movedMine": "이제 나만 볼 수 있어요",
+      "openLink": "링크 열기",
+      "openMessage": "대화 열기",
+      "titleLabel": "제목",
+      "bodyLabel": "메모",
+      "about": "관련",
+      "notOrganized": "아직 정리되지 않음",
+      "kept": "{{when}} 남김",
+      "close": "닫기"
+    },
+    "topics": {
+      "title": "주제",
+      "empty": "메모가 정리되면 주제, 사람, 프로젝트가 여기에 나타나요.",
+      "notes_other": "메모 {{count}}개",
+      "related": "연결됨"
+    },
+    "brief": {
+      "label": "요약",
+      "day": "오늘",
+      "week": "이번 주",
+      "rewrite": "다시 쓰기",
+      "empty": "아직 남긴 것이 없어요. 남긴 것이 여기에 나타나요.",
+      "newPlain_other": "메모 {{count}}개를 남겼어요:",
+      "backPlain": "내 메모에서:",
+      "plainHint": "Claude 또는 ChatGPT 플랜이 있는 컴퓨터를 켜면 글로 받아볼 수 있어요.",
+      "kinds": {
+        "new": "새로움",
+        "back": "다시 보기",
+        "next": "다음"
+      }
+    },
+    "ask": {
+      "label": "브레인에 질문하기",
+      "placeholder": "남긴 것에 대해 무엇이든 물어보세요…",
+      "button": "질문",
+      "thinking": "메모를 읽는 중…",
+      "sources": "참고한 메모",
+      "none": "아직 이 내용을 다룬 메모가 없어요. 관련 메모를 남기고 다시 물어보세요.",
+      "noAi": "지금은 AI가 답할 수 없어요. 질문과 맞는 메모예요:",
+      "busy": "지금은 모든 플랜이 바빠요. 질문과 맞는 메모예요:",
+      "hint": "내 메모와 팀 메모로만 답하고, 어디서 읽었는지 보여줘요.",
+      "cite": "메모 {{n}}"
+    },
+    "map": {
+      "label": "내 브레인 지도",
+      "empty": "메모가 주제, 사람, 프로젝트로 정리되면 지도가 밝아져요.",
+      "legend": "별 하나하나가 주제, 사람, 프로젝트예요. 선은 메모가 함께 다루는 것을 이어요.",
+      "open": "메모 보기"
+    },
+    "import": {
+      "title": "메모 가져오기",
+      "lead": "다른 앱의 메모를 가져오세요. 파일마다 메모가 되고 저절로 정리돼요.",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google Docs",
+        "files": "파일"
+      },
+      "how": {
+        "notion": "Notion에서 설정을 열고 모든 콘텐츠를 Markdown 및 CSV로 내보내기를 고른 뒤, 여기서 .zip을 선택하세요.",
+        "obsidian": "Vault 폴더나 그 .zip을 선택하세요.",
+        "google_docs": "문서를 Word(.docx)나 HTML, 또는 Google Takeout .zip으로 내려받아 여기서 선택하세요.",
+        "files": "Markdown, 텍스트, HTML, Word 파일 또는 그 .zip."
+      },
+      "pickFiles": "파일 선택",
+      "pickFolder": "폴더 선택",
+      "picked_other": "파일 {{count}}개 선택됨",
+      "start": "가져오기",
+      "importing": "가져오는 중…",
+      "done_other": "메모 {{count}}개를 가져왔어요",
+      "skipped_other": "파일 {{count}}개는 메모가 아니었어요",
+      "past": "가져온 기록",
+      "remove": "가져오기 삭제",
+      "removeTitle": "이 가져오기를 삭제할까요?",
+      "removeText_other": "메모 {{count}}개가 브레인에서 사라져요.",
+      "removed": "가져오기를 삭제했어요",
+      "none": "아직 가져온 것이 없어요."
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "먼저 무언가를 쓰거나 링크를 붙여넣으세요.",
+      "notYours": "이 메모를 남긴 사람만 바꿀 수 있어요.",
+      "notFound": "이 메모는 더 이상 없어요.",
+      "confidential": "기밀 메시지는 해당 대화 안에만 남아요.",
+      "emptyQuestion": "먼저 질문을 쓰세요.",
+      "questionLong": "질문이 너무 길어요. {{max}}자 이내로 줄여 주세요.",
+      "importEmpty": "이 파일들에서 메모를 찾지 못했어요.",
+      "importTooLarge": "한 번에 가져오기엔 파일이 너무 커요. 나눠서 가져오세요.",
+      "importBadZip": "이 .zip을 열 수 없어요. 다시 내보낸 뒤 한 번 더 시도하세요.",
+      "noAi": "여기서는 아직 AI가 답할 수 없어요."
+    },
     "planMove": {
       "notPayer": "요금제를 결제하는 사람만 옮길 수 있어요.",
       "same": "요금제를 옮길 다른 워크스페이스를 골라 주세요.",

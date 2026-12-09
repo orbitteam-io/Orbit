@@ -1990,6 +1990,8 @@
     "openComputer": "Buka komputer",
     "linkCopied": "Tautan disalin.",
     "saveToWiki": "Simpan ke buku panduan",
+    "saveToBrain": "Simpan ke Otak",
+    "brainSaved": "Tersimpan di Otak kamu",
     "pin": "Sematkan pesan",
     "unpin": "Lepas sematan pesan",
     "pinned": "Pesan disematkan.",
@@ -2307,6 +2309,8 @@
     "unshown": "Tidak bisa ditampilkan",
     "more": "Lainnya",
     "moreWhat": {
+      "brain": "Semua yang kamu simpan, tertata sendiri",
+      "brainPersonal": "Semua yang kamu simpan, tertata sendiri",
       "waiting": "Semua yang menunggu jawabanmu",
       "approvals": "Yang diminta agen untuk kamu izinkan",
       "proposals": "Yang diubah agen, dan alasannya",
@@ -2440,6 +2444,7 @@
     "dashboards": "Telemetri",
     "skills": "Skill",
     "taskManager": "Dek kendali",
+    "brain": "Otak",
     "code": "Kode",
     "calendar": "Kalender",
     "drive": "Berkas",
@@ -16112,7 +16117,171 @@
       "place": "{{index}} dari {{count}}"
     }
   },
+  "secondBrain": {
+    "title": "Otak",
+    "subtitle": "Simpan apa saja. Ia menata dirinya sendiri, dan kamu bisa bertanya padanya.",
+    "tabs": {
+      "notes": "Catatan",
+      "ask": "Tanya",
+      "map": "Peta",
+      "import": "Impor"
+    },
+    "capture": {
+      "label": "Catatan baru",
+      "placeholder": "Tulis catatan atau tempel tautan…",
+      "keep": "Simpan",
+      "saved": "Tersimpan di Otak kamu",
+      "savedTeam": "Tersimpan di Otak tim",
+      "tip": "Simpan pesan dengan … lalu Simpan ke Otak, halaman dengan ekstensi Orbit, dan apa saja dari ponsel dengan Bagikan."
+    },
+    "scope": {
+      "label": "Siapa yang melihat",
+      "personal": "Hanya saya",
+      "team": "Tim",
+      "all": "Semua",
+      "mine": "Hanya milik saya",
+      "teamBadge": "Tim"
+    },
+    "search": "Cari di catatanmu",
+    "filterTopic": "Tentang {{name}}",
+    "clearTopic": "Tampilkan semua catatan",
+    "empty": {
+      "title": "Otak kamu masih kosong",
+      "text": "Simpan catatan pertamamu di atas, atau impor catatan dari Notion, Obsidian, atau Google Docs."
+    },
+    "noMatch": "Tidak ada catatan yang cocok.",
+    "more": "Tampilkan catatan lama",
+    "organizing": "Sedang ditata…",
+    "kind": {
+      "topic": "Topik",
+      "person": "Orang",
+      "project": "Proyek"
+    },
+    "kinds": {
+      "topic": "Topik",
+      "person": "Orang",
+      "project": "Proyek"
+    },
+    "via": {
+      "app": "Disimpan di sini",
+      "chat": "Dari percakapan",
+      "agent": "Disimpan oleh agen",
+      "extension": "Dari browser kamu",
+      "phone": "Dari ponsel kamu",
+      "import": "Diimpor"
+    },
+    "noteKind": {
+      "note": "Catatan",
+      "link": "Tautan",
+      "message": "Pesan",
+      "file": "File",
+      "voice": "Pesan suara",
+      "email": "Email",
+      "import": "Catatan impor"
+    },
+    "note": {
+      "edit": "Edit",
+      "save": "Simpan",
+      "cancel": "Batal",
+      "delete": "Hapus",
+      "deleteTitle": "Hapus catatan ini?",
+      "deleteText": "Catatan ini keluar dari Otak kamu untuk selamanya.",
+      "deleted": "Catatan dihapus",
+      "moveTeam": "Bagikan ke tim",
+      "moveMine": "Simpan untuk saya saja",
+      "movedTeam": "Dibagikan ke tim",
+      "movedMine": "Sekarang hanya milikmu",
+      "openLink": "Buka tautan",
+      "openMessage": "Buka percakapan",
+      "titleLabel": "Judul",
+      "bodyLabel": "Catatan",
+      "about": "Tentang",
+      "notOrganized": "Belum ditata",
+      "kept": "Disimpan {{when}}",
+      "close": "Tutup"
+    },
+    "topics": {
+      "title": "Topik",
+      "empty": "Topik, orang, dan proyek muncul di sini saat catatanmu ditata.",
+      "notes_other": "{{count}} catatan",
+      "related": "Terhubung dengan"
+    },
+    "brief": {
+      "label": "Ringkasan",
+      "day": "Hari ini",
+      "week": "Minggu ini",
+      "rewrite": "Tulis ulang",
+      "empty": "Belum ada yang disimpan. Yang kamu simpan muncul di sini.",
+      "newPlain_other": "Kamu menyimpan {{count}} catatan:",
+      "backPlain": "Dari catatanmu:",
+      "plainHint": "Nyalakan komputer dengan paket Claude atau ChatGPT agar ringkasannya ditulis untukmu.",
+      "kinds": {
+        "new": "Baru",
+        "back": "Kembali",
+        "next": "Berikutnya"
+      }
+    },
+    "ask": {
+      "label": "Tanya Otak kamu",
+      "placeholder": "Tanyakan apa saja tentang yang kamu simpan…",
+      "button": "Tanya",
+      "thinking": "Membaca catatanmu…",
+      "sources": "Dari catatan ini",
+      "none": "Belum ada catatan yang membahas ini. Simpan catatan tentangnya lalu tanya lagi.",
+      "noAi": "Saat ini tidak ada AI yang bisa menjawab. Catatan ini cocok dengan pertanyaanmu:",
+      "busy": "Semua paket sedang sibuk. Catatan ini cocok dengan pertanyaanmu:",
+      "hint": "Ia menjawab hanya dari catatanmu dan catatan tim, dan menunjukkan di mana ia membacanya.",
+      "cite": "Catatan {{n}}"
+    },
+    "map": {
+      "label": "Peta Otak kamu",
+      "empty": "Peta menyala saat catatanmu ditata menjadi topik, orang, dan proyek.",
+      "legend": "Setiap bintang adalah topik, orang, atau proyek. Garis menghubungkan yang sama-sama ada di catatanmu.",
+      "open": "Lihat catatannya"
+    },
+    "import": {
+      "title": "Impor catatan",
+      "lead": "Bawa catatanmu dari aplikasi lain. Setiap file jadi catatan dan tertata sendiri.",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google Docs",
+        "files": "File"
+      },
+      "how": {
+        "notion": "Di Notion, buka Pengaturan, pilih Ekspor semua konten sebagai Markdown & CSV, lalu pilih .zip di sini.",
+        "obsidian": "Pilih folder vault kamu, atau .zip-nya.",
+        "google_docs": "Unduh dokumenmu sebagai Word (.docx) atau HTML, atau .zip Google Takeout, lalu pilih di sini.",
+        "files": "File Markdown, teks, HTML, atau Word, atau .zip-nya."
+      },
+      "pickFiles": "Pilih file",
+      "pickFolder": "Pilih folder",
+      "picked_other": "{{count}} file dipilih",
+      "start": "Impor",
+      "importing": "Mengimpor…",
+      "done_other": "{{count}} catatan diimpor",
+      "skipped_other": "{{count}} file bukan catatan",
+      "past": "Impor kamu",
+      "remove": "Hapus impor",
+      "removeTitle": "Hapus impor ini?",
+      "removeText_other": "{{count}} catatannya keluar dari Otak kamu.",
+      "removed": "Impor dihapus",
+      "none": "Belum ada yang diimpor."
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "Tulis sesuatu atau tempel tautan dulu.",
+      "notYours": "Hanya yang menyimpan catatan ini yang bisa mengubahnya.",
+      "notFound": "Catatan ini sudah tidak ada.",
+      "confidential": "Pesan rahasia tetap di percakapannya sendiri.",
+      "emptyQuestion": "Tulis pertanyaan dulu.",
+      "questionLong": "Pertanyaannya terlalu panjang. Buat di bawah {{max}} karakter.",
+      "importEmpty": "Tidak ada catatan di file-file ini.",
+      "importTooLarge": "File ini terlalu besar untuk diimpor sekaligus. Impor sebagian-sebagian.",
+      "importBadZip": "File .zip ini tidak bisa dibuka. Ekspor lagi lalu coba sekali lagi.",
+      "noAi": "AI belum bisa menjawab di sini."
+    },
     "planMove": {
       "notPayer": "Hanya orang yang membayar paket yang bisa memindahkannya.",
       "same": "Pilih ruang kerja lain untuk tujuan paket.",

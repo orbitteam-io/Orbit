@@ -138,6 +138,8 @@ function workspaceScreen(rest: string[], q: Record<string, string>): Record<stri
     case "wiki":
       if (id === undefined) return "/wiki";
       return id && id.length <= 200 ? `/wiki/${encodeURIComponent(id)}` : null;
+    case "brain":
+      return id === undefined ? "/brain" : null;
     case "members":
       return "/me/members";
     case "settings":

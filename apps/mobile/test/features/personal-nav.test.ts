@@ -71,6 +71,7 @@ describe("You in a personal workspace", () => {
       "wiki",
       "dashboards",
       "memory",
+      "brain",
       "team",
       "archived",
     ]);
@@ -86,6 +87,7 @@ describe("You in a personal workspace", () => {
       "wiki",
       "dashboards",
       "memory",
+      "brain",
       "archived",
     ]);
     // The Drive is a tab: no row of its own in You.

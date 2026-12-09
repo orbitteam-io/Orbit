@@ -1990,6 +1990,8 @@
     "openComputer": "コンピューターを開く",
     "linkCopied": "リンクをコピーしました。",
     "saveToWiki": "ハンドブックに保存",
+    "saveToBrain": "ブレインに保存",
+    "brainSaved": "ブレインに保存しました",
     "pin": "メッセージをピン留め",
     "unpin": "ピン留めを外す",
     "pinned": "メッセージをピン留めしました。",
@@ -2307,6 +2309,8 @@
     "unshown": "表示できませんでした",
     "more": "その他",
     "moreWhat": {
+      "brain": "残したものすべてが、ひとりでに整理されます",
+      "brainPersonal": "残したものすべてが、ひとりでに整理されます",
       "waiting": "あなたの返事を待っているものすべて",
       "approvals": "エージェントからの許可のお願い",
       "proposals": "エージェントが変えたことと、その理由",
@@ -2440,6 +2444,7 @@
     "dashboards": "テレメトリー",
     "skills": "スキル",
     "taskManager": "フライトデッキ",
+    "brain": "ブレイン",
     "code": "コード",
     "calendar": "カレンダー",
     "drive": "ファイル",
@@ -16052,7 +16057,171 @@
       "place": "{{index}}/{{count}}"
     }
   },
+  "secondBrain": {
+    "title": "ブレイン",
+    "subtitle": "何でも残せます。ひとりでに整理され、質問もできます。",
+    "tabs": {
+      "notes": "メモ",
+      "ask": "質問",
+      "map": "マップ",
+      "import": "インポート"
+    },
+    "capture": {
+      "label": "新しいメモ",
+      "placeholder": "メモを書くかリンクを貼り付け…",
+      "keep": "残す",
+      "saved": "ブレインに残しました",
+      "savedTeam": "チームのブレインに残しました",
+      "tip": "メッセージは … から「ブレインに保存」、ページは Orbit 拡張機能、スマホからは共有で何でも残せます。"
+    },
+    "scope": {
+      "label": "見える人",
+      "personal": "自分だけ",
+      "team": "チーム",
+      "all": "すべて",
+      "mine": "自分のみ",
+      "teamBadge": "チーム"
+    },
+    "search": "メモを検索",
+    "filterTopic": "{{name}} について",
+    "clearTopic": "すべてのメモを表示",
+    "empty": {
+      "title": "ブレインは空です",
+      "text": "上で最初のメモを残すか、Notion、Obsidian、Google ドキュメントからインポートしましょう。"
+    },
+    "noMatch": "一致するメモはありません。",
+    "more": "古いメモを表示",
+    "organizing": "整理中…",
+    "kind": {
+      "topic": "トピック",
+      "person": "人物",
+      "project": "プロジェクト"
+    },
+    "kinds": {
+      "topic": "トピック",
+      "person": "人物",
+      "project": "プロジェクト"
+    },
+    "via": {
+      "app": "ここで保存",
+      "chat": "会話から",
+      "agent": "エージェントが保存",
+      "extension": "ブラウザから",
+      "phone": "スマホから",
+      "import": "インポート"
+    },
+    "noteKind": {
+      "note": "メモ",
+      "link": "リンク",
+      "message": "メッセージ",
+      "file": "ファイル",
+      "voice": "ボイスメッセージ",
+      "email": "メール",
+      "import": "インポートしたメモ"
+    },
+    "note": {
+      "edit": "編集",
+      "save": "保存",
+      "cancel": "キャンセル",
+      "delete": "削除",
+      "deleteTitle": "このメモを削除しますか？",
+      "deleteText": "ブレインから完全に消えます。",
+      "deleted": "メモを削除しました",
+      "moveTeam": "チームと共有",
+      "moveMine": "自分だけにする",
+      "movedTeam": "チームと共有しました",
+      "movedMine": "自分だけのメモになりました",
+      "openLink": "リンクを開く",
+      "openMessage": "会話を開く",
+      "titleLabel": "タイトル",
+      "bodyLabel": "メモ",
+      "about": "関連",
+      "notOrganized": "まだ整理されていません",
+      "kept": "{{when}}に保存",
+      "close": "閉じる"
+    },
+    "topics": {
+      "title": "トピック",
+      "empty": "メモが整理されると、トピック、人物、プロジェクトがここに表示されます。",
+      "notes_other": "メモ {{count}} 件",
+      "related": "つながり"
+    },
+    "brief": {
+      "label": "まとめ",
+      "day": "今日",
+      "week": "今週",
+      "rewrite": "書き直す",
+      "empty": "まだ何もありません。残したものがここに表示されます。",
+      "newPlain_other": "{{count}} 件のメモを残しました:",
+      "backPlain": "あなたのメモから:",
+      "plainHint": "Claude または ChatGPT のプランがあるコンピューターをオンにすると、文章で届きます。",
+      "kinds": {
+        "new": "新着",
+        "back": "振り返り",
+        "next": "次に"
+      }
+    },
+    "ask": {
+      "label": "ブレインに質問",
+      "placeholder": "残したことについて何でも質問…",
+      "button": "質問",
+      "thinking": "メモを読んでいます…",
+      "sources": "参照したメモ",
+      "none": "まだこれについてのメモはありません。メモを残してから、もう一度質問してください。",
+      "noAi": "今は AI が回答できません。質問に合うメモはこちら:",
+      "busy": "今はすべてのプランが混み合っています。質問に合うメモはこちら:",
+      "hint": "あなたとチームのメモだけから回答し、どこで読んだかを示します。",
+      "cite": "メモ {{n}}"
+    },
+    "map": {
+      "label": "ブレインのマップ",
+      "empty": "メモがトピック、人物、プロジェクトに整理されると、マップが輝きます。",
+      "legend": "星はそれぞれトピック、人物、プロジェクトです。線はメモで共通するものをつなぎます。",
+      "open": "メモを表示"
+    },
+    "import": {
+      "title": "メモをインポート",
+      "lead": "ほかのアプリからメモを持ち込めます。ファイルごとにメモになり、ひとりでに整理されます。",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google ドキュメント",
+        "files": "ファイル"
+      },
+      "how": {
+        "notion": "Notion で設定を開き、すべてのコンテンツを Markdown と CSV でエクスポートを選んで、ここで .zip を選びます。",
+        "obsidian": "Vault のフォルダ、またはその .zip を選びます。",
+        "google_docs": "ドキュメントを Word (.docx) か HTML、または Google Takeout の .zip でダウンロードし、ここで選びます。",
+        "files": "Markdown、テキスト、HTML、Word のファイル、またはそれらの .zip。"
+      },
+      "pickFiles": "ファイルを選ぶ",
+      "pickFolder": "フォルダを選ぶ",
+      "picked_other": "{{count}} 件のファイルを選択",
+      "start": "インポート",
+      "importing": "インポート中…",
+      "done_other": "{{count}} 件のメモをインポートしました",
+      "skipped_other": "{{count}} 件のファイルはメモではありませんでした",
+      "past": "インポート履歴",
+      "remove": "インポートを削除",
+      "removeTitle": "このインポートを削除しますか？",
+      "removeText_other": "{{count}} 件のメモがブレインから消えます。",
+      "removed": "インポートを削除しました",
+      "none": "まだインポートはありません。"
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "先に何か書くか、リンクを貼り付けてください。",
+      "notYours": "このメモを変更できるのは、残した人だけです。",
+      "notFound": "このメモはもうありません。",
+      "confidential": "機密のメッセージはその会話の中にとどまります。",
+      "emptyQuestion": "先に質問を書いてください。",
+      "questionLong": "質問が長すぎます。{{max}} 文字以内にしてください。",
+      "importEmpty": "これらのファイルにメモが見つかりませんでした。",
+      "importTooLarge": "一度にインポートするにはファイルが大きすぎます。分けてインポートしてください。",
+      "importBadZip": "この .zip は開けません。もう一度エクスポートしてやり直してください。",
+      "noAi": "ここではまだ AI が回答できません。"
+    },
     "planMove": {
       "notPayer": "プランを移せるのは支払っている人だけです。",
       "same": "プランの移動先にほかのワークスペースを選んでください。",

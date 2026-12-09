@@ -2210,6 +2210,8 @@
     "openComputer": "Otwórz komputer",
     "linkCopied": "Skopiowano link.",
     "saveToWiki": "Zapisz w podręczniku",
+    "saveToBrain": "Zapisz w Mózgu",
+    "brainSaved": "Zapisano w Twoim Mózgu",
     "pin": "Przypnij wiadomość",
     "unpin": "Odepnij wiadomość",
     "pinned": "Przypięto wiadomość.",
@@ -2527,6 +2529,8 @@
     "unshown": "Nie udało się wyświetlić",
     "more": "Więcej",
     "moreWhat": {
+      "brain": "Wszystko, co zachowasz, porządkuje się samo",
+      "brainPersonal": "Wszystko, co zachowasz, porządkuje się samo",
       "waiting": "Wszystko, co czeka na twoją odpowiedź",
       "approvals": "O co agenci proszą cię o zgodę",
       "proposals": "Co zmienili agenci i dlaczego",
@@ -2666,6 +2670,7 @@
     "dashboards": "Telemetria",
     "skills": "Umiejętności",
     "taskManager": "Mostek",
+    "brain": "Mózg",
     "code": "Kod",
     "calendar": "Kalendarz",
     "drive": "Pliki",
@@ -17874,7 +17879,189 @@
       "place": "{{index}} z {{count}}"
     }
   },
+  "secondBrain": {
+    "title": "Mózg",
+    "subtitle": "Zachowaj cokolwiek. Porządkuje się sam i możesz go o to pytać.",
+    "tabs": {
+      "notes": "Notatki",
+      "ask": "Zapytaj",
+      "map": "Mapa",
+      "import": "Import"
+    },
+    "capture": {
+      "label": "Nowa notatka",
+      "placeholder": "Napisz notatkę lub wklej link…",
+      "keep": "Zachowaj",
+      "saved": "Zachowano w Twoim Mózgu",
+      "savedTeam": "Zachowano w Mózgu zespołu",
+      "tip": "Zapisuj wiadomości przez … i Zapisz w Mózgu, strony rozszerzeniem Orbit, a z telefonu cokolwiek przez Udostępnij."
+    },
+    "scope": {
+      "label": "Kto widzi",
+      "personal": "Tylko ja",
+      "team": "Zespół",
+      "all": "Wszystko",
+      "mine": "Tylko moje",
+      "teamBadge": "Zespół"
+    },
+    "search": "Szukaj w notatkach",
+    "filterTopic": "O {{name}}",
+    "clearTopic": "Pokaż wszystkie notatki",
+    "empty": {
+      "title": "Twój Mózg jest pusty",
+      "text": "Zachowaj powyżej pierwszą notatkę albo zaimportuj notatki z Notion, Obsidian lub Google Docs."
+    },
+    "noMatch": "Żadna notatka nie pasuje.",
+    "more": "Pokaż starsze notatki",
+    "organizing": "Porządkowanie…",
+    "kind": {
+      "topic": "Temat",
+      "person": "Osoba",
+      "project": "Projekt"
+    },
+    "kinds": {
+      "topic": "Tematy",
+      "person": "Osoby",
+      "project": "Projekty"
+    },
+    "via": {
+      "app": "Zachowana tutaj",
+      "chat": "Z rozmowy",
+      "agent": "Zapisana przez agenta",
+      "extension": "Z przeglądarki",
+      "phone": "Z telefonu",
+      "import": "Zaimportowana"
+    },
+    "noteKind": {
+      "note": "Notatka",
+      "link": "Link",
+      "message": "Wiadomość",
+      "file": "Plik",
+      "voice": "Wiadomość głosowa",
+      "email": "E-mail",
+      "import": "Zaimportowana notatka"
+    },
+    "note": {
+      "edit": "Edytuj",
+      "save": "Zapisz",
+      "cancel": "Anuluj",
+      "delete": "Usuń",
+      "deleteTitle": "Usunąć tę notatkę?",
+      "deleteText": "Zniknie z Twojego Mózgu na dobre.",
+      "deleted": "Notatka usunięta",
+      "moveTeam": "Udostępnij zespołowi",
+      "moveMine": "Zachowaj tylko dla mnie",
+      "movedTeam": "Udostępniona zespołowi",
+      "movedMine": "Teraz tylko Twoja",
+      "openLink": "Otwórz link",
+      "openMessage": "Otwórz rozmowę",
+      "titleLabel": "Tytuł",
+      "bodyLabel": "Notatka",
+      "about": "O czym",
+      "notOrganized": "Jeszcze nieuporządkowana",
+      "kept": "Zachowana {{when}}",
+      "close": "Zamknij"
+    },
+    "topics": {
+      "title": "Tematy",
+      "empty": "Tematy, osoby i projekty pojawią się tu, gdy notatki zostaną uporządkowane.",
+      "notes_one": "{{count}} notatka",
+      "notes_few": "{{count}} notatki",
+      "notes_many": "{{count}} notatek",
+      "notes_other": "{{count}} notatki",
+      "related": "Powiązane z"
+    },
+    "brief": {
+      "label": "Podsumowanie",
+      "day": "Dziś",
+      "week": "Ten tydzień",
+      "rewrite": "Napisz od nowa",
+      "empty": "Nic jeszcze nie zachowano. To, co zachowasz, pojawi się tutaj.",
+      "newPlain_one": "Zachowano {{count}} notatkę:",
+      "newPlain_few": "Zachowano {{count}} notatki:",
+      "newPlain_many": "Zachowano {{count}} notatek:",
+      "newPlain_other": "Zachowano {{count}} notatki:",
+      "backPlain": "Z Twoich notatek:",
+      "plainHint": "Włącz komputer z planem Claude lub ChatGPT, aby dostać je napisane.",
+      "kinds": {
+        "new": "Nowe",
+        "back": "Wróć",
+        "next": "Dalej"
+      }
+    },
+    "ask": {
+      "label": "Zapytaj swój Mózg",
+      "placeholder": "Zapytaj o cokolwiek z tego, co zachowano…",
+      "button": "Zapytaj",
+      "thinking": "Czytam Twoje notatki…",
+      "sources": "Z tych notatek",
+      "none": "Żadna notatka jeszcze o tym nie mówi. Zachowaj notatki na ten temat i zapytaj ponownie.",
+      "noAi": "Teraz żadna AI nie może odpowiedzieć. Te notatki pasują do pytania:",
+      "busy": "Wszystkie plany są teraz zajęte. Te notatki pasują do pytania:",
+      "hint": "Odpowiada tylko na podstawie Twoich notatek i notatek zespołu i pokazuje, gdzie to przeczytał.",
+      "cite": "Notatka {{n}}"
+    },
+    "map": {
+      "label": "Mapa Twojego Mózgu",
+      "empty": "Mapa rozbłyśnie, gdy notatki zostaną uporządkowane w tematy, osoby i projekty.",
+      "legend": "Każda gwiazda to temat, osoba lub projekt. Linie łączą to, co Twoje notatki mają wspólne.",
+      "open": "Pokaż jej notatki"
+    },
+    "import": {
+      "title": "Importuj notatki",
+      "lead": "Przenieś notatki z innej aplikacji. Każdy plik staje się notatką i porządkuje się sam.",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google Docs",
+        "files": "Pliki"
+      },
+      "how": {
+        "notion": "W Notion otwórz Ustawienia, wybierz Eksportuj całą zawartość jako Markdown i CSV, a potem wybierz tutaj plik .zip.",
+        "obsidian": "Wybierz folder sejfu lub jego plik .zip.",
+        "google_docs": "Pobierz dokumenty jako Word (.docx) lub HTML albo .zip z Google Takeout i wybierz je tutaj.",
+        "files": "Pliki Markdown, tekstowe, HTML lub Word albo ich .zip."
+      },
+      "pickFiles": "Wybierz pliki",
+      "pickFolder": "Wybierz folder",
+      "picked_one": "Wybrano {{count}} plik",
+      "picked_few": "Wybrano {{count}} pliki",
+      "picked_many": "Wybrano {{count}} plików",
+      "picked_other": "Wybrano {{count}} pliku",
+      "start": "Importuj",
+      "importing": "Importowanie…",
+      "done_one": "Zaimportowano {{count}} notatkę",
+      "done_few": "Zaimportowano {{count}} notatki",
+      "done_many": "Zaimportowano {{count}} notatek",
+      "done_other": "Zaimportowano {{count}} notatki",
+      "skipped_one": "{{count}} plik nie był notatką",
+      "skipped_few": "{{count}} pliki nie były notatkami",
+      "skipped_many": "{{count}} plików nie było notatkami",
+      "skipped_other": "{{count}} pliku nie było notatkami",
+      "past": "Twoje importy",
+      "remove": "Usuń import",
+      "removeTitle": "Usunąć ten import?",
+      "removeText_one": "Jego {{count}} notatka zniknie z Twojego Mózgu.",
+      "removeText_few": "Jego {{count}} notatki znikną z Twojego Mózgu.",
+      "removeText_many": "Jego {{count}} notatek zniknie z Twojego Mózgu.",
+      "removeText_other": "Jego {{count}} notatki znikną z Twojego Mózgu.",
+      "removed": "Import usunięty",
+      "none": "Nic jeszcze nie zaimportowano."
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "Najpierw coś napisz lub wklej link.",
+      "notYours": "Tylko osoba, która zachowała tę notatkę, może ją zmienić.",
+      "notFound": "Tej notatki już tu nie ma.",
+      "confidential": "Poufna wiadomość zostaje we własnej rozmowie.",
+      "emptyQuestion": "Najpierw napisz pytanie.",
+      "questionLong": "Pytanie jest za długie. Zmieść się w {{max}} znakach.",
+      "importEmpty": "W tych plikach nie znaleziono notatek.",
+      "importTooLarge": "Te pliki są za duże, by zaimportować je naraz. Importuj je w częściach.",
+      "importBadZip": "Tego pliku .zip nie da się otworzyć. Wyeksportuj go ponownie i spróbuj jeszcze raz.",
+      "noAi": "AI nie może tu jeszcze odpowiadać."
+    },
     "planMove": {
       "notPayer": "Tylko osoba, która płaci za plan, może go przenieść.",
       "same": "Wybierz inną przestrzeń roboczą, do której przeniesiesz plan.",

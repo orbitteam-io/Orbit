@@ -1,5 +1,6 @@
 import type { AppLocale } from "@cyryx-orbit/i18n/locale";
 import type { PlanModel } from "@cyryx-orbit/providers/plans";
+import type { BrainApi } from "../brain/api";
 import type { CodeApi } from "../code/api";
 import type { DashboardsApi } from "../dashboards/api";
 import type { ChatPrefs } from "../lib/chat-look";
@@ -1871,6 +1872,8 @@ export interface ApiClient {
   };
   /** Boards and widgets (ADR 0135). */
   dashboards: DashboardsApi;
+  /** The Second Brain (ADR 0310). */
+  brain: BrainApi;
   /** Spreadsheets, presentations and canvases edited together (ADR 0196), their pictures and Office previews. */
   live: LiveApi;
   /** Code sessions (ADR 0215): a request in its own worktree on an agent's computer, with its conversation. */

@@ -2136,6 +2136,8 @@
     "openComputer": "Apri il computer",
     "linkCopied": "Link copiato.",
     "saveToWiki": "Salva nel manuale",
+    "saveToBrain": "Salva nel Cervello",
+    "brainSaved": "Salvato nel tuo Cervello",
     "pin": "Fissa messaggio",
     "unpin": "Rimuovi dai fissati",
     "pinned": "Messaggio fissato.",
@@ -2453,6 +2455,8 @@
     "unshown": "Impossibile mostrarlo",
     "more": "Altro",
     "moreWhat": {
+      "brain": "Tutto quello che tieni, ordinato da solo",
+      "brainPersonal": "Tutto quello che tieni, ordinato da solo",
       "waiting": "Tutto ciò che aspetta una tua risposta",
       "approvals": "Cosa ti chiedono di consentire gli agenti",
       "proposals": "Cosa hanno cambiato gli agenti, e perché",
@@ -2590,6 +2594,7 @@
     "dashboards": "Telemetria",
     "skills": "Skill",
     "taskManager": "Ponte di comando",
+    "brain": "Cervello",
     "code": "Codice",
     "calendar": "Calendario",
     "drive": "File",
@@ -17295,7 +17300,183 @@
       "place": "{{index}} di {{count}}"
     }
   },
+  "secondBrain": {
+    "title": "Cervello",
+    "subtitle": "Tieni qualsiasi cosa. Si ordina da solo e puoi fargli domande.",
+    "tabs": {
+      "notes": "Note",
+      "ask": "Chiedi",
+      "map": "Mappa",
+      "import": "Importa"
+    },
+    "capture": {
+      "label": "Nuova nota",
+      "placeholder": "Scrivi una nota o incolla un link…",
+      "keep": "Tieni",
+      "saved": "Tenuto nel tuo Cervello",
+      "savedTeam": "Tenuto nel Cervello del team",
+      "tip": "Salva i messaggi con … e Salva nel Cervello, le pagine con l'estensione di Orbit e qualsiasi cosa dal telefono con Condividi."
+    },
+    "scope": {
+      "label": "Chi lo vede",
+      "personal": "Solo io",
+      "team": "Team",
+      "all": "Tutto",
+      "mine": "Solo mie",
+      "teamBadge": "Team"
+    },
+    "search": "Cerca nelle tue note",
+    "filterTopic": "Su {{name}}",
+    "clearTopic": "Mostra tutte le note",
+    "empty": {
+      "title": "Il tuo Cervello è vuoto",
+      "text": "Tieni la tua prima nota qui sopra, o importa note da Notion, Obsidian o Google Docs."
+    },
+    "noMatch": "Nessuna nota corrisponde.",
+    "more": "Mostra note più vecchie",
+    "organizing": "In ordine…",
+    "kind": {
+      "topic": "Argomento",
+      "person": "Persona",
+      "project": "Progetto"
+    },
+    "kinds": {
+      "topic": "Argomenti",
+      "person": "Persone",
+      "project": "Progetti"
+    },
+    "via": {
+      "app": "Tenuta qui",
+      "chat": "Da una conversazione",
+      "agent": "Salvata da un agente",
+      "extension": "Dal tuo browser",
+      "phone": "Dal tuo telefono",
+      "import": "Importata"
+    },
+    "noteKind": {
+      "note": "Nota",
+      "link": "Link",
+      "message": "Messaggio",
+      "file": "File",
+      "voice": "Messaggio vocale",
+      "email": "Email",
+      "import": "Nota importata"
+    },
+    "note": {
+      "edit": "Modifica",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "delete": "Elimina",
+      "deleteTitle": "Eliminare questa nota?",
+      "deleteText": "Lascia il tuo Cervello per sempre.",
+      "deleted": "Nota eliminata",
+      "moveTeam": "Condividi con il team",
+      "moveMine": "Tieni solo per me",
+      "movedTeam": "Condivisa con il team",
+      "movedMine": "Ora solo tua",
+      "openLink": "Apri il link",
+      "openMessage": "Apri la conversazione",
+      "titleLabel": "Titolo",
+      "bodyLabel": "Nota",
+      "about": "Su",
+      "notOrganized": "Non ancora ordinata",
+      "kept": "Tenuta {{when}}",
+      "close": "Chiudi"
+    },
+    "topics": {
+      "title": "Argomenti",
+      "empty": "Argomenti, persone e progetti compaiono qui man mano che le note vengono ordinate.",
+      "notes_one": "{{count}} nota",
+      "notes_many": "{{count}} note",
+      "notes_other": "{{count}} note",
+      "related": "Collegato a"
+    },
+    "brief": {
+      "label": "Riepilogo",
+      "day": "Oggi",
+      "week": "Questa settimana",
+      "rewrite": "Riscrivi",
+      "empty": "Ancora niente. Quello che tieni compare qui.",
+      "newPlain_one": "Hai tenuto {{count}} nota:",
+      "newPlain_many": "Hai tenuto {{count}} note:",
+      "newPlain_other": "Hai tenuto {{count}} note:",
+      "backPlain": "Dalle tue note:",
+      "plainHint": "Accendi un computer con un piano Claude o ChatGPT per riceverlo scritto.",
+      "kinds": {
+        "new": "Nuovo",
+        "back": "Di nuovo",
+        "next": "Prossimo"
+      }
+    },
+    "ask": {
+      "label": "Chiedi al tuo Cervello",
+      "placeholder": "Chiedi qualsiasi cosa su ciò che hai tenuto…",
+      "button": "Chiedi",
+      "thinking": "Leggo le tue note…",
+      "sources": "Da queste note",
+      "none": "Nessuna nota ne parla ancora. Tieni note sull'argomento e chiedi di nuovo.",
+      "noAi": "Nessuna IA può rispondere ora. Queste note corrispondono alla tua domanda:",
+      "busy": "Tutti i piani sono occupati ora. Queste note corrispondono alla tua domanda:",
+      "hint": "Risponde solo con le tue note e quelle del team, e mostra dove l'ha letto.",
+      "cite": "Nota {{n}}"
+    },
+    "map": {
+      "label": "Mappa del tuo Cervello",
+      "empty": "La mappa si accende man mano che le note vengono ordinate in argomenti, persone e progetti.",
+      "legend": "Ogni stella è un argomento, una persona o un progetto. Le linee uniscono quelli che le tue note condividono.",
+      "open": "Mostra le sue note"
+    },
+    "import": {
+      "title": "Importa note",
+      "lead": "Porta le tue note da un'altra app. Ogni file diventa una nota e si ordina da solo.",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google Docs",
+        "files": "File"
+      },
+      "how": {
+        "notion": "In Notion apri Impostazioni, scegli Esporta tutti i contenuti in Markdown e CSV e scegli qui il .zip.",
+        "obsidian": "Scegli la cartella del tuo vault, o un .zip della cartella.",
+        "google_docs": "Scarica i documenti come Word (.docx) o HTML, o un .zip di Google Takeout, e sceglili qui.",
+        "files": "File Markdown, di testo, HTML o Word, o un .zip di questi."
+      },
+      "pickFiles": "Scegli file",
+      "pickFolder": "Scegli cartella",
+      "picked_one": "{{count}} file scelto",
+      "picked_many": "{{count}} file scelti",
+      "picked_other": "{{count}} file scelti",
+      "start": "Importa",
+      "importing": "Importazione…",
+      "done_one": "{{count}} nota importata",
+      "done_many": "{{count}} note importate",
+      "done_other": "{{count}} note importate",
+      "skipped_one": "{{count}} file non era una nota",
+      "skipped_many": "{{count}} file non erano note",
+      "skipped_other": "{{count}} file non erano note",
+      "past": "Le tue importazioni",
+      "remove": "Elimina importazione",
+      "removeTitle": "Eliminare questa importazione?",
+      "removeText_one": "La sua {{count}} nota lascia il tuo Cervello.",
+      "removeText_many": "Le sue {{count}} note lasciano il tuo Cervello.",
+      "removeText_other": "Le sue {{count}} note lasciano il tuo Cervello.",
+      "removed": "Importazione eliminata",
+      "none": "Ancora niente di importato."
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "Scrivi qualcosa o incolla un link prima.",
+      "notYours": "Solo chi ha tenuto questa nota può cambiarla.",
+      "notFound": "Questa nota non c'è più.",
+      "confidential": "Un messaggio riservato resta nella sua conversazione.",
+      "emptyQuestion": "Scrivi prima una domanda.",
+      "questionLong": "La domanda è troppo lunga. Resta sotto i {{max}} caratteri.",
+      "importEmpty": "In questi file non ci sono note.",
+      "importTooLarge": "Questi file sono troppo grandi per importarli in una volta. Importali a parti.",
+      "importBadZip": "Questo .zip non si apre. Esportalo di nuovo e riprova.",
+      "noAi": "L'IA non può ancora rispondere qui."
+    },
     "planMove": {
       "notPayer": "Solo chi paga il piano può spostarlo.",
       "same": "Scegli un altro spazio di lavoro in cui spostare il piano.",

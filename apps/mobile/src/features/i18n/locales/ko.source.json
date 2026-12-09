@@ -728,6 +728,15 @@
   "along.more": {
     "value": "+{{count}}"
   },
+  "share.toBrain": {
+    "value": "Keep in my Brain"
+  },
+  "share.toBrainSub": {
+    "value": "Words and links become a note, organized on its own"
+  },
+  "share.keepBrain": {
+    "value": "Keep in my Brain"
+  },
   "share.title": {
     "value": "Share"
   },

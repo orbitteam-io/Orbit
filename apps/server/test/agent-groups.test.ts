@@ -26,6 +26,7 @@ type Groups = {
     icon: string;
     leadUserId: string | null;
     backupUserId: string | null;
+    supervisorAgentId: string | null;
   }[];
 };
 
@@ -57,6 +58,7 @@ test("agent groups API: owners and admins change them, members read them, agents
       icon: "person",
       leadUserId: null,
       backupUserId: null,
+      supervisorAgentId: null,
     },
   ]);
   const id = groups[0]?.id ?? "";

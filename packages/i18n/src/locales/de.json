@@ -2070,6 +2070,8 @@
     "openComputer": "Computer öffnen",
     "linkCopied": "Link kopiert.",
     "saveToWiki": "Im Handbuch speichern",
+    "saveToBrain": "Im Gehirn speichern",
+    "brainSaved": "In deinem Gehirn gespeichert",
     "pin": "Nachricht anheften",
     "unpin": "Nachricht lösen",
     "pinned": "Nachricht angeheftet.",
@@ -2387,6 +2389,8 @@
     "unshown": "Konnte nicht angezeigt werden",
     "more": "Mehr",
     "moreWhat": {
+      "brain": "Alles, was du behältst, ordnet sich von selbst",
+      "brainPersonal": "Alles, was du behältst, ordnet sich von selbst",
       "waiting": "Alles, was auf deine Antwort wartet",
       "approvals": "Was Agenten dich erlauben lassen wollen",
       "proposals": "Was Agenten geändert haben, und warum",
@@ -2522,6 +2526,7 @@
     "dashboards": "Telemetrie",
     "skills": "Skills",
     "taskManager": "Flugdeck",
+    "brain": "Gehirn",
     "code": "Code",
     "calendar": "Kalender",
     "drive": "Dateien",
@@ -16694,7 +16699,177 @@
       "place": "{{index}} von {{count}}"
     }
   },
+  "secondBrain": {
+    "title": "Gehirn",
+    "subtitle": "Behalte alles. Es ordnet sich von selbst, und du kannst es fragen.",
+    "tabs": {
+      "notes": "Notizen",
+      "ask": "Fragen",
+      "map": "Karte",
+      "import": "Importieren"
+    },
+    "capture": {
+      "label": "Neue Notiz",
+      "placeholder": "Schreib eine Notiz oder füge einen Link ein…",
+      "keep": "Behalten",
+      "saved": "In deinem Gehirn behalten",
+      "savedTeam": "Im Gehirn des Teams behalten",
+      "tip": "Speichere Nachrichten mit … und Im Gehirn speichern, Seiten mit der Orbit-Erweiterung und alles vom Handy mit Teilen."
+    },
+    "scope": {
+      "label": "Wer es sieht",
+      "personal": "Nur ich",
+      "team": "Team",
+      "all": "Alle",
+      "mine": "Nur meine",
+      "teamBadge": "Team"
+    },
+    "search": "Notizen durchsuchen",
+    "filterTopic": "Über {{name}}",
+    "clearTopic": "Alle Notizen zeigen",
+    "empty": {
+      "title": "Dein Gehirn ist leer",
+      "text": "Behalte oben deine erste Notiz oder importiere Notizen aus Notion, Obsidian oder Google Docs."
+    },
+    "noMatch": "Keine Notiz passt.",
+    "more": "Ältere Notizen zeigen",
+    "organizing": "Wird geordnet…",
+    "kind": {
+      "topic": "Thema",
+      "person": "Person",
+      "project": "Projekt"
+    },
+    "kinds": {
+      "topic": "Themen",
+      "person": "Personen",
+      "project": "Projekte"
+    },
+    "via": {
+      "app": "Hier behalten",
+      "chat": "Aus einer Unterhaltung",
+      "agent": "Von einem Agenten gespeichert",
+      "extension": "Aus deinem Browser",
+      "phone": "Von deinem Handy",
+      "import": "Importiert"
+    },
+    "noteKind": {
+      "note": "Notiz",
+      "link": "Link",
+      "message": "Nachricht",
+      "file": "Datei",
+      "voice": "Sprachnachricht",
+      "email": "E-Mail",
+      "import": "Importierte Notiz"
+    },
+    "note": {
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "delete": "Löschen",
+      "deleteTitle": "Diese Notiz löschen?",
+      "deleteText": "Sie verlässt dein Gehirn endgültig.",
+      "deleted": "Notiz gelöscht",
+      "moveTeam": "Mit dem Team teilen",
+      "moveMine": "Nur für mich behalten",
+      "movedTeam": "Mit dem Team geteilt",
+      "movedMine": "Jetzt nur deine",
+      "openLink": "Link öffnen",
+      "openMessage": "Unterhaltung öffnen",
+      "titleLabel": "Titel",
+      "bodyLabel": "Notiz",
+      "about": "Über",
+      "notOrganized": "Noch nicht geordnet",
+      "kept": "Behalten {{when}}",
+      "close": "Schließen"
+    },
+    "topics": {
+      "title": "Themen",
+      "empty": "Themen, Personen und Projekte erscheinen hier, sobald deine Notizen geordnet sind.",
+      "notes_one": "{{count}} Notiz",
+      "notes_other": "{{count}} Notizen",
+      "related": "Verbunden mit"
+    },
+    "brief": {
+      "label": "Überblick",
+      "day": "Heute",
+      "week": "Diese Woche",
+      "rewrite": "Neu schreiben",
+      "empty": "Noch nichts behalten. Was du behältst, erscheint hier.",
+      "newPlain_one": "Du hast {{count}} Notiz behalten:",
+      "newPlain_other": "Du hast {{count}} Notizen behalten:",
+      "backPlain": "Aus deinen Notizen:",
+      "plainHint": "Schalte einen Computer mit einem Claude- oder ChatGPT-Abo ein, um ihn ausformuliert zu bekommen.",
+      "kinds": {
+        "new": "Neu",
+        "back": "Wieder",
+        "next": "Als Nächstes"
+      }
+    },
+    "ask": {
+      "label": "Frag dein Gehirn",
+      "placeholder": "Frag alles über das, was du behalten hast…",
+      "button": "Fragen",
+      "thinking": "Liest deine Notizen…",
+      "sources": "Aus diesen Notizen",
+      "none": "Noch keine Notiz spricht davon. Behalte Notizen dazu und frag noch einmal.",
+      "noAi": "Gerade kann keine KI antworten. Diese Notizen passen zu deiner Frage:",
+      "busy": "Alle Abos sind gerade ausgelastet. Diese Notizen passen zu deiner Frage:",
+      "hint": "Es antwortet nur aus deinen Notizen und denen des Teams und zeigt, wo es das gelesen hat.",
+      "cite": "Notiz {{n}}"
+    },
+    "map": {
+      "label": "Karte deines Gehirns",
+      "empty": "Die Karte leuchtet auf, sobald deine Notizen in Themen, Personen und Projekte geordnet sind.",
+      "legend": "Jeder Stern ist ein Thema, eine Person oder ein Projekt. Linien verbinden, was deine Notizen gemeinsam haben.",
+      "open": "Notizen dazu zeigen"
+    },
+    "import": {
+      "title": "Notizen importieren",
+      "lead": "Hol deine Notizen aus einer anderen App. Jede Datei wird eine Notiz und ordnet sich von selbst.",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google Docs",
+        "files": "Dateien"
+      },
+      "how": {
+        "notion": "Öffne in Notion die Einstellungen, wähle Alle Inhalte als Markdown & CSV exportieren und wähle hier die .zip.",
+        "obsidian": "Wähle den Ordner deines Vaults oder eine .zip davon.",
+        "google_docs": "Lade deine Dokumente als Word (.docx) oder HTML herunter, oder eine Google-Takeout-.zip, und wähle sie hier.",
+        "files": "Markdown-, Text-, HTML- oder Word-Dateien, oder eine .zip davon."
+      },
+      "pickFiles": "Dateien wählen",
+      "pickFolder": "Ordner wählen",
+      "picked_one": "{{count}} Datei gewählt",
+      "picked_other": "{{count}} Dateien gewählt",
+      "start": "Importieren",
+      "importing": "Wird importiert…",
+      "done_one": "{{count}} Notiz importiert",
+      "done_other": "{{count}} Notizen importiert",
+      "skipped_one": "{{count}} Datei war keine Notiz",
+      "skipped_other": "{{count}} Dateien waren keine Notizen",
+      "past": "Deine Importe",
+      "remove": "Import löschen",
+      "removeTitle": "Diesen Import löschen?",
+      "removeText_one": "Seine {{count}} Notiz verlässt dein Gehirn.",
+      "removeText_other": "Seine {{count}} Notizen verlassen dein Gehirn.",
+      "removed": "Import gelöscht",
+      "none": "Noch nichts importiert."
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "Schreib zuerst etwas oder füge einen Link ein.",
+      "notYours": "Nur wer diese Notiz behalten hat, kann sie ändern.",
+      "notFound": "Diese Notiz ist nicht mehr da.",
+      "confidential": "Eine vertrauliche Nachricht bleibt in ihrer eigenen Unterhaltung.",
+      "emptyQuestion": "Schreib zuerst eine Frage.",
+      "questionLong": "Die Frage ist zu lang. Bleib unter {{max}} Zeichen.",
+      "importEmpty": "In diesen Dateien wurden keine Notizen gefunden.",
+      "importTooLarge": "Diese Dateien sind zu groß für einen Import auf einmal. Importiere sie in Teilen.",
+      "importBadZip": "Diese .zip lässt sich nicht öffnen. Exportiere sie neu und versuch es noch einmal.",
+      "noAi": "Die KI kann hier noch nicht antworten."
+    },
     "planMove": {
       "notPayer": "Nur die Person, die den Tarif bezahlt, kann ihn verschieben.",
       "same": "Wähle einen anderen Workspace, in den der Tarif soll.",

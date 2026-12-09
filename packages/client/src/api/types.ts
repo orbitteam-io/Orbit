@@ -8461,7 +8461,8 @@ export type SidebarItem =
   | "skills"
   | "dashboards"
   | "taskManager"
-  | "code";
+  | "code"
+  | "brain";
 /** `always` in the list, `more` only in the More menu, `auto` in the list while its count is above zero. */
 export type SidebarPlace = "always" | "more" | "auto";
 /** Where I put each tool I moved, in one workspace (`GET …/me/sidebar`); the others keep their default. */

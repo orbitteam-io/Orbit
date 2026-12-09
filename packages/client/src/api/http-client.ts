@@ -1,3 +1,4 @@
+import { createBrainApi } from "../brain/api";
 import { createCodeApi } from "../code/api";
 import { createDashboardsApi } from "../dashboards/api";
 import type { ChatPrefs } from "../lib/chat-look";
@@ -1971,6 +1972,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<ThreadInfo>(`${org(orgId)}/threads/${enc(threadId)}/${action}`, { json: {} }),
     },
     dashboards: createDashboardsApi(request),
+    brain: createBrainApi(request, files),
     live: createLiveApi(request, { upload: files.upload, base }),
     code: createCodeApi(request),
     missions: ((): HttpApi["missions"] => {

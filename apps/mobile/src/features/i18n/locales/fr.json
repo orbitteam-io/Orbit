@@ -323,6 +323,9 @@
     "more": "+{{count}}"
   },
   "share": {
+    "toBrain": "Garder dans mon Cerveau",
+    "toBrainSub": "Textes et liens deviennent une note, rangée toute seule",
+    "keepBrain": "Garder dans mon Cerveau",
     "title": "Partager",
     "to": "À qui",
     "line": "Ajoutez un mot, si vous voulez",

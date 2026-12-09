@@ -313,6 +313,9 @@
     "more": "+{{count}}"
   },
   "share": {
+    "toBrain": "Bewaren in mijn Brein",
+    "toBrainSub": "Tekst en links worden een notitie, vanzelf geordend",
+    "keepBrain": "Bewaren in mijn Brein",
     "title": "Delen",
     "to": "Aan wie",
     "line": "Schrijf er iets bij, als je wilt",

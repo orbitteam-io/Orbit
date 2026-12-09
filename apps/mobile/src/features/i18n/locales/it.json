@@ -323,6 +323,9 @@
     "more": "+{{count}}"
   },
   "share": {
+    "toBrain": "Tieni nel mio Cervello",
+    "toBrainSub": "Testi e link diventano una nota, ordinata da sola",
+    "keepBrain": "Tieni nel mio Cervello",
     "title": "Condividi",
     "to": "A chi",
     "line": "Scrivi qualcosa, se vuoi",

@@ -1,4 +1,5 @@
-import { type Message, useAuthConfig, usePinMessage } from "@cyryx-orbit/client";
+import { type Message, useAuthConfig, useCaptureNote, usePinMessage } from "@cyryx-orbit/client";
+import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { messagePath } from "@cyryx-orbit/client/lib/message-links";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { listenable, readAloudLanguage, readAloudUrl } from "@cyryx-orbit/client/lib/read-aloud";
@@ -116,6 +117,7 @@ export function useMessageMenu(
   const [picking, setPicking] = useState(false);
   const labels = useEmojiLabels();
   const pin = usePinMessage(org.id);
+  const keep = useCaptureNote(org.id);
   // An agent's chart can go on a board as a widget (ADR 0135): the first one the message has that reads as one.
   const chart = useMemo(
     () =>
@@ -235,6 +237,24 @@ export function useMessageMenu(
           ] satisfies MenuEntry[])
         : []),
       ...(words ? [wiki(text)] : []),
+      ...(words && !message.meta?.confidential
+        ? ([
+            {
+              kind: "item",
+              id: "brain",
+              label: t("contextMenu.saveToBrain"),
+              icon: "constellation",
+              run: () =>
+                keep.mutate(
+                  { message: { channelId: message.channelId, messageId: message.id } },
+                  {
+                    onSuccess: () => toast.show(t("contextMenu.brainSaved")),
+                    onError: (error) => toast.show(errorText(t, error), "error"),
+                  },
+                ),
+            },
+          ] satisfies MenuEntry[])
+        : []),
     ];
   };
   const onContextMenu = contextMenuHandler((e) => entries(selectedTextAt(e.target)));

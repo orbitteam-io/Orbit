@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./api/http-client": "./src/api/http-client.ts",
+    "./brain": "./src/brain/index.ts",
     "./lib/*": "./src/lib/*.ts",
     "./live/testing": "./src/live/testing.ts"
   },

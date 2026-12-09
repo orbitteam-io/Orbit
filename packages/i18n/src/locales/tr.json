@@ -2062,6 +2062,8 @@
     "openComputer": "Bilgisayarı aç",
     "linkCopied": "Bağlantı kopyalandı.",
     "saveToWiki": "El kitabına kaydet",
+    "saveToBrain": "Beyne kaydet",
+    "brainSaved": "Beynine kaydedildi",
     "pin": "Mesajı sabitle",
     "unpin": "Mesajın sabitlemesini kaldır",
     "pinned": "Mesaj sabitlendi.",
@@ -2379,6 +2381,8 @@
     "unshown": "Gösterilemedi",
     "more": "Daha fazla",
     "moreWhat": {
+      "brain": "Sakladığın her şey kendiliğinden düzenlenir",
+      "brainPersonal": "Sakladığın her şey kendiliğinden düzenlenir",
       "waiting": "Yanıtınızı bekleyen her şey",
       "approvals": "Ajanların sizden izin istedikleri",
       "proposals": "Ajanların değiştirdikleri ve nedenleri",
@@ -2514,6 +2518,7 @@
     "dashboards": "Telemetri",
     "skills": "Beceriler",
     "taskManager": "Kumanda köprüsü",
+    "brain": "Beyin",
     "code": "Kod",
     "calendar": "Takvim",
     "drive": "Dosyalar",
@@ -16614,7 +16619,177 @@
       "place": "{{index}} / {{count}}"
     }
   },
+  "secondBrain": {
+    "title": "Beyin",
+    "subtitle": "Her şeyi sakla. Kendini düzenler ve ona soru sorabilirsin.",
+    "tabs": {
+      "notes": "Notlar",
+      "ask": "Sor",
+      "map": "Harita",
+      "import": "İçe aktar"
+    },
+    "capture": {
+      "label": "Yeni not",
+      "placeholder": "Bir not yaz ya da bağlantı yapıştır…",
+      "keep": "Sakla",
+      "saved": "Beynine saklandı",
+      "savedTeam": "Ekibin beynine saklandı",
+      "tip": "Mesajları … ve Beyne kaydet ile, sayfaları Orbit eklentisiyle, telefondan her şeyi Paylaş ile sakla."
+    },
+    "scope": {
+      "label": "Kimler görür",
+      "personal": "Yalnızca ben",
+      "team": "Ekip",
+      "all": "Tümü",
+      "mine": "Yalnızca benimkiler",
+      "teamBadge": "Ekip"
+    },
+    "search": "Notlarında ara",
+    "filterTopic": "{{name}} hakkında",
+    "clearTopic": "Tüm notları göster",
+    "empty": {
+      "title": "Beynin boş",
+      "text": "İlk notunu yukarıda sakla ya da Notion, Obsidian veya Google Docs'tan not içe aktar."
+    },
+    "noMatch": "Eşleşen not yok.",
+    "more": "Daha eski notları göster",
+    "organizing": "Düzenleniyor…",
+    "kind": {
+      "topic": "Konu",
+      "person": "Kişi",
+      "project": "Proje"
+    },
+    "kinds": {
+      "topic": "Konular",
+      "person": "Kişiler",
+      "project": "Projeler"
+    },
+    "via": {
+      "app": "Burada saklandı",
+      "chat": "Bir sohbetten",
+      "agent": "Bir ajan kaydetti",
+      "extension": "Tarayıcından",
+      "phone": "Telefonundan",
+      "import": "İçe aktarıldı"
+    },
+    "noteKind": {
+      "note": "Not",
+      "link": "Bağlantı",
+      "message": "Mesaj",
+      "file": "Dosya",
+      "voice": "Sesli mesaj",
+      "email": "E-posta",
+      "import": "İçe aktarılan not"
+    },
+    "note": {
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "cancel": "Vazgeç",
+      "delete": "Sil",
+      "deleteTitle": "Bu not silinsin mi?",
+      "deleteText": "Beyninden kalıcı olarak çıkar.",
+      "deleted": "Not silindi",
+      "moveTeam": "Ekiple paylaş",
+      "moveMine": "Yalnızca bende kalsın",
+      "movedTeam": "Ekiple paylaşıldı",
+      "movedMine": "Artık yalnızca senin",
+      "openLink": "Bağlantıyı aç",
+      "openMessage": "Sohbeti aç",
+      "titleLabel": "Başlık",
+      "bodyLabel": "Not",
+      "about": "Hakkında",
+      "notOrganized": "Henüz düzenlenmedi",
+      "kept": "{{when}} saklandı",
+      "close": "Kapat"
+    },
+    "topics": {
+      "title": "Konular",
+      "empty": "Notların düzenlendikçe konular, kişiler ve projeler burada görünür.",
+      "notes_one": "{{count}} not",
+      "notes_other": "{{count}} not",
+      "related": "Bağlantılı"
+    },
+    "brief": {
+      "label": "Özet",
+      "day": "Bugün",
+      "week": "Bu hafta",
+      "rewrite": "Yeniden yaz",
+      "empty": "Henüz bir şey saklanmadı. Sakladıkların burada görünür.",
+      "newPlain_one": "{{count}} not sakladın:",
+      "newPlain_other": "{{count}} not sakladın:",
+      "backPlain": "Notlarından:",
+      "plainHint": "Yazılı hâlini almak için Claude ya da ChatGPT planı olan bir bilgisayarı aç.",
+      "kinds": {
+        "new": "Yeni",
+        "back": "Tekrar",
+        "next": "Sırada"
+      }
+    },
+    "ask": {
+      "label": "Beynine sor",
+      "placeholder": "Sakladıkların hakkında ne istersen sor…",
+      "button": "Sor",
+      "thinking": "Notların okunuyor…",
+      "sources": "Bu notlardan",
+      "none": "Henüz bundan bahseden bir not yok. Bununla ilgili notlar sakla ve yeniden sor.",
+      "noAi": "Şu an hiçbir yapay zekâ yanıt veremiyor. Sorunla eşleşen notlar:",
+      "busy": "Şu an tüm planlar meşgul. Sorunla eşleşen notlar:",
+      "hint": "Yalnızca senin ve ekibin notlarından yanıt verir, nerede okuduğunu gösterir.",
+      "cite": "Not {{n}}"
+    },
+    "map": {
+      "label": "Beyninin haritası",
+      "empty": "Notların konulara, kişilere ve projelere ayrıldıkça harita aydınlanır.",
+      "legend": "Her yıldız bir konu, bir kişi ya da bir projedir. Çizgiler notlarının ortak olanları birleştirir.",
+      "open": "Notlarını göster"
+    },
+    "import": {
+      "title": "Not içe aktar",
+      "lead": "Notlarını başka bir uygulamadan getir. Her dosya bir not olur ve kendiliğinden düzenlenir.",
+      "source": {
+        "notion": "Notion",
+        "obsidian": "Obsidian",
+        "google_docs": "Google Docs",
+        "files": "Dosyalar"
+      },
+      "how": {
+        "notion": "Notion'da Ayarlar'ı aç, Tüm içeriği Markdown ve CSV olarak dışa aktar'ı seç, sonra .zip dosyasını burada seç.",
+        "obsidian": "Kasanın klasörünü ya da onun .zip dosyasını seç.",
+        "google_docs": "Belgelerini Word (.docx) ya da HTML olarak veya Google Takeout .zip olarak indir, sonra burada seç.",
+        "files": "Markdown, metin, HTML ya da Word dosyaları veya bunların .zip dosyası."
+      },
+      "pickFiles": "Dosya seç",
+      "pickFolder": "Klasör seç",
+      "picked_one": "{{count}} dosya seçildi",
+      "picked_other": "{{count}} dosya seçildi",
+      "start": "İçe aktar",
+      "importing": "İçe aktarılıyor…",
+      "done_one": "{{count}} not içe aktarıldı",
+      "done_other": "{{count}} not içe aktarıldı",
+      "skipped_one": "{{count}} dosya not değildi",
+      "skipped_other": "{{count}} dosya not değildi",
+      "past": "İçe aktarımların",
+      "remove": "İçe aktarımı sil",
+      "removeTitle": "Bu içe aktarım silinsin mi?",
+      "removeText_one": "{{count}} notu beyninden çıkar.",
+      "removeText_other": "{{count}} notu beyninden çıkar.",
+      "removed": "İçe aktarım silindi",
+      "none": "Henüz bir şey içe aktarılmadı."
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "Önce bir şey yaz ya da bağlantı yapıştır.",
+      "notYours": "Bu notu yalnızca saklayan kişi değiştirebilir.",
+      "notFound": "Bu not artık burada değil.",
+      "confidential": "Gizli bir mesaj kendi sohbetinde kalır.",
+      "emptyQuestion": "Önce bir soru yaz.",
+      "questionLong": "Soru çok uzun. {{max}} karakterin altında tut.",
+      "importEmpty": "Bu dosyalarda not bulunamadı.",
+      "importTooLarge": "Bu dosyalar bir kerede içe aktarmak için çok büyük. Parça parça içe aktar.",
+      "importBadZip": "Bu .zip açılmıyor. Yeniden dışa aktar ve bir kez daha dene.",
+      "noAi": "Yapay zekâ burada henüz yanıt veremiyor."
+    },
     "planMove": {
       "notPayer": "Planı yalnızca planın ödemesini yapan kişi taşıyabilir.",
       "same": "Planı taşımak için başka bir çalışma alanı seç.",

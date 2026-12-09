@@ -371,7 +371,11 @@
       "look.worlds.lava",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "secondBrain.noteKind.link",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "es": [
       "look.accessories.halo",
@@ -691,7 +695,10 @@
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
       "skills.agentTab.expert.field.marketing",
-      "skills.agentTab.expert.field.personal"
+      "skills.agentTab.expert.field.personal",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "fr": [
       "approval.edit.field.message",
@@ -1247,7 +1254,15 @@
       "look.worlds.canyon",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "secondBrain.tabs.notes",
+      "secondBrain.noteKind.note",
+      "secondBrain.noteKind.message",
+      "secondBrain.note.bodyLabel",
+      "secondBrain.ask.cite",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "de": [
       "approval.edit.field.body",
@@ -1796,7 +1811,14 @@
       "look.worlds.lava",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "secondBrain.scope.team",
+      "secondBrain.scope.teamBadge",
+      "secondBrain.kind.person",
+      "secondBrain.noteKind.link",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "it": [
       "connectors.browser.computer",
@@ -2225,7 +2247,15 @@
       "look.worlds.lava",
       "look.worlds.canyon",
       "agentPage.missions.flybys",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "secondBrain.scope.team",
+      "secondBrain.scope.teamBadge",
+      "secondBrain.noteKind.link",
+      "secondBrain.noteKind.file",
+      "secondBrain.noteKind.email",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "nl": [
       "connectors.browser.computer",
@@ -2941,7 +2971,14 @@
       "team.sectorsCount",
       "agentPage.missions.flybys",
       "skills.agentTab.expert.more",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "secondBrain.scope.team",
+      "secondBrain.scope.teamBadge",
+      "secondBrain.kind.project",
+      "secondBrain.noteKind.link",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "ja": [
       "newAgentCard.names.agenda",
@@ -3143,7 +3180,9 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian"
     ],
     "ko": [
       "newAgentCard.names.agenda",
@@ -3338,7 +3377,10 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "zh-Hans": [
       "newAgentCard.names.agenda",
@@ -3522,7 +3564,9 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "sidebarDms.agentTag"
+      "sidebarDms.agentTag",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian"
     ],
     "id": [
       "approval.edit.start",
@@ -3896,7 +3940,13 @@
       "portrait.options.shine.nebula",
       "portrait.options.mouth.open",
       "look.worlds.lava",
-      "look.worlds.nebula"
+      "look.worlds.nebula",
+      "secondBrain.noteKind.file",
+      "secondBrain.noteKind.email",
+      "secondBrain.note.edit",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "tr": [
       "newAgentCard.names.agenda",
@@ -4128,7 +4178,10 @@
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
       "connectors.names.datadog_ap2",
-      "portrait.options.mouth.open"
+      "portrait.options.mouth.open",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "pl": [
       "settings.station.agents",
@@ -4497,7 +4550,12 @@
       "teamPlan.card.routines",
       "look.worlds.ocean",
       "agentPage.missions.flybys",
-      "skills.agentTab.expert.field.marketing"
+      "skills.agentTab.expert.field.marketing",
+      "secondBrain.tabs.import",
+      "secondBrain.noteKind.link",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ],
     "ru": [
       "newAgentCard.names.agenda",
@@ -4695,7 +4753,10 @@
       "connectors.names.datadog_us5",
       "connectors.names.datadog_eu",
       "connectors.names.datadog_ap1",
-      "connectors.names.datadog_ap2"
+      "connectors.names.datadog_ap2",
+      "secondBrain.import.source.notion",
+      "secondBrain.import.source.obsidian",
+      "secondBrain.import.source.google_docs"
     ]
   },
   "mobile-base": {
