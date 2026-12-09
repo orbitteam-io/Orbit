@@ -32,6 +32,8 @@ export async function createLiveFile(
     title: string;
     channelId?: string | null;
     threadId?: string | null;
+    /** The Drive folder it goes in (a person's "New" inside a folder), checked to be this workspace's. */
+    folderId?: string | null;
     shared_drive?: boolean;
     init?: (doc: Y.Doc) => void;
     note?: string;
@@ -59,6 +61,7 @@ export async function createLiveFile(
       title: input.title,
       channelId: toDrive ? null : (input.channelId ?? null),
       threadId: toDrive ? null : (input.threadId ?? null),
+      folderId: input.folderId ?? null,
       doc,
       note: input.note ?? null,
       pictures: input.pictures,

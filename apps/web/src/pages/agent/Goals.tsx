@@ -302,7 +302,9 @@ function FlybyCard({ flyby }: { flyby: AgentFlyby }) {
   const change = (patch: Parameters<typeof set.mutate>[0]) =>
     set.mutate(patch, { onError: (e) => toast.show(errorText(t, e, locale), "error") });
   const next = flyby.on && flyby.nextAt ? flyby.nextAt : null;
-  const paused = flyby.on && flyby.pausedReason;
+  // A fly-by Orbit paused (a plan at its limit, failures in a row) is still on in the person's eyes: say why it
+  // waits instead of "Off", which only a person's switch means (`getFlyby` sends `pausedReason` with `on` false).
+  const paused = !flyby.on && flyby.pausedReason;
   return (
     <Card as="section" className="agp-card msn-card" aria-labelledby="ov-flyby">
       <CardHead
@@ -322,7 +324,7 @@ function FlybyCard({ flyby }: { flyby: AgentFlyby }) {
           />
         }
       />
-      {!flyby.on && <p className="muted">{t("agentPage.missions.off", { name })}</p>}
+      {!flyby.on && !paused && <p className="muted">{t("agentPage.missions.off", { name })}</p>}
       {paused && (
         <p className="msn-note ac-iconline">
           <Icon name="pause" size={16} />

@@ -2977,6 +2977,11 @@
       "supervisorDone_other": "{{count}} Agenten von {{sector}} berichten jetzt an {{name}}",
       "supervisorCleared_one": "{{count}} Agent von {{sector}} berichtet keinem Supervisor mehr",
       "supervisorCleared_other": "{{count}} Agenten von {{sector}} berichten keinem Supervisor mehr",
+      "supervisorKept": "{{name}} ist jetzt Supervisor von {{sector}}",
+      "addAgent": "Agent hinzufügen",
+      "addTo": "Einen Agenten zu {{name}} hinzufügen",
+      "addFrom": "{{name}} (aus {{from}})",
+      "added": "{{name}} ist jetzt in {{sector}}",
       "nobody": "Niemand",
       "none": "Keine",
       "channels": "Kanäle",
@@ -3771,6 +3776,7 @@
     "settings": {
       "label": "Teamwoche",
       "help": "Jede Woche erzählt dir {{name}} in deiner DM, wie es im Team lief und was sich verbessern lässt. Nur Admins bekommen sie.",
+      "routine": "Außerdem „{{routine}}“ im Autopilot · {{state}}",
       "dayLabel": "Tageszusammenfassung",
       "dayHelp": "Jeden Tag erzählt dir {{name}} in deiner DM, was auf dich wartet, was deine Agenten erledigt haben und was feststeckt, nur an Tagen mit etwas Neuem."
     }
@@ -6900,7 +6906,12 @@
       "noChannels": "Keine Kanäle: Ruf @{{handle}} oder schick eine Direktnachricht.",
       "routines": "Autopilot",
       "nextRun": "nächste: {{when}}",
+      "nextOf": "nächste: {{name}}, {{when}}",
       "paused": "pausiert",
+      "pausedAll_one": "pausiert",
+      "pausedAll_other": "alle {{count}} pausiert",
+      "pausedSome_one": "{{count}} pausiert",
+      "pausedSome_other": "{{count}} pausiert",
       "spentOf": "{{spent}} von {{limit}} im {{month}}",
       "percent": "{{percent}} des Budgets des Agenten",
       "percentDefault": "{{percent}} des Standardbudgets des Workspace",
@@ -16743,6 +16754,7 @@
       "checkAddress": "Prüf die Adresse und versuch es noch einmal.",
       "privateNetwork": "Diese Adresse liegt in einem privaten Netzwerk. Nutz eine öffentliche Adresse oder erlaube sie auf einem selbst gehosteten Server mit `OUTBOUND_ALLOW_CIDRS`.",
       "tooLong": "Das ist zu lang. Kürz es und versuch es noch einmal.",
+      "tooLongMax": "Das ist zu lang. Das Limit sind {{max}} Zeichen. Kürze den Text und versuche es erneut.",
       "updateComputerApp": "Die App auf dem Computer ist dafür zu alt. Aktualisiere sie und versuch es noch einmal.",
       "cliNotFetched": "Dieser Computer holt dieses Programm nicht selbst.",
       "computerUpdatesItself": "Der Computer des Workspace aktualisiert sich dafür von selbst. Versuch es gleich noch einmal.",
@@ -17171,6 +17183,7 @@
     },
     "agent": {
       "ownerOrAdmin": "Nur der Inhaber des Agenten oder ein Admin kann das tun.",
+      "lineDeep": "Damit entstünde eine Kette von mehr als {{max}} Supervisoren. Wähle einen Supervisor, der niemandem unterstellt ist, oder kürze zuerst seine Kette.",
       "detailsHidden": "Nur wer mit {{agentName}} spricht, sieht, wie es funktioniert.",
       "undoForbidden": "Nur die Person, für die der Agent gearbeitet hat, sein Inhaber oder ein Admin kann das rückgängig machen.",
       "undoSkillsAdmins": "Nur wer den Agenten bearbeiten darf, kann eine Änderung an seinen Skills rückgängig machen oder wiederholen.",

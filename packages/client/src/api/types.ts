@@ -1327,6 +1327,8 @@ export interface AgentGroup {
   leadUserId?: string | null;
   /** Who covers for the lead. */
   backupUserId?: string | null;
+  /** The supervisor a person picked for it (ADR 0148 addendum of 2026-12-09); null or absent: none kept. */
+  supervisorAgentId?: string | null;
 }
 
 /** What a setor's look and people may change to; null clears a person. */
@@ -1404,6 +1406,8 @@ export interface AgentBrainLine {
   speed?: "fast";
   /** An API brain on Automático: the maker its models come from, whose logo shows beside it. */
   maker?: string;
+  /** The effort it was set to (`low`…`max`, `auto`); absent: its brain's default, or an older server. */
+  effort?: string;
 }
 
 /** `appearance` as stored: the UI only draws known values. */
@@ -5145,6 +5149,8 @@ export interface Routine {
   ownActions?: string[];
   /** A coded reason (`RoutinePausedReason`); anything else is shown as a plain pause. */
   pausedReason: string | null;
+  /** The navigator's weekly check (a team card made it): named beside its Team week card. Absent from older servers. */
+  weeklyCheck?: true;
   failuresInRow: number;
   state: RoutineState;
   /** Its run waits for this computer since `since` (state `waiting_computer`). */

@@ -19,4 +19,7 @@ export const FIELD_LIMITS = {
   issueDescription: 50_000,
   /** `approvals.ts` right-hand guidance (`RIGHT_HAND_CAPS.guidanceChars`). */
   rightHandGuidance: 2000,
+  /** `skills.ts` draft: how the person says the work is done, and a change to the draft. */
+  skillWords: 8000,
+  skillChange: 2000,
 } as const;

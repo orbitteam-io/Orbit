@@ -896,6 +896,12 @@ export interface ApiClient {
     remove(orgId: string, groupId: string): Promise<AgentGroup[]>;
     /** Into a group at `index` among its agents (the end without one), or out of any (`groupId` null). */
     move(orgId: string, agentId: string, input: { groupId: string | null; index?: number }): Promise<AgentGroup[]>;
+    /** Its supervisor, kept on it: every other agent of it reports to that one (null clears). */
+    setSupervisor(
+      orgId: string,
+      groupId: string,
+      supervisorAgentId: string | null,
+    ): Promise<{ groups: AgentGroup[]; previous: AgentLineChange[]; previousSupervisorId: string | null }>;
   };
   agents: {
     list(orgId: string): Promise<Agent[]>;

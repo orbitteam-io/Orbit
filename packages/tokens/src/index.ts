@@ -119,7 +119,7 @@ export const dark: ThemeColors = {
   ink: "#efefec",
   ink2: "#d6d6d2",
   muted: "#a3a39e",
-  faint: "#8f8f89",
+  faint: "#9e9e98",
   focusColor: "#71716c",
   agent: "#7fa8ff",
   agent2: "#a9c4ff",

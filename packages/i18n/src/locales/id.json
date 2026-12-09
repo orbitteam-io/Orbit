@@ -2863,6 +2863,11 @@
       "apply": "Terapkan",
       "supervisorDone_other": "{{count}} agen {{sector}} sekarang melapor ke {{name}}",
       "supervisorCleared_other": "{{count}} agen {{sector}} tidak lagi melapor ke supervisor",
+      "supervisorKept": "{{name}} sekarang supervisor {{sector}}",
+      "addAgent": "Tambah agen",
+      "addTo": "Tambah agen ke {{name}}",
+      "addFrom": "{{name}} (dari {{from}})",
+      "added": "{{name}} sekarang di {{sector}}",
       "nobody": "Tidak ada",
       "none": "Tidak ada",
       "channels": "Kanal",
@@ -3604,6 +3609,7 @@
     "settings": {
       "label": "Minggu tim",
       "help": "Setiap minggu {{name}} menceritakan di DM-mu bagaimana tim bekerja dan apa yang bisa diperbaiki. Hanya admin yang menerimanya.",
+      "routine": "Juga “{{routine}}” di Autopilot · {{state}}",
       "dayLabel": "Ringkasan harian",
       "dayHelp": "Setiap hari {{name}} memberi tahu di DM-mu apa yang menunggumu, apa yang diselesaikan agenmu, dan apa yang macet, hanya pada hari yang ada kabar baru."
     }
@@ -6630,7 +6636,10 @@
       "noChannels": "Tanpa kanal: panggil @{{handle}} atau kirim pesan langsung.",
       "routines": "Autopilot",
       "nextRun": "berikutnya: {{when}}",
+      "nextOf": "berikutnya: {{name}}, {{when}}",
       "paused": "dijeda",
+      "pausedAll_other": "semua {{count}} dijeda",
+      "pausedSome_other": "{{count}} dijeda",
       "spentOf": "{{spent}} dari {{limit}} di {{month}}",
       "percent": "{{percent}} dari anggaran agen",
       "percentDefault": "{{percent}} dari anggaran default ruang kerja",
@@ -16163,6 +16172,7 @@
       "checkAddress": "Periksa alamatnya dan coba lagi.",
       "privateNetwork": "Alamat ini ada di jaringan privat. Gunakan alamat publik, atau di server yang di-host sendiri, izinkan dengan `OUTBOUND_ALLOW_CIDRS`.",
       "tooLong": "Itu terlalu panjang. Persingkat dan coba lagi.",
+      "tooLongMax": "Terlalu panjang. Batasnya {{max}} karakter. Persingkat lalu coba lagi.",
       "updateComputerApp": "Aplikasi di komputer terlalu lama untuk ini. Perbarui dan coba lagi.",
       "cliNotFetched": "Komputer ini tidak mengambil program itu sendiri.",
       "computerUpdatesItself": "Komputer ruang kerja memperbarui dirinya sendiri untuk ini. Coba lagi sebentar lagi.",
@@ -16590,6 +16600,7 @@
     },
     "agent": {
       "ownerOrAdmin": "Hanya pemilik agen atau Admin yang bisa melakukan ini.",
+      "lineDeep": "Itu akan membuat rantai lebih dari {{max}} supervisor. Pilih supervisor yang tidak melapor ke siapa pun, atau persingkat dulu rantainya.",
       "detailsHidden": "Hanya orang yang berbicara dengan {{agentName}} yang bisa melihat cara kerjanya.",
       "undoForbidden": "Hanya orang yang dibantu agen, pemiliknya, atau Admin yang bisa membatalkan ini.",
       "undoSkillsAdmins": "Hanya yang bisa mengedit agen yang bisa membatalkan atau mengulang perubahan pada skill-nya.",

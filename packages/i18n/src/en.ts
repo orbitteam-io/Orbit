@@ -3254,6 +3254,11 @@ export const en = {
       supervisorDone_other: "{{count}} agents of {{sector}} now report to {{name}}",
       supervisorCleared_one: "{{count}} agent of {{sector}} no longer reports to a supervisor",
       supervisorCleared_other: "{{count}} agents of {{sector}} no longer report to a supervisor",
+      supervisorKept: "{{name}} is now the supervisor of {{sector}}",
+      addAgent: "Add an agent",
+      addTo: "Add an agent to {{name}}",
+      addFrom: "{{name}} (from {{from}})",
+      added: "{{name}} is now in {{sector}}",
       nobody: "Nobody",
       none: "None",
       channels: "Channels",
@@ -4151,6 +4156,8 @@ export const en = {
     settings: {
       label: "Team week",
       help: "Every week {{name}} tells you in your DM how the team did and what to fix. Only admins get it.",
+      /** Under the card: the weekly check a team card made, a routine apart from it, with its state (Active, Paused). */
+      routine: "Also “{{routine}}” in Autopilot · {{state}}",
       /** "Resumo do dia": the day's card, which everyone gets unless they stop it. */
       dayLabel: "Daily summary",
       dayHelp:
@@ -7535,7 +7542,14 @@ export const en = {
       noChannels: "No channels: call @{{handle}} or send a direct message.",
       routines: "Autopilot",
       nextRun: "next: {{when}}",
+      /** Under several routines' names: the soonest, by its name. */
+      nextOf: "next: {{name}}, {{when}}",
       paused: "paused",
+      /** Under the routines' names: how many of them are paused, all of them or some. */
+      pausedAll_one: "paused",
+      pausedAll_other: "all {{count}} paused",
+      pausedSome_one: "{{count}} paused",
+      pausedSome_other: "{{count}} paused",
       spentOf: "{{spent}} of {{limit}} in {{month}}",
       percent: "{{percent}} of the agent's budget",
       percentDefault: "{{percent}} of the workspace default budget",
@@ -17333,6 +17347,8 @@ export const en = {
       privateNetwork:
         "This address is on a private network. Use a public address, or on a self-hosted server allow it with `OUTBOUND_ALLOW_CIDRS`.",
       tooLong: "That's too long. Shorten it and try again.",
+      /** A field's text past the server's limit, when it says the limit (a number of characters). */
+      tooLongMax: "That's too long. The limit is {{max}} characters. Shorten it and try again.",
       updateComputerApp: "The computer's app is too old for this. Update it and try again.",
       cliNotFetched: "This computer doesn't get that program by itself.",
       computerUpdatesItself: "The workspace's computer updates itself for this. Try again in a little while.",
@@ -17833,6 +17849,8 @@ export const en = {
     },
     agent: {
       ownerOrAdmin: "Only the agent's owner or an admin can do this.",
+      lineDeep:
+        "That would make a chain of more than {{max}} supervisors. Pick a supervisor that reports to nobody, or shorten its chain first.",
       detailsHidden: "Only who talks to {{agentName}} sees how it works.",
       undoForbidden: "Only the person the agent worked for, its owner or an admin can undo this.",
       /**

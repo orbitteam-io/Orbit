@@ -2101,6 +2101,8 @@ export interface AgentBrainSummary {
   speed?: "fast";
   /** An API brain on Automático: the maker its models come from (`agentBrainLines`), whose logo the app shows. */
   maker?: string;
+  /** The effort it was set to, as stored (`agents.brain_effort`); absent: its brain's default. */
+  effort?: string;
 }
 
 /**
@@ -2139,6 +2141,7 @@ export async function agentBrainSummaries(
     ownerRoleId?: string | null;
     brainAccountId?: string | null;
     brainSpeed?: string;
+    brainEffort?: string | null;
     builtin?: string | null;
   })[],
 ): Promise<Map<string, AgentBrainSummary>> {
@@ -2213,6 +2216,7 @@ export async function agentBrainSummaries(
       speedFits({ kind, provider: row?.provider, model: a.brainModel })
         ? { speed: "fast" as const }
         : {}),
+      ...(a.brainEffort ? { effort: a.brainEffort } : {}),
     });
   }
   return out;

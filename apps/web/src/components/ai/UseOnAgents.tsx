@@ -11,6 +11,7 @@ import {
 import { setupsBefore } from "@cyryx-orbit/client/lib/agents-bulk";
 import { type AiChoice, aiChoiceSetup } from "@cyryx-orbit/client/lib/ai-choice";
 import { brainLine } from "@cyryx-orbit/client/lib/brain";
+import { withEffort } from "@cyryx-orbit/client/lib/brain-advanced";
 import { firstName } from "@cyryx-orbit/client/lib/format";
 import { isAuto } from "@cyryx-orbit/client/lib/providers";
 import { Button, Checkbox, Dialog, DialogFooter, DialogSearchList, Locked, Switch } from "@cyryx-orbit/ui";
@@ -95,12 +96,18 @@ export function UseOnAgentsDialog({
   const shown = results.filter((r) => !query || byId.get(r.agentId)?.name.toLowerCase().includes(query));
   const row = rowOfChoice(state.rows, choice);
   const aiName = row ? rowName(t, row) : "";
+  // What it thinks with now, its effort with it: the setup being copied carries an effort too.
   const nowOf = (a: Agent) =>
-    a.brain && a.brain.kind !== "model"
-      ? brainLine(t, a.brain, "").text
-      : isAuto(a.model)
-        ? t("brain.auto.label")
-        : (models.data?.models.find((m) => m.id === a.model)?.label ?? a.model);
+    withEffort(
+      t,
+      a.brain,
+      a.brain && a.brain.kind !== "model"
+        ? brainLine(t, a.brain, "").text
+        : isAuto(a.model)
+          ? t("brain.auto.label")
+          : (models.data?.models.find((m) => m.id === a.model)?.label ?? a.model),
+      a.model,
+    );
   const ownerOf = (a: Agent) => {
     const name = a.ownerUserId ? dir.memberById.get(a.ownerUserId)?.name : undefined;
     return name ? firstName(name) : undefined;

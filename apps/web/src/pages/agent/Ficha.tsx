@@ -92,10 +92,12 @@ export function Ficha() {
   const channels = (detail.data?.channels ?? []).filter((c) => saved.channels?.includes(c.id) ?? true);
   // A one-off that already fired and finished is past: Routines keeps it under its done ones.
   const mine = (routines.data ?? []).filter((r) => r.agentId === agent.id && !isDoneOnce(r));
-  const next = mine
-    .flatMap((r) => (r.nextRunAt ? [r.nextRunAt] : []))
-    .sort()
+  // The soonest by name, and how many are paused: under a list of names, a bare "paused" read as the last one's.
+  const soonest = mine
+    .flatMap((r) => (r.nextRunAt ? [{ name: r.name, at: r.nextRunAt }] : []))
+    .sort((a, b) => a.at.localeCompare(b.at))
     .at(0);
+  const pausedCount = mine.filter((r) => !r.active).length;
 
   return (
     <>
@@ -239,11 +241,20 @@ export function Ficha() {
               icon={<Icon name="routines" size={16} />}
               label={t("agentPage.overview.routines")}
               value={mine.map((r) => r.name).join(", ")}
-              sub={
-                next
-                  ? t("agentPage.overview.nextRun", { when: whenAt(t, locale, next) })
-                  : t("agentPage.overview.paused")
-              }
+              sub={[
+                soonest
+                  ? mine.length === 1
+                    ? t("agentPage.overview.nextRun", { when: whenAt(t, locale, soonest.at) })
+                    : t("agentPage.overview.nextOf", { name: soonest.name, when: whenAt(t, locale, soonest.at) })
+                  : null,
+                pausedCount === 0
+                  ? null
+                  : pausedCount === mine.length
+                    ? t("agentPage.overview.pausedAll", { count: pausedCount })
+                    : t("agentPage.overview.pausedSome", { count: pausedCount }),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
               open={shownOpen === "routines"}
               openLabel={t("agentPage.overview.routines")}
               onOpen={() => setOpen("routines")}

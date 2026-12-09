@@ -78,12 +78,14 @@ export function splitPinned<T>(items: readonly T[], pins: readonly string[], idO
 
 /**
  * `view` with these agents out of its pins; null when none of them is pinned. An agent the person just put in a group
- * by hand lands where they put it, not on top of the group as a pinned one would.
+ * by hand lands where they put it, not on top of the group as a pinned one would. Favoritos never saved come from
+ * these pins (`favoritesOf`): they are saved as they were first, so moving an agent into a squad never takes it off
+ * Favoritos (ADR 0260).
  */
 export function unpinAgents(view: SidebarView, ids: readonly string[]): SidebarView | null {
   const agents = view.pins?.agents.filter((id) => !ids.includes(id));
   if (!view.pins || !agents || agents.length === view.pins.agents.length) return null;
-  return { ...view, pins: { ...view.pins, agents } };
+  return { ...view, favorites: view.favorites ?? favoritesOf(view), pins: { ...view.pins, agents } };
 }
 
 /** `view` with the agent pinned again at `at` among the pinned agents (Desfazer after a move took its pin off). */

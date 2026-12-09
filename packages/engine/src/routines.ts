@@ -126,6 +126,7 @@ import {
   pauseContinuesPastPlan,
   USAGE_WAIT_CODES,
 } from "./usage-pause";
+import { isWeeklyCheck } from "./weekly-check";
 
 export { startRoutineRun } from "./routine-room";
 
@@ -340,6 +341,8 @@ export interface RoutineView {
   pausedReason: string | null;
   failuresInRow: number;
   state: RoutineState;
+  /** The right hand's weekly check, as a team card made it (`isWeeklyCheck`): named beside its Team week card. */
+  weeklyCheck?: true;
   /** Its run waits for the agent's computer since then. */
   waitingFor: { machineId: string; machineName: string; since: string } | null;
   /**
@@ -1172,6 +1175,7 @@ async function views(
       pausedReason: r.active ? null : r.pausedReason,
       failuresInRow: r.failuresInRow,
       state,
+      ...(isWeeklyCheck(r.prompt) ? { weeklyCheck: true as const } : {}),
       waitingFor,
       usagePause,
       brain: {

@@ -40,11 +40,13 @@ export function useSidebarFavorites() {
   const lastActive = new Map<string, string>();
   for (const d of dms ?? [])
     if (d.with.type === "agent" && d.lastMessage) lastActive.set(d.with.id, d.lastMessage.createdAt);
+  // Favoritos never saved start from the person's own agents, in a squad or not: a squad is where an agent works,
+  // and putting one in a squad never took it off Favoritos (ADR 0260). A personal workspace's pins keep the squads out.
   const dayOne = dayOnePins(
     listed.filter((a) => !isRightHand(a)),
     me.user.id,
     lastActive,
-    groups,
+    isPersonal(org) ? groups : [],
   );
   // A favorite of something no longer in these lists holds no place. An agent whose DM holds something is listed
   // whoever it answers (ADR 0085 addendum of 2026-11-29), so it may be a favorite too.

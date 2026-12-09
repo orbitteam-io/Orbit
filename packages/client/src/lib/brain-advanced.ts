@@ -1,7 +1,7 @@
 import { catalogModelOf, MODEL_CATALOG } from "@cyryx-orbit/providers/catalog";
 import { ANTIGRAVITY_LEVEL, speedFits } from "@cyryx-orbit/providers/plans";
 import type { TFunction } from "i18next";
-import type { AgentBrain, BrainKind, BrainOption, BrainSpeed } from "../api/types";
+import type { AgentBrain, AgentBrainLine, BrainKind, BrainOption, BrainSpeed } from "../api/types";
 import { type ContextLimit, contextSize } from "./context-limits";
 import { isAuto } from "./providers";
 
@@ -161,3 +161,21 @@ export const effortOf = (kind: BrainKind | undefined, e: string | null | undefin
 /** The `agentPage.work.brain.effortText` line of a level: none says the model decides, and a key's medium is no default. */
 export const effortTextOf = (kind: BrainKind | undefined, e: EffortLevel | null) =>
   e === null ? "none" : kind === "model" && e === "medium" ? "mediumKey" : e;
+
+/**
+ * What an agent thinks with, with its effort when one was set on a fixed model ("Sonnet 5.5 · high effort"), as its
+ * page's cell says it: Automático picks the effort per task, so it names none. `text` is the brain's line, `apiModel`
+ * the model brain's model id.
+ */
+export function withEffort(
+  t: TFunction,
+  brain: Pick<AgentBrainLine, "kind" | "model" | "effort"> | null | undefined,
+  text: string,
+  apiModel: string,
+): string {
+  const kind = brain?.kind ?? "model";
+  const level = effortOf(kind, brain?.effort);
+  const auto = kind === "model" ? isAuto(apiModel) : !brain?.model || isAuto(brain.model);
+  if (!level || auto) return text;
+  return `${text} · ${t("agentPage.work.cell.effort", { level: t(`agentPage.work.brain.effortsLower.${level}`) })}`;
+}

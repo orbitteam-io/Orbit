@@ -17481,6 +17481,10 @@ html:not([data-pointer]) .shell__command:focus-visible {
   --stars: var(--ink);
   opacity: 0.55;
 }
+/* Its meteors fall on the right, by the orbits, never across the greeting and the line under it on the left. */
+.home__sky .ac-stars__meteors {
+  transform: translateX(440px);
+}
 :root[data-theme="light"] .home__sky .ac-stars {
   --stars: var(--muted);
   opacity: 0.6;

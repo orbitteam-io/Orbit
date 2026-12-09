@@ -3129,6 +3129,11 @@ export const ptBR = {
       supervisorDone_other: "{{count}} agentes de {{sector}} agora respondem a {{name}}",
       supervisorCleared_one: "{{count}} agente de {{sector}} não responde mais a um supervisor",
       supervisorCleared_other: "{{count}} agentes de {{sector}} não respondem mais a um supervisor",
+      supervisorKept: "{{name}} agora é o supervisor de {{sector}}",
+      addAgent: "Adicionar um agente",
+      addTo: "Adicionar um agente a {{name}}",
+      addFrom: "{{name}} (de {{from}})",
+      added: "{{name}} agora está em {{sector}}",
       nobody: "Ninguém",
       none: "Nenhum",
       channels: "Canais",
@@ -4009,6 +4014,8 @@ export const ptBR = {
       help: "Toda semana o {{name}} conta na sua DM como foi o time e o que dá para melhorar. Só admins recebem.",
       help_female:
         "Toda semana a {{name}} conta na sua DM como foi o time e o que dá para melhorar. Só admins recebem.",
+      /** Under the card: the weekly check a team card made, a routine apart from it, with its state (Active, Paused). */
+      routine: "Também “{{routine}}” no Piloto automático · {{state}}",
       /** "Resumo do dia": o cartão do dia, que todos recebem até pararem. */
       dayLabel: "Resumo do dia",
       dayHelp:
@@ -7429,7 +7436,14 @@ export const ptBR = {
       noChannels: "Nenhum canal: chame por @{{handle}} ou mensagem direta.",
       routines: "Piloto automático",
       nextRun: "próxima: {{when}}",
+      /** Under several routines' names: the soonest, by its name. */
+      nextOf: "próxima: {{name}}, {{when}}",
       paused: "pausada",
+      /** Under the routines' names: how many of them are paused, all of them or some. */
+      pausedAll_one: "pausada",
+      pausedAll_other: "todas as {{count}} pausadas",
+      pausedSome_one: "{{count}} pausada",
+      pausedSome_other: "{{count}} pausadas",
       spentOf: "{{spent}} de {{limit}} em {{month}}",
       percent: "{{percent}} do orçamento do agente",
       percentDefault: "{{percent}} do orçamento padrão do workspace",
@@ -17266,6 +17280,8 @@ export const ptBR = {
       privateNetwork:
         "Este endereço está numa rede privada. Use um endereço público ou, num servidor próprio, libere-o com `OUTBOUND_ALLOW_CIDRS`.",
       tooLong: "Ficou longo demais. Encurte e tente de novo.",
+      /** A field's text past the server's limit, when it says the limit (a number of characters). */
+      tooLongMax: "Ficou longo demais. O limite é {{max}} caracteres. Encurte e tente de novo.",
       updateComputerApp: "O app do computador é antigo demais para isso. Atualize e tente de novo.",
       cliNotFetched: "Este computador não busca esse programa sozinho.",
       computerUpdatesItself: "O computador do workspace se atualiza sozinho para isso. Tente de novo daqui a pouco.",
@@ -17747,6 +17763,8 @@ export const ptBR = {
     },
     agent: {
       ownerOrAdmin: "Só o dono do agente ou um admin pode fazer isso.",
+      lineDeep:
+        "Isso criaria uma cadeia com mais de {{max}} supervisores. Escolha um supervisor que não responde a ninguém, ou encurte a cadeia dele antes.",
       detailsHidden: "Só quem conversa com {{agentName}} vê como funciona.",
       undoForbidden: "Só a pessoa para quem o agente trabalhou, o dono dele ou um admin pode desfazer isso.",
       undoSkillsAdmins: "Só quem pode editar o agente desfaz ou refaz uma mudança nas skills dele.",

@@ -347,12 +347,13 @@ export async function orgOverview(db: Database, actorId: string, orgId: string, 
   const [agentCount] = await db
     .select({ n: sql<number>`count(*)::int` })
     .from(agents)
-    // The agents the person's lists name (`listsAgentTo`, the ones they edit included), the right hand (ADR 0137)
-    // included: the sidebar lists it under this count with the others.
+    // The agents the person's lists name (`listsAgentTo`, the ones they edit included), as Crew counts them: the
+    // right hand (ADR 0137) is each person's navigator, not one of the crew, so the bar and Crew say the same number.
     .where(
       and(
         eq(agents.orgId, orgId),
         isNull(agents.archivedAt),
+        isNull(agents.builtin),
         listsAgentSql("agents", sql`${actorId}::text`, membership),
       ),
     );

@@ -43,6 +43,8 @@ export interface CreateLiveFileInput {
   title: string;
   channelId?: string | null;
   threadId?: string | null;
+  /** The Drive folder it goes in (made from inside one); absent or null: the Drive's top level. */
+  folderId?: string | null;
 }
 
 /** Someone in a live file now, as the Drive's and messages' cards show them (hidden people never come). */

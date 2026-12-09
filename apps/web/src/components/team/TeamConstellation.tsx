@@ -1,11 +1,12 @@
 import type { AgentGroup, TeamAgent } from "@cyryx-orbit/client";
-import { appearanceStyle, RoleMark } from "@cyryx-orbit/ui";
+import { appearanceStyle, PlanMeter, RoleMark } from "@cyryx-orbit/ui";
 import { Link } from "@tanstack/react-router";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";
 import { useOrg } from "@/components/org-context";
 import { lookOf } from "@/lib/look";
+import { planMeterText, usageShown } from "@/lib/plan-usage";
 import { AgentNow, SectorMark, useTeamLookups } from "./shared";
 
 /**
@@ -13,15 +14,20 @@ import { AgentNow, SectorMark, useTeamLookups } from "./shared";
  * for it and, for whoever sees budgets, how much of its month it has used. Each card opens the agent's page.
  */
 export function TeamConstellation({ team, groups }: { team: { agents: TeamAgent[] }; groups: AgentGroup[] }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const look = useTeamLookups(groups);
+  const meterText = planMeterText(t, i18n.language);
   const agents = team.agents.filter((a) => !look.isKepler(a)).sort((a, b) => a.name.localeCompare(b.name));
   return (
     <ul className="team-stars" aria-label={t("team.view.constellation")}>
       {agents.map((a, i) => {
         const sector = look.sectorOf(a.id);
-        const used = look.dir.agentById.get(a.id)?.budgetUsedPercent;
+        const listed = look.dir.agentById.get(a.id);
+        const used = listed?.budgetUsedPercent;
+        // On a plan its account's limits, the budget only once it spent through the API this month (ADR 0063 §5):
+        // a plan costs nothing per call, so its budget reads 0% however hard the agent works.
+        const shown = usageShown(listed?.brain, used ?? 0);
         const role = a.ownerRoleId ? look.dir.roleById.get(a.ownerRoleId) : undefined;
         const style = { ...appearanceStyle(lookOf(a)), "--i": Math.min(i, 12) } as CSSProperties;
         return (
@@ -58,7 +64,16 @@ export function TeamConstellation({ team, groups }: { team: { agents: TeamAgent[
                 </span>
               )}
             </span>
-            {typeof used === "number" && (
+            {shown.plan && (
+              <PlanMeter
+                compact
+                className="team-star__plan"
+                usage={shown.plan.usage}
+                text={meterText}
+                label={shown.plan.account}
+              />
+            )}
+            {typeof used === "number" && shown.budget && (
               <span className="team-star__fuel">
                 <span className="team-star__fuel-label muted">
                   {t("team.fuel")}

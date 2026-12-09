@@ -2974,6 +2974,11 @@
       "supervisorDone_other": "{{count}} agenten van {{sector}} rapporteren nu aan {{name}}",
       "supervisorCleared_one": "{{count}} agent van {{sector}} rapporteert niet meer aan een supervisor",
       "supervisorCleared_other": "{{count}} agenten van {{sector}} rapporteren niet meer aan een supervisor",
+      "supervisorKept": "{{name}} is nu de supervisor van {{sector}}",
+      "addAgent": "Een agent toevoegen",
+      "addTo": "Een agent toevoegen aan {{name}}",
+      "addFrom": "{{name}} (uit {{from}})",
+      "added": "{{name}} zit nu in {{sector}}",
       "nobody": "Niemand",
       "none": "Geen",
       "channels": "Kanalen",
@@ -3767,6 +3772,7 @@
     "settings": {
       "label": "Teamweek",
       "help": "Elke week vertelt {{name}} je in je DM hoe het team het deed en wat beter kan. Alleen admins krijgen hem.",
+      "routine": "Ook “{{routine}}” in Automatische piloot · {{state}}",
       "dayLabel": "Dagoverzicht",
       "dayHelp": "Elke dag vertelt {{name}} je in je DM wat op je wacht, wat je agents hebben afgerond en wat vastzit, alleen op dagen met iets nieuws."
     }
@@ -6928,7 +6934,12 @@
       "noChannels": "Geen kanalen: roep @{{handle}} of stuur een direct bericht.",
       "routines": "Automatische piloot",
       "nextRun": "volgende: {{when}}",
+      "nextOf": "volgende: {{name}}, {{when}}",
       "paused": "gepauzeerd",
+      "pausedAll_one": "gepauzeerd",
+      "pausedAll_other": "alle {{count}} gepauzeerd",
+      "pausedSome_one": "{{count}} gepauzeerd",
+      "pausedSome_other": "{{count}} gepauzeerd",
       "spentOf": "{{spent}} van {{limit}} in {{month}}",
       "percent": "{{percent}} van het budget van de agent",
       "percentDefault": "{{percent}} van het standaardbudget van de werkruimte",
@@ -16808,6 +16819,7 @@
       "checkAddress": "Controleer het adres en probeer het opnieuw.",
       "privateNetwork": "Dit adres ligt op een privénetwerk. Gebruik een openbaar adres, of sta het op een zelfgehoste server toe met `OUTBOUND_ALLOW_CIDRS`.",
       "tooLong": "Dat is te lang. Maak het korter en probeer het opnieuw.",
+      "tooLongMax": "Dat is te lang. De limiet is {{max}} tekens. Maak het korter en probeer het opnieuw.",
       "updateComputerApp": "De app op de computer is hiervoor te oud. Werk hem bij en probeer het opnieuw.",
       "cliNotFetched": "Deze computer haalt dat programma niet zelf op.",
       "computerUpdatesItself": "De computer van de werkruimte werkt zichzelf hiervoor bij. Probeer het zo opnieuw.",
@@ -17236,6 +17248,7 @@
     },
     "agent": {
       "ownerOrAdmin": "Alleen de eigenaar van de agent of een beheerder kan dit doen.",
+      "lineDeep": "Dan ontstaat een keten van meer dan {{max}} supervisors. Kies een supervisor die aan niemand rapporteert, of maak eerst zijn keten korter.",
       "detailsHidden": "Alleen wie met {{agentName}} praat, ziet hoe het werkt.",
       "undoForbidden": "Alleen de persoon voor wie de agent werkte, zijn eigenaar of een beheerder kan dit ongedaan maken.",
       "undoSkillsAdmins": "Alleen wie de agent mag bewerken, kan een wijziging in de skills ongedaan maken of opnieuw doen.",

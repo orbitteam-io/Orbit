@@ -1,6 +1,7 @@
 import type { SkillDraft } from "@cyryx-orbit/client";
 import { useDraftSkill, useSaveDraftedSkill } from "@cyryx-orbit/client";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
+import { FIELD_LIMITS } from "@cyryx-orbit/client/lib/field-limits";
 import { joinNames } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import { rightHandOf } from "@cyryx-orbit/client/lib/right-hand";
@@ -16,6 +17,7 @@ import {
   Locked,
   Menu,
   MenuCheckboxItem,
+  overLimit,
   Select,
   Textarea,
 } from "@cyryx-orbit/ui";
@@ -26,6 +28,7 @@ import { AgentAvatar } from "@/components/AgentAvatar";
 import { useConnectAi } from "@/components/connect-ai-context";
 import { useOrg } from "@/components/org-context";
 import { useDirectory } from "@/hooks/useDirectory";
+import { useTextLimit } from "@/hooks/useTextLimit";
 import { Markdown } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";
 import { SkillMark } from "./common";
@@ -59,7 +62,7 @@ export function TeachSkillDialog({
   onFromLink?: () => void;
   onFromZip?: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const toast = useToast();
@@ -73,6 +76,9 @@ export function TeachSkillDialog({
   const [draft, setDraft] = useState<SkillDraft | null>(null);
   const [change, setChange] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // The server's own limit, shown as it nears and named past it, before a refusal could only say "too long".
+  const wordsLimit = useTextLimit(FIELD_LIMITS.skillWords);
+  const wordsOver = overLimit(words, wordsLimit);
   // No AI in the workspace to write it with: the way out is to connect one, for the agents chosen.
   const [noAi, setNoAi] = useState(false);
   const connect = useConnectAi();
@@ -92,7 +98,7 @@ export function TeachSkillDialog({
   const whoNames = joinNames(who.map(nameOf), t);
   const busy = write.isPending || save.isPending;
   const fail = (e: unknown) => {
-    setError(errorText(t, e as Error));
+    setError(errorText(t, e as Error, i18n.language));
     setNoAi((e as { code?: unknown } | null)?.code === "skill.draft_no_ai");
   };
 
@@ -241,6 +247,7 @@ export function TeachSkillDialog({
                   rows={6}
                   autoGrow
                   value={words}
+                  limit={wordsLimit}
                   onChange={(e) => setWords(e.target.value)}
                   placeholder={t("skills.teach.placeholder")}
                 />
@@ -295,6 +302,7 @@ export function TeachSkillDialog({
                 <Input
                   aria-label={t("skills.teach.adjust")}
                   value={change}
+                  maxLength={FIELD_LIMITS.skillChange}
                   onChange={(e) => setChange(e.target.value)}
                   placeholder={t("skills.teach.adjustPlaceholder")}
                 />
@@ -364,7 +372,7 @@ export function TeachSkillDialog({
             </Button>
             <Button
               variant="primary"
-              disabled={!words.trim() || busy}
+              disabled={!words.trim() || wordsOver || busy}
               loading={write.isPending}
               onClick={() => writeIt()}
             >
