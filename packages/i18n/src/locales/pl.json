@@ -6127,6 +6127,10 @@
     }
   },
   "home": {
+    "alike_one": "+{{count}} podobne",
+    "alike_few": "+{{count}} podobne",
+    "alike_many": "+{{count}} podobnych",
+    "alike_other": "+{{count}} podobnych",
     "greeting": {
       "morning": "Dzień dobry, {{name}}",
       "afternoon": "Dzień dobry, {{name}}",

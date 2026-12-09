@@ -5691,6 +5691,8 @@
     }
   },
   "home": {
+    "alike_one": "+{{count}} benzeri",
+    "alike_other": "+{{count}} benzeri",
     "greeting": {
       "morning": "Günaydın, {{name}}",
       "afternoon": "İyi günler, {{name}}",

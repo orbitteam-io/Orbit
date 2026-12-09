@@ -5723,6 +5723,8 @@
     }
   },
   "home": {
+    "alike_one": "+{{count}} ähnliche",
+    "alike_other": "+{{count}} ähnliche",
     "greeting": {
       "morning": "Guten Morgen, {{name}}",
       "afternoon": "Guten Tag, {{name}}",

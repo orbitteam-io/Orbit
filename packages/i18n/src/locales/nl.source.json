@@ -13980,6 +13980,12 @@
   "approval.titles.github.delete_repository": {
     "value": "Delete the repository {{repo}}"
   },
+  "home.alike": {
+    "value": {
+      "one": "+{{count}} like this",
+      "other": "+{{count}} like this"
+    }
+  },
   "home.greeting.morning": {
     "value": "Good morning, {{name}}"
   },

@@ -1014,9 +1014,8 @@ export async function resolveBrain(
     const sealed = run.threadRootId
       ? await threadIsConfidential(deps.db, run.orgId, run.threadRootId).catch(() => true)
       : false;
-    const other = sameKind?.plan || sealed
-      ? null
-      : await otherPlanFor(deps, agent, kind, machineId, asker).catch(() => null);
+    const other =
+      sameKind?.plan || sealed ? null : await otherPlanFor(deps, agent, kind, machineId, asker).catch(() => null);
     if (other) {
       const thinker: Agent = {
         ...agent,

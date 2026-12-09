@@ -57,7 +57,7 @@ const reading = (used: number) => ({
 async function world(over: Partial<typeof schema.agents.$inferInsert> = {}) {
   const fx = await setup();
   f = fx;
-  const { machineId } = await pairMachine({ db: fx.db, pubsub: fx.pubsub, publicUrl: "https://orbitteam.io" }, fx.owner.id, fx.org.id, {
+  const { machineId } = await pairMachine({ db: fx.db, pubsub: fx.pubsub }, fx.owner.id, fx.org.id, {
     name: "MacBook",
     hostname: "mac",
     os: "darwin",
@@ -148,7 +148,7 @@ test("another Claude account with room goes first: no switch of plan", async () 
   expect(said.filter((m) => m.meta.bodyCode === STAND_IN_LINE)).toHaveLength(0);
 });
 
-test("a pinned agent, or the other plan at its limit too: no switch, the run waits", async () => {
+test("a pinned agent: no switch, the run waits for its own account", async () => {
   const { fx, account } = await world({ brainAccountPinned: true });
   await account(CHATGPT, "codex", "ChatGPT Plus", 20);
   const pinned = await run(fx);
