@@ -9,6 +9,7 @@ import {
   outboundFetch,
   ownOAuthClient,
   probeMcpServer,
+  scopeWithin,
 } from "../src";
 import { type Fixture, setup } from "./fixtures";
 
@@ -193,4 +194,52 @@ test("an anonymous 200 with protected-resource metadata: an optional sign-in; wi
     optional: true,
   });
   expect(await probeMcpServer(deps, SERVER, { "x-api-key": "fake-key-0000" })).toEqual({ kind: "open" });
+});
+
+const ZAPIER = "https://mcp.zapier.com/api/mcp/mcp";
+
+/** Zapier's shape: scopes listed with `openid`, a registration that answers without it. */
+const zapierLike = (async (input: string | URL, init?: RequestInit) => {
+  const url = String(input);
+  const method = init?.method ?? "GET";
+  if (url === ZAPIER && method === "POST") {
+    return new Response(null, { status: 401, headers: { "www-authenticate": 'Bearer realm="Zapier MCP"' } });
+  }
+  if (url === "https://mcp.zapier.com/.well-known/oauth-protected-resource/api/mcp/mcp") {
+    return Response.json({
+      resource: ZAPIER,
+      authorization_servers: ["https://mcp.zapier.com"],
+      scopes_supported: ["openid", "profile", "email"],
+    });
+  }
+  if (url === "https://mcp.zapier.com/.well-known/oauth-authorization-server") {
+    return Response.json({
+      issuer: "https://mcp.zapier.com",
+      authorization_endpoint: "https://mcp.zapier.com/oauth/authorize",
+      token_endpoint: "https://mcp.zapier.com/api/v1/oauth/token",
+      registration_endpoint: "https://mcp.zapier.com/api/v1/oauth/register",
+      token_endpoint_auth_methods_supported: ["none", "client_secret_post"],
+      code_challenge_methods_supported: ["S256"],
+    });
+  }
+  if (url === "https://mcp.zapier.com/api/v1/oauth/register") {
+    return Response.json({ client_id: "zap-client", token_endpoint_auth_method: "none", scope: "profile email" });
+  }
+  return new Response("not found", { status: 404 });
+}) as unknown as typeof fetch;
+
+test("a registration that drops a scope: authorize asks only for the scopes the client holds", async () => {
+  f = await setup();
+  const started = await connectCustomServer(depsOf(f, zapierLike), f.owner.id, f.org.id, { serverUrl: ZAPIER });
+  if (started.status !== "oauth") throw new Error(`expected oauth, got ${started.status}`);
+  const url = new URL(started.authorizeUrl);
+  expect(url.searchParams.get("scope")).toBe("profile email");
+  expect(url.searchParams.get("resource")).toBe(ZAPIER);
+});
+
+test("scopeWithin: cuts to the registered scopes, keeps the ask when nothing would be left", () => {
+  expect(scopeWithin("openid profile email", "profile email")).toBe("profile email");
+  expect(scopeWithin("openid profile email", null)).toBe("openid profile email");
+  expect(scopeWithin("openid", "profile")).toBe("openid");
+  expect(scopeWithin(null, "profile")).toBeNull();
 });
