@@ -57,3 +57,17 @@ test("the Second Brain over the API: keep, read, ask, import (ADR 0310)", async 
   expect((await api("/brief?period=day&language=en")).status).toBe(200);
   expect((await api(`/notes/${note.id}`, { method: "DELETE" })).status).toBe(204);
 });
+
+test("building the Handbook with Kepler over the API opens Kepler's DM (ADR 0310 addendum)", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  const start = (json: unknown) =>
+    owner(`/api/app/organizations/${orgId}/brain/handbook-start`, { method: "POST", json });
+  expect((await start({ answers: { what: "x".repeat(2001) } })).status).toBe(400);
+  const res = await start({ answers: { what: "We sell furniture." }, website: "acme.example" });
+  expect(res.status).toBe(201);
+  const out = (await res.json()) as { channelId: string; agentId: string };
+  expect(out.channelId).toBeString();
+  expect(out.agentId).toBeString();
+});

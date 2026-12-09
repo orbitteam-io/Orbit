@@ -16132,6 +16132,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "与 Kepler 一起搭建",
+      "ctaHint": "回答几个问题。Kepler 会阅读你的网站和文件，为你写出第一批页面。",
+      "title": "与 Kepler 一起搭建手册",
+      "intro": "回答你知道的，其余跳过。Kepler 会阅读你的网站和已连接的文件，然后在收件箱里写好第一批页面供你审阅。",
+      "step": "第 {{n}} 步，共 {{total}} 步",
+      "q": {
+        "what": "你的公司做什么？",
+        "customers": "你们的客户是谁？",
+        "work": "你的团队如何工作？",
+        "tools": "团队使用哪些工具和规则？",
+        "first": "每位新成员首先应该知道什么？"
+      },
+      "example": {
+        "what": "我们在网上和两家门店销售手工家具。",
+        "customers": "小型办公室和布置新家的家庭。",
+        "work": "订单通过网站进来，我们三周内制作完成并送货。",
+        "tools": "Gmail、Google Drive 和 Shopify。我们在一天内回复客户。",
+        "first": "该问谁、文件在哪里、我们如何与客户沟通。"
+      },
+      "website": "你的网站",
+      "websiteExample": "yourcompany.cn",
+      "websiteBad": "这看起来不像网站地址。",
+      "next": "接下来会怎样",
+      "nextText": "Kepler 会在对话中告诉你它写了哪些页面。这些页面在收件箱文件夹中，等你审阅、修改和移动。",
+      "back": "返回",
+      "continue": "下一步",
+      "skip": "跳过",
+      "start": "与 Kepler 开始",
+      "started": "Kepler 正在写第一批页面",
+      "cancel": "取消",
+      "close": "关闭"
+    },
     "nav": {
       "ask": "提问",
       "notes": "我的笔记"
@@ -16270,7 +16303,8 @@
       "importTooLarge": "这些文件太大，无法一次导入。请分批导入。",
       "importBadZip": "这个 .zip 打不开。请重新导出后再试一次。",
       "noAi": "这里的 AI 还不能回答。",
-      "handbookWriter": "你不能在这里向手册添加页面。请改为只留给自己。"
+      "handbookWriter": "你不能在这里向手册添加页面。请改为只留给自己。",
+      "noKepler": "这个工作区还没有 Kepler。"
     },
     "planMove": {
       "notPayer": "只有支付套餐的人可以移动它。",

@@ -21,12 +21,14 @@ import {
   getBrief,
   getNote,
   getTopic,
+  HANDBOOK_ANSWER_MAX,
   importNotes,
   listImports,
   listNotes,
   listTopics,
   MisconfiguredError,
   makePage,
+  startHandbookWithKepler,
   updateNote,
   ValidationError,
 } from "@cyryx-orbit/engine";
@@ -396,6 +398,39 @@ export function brainRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId, noteId } = c.req.valid("param");
       return c.json(await makePage(brainDeps, c.get("user").id, orgId, noteId, c.req.valid("json").folder), 201);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/brain/handbook-start",
+      tags,
+      security,
+      summary: "Build the Handbook with Kepler: my answers and the website go to Kepler, who drafts the first pages",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({
+            answers: z.object({
+              what: z.string().max(HANDBOOK_ANSWER_MAX).optional(),
+              customers: z.string().max(HANDBOOK_ANSWER_MAX).optional(),
+              work: z.string().max(HANDBOOK_ANSWER_MAX).optional(),
+              tools: z.string().max(HANDBOOK_ANSWER_MAX).optional(),
+              first: z.string().max(HANDBOOK_ANSWER_MAX).optional(),
+            }),
+            website: z.string().max(500).nullable().optional(),
+          }),
+        ),
+      },
+      responses: {
+        201: json(z.object({ channelId: z.string(), agentId: z.string() }).openapi("HandbookStart")),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId } = c.req.valid("param");
+      return c.json(await startHandbookWithKepler(brainDeps, c.get("user").id, orgId, c.req.valid("json")), 201);
     },
   );
 

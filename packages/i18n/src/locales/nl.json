@@ -16770,6 +16770,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Bouwen met Kepler",
+      "ctaHint": "Beantwoord een paar vragen. Kepler leest je website en bestanden en schrijft de eerste pagina's voor je.",
+      "title": "Het Handboek bouwen met Kepler",
+      "intro": "Beantwoord wat je weet en sla de rest over. Kepler leest je website en de gekoppelde bestanden en schrijft daarna de eerste pagina's in de Inbox, zodat jij ze nakijkt.",
+      "step": "Stap {{n}} van {{total}}",
+      "q": {
+        "what": "Wat doet je bedrijf?",
+        "customers": "Wie zijn jullie klanten?",
+        "work": "Hoe werkt je team?",
+        "tools": "Welke tools en regels gebruikt het team?",
+        "first": "Wat moet elke nieuwe collega als eerste weten?"
+      },
+      "example": {
+        "what": "We verkopen handgemaakte meubels online en in twee winkels.",
+        "customers": "Kleine kantoren en gezinnen die een nieuw huis inrichten.",
+        "work": "Bestellingen komen via de site binnen, we maken ze in drie weken en leveren daarna.",
+        "tools": "Gmail, Google Drive en Shopify. We antwoorden klanten binnen een dag.",
+        "first": "Wie je iets vraagt, waar bestanden staan en hoe we met klanten praten."
+      },
+      "website": "Je website",
+      "websiteExample": "jouwbedrijf.nl",
+      "websiteBad": "Dit lijkt geen websiteadres.",
+      "next": "Wat er daarna gebeurt",
+      "nextText": "Kepler vertelt je in jullie gesprek welke pagina's het schreef. Ze wachten in de map Inbox, zodat jij ze nakijkt, verbetert en verplaatst.",
+      "back": "Terug",
+      "continue": "Volgende",
+      "skip": "Overslaan",
+      "start": "Starten met Kepler",
+      "started": "Kepler schrijft de eerste pagina's",
+      "cancel": "Annuleren",
+      "close": "Sluiten"
+    },
     "nav": {
       "ask": "Vragen",
       "notes": "Mijn notities"
@@ -16911,7 +16944,8 @@
       "importTooLarge": "Deze bestanden zijn te groot om in één keer te importeren. Importeer ze in delen.",
       "importBadZip": "Deze .zip gaat niet open. Exporteer hem opnieuw en probeer het nog eens.",
       "noAi": "De AI kan hier nog niet antwoorden.",
-      "handbookWriter": "Je kunt hier geen pagina's aan het Handboek toevoegen. Bewaar het in plaats daarvan alleen voor jezelf."
+      "handbookWriter": "Je kunt hier geen pagina's aan het Handboek toevoegen. Bewaar het in plaats daarvan alleen voor jezelf.",
+      "noKepler": "Kepler is nog niet in deze werkruimte."
     },
     "planMove": {
       "notPayer": "Alleen wie het abonnement betaalt, kan het verplaatsen.",

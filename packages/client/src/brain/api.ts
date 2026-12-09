@@ -14,6 +14,8 @@ import type {
   BrainPeriod,
   BrainTopic,
   BrainTopicDetail,
+  HandbookStart,
+  HandbookStartInput,
 } from "./types";
 
 /** The Second Brain (ADR 0310), `/api/app/organizations/{orgId}/brain/…`. */
@@ -26,6 +28,8 @@ export interface BrainApi {
   remove(orgId: string, noteId: string): Promise<void>;
   /** "Make it a page": the note becomes a Handbook page (in `folder`, else the Inbox). */
   makePage(orgId: string, noteId: string, folder?: string): Promise<{ slug: string; title: string }>;
+  /** "Build with Kepler": the answers go to Kepler, who drafts the first Handbook pages in the person's DM. */
+  startHandbook(orgId: string, input: HandbookStartInput): Promise<HandbookStart>;
   topics(orgId: string): Promise<{ topics: BrainTopic[] }>;
   topic(orgId: string, topicId: string): Promise<BrainTopicDetail>;
   graph(orgId: string): Promise<BrainGraph>;
@@ -59,6 +63,7 @@ export function createBrainApi(
     remove: (orgId, noteId) => request<void>(`${base(orgId)}/notes/${enc(noteId)}`, { method: "DELETE" }),
     makePage: (orgId, noteId, folder) =>
       request<{ slug: string; title: string }>(`${base(orgId)}/notes/${enc(noteId)}/page`, { json: { folder } }),
+    startHandbook: (orgId, input) => request<HandbookStart>(`${base(orgId)}/handbook-start`, { json: input }),
     topics: (orgId) => request<{ topics: BrainTopic[] }>(`${base(orgId)}/topics`),
     topic: (orgId, topicId) => request<BrainTopicDetail>(`${base(orgId)}/topics/${enc(topicId)}`),
     graph: (orgId) => request<BrainGraph>(`${base(orgId)}/graph`),

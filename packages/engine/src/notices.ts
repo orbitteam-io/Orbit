@@ -16,7 +16,8 @@ import { neutralizeUntrusted, quotedUntrusted, untrustedBlock } from "./untruste
  * something for the person of the DM it lands in (`hand_off`: the trace of that exchange there, `consultations.ts`), people or
  * agents joining or leaving a channel (`joined`, `left`: the conversation's line, written as the first of them,
  * `channel-joins.ts`), the one welcome an agent there may give a newcomer (`member_joined`) and the first delivery a
- * person waits for from the agent they set up on the onboarding (`first_delivery`, `first-delivery.ts`). Stored on the notice
+ * person waits for from the agent they set up on the onboarding (`first_delivery`, `first-delivery.ts`) and a person's
+ * ask to build the Handbook with Kepler (`handbook_start`, `brain/kepler-start.ts`). Stored on the notice
  * message as `meta.notice`; the agent's context reads it as an event, never
  * as a person's words.
  *
@@ -45,7 +46,8 @@ export type NoticeKind =
   | "joined"
   | "left"
   | "member_joined"
-  | "first_delivery";
+  | "first_delivery"
+  | "handbook_start";
 
 /**
  * Notices only for the agent they are for: another agent's note, the late result of a wait it stopped waiting on, what
@@ -64,6 +66,8 @@ export const AGENT_ONLY_NOTICES: readonly NoticeKind[] = [
   "member_joined",
   // The brief of a person's first delivery (ADR 0264 addendum): the agent's reply is what they wait for.
   "first_delivery",
+  // A person's ask to build the Handbook with Kepler (ADR 0310 addendum): Kepler's reply is what they read.
+  "handbook_start",
 ];
 
 /** Whether a message is a notice only its agent reads (`AGENT_ONLY_NOTICES`). */
@@ -339,6 +343,12 @@ export function noticeText(
       return current
         ? `[${from ?? "Your first delivery"}]:\n${n.text}`
         : "[When this person set you up, they asked here for your first delivery; your reply after this was it]";
+    // The person asked to build the Handbook with Kepler (ADR 0310 addendum): the brief holds their answers. Once
+    // answered, only a line of what it was.
+    case "handbook_start":
+      return current
+        ? `[${from ?? "Build the Handbook"}]:\n${n.text}`
+        : "[This person asked you here to build the team's Handbook with them; your reply after this was the pages you wrote]";
     default:
       return `[${from ?? "Notice"}]: ${n.text}`;
   }

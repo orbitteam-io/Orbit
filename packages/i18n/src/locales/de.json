@@ -16705,6 +16705,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Mit Kepler aufbauen",
+      "ctaHint": "Beantworte ein paar Fragen. Kepler liest deine Website und Dateien und schreibt die ersten Seiten für dich.",
+      "title": "Das Handbuch mit Kepler aufbauen",
+      "intro": "Beantworte, was du weißt, und überspringe den Rest. Kepler liest deine Website und die verbundenen Dateien und schreibt dann die ersten Seiten in den Eingang, damit du sie prüfst.",
+      "step": "Schritt {{n}} von {{total}}",
+      "q": {
+        "what": "Was macht dein Unternehmen?",
+        "customers": "Wer sind eure Kunden?",
+        "work": "Wie arbeitet dein Team?",
+        "tools": "Welche Tools und Regeln nutzt das Team?",
+        "first": "Was sollte jede neue Person zuerst wissen?"
+      },
+      "example": {
+        "what": "Wir verkaufen handgemachte Möbel online und in zwei Läden.",
+        "customers": "Kleine Büros und Familien, die ein neues Zuhause einrichten.",
+        "work": "Bestellungen kommen über die Website, wir bauen in drei Wochen und liefern dann.",
+        "tools": "Gmail, Google Drive und Shopify. Wir antworten Kunden innerhalb eines Tages.",
+        "first": "Wen man fragt, wo Dateien liegen und wie wir mit Kunden sprechen."
+      },
+      "website": "Deine Website",
+      "websiteExample": "deinefirma.de",
+      "websiteBad": "Das sieht nicht wie eine Website-Adresse aus.",
+      "next": "Wie es weitergeht",
+      "nextText": "Kepler sagt dir im Gespräch, welche Seiten es geschrieben hat. Sie warten im Ordner Eingang, damit du sie prüfst, korrigierst und verschiebst.",
+      "back": "Zurück",
+      "continue": "Weiter",
+      "skip": "Überspringen",
+      "start": "Mit Kepler starten",
+      "started": "Kepler schreibt die ersten Seiten",
+      "cancel": "Abbrechen",
+      "close": "Schließen"
+    },
     "nav": {
       "ask": "Fragen",
       "notes": "Meine Notizen"
@@ -16846,7 +16879,8 @@
       "importTooLarge": "Diese Dateien sind zu groß für einen Import auf einmal. Importiere sie in Teilen.",
       "importBadZip": "Diese .zip lässt sich nicht öffnen. Exportiere sie neu und versuch es noch einmal.",
       "noAi": "Die KI kann hier noch nicht antworten.",
-      "handbookWriter": "Du kannst hier keine Seiten zum Handbuch hinzufügen. Behalte es stattdessen nur für dich."
+      "handbookWriter": "Du kannst hier keine Seiten zum Handbuch hinzufügen. Behalte es stattdessen nur für dich.",
+      "noKepler": "Kepler ist in diesem Workspace noch nicht da."
     },
     "planMove": {
       "notPayer": "Nur die Person, die den Tarif bezahlt, kann ihn verschieben.",

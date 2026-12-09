@@ -16625,6 +16625,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Kepler ile oluştur",
+      "ctaHint": "Birkaç soruyu yanıtlayın. Kepler web sitenizi ve dosyalarınızı okur, ilk sayfaları sizin için yazar.",
+      "title": "El kitabını Kepler ile oluştur",
+      "intro": "Bildiklerinizi yanıtlayın, gerisini atlayın. Kepler web sitenizi ve bağladığınız dosyaları okur, ardından ilk sayfaları incelemeniz için Gelen kutusuna yazar.",
+      "step": "Adım {{n}} / {{total}}",
+      "q": {
+        "what": "Şirketiniz ne yapıyor?",
+        "customers": "Müşterileriniz kimler?",
+        "work": "Ekibiniz nasıl çalışıyor?",
+        "tools": "Ekip hangi araçları ve kuralları kullanıyor?",
+        "first": "Her yeni kişinin önce neyi bilmesi gerekir?"
+      },
+      "example": {
+        "what": "El yapımı mobilyaları internetten ve iki mağazamızda satıyoruz.",
+        "customers": "Küçük ofisler ve yeni evini döşeyen aileler.",
+        "work": "Siparişler siteden gelir, üç haftada üretir ve teslim ederiz.",
+        "tools": "Gmail, Google Drive ve Shopify. Müşterilere bir gün içinde yanıt veririz.",
+        "first": "Kime sorulacağı, dosyaların nerede olduğu ve müşterilerle nasıl konuştuğumuz."
+      },
+      "website": "Web siteniz",
+      "websiteExample": "sirketiniz.com",
+      "websiteBad": "Bu bir web sitesi adresine benzemiyor.",
+      "next": "Sonra ne olacak",
+      "nextText": "Kepler hangi sayfaları yazdığını size sohbetinizde söyler. Sayfalar incelemeniz, düzeltmeniz ve taşımanız için Gelen kutusu klasöründe bekler.",
+      "back": "Geri",
+      "continue": "İleri",
+      "skip": "Atla",
+      "start": "Kepler ile başla",
+      "started": "Kepler ilk sayfaları yazıyor",
+      "cancel": "İptal",
+      "close": "Kapat"
+    },
     "nav": {
       "ask": "Sor",
       "notes": "Notlarım"
@@ -16766,7 +16799,8 @@
       "importTooLarge": "Bu dosyalar bir kerede içe aktarmak için çok büyük. Parça parça içe aktar.",
       "importBadZip": "Bu .zip açılmıyor. Yeniden dışa aktar ve bir kez daha dene.",
       "noAi": "Yapay zekâ burada henüz yanıt veremiyor.",
-      "handbookWriter": "Burada El kitabına sayfa ekleyemezsin. Bunun yerine yalnızca kendin için sakla."
+      "handbookWriter": "Burada El kitabına sayfa ekleyemezsin. Bunun yerine yalnızca kendin için sakla.",
+      "noKepler": "Kepler henüz bu çalışma alanında değil."
     },
     "planMove": {
       "notPayer": "Planı yalnızca planın ödemesini yapan kişi taşıyabilir.",

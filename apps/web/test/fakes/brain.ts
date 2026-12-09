@@ -226,6 +226,11 @@ export function createFakeBrain(
       if (made.scope === "team") await publish(orgId, s, find(s, made.id));
       return made;
     },
+    // Kepler's DM: the fake's right hand (`withRightHand`'s `KEPLER_ID`), which a test adds to see the DM open.
+    startHandbook: async (orgId, input) => {
+      log("brain.startHandbook", orgId, input);
+      return { channelId: `dm-kepler-${orgId}`, agentId: "00000000-0000-4000-8000-0000000000a9" };
+    },
     makePage: async (orgId, noteId) => {
       log("brain.makePage", orgId, noteId);
       const s = await store(orgId);

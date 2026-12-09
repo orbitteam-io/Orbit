@@ -16123,6 +16123,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Bangun dengan Kepler",
+      "ctaHint": "Jawab beberapa pertanyaan. Kepler membaca situs web dan file Anda, lalu menulis halaman pertama untuk Anda.",
+      "title": "Bangun Buku panduan dengan Kepler",
+      "intro": "Jawab yang Anda tahu dan lewati sisanya. Kepler membaca situs web dan file yang Anda hubungkan, lalu menulis halaman pertama di Kotak masuk untuk Anda tinjau.",
+      "step": "Langkah {{n}} dari {{total}}",
+      "q": {
+        "what": "Apa yang dilakukan perusahaan Anda?",
+        "customers": "Siapa pelanggan Anda?",
+        "work": "Bagaimana tim Anda bekerja?",
+        "tools": "Alat dan aturan apa yang dipakai tim?",
+        "first": "Apa yang perlu diketahui setiap orang baru lebih dulu?"
+      },
+      "example": {
+        "what": "Kami menjual mebel buatan tangan secara online dan di dua toko.",
+        "customers": "Kantor kecil dan keluarga yang mengisi rumah baru.",
+        "work": "Pesanan masuk lewat situs, kami membuatnya dalam tiga minggu, lalu mengirim.",
+        "tools": "Gmail, Google Drive, dan Shopify. Kami membalas pelanggan dalam sehari.",
+        "first": "Siapa yang ditanya, di mana file disimpan, dan cara kami bicara dengan pelanggan."
+      },
+      "website": "Situs web Anda",
+      "websiteExample": "perusahaananda.com",
+      "websiteBad": "Ini tidak tampak seperti alamat situs web.",
+      "next": "Yang terjadi selanjutnya",
+      "nextText": "Kepler memberi tahu Anda di percakapan halaman mana yang ia tulis. Halaman itu menunggu di folder Kotak masuk untuk Anda tinjau, perbaiki, dan pindahkan.",
+      "back": "Kembali",
+      "continue": "Berikutnya",
+      "skip": "Lewati",
+      "start": "Mulai dengan Kepler",
+      "started": "Kepler sedang menulis halaman pertama",
+      "cancel": "Batal",
+      "close": "Tutup"
+    },
     "nav": {
       "ask": "Tanya",
       "notes": "Catatanku"
@@ -16261,7 +16294,8 @@
       "importTooLarge": "File ini terlalu besar untuk diimpor sekaligus. Impor sebagian-sebagian.",
       "importBadZip": "File .zip ini tidak bisa dibuka. Ekspor lagi lalu coba sekali lagi.",
       "noAi": "AI belum bisa menjawab di sini.",
-      "handbookWriter": "Kamu tidak bisa menambah halaman ke Buku panduan di sini. Simpan hanya untukmu saja."
+      "handbookWriter": "Kamu tidak bisa menambah halaman ke Buku panduan di sini. Simpan hanya untukmu saja.",
+      "noKepler": "Kepler belum ada di ruang kerja ini."
     },
     "planMove": {
       "notPayer": "Hanya orang yang membayar paket yang bisa memindahkannya.",

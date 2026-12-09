@@ -17286,6 +17286,39 @@
     }
   },
   "secondBrain": {
+    "kepler": {
+      "cta": "Construire avec Kepler",
+      "ctaHint": "Répondez à quelques questions. Kepler lit votre site et vos fichiers et écrit les premières pages pour vous.",
+      "title": "Construire le Manuel avec Kepler",
+      "intro": "Répondez à ce que vous savez et passez le reste. Kepler lit votre site et les fichiers connectés, puis écrit les premières pages dans la Boîte de réception pour que vous les relisiez.",
+      "step": "Étape {{n}} sur {{total}}",
+      "q": {
+        "what": "Que fait votre entreprise ?",
+        "customers": "Qui sont vos clients ?",
+        "work": "Comment travaille votre équipe ?",
+        "tools": "Quels outils et quelles règles l'équipe utilise-t-elle ?",
+        "first": "Que doit savoir en premier chaque nouvelle personne ?"
+      },
+      "example": {
+        "what": "Nous vendons des meubles faits main en ligne et dans deux boutiques.",
+        "customers": "Des petits bureaux et des familles qui meublent un nouveau logement.",
+        "work": "Les commandes arrivent par le site, nous fabriquons en trois semaines, puis livrons.",
+        "tools": "Gmail, Google Drive et Shopify. Nous répondons aux clients sous un jour.",
+        "first": "Qui solliciter, où sont les fichiers et comment nous parlons aux clients."
+      },
+      "website": "Votre site web",
+      "websiteExample": "votreentreprise.fr",
+      "websiteBad": "Cela ne ressemble pas à une adresse de site web.",
+      "next": "Et ensuite",
+      "nextText": "Kepler vous dit dans votre conversation quelles pages il a écrites. Elles attendent dans le dossier Boîte de réception pour que vous les relisiez, corrigiez et déplaciez.",
+      "back": "Retour",
+      "continue": "Suivant",
+      "skip": "Passer",
+      "start": "Commencer avec Kepler",
+      "started": "Kepler écrit les premières pages",
+      "cancel": "Annuler",
+      "close": "Fermer"
+    },
     "nav": {
       "ask": "Demander",
       "notes": "Mes notes"
@@ -17430,7 +17463,8 @@
       "importTooLarge": "Ces fichiers sont trop lourds pour être importés d'un coup. Importez-les en plusieurs fois.",
       "importBadZip": "Ce .zip ne s'ouvre pas. Exportez-le à nouveau et réessayez.",
       "noAi": "L'IA ne peut pas encore répondre ici.",
-      "handbookWriter": "Vous ne pouvez pas ajouter de pages au Manuel ici. Gardez-la plutôt pour vous seul."
+      "handbookWriter": "Vous ne pouvez pas ajouter de pages au Manuel ici. Gardez-la plutôt pour vous seul.",
+      "noKepler": "Kepler n'est pas encore dans cet espace de travail."
     },
     "planMove": {
       "notPayer": "Seule la personne qui paie l'abonnement peut le déplacer.",

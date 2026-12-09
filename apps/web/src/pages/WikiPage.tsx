@@ -34,6 +34,7 @@ import {
   MyNotesView,
   NoteDialog,
 } from "@/components/wiki/HandbookBrain";
+import { KeplerHandbookButton } from "@/components/wiki/KeplerHandbook";
 import { ObsidianMark } from "@/components/wiki/ObsidianMark";
 import { WikiAudienceDialog } from "@/components/wiki/WikiAudience";
 import { WikiBulkAgentsDialog, WikiBulkDeleteDialog, WikiTrash } from "@/components/wiki/WikiBulk";
@@ -657,6 +658,7 @@ function HomeHead({
           </Button>
           {can(org, "edit_wiki") && !empty && (
             <>
+              <KeplerHandbookButton />
               <Button icon="upload" onClick={onImport}>
                 {t("wiki.import.short")}
               </Button>
@@ -853,6 +855,7 @@ function WikiEmpty({ onNew, onImport, onNav }: { onNew: () => void; onImport: ()
         actions={
           edits && (
             <div className="wiki-empty__acts">
+              <KeplerHandbookButton />
               <Button
                 variant="primary"
                 loading={busy}

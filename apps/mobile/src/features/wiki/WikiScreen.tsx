@@ -368,8 +368,20 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
         )
       ) : home ? (
         <Animated.View key="home" {...fade}>
-          {/* The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): ask it, and my own notes. */}
+          {/* The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): build it with Kepler (who
+              writes it), ask it, and my own notes. */}
+          {writes ? (
+            <ListRow
+              leading={<Tile icon="agent" size={ROW_TILE} />}
+              title={t("secondBrain.kepler.cta")}
+              sub={t("secondBrain.kepler.ctaHint")}
+              subLines={2}
+              chevron
+              onPress={() => router.push("/wiki-kepler")}
+            />
+          ) : null}
           <ListRow
+            divider={writes}
             leading={<Tile icon="sparkle" size={ROW_TILE} />}
             title={t("secondBrain.ask.label")}
             sub={t("secondBrain.ask.hint")}

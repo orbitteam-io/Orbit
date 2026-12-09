@@ -95,3 +95,13 @@ export const IMPORT_SOURCES = ["notion", "obsidian", "google_docs", "files"] as 
 
 /** The files an import's picker accepts. */
 export const IMPORT_ACCEPT = ".zip,.md,.markdown,.txt,.html,.htm,.docx";
+
+/**
+ * "Build with Kepler": a website as typed is fine when it looks like a domain, with or without its scheme, and empty is
+ * fine too. The server reads it again (`handbookWebsite`).
+ */
+export function looksLikeWebsite(text: string): boolean {
+  const t = text.trim();
+  if (!t) return true;
+  return /^(https?:\/\/)?[^\s/]+\.[^\s/]{2,}(\/\S*)?$/i.test(t);
+}

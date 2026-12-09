@@ -28,6 +28,7 @@ export const NOTICE_KINDS = [
   "left",
   "member_joined",
   "first_delivery",
+  "handbook_start",
 ] as const;
 export type NoticeKind = (typeof NOTICE_KINDS)[number];
 
@@ -61,6 +62,8 @@ export const AGENT_ONLY_NOTICES: ReadonlySet<string> = new Set<NoticeKind>([
   "member_joined",
   // The brief of a person's first delivery (ADR 0264 addendum): the agent's reply is what they read.
   "first_delivery",
+  // A person's ask to build the Handbook with Kepler (ADR 0310 addendum): Kepler's reply is what they read.
+  "handbook_start",
 ]);
 
 /** A message that is a notice only its agent reads: left out of the conversation. */
@@ -305,6 +308,7 @@ export function noticeView(
     case "talker_reply":
     case "run_stopped":
     case "first_delivery":
+    case "handbook_start":
       return line("chat.notice.other", { name: names.author });
     default:
       kind satisfies never;

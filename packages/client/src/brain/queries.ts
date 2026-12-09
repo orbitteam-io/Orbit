@@ -8,6 +8,7 @@ import type {
   BrainNoteScope,
   BrainNotesQuery,
   BrainPeriod,
+  HandbookStartInput,
 } from "./types";
 
 /*
@@ -134,6 +135,14 @@ export const useMakePage = (orgId: string) => {
       await qc.invalidateQueries({ queryKey: keys.wiki(orgId) });
     },
     meta: { silent: true },
+  });
+};
+
+/** "Build with Kepler": starts Kepler on the first Handbook pages; the apps open its DM. */
+export const useStartHandbook = (orgId: string) => {
+  const api = useApi();
+  return useMutation({
+    mutationFn: (input: HandbookStartInput) => api.brain.startHandbook(orgId, input),
   });
 };
 

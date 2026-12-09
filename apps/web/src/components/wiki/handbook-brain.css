@@ -396,3 +396,67 @@ html:not([data-pointer]) .brain__cite:focus-visible {
     order: -1;
   }
 }
+
+/* "Build with Kepler" (ADR 0310, addendum of 2026-12-09): one question at a time, Kepler beside the progress. */
+.kepler-hb {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.kepler-hb__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.kepler-hb__progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  flex: 1;
+  min-width: 0;
+}
+.kepler-hb__step {
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+.kepler-hb__dots {
+  display: flex;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kepler-hb__dots li {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--line);
+  transition: background-color 240ms ease;
+}
+.kepler-hb__dots li.is-done {
+  background: color-mix(in srgb, var(--agent) 50%, var(--line));
+}
+.kepler-hb__dots li.is-now {
+  background: var(--agent);
+}
+.kepler-hb__next {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--sunken);
+}
+.kepler-hb__next h3 {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.kepler-hb__next p {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink2);
+}
+@media (prefers-reduced-motion: reduce) {
+  .kepler-hb__dots li {
+    transition: none;
+  }
+}

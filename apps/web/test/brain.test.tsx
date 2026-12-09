@@ -4,7 +4,7 @@ import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { createFakeApi, ORG_ID, seedState } from "./fake-api";
+import { createFakeApi, KEPLER_ID, ORG_ID, seedState, withRightHand } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 afterEach(() => cleanup());
@@ -95,5 +95,28 @@ describe("The Handbook as the second brain (ADR 0310, addendum of 2026-12-09)", 
     expect(within(dialog).getByRole("button", { name: "Notion" })).toBeTruthy();
     await click(within(dialog).getByRole("button", { name: "Google Docs" }));
     expect(within(dialog).getByText(/Google Takeout/)).toBeTruthy();
+  });
+
+  test("Build with Kepler asks one question at a time, then opens Kepler's conversation", async () => {
+    const state = seedState();
+    withRightHand(state);
+    const api = createFakeApi(state);
+    const r = await renderApp(`/org/${ORG_ID}/wiki`, { api });
+    await settle(8);
+    await click(screen().getByRole("button", { name: "Montar com o Kepler" }));
+    const dialog = screen().getByRole("dialog", { name: "Montar o Manual com o Kepler" });
+    expect(within(dialog).getByText("Passo 1 de 6")).toBeTruthy();
+    await type(within(dialog).getByRole("textbox", { name: "O que a sua empresa faz?" }), "Móveis feitos à mão");
+    await click(within(dialog).getByRole("button", { name: "Próximo" }));
+    // An unanswered question is skipped.
+    for (let i = 0; i < 4; i++) await click(within(dialog).getByRole("button", { name: "Pular" }));
+    const site = within(dialog).getByRole("textbox", { name: "Seu site" });
+    await type(site, "not a site");
+    expect(within(dialog).getByText("Isso não parece um endereço de site.")).toBeTruthy();
+    await type(site, "acme.example");
+    await click(within(dialog).getByRole("button", { name: "Começar com o Kepler" }));
+    const call = state.calls.find((c) => c.method === "brain.startHandbook");
+    expect(call?.args[1]).toEqual({ answers: { what: "Móveis feitos à mão" }, website: "acme.example" });
+    expect(r.router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${KEPLER_ID}`);
   });
 });
