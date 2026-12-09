@@ -10,7 +10,6 @@ import {
   lineSize,
   mayReportTo,
   reportsTo,
-  sectorLineChanges,
   sectorSupervisor,
 } from "@cyryx-orbit/client/lib/team-views";
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
@@ -23,7 +22,7 @@ import { GroupNameDialog, useAgentDrag } from "@/components/AgentGroups";
 import { useOrg } from "@/components/org-context";
 import { OrgMark } from "@/components/ProfilePhoto";
 import { colorOf } from "@/components/Sky";
-import { useSetReportsTo } from "./ReportsTo";
+import { useSetReportsTo, useSetSectorSupervisor } from "./ReportsTo";
 import { NoSectors, SectorMark, sectorStyle, useTeamLookups } from "./shared";
 
 /** Firefox starts a drag only with some data set; a line's drags carry these types. */
@@ -110,8 +109,8 @@ function AgentNode({
  * frame only when I manage every agent in it (`setsSector`); any agent still takes a drop.
  */
 function useLineDrag(team: readonly TeamAgent[], groups: readonly AgentGroup[], keplerId: string | undefined) {
-  const { t } = useTranslation();
   const setReportsTo = useSetReportsTo();
+  const pickSupervisor = useSetSectorSupervisor();
   const [over, setOver] = useState<string | null>(null);
   const [dragging, setDragging] = useState<{ agentId: string } | { groupId: string } | null>(null);
   const end = () => {
@@ -136,16 +135,7 @@ function useLineDrag(team: readonly TeamAgent[], groups: readonly AgentGroup[], 
     if ("agentId" in what) return setReportsTo([{ agentId: what.agentId, reportsToAgentId: target }]);
     const group = groups.find((g) => g.id === what.groupId);
     if (!group || !target) return;
-    const changes = sectorLineChanges(group, team, target);
-    if (changes.length > 0)
-      setReportsTo(
-        changes,
-        t("team.sectors.supervisorDone", {
-          count: changes.length,
-          sector: group.name,
-          name: team.find((a) => a.id === target)?.name ?? "",
-        }),
-      );
+    pickSupervisor(group, team, target);
   };
   /** Where a drag lands: an agent's id, or null for a person (clears it). */
   const target = (id: string | null, key = id ?? "person"): NodeDrag => ({

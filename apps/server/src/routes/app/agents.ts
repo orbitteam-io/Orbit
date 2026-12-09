@@ -74,6 +74,7 @@ import {
   seesAgentFactsOnly,
   setAgentBrain,
   setReportsTo,
+  setSectorSupervisor,
   sharePlanWithOwnAgents,
   speakerOf,
   summaryModelReady,
@@ -1808,6 +1809,10 @@ export function agentRoutes(deps: AppDeps) {
         icon: z.string().openapi({ description: "One of the roles' icons." }),
         leadUserId: z.string().nullable().openapi({ description: "Who leads the setor (ADR 0148)." }),
         backupUserId: z.string().nullable().openapi({ description: "Who covers for the lead." }),
+        supervisorAgentId: z
+          .uuid()
+          .nullable()
+          .openapi({ description: "The supervisor picked for it (ADR 0148 addendum of 2026-12-09), else null." }),
       }),
     ),
   });
@@ -1891,6 +1896,35 @@ export function agentRoutes(deps: AppDeps) {
         { groups: await updateAgentGroup(groups, c.get("user").id, orgId, groupId, c.req.valid("json")) },
         200,
       );
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "put",
+      path: "/organizations/{orgId}/agent-groups/{groupId}/supervisor",
+      tags,
+      security,
+      summary:
+        "Pick the agent a squad's agents report to, kept on the squad (null clears it); answers the groups and the lines as they were, for Undo",
+      request: {
+        params: GroupParams,
+        body: body(z.object({ supervisorAgentId: z.uuid().nullable() })),
+      },
+      responses: {
+        200: json(
+          Groups.extend({
+            previous: z.array(z.object({ agentId: z.uuid(), reportsToAgentId: z.uuid().nullable() })),
+            previousSupervisorId: z.uuid().nullable(),
+          }),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, groupId } = c.req.valid("param");
+      const { supervisorAgentId } = c.req.valid("json");
+      return c.json(await setSectorSupervisor(groups, c.get("user").id, orgId, groupId, supervisorAgentId), 200);
     },
   );
 

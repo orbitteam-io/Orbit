@@ -19,6 +19,7 @@ import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishOrgEvent } from "./events";
 import { getMembership, type Membership, requirePermission } from "./organizations";
 import { ROLE_COLORS, ROLE_ICONS } from "./permissions";
+import { type ReportsToChange, setReportsTo } from "./reporting";
 import { forgetTeam } from "./team";
 
 const { agentGroups, agents, channelMembers, channels } = schema;
@@ -35,6 +36,8 @@ export interface AgentGroupView {
   icon: string;
   leadUserId: string | null;
   backupUserId: string | null;
+  /** The supervisor a person picked for it (`setSectorSupervisor`); null: none picked, or it was archived. */
+  supervisorAgentId: string | null;
 }
 
 /** What a group's look and people may change to; null clears a person. */
@@ -83,6 +86,17 @@ export async function agentGroupViews(db: Executor, orgId: string): Promise<Agen
     .from(agents)
     .where(and(eq(agents.orgId, orgId), isNotNull(agents.groupId), isNull(agents.archivedAt)))
     .orderBy(asc(agents.groupPosition), asc(agents.createdAt));
+  const supervisorIds = groups.flatMap((g) => (g.supervisorAgentId ? [g.supervisorAgentId] : []));
+  const live = new Set(
+    supervisorIds.length === 0
+      ? []
+      : (
+          await db
+            .select({ id: agents.id })
+            .from(agents)
+            .where(and(eq(agents.orgId, orgId), inArray(agents.id, supervisorIds), isNull(agents.archivedAt)))
+        ).map((a) => a.id),
+  );
   return groups.map((g) => ({
     id: g.id,
     name: g.name,
@@ -91,6 +105,7 @@ export async function agentGroupViews(db: Executor, orgId: string): Promise<Agen
     icon: g.icon,
     leadUserId: g.leadUserId,
     backupUserId: g.backupUserId,
+    supervisorAgentId: g.supervisorAgentId && live.has(g.supervisorAgentId) ? g.supervisorAgentId : null,
   }));
 }
 
@@ -354,4 +369,69 @@ export async function moveAgentToGroup(
     await placeAgents(tx, orgId, group.id, placeAt(ids, agentId, index ?? ids.length));
   });
   return announce(deps, userId, orgId);
+}
+
+/**
+ * A squad's "Supervisor" (ADR 0148 addendum of 2026-12-09): picks the agent its agents report to and keeps the pick on
+ * the squad, so it holds as chosen. In one call every agent of the squad but the supervisor reports to it; a supervisor
+ * inside the squad that reported to one of its own squad's agents (the one before it, say) reports to nobody first, so
+ * the pick never makes a loop. Null clears it: the agents that reported to the one before report to nobody. All or
+ * none (`setReportsTo`): a line too deep is refused with `agent.line_deep`, and the pick isn't kept. Returns the
+ * groups and the lines as they were, for Undo.
+ */
+export async function setSectorSupervisor(
+  deps: AgentGroupDeps,
+  userId: string,
+  orgId: string,
+  groupId: string,
+  supervisorId: string | null,
+): Promise<{ groups: AgentGroupView[]; previous: ReportsToChange[]; previousSupervisorId: string | null }> {
+  const membership = await requirePermission(deps.db, userId, orgId, "manage_agents");
+  const [group] = (await agentGroupViews(deps.db, orgId)).filter((g) => g.id === groupId);
+  if (!group) throw groupNotFound();
+  if (supervisorId) await requireAgents(deps.db, orgId, [supervisorId], { userId, membership });
+  const rows = await deps.db
+    .select({ id: agents.id, reportsToAgentId: agents.reportsToAgentId, builtin: agents.builtin })
+    .from(agents)
+    .where(and(eq(agents.orgId, orgId), isNull(agents.archivedAt)));
+  const line = new Map(rows.map((r) => [r.id, r.reportsToAgentId]));
+  const supervisor = supervisorId ? rows.find((r) => r.id === supervisorId) : undefined;
+  if (supervisor?.builtin) throw new ValidationError("The navigator supervises no squad", "agent.reports_to");
+  const inSquad = new Set(group.agentIds);
+  const before = group.supervisorAgentId ?? sharedLine(group.agentIds, line);
+  const changes: ReportsToChange[] = [];
+  if (supervisorId) {
+    // A supervisor that answers, up its line, to an agent of its own squad would close a loop: it reports to nobody.
+    for (
+      let at = line.get(supervisorId) ?? null, seen = 0;
+      at && seen < rows.length;
+      at = line.get(at) ?? null, seen++
+    ) {
+      if (inSquad.has(at)) {
+        changes.push({ agentId: supervisorId, reportsToAgentId: null });
+        break;
+      }
+    }
+    for (const id of group.agentIds)
+      if (id !== supervisorId && line.get(id) !== supervisorId)
+        changes.push({ agentId: id, reportsToAgentId: supervisorId });
+  } else if (before) {
+    for (const id of group.agentIds) if (line.get(id) === before) changes.push({ agentId: id, reportsToAgentId: null });
+  }
+  const { previous } = await setReportsTo(deps, userId, orgId, changes);
+  await deps.db
+    .update(agentGroups)
+    .set({ supervisorAgentId: supervisorId })
+    .where(and(eq(agentGroups.orgId, orgId), eq(agentGroups.id, groupId)));
+  return { groups: await announce(deps, userId, orgId), previous, previousSupervisorId: group.supervisorAgentId };
+}
+
+/** The agent most of `ids` report to (a squad picked before its supervisor was kept), else null. */
+function sharedLine(ids: readonly string[], line: ReadonlyMap<string, string | null>) {
+  const count = new Map<string, number>();
+  for (const id of ids) {
+    const to = line.get(id);
+    if (to) count.set(to, (count.get(to) ?? 0) + 1);
+  }
+  return [...count].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
