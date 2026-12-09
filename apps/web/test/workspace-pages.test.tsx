@@ -537,7 +537,7 @@ describe("Equipe (ADR 0148)", () => {
   test("Constellation opens first: a card per agent, the navigator left out, each opening the agent's page", async () => {
     localStorage.removeItem("orbit.team.view");
     await go("team", seedState());
-    expect(screen().getByRole("radio", { name: "Constelação" }).getAttribute("aria-checked")).toBe("true");
+    expect(screen().getByRole("radio", { name: "Quadro" }).getAttribute("aria-checked")).toBe("true");
     const cards = [...document.querySelectorAll(".team-star")];
     const names = cards.map((c) => c.querySelector(".team-star__name")?.textContent);
     expect(names).toEqual([...names].sort((a, b) => (a ?? "").localeCompare(b ?? "")));
@@ -565,10 +565,10 @@ describe("Equipe (ADR 0148)", () => {
     });
     state.approvals = state.approvals.filter((a) => a.agentId !== ARGO_ID);
     await go("team", state);
-    expect(screen().getByRole("heading", { name: "Tripulação" })).toBeTruthy();
+    expect(screen().getByRole("heading", { name: "Equipe" })).toBeTruthy();
     // Its count on the title's row.
     const count = document.querySelector(".ac-pagehead__titleline > .ac-pagehead__count");
-    expect(count?.textContent).toBe("2 pessoas · 2 agentes · 0 esquadrões");
+    expect(count?.textContent).toBe("2 pessoas · 2 agentes · 0 setores");
     // The same action as the sidebar's, in the same words.
     const head = document.querySelector(".ac-pagehead") as HTMLElement;
     // It opens the new agent's dialog over the page (ADR 0164).
@@ -606,16 +606,16 @@ describe("Equipe (ADR 0148)", () => {
     const count = () => document.querySelector(".ac-pagehead__titleline > .ac-pagehead__count")?.textContent;
     // Someone else's private agent (it answers only its owner) stays unlisted even with the key.
     await go("team", member(true, true));
-    expect(count()).toBe("2 pessoas · 1 agente · 1 esquadrão");
+    expect(count()).toBe("2 pessoas · 1 agente · 1 setor");
     expect(rows()).toEqual(["Argo"]);
     cleanup();
     // On for Todos by default: every other agent, as before.
     await go("team", member(true));
-    expect(count()).toBe("2 pessoas · 2 agentes · 2 esquadrões");
+    expect(count()).toBe("2 pessoas · 2 agentes · 2 setores");
     expect(rows()).toEqual(["Argo", "Alya"]);
     cleanup();
     await go("team", member(false));
-    expect(count()).toBe("2 pessoas · 1 agente · 1 esquadrão");
+    expect(count()).toBe("2 pessoas · 1 agente · 1 setor");
     expect(rows()).toEqual(["Argo"]);
     await view("Setores");
     const sectors = screen().getByRole("region", { name: "Setores" });
@@ -743,12 +743,10 @@ describe("Equipe (ADR 0148)", () => {
       await pick("Argo");
       await pick("Sirius");
       expect(bar().textContent).toContain("2 agentes");
-      await click(within(bar()).getByRole("button", { name: "Mudar esquadrão" }));
+      await click(within(bar()).getByRole("button", { name: "Mudar setor" }));
       await settle(2);
       expect(dialog().textContent).toContain("Argo e Sirius");
-      expect(dialog().textContent).toContain(
-        "Sirius fica como está. Só quem gerencia um agente muda o esquadrão dele.",
-      );
+      expect(dialog().textContent).toContain("Sirius fica como está. Só quem gerencia um agente muda o setor dele.");
       await click(within(dialog()).getByRole("button", { name: "Aplicar a 1 agente" }));
       await settle(4);
       expect(state.calls.filter((c) => c.method === "agentGroups.move").map((c) => c.args.slice(1))).toEqual([

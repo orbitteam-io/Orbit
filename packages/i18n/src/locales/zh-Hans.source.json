@@ -930,7 +930,7 @@
     "value": "Apps and computers"
   },
   "permissions.areas.knowledge": {
-    "value": "Handbook and files"
+    "value": "Knowledge and files"
   },
   "permissions.areas.org": {
     "value": "Workspace"
@@ -1011,7 +1011,7 @@
     "value": "See all agents"
   },
   "permissions.view_all_agents.desc": {
-    "value": "In Crew and in the sidebar, except other people's personal agents. Without it, only the ones that answer them."
+    "value": "In Team and in the sidebar, except other people's personal agents. Without it, only the ones that answer them."
   },
   "permissions.view_all_agents.short": {
     "value": "see all agents"
@@ -1164,16 +1164,16 @@
     "value": "looks after AI keys"
   },
   "permissions.edit_wiki.title": {
-    "value": "Edit the handbook"
+    "value": "Edit the knowledge base"
   },
   "permissions.edit_wiki.desc": {
     "value": "Create and change pages."
   },
   "permissions.edit_wiki.short": {
-    "value": "edit the handbook"
+    "value": "edit the knowledge base"
   },
   "permissions.edit_wiki.say": {
-    "value": "edits the handbook"
+    "value": "edits the knowledge base"
   },
   "permissions.upload_files.title": {
     "value": "Upload to Files"
@@ -1545,7 +1545,7 @@
     "value": "Powered by Orbit"
   },
   "auth.sky.title": {
-    "value": "Your crew and its agents, one system."
+    "value": "Your team and its agents, one system."
   },
   "auth.sky.text": {
     "value": "Every agent is a world in orbit, working alongside people."
@@ -2364,7 +2364,7 @@
     "value": "AI"
   },
   "onboarding.stepNames.team": {
-    "value": "Crew"
+    "value": "Team"
   },
   "onboarding.stepNames.done": {
     "value": "Done"
@@ -2536,7 +2536,7 @@
     "value": "For my team"
   },
   "onboarding.purpose.teamText": {
-    "value": "The whole crew in one orbit: channels, roles and approvals."
+    "value": "The whole team in one orbit: channels, roles and approvals."
   },
   "onboarding.purpose.personalExamples": {
     "value": "Your day at 7 · Bills · Training"
@@ -2623,7 +2623,7 @@
     "value": "Already documented in Obsidian?"
   },
   "onboarding.vault.text": {
-    "value": "It becomes the workspace's handbook."
+    "value": "It becomes the workspace's knowledge base."
   },
   "onboarding.vault.ready": {
     "value": "Ready"
@@ -2632,7 +2632,7 @@
     "value": "optional"
   },
   "onboarding.vault.when": {
-    "value": "It goes into the handbook when you continue."
+    "value": "It goes into the knowledge base when you continue."
   },
   "onboarding.context.title": {
     "value": "What does the company do?"
@@ -3148,7 +3148,7 @@
     "value": "Channels"
   },
   "onboarding.import.groups.routine": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "onboarding.import.groups.note": {
     "value": "Memory"
@@ -3766,7 +3766,7 @@
     }
   },
   "onboarding.import.report.openRoutines": {
-    "value": "Open Autopilot"
+    "value": "Open Routines"
   },
   "onboarding.import.report.openSkills": {
     "value": "Open Skills"
@@ -3934,7 +3934,7 @@
     "value": "Help your agents work as a team"
   },
   "onboarding.gyro.lead": {
-    "value": "Orbit works best with Gyro, a fast model that makes the team's small decisions."
+    "value": "Orbit works best with its quick AI (Gyro), a fast model that makes the team's small decisions."
   },
   "onboarding.gyro.without": {
     "value": "Without it the agents keep working, and you call each one with @."
@@ -4156,12 +4156,12 @@
     }
   },
   "onboarding.done.wikiImporting": {
-    "value": "Your Obsidian notes are still arriving in the handbook."
+    "value": "Your Obsidian notes are still arriving in the knowledge base."
   },
   "onboarding.done.wikiPages": {
     "value": {
-      "one": "The handbook has {{count}} page from Obsidian.",
-      "other": "The handbook has {{count}} pages from Obsidian."
+      "one": "The knowledge base has {{count}} page from Obsidian.",
+      "other": "The knowledge base has {{count}} pages from Obsidian."
     }
   },
   "onboarding.done.computerPending": {
@@ -5072,7 +5072,7 @@
     "value": "Link copied."
   },
   "contextMenu.saveToWiki": {
-    "value": "Save to handbook"
+    "value": "Save to knowledge"
   },
   "contextMenu.pin": {
     "value": "Pin message"
@@ -5777,7 +5777,7 @@
     "value": "Tasks for you, comments and when one changes stage"
   },
   "noticePrefs.category.routines.title": {
-    "value": "Autopilot and missions"
+    "value": "Routines and missions"
   },
   "noticePrefs.category.routines.help": {
     "value": "When they stop, fail or wait for their computer"
@@ -6113,7 +6113,7 @@
     "value": "Sign in"
   },
   "shell.wiki": {
-    "value": "Handbook"
+    "value": "Knowledge"
   },
   "shell.settings": {
     "value": "Settings"
@@ -6212,19 +6212,19 @@
     "value": "Drag to change the width. Double-click to go back to the default."
   },
   "shell.routines": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "shell.team": {
-    "value": "Crew"
+    "value": "Team"
   },
   "shell.dashboards": {
-    "value": "Telemetry"
+    "value": "Dashboards"
   },
   "shell.skills": {
     "value": "Skills"
   },
   "shell.taskManager": {
-    "value": "Flight deck"
+    "value": "Monitor"
   },
   "shell.code": {
     "value": "Code"
@@ -6338,7 +6338,7 @@
     }
   },
   "shell.home": {
-    "value": "Overview"
+    "value": "Home"
   },
   "shell.notifications": {
     "value": "Notifications"
@@ -6365,16 +6365,16 @@
     }
   },
   "agentGroups.group": {
-    "value": "Squad"
+    "value": "Department"
   },
   "agentGroups.none": {
-    "value": "No squad"
+    "value": "No department"
   },
   "agentGroups.newGroup": {
-    "value": "New squad"
+    "value": "New department"
   },
   "agentGroups.newFromAgent": {
-    "value": "New squad…"
+    "value": "New department…"
   },
   "agentGroups.nameLabel": {
     "value": "Name"
@@ -6383,10 +6383,10 @@
     "value": "E.g. Sales"
   },
   "agentGroups.create": {
-    "value": "Create squad"
+    "value": "Create department"
   },
   "agentGroups.renameTitle": {
-    "value": "Edit squad"
+    "value": "Edit department"
   },
   "agentGroups.rename": {
     "value": "Edit"
@@ -6401,10 +6401,10 @@
     "value": "Move down"
   },
   "agentGroups.delete": {
-    "value": "Delete squad"
+    "value": "Delete department"
   },
   "agentGroups.deleteTitle": {
-    "value": "Delete the squad {{name}}?"
+    "value": "Delete the department {{name}}?"
   },
   "agentGroups.deleteText": {
     "value": "Its agents go back to Agents."
@@ -6426,8 +6426,8 @@
   },
   "sidebarAgents.more": {
     "value": {
-      "one": "1 more agent in Crew",
-      "other": "{{count}} more agents in Crew"
+      "one": "1 more agent in Team",
+      "other": "{{count}} more agents in Team"
     }
   },
   "sidebarAgents.newAgent": {
@@ -6587,7 +6587,7 @@
     "value": "New messages and what waits for you show up here."
   },
   "unreads.emptyAction": {
-    "value": "Back to the Overview"
+    "value": "Back to Home"
   },
   "unreads.markedAll": {
     "value": "Everything marked as read"
@@ -6998,7 +6998,7 @@
     "value": "Save PIN"
   },
   "team.title": {
-    "value": "Crew"
+    "value": "Team"
   },
   "team.people": {
     "value": {
@@ -7014,15 +7014,15 @@
   },
   "team.sectorsCount": {
     "value": {
-      "one": "{{count}} squad",
-      "other": "{{count}} squads"
+      "one": "{{count}} department",
+      "other": "{{count}} departments"
     }
   },
   "team.viewLabel": {
-    "value": "Crew view"
+    "value": "Team view"
   },
   "team.view.constellation": {
-    "value": "Constellation"
+    "value": "Board"
   },
   "team.view.list": {
     "value": "List"
@@ -7034,7 +7034,7 @@
     "value": "Map"
   },
   "team.view.sectors": {
-    "value": "Squads"
+    "value": "Departments"
   },
   "team.view.usage": {
     "value": "Governance and usage"
@@ -7046,7 +7046,7 @@
     "value": "Working now"
   },
   "team.fuel": {
-    "value": "Fuel this month"
+    "value": "Usage this month"
   },
   "team.available": {
     "value": "Available"
@@ -7103,7 +7103,7 @@
     "value": "Group by"
   },
   "team.list.by.sector": {
-    "value": "Group by: squad"
+    "value": "Group by: department"
   },
   "team.list.by.owner": {
     "value": "Group by: responsible"
@@ -7163,7 +7163,7 @@
     "value": "Change AI"
   },
   "team.list.bulk.sector": {
-    "value": "Change squad"
+    "value": "Change department"
   },
   "team.list.bulk.owner": {
     "value": "Change owner"
@@ -7176,8 +7176,8 @@
   },
   "team.list.bulk.cannotSector": {
     "value": {
-      "one": "{{names}} stays as it is. Only someone who manages an agent changes its squad.",
-      "other": "{{names}} stay as they are. Only someone who manages an agent changes its squad."
+      "one": "{{names}} stays as it is. Only someone who manages an agent changes its department.",
+      "other": "{{names}} stay as they are. Only someone who manages an agent changes its department."
     }
   },
   "team.list.bulk.cannotOwner": {
@@ -7194,8 +7194,8 @@
   },
   "team.list.bulk.movedOut": {
     "value": {
-      "one": "{{names}} has no squad now.",
-      "other": "{{names}} have no squad now."
+      "one": "{{names}} has no department now.",
+      "other": "{{names}} have no department now."
     }
   },
   "team.list.bulk.ownerSet": {
@@ -7256,13 +7256,13 @@
     "value": "By person"
   },
   "team.chart.bySector": {
-    "value": "By squad"
+    "value": "By department"
   },
   "team.chart.subPerson": {
-    "value": "Each agent under the person responsible for it, or under its squad's lead when it has none."
+    "value": "Each agent under the person responsible for it, or under its department's lead when it has none."
   },
   "team.chart.subSector": {
-    "value": "Each squad with its agents. {{name}} works with everyone."
+    "value": "Each department with its agents. {{name}} works with everyone."
   },
   "team.chart.workspace": {
     "value": "Workspace"
@@ -7337,13 +7337,13 @@
     "value": "Reports to {{name}}"
   },
   "team.sectors.lead": {
-    "value": "Each squad has a lead, a substitute, its agents and their channels and routines."
+    "value": "Each department has a lead, a substitute, its agents and their channels and routines."
   },
   "team.sectors.ask": {
     "value": "Talk to {{name}}"
   },
   "team.sectors.askText": {
-    "value": "Help me organize the team into squads."
+    "value": "Help me organize the team into departments."
   },
   "team.sectors.leadLabel": {
     "value": "Lead"
@@ -7409,7 +7409,7 @@
     "value": "Channels"
   },
   "team.sectors.routines": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "team.sectors.leads": {
     "value": "Leads {{name}}"
@@ -7418,10 +7418,10 @@
     "value": "Covers {{name}}"
   },
   "team.sectors.placeHint": {
-    "value": "Drag an agent onto a squad to put it there."
+    "value": "Drag an agent onto a department to put it there."
   },
   "team.sectors.gap.noLead": {
-    "value": "No lead yet. Pick who looks after this squad."
+    "value": "No lead yet. Pick who looks after this department."
   },
   "team.sectors.gap.noBackup": {
     "value": "No substitute. If the lead is away, nobody covers."
@@ -7430,13 +7430,13 @@
     "value": "Organize the team by area"
   },
   "team.sectors.empty": {
-    "value": "Each squad has a lead, so everyone can see who looks after what."
+    "value": "Each department has a lead, so everyone can see who looks after what."
   },
   "team.sectors.emptyViewerTitle": {
     "value": "See who looks after what"
   },
   "team.sectors.emptyViewer": {
-    "value": "Whoever manages the agents creates squads, and they show up here."
+    "value": "Whoever manages the agents creates departments, and they show up here."
   },
   "team.reportsTo.label": {
     "value": "Reports to"
@@ -8597,7 +8597,7 @@
     "value": "Runs and deletes any agent's routine you may manage"
   },
   "rightHand.powers.asYou": {
-    "value": "In your own conversation, reads Files, the handbook and the tasks you can see"
+    "value": "In your own conversation, reads Files, the knowledge base and the tasks you can see"
   },
   "rightHand.powers.mentions": {
     "value": "Answers an @mention in any channel without being a member, and messages it fits best"
@@ -8702,7 +8702,7 @@
     "value": "Look"
   },
   "rightHand.field.group": {
-    "value": "Squad"
+    "value": "Department"
   },
   "rightHand.field.reports_to": {
     "value": "Reports to"
@@ -9362,7 +9362,7 @@
     "value": "Every week {{name}} tells you in your DM how the team did and what to fix. Only admins get it."
   },
   "teamWeek.settings.routine": {
-    "value": "Also “{{routine}}” in Autopilot · {{state}}"
+    "value": "Also “{{routine}}” in Routines · {{state}}"
   },
   "teamWeek.settings.dayLabel": {
     "value": "Daily summary"
@@ -9380,7 +9380,7 @@
     "value": "How agents are picked"
   },
   "routing.by.gyro": {
-    "value": "Gyro picks who answers each message without a mention."
+    "value": "The quick AI picks who answers each message without a mention."
   },
   "routing.by.model": {
     "value": "{{model}} picks who answers each message without a mention."
@@ -10979,13 +10979,13 @@
     "value": "Created the channel <b>#{{name}}</b>"
   },
   "agentActions.wiki.page_created": {
-    "value": "Created the handbook page <b>{{title}}</b>"
+    "value": "Created the knowledge page <b>{{title}}</b>"
   },
   "agentActions.wiki.page_edited": {
-    "value": "Edited the handbook page <b>{{title}}</b>"
+    "value": "Edited the knowledge page <b>{{title}}</b>"
   },
   "agentActions.wiki.page_edited_restricted": {
-    "value": "Edited a restricted handbook page"
+    "value": "Edited a restricted knowledge page"
   },
   "agentActions.thread.renamed": {
     "value": "Renamed the conversation to <b>{{to}}</b>"
@@ -11252,10 +11252,10 @@
     "value": "Created the channels {{refs}}"
   },
   "agentActions.several.wiki.page_created": {
-    "value": "Created the handbook pages {{refs}}"
+    "value": "Created the knowledge pages {{refs}}"
   },
   "agentActions.several.wiki.page_edited": {
-    "value": "Edited the handbook pages {{refs}}"
+    "value": "Edited the knowledge pages {{refs}}"
   },
   "agentActions.several.thread.closed": {
     "value": "Closed the conversations {{refs}}"
@@ -11375,7 +11375,7 @@
     "value": "Only the people you add see it."
   },
   "newChannel.roles": {
-    "value": "Squads or roles"
+    "value": "Departments or roles"
   },
   "newChannel.rolesDesc": {
     "value": "Whoever holds a role you pick sees and joins it, now or later."
@@ -11803,7 +11803,7 @@
     "value": "Working on files"
   },
   "presence.agent.wiki": {
-    "value": "Writing in the handbook"
+    "value": "Writing in the knowledge base"
   },
   "presence.agent.planning": {
     "value": "Organizing tasks"
@@ -13980,6 +13980,12 @@
   "approval.titles.github.delete_repository": {
     "value": "Delete the repository {{repo}}"
   },
+  "home.alike": {
+    "value": {
+      "one": "+{{count}} like this",
+      "other": "+{{count}} like this"
+    }
+  },
   "home.greeting.morning": {
     "value": "Good morning, {{name}}"
   },
@@ -14008,7 +14014,7 @@
     "value": "When the app opens"
   },
   "home.start.home": {
-    "value": "Overview"
+    "value": "Home"
   },
   "home.start.last": {
     "value": "Where you left off"
@@ -14032,7 +14038,7 @@
     "value": "Send"
   },
   "home.waiting.title": {
-    "value": "Your call"
+    "value": "Needs you"
   },
   "home.working.title": {
     "value": "Working now"
@@ -14053,7 +14059,7 @@
     "value": "Since you were last here"
   },
   "home.orbit.title": {
-    "value": "Your crew in orbit"
+    "value": "Your team in orbit"
   },
   "home.orbit.live": {
     "value": "In flight now: {{count}}"
@@ -15494,7 +15500,7 @@
     "value": "Goals"
   },
   "agentPage.missions.goalsAbout": {
-    "value": "What {{name}} keeps working toward without being asked. Each fly-by checks them and acts on the ones that drift."
+    "value": "What {{name}} keeps working toward without being asked. Each check-in checks them and acts on the ones that drift."
   },
   "agentPage.missions.addGoal": {
     "value": "Add goal"
@@ -15518,7 +15524,7 @@
     "value": "No reading yet"
   },
   "agentPage.missions.firstReading": {
-    "value": "First reading at the next fly-by"
+    "value": "First reading at the next check-in"
   },
   "agentPage.missions.readAt": {
     "value": "Read {{when}}"
@@ -15530,7 +15536,7 @@
     "value": "Edit goal"
   },
   "agentPage.missions.dialogHint": {
-    "value": "{{name}} checks it on every fly-by and acts when it drifts."
+    "value": "{{name}} checks it on every check-in and acts when it drifts."
   },
   "agentPage.missions.goal": {
     "value": "Goal"
@@ -15557,7 +15563,7 @@
     "value": "Draft in Files"
   },
   "agentPage.missions.mayOptions.crew": {
-    "value": "Ask a crewmate"
+    "value": "Ask a teammate"
   },
   "agentPage.missions.mayOptions.email": {
     "value": "Send an email"
@@ -15575,7 +15581,7 @@
     "value": "Goal removed"
   },
   "agentPage.missions.flybys": {
-    "value": "Fly-bys"
+    "value": "Check-ins"
   },
   "agentPage.missions.flybysAbout": {
     "value": "{{name}} passes by on a schedule, looks at what changed and works on its goals. Looking is free: the AI is used only when something changed."
@@ -15596,7 +15602,7 @@
     "value": "Thinks at most"
   },
   "agentPage.missions.capAbout": {
-    "value": "Fly-bys that use the AI in one day. The rest only look."
+    "value": "Check-ins that use the AI in one day. The rest only look."
   },
   "agentPage.missions.capValue": {
     "value": "{{count}} a day"
@@ -15605,16 +15611,16 @@
     "value": "Tells you"
   },
   "agentPage.missions.tellAbout": {
-    "value": "A fly-by that needs you always says so in your DM with {{name}}."
+    "value": "A check-in that needs you always says so in your DM with {{name}}."
   },
   "agentPage.missions.tells.needs": {
     "value": "Only when it needs you"
   },
   "agentPage.missions.tells.acted": {
-    "value": "After each fly-by that acts"
+    "value": "After each check-in that acts"
   },
   "agentPage.missions.next": {
-    "value": "Next fly-by"
+    "value": "Next check-in"
   },
   "agentPage.missions.pass.quiet": {
     "value": "Nothing new"
@@ -15668,7 +15674,7 @@
     "value": "Gone quiet: {{label}}"
   },
   "agentPage.missions.today": {
-    "value": "Today: {{used}} of {{cap}} thinking fly-bys · {{hours}}"
+    "value": "Today: {{used}} of {{cap}} thinking check-ins · {{hours}}"
   },
   "agentPage.missions.hours.daily": {
     "value": "weekdays at 9 AM"
@@ -15922,7 +15928,7 @@
     "value": "Fast"
   },
   "agentPage.work.brain.speedText": {
-    "value": "Answers faster in conversations and uses the plan 2.5× as fast. Autopilot and long tasks stay at standard speed."
+    "value": "Answers faster in conversations and uses the plan 2.5× as fast. Routines and long tasks stay at standard speed."
   },
   "agentPage.work.brain.modelLine.fable": {
     "value": "The most capable. Uses up the plan much faster."
@@ -16682,7 +16688,7 @@
     "value": "GitHub repositories"
   },
   "agentPage.fields.group": {
-    "value": "Squad"
+    "value": "Department"
   },
   "agentPage.fields.handle": {
     "value": "Mentions"
@@ -16952,7 +16958,7 @@
     "value": "No channels: call @{{handle}} or send a direct message."
   },
   "agentPage.overview.routines": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "agentPage.overview.nextRun": {
     "value": "next: {{when}}"
@@ -17286,7 +17292,7 @@
     "value": "Waiting"
   },
   "agentPage.activity.filters.routines": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "agentPage.activity.noneFilter": {
     "value": "Nothing with this filter."
@@ -18681,7 +18687,7 @@
     "value": "Organizes tasks and summaries."
   },
   "newAgent.roles.pm.instructions": {
-    "value": "Looks things up first (tasks, threads, handbook, feedback) and only asks what's left.\nOrganizes tasks, summarizes long discussions and keeps the roadmap up to date."
+    "value": "Looks things up first (tasks, threads, knowledge base, feedback) and only asks what's left.\nOrganizes tasks, summarizes long discussions and keeps the roadmap up to date."
   },
   "newAgent.roles.pm.tasks.a": {
     "value": "Summarize what the team did this week"
@@ -18765,7 +18771,7 @@
     "value": "Writes and edits texts, articles and newsletters."
   },
   "newAgent.roles.content.instructions": {
-    "value": "Before writing, reads what already exists on the subject (handbook, documents, conversations) and confirms who the text is for.\nDelivers clear, short drafts with the sources at the end. When editing, explains what changed and why.\nNever makes up data or quotes. Publishes or sends outside the team only with approval."
+    "value": "Before writing, reads what already exists on the subject (knowledge base, documents, conversations) and confirms who the text is for.\nDelivers clear, short drafts with the sources at the end. When editing, explains what changed and why.\nNever makes up data or quotes. Publishes or sends outside the team only with approval."
   },
   "newAgent.roles.content.tasks.a": {
     "value": "Write this month's newsletter"
@@ -18828,7 +18834,7 @@
     "value": "Helps with hiring, onboarding and the team's questions."
   },
   "newAgent.roles.people.instructions": {
-    "value": "Before answering, looks in the policies, the handbook and the team's documents, and says where it found the answer.\nOrganizes openings, interviews and new joiners' first days, with clear checklists.\nHandles personal data with care and shares it only with who needs it. Messages candidates only with approval."
+    "value": "Before answering, looks in the policies, the knowledge base and the team's documents, and says where it found the answer.\nOrganizes openings, interviews and new joiners' first days, with clear checklists.\nHandles personal data with care and shares it only with who needs it. Messages candidates only with approval."
   },
   "newAgent.roles.people.tasks.a": {
     "value": "Plan the first week of whoever starts Monday"
@@ -18849,7 +18855,7 @@
     "value": "Researches a subject and delivers a summary with sources."
   },
   "newAgent.roles.research.instructions": {
-    "value": "Looks first at what the team already has (handbook, documents, conversations), then at outside sources.\nDelivers a short summary with the main findings, what's still unknown and the sources for each point.\nKeeps facts apart from opinions and never makes up data or quotes."
+    "value": "Looks first at what the team already has (knowledge base, documents, conversations), then at outside sources.\nDelivers a short summary with the main findings, what's still unknown and the sources for each point.\nKeeps facts apart from opinions and never makes up data or quotes."
   },
   "newAgent.roles.research.tasks.a": {
     "value": "Research the 5 biggest competitors"
@@ -19801,10 +19807,10 @@
     "value": "{{when}}, in its chat with you."
   },
   "newAgentCard.proposal.routine.starts": {
-    "value": "Starts once {{name}} is created. Change its time and text in Autopilot."
+    "value": "Starts once {{name}} is created. Change its time and text in Routines."
   },
   "newAgentCard.proposal.routine.startsBlank": {
-    "value": "Starts once it's created. Change its time and text in Autopilot."
+    "value": "Starts once it's created. Change its time and text in Routines."
   },
   "newAgentCard.proposal.routine.remove": {
     "value": "Remove the routine"
@@ -21165,16 +21171,16 @@
     "value": "Load the skills enabled for the agent."
   },
   "scopes.wiki_read.label": {
-    "value": "Read the handbook"
+    "value": "Read the knowledge base"
   },
   "scopes.wiki_read.description": {
-    "value": "Search and read the workspace's handbook pages."
+    "value": "Search and read the workspace's knowledge pages."
   },
   "scopes.wiki_write.label": {
-    "value": "Write to the handbook"
+    "value": "Write to the knowledge base"
   },
   "scopes.wiki_write.description": {
-    "value": "Create and edit handbook pages, only when a person asks."
+    "value": "Create and edit knowledge pages, only when a person asks."
   },
   "scopes.schedule_write.label": {
     "value": "Schedule"
@@ -22781,7 +22787,7 @@
     "value": "in a conversation"
   },
   "routines.title": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "routines.subtitle": {
     "value": "What the agents do on their own, on a schedule or when something happens."
@@ -24484,7 +24490,7 @@
     "value": "Say what's still missing or what to change"
   },
   "missions.delivery.saveToWiki": {
-    "value": "Save decisions and lessons to the handbook"
+    "value": "Save decisions and lessons to the knowledge base"
   },
   "missions.delivery.readOnly": {
     "value": "Whoever is responsible for the mission concludes it or asks for changes."
@@ -25572,10 +25578,10 @@
     "value": "It stops here. What was done stays in the branches and in the thread."
   },
   "missions.close.wiki": {
-    "value": "Save decisions and lessons to the handbook"
+    "value": "Save decisions and lessons to the knowledge base"
   },
   "missions.close.wikiText": {
-    "value": "{{name}} writes “{{title}}” in the handbook with the decisions, what worked and what didn't."
+    "value": "{{name}} writes “{{title}}” in the knowledge base with the decisions, what worked and what didn't."
   },
   "missions.close.running": {
     "value": {
@@ -25617,10 +25623,10 @@
     "value": "Mission canceled"
   },
   "missions.close.toastWiki.done": {
-    "value": "Mission done. {{name}} is writing “{{title}}” in the handbook."
+    "value": "Mission done. {{name}} is writing “{{title}}” in the knowledge base."
   },
   "missions.close.toastWiki.canceled": {
-    "value": "Mission canceled. {{name}} is writing “{{title}}” in the handbook."
+    "value": "Mission canceled. {{name}} is writing “{{title}}” in the knowledge base."
   },
   "missions.share.title": {
     "value": "Share mission"
@@ -27940,25 +27946,25 @@
     "value": "Make expert"
   },
   "skills.agentTab.expert.choose": {
-    "value": "Choose playbooks"
+    "value": "Choose expertise"
   },
   "skills.agentTab.expert.more": {
-    "value": "Playbooks"
+    "value": "Expertise"
   },
   "skills.agentTab.expert.craft": {
     "value": "its craft"
   },
   "skills.agentTab.expert.done": {
     "value": {
-      "one": "{{name}} now works with the {{list}} playbook.",
-      "other": "{{name}} now works with {{count}} playbooks: {{list}}."
+      "one": "{{name}} now has the {{list}} expertise.",
+      "other": "{{name}} now has {{count}} areas of expertise: {{list}}."
     }
   },
   "skills.agentTab.expert.failed": {
-    "value": "The playbooks didn't come in. Try again."
+    "value": "The expertise didn't come in. Try again."
   },
   "skills.agentTab.expert.dialogTitle": {
-    "value": "Expert playbooks for {{name}}"
+    "value": "Expertise for {{name}}"
   },
   "skills.agentTab.expert.dialogSub": {
     "value": "Each one is the method, checklists and judgment of the best in a field. {{name}} keeps its other skills."
@@ -27970,21 +27976,21 @@
     "value": "Has it"
   },
   "skills.agentTab.expert.search": {
-    "value": "Search playbooks"
+    "value": "Search expertise"
   },
   "skills.agentTab.expert.noMatch": {
-    "value": "No playbook matches “{{q}}”."
+    "value": "No expertise matches “{{q}}”."
   },
   "skills.agentTab.expert.pick": {
-    "value": "Pick playbooks"
+    "value": "Pick expertise"
   },
   "skills.agentTab.expert.pickAll": {
     "value": "Pick all"
   },
   "skills.agentTab.expert.give": {
     "value": {
-      "one": "Give {{count}} playbook",
-      "other": "Give {{count}} playbooks"
+      "one": "Give {{count}} area of expertise",
+      "other": "Give {{count}} areas of expertise"
     }
   },
   "skills.agentTab.expert.field.marketing": {
@@ -28033,7 +28039,7 @@
     "value": "Discard"
   },
   "gyro.title": {
-    "value": "Gyro"
+    "value": "Quick AI"
   },
   "gyro.about": {
     "value": "A fast model made for quick decisions. Orbit asks it small questions, like who should answer. It runs on a Gyro or OpenRouter key, at the same price."
@@ -28042,7 +28048,7 @@
     "value": "Helps your agents work as a team."
   },
   "gyro.how": {
-    "value": "How Gyro works"
+    "value": "How the quick AI works"
   },
   "gyro.why.route": {
     "value": "Picks who answers"
@@ -28063,10 +28069,10 @@
     "value": "Agents find buttons from a description."
   },
   "gyro.withoutHint": {
-    "value": "Without Gyro, a small model on one of your API keys picks who answers. Without a key, each person's own Claude or ChatGPT plan picks for the messages they write, in a few seconds. Otherwise a reply or a follow-up still reaches its agent. Mention an agent to call it."
+    "value": "Without the quick AI, a small model on one of your API keys picks who answers. Without a key, each person's own Claude or ChatGPT plan picks for the messages they write, in a few seconds. Otherwise a reply or a follow-up still reaches its agent. Mention an agent to call it."
   },
   "gyro.setUp": {
-    "value": "Set up Gyro"
+    "value": "Set up the quick AI"
   },
   "gyro.steps.account": {
     "value": "Create a Gyro account and add credit"
@@ -28180,7 +28186,7 @@
     "value": "It pays for Gyro in every workspace on this server."
   },
   "gyro.openRouter.turnOn": {
-    "value": "Turn on Gyro"
+    "value": "Turn on the quick AI"
   },
   "gyro.openRouter.otherKey": {
     "value": "Use another key"
@@ -29692,7 +29698,7 @@
     "value": "role roles create new permissions cargo"
   },
   "palette.newWikiKeywords": {
-    "value": "handbook new page create"
+    "value": "knowledge base handbook wiki new page create"
   },
   "palette.actions": {
     "value": "Actions"
@@ -29704,10 +29710,10 @@
     "value": "invite invitation invitations member members person people team convidar"
   },
   "palette.wikiPage": {
-    "value": "handbook page"
+    "value": "knowledge page"
   },
   "palette.wikiNew": {
-    "value": "New handbook page"
+    "value": "New knowledge page"
   },
   "palette.jump": {
     "value": "Go to…"
@@ -30735,16 +30741,16 @@
     "value": "Flag"
   },
   "wiki.title": {
-    "value": "Handbook"
+    "value": "Knowledge"
   },
   "wiki.subtitle": {
     "value": "What the company knows, in linked pages."
   },
   "wiki.how": {
-    "value": "How the handbook works"
+    "value": "How the knowledge base works"
   },
   "wiki.nav": {
-    "value": "Handbook navigation"
+    "value": "Knowledge navigation"
   },
   "wiki.tree": {
     "value": "Pages"
@@ -30786,7 +30792,7 @@
     "value": "Start with one page. A structure that tends to work:"
   },
   "wiki.emptyViewer": {
-    "value": "Whoever edits the handbook creates pages, and they show up here."
+    "value": "Whoever edits the knowledge base creates pages, and they show up here."
   },
   "wiki.createFirst": {
     "value": "Create the first page"
@@ -30834,7 +30840,7 @@
     "value": "Someone linked to it. Create it and write what's missing."
   },
   "wiki.missingViewer": {
-    "value": "Someone linked to it. Whoever edits the handbook can create it."
+    "value": "Someone linked to it. Whoever edits the knowledge base can create it."
   },
   "wiki.missingHint": {
     "value": "{{title}} doesn't exist yet: click to create it"
@@ -31008,10 +31014,10 @@
     "value": "Home"
   },
   "wiki.homeTitle": {
-    "value": "{{org}} handbook"
+    "value": "{{org}} knowledge base"
   },
   "wiki.searchPlaceholder": {
-    "value": "Search the handbook"
+    "value": "Search the knowledge base"
   },
   "wiki.results": {
     "value": {
@@ -31041,7 +31047,7 @@
     "value": "What the agents read most"
   },
   "wiki.topReadsEmpty": {
-    "value": "When agents use the handbook to answer, the pages they read most show up here."
+    "value": "When agents use the knowledge base to answer, the pages they read most show up here."
   },
   "wiki.last7Days": {
     "value": "last 7 days"
@@ -31125,7 +31131,7 @@
     "value": "Unpin"
   },
   "wiki.pinned": {
-    "value": "Pinned to the top of the handbook."
+    "value": "Pinned to the top of the knowledge base."
   },
   "wiki.unpinned": {
     "value": "No longer pinned."
@@ -31182,7 +31188,7 @@
     "value": "All agents"
   },
   "wiki.audienceAgentsAllText": {
-    "value": "Any agent with access to the handbook"
+    "value": "Any agent with access to the knowledge base"
   },
   "wiki.audienceAgentsOnlyHint": {
     "value": "Only the agents chosen read this page."
@@ -31203,16 +31209,16 @@
     "value": "The folder has no limit now."
   },
   "wiki.audienceRootTitle": {
-    "value": "Access to the whole handbook"
+    "value": "Access to the whole knowledge base"
   },
   "wiki.audienceRootText": {
-    "value": "It reaches every page and folder of the handbook, and the ones added later."
+    "value": "It reaches every page and folder of the knowledge base, and the ones added later."
   },
   "wiki.audienceInRoot": {
-    "value": "The whole handbook is limited: here you can only narrow it further."
+    "value": "The whole knowledge base is limited: here you can only narrow it further."
   },
   "wiki.audienceFollowsRoot": {
-    "value": "From the whole handbook"
+    "value": "From the whole knowledge base"
   },
   "wiki.context.on": {
     "value": "Always in the agents' context"
@@ -31278,7 +31284,7 @@
     }
   },
   "wiki.bulk.deleteText": {
-    "value": "They go to the handbook's trash for 30 days, and you can restore them from there."
+    "value": "They go to the knowledge base's trash for 30 days, and you can restore them from there."
   },
   "wiki.bulk.deleteGo": {
     "value": {
@@ -31380,7 +31386,7 @@
     "value": "Edit"
   },
   "wiki.audienceEditNote": {
-    "value": "Editing also needs permission to edit the handbook: a person's role, or an agent's handbook access."
+    "value": "Editing also needs permission to edit the knowledge base: a person's role, or an agent's knowledge base access."
   },
   "wiki.readOnly": {
     "value": "Read only"
@@ -31422,7 +31428,7 @@
     "value": "You don't have access to this page"
   },
   "wiki.noAccessText": {
-    "value": "It's for some people only. If you need it, ask whoever looks after the handbook."
+    "value": "It's for some people only. If you need it, ask whoever looks after the knowledge base."
   },
   "wiki.delete": {
     "value": "Move to trash"
@@ -31431,7 +31437,7 @@
     "value": "Move {{title}} to the trash?"
   },
   "wiki.deleteText": {
-    "value": "It goes to the handbook's trash for 30 days, and you can restore it from there. Meanwhile, links to it become “page to create”."
+    "value": "It goes to the knowledge base's trash for 30 days, and you can restore it from there. Meanwhile, links to it become “page to create”."
   },
   "wiki.deleted": {
     "value": "{{title}} moved to the trash."
@@ -31488,7 +31494,7 @@
     "value": "The whole workspace"
   },
   "wiki.access.everyoneHint": {
-    "value": "Any member and any agent with access to the handbook read this page."
+    "value": "Any member and any agent with access to the knowledge base read this page."
   },
   "wiki.access.peopleAnd": {
     "value": "Everyone and {{agents}}"
@@ -31608,7 +31614,7 @@
     "value": "Divider"
   },
   "wiki.rich.blocks.link": {
-    "value": "Handbook page"
+    "value": "Knowledge page"
   },
   "wiki.ask.button": {
     "value": "Ask an agent"
@@ -31647,7 +31653,7 @@
     "value": "Import"
   },
   "wiki.import.title": {
-    "value": "Import into the handbook"
+    "value": "Import into the knowledge base"
   },
   "wiki.import.text": {
     "value": "Choose where the notes come from."
@@ -31749,7 +31755,7 @@
     "value": "notes read"
   },
   "wiki.import.reviewText": {
-    "value": "Review it before it goes into the handbook. Agents start reading these pages as soon as you import."
+    "value": "Review it before it goes into the knowledge base. Agents start reading these pages as soon as you import."
   },
   "wiki.import.stat.notes": {
     "value": {
@@ -31788,7 +31794,7 @@
     "value": "Where to put it"
   },
   "wiki.import.merge": {
-    "value": "Merge with the handbook"
+    "value": "Merge with the knowledge base"
   },
   "wiki.import.ownFolder": {
     "value": "In its own folder"
@@ -31818,7 +31824,7 @@
     "value": "[[Links]], [[note|alias]] and [[note#section]] keep working"
   },
   "wiki.import.map.linksText": {
-    "value": "The handbook uses the same syntax. Backlinks and the graph come ready."
+    "value": "The knowledge base uses the same syntax. Backlinks and the graph come ready."
   },
   "wiki.import.map.tags": {
     "value": {
@@ -31897,8 +31903,8 @@
   },
   "wiki.import.pages": {
     "value": {
-      "one": "{{count}} page in the handbook",
-      "other": "{{count}} pages in the handbook"
+      "one": "{{count}} page in the knowledge base",
+      "other": "{{count}} pages in the knowledge base"
     }
   },
   "wiki.import.agentsRead": {
@@ -31941,7 +31947,7 @@
     }
   },
   "wiki.import.partialText": {
-    "value": "The pages that came in are in the handbook already."
+    "value": "The pages that came in are in the knowledge base already."
   },
   "wiki.import.whyTitle": {
     "value": "What didn't come in"
@@ -31983,7 +31989,7 @@
     }
   },
   "wiki.import.overlayTitle": {
-    "value": "Drop to import into the handbook"
+    "value": "Drop to import into the knowledge base"
   },
   "wiki.import.overlayText": {
     "value": "An Obsidian vault .zip, the vault folder or .md files. You review everything before it goes in."
@@ -31998,10 +32004,10 @@
     "value": "Couldn't read the file. Is it a .zip of the vault?"
   },
   "wiki.save": {
-    "value": "Save to handbook"
+    "value": "Save to knowledge"
   },
   "wiki.saveTitle": {
-    "value": "Save to handbook"
+    "value": "Save to knowledge"
   },
   "wiki.saveText": {
     "value": "Choose the page or create one. The text goes at the end, with a link to the conversation."
@@ -32868,7 +32874,7 @@
     "value": "Calendar"
   },
   "access.area.wiki": {
-    "value": "Handbook"
+    "value": "Knowledge"
   },
   "access.area.skills": {
     "value": "Skills"
@@ -32917,10 +32923,10 @@
     "value": "Sees the calendar and proposes events. The person who asked confirms."
   },
   "access.areaText.wiki.read": {
-    "value": "Searches and reads the handbook."
+    "value": "Searches and reads the knowledge base."
   },
   "access.areaText.wiki.write": {
-    "value": "Reads the handbook and edits it when someone asks."
+    "value": "Reads the knowledge base and edits it when someone asks."
   },
   "access.areaText.skills.read": {
     "value": "Uses the skills turned on for the agent."
@@ -38548,16 +38554,16 @@
     "value": "Cancel follow-up"
   },
   "toolNames.label.create_wiki_page": {
-    "value": "Create handbook page"
+    "value": "Create knowledge page"
   },
   "toolNames.label.update_wiki_page": {
-    "value": "Change handbook page"
+    "value": "Change knowledge page"
   },
   "toolNames.label.read_wiki_page": {
-    "value": "Read handbook page"
+    "value": "Read knowledge page"
   },
   "toolNames.label.search_wiki": {
-    "value": "Search the handbook"
+    "value": "Search the knowledge base"
   },
   "toolNames.label.search_context": {
     "value": "Search what the team knows"
@@ -39403,7 +39409,7 @@
     "value": "Routine undone"
   },
   "connectFlow.routine.notCreated": {
-    "value": "Couldn't create the routine. You can create it in Autopilot."
+    "value": "Couldn't create the routine. You can create it in Routines."
   },
   "connectFlow.routine.mailboxOnly": {
     "value": "Only the mailbox {{address}}."
@@ -40957,7 +40963,7 @@
     "value": "Answer a few questions. Kepler reads your website and files and writes the first pages for you."
   },
   "secondBrain.kepler.title": {
-    "value": "Build the Handbook with Kepler"
+    "value": "Build Knowledge with Kepler"
   },
   "secondBrain.kepler.intro": {
     "value": "Answer what you know and skip the rest. Kepler reads your website and the files you connected, then writes the first pages in the Inbox for you to review."
@@ -41050,7 +41056,7 @@
     "value": "Kept in My notes"
   },
   "secondBrain.capture.savedTeam": {
-    "value": "Added to the Handbook's Inbox"
+    "value": "Added to the Inbox in Knowledge"
   },
   "secondBrain.capture.onlyMine": {
     "value": "Only you see it"
@@ -41059,7 +41065,7 @@
     "value": "Only you see it, in My notes. Save messages with … and pages with the Orbit extension."
   },
   "secondBrain.capture.tipTeam": {
-    "value": "It becomes a page in the Handbook's Inbox folder, and the agents read it."
+    "value": "It becomes a page in the Inbox folder in Knowledge, and the agents read it."
   },
   "secondBrain.scope.label": {
     "value": "Who sees it"
@@ -41077,7 +41083,7 @@
     "value": "My notes"
   },
   "secondBrain.notes.subtitle": {
-    "value": "What you keep for yourself. No agent reads it until you make it a Handbook page."
+    "value": "What you keep for yourself. No agent reads it until you make it a Knowledge page."
   },
   "secondBrain.search": {
     "value": "Search my notes"
@@ -41092,7 +41098,7 @@
     "value": "No notes yet"
   },
   "secondBrain.empty.text": {
-    "value": "Keep your first note above. When the team should know it, make it a Handbook page."
+    "value": "Keep your first note above. When the team should know it, make it a Knowledge page."
   },
   "secondBrain.noMatch": {
     "value": "No note matches."
@@ -41182,13 +41188,13 @@
     "value": "Note deleted"
   },
   "secondBrain.note.makePage": {
-    "value": "Make it a Handbook page"
+    "value": "Make it a Knowledge page"
   },
   "secondBrain.note.madePage": {
-    "value": "“{{title}}” is now a Handbook page"
+    "value": "“{{title}}” is now a Knowledge page"
   },
   "secondBrain.note.privateHint": {
-    "value": "Only you see this note. Make it a Handbook page so the team and its agents read it."
+    "value": "Only you see this note. Make it a Knowledge page so the team and its agents read it."
   },
   "secondBrain.note.openLink": {
     "value": "Open link"
@@ -41233,7 +41239,7 @@
     "value": "Write again"
   },
   "secondBrain.brief.empty": {
-    "value": "Nothing new yet. What you keep and what changes in the Handbook show up here."
+    "value": "Nothing new yet. What you keep and what changes in Knowledge show up here."
   },
   "secondBrain.brief.newPlain": {
     "value": {
@@ -41263,7 +41269,7 @@
     "value": "Next"
   },
   "secondBrain.ask.label": {
-    "value": "Ask the Handbook"
+    "value": "Ask Knowledge"
   },
   "secondBrain.ask.question": {
     "value": "Your question"
@@ -41275,7 +41281,7 @@
     "value": "Ask"
   },
   "secondBrain.ask.thinking": {
-    "value": "Reading the Handbook…"
+    "value": "Reading Knowledge…"
   },
   "secondBrain.ask.pages": {
     "value": "From these pages"
@@ -41284,7 +41290,7 @@
     "value": "From your notes"
   },
   "secondBrain.ask.none": {
-    "value": "Nothing in the Handbook or your notes speaks of this yet."
+    "value": "Nothing in Knowledge or your notes speaks of this yet."
   },
   "secondBrain.ask.noAi": {
     "value": "No AI can answer now. These match your question:"
@@ -41293,7 +41299,7 @@
     "value": "Every plan is busy now. These match your question:"
   },
   "secondBrain.ask.hint": {
-    "value": "It answers only from the Handbook's pages and your notes, and shows where it read it."
+    "value": "It answers only from the Knowledge pages and your notes, and shows where it read it."
   },
   "secondBrain.ask.cite": {
     "value": "Source {{n}}"
@@ -41350,7 +41356,7 @@
     "value": "The AI can't answer here yet."
   },
   "errors.secondBrain.handbookWriter": {
-    "value": "You can't add pages to the Handbook here. Keep it only for you instead."
+    "value": "You can't add pages to Knowledge here. Keep it only for you instead."
   },
   "errors.secondBrain.noKepler": {
     "value": "Kepler isn't in this workspace yet."
@@ -41782,7 +41788,7 @@
     "value": "You don't have access to this page."
   },
   "errors.wiki.audienceForbidden": {
-    "value": "Only people who edit the handbook and manage roles choose who sees a page."
+    "value": "Only people who edit the knowledge base and manage roles choose who sees a page."
   },
   "errors.wiki.audienceExcludesYou": {
     "value": "Include yourself (one of your roles, or your name) to keep seeing the page."
@@ -42205,7 +42211,7 @@
     "value": "This routine keeps a widget up to date. Change it from its widget."
   },
   "errors.routine.flybyFixed": {
-    "value": "These are an agent's fly-bys. Change them on its page."
+    "value": "These are an agent's check-ins. Change them on its page."
   },
   "errors.goal.tooMany": {
     "value": "An agent has five goals at most."
@@ -42541,13 +42547,13 @@
     "value": "A skill can't change permissions or approvals."
   },
   "errors.agentGroup.notFound": {
-    "value": "This squad no longer exists."
+    "value": "This department no longer exists."
   },
   "errors.agentGroup.tooMany": {
-    "value": "This workspace already has {{max}} squads. Delete one first."
+    "value": "This workspace already has {{max}} departments. Delete one first."
   },
   "errors.agentGroup.ambiguous": {
-    "value": "Two squads are called {{name}}. Rename one of them, then try again."
+    "value": "Two departments are called {{name}}. Rename one of them, then try again."
   },
   "errors.rightHand.permanent": {
     "value": "The navigator is part of the workspace and stays out of channels. An @mention reaches it in any of them."
@@ -46257,19 +46263,19 @@
     "value": "Create and edit agents, routines and skills"
   },
   "apps.consent.manageHelp": {
-    "value": "Also creates agents, routines, skills and memories and writes handbook pages for you, with your permissions."
+    "value": "Also creates agents, routines, skills and memories and writes knowledge pages for you, with your permissions."
   },
   "apps.consent.read": {
     "value": "Read only"
   },
   "apps.consent.readHelp": {
-    "value": "Sees agents, channels, handbook pages and replies, without sending anything."
+    "value": "Sees agents, channels, knowledge pages and replies, without sending anything."
   },
   "apps.consent.can": {
     "value": "Cleared for"
   },
   "apps.consent.canSee": {
-    "value": "See the agents, channels and handbook pages you see."
+    "value": "See the agents, channels and knowledge pages you see."
   },
   "apps.consent.canSend": {
     "value": "Send messages as you, marked via {{app}}."
@@ -46278,7 +46284,7 @@
     "value": "Read the replies and what agents are doing."
   },
   "apps.consent.canManage": {
-    "value": "Create and edit agents, routines and skills as you, with a notice of what it creates. Write handbook pages and move them to the trash as you."
+    "value": "Create and edit agents, routines and skills as you, with a notice of what it creates. Write knowledge pages and move them to the trash as you."
   },
   "apps.consent.never": {
     "value": "Off-limits"
@@ -46575,10 +46581,10 @@
     "value": "Merged in {{repo}} without asking"
   },
   "audit.change.flybysChanged": {
-    "value": "Changed an agent's fly-bys"
+    "value": "Changed an agent's check-ins"
   },
   "audit.change.flybysOff": {
-    "value": "Turned off an agent's fly-bys"
+    "value": "Turned off an agent's check-ins"
   },
   "audit.change.goalAdded": {
     "value": "Added a goal to an agent"
@@ -46803,7 +46809,7 @@
     "value": "a routine"
   },
   "audit.change.area.wiki": {
-    "value": "a handbook page"
+    "value": "a knowledge page"
   },
   "audit.change.area.mission": {
     "value": "a mission"
@@ -47418,7 +47424,7 @@
     "value": "Agents in the list"
   },
   "settings.account.chat.agentsHelp": {
-    "value": "With the people in Direct messages, or apart: an Agents section and a section per squad"
+    "value": "With the people in Direct messages, or apart: an Agents section and a section per department"
   },
   "settings.account.chat.agents_dms": {
     "value": "With people"
@@ -47436,10 +47442,10 @@
     "value": "Go ahead."
   },
   "settings.account.chat.sample.send": {
-    "value": "Share the launch plan with the crew."
+    "value": "Share the launch plan with the team."
   },
   "settings.account.chat.sample.sent": {
-    "value": "Shared with the whole crew."
+    "value": "Shared with the whole team."
   },
   "settings.account.chat.sample.new1": {
     "value": "Liftoff moved to Friday."
@@ -47652,7 +47658,7 @@
     "value": "Time zone"
   },
   "settings.timezoneHelp": {
-    "value": "Autopilot and summaries use this time zone."
+    "value": "Routines and summaries use this time zone."
   },
   "settings.actionCheck": {
     "value": "Agents check what the team already did"
@@ -48240,10 +48246,10 @@
     "value": "GIFs leave the picker in every workspace on this server. Stickers stay."
   },
   "settings.media.giphy.gyro": {
-    "value": "Agents send stickers on their own only with Gyro."
+    "value": "Agents send stickers on their own only with the quick AI."
   },
   "settings.media.giphy.gyroLink": {
-    "value": "Set up Gyro"
+    "value": "Set up the quick AI"
   },
   "personalMode.toTeam.title": {
     "value": "Switch to a team workspace"
@@ -48687,7 +48693,7 @@
     "value": "Conversations with people"
   },
   "usage.kinds.routines": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "usage.hint.handoffs": {
     "value": "Most of it came from handoffs between agents."
@@ -49901,13 +49907,13 @@
     "value": "Looked up a teammate"
   },
   "chat.work.step.writingWiki": {
-    "value": "Wrote in the handbook"
+    "value": "Wrote in the knowledge base"
   },
   "chat.work.step.readingWiki": {
-    "value": "Read the handbook"
+    "value": "Read the knowledge base"
   },
   "chat.work.step.linkingWiki": {
-    "value": "Linked a handbook page"
+    "value": "Linked a knowledge page"
   },
   "chat.work.step.creatingChannel": {
     "value": "Created a channel"
@@ -50267,13 +50273,13 @@
     "value": "looking up a teammate"
   },
   "chat.activity.writingWiki": {
-    "value": "writing in the handbook"
+    "value": "writing in the knowledge base"
   },
   "chat.activity.readingWiki": {
-    "value": "reading the handbook"
+    "value": "reading the knowledge base"
   },
   "chat.activity.linkingWiki": {
-    "value": "linking a handbook page"
+    "value": "linking a knowledge page"
   },
   "chat.activity.creatingChannel": {
     "value": "creating a channel"
@@ -51320,31 +51326,31 @@
     "value": "Prepares a connected app's action for a set time. A person approves it now."
   },
   "builtinTools.search_wiki.label": {
-    "value": "Search handbook"
+    "value": "Search knowledge"
   },
   "builtinTools.search_wiki.description": {
-    "value": "Searches the workspace's handbook pages."
+    "value": "Searches the workspace's knowledge pages."
   },
   "builtinTools.read_wiki_page.label": {
-    "value": "Read handbook page"
+    "value": "Read knowledge page"
   },
   "builtinTools.read_wiki_page.description": {
-    "value": "Reads a whole handbook page."
+    "value": "Reads a whole knowledge page."
   },
   "builtinTools.create_wiki_page.label": {
-    "value": "Create handbook page"
+    "value": "Create knowledge page"
   },
   "builtinTools.create_wiki_page.description": {
     "value": "Creates a page when someone asks."
   },
   "builtinTools.update_wiki_page.label": {
-    "value": "Edit handbook page"
+    "value": "Edit knowledge page"
   },
   "builtinTools.update_wiki_page.description": {
     "value": "Adds or rewrites a section when someone asks."
   },
   "builtinTools.link_to_wiki.label": {
-    "value": "Link handbook pages"
+    "value": "Link knowledge pages"
   },
   "builtinTools.link_to_wiki.description": {
     "value": "Links a page to others when someone asks."
@@ -54127,10 +54133,10 @@
     "value": "More actions"
   },
   "agora.openManager": {
-    "value": "Open the flight deck"
+    "value": "Open the Monitor"
   },
   "taskManager.title": {
-    "value": "Flight deck"
+    "value": "Monitor"
   },
   "taskManager.subtitle": {
     "value": "What the agents are doing now and what ended today."
@@ -54217,7 +54223,7 @@
     "value": "Asked by agents"
   },
   "taskManager.sections.background": {
-    "value": "Autopilot in the background"
+    "value": "Routines in the background"
   },
   "taskManager.sections.returns": {
     "value": "Follow-ups"
@@ -54391,7 +54397,7 @@
     "value": "Open in the conversation"
   },
   "taskManager.actions.openManager": {
-    "value": "Open in the flight deck"
+    "value": "Open in the Monitor"
   },
   "taskManager.actions.more": {
     "value": "More actions"
@@ -54805,7 +54811,7 @@
     "value": "Change when it updates"
   },
   "widgets.menu.removeHome": {
-    "value": "Remove from Overview"
+    "value": "Remove from Home"
   },
   "widgets.menu.removeBoard": {
     "value": "Remove from dashboard"
@@ -55069,7 +55075,7 @@
     "value": "Open"
   },
   "widgets.home": {
-    "value": "My overview"
+    "value": "My home"
   },
   "widgets.seeMore": {
     "value": "See more"
@@ -55087,7 +55093,7 @@
     "value": "updated {{when}}"
   },
   "widgets.removed.home": {
-    "value": "“{{title}}” left Overview and {{name}}'s routine stopped"
+    "value": "“{{title}}” left Home and {{name}}'s routine stopped"
   },
   "widgets.removed.board": {
     "value": "“{{title}}” left the dashboard and {{name}}'s routine stopped"
@@ -55120,7 +55126,7 @@
     "value": "+{{count}}"
   },
   "dashboards.title": {
-    "value": "Telemetry"
+    "value": "Dashboards"
   },
   "dashboards.subtitle": {
     "value": "Numbers and charts the agents keep up to date."
@@ -55129,25 +55135,25 @@
     "value": "New dashboard"
   },
   "dashboards.back": {
-    "value": "Telemetry"
+    "value": "Dashboards"
   },
   "dashboards.home": {
-    "value": "My overview"
+    "value": "My home"
   },
   "dashboards.seeAll": {
     "value": "See all"
   },
   "dashboards.useOnHome": {
-    "value": "Use on Overview"
+    "value": "Use on Home"
   },
   "dashboards.stopOnHome": {
-    "value": "Remove from Overview"
+    "value": "Remove from Home"
   },
   "dashboards.onHome": {
-    "value": "On Overview"
+    "value": "On Home"
   },
   "dashboards.onHomeDone": {
-    "value": "Overview now shows this dashboard"
+    "value": "Home now shows this dashboard"
   },
   "dashboards.groups.workspace": {
     "value": "Workspace"
@@ -55175,8 +55181,8 @@
   },
   "dashboards.audience.workspaceHint": {
     "value": {
-      "one": "{{count}} member sees it and finds it in Telemetry",
-      "other": "All {{count}} members see it and find it in Telemetry"
+      "one": "{{count}} member sees it and finds it in Dashboards",
+      "other": "All {{count}} members see it and find it in Dashboards"
     }
   },
   "dashboards.audience.roles": {
@@ -55438,7 +55444,7 @@
     "value": "Creates the routine “{{title}}”"
   },
   "dashboards.newWidget.steps.routineHint": {
-    "value": "{{schedule}} · shows in Autopilot"
+    "value": "{{schedule}} · shows in Routines"
   },
   "dashboards.newWidget.steps.noRoutine": {
     "value": "No routine: updates when you ask"
@@ -55588,7 +55594,7 @@
     "value": "doesn't update"
   },
   "dashboards.newWidget.inRoutines": {
-    "value": "the routine shows in Autopilot"
+    "value": "the routine shows in Routines"
   },
   "dashboards.newWidget.pinAsIs": {
     "value": "Stays as it is, no routine"
@@ -55654,7 +55660,7 @@
     "value": "Only who edits this dashboard can do that."
   },
   "dashboards.errors.homeFixed": {
-    "value": "Your overview isn't shared or deleted."
+    "value": "Your home isn't shared or deleted."
   },
   "dashboards.errors.rolesRequired": {
     "value": "Pick at least one role."
@@ -55774,7 +55780,7 @@
     "value": "new"
   },
   "teamPlan.card.routines": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "teamPlan.card.skills": {
     "value": "Skills"
@@ -56617,7 +56623,7 @@
     "value": "Brand voice"
   },
   "teamTemplates.skills.voice.line": {
-    "value": "how the crew talks to customers"
+    "value": "how the team talks to customers"
   },
   "teamTemplates.skills.dunning.name": {
     "value": "Payment reminders"
@@ -56662,10 +56668,10 @@
     "value": "Welcome aboard"
   },
   "firstArrival.text": {
-    "value": "The crew of {{org}} is here to work with you. Ask for anything from the Overview or in a direct message."
+    "value": "The team of {{org}} is here to work with you. Ask for anything from Home or in a direct message."
   },
   "firstArrival.textAlone": {
-    "value": "This is {{org}}. Your crew shows up here as agents join."
+    "value": "This is {{org}}. Your team shows up here as agents join."
   },
   "firstArrival.go": {
     "value": "Let's go"
@@ -56881,7 +56887,7 @@
     "value": "Did anyone get back to yesterday's customer?"
   },
   "arrival.welcome.channels.answer": {
-    "value": "I replied this morning at 9:10 and noted the request in the handbook."
+    "value": "I replied this morning at 9:10 and noted the request in the knowledge base."
   },
   "arrival.welcome.channels.askPersonal": {
     "value": "Did the power bill get paid?"
@@ -56890,13 +56896,13 @@
     "value": "Yesterday at 2:20 PM. I saved the receipt."
   },
   "arrival.welcome.wiki.title": {
-    "value": "The handbook is {{org}}'s documentation"
+    "value": "The knowledge base is {{org}}'s documentation"
   },
   "arrival.welcome.wiki.titlePersonal": {
-    "value": "The handbook keeps what matters"
+    "value": "The knowledge base keeps what matters"
   },
   "arrival.welcome.wiki.text": {
-    "value": "Your crew's handbook: processes, prices, how to talk to customers. Agents check it as they work and add to it when they learn something new."
+    "value": "Your team's knowledge base: processes, prices, how to talk to customers. Agents check it as they work and add to it when they learn something new."
   },
   "arrival.welcome.wiki.textPersonal": {
     "value": "Your notes in one place: bills, documents, how you like things done. Your agents read them before they answer and write when they learn something new."

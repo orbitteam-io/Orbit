@@ -11,8 +11,8 @@
     "or": "veya"
   },
   "flybys": {
-    "title": "Hedefler ve fly-by'lar",
-    "off": "Fly-by'lar kapalı",
+    "title": "Hedefler ve kontroller",
+    "off": "Kontroller kapalı",
     "goals_one": "{{count}} hedef",
     "goals_other": "{{count}} hedef",
     "today": "Bugün"

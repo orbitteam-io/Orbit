@@ -37,6 +37,54 @@ const isDone = (n: AppNotification) =>
 export const homeWaiting = (items: AppNotification[], now = Date.now()) =>
   sortWaiting(items.filter((n) => n.waiting && isVisible(n, now)));
 
+/** Kinds each of which is its own decision (a yes or no, a secret, a person at the door): never folded together. */
+const ONE_EACH: ReadonlySet<string> = new Set([
+  "approval",
+  "secret_request",
+  "join_request",
+  "browser_handoff",
+  "usage_limit",
+]);
+
+/** One row of "Needs you": the newest of its kind from one agent or person, and the older ones like it. */
+export interface WaitingGroup {
+  n: AppNotification;
+  /** Older items of the same kind from the same author, folded under `n` (newest first). */
+  alike: AppNotification[];
+}
+
+/**
+ * Repeats folded into one row: the same kind of notice from the same author (five of Kepler's team checks read as one
+ * row with "+4"), in the order of the first of each. A decision (an approval, a secret, a join request, a browser
+ * hand-off, a limit) stays one row each, since each is answered on its own.
+ */
+export function groupAlike(items: AppNotification[]): WaitingGroup[] {
+  const groups: WaitingGroup[] = [];
+  const byKey = new Map<string, WaitingGroup>();
+  for (const n of items) {
+    const actor = n.actors[0];
+    if (ONE_EACH.has(n.kind) || !actor) {
+      groups.push({ n, alike: [] });
+      continue;
+    }
+    const key = `${n.kind}:${actor.type}:${actor.id}`;
+    const group = byKey.get(key);
+    if (group) {
+      // The newest leads the row, whatever the inbox's order put first.
+      if (n.updatedAt > group.n.updatedAt) {
+        group.alike.unshift(group.n);
+        group.n = n;
+      } else group.alike.push(n);
+      group.alike.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      continue;
+    }
+    const fresh = { n, alike: [] };
+    byKey.set(key, fresh);
+    groups.push(fresh);
+  }
+  return groups;
+}
+
 /**
  * My widgets that stopped updating (ADR 0135): they show in "Waiting on you" with Resolve until their next good
  * update resolves them, though nothing waits on them. Newest first.

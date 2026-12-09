@@ -699,7 +699,7 @@
     "value": "An agent does it on its own, on schedule"
   },
   "new.wikiPage": {
-    "value": "Handbook page"
+    "value": "Knowledge page"
   },
   "new.wikiHint": {
     "value": "For the team and the agents to read"
@@ -732,7 +732,7 @@
     "value": "Keep in My notes"
   },
   "share.toBrainSub": {
-    "value": "Only you see it, in the Handbook's My notes"
+    "value": "Only you see it, in My notes in Knowledge"
   },
   "share.keepBrain": {
     "value": "Keep in My notes"
@@ -1520,7 +1520,7 @@
     "value": "Finish the mission"
   },
   "thread.concludeHint": {
-    "value": "Keeps the decisions in the handbook"
+    "value": "Keeps the decisions in the knowledge base"
   },
   "thread.toMissionHint": {
     "value": "Becomes work with a plan"
@@ -1901,13 +1901,13 @@
     "value": "Free"
   },
   "agents.noGroupSection": {
-    "value": "No squad"
+    "value": "No department"
   },
   "agents.workingSection": {
     "value": "Working"
   },
   "agents.teamSection": {
-    "value": "Crew"
+    "value": "Team"
   },
   "agents.teamSectionPersonal": {
     "value": "Your agents"
@@ -2757,7 +2757,7 @@
     "value": "A channel"
   },
   "me.startHint": {
-    "value": "For this workspace, here and on your computer, where home is the Overview page."
+    "value": "For this workspace, here and on your computer, where home is the Home page."
   },
   "me.startFailed": {
     "value": "Couldn't save that. Try again."
@@ -2925,7 +2925,7 @@
     "value": "Work"
   },
   "me.dashboards": {
-    "value": "Telemetry"
+    "value": "Dashboards"
   },
   "me.agentStyle": {
     "value": "How agents talk"
@@ -4298,13 +4298,13 @@
     "value": "Calendar"
   },
   "intentAgents.uses.area.wiki": {
-    "value": "Handbook"
+    "value": "Knowledge"
   },
   "intentAgents.uses.area.skills": {
     "value": "Skills"
   },
   "intentAgents.uses.area.schedule": {
-    "value": "Autopilot"
+    "value": "Routines"
   },
   "intentAgents.uses.area.sandbox": {
     "value": "Own computer"
@@ -7110,7 +7110,7 @@
     "value": "Test with real data"
   },
   "dashboards.newWidget.addHome": {
-    "value": "Add to Overview"
+    "value": "Add to Home"
   },
   "dashboards.newWidget.addTo": {
     "value": "Add to {{where}}"
@@ -7260,7 +7260,7 @@
     "value": "Look up what the team knows"
   },
   "empty.wiki.viewerText": {
-    "value": "Whoever edits the handbook writes the first page, and it shows up here."
+    "value": "Whoever edits the knowledge base writes the first page, and it shows up here."
   },
   "empty.wiki.titlePersonal": {
     "value": "Keep notes your agents can read"

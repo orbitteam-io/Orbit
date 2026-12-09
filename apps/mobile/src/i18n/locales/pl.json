@@ -11,8 +11,8 @@
     "or": "lub"
   },
   "flybys": {
-    "title": "Cele i fly-by",
-    "off": "Fly-by wyłączone",
+    "title": "Cele i kontrole",
+    "off": "Kontrole wyłączone",
     "goals_one": "{{count}} cel",
     "goals_few": "{{count}} cele",
     "goals_many": "{{count}} celów",

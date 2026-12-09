@@ -59,7 +59,7 @@ describe("Equipe on the phone (ADR 0148)", () => {
   test("its words exist in English and Portuguese", () => {
     expect(featureKeysEn.team.mapHint).toContain("{{name}}");
     expect(featureKeysPtBR.team.mapHint).toContain("{{name}}");
-    expect(featureKeysPtBR.agents.noGroupSection).toBe("Sem esquadrão");
+    expect(featureKeysPtBR.agents.noGroupSection).toBe("Sem setor");
   });
 });
 

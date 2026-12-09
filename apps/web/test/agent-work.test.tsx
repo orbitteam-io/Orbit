@@ -109,6 +109,8 @@ describe("the sidebar's agents", () => {
     expect(alya.querySelector(".work-line")?.textContent).toBe("esperando você 3 min");
     expect(alya.querySelector(".work-line")?.getAttribute("data-tone")).toBe("you");
     expect(alya.querySelector(".ac-presence")?.getAttribute("data-presence")).toBe("waiting");
+    // Its face waits too: it looks up, as it does when it asks someone.
+    expect(alya.querySelector(".ac-avatar--agent")?.getAttribute("data-state")).toBe("waiting");
   });
 
   test("an agent idle a while reads Inativo, never a person's Ausente; its role comes back", async () => {
