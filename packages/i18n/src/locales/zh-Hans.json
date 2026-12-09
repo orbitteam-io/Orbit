@@ -5486,6 +5486,7 @@
     }
   },
   "home": {
+    "alike_other": "另有 {{count}} 条类似",
     "greeting": {
       "morning": "早上好，{{name}}",
       "afternoon": "下午好，{{name}}",

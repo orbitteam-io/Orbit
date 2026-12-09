@@ -6293,6 +6293,9 @@ export const en = {
     },
   },
   home: {
+    /** "Needs you": older notices of the same kind from the same author, folded into one row (`groupAlike`). */
+    alike_one: "+{{count}} like this",
+    alike_other: "+{{count}} like this",
     greeting: {
       morning: "Good morning, {{name}}",
       afternoon: "Good afternoon, {{name}}",

@@ -5486,6 +5486,7 @@
     }
   },
   "home": {
+    "alike_other": "ほか同様の{{count}}件",
     "greeting": {
       "morning": "おはようございます、{{name}}さん",
       "afternoon": "こんにちは、{{name}}さん",

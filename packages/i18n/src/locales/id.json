@@ -5504,6 +5504,7 @@
     }
   },
   "home": {
+    "alike_other": "+{{count}} serupa",
     "greeting": {
       "morning": "Selamat pagi, {{name}}",
       "afternoon": "Selamat siang, {{name}}",

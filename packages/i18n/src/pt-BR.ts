@@ -6139,6 +6139,9 @@ export const ptBR = {
     },
   },
   home: {
+    /** "Needs you": older notices of the same kind from the same author, folded into one row (`groupAlike`). */
+    alike_one: "+{{count}} parecido",
+    alike_other: "+{{count}} parecidos",
     greeting: {
       morning: "Bom dia, {{name}}",
       afternoon: "Boa tarde, {{name}}",

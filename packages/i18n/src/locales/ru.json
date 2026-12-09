@@ -6126,6 +6126,10 @@
     }
   },
   "home": {
+    "alike_one": "+{{count}} похожее",
+    "alike_few": "+{{count}} похожих",
+    "alike_many": "+{{count}} похожих",
+    "alike_other": "+{{count}} похожих",
     "greeting": {
       "morning": "Доброе утро, {{name}}",
       "afternoon": "Добрый день, {{name}}",

@@ -5907,6 +5907,9 @@
     }
   },
   "home": {
+    "alike_one": "+{{count}} similaire",
+    "alike_many": "+{{count}} similaires",
+    "alike_other": "+{{count}} similaires",
     "greeting": {
       "morning": "Bonjour, {{name}}",
       "afternoon": "Bon après-midi, {{name}}",
