@@ -380,7 +380,7 @@
       "chat": "Conversations",
       "agents": "Agents",
       "tools": "Applications et ordinateurs",
-      "knowledge": "Manuel et fichiers",
+      "knowledge": "Connaissances et fichiers",
       "org": "Espace de travail"
     },
     "administrator": {
@@ -421,7 +421,7 @@
     },
     "view_all_agents": {
       "title": "Voir tous les agents",
-      "desc": "Dans Équipage et dans la barre latérale, sauf les agents personnels des autres. Sans cette permission, seulement ceux qui vous répondent.",
+      "desc": "Dans Équipe et dans la barre latérale, sauf les agents personnels des autres. Sans cette permission, seulement ceux qui vous répondent.",
       "short": "voir tous les agents",
       "say": "voit tous les agents"
     },
@@ -498,10 +498,10 @@
       "say": "gère les clés d'IA"
     },
     "edit_wiki": {
-      "title": "Modifier le manuel",
+      "title": "Modifier la base de connaissances",
       "desc": "Créer et modifier des pages.",
-      "short": "modifier le manuel",
-      "say": "modifie le manuel"
+      "short": "modifier la base de connaissances",
+      "say": "modifie la base de connaissances"
     },
     "upload_files": {
       "title": "Téléverser dans Fichiers",
@@ -665,7 +665,7 @@
     "termsAfter": ".",
     "poweredBy": "Propulsé par Orbit",
     "sky": {
-      "title": "Votre équipage et ses agents, un seul système.",
+      "title": "Votre équipe et ses agents, un seul système.",
       "text": "Chaque agent est un monde en orbite, qui travaille aux côtés des personnes."
     },
     "signOut": "Se déconnecter",
@@ -970,7 +970,7 @@
       "agents": "Agents",
       "computer": "Ordinateur",
       "ai": "IA",
-      "team": "Équipage",
+      "team": "Équipe",
       "done": "Terminé"
     },
     "hosts": {
@@ -1052,7 +1052,7 @@
       "personal": "Pour moi",
       "personalText": "Des agents pour votre agenda, vos factures, votre entraînement et tout ce que vous leur demandez.",
       "team": "Pour mon équipe",
-      "teamText": "Tout l'équipage sur la même orbite : canaux, rôles et approbations.",
+      "teamText": "Toute l'équipe sur la même orbite : canaux, rôles et approbations.",
       "personalExamples": "Ta journée à 7 h · Factures · Sport",
       "teamExamples": "Support client · Finances · Rapports",
       "personalLine": "Une vue plus simple, avec toutes les fonctionnalités.",
@@ -1089,10 +1089,10 @@
     },
     "vault": {
       "title": "Déjà documenté dans Obsidian ?",
-      "text": "Il devient le manuel de l'espace de travail.",
+      "text": "Il devient la base de connaissances de l'espace de travail.",
       "ready": "Prêt",
       "optional": "facultatif",
-      "when": "Il va dans le manuel quand vous continuez."
+      "when": "Il va dans la base de connaissances quand vous continuez."
     },
     "context": {
       "title": "Que fait l'entreprise ?",
@@ -1327,7 +1327,7 @@
         "agent": "Agents",
         "skill": "Compétences",
         "channel": "Canaux",
-        "routine": "Pilote automatique",
+        "routine": "Routines",
         "note": "Mémoire"
       },
       "bringAll": "Tout amener dans {{group}}",
@@ -1596,7 +1596,7 @@
           "note_many": "{{count}} souvenirs",
           "note_other": "{{count}} souvenirs"
         },
-        "openRoutines": "Ouvrir Pilote automatique",
+        "openRoutines": "Ouvrir Routines",
         "openSkills": "Ouvrir Compétences",
         "kept_one": "{{count}} élément était déjà ici et reste tel quel.",
         "kept_many": "{{count}} éléments étaient déjà ici et restent tels quels.",
@@ -1677,7 +1677,7 @@
     },
     "gyro": {
       "title": "Aidez vos agents à travailler en équipe",
-      "lead": "Orbit fonctionne mieux avec Gyro, un modèle rapide qui prend les petites décisions de l'équipe.",
+      "lead": "Orbit fonctionne mieux avec son IA rapide (Gyro), un modèle rapide qui prend les petites décisions de l'équipe.",
       "without": "Sans lui, les agents continuent de travailler, et vous appelez chacun avec @.",
       "viaOpenRouter": "Je préfère OpenRouter",
       "viaTypesafe": "Je préfère Gyro",
@@ -1766,10 +1766,10 @@
       "invited_one": "Nous avons envoyé {{count}} invitation par e-mail.",
       "invited_many": "Nous avons envoyé {{count}} invitations par e-mail.",
       "invited_other": "Nous avons envoyé {{count}} invitations par e-mail.",
-      "wikiImporting": "Vos notes Obsidian arrivent encore dans le manuel.",
-      "wikiPages_one": "Le manuel contient {{count}} page d'Obsidian.",
-      "wikiPages_many": "Le manuel contient {{count}} pages d'Obsidian.",
-      "wikiPages_other": "Le manuel contient {{count}} pages d'Obsidian.",
+      "wikiImporting": "Vos notes Obsidian arrivent encore dans la base de connaissances.",
+      "wikiPages_one": "La base de connaissances contient {{count}} page d'Obsidian.",
+      "wikiPages_many": "La base de connaissances contient {{count}} pages d'Obsidian.",
+      "wikiPages_other": "La base de connaissances contient {{count}} pages d'Obsidian.",
       "computerPending": "En attente",
       "open": "Ouvrir #general",
       "first": {
@@ -2140,7 +2140,7 @@
     "copyLink": "Copier le lien",
     "openComputer": "Ouvrir l'ordinateur",
     "linkCopied": "Lien copié.",
-    "saveToWiki": "Enregistrer dans le manuel",
+    "saveToWiki": "Enregistrer dans la base de connaissances",
     "pin": "Épingler le message",
     "unpin": "Désépingler le message",
     "pinned": "Message épinglé.",
@@ -2419,7 +2419,7 @@
         "help": "Tâches pour vous, commentaires et changements d'étape"
       },
       "routines": {
-        "title": "Pilote automatique et missions",
+        "title": "Routines et missions",
         "help": "Quand elles s'arrêtent, échouent ou attendent leur ordinateur"
       },
       "computers": {
@@ -2555,7 +2555,7 @@
     "serverOffline": "hors ligne depuis {{time}}",
     "serverSignedOut": "non connecté",
     "serverSignIn": "Se connecter",
-    "wiki": "Manuel",
+    "wiki": "Connaissances",
     "settings": "Paramètres",
     "workspaceMenu": "Menu de l'espace de travail",
     "workspaceMenuOf": "Menu de l'espace de travail {{name}}",
@@ -2590,11 +2590,11 @@
     "threads": "Fils",
     "resizeSidebar": "Largeur de la barre latérale",
     "resizeSidebarHint": "Faites glisser pour changer la largeur. Double-cliquez pour revenir à la largeur par défaut.",
-    "routines": "Pilote automatique",
-    "team": "Équipage",
-    "dashboards": "Télémétrie",
+    "routines": "Routines",
+    "team": "Équipe",
+    "dashboards": "Tableaux de bord",
     "skills": "Compétences",
-    "taskManager": "Poste de commande",
+    "taskManager": "Moniteur",
     "code": "Code",
     "calendar": "Agenda",
     "drive": "Fichiers",
@@ -2634,7 +2634,7 @@
     "pendingApprovals_one": "{{count}} approbation en attente",
     "pendingApprovals_many": "{{count}} approbations en attente",
     "pendingApprovals_other": "{{count}} approbations en attente",
-    "home": "Vue d'ensemble",
+    "home": "Accueil",
     "notifications": "Notifications",
     "unreadMark": "Non lu",
     "unreadMentions_one": "{{count}} mention de vous",
@@ -2648,20 +2648,20 @@
     "unreadNotifications_other": "{{count}} notifications non lues"
   },
   "agentGroups": {
-    "group": "Escouade",
-    "none": "Aucune escouade",
-    "newGroup": "Nouvelle escouade",
-    "newFromAgent": "Nouvelle escouade…",
+    "group": "Département",
+    "none": "Aucun département",
+    "newGroup": "Nouveau département",
+    "newFromAgent": "Nouveau département…",
     "nameLabel": "Nom",
     "namePlaceholder": "Ex. : Ventes",
-    "create": "Créer l'escouade",
-    "renameTitle": "Modifier l'escouade",
+    "create": "Créer le département",
+    "renameTitle": "Modifier le département",
     "rename": "Modifier",
     "options": "Options de {{name}}",
     "moveUp": "Monter",
     "moveDown": "Descendre",
-    "delete": "Supprimer l'escouade",
-    "deleteTitle": "Supprimer l'escouade {{name}} ?",
+    "delete": "Supprimer le département",
+    "deleteTitle": "Supprimer le département {{name}} ?",
     "deleteText": "Ses agents retournent dans Agents.",
     "deleteChannels": "Ses canaux retournent dans Canaux.",
     "dropHere": "Faites glisser des agents ici",
@@ -2670,9 +2670,9 @@
     "undo": "Annuler"
   },
   "sidebarAgents": {
-    "more_one": "1 agent de plus dans Équipage",
-    "more_many": "{{count}} agents de plus dans Équipage",
-    "more_other": "{{count}} agents de plus dans Équipage",
+    "more_one": "1 agent de plus dans Équipe",
+    "more_many": "{{count}} agents de plus dans Équipe",
+    "more_other": "{{count}} agents de plus dans Équipe",
     "newAgent": "Nouvel agent",
     "count_one": "{{count}} agent",
     "count_many": "{{count}} agents",
@@ -2741,7 +2741,7 @@
     "more_other": "{{count}} messages de plus",
     "emptyTitle": "Vous êtes à jour",
     "emptyText": "Les nouveaux messages et ce qui vous attend apparaissent ici.",
-    "emptyAction": "Revenir à la vue d'ensemble",
+    "emptyAction": "Revenir à l'accueil",
     "markedAll": "Tout est marqué comme lu"
   },
   "appsDownload": {
@@ -2915,28 +2915,28 @@
     }
   },
   "team": {
-    "title": "Équipage",
+    "title": "Équipe",
     "people_one": "{{count}} personne",
     "people_many": "{{count}} personnes",
     "people_other": "{{count}} personnes",
     "agents_one": "{{count}} agent",
     "agents_many": "{{count}} agents",
     "agents_other": "{{count}} agents",
-    "sectorsCount_one": "{{count}} escouade",
-    "sectorsCount_many": "{{count}} escouades",
-    "sectorsCount_other": "{{count}} escouades",
-    "viewLabel": "Vue de l'équipage",
+    "sectorsCount_one": "{{count}} département",
+    "sectorsCount_many": "{{count}} départements",
+    "sectorsCount_other": "{{count}} départements",
+    "viewLabel": "Vue de l'équipe",
     "view": {
-      "constellation": "Constellation",
+      "constellation": "Tableau",
       "list": "Liste",
       "chart": "Organigramme",
       "map": "Carte",
-      "sectors": "Escouades",
+      "sectors": "Départements",
       "usage": "Gouvernance et usage"
     },
     "noOwner": "Administrateurs",
     "workingNow": "Au travail en ce moment",
-    "fuel": "Carburant du mois",
+    "fuel": "Utilisation du mois",
     "available": "Disponible",
     "archived": "Archivé",
     "restore": "Restaurer",
@@ -2960,7 +2960,7 @@
       },
       "groupBy": "Regrouper par",
       "by": {
-        "sector": "Grouper par : escouade",
+        "sector": "Grouper par : département",
         "owner": "Regrouper par : responsable",
         "none": "Sans regroupement"
       },
@@ -2984,23 +2984,23 @@
         "pickAll": "Sélectionner tous les agents",
         "clear": "Effacer la sélection",
         "ai": "Changer d'IA",
-        "sector": "Changer d'escouade",
+        "sector": "Changer de département",
         "owner": "Changer de responsable",
         "apply_one": "Appliquer à {{count}} agent",
         "apply_many": "Appliquer à {{count}} agents",
         "apply_other": "Appliquer à {{count}} agents",
-        "cannotSector_one": "{{names}} reste tel quel. Seule une personne qui gère un agent change son escouade.",
-        "cannotSector_many": "{{names}} restent tels quels. Seule une personne qui gère un agent change son escouade.",
-        "cannotSector_other": "{{names}} restent tels quels. Seule une personne qui gère un agent change son escouade.",
+        "cannotSector_one": "{{names}} reste tel quel. Seule une personne qui gère un agent change son département.",
+        "cannotSector_many": "{{names}} restent tels quels. Seule une personne qui gère un agent change son département.",
+        "cannotSector_other": "{{names}} restent tels quels. Seule une personne qui gère un agent change son département.",
         "cannotOwner_one": "{{names}} reste tel quel. Seule une personne qui gère un agent change son responsable.",
         "cannotOwner_many": "{{names}} restent tels quels. Seule une personne qui gère un agent change son responsable.",
         "cannotOwner_other": "{{names}} restent tels quels. Seule une personne qui gère un agent change son responsable.",
         "movedTo_one": "{{names}} est passé dans {{sector}}.",
         "movedTo_many": "{{names}} sont passés dans {{sector}}.",
         "movedTo_other": "{{names}} sont passés dans {{sector}}.",
-        "movedOut_one": "{{names}} n'a plus d'escouade.",
-        "movedOut_many": "{{names}} n'ont plus d'escouade.",
-        "movedOut_other": "{{names}} n'ont plus d'escouade.",
+        "movedOut_one": "{{names}} n'a plus de département.",
+        "movedOut_many": "{{names}} n'ont plus de département.",
+        "movedOut_other": "{{names}} n'ont plus de département.",
         "ownerSet_one": "{{owner}} est maintenant responsable de {{names}}.",
         "ownerSet_many": "{{owner}} est maintenant responsable de {{names}}.",
         "ownerSet_other": "{{owner}} est maintenant responsable de {{names}}.",
@@ -3031,9 +3031,9 @@
     "chart": {
       "byLabel": "Organigramme par",
       "byPerson": "Par personne",
-      "bySector": "Par escouade",
-      "subPerson": "Chaque agent sous la personne qui en est responsable, ou sous le chef de son escouade quand il n'en a pas.",
-      "subSector": "Chaque escouade avec ses agents. {{name}} travaille avec tout le monde.",
+      "bySector": "Par département",
+      "subPerson": "Chaque agent sous la personne qui en est responsable, ou sous le chef de son département quand il n'en a pas.",
+      "subSector": "Chaque département avec ses agents. {{name}} travaille avec tout le monde.",
       "workspace": "Espace de travail",
       "responsible": "Responsables : {{names}}",
       "kepler": "suit tout avec vous",
@@ -3064,9 +3064,9 @@
       "reportsTo": "Rend compte à {{name}}"
     },
     "sectors": {
-      "lead": "Chaque escouade a un chef, un suppléant, ses agents et leurs canaux et routines.",
+      "lead": "Chaque département a un chef, un suppléant, ses agents et leurs canaux et routines.",
       "ask": "Parler à {{name}}",
-      "askText": "Aide-moi à organiser l'équipe en escouades.",
+      "askText": "Aide-moi à organiser l'équipe en départements.",
       "leadLabel": "Responsable",
       "backupLabel": "Suppléant",
       "leadOf": "Responsable de {{name}}",
@@ -3091,18 +3091,18 @@
       "nobody": "Personne",
       "none": "Aucun",
       "channels": "Canaux",
-      "routines": "Pilote automatique",
+      "routines": "Routines",
       "leads": "Responsable de {{name}}",
       "covers": "Suppléant dans {{name}}",
-      "placeHint": "Faites glisser un agent sur une escouade pour l'y placer.",
+      "placeHint": "Faites glisser un agent sur un département pour l'y placer.",
       "gap": {
-        "noLead": "Pas encore de chef. Choisissez qui s'occupe de cette escouade.",
+        "noLead": "Pas encore de chef. Choisissez qui s'occupe de ce département.",
         "noBackup": "Pas de suppléant. Si le responsable est absent, personne ne prend le relais."
       },
       "emptyTitle": "Organisez l'équipe par domaine",
-      "empty": "Chaque escouade a un chef, pour que tout le monde voie qui s'occupe de quoi.",
+      "empty": "Chaque département a un chef, pour que tout le monde voie qui s'occupe de quoi.",
       "emptyViewerTitle": "Voyez qui s'occupe de quoi",
-      "emptyViewer": "Les personnes qui gèrent les agents créent les escouades, et elles apparaissent ici."
+      "emptyViewer": "Les personnes qui gèrent les agents créent les départements, et ils apparaissent ici."
     },
     "reportsTo": {
       "label": "Rend compte à",
@@ -3594,7 +3594,7 @@
       "help": "Seul votre copilote fait cela.",
       "team": "Met en place et modifie toute l'équipe avec des cartes qu'une personne applique : agents, personnes et réglages du workspace",
       "routines": "Lance et supprime les routines de n'importe quel agent que vous pouvez gérer",
-      "asYou": "Dans votre propre conversation, lit Fichiers, le manuel et les tâches que vous voyez",
+      "asYou": "Dans votre propre conversation, lit Fichiers, la base de connaissances et les tâches que vous voyez",
       "mentions": "Répond à une @mention dans n'importe quel canal sans en être membre, et aux messages pour lesquels il est le plus indiqué"
     },
     "card": {
@@ -3633,7 +3633,7 @@
       "channel": "Canal",
       "name": "Nom",
       "look": "Apparence",
-      "group": "Escouade",
+      "group": "Département",
       "reports_to": "Rend compte à",
       "skill": "Compétence {{name}}"
     },
@@ -3947,7 +3947,7 @@
     "reflectionOff": "La mémoire n’apprend pas encore des conversations terminées : il faut pour cela une clé de fournisseur, ci-dessus.",
     "how": "Comment les agents sont choisis",
     "by": {
-      "gyro": "Gyro choisit qui répond à chaque message sans mention.",
+      "gyro": "L'IA rapide choisit qui répond à chaque message sans mention.",
       "model": "{{model}} choisit qui répond à chaque message sans mention.",
       "plans": "Chaque abonnement choisit seulement pour les messages de son propriétaire.",
       "rules": "Les agents répondent aux mentions, aux réponses et aux suites de conversation.",
@@ -4660,9 +4660,9 @@
       "created": "A créé le canal <b>#{{name}}</b>"
     },
     "wiki": {
-      "page_created": "A créé la page du manuel <b>{{title}}</b>",
-      "page_edited": "A modifié la page du manuel <b>{{title}}</b>",
-      "page_edited_restricted": "A modifié une page restreinte du manuel"
+      "page_created": "A créé la page de la base de connaissances <b>{{title}}</b>",
+      "page_edited": "A modifié la page de la base de connaissances <b>{{title}}</b>",
+      "page_edited_restricted": "A modifié une page restreinte de la base de connaissances"
     },
     "thread": {
       "renamed": "A renommé la conversation en <b>{{to}}</b>",
@@ -4775,8 +4775,8 @@
         "created": "A créé les canaux {{refs}}"
       },
       "wiki": {
-        "page_created": "A créé les pages du manuel {{refs}}",
-        "page_edited": "A modifié les pages du manuel {{refs}}"
+        "page_created": "A créé les pages de la base de connaissances {{refs}}",
+        "page_edited": "A modifié les pages de la base de connaissances {{refs}}"
       },
       "thread": {
         "closed": "A clos les conversations {{refs}}"
@@ -4832,7 +4832,7 @@
     "privatePersonal": "Seulement qui j'ajoute",
     "privateDesc": "Uniquement les personnes ajoutées.",
     "privateDescPersonal": "Seules les personnes que vous ajoutez la voient.",
-    "roles": "Escouades ou rôles",
+    "roles": "Départements ou rôles",
     "rolesDesc": "Les personnes ayant l'un des rôles choisis le voient et le rejoignent, maintenant ou plus tard.",
     "rolesPick": "Rôles qui voient le canal",
     "rolesNone": "Le workspace n'a pas encore de rôles.",
@@ -4998,7 +4998,7 @@
       "browsing": "Navigue sur le web",
       "coding": "Code",
       "files": "Travaille sur des fichiers",
-      "wiki": "Écrit dans le manuel",
+      "wiki": "Écrit dans la base de connaissances",
       "planning": "Organise des tâches",
       "data": "Analyse des données",
       "mail": "Gère les e-mails",
@@ -5925,7 +5925,7 @@
     },
     "start": {
       "label": "À l'ouverture de l'app",
-      "home": "Vue d'ensemble",
+      "home": "Accueil",
       "last": "Là où vous vous étiez arrêté",
       "channels": "Un canal"
     },
@@ -5939,7 +5939,7 @@
       "send": "Envoyer"
     },
     "waiting": {
-      "title": "À toi de décider"
+      "title": "Vous attend"
     },
     "working": {
       "title": "En cours",
@@ -5952,7 +5952,7 @@
       "title": "Depuis votre dernière visite"
     },
     "orbit": {
-      "title": "Votre équipage en orbite",
+      "title": "Votre équipe en orbite",
       "live": "En vol maintenant : {{count}}",
       "flying": "en vol",
       "idle": "en attente"
@@ -6545,7 +6545,7 @@
   "agentPage": {
     "missions": {
       "goals": "Objectifs",
-      "goalsAbout": "Ce que {{name}} poursuit sans qu'on le lui demande. Chaque fly-by les vérifie et agit sur ceux qui dérivent.",
+      "goalsAbout": "Ce que {{name}} poursuit sans qu'on le lui demande. Chaque passage les vérifie et agit sur ceux qui dérivent.",
       "addGoal": "Ajouter un objectif",
       "noGoals": "Pas encore d'objectifs. Donnez à {{name}} jusqu'à cinq choses à surveiller.",
       "maxGoals": "Cinq objectifs au maximum",
@@ -6555,11 +6555,11 @@
         "drift": "Dérive",
         "new": "Pas encore de lecture"
       },
-      "firstReading": "Première lecture au prochain fly-by",
+      "firstReading": "Première lecture au prochain passage",
       "readAt": "Lu {{when}}",
       "newGoal": "Nouvel objectif",
       "editGoal": "Modifier l'objectif",
-      "dialogHint": "{{name}} le vérifie à chaque fly-by et agit quand il dérive.",
+      "dialogHint": "{{name}} le vérifie à chaque passage et agit quand il dérive.",
       "goal": "Objectif",
       "goalExample": "Chaque e-mail du support traité en moins de 4 heures",
       "measure": "Comment savoir que c'est sur la bonne voie",
@@ -6576,7 +6576,7 @@
       "save": "Enregistrer",
       "remove": "Retirer l'objectif",
       "removed": "Objectif retiré",
-      "flybys": "Fly-bys",
+      "flybys": "Passages",
       "flybysAbout": "{{name}} passe à heures fixes, regarde ce qui a changé et avance sur ses objectifs. Regarder est gratuit : l'IA ne sert que si quelque chose a changé.",
       "howOften": "Fréquence",
       "cadence": {
@@ -6585,15 +6585,15 @@
         "hourly": "Toutes les heures"
       },
       "cap": "Réfléchit au plus",
-      "capAbout": "Fly-bys qui utilisent l'IA en une journée. Les autres ne font que regarder.",
+      "capAbout": "Passages qui utilisent l'IA en une journée. Les autres ne font que regarder.",
       "capValue": "{{count}} par jour",
       "tell": "Vous prévient",
-      "tellAbout": "Un fly-by qui a besoin de vous le dit toujours dans votre DM avec {{name}}.",
+      "tellAbout": "Un passage qui a besoin de vous le dit toujours dans votre DM avec {{name}}.",
       "tells": {
         "needs": "Seulement quand il a besoin de vous",
-        "acted": "Après chaque fly-by qui agit"
+        "acted": "Après chaque passage qui agit"
       },
-      "next": "Prochain fly-by",
+      "next": "Prochain passage",
       "pass": {
         "quiet": "Rien de nouveau",
         "quietDetail": "A seulement regardé, sans IA",
@@ -6617,7 +6617,7 @@
         "meeting": "Réunion à venir : {{label}}",
         "quiet": "À l’arrêt : {{label}}"
       },
-      "today": "Aujourd'hui : {{used}} sur {{cap}} fly-bys qui réfléchissent · {{hours}}",
+      "today": "Aujourd'hui : {{used}} sur {{cap}} passages qui réfléchissent · {{hours}}",
       "hours": {
         "daily": "en semaine à 9 h",
         "thrice": "en semaine à 9 h, 13 h et 17 h",
@@ -6735,7 +6735,7 @@
           "standard": "Standard",
           "fast": "Rapide"
         },
-        "speedText": "Répond plus vite dans les conversations et consomme le forfait 2,5 fois plus vite. Le pilote automatique et les longues tâches restent à vitesse normale.",
+        "speedText": "Répond plus vite dans les conversations et consomme le forfait 2,5 fois plus vite. Les routines et les longues tâches restent à vitesse normale.",
         "modelLine": {
           "fable": "Le plus performant. Consomme l'abonnement bien plus vite.",
           "opus": "Très performant. Consomme l'abonnement plus vite.",
@@ -7051,7 +7051,7 @@
       "machine": "Ordinateur",
       "brain": "Qui réfléchit",
       "repos": "Dépôts GitHub",
-      "group": "Escouade",
+      "group": "Département",
       "handle": "Mentions"
     },
     "lines": {
@@ -7173,7 +7173,7 @@
       "where": "Où il travaille",
       "where_female": "Où elle travaille",
       "noChannels": "Aucun canal : appelez @{{handle}} ou envoyez un message direct.",
-      "routines": "Pilote automatique",
+      "routines": "Routines",
       "nextRun": "prochaine : {{when}}",
       "nextOf": "prochaine : {{name}}, {{when}}",
       "paused": "en pause",
@@ -7307,7 +7307,7 @@
         "all": "Toutes",
         "failed": "Échecs",
         "waiting": "En attente",
-        "routines": "Pilote automatique"
+        "routines": "Routines"
       },
       "noneFilter": "Rien avec ce filtre.",
       "emptyTitle": "Suivez chaque travail",
@@ -7917,7 +7917,7 @@
         "name": "PM",
         "agent": "Tycho",
         "desc": "Organise les tâches et les résumés.",
-        "instructions": "Cherche d'abord (tâches, fils, manuel, retours) et ne demande que ce qui reste.\nOrganise les tâches, résume les longues discussions et tient la feuille de route à jour.",
+        "instructions": "Cherche d'abord (tâches, fils, base de connaissances, retours) et ne demande que ce qui reste.\nOrganise les tâches, résume les longues discussions et tient la feuille de route à jour.",
         "tasks": {
           "a": "Résume ce que l'équipe a fait cette semaine",
           "b": "Quelles tâches sont bloquées ?",
@@ -7961,7 +7961,7 @@
         "name": "Contenu",
         "agent": "Castor",
         "desc": "Écrit et révise des textes, des articles et des newsletters.",
-        "instructions": "Avant d'écrire, lit ce qui existe déjà sur le sujet (manuel, documents, conversations) et confirme à qui s'adresse le texte.\nLivre des brouillons clairs et courts avec les sources à la fin. En corrigeant, explique ce qui a changé et pourquoi.\nN'invente jamais de données ni de citations. Ne publie ou n'envoie hors de l'équipe qu'avec approbation.",
+        "instructions": "Avant d'écrire, lit ce qui existe déjà sur le sujet (base de connaissances, documents, conversations) et confirme à qui s'adresse le texte.\nLivre des brouillons clairs et courts avec les sources à la fin. En corrigeant, explique ce qui a changé et pourquoi.\nN'invente jamais de données ni de citations. Ne publie ou n'envoie hors de l'équipe qu'avec approbation.",
         "tasks": {
           "a": "Écris la newsletter de ce mois-ci",
           "b": "Relis le dernier article de blog",
@@ -7994,7 +7994,7 @@
         "name": "RH",
         "agent": "Celeste",
         "desc": "Aide au recrutement, à l'intégration et aux questions de l'équipe.",
-        "instructions": "Avant de répondre, cherche dans les politiques, le manuel et les documents de l'équipe, et dit où il a trouvé la réponse.\nOrganise les postes ouverts, les entretiens et les premiers jours des nouveaux, avec des checklists claires.\nTraite les données personnelles avec soin et ne les partage qu'avec qui en a besoin. N'écrit aux candidats qu'avec approbation.",
+        "instructions": "Avant de répondre, cherche dans les politiques, la base de connaissances et les documents de l'équipe, et dit où il a trouvé la réponse.\nOrganise les postes ouverts, les entretiens et les premiers jours des nouveaux, avec des checklists claires.\nTraite les données personnelles avec soin et ne les partage qu'avec qui en a besoin. N'écrit aux candidats qu'avec approbation.",
         "tasks": {
           "a": "Planifie la première semaine de la personne qui commence lundi",
           "b": "Quelles sont les règles pour les congés ?",
@@ -8005,7 +8005,7 @@
         "name": "Recherche",
         "agent": "Halley",
         "desc": "Étudie un sujet et livre un résumé avec ses sources.",
-        "instructions": "Regarde d'abord ce que l'équipe a déjà (manuel, documents, conversations), puis les sources externes.\nLivre un résumé court avec les principales conclusions, ce qui reste inconnu et les sources de chaque point.\nSépare les faits des opinions et n'invente jamais de données ni de citations.",
+        "instructions": "Regarde d'abord ce que l'équipe a déjà (base de connaissances, documents, conversations), puis les sources externes.\nLivre un résumé court avec les principales conclusions, ce qui reste inconnu et les sources de chaque point.\nSépare les faits des opinions et n'invente jamais de données ni de citations.",
         "tasks": {
           "a": "Recherche les 5 plus grands concurrents",
           "b": "Résume ce que nous savons déjà du marché",
@@ -8416,9 +8416,9 @@
         "label": "Routine",
         "lead": "{{when}}, dans {{channel}}.",
         "leadDm": "{{when}}, dans sa discussion avec vous.",
-        "starts": "Démarre dès que {{name}} est créé. L’heure et le texte se changent dans Pilote automatique.",
-        "starts_female": "Démarre dès que {{name}} est créée. L’heure et le texte se changent dans Pilote automatique.",
-        "startsBlank": "Démarre dès sa création. L’heure et le texte se changent dans Pilote automatique.",
+        "starts": "Démarre dès que {{name}} est créé. L’heure et le texte se changent dans Routines.",
+        "starts_female": "Démarre dès que {{name}} est créée. L’heure et le texte se changent dans Routines.",
+        "startsBlank": "Démarre dès sa création. L’heure et le texte se changent dans Routines.",
         "remove": "Retirer la routine"
       }
     },
@@ -9024,12 +9024,12 @@
       "description": "Charger les compétences activées pour l'agent."
     },
     "wiki_read": {
-      "label": "Lire le manuel",
-      "description": "Chercher et lire les pages du manuel de l'espace de travail."
+      "label": "Lire la base de connaissances",
+      "description": "Chercher et lire les pages de la base de connaissances de l'espace de travail."
     },
     "wiki_write": {
-      "label": "Écrire dans le manuel",
-      "description": "Créer et modifier des pages du manuel, seulement à la demande d'une personne."
+      "label": "Écrire dans la base de connaissances",
+      "description": "Créer et modifier des pages de la base de connaissances, seulement à la demande d'une personne."
     },
     "schedule_write": {
       "label": "Planification",
@@ -9731,7 +9731,7 @@
     "inChannel": "dans #{{channel}}",
     "inThread": "dans #{{channel}} (fil)",
     "inConversation": "dans une conversation",
-    "title": "Pilote automatique",
+    "title": "Routines",
     "subtitle": "Ce que les agents font seuls, selon un horaire ou quand quelque chose se produit.",
     "new": "Nouvelle routine",
     "deliversTo": "{{agent}} · livre dans {{target}}",
@@ -10488,7 +10488,7 @@
       "sendChanges": "Envoyer les changements",
       "noteLabel": "Ce qu'il faut changer",
       "notePlaceholder": "Dites ce qui manque encore ou ce qu'il faut changer",
-      "saveToWiki": "Enregistrer décisions et leçons dans le manuel",
+      "saveToWiki": "Enregistrer décisions et leçons dans la base de connaissances",
       "readOnly": "La personne responsable de la mission la conclut ou demande des changements.",
       "accepted": "Mission conclue",
       "changesAsked": "Changements demandés",
@@ -10949,8 +10949,8 @@
       "doneText": "L'objectif est atteint. Le fil se ferme et la mission passe dans l'historique.",
       "canceled": "Annulée",
       "canceledText": "Elle s'arrête ici. Ce qui a été fait reste dans les branches et dans le fil.",
-      "wiki": "Enregistrer décisions et leçons dans le manuel",
-      "wikiText": "{{name}} écrit « {{title}} » dans le manuel avec les décisions, ce qui a marché et ce qui n'a pas marché.",
+      "wiki": "Enregistrer décisions et leçons dans la base de connaissances",
+      "wikiText": "{{name}} écrit « {{title}} » dans la base de connaissances avec les décisions, ce qui a marché et ce qui n'a pas marché.",
       "running_one": "La tâche en cours sur {{computer}} s'arrête à la clôture. Les branches restent.",
       "running_many": "Les {{count}} tâches en cours sur {{computer}} s'arrêtent à la clôture. Les branches restent.",
       "running_other": "Les {{count}} tâches en cours sur {{computer}} s'arrêtent à la clôture. Les branches restent.",
@@ -10969,8 +10969,8 @@
         "canceled": "Mission annulée"
       },
       "toastWiki": {
-        "done": "Mission terminée. {{name}} écrit « {{title}} » dans le manuel.",
-        "canceled": "Mission annulée. {{name}} écrit « {{title}} » dans le manuel."
+        "done": "Mission terminée. {{name}} écrit « {{title}} » dans la base de connaissances.",
+        "canceled": "Mission annulée. {{name}} écrit « {{title}} » dans la base de connaissances."
       }
     },
     "share": {
@@ -11935,24 +11935,24 @@
         "line": "Donne à {{name}} les méthodes des meilleurs professionnels de son domaine : {{list}}.",
         "emptyLine": "Faites-en un expert de son domaine en un clic, ou apprenez-lui quelque chose avec des mots.",
         "make": "Faire un expert",
-        "choose": "Choisir des playbooks",
-        "more": "Playbooks",
+        "choose": "Choisir des expertises",
+        "more": "Expertises",
         "craft": "son métier",
-        "done_one": "{{name}} travaille maintenant avec le playbook {{list}}.",
-        "done_many": "{{name}} travaille maintenant avec {{count}} playbooks : {{list}}.",
-        "done_other": "{{name}} travaille maintenant avec {{count}} playbooks : {{list}}.",
-        "failed": "Les playbooks ne sont pas passés. Réessayez.",
-        "dialogTitle": "Playbooks d’expert pour {{name}}",
+        "done_one": "{{name}} a maintenant l'expertise {{list}}.",
+        "done_many": "{{name}} a maintenant {{count}} expertises : {{list}}.",
+        "done_other": "{{name}} a maintenant {{count}} expertises : {{list}}.",
+        "failed": "Les expertises ne sont pas passées. Réessayez.",
+        "dialogTitle": "Expertises pour {{name}}",
         "dialogSub": "Chacun réunit la méthode, les listes de contrôle et le jugement des meilleurs d’un domaine. {{name}} garde ses autres skills.",
         "suggested": "Pour son rôle",
         "has": "Déjà là",
-        "search": "Rechercher des playbooks",
-        "noMatch": "Aucun playbook ne correspond à « {{q}} ».",
-        "pick": "Choisissez des playbooks",
+        "search": "Rechercher des expertises",
+        "noMatch": "Aucune expertise ne correspond à « {{q}} ».",
+        "pick": "Choisissez des expertises",
         "pickAll": "Tout choisir",
-        "give_one": "Donner {{count}} playbook",
-        "give_many": "Donner {{count}} playbooks",
-        "give_other": "Donner {{count}} playbooks",
+        "give_one": "Donner {{count}} expertise",
+        "give_many": "Donner {{count}} expertises",
+        "give_other": "Donner {{count}} expertises",
         "field": {
           "marketing": "Marketing",
           "sales": "Ventes",
@@ -11980,10 +11980,10 @@
     "discard": "Abandonner"
   },
   "gyro": {
-    "title": "Gyro",
+    "title": "IA rapide",
     "about": "Un modèle rapide, conçu pour les décisions rapides. Orbit lui pose de petites questions, par exemple qui doit répondre. Il fonctionne avec une clé Gyro ou OpenRouter, au même prix.",
     "lead": "Aide vos agents à travailler en équipe.",
-    "how": "Comment fonctionne Gyro",
+    "how": "Comment fonctionne l'IA rapide",
     "why": {
       "route": "Choisit qui répond",
       "routeText": "Même sans @mention.",
@@ -11992,8 +11992,8 @@
       "screen": "Voit l'écran",
       "screenText": "Les agents trouvent les boutons à partir d'une description."
     },
-    "withoutHint": "Sans Gyro, un petit modèle sur l'une de vos clés API choisit qui répond. Sans clé, l'abonnement Claude ou ChatGPT de chaque personne choisit pour les messages qu'elle écrit, en quelques secondes. Sinon, une réponse ou une relance arrive quand même à son agent. Mentionnez un agent pour l'appeler.",
-    "setUp": "Configurer Gyro",
+    "withoutHint": "Sans l'IA rapide, un petit modèle sur l'une de vos clés API choisit qui répond. Sans clé, l'abonnement Claude ou ChatGPT de chaque personne choisit pour les messages qu'elle écrit, en quelques secondes. Sinon, une réponse ou une relance arrive quand même à son agent. Mentionnez un agent pour l'appeler.",
+    "setUp": "Configurer l'IA rapide",
     "steps": {
       "account": "Créez un compte Gyro et ajoutez du crédit",
       "accountHint": "Gyro est prépayé : {{price}} US$ par million de jetons. Choisir qui répond coûte environ {{call}} US$.",
@@ -12041,7 +12041,7 @@
       "keyName": "Clé OpenRouter",
       "same": "Celle des Clés des fournisseurs",
       "forAll": "Elle paie Gyro pour tous les espaces de travail de ce serveur.",
-      "turnOn": "Activer Gyro",
+      "turnOn": "Activer l'IA rapide",
       "otherKey": "Utiliser une autre clé",
       "line": {
         "invalid": "OpenRouter n'a pas accepté cette clé. Créez-en une nouvelle.",
@@ -12707,12 +12707,12 @@
   },
   "palette": {
     "roleKeywords": "rôle rôles créer nouveau autorisations",
-    "newWikiKeywords": "manuel nouvelle page créer",
+    "newWikiKeywords": "connaissances base manuel wiki nouvelle page créer",
     "actions": "Actions",
     "inviteSub": "par e-mail ou lien",
     "inviteKeywords": "inviter invitation invitations membre membres personne personnes équipe invite member people team",
-    "wikiPage": "page du manuel",
-    "wikiNew": "Nouvelle page du manuel",
+    "wikiPage": "page de la base de connaissances",
+    "wikiNew": "Nouvelle page de la base de connaissances",
     "jump": "Aller à…",
     "open": "Aller à, ou demander à un agent",
     "placeholder": "Aller à, ou demander à un agent…",
@@ -13135,10 +13135,10 @@
     }
   },
   "wiki": {
-    "title": "Manuel",
+    "title": "Connaissances",
     "subtitle": "Ce que sait l'entreprise, en pages liées.",
-    "how": "Comment fonctionne le manuel",
-    "nav": "Navigation du manuel",
+    "how": "Comment fonctionne la base de connaissances",
+    "nav": "Navigation de la base de connaissances",
     "tree": "Pages",
     "new": "Nouvelle page",
     "graph": "Graphe",
@@ -13153,7 +13153,7 @@
     "recent": "Modifiées récemment",
     "emptyTitle": "Gardez ce que l'équipe doit savoir",
     "emptyText": "Commencez par une page. Une structure qui marche souvent :",
-    "emptyViewer": "Les personnes qui modifient le manuel créent des pages, et elles apparaissent ici.",
+    "emptyViewer": "Les personnes qui modifient la base de connaissances créent des pages, et elles apparaissent ici.",
     "createFirst": "Créer la première page",
     "useStarter": "Utiliser la structure suggérée",
     "starter": "Structure suggérée",
@@ -13171,7 +13171,7 @@
     "byFor": "par {{name}}, à la demande de {{person}}",
     "missingTitle": "Cette page n'existe pas encore",
     "missingText": "Quelqu'un y a mis un lien. Créez-la et écrivez ce qui manque.",
-    "missingViewer": "Quelqu'un y a fait un lien. Une personne qui modifie le manuel peut la créer.",
+    "missingViewer": "Quelqu'un y a fait un lien. Une personne qui modifie la base de connaissances peut la créer.",
     "missingHint": "{{title}} n'existe pas encore : cliquez pour la créer",
     "previewOf": "Aperçu de {{title}}",
     "createPage": "Créer la page",
@@ -13235,8 +13235,8 @@
       "hint": "[[ lie une autre page · {{key}} S enregistre"
     },
     "home": "Accueil",
-    "homeTitle": "Manuel de {{org}}",
-    "searchPlaceholder": "Rechercher dans le manuel",
+    "homeTitle": "Base de connaissances de {{org}}",
+    "searchPlaceholder": "Rechercher dans la base de connaissances",
     "results_one": "{{count}} résultat",
     "results_many": "{{count}} résultats",
     "results_other": "{{count}} résultats",
@@ -13248,7 +13248,7 @@
     "pageCount_many": "{{count}} pages",
     "pageCount_other": "{{count}} pages",
     "topReads": "Ce que les agents lisent le plus",
-    "topReadsEmpty": "Quand les agents utilisent le manuel pour répondre, les pages qu'ils lisent le plus apparaissent ici.",
+    "topReadsEmpty": "Quand les agents utilisent la base de connaissances pour répondre, les pages qu'ils lisent le plus apparaissent ici.",
     "last7Days": "7 derniers jours",
     "openGraph": "Voir le graphe",
     "graphText": "Chaque point est une page et chaque trait un [[lien]]. Cliquez pour ouvrir.",
@@ -13276,7 +13276,7 @@
     "renameOrMove": "Renommer ou déplacer",
     "pin": "Épingler en haut",
     "unpin": "Désépingler",
-    "pinned": "Épinglée en haut du manuel.",
+    "pinned": "Épinglée en haut de la base de connaissances.",
     "unpinned": "N'est plus épinglée.",
     "lock": "Verrouiller (seuls les admins modifient)",
     "unlock": "Déverrouiller",
@@ -13295,17 +13295,17 @@
     "audienceFolderText": "S'applique aux pages de ce dossier et de ses sous-dossiers, et à celles ajoutées plus tard. Les administrateurs ont toujours accès.",
     "audienceAgents": "Agents",
     "audienceAgentsAll": "Tous les agents",
-    "audienceAgentsAllText": "Tout agent ayant accès au manuel",
+    "audienceAgentsAllText": "Tout agent ayant accès à la base de connaissances",
     "audienceAgentsOnlyHint": "Seuls les agents choisis lisent cette page.",
     "audienceInFolder": "Dans {{folder}}, qui est restreint : ici, vous pouvez seulement restreindre davantage.",
     "audienceFollows": "Hérité de {{folder}}",
     "audienceUseFolder": "Définir pour le dossier {{folder}}",
     "audienceFolderSaved": "Accès au dossier mis à jour.",
     "audienceFolderOpened": "Le dossier n'a plus de restriction.",
-    "audienceRootTitle": "Accès à tout le manuel",
-    "audienceRootText": "Couvre chaque page et dossier du manuel, et ceux ajoutés plus tard.",
-    "audienceInRoot": "Tout le manuel est limité : ici vous ne pouvez que restreindre davantage.",
-    "audienceFollowsRoot": "Depuis tout le manuel",
+    "audienceRootTitle": "Accès à toute la base de connaissances",
+    "audienceRootText": "Couvre chaque page et dossier de la base de connaissances, et ceux ajoutés plus tard.",
+    "audienceInRoot": "Tout la base de connaissances est limité : ici vous ne pouvez que restreindre davantage.",
+    "audienceFollowsRoot": "Depuis toute la base de connaissances",
     "context": {
       "on": "Toujours dans le contexte des agents",
       "off": "Retirer du contexte des agents",
@@ -13330,7 +13330,7 @@
       "deleteFolderTitle_other": "Supprimer le dossier {{folder}} et ses {{count}} pages ?",
       "deleteImportTitle_one": "Supprimer la page importée de « {{name}} » ?",
       "deleteImportTitle_other": "Supprimer les {{count}} pages importées de « {{name}} » ?",
-      "deleteText": "Elles vont dans la corbeille du manuel pendant 30 jours, et vous pouvez les restaurer depuis là.",
+      "deleteText": "Elles vont dans la corbeille de la base de connaissances pendant 30 jours, et vous pouvez les restaurer depuis là.",
       "deleteGo_one": "Mettre {{count}} page à la corbeille",
       "deleteGo_other": "Mettre {{count}} pages à la corbeille",
       "deleted_one": "{{count}} page est dans la corbeille.",
@@ -13368,7 +13368,7 @@
     "audienceLevelNone": "Aucun accès",
     "audienceLevelView": "Lire",
     "audienceLevelEdit": "Modifier",
-    "audienceEditNote": "Modifier demande aussi la permission de modifier le manuel : le rôle d'une personne, ou l'accès au manuel d'un agent.",
+    "audienceEditNote": "Modifier demande aussi la permission de modifier la base de connaissances : le rôle d'une personne, ou l'accès à la base de connaissances d'un agent.",
     "readOnly": "Lecture seule",
     "readOnlyHint": "Vous pouvez lire cette page mais pas la modifier.",
     "audienceAdd": "Ajouter une personne, un rôle ou un agent",
@@ -13382,10 +13382,10 @@
     "audienceSaved": "Accès mis à jour.",
     "audienceOpened": "Tout le monde peut la voir et la modifier.",
     "noAccessTitle": "Vous n'avez pas accès à cette page",
-    "noAccessText": "Elle est réservée à certaines personnes. Si vous en avez besoin, demandez à qui s'occupe du manuel.",
+    "noAccessText": "Elle est réservée à certaines personnes. Si vous en avez besoin, demandez à qui s'occupe de la base de connaissances.",
     "delete": "Mettre à la corbeille",
     "deleteTitle": "Mettre {{title}} à la corbeille ?",
-    "deleteText": "Elle va dans la corbeille du manuel pendant 30 jours, et vous pouvez la restaurer depuis là. En attendant, les liens vers elle deviennent « page à créer ».",
+    "deleteText": "Elle va dans la corbeille de la base de connaissances pendant 30 jours, et vous pouvez la restaurer depuis là. En attendant, les liens vers elle deviennent « page à créer ».",
     "deleted": "{{title}} mise à la corbeille.",
     "noBacklinksHint": "Aucune page ne pointe encore ici. Écrivez [[{{title}}]] dans une autre.",
     "allVersions": "Voir les {{count}} versions",
@@ -13409,7 +13409,7 @@
     "access": {
       "label": "Qui la voit : {{who}}",
       "everyone": "Tout l'espace de travail",
-      "everyoneHint": "Tout membre et tout agent ayant accès au manuel lit cette page.",
+      "everyoneHint": "Tout membre et tout agent ayant accès à la base de connaissances lit cette page.",
       "peopleAnd": "Tout le monde et {{agents}}",
       "peopleOnly": "Tout le monde, sans agents",
       "ownersOnly": "Les administrateurs seulement",
@@ -13455,7 +13455,7 @@
         "code": "Code",
         "quote": "Citation",
         "rule": "Séparateur",
-        "link": "Page du manuel"
+        "link": "Page de la base de connaissances"
       }
     },
     "ask": {
@@ -13473,7 +13473,7 @@
     "import": {
       "cta": "Importer",
       "short": "Importer",
-      "title": "Importer dans le manuel",
+      "title": "Importer dans la base de connaissances",
       "text": "Choisissez d'où viennent les notes.",
       "titleFrom": {
         "obsidian": "Importer depuis Obsidian",
@@ -13513,7 +13513,7 @@
       "nothingYet": "Rien n'entre avant que vous l'ayez vérifié.",
       "readingText": "Seulement dans votre navigateur pour l'instant. Rien n'a encore été envoyé.",
       "notesRead": "notes lues",
-      "reviewText": "Relisez-le avant qu'il entre dans le manuel. Les agents commencent à lire ces pages dès l'import.",
+      "reviewText": "Relisez-le avant qu'il entre dans la base de connaissances. Les agents commencent à lire ces pages dès l'import.",
       "stat": {
         "notes_one": "note",
         "notes_many": "notes",
@@ -13532,7 +13532,7 @@
       "chosen": "{{count}} sur {{total}}",
       "rootNotes": "Notes à la racine",
       "where": "Où le mettre",
-      "merge": "Fusionner avec le manuel",
+      "merge": "Fusionner avec la base de connaissances",
       "ownFolder": "Dans son propre dossier",
       "folderName": "Nom du dossier",
       "conflicts_one": "{{count}} note porte le nom d'une page qui existe déjà",
@@ -13544,7 +13544,7 @@
       "how": "Comment cela arrive ici",
       "map": {
         "links": "[[Liens]], [[note|alias]] et [[note#section]] continuent de fonctionner",
-        "linksText": "Le manuel utilise la même syntaxe. Rétroliens et graphe sont prêts.",
+        "linksText": "La base de connaissances utilise la même syntaxe. Rétroliens et graphe sont prêts.",
         "tags_one": "{{count}} tag issu du frontmatter et du texte",
         "tags_many": "{{count}} tags issus du frontmatter et du texte",
         "tags_other": "{{count}} tags issus du frontmatter et du texte",
@@ -13579,9 +13579,9 @@
       "sendingFiles": "pièces jointes envoyées dans Fichiers",
       "creatingPages": "pages créées",
       "doneTitle": "Terminé",
-      "pages_one": "{{count}} page dans le manuel",
-      "pages_many": "{{count}} pages dans le manuel",
-      "pages_other": "{{count}} pages dans le manuel",
+      "pages_one": "{{count}} page dans la base de connaissances",
+      "pages_many": "{{count}} pages dans la base de connaissances",
+      "pages_other": "{{count}} pages dans la base de connaissances",
       "agentsRead_one": "{{names}} peut la lire maintenant. Les nouvelles pages sont marquées « nouveau ».",
       "agentsRead_many": "{{names}} peuvent les lire maintenant. Les nouvelles pages sont marquées « nouveau ».",
       "agentsRead_other": "{{names}} peuvent les lire maintenant. Les nouvelles pages sont marquées « nouveau ».",
@@ -13597,7 +13597,7 @@
       "partialTitle": "Tout n'est pas entré",
       "partial_one": "{{count}} note : {{done}} entrée, {{failed}} non",
       "partial_other": "{{count}} notes : {{done}} entrées, {{failed}} non",
-      "partialText": "Les pages arrivées sont déjà dans le manuel.",
+      "partialText": "Les pages arrivées sont déjà dans la base de connaissances.",
       "whyTitle": "Ce qui n'est pas entré",
       "why": {
         "batch_one": "{{count}} n'a pas été envoyée : {{error}}",
@@ -13613,7 +13613,7 @@
       },
       "retry_one": "Réessayer {{count}}",
       "retry_other": "Réessayer {{count}}",
-      "overlayTitle": "Déposez pour importer dans le manuel",
+      "overlayTitle": "Déposez pour importer dans la base de connaissances",
       "overlayText": "Un .zip de coffre Obsidian, le dossier du coffre ou des fichiers .md. Vous vérifiez tout avant que cela entre.",
       "error": {
         "empty": "Aucune note .md trouvée. Envoyez le .zip du dossier du coffre, le dossier ou des fichiers .md.",
@@ -13621,8 +13621,8 @@
         "unreadable": "Impossible de lire le fichier. Est-ce bien un .zip du coffre ?"
       }
     },
-    "save": "Enregistrer dans le manuel",
-    "saveTitle": "Enregistrer dans le manuel",
+    "save": "Enregistrer dans la base de connaissances",
+    "saveTitle": "Enregistrer dans la base de connaissances",
     "saveText": "Choisissez la page ou créez-en une. Le texte va à la fin, avec un lien vers la conversation.",
     "savePick": "Page",
     "saveNew": "Créer la page {{title}}",
@@ -13990,7 +13990,7 @@
       "drive": "Fichiers",
       "issues": "Tâches",
       "calendar": "Agenda",
-      "wiki": "Manuel",
+      "wiki": "Connaissances",
       "skills": "Compétences",
       "schedule": "Rappels et routines",
       "sandbox": "Exécuter du code",
@@ -14018,8 +14018,8 @@
         "write": "Voit l'agenda et propose des événements. La personne qui a demandé confirme."
       },
       "wiki": {
-        "read": "Cherche et lit le manuel.",
-        "write": "Lit le manuel et le modifie quand quelqu'un le demande."
+        "read": "Cherche et lit la base de connaissances.",
+        "write": "Lit la base de connaissances et la modifie quand quelqu'un le demande."
       },
       "skills": {
         "read": "Utilise les compétences activées pour l'agent."
@@ -16248,10 +16248,10 @@
       "list_reminders": "Lister les rappels",
       "follow_up": "Relancer plus tard",
       "cancel_follow_up": "Annuler une relance",
-      "create_wiki_page": "Créer une page du manuel",
-      "update_wiki_page": "Modifier une page du manuel",
-      "read_wiki_page": "Lire une page du manuel",
-      "search_wiki": "Rechercher dans le manuel",
+      "create_wiki_page": "Créer une page de la base de connaissances",
+      "update_wiki_page": "Modifier une page de la base de connaissances",
+      "read_wiki_page": "Lire une page de la base de connaissances",
+      "search_wiki": "Rechercher dans la base de connaissances",
       "search_context": "Rechercher dans ce que l'équipe sait",
       "remember": "Mémoriser quelque chose",
       "forget": "Oublier quelque chose",
@@ -16588,7 +16588,7 @@
       "createdDetail": "{{agent}} a commencé : le premier résumé arrive dans votre message direct.",
       "undo": "Annuler",
       "undone": "Routine annulée",
-      "notCreated": "Impossible de créer la routine. Vous pouvez la créer dans Pilote automatique.",
+      "notCreated": "Impossible de créer la routine. Vous pouvez la créer dans Routines.",
       "mailboxOnly": "Seulement la boîte {{address}}."
     },
     "git": {
@@ -17444,7 +17444,7 @@
       "githubNoNotes": "Aucune note Markdown dans ce lien.",
       "githubTooLarge": "Trop de notes pour les lire depuis un lien. Téléchargez le dépôt en .zip et importez-le dans Fichiers.",
       "noAccess": "Vous n'avez pas accès à cette page.",
-      "audienceForbidden": "Seules les personnes qui modifient le manuel et gèrent les rôles choisissent qui voit une page.",
+      "audienceForbidden": "Seules les personnes qui modifient la base de connaissances et gèrent les rôles choisissent qui voit une page.",
       "audienceExcludesYou": "Incluez-vous (l'un de vos rôles, ou votre nom) pour continuer à voir la page.",
       "audienceWiderThanFolder": "Ce dossier est restreint : ici, vous pouvez seulement restreindre davantage. Pour l'ouvrir, modifiez le dossier.",
       "editLimited": "Seules les personnes choisies modifient cette page.",
@@ -17619,7 +17619,7 @@
       "actionsNeedApprover": "Seuls le responsable de l'agent ou une personne qui approuve ses actions peuvent laisser une routine agir seule.",
       "editorOnly": "Seuls la personne qui a créé la routine, le responsable de l'agent, les personnes qui peuvent modifier l'agent ou un admin peuvent la modifier.",
       "widgetFixed": "Cette routine tient un widget à jour. Modifiez-la depuis son widget.",
-      "flybyFixed": "Ce sont les fly-bys d'un agent. Modifiez-les sur sa page."
+      "flybyFixed": "Ce sont les passages d'un agent. Modifiez-les sur sa page."
     },
     "goal": {
       "tooMany": "Un agent a au maximum cinq objectifs.",
@@ -17756,9 +17756,9 @@
       "permissions": "Une compétence ne peut pas modifier les autorisations ni les approbations."
     },
     "agentGroup": {
-      "notFound": "Cette escouade n'existe plus.",
-      "tooMany": "Cet espace de travail a déjà {{max}} escouades. Supprimez-en une d'abord.",
-      "ambiguous": "Deux escouades s'appellent {{name}}. Renommez-en une, puis réessayez."
+      "notFound": "Ce département n'existe plus.",
+      "tooMany": "Cet espace de travail a déjà {{max}} départements. Supprimez-en un d'abord.",
+      "ambiguous": "Deux départements s'appellent {{name}}. Renommez-en un, puis réessayez."
     },
     "rightHand": {
       "permanent": "Le copilote fait partie de l'espace de travail et reste hors des canaux. Une @mention l'atteint dans n'importe lequel.",
@@ -19255,14 +19255,14 @@
       "write": "Lire et envoyer des tâches aux agents",
       "writeHelp": "Envoie des messages en votre nom et lit les réponses.",
       "manage": "Créer et modifier des agents, routines et compétences",
-      "manageHelp": "Crée aussi des agents, routines, compétences et mémoires et écrit des pages du manuel pour vous, avec vos permissions.",
+      "manageHelp": "Crée aussi des agents, routines, compétences et mémoires et écrit des pages de la base de connaissances pour vous, avec vos permissions.",
       "read": "Lecture seule",
-      "readHelp": "Voit les agents, canaux, pages du manuel et réponses, sans rien envoyer.",
+      "readHelp": "Voit les agents, canaux, pages de la base de connaissances et réponses, sans rien envoyer.",
       "can": "Autorisé",
-      "canSee": "Voir les agents, canaux et pages du manuel que vous voyez.",
+      "canSee": "Voir les agents, canaux et pages de la base de connaissances que vous voyez.",
       "canSend": "Envoyer des messages en votre nom, marqués via {{app}}.",
       "canRead": "Lire les réponses et ce que font les agents.",
-      "canManage": "Créer et modifier des agents, routines et compétences en votre nom, en signalant ce qu'il crée. Écrire des pages du manuel et les mettre à la corbeille en votre nom.",
+      "canManage": "Créer et modifier des agents, routines et compétences en votre nom, en signalant ce qu'il crée. Écrire des pages de la base de connaissances et les mettre à la corbeille en votre nom.",
       "never": "Hors limites",
       "neverApprove": "Approuver les actions des agents. Les approbations restent aux personnes dans Orbit.",
       "neverSettings": "Modifier les paramètres, les membres ou les permissions.",
@@ -19390,8 +19390,8 @@
     },
     "change": {
       "mergedWithoutAsking": "A mergé dans {{repo}} sans demander",
-      "flybysChanged": "A modifié les fly-bys d'un agent",
-      "flybysOff": "A désactivé les fly-bys d'un agent",
+      "flybysChanged": "A modifié les passages d'un agent",
+      "flybysOff": "A désactivé les passages d'un agent",
       "goalAdded": "A ajouté un objectif à un agent",
       "goalRemoved": "A retiré un objectif d'un agent",
       "foundingGranted": "A marqué un membre comme Founding Orbis",
@@ -19483,7 +19483,7 @@
       },
       "area": {
         "routine": "une routine",
-        "wiki": "une page du manuel",
+        "wiki": "une page de la base de connaissances",
         "mission": "une mission",
         "thread": "un fil",
         "channel": "un canal",
@@ -19721,15 +19721,15 @@
         "list_detailed": "Détaillée",
         "list_compact": "Compacte",
         "agents": "Agents dans la liste",
-        "agentsHelp": "Avec les personnes dans Messages directs, ou à part : une section Agents et une section par escouade",
+        "agentsHelp": "Avec les personnes dans Messages directs, ou à part : une section Agents et une section par département",
         "agents_dms": "Avec les personnes",
         "agents_sections": "À part",
         "sample": {
           "ask": "La checklist du lancement est finie ?",
           "answer": "Il reste 3 points. Je m'en occupe ?",
           "go": "Allez-y.",
-          "send": "Partagez le plan de lancement avec l'équipage.",
-          "sent": "Partagé avec tout l'équipage.",
+          "send": "Partagez le plan de lancement avec l'équipe.",
+          "sent": "Partagé avec toute l'équipe.",
           "new1": "Le décollage passe à vendredi.",
           "new2": "Budget approuvé à l'instant.",
           "new3": "Les documents sont prêts à relire.",
@@ -19811,7 +19811,7 @@
     "contextHelp": "Écrivez-le comme si vous présentiez {{name}} à quelqu'un qui commence aujourd'hui.",
     "contextHelpPersonal": "Écrivez-le comme si vous vous présentiez à quelqu'un qui va vous aider chaque jour.",
     "timezone": "Fuseau horaire",
-    "timezoneHelp": "Le pilote automatique et les résumés utilisent ce fuseau horaire.",
+    "timezoneHelp": "Les routines et les résumés utilisent ce fuseau horaire.",
     "actionCheck": "Les agents vérifient ce que l'équipe a déjà fait",
     "actionCheckPersonal": "Les agents vérifient ce qui a déjà été fait",
     "actionCheckHelp": "Avant un e-mail, un message ou une pull request, l'agent vérifie si quelqu'un de l'équipe l'a déjà fait pour la même personne ou au même endroit dans les 30 derniers jours, et ne le refait pas.",
@@ -20057,8 +20057,8 @@
           "title": "Retirer la clé GIPHY ?",
           "text": "Les GIF disparaissent du sélecteur dans tous les espaces de travail de ce serveur. Les stickers restent."
         },
-        "gyro": "Les agents n'envoient de stickers d'eux-mêmes qu'avec Gyro.",
-        "gyroLink": "Configurer Gyro"
+        "gyro": "Les agents n'envoient de stickers d'eux-mêmes qu'avec l'IA rapide.",
+        "gyroLink": "Configurer l'IA rapide"
       }
     }
   },
@@ -20255,7 +20255,7 @@
       "label": "Par type",
       "handoffs": "Transmissions entre agents",
       "people": "Conversations avec des personnes",
-      "routines": "Pilote automatique"
+      "routines": "Routines"
     },
     "hint": {
       "handoffs": "La plupart vient de transmissions entre agents.",
@@ -20767,9 +20767,9 @@
         "checkingComputer": "A vérifié l'ordinateur",
         "checkingUsage": "A vérifié son utilisation",
         "findingAgent": "A cherché un coéquipier",
-        "writingWiki": "A écrit dans le manuel",
-        "readingWiki": "A lu le manuel",
-        "linkingWiki": "A lié une page du manuel",
+        "writingWiki": "A écrit dans la base de connaissances",
+        "readingWiki": "A lu la base de connaissances",
+        "linkingWiki": "A lié une page de la base de connaissances",
         "creatingChannel": "A créé un canal",
         "offeringConnectAi": "A proposé de connecter une IA",
         "offeringConnectApp": "A proposé de connecter une app",
@@ -20892,9 +20892,9 @@
       "checkingComputer": "vérification de l'ordinateur",
       "checkingUsage": "vérification de son utilisation",
       "findingAgent": "recherche d'un coéquipier",
-      "writingWiki": "écrit dans le manuel",
-      "readingWiki": "lit le manuel",
-      "linkingWiki": "lie une page du manuel",
+      "writingWiki": "écrit dans la base de connaissances",
+      "readingWiki": "lit la base de connaissances",
+      "linkingWiki": "lie une page de la base de connaissances",
       "creatingChannel": "création d'un canal",
       "offeringConnectAi": "préparation de la connexion d'une IA",
       "offeringConnectApp": "préparation de la connexion d'une app",
@@ -21358,23 +21358,23 @@
       "description": "Prépare l'action d'une app connectée pour une heure donnée. Une personne l'approuve maintenant."
     },
     "search_wiki": {
-      "label": "Rechercher dans le manuel",
-      "description": "Cherche dans les pages du manuel de l'espace de travail."
+      "label": "Rechercher dans la base de connaissances",
+      "description": "Cherche dans les pages de la base de connaissances de l'espace de travail."
     },
     "read_wiki_page": {
-      "label": "Lire une page du manuel",
-      "description": "Lit une page entière du manuel."
+      "label": "Lire une page de la base de connaissances",
+      "description": "Lit une page entière de la base de connaissances."
     },
     "create_wiki_page": {
-      "label": "Créer une page du manuel",
+      "label": "Créer une page de la base de connaissances",
       "description": "Crée une page quand quelqu'un le demande."
     },
     "update_wiki_page": {
-      "label": "Modifier une page du manuel",
+      "label": "Modifier une page de la base de connaissances",
       "description": "Ajoute ou réécrit une section quand quelqu'un le demande."
     },
     "link_to_wiki": {
-      "label": "Lier des pages du manuel",
+      "label": "Lier des pages de la base de connaissances",
       "description": "Lie une page à d'autres quand quelqu'un le demande."
     },
     "offer_connect_ai": {
@@ -22727,10 +22727,10 @@
     "allWaiting_many": "Vos {{count}} choses en attente",
     "allWaiting_other": "Vos {{count}} choses en attente",
     "actions": "Plus d'actions",
-    "openManager": "Ouvrir le poste de commande"
+    "openManager": "Ouvrir le Moniteur"
   },
   "taskManager": {
-    "title": "Poste de commande",
+    "title": "Moniteur",
     "subtitle": "Ce que font les agents maintenant et ce qui s'est terminé aujourd'hui.",
     "search": "Rechercher une tâche, un agent ou une app",
     "working_one": "{{count}} au travail",
@@ -22770,7 +22770,7 @@
     "sections": {
       "asked": "Demandées par des personnes",
       "delegated": "Demandées par des agents",
-      "background": "Pilote automatique en arrière-plan",
+      "background": "Routines en arrière-plan",
       "returns": "Suivis"
     },
     "state": {
@@ -22841,7 +22841,7 @@
       "stopAll": "Tout arrêter",
       "stopAllOf": "Tout arrêter pour {{name}}",
       "open": "Ouvrir dans la conversation",
-      "openManager": "Ouvrir dans le poste de commande",
+      "openManager": "Ouvrir dans le Moniteur",
       "more": "Plus d'actions"
     },
     "confirm": {
@@ -23035,7 +23035,7 @@
       "refresh": "Mettre à jour maintenant",
       "change": "Demander une modification à {{name}}",
       "schedule": "Changer la fréquence de mise à jour",
-      "removeHome": "Retirer de la vue d'ensemble",
+      "removeHome": "Retirer de l'accueil",
       "removeBoard": "Retirer du tableau de bord"
     },
     "organize": {
@@ -23144,7 +23144,7 @@
       "subtitle": "Il garde les données du graphique. Son agent peut aussi le tenir à jour.",
       "open": "Ouvrir"
     },
-    "home": "Ma vue d'ensemble",
+    "home": "Mon accueil",
     "seeMore": "Voir plus",
     "seeMoreHidden_one": "{{count}} de plus",
     "seeMoreHidden_many": "{{count}} de plus",
@@ -23152,7 +23152,7 @@
     "untitled": "Nouveau widget",
     "updatedAgo": "mis à jour {{when}}",
     "removed": {
-      "home": "« {{title}} » a quitté la vue d'ensemble et la routine de {{name}} s'est arrêtée",
+      "home": "« {{title}} » a quitté l'accueil et la routine de {{name}} s'est arrêtée",
       "board": "« {{title}} » a quitté le tableau de bord et la routine de {{name}} s'est arrêtée"
     },
     "removeConfirm": {
@@ -23170,16 +23170,16 @@
     "more": "+{{count}}"
   },
   "dashboards": {
-    "title": "Télémétrie",
+    "title": "Tableaux de bord",
     "subtitle": "Des chiffres et des graphiques que les agents tiennent à jour.",
     "new": "Nouveau tableau de bord",
-    "back": "Télémétrie",
-    "home": "Ma vue d'ensemble",
+    "back": "Tableaux de bord",
+    "home": "Mon accueil",
     "seeAll": "Tout voir",
-    "useOnHome": "Utiliser dans la vue d'ensemble",
-    "stopOnHome": "Retirer de la vue d'ensemble",
-    "onHome": "Dans la vue d'ensemble",
-    "onHomeDone": "La vue d'ensemble affiche maintenant ce tableau de bord",
+    "useOnHome": "Utiliser dans l'accueil",
+    "stopOnHome": "Retirer de l'accueil",
+    "onHome": "Dans l'accueil",
+    "onHomeDone": "L'accueil affiche maintenant ce tableau de bord",
     "groups": {
       "workspace": "Espace de travail",
       "workspaceHint": "visible par tous",
@@ -23191,9 +23191,9 @@
     "audience": {
       "label": "Qui le voit",
       "workspace": "Tout l'espace de travail",
-      "workspaceHint_one": "{{count}} membre le voit et le trouve dans Télémétrie",
-      "workspaceHint_many": "Les {{count}} membres le voient et le trouvent dans Télémétrie",
-      "workspaceHint_other": "Les {{count}} membres le voient et le trouvent dans Télémétrie",
+      "workspaceHint_one": "{{count}} membre le voit et le trouve dans Tableaux de bord",
+      "workspaceHint_many": "Les {{count}} membres le voient et le trouvent dans Tableaux de bord",
+      "workspaceHint_other": "Les {{count}} membres le voient et le trouvent dans Tableaux de bord",
       "roles": "Rôles",
       "rolesHint": "Seulement les personnes ayant l'un des rôles choisis",
       "private": "Vous seul",
@@ -23302,7 +23302,7 @@
         "builds": "{{name}} le crée maintenant, avec de vraies données",
         "reads": "Lit {{sources}}",
         "routine": "Crée la routine « {{title}} »",
-        "routineHint": "{{schedule}} · apparaît dans Pilote automatique",
+        "routineHint": "{{schedule}} · apparaît dans Routines",
         "noRoutine": "Pas de routine : se met à jour quand vous le demandez",
         "alert": "Alerte dans « Vous attend » si {{condition}}",
         "alertHint": "Sinon, il met seulement le widget à jour, sans message",
@@ -23353,7 +23353,7 @@
       "manualInline": "seulement quand je le demande",
       "noUpdate": "Ne pas mettre à jour",
       "noUpdateInline": "ne se met pas à jour",
-      "inRoutines": "la routine apparaît dans Pilote automatique",
+      "inRoutines": "la routine apparaît dans Routines",
       "pinAsIs": "Reste tel quel, sans routine",
       "pinRedoes": "{{name}} le refait {{schedule}} avec une routine",
       "formatHints": {
@@ -23381,7 +23381,7 @@
     "errors": {
       "notFound": "Ce tableau de bord n'existe pas, ou vous ne le voyez pas.",
       "forbidden": "Seules les personnes qui modifient ce tableau de bord peuvent faire cela.",
-      "homeFixed": "Votre vue d'ensemble n'est ni partagée ni supprimée.",
+      "homeFixed": "Votre accueil n'est ni partagé ni supprimé.",
       "rolesRequired": "Choisissez au moins un rôle.",
       "roleUnknown": "L'un de ces rôles n'existe plus dans l'espace de travail.",
       "titleRequired": "Donnez un nom au tableau de bord.",
@@ -23431,7 +23431,7 @@
     "send": "Envoyer {{count}}",
     "card": {
       "new": "nouveau",
-      "routines": "Pilote automatique",
+      "routines": "Routines",
       "skills": "Skills",
       "create": "Créer l'équipe",
       "adjust": "Ajuster",
@@ -23822,7 +23822,7 @@
     "skills": {
       "voice": {
         "name": "Voix de marque",
-        "line": "comment l'équipage parle aux clients"
+        "line": "comment l'équipe parle aux clients"
       },
       "dunning": {
         "name": "Plan de relance",
@@ -23851,8 +23851,8 @@
   "firstArrival": {
     "title": "Bienvenue à bord, {{first}}",
     "titleNoName": "Bienvenue à bord",
-    "text": "L'équipage de {{org}} est là pour travailler avec vous. Demandez ce qu'il vous faut depuis la vue d'ensemble ou en message direct.",
-    "textAlone": "Voici {{org}}. Votre équipage apparaît ici au fil de l'arrivée des agents.",
+    "text": "L'équipe de {{org}} est là pour travailler avec vous. Demandez ce qu'il vous faut depuis l'accueil ou en message direct.",
+    "textAlone": "Voici {{org}}. Votre équipe apparaît ici au fil de l'arrivée des agents.",
     "go": "C'est parti"
   },
   "paidMoment": {
@@ -23960,14 +23960,14 @@
           "d": "Santé"
         },
         "ask": "Quelqu'un a répondu au client d'hier ?",
-        "answer": "J'ai répondu ce matin à 9 h 10 et noté la demande dans le manuel.",
+        "answer": "J'ai répondu ce matin à 9 h 10 et noté la demande dans la base de connaissances.",
         "askPersonal": "La facture d'électricité est-elle payée ?",
         "answerPersonal": "Hier à 14 h 20. J'ai gardé le reçu."
       },
       "wiki": {
-        "title": "Le manuel est la documentation de {{org}}",
-        "titlePersonal": "Le manuel garde ce qui compte",
-        "text": "Le manuel de votre équipage : processus, prix, comment parler aux clients. Les agents le consultent en travaillant et le complètent quand ils apprennent quelque chose de nouveau.",
+        "title": "La base de connaissances est la documentation de {{org}}",
+        "titlePersonal": "La base de connaissances garde ce qui compte",
+        "text": "La base de connaissances de votre équipe : processus, prix, comment parler aux clients. Les agents la consultent en travaillant et la complètent quand ils apprennent quelque chose de nouveau.",
         "textPersonal": "Vos notes au même endroit : factures, documents, la façon dont vous aimez que les choses soient faites. Vos agents les lisent avant de répondre et écrivent quand ils apprennent quelque chose.",
         "pages": {
           "left": "Tarifs",

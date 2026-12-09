@@ -120,18 +120,18 @@ describe("a personal workspace's sidebar", () => {
       .getAllByRole("link")
       .map((l) => l.querySelector(".ac-menu__label")?.firstChild?.textContent);
     expect(names).toEqual([
-      "Visão geral",
+      "Início",
       "Melhorias dos agentes",
-      "Piloto automático",
+      "Rotinas",
       "Arquivos",
       "Calendário",
       "Tarefas",
       "Threads",
-      "Tripulação",
+      "Equipe",
       "Skills",
       "Manual",
-      "Telemetria",
-      "Ponte de comando",
+      "Painéis",
+      "Monitor",
     ]);
     expect(within(menu).getByRole("button", { name: /Ir para…/ })).toBeTruthy();
     const tasks = within(menu).getByRole("link", { name: /Tarefas/ });

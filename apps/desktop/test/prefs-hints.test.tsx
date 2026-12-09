@@ -940,8 +940,8 @@ describe("Settings › This computer › App settings", () => {
         await act(() => restarted);
         await until(() => internal() === "0.1.1");
         // Gyro's key is the server's: its card on the web, at the address the server has now.
-        const gyro = rowEl(el, "Gyro");
-        expect(gyro?.querySelector("button.ac-hint")?.getAttribute("aria-label")).toBe("About Gyro");
+        const gyro = rowEl(el, "Quick AI");
+        expect(gyro?.querySelector("button.ac-hint")?.getAttribute("aria-label")).toBe("About Quick AI");
         expect(gyro?.querySelector(".dk-crow__text > small")).toBeNull();
         await act(async () => gyro?.querySelector<HTMLButtonElement>(".dk-crow__end button")?.click());
         expect(opened).toEqual(["http://127.0.0.1:4310/?open=gyro"]);

@@ -31,7 +31,7 @@ const open = async (patch: Partial<ReturnType<typeof seedState>>) => {
   await settle(5);
   return { ...r, state };
 };
-const card = () => screen().getByRole("region", { name: "Gyro" });
+const card = () => screen().getByRole("region", { name: /^(IA rápida|Quick AI)$/ });
 const click = async (el: Element, rounds = 4) => {
   await act(async () => fireEvent.click(el));
   await settle(rounds);
@@ -45,15 +45,15 @@ const calls = (state: ReturnType<typeof seedState>, method: string) =>
 type Words = readonly [string, string];
 const SECTION: Words = ["Quem escolhe os agentes", "Who picks the agents"];
 const HOW_PICKED: Words = ["Como os agentes são escolhidos", "How agents are picked"];
-const ABOUT: Words = ["Sobre Gyro", "About Gyro"];
-const HOW_GYRO: Words = ["Como o Gyro funciona", "How Gyro works"];
+const ABOUT: Words = ["Sobre IA rápida", "About Quick AI"];
+const HOW_GYRO: Words = ["Como a IA rápida funciona", "How the quick AI works"];
 const THIS_MONTH: Words = [
   "Termina em 9f2c · 1.240 decisões este mês · US$\u00a00,13",
   "Ends in 9f2c · 1,240 decisions this month · $0.13",
 ];
 const REPLACE: Words = ["Trocar a chave", "Replace the key"];
 const KEYS_PAGE: Words = ["Abrir as chaves de API", "Open API keys"];
-/** Each state of the card: its chip, its key's line, the note under it, its buttons after the ⓘ, its links before "How Gyro works". */
+/** Each state of the card: its chip, its key's line, the note under it, its buttons after the ⓘ, its links before "How the quick AI works". */
 const STATES: {
   state: string;
   gyro: GyroKey;
@@ -70,7 +70,7 @@ const STATES: {
     chip: ["Desligado", "Off"],
     facts: null,
     note: null,
-    buttons: [["Configurar o Gyro", "Set up Gyro"]],
+    buttons: [["Configurar a IA rápida", "Set up the quick AI"]],
     links: [],
     text: [
       ["Ajuda os agentes a trabalhar em equipe.", "Helps your agents work as a team."],
@@ -147,7 +147,7 @@ describe("Gyro's key in Configurações › IA e uso", () => {
     expect(within(section).getByRole("link", { name: "Como os agentes são escolhidos" }).getAttribute("href")).toBe(
       "https://orbitteam.io/pt/docs/who-answers",
     );
-    expect(screen().queryByRole("region", { name: "Gyro" })).toBeNull();
+    expect(screen().queryByRole("region", { name: /^(IA rápida|Quick AI)$/ })).toBeNull();
     expect(document.body.textContent).not.toMatch(/gyro|typesafe/i);
   });
 
@@ -184,12 +184,12 @@ describe("Gyro's key in Configurações › IA e uso", () => {
       "Enxerga a tela Os agentes acham botões pela descrição.",
     ])
       expect(card().textContent).toContain(why);
-    expect(within(card()).getByRole("link", { name: "Como o Gyro funciona" }).getAttribute("href")).toBe(
+    expect(within(card()).getByRole("link", { name: "Como a IA rápida funciona" }).getAttribute("href")).toBe(
       "https://orbitteam.io/pt/docs/gyro",
     );
     expect(within(card()).queryByLabelText("Cole aqui")).toBeNull();
 
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
     // The button pressed gives way to the steps: the field takes the focus. OpenRouter is the first way.
     expect(document.activeElement === field()).toBe(true);
     await click(within(card()).getByRole("radio", { name: /^Gyro/ }));
@@ -229,7 +229,7 @@ describe("Gyro's key in Configurações › IA e uso", () => {
 
   test("a key TypeSafe refuses: said under the field, nothing kept; Cancel closes the steps", async () => {
     const { state } = await open({ gyro: OFF, gyroVerdicts: { ts_wrong_0000: "invalid" } });
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
     await click(within(card()).getByRole("radio", { name: /^Gyro/ }));
     await type(field(), "ts_wrong_0000");
     await click(within(card()).getByRole("button", { name: "Salvar chave" }), 6);
@@ -245,13 +245,15 @@ describe("Gyro's key in Configurações › IA e uso", () => {
     expect(field().hasAttribute("aria-invalid")).toBe(false);
     await click(within(card()).getByRole("button", { name: "Cancelar" }));
     expect(within(card()).queryByLabelText("Cole aqui")).toBeNull();
-    expect(document.activeElement === within(card()).getByRole("button", { name: "Configurar o Gyro" })).toBe(true);
+    expect(document.activeElement === within(card()).getByRole("button", { name: "Configurar a IA rápida" })).toBe(
+      true,
+    );
   });
 
   test("on: its last 4 and this month's use; Trocar a chave asks only for the new key; Apagar asks first", async () => {
     const { state } = await open({ aiStatus: routed("gyro"), gyro: ON });
     expect(screen().getByRole("region", { name: "Quem escolhe os agentes" }).textContent).toContain(
-      "O Gyro escolhe quem responde cada mensagem sem menção.",
+      "A IA rápida escolhe quem responde cada mensagem sem menção.",
     );
     expect(card().querySelector(".ac-chip")?.textContent).toBe("Ligado");
     expect(card().textContent).toContain("Chave do Gyro");
@@ -279,8 +281,10 @@ describe("Gyro's key in Configurações › IA e uso", () => {
     expect(calls(state, "system.removeGyro")).toEqual([[]]);
     expect(card().querySelector(".ac-chip")?.textContent).toBe("Desligado");
     expect(within(card()).queryByLabelText("Cole aqui")).toBeNull();
-    expect(document.activeElement === within(card()).getByRole("button", { name: "Configurar o Gyro" })).toBe(true);
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
+    expect(document.activeElement === within(card()).getByRole("button", { name: "Configurar a IA rápida" })).toBe(
+      true,
+    );
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
     expect(field().value).toBe("");
   });
 
@@ -340,7 +344,7 @@ describe("Gyro's key in Configurações › IA e uso", () => {
       within(card())
         .queryAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Como o Gyro funciona"]);
+    ).toEqual(["Como a IA rápida funciona"]);
     cleanup();
 
     state.gyro = { ...env, state: "invalid" };
@@ -413,7 +417,7 @@ describe("Gyro through OpenRouter (ADR 0073 §9)", () => {
 
   test("Set up Gyro asks where it is paid: TypeSafe's steps, or OpenRouter's two; a key that isn't OpenRouter's is said at once", async () => {
     const { state } = await open({ gyro: OFF });
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
     expect(within(card()).getByRole("radiogroup", { name: "Onde você paga o Gyro" })).toBeTruthy();
     // OpenRouter first, its two steps; TypeSafe's three are the other way.
     expect(radio("OpenRouter").getAttribute("aria-checked")).toBe("true");
@@ -444,7 +448,7 @@ describe("Gyro through OpenRouter (ADR 0073 §9)", () => {
 
   test("a key OpenRouter refuses is said in OpenRouter's words", async () => {
     await open({ gyro: OFF, gyroVerdicts: { [OPENROUTER_PASTED]: "invalid" } });
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
     await click(radio("OpenRouter"));
     await type(field(), OPENROUTER_PASTED);
     await click(within(card()).getByRole("button", { name: "Salvar chave" }), 6);
@@ -456,12 +460,12 @@ describe("Gyro through OpenRouter (ADR 0073 §9)", () => {
   test("the workspace's own OpenRouter key: chosen first, and one press turns Gyro on with it", async () => {
     const seeded = seedState();
     const { state } = await open({ gyro: OFF, credentials: [...seeded.credentials, OPENROUTER_KEY] });
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
     expect(radio("OpenRouter").getAttribute("aria-checked")).toBe("true");
     expect(radio("OpenRouter").textContent).toContain("Chave já conectada");
     expect(card().textContent).toContain("Termina em c0de · A mesma de Chaves de provedor");
     expect(card().textContent).toContain("Ela paga o Gyro de todos os workspaces deste servidor.");
-    expect(document.activeElement === within(card()).getByRole("button", { name: "Ligar o Gyro" })).toBe(true);
+    expect(document.activeElement === within(card()).getByRole("button", { name: "Ligar a IA rápida" })).toBe(true);
     expect(within(card()).queryByLabelText("Cole aqui")).toBeNull();
 
     // Another key instead: the two steps; Cancel closes it all.
@@ -470,8 +474,8 @@ describe("Gyro through OpenRouter (ADR 0073 §9)", () => {
     await click(within(card()).getByRole("button", { name: "Cancelar" }));
     expect(within(card()).queryByRole("radiogroup")).toBeNull();
 
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
-    await click(within(card()).getByRole("button", { name: "Ligar o Gyro" }), 6);
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
+    await click(within(card()).getByRole("button", { name: "Ligar a IA rápida" }), 6);
     expect(calls(state, "system.saveGyro")).toEqual([[{ orgId: ORG_ID, credentialId: OPENROUTER_KEY.id }]]);
     expect(card().querySelector(".ac-chip")?.textContent).toBe("Ligado");
     expect(card().textContent).toContain("Chave do OpenRouter");
@@ -483,9 +487,9 @@ describe("Gyro through OpenRouter (ADR 0073 §9)", () => {
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     await renderApp(`/org/${ORG_ID}/settings/keys`, { api: createFakeApi(state) });
     await settle(5);
-    await click(within(card()).getByRole("button", { name: "Configurar o Gyro" }));
+    await click(within(card()).getByRole("button", { name: "Configurar a IA rápida" }));
     expect(radio("OpenRouter").getAttribute("aria-checked")).toBe("true");
-    expect(within(card()).queryByRole("button", { name: "Ligar o Gyro" })).toBeNull();
+    expect(within(card()).queryByRole("button", { name: "Ligar a IA rápida" })).toBeNull();
     expect(within(card()).getByLabelText("Cole aqui")).toBeTruthy();
   });
 

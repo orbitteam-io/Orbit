@@ -365,7 +365,7 @@
       "chat": "Konuşmalar",
       "agents": "Ajanlar",
       "tools": "Uygulamalar ve bilgisayarlar",
-      "knowledge": "El kitabı ve dosyalar",
+      "knowledge": "Bilgi bankası ve dosyalar",
       "org": "Çalışma alanı"
     },
     "administrator": {
@@ -406,7 +406,7 @@
     },
     "view_all_agents": {
       "title": "Tüm ajanları görme",
-      "desc": "Mürettebat'ta ve kenar çubuğunda, başkalarının kişisel ajanları hariç. Bu izin olmadan yalnızca size yanıt verenler.",
+      "desc": "Ekipte ve kenar çubuğunda, başkalarının kişisel ajanları hariç. Bu izin olmadan yalnızca size yanıt verenler.",
       "short": "tüm ajanları görme",
       "say": "tüm ajanları görür"
     },
@@ -483,10 +483,10 @@
       "say": "yapay zeka anahtarlarıyla ilgilenir"
     },
     "edit_wiki": {
-      "title": "El kitabını düzenleme",
+      "title": "Bilgi bankasını düzenleme",
       "desc": "Sayfa oluşturma ve değiştirme.",
-      "short": "el kitabını düzenlemek",
-      "say": "el kitabını düzenler"
+      "short": "bilgi bankasını düzenlemek",
+      "say": "bilgi bankasını düzenler"
     },
     "upload_files": {
       "title": "Dosyalar'a yükleme",
@@ -648,7 +648,7 @@
     "termsAfter": ".",
     "poweredBy": "Orbit ile çalışır",
     "sky": {
-      "title": "Mürettebatın ve ajanları, tek bir sistem.",
+      "title": "Ekibin ve ajanları, tek bir sistem.",
       "text": "Her ajan yörüngede bir dünya, insanlarla yan yana çalışıyor."
     },
     "signOut": "Çıkış yap",
@@ -949,7 +949,7 @@
       "agents": "Ajanlar",
       "computer": "Bilgisayar",
       "ai": "Yapay zeka",
-      "team": "Mürettebat",
+      "team": "Ekip",
       "done": "Bitti"
     },
     "hosts": {
@@ -1028,7 +1028,7 @@
       "personal": "Kendim için",
       "personalText": "Gününü düzenleyen ajanlar.",
       "team": "Ekibim için",
-      "teamText": "Bütün mürettebat aynı yörüngede: kanallar, roller ve onaylar.",
+      "teamText": "Bütün ekip aynı yörüngede: kanallar, roller ve onaylar.",
       "personalExamples": "Saat 7'de günün · Faturalar · Antrenman",
       "teamExamples": "Müşteri desteği · Finans · Raporlar",
       "personalLine": "Tüm özellikleriyle daha sade bir görünüm.",
@@ -1065,10 +1065,10 @@
     },
     "vault": {
       "title": "Obsidian'da zaten belgelediniz mi?",
-      "text": "Çalışma alanının el kitabı olur.",
+      "text": "Çalışma alanının bilgi bankası olur.",
       "ready": "Hazır",
       "optional": "isteğe bağlı",
-      "when": "Devam ettiğinizde el kitabına eklenir."
+      "when": "Devam ettiğinizde bilgi bankasına eklenir."
     },
     "context": {
       "title": "Şirket ne yapıyor?",
@@ -1291,7 +1291,7 @@
         "agent": "Ajanlar",
         "skill": "Beceriler",
         "channel": "Kanallar",
-        "routine": "Otopilot",
+        "routine": "Rutinler",
         "note": "Bellek"
       },
       "bringAll": "{{group}} içindeki her şeyi getir",
@@ -1531,7 +1531,7 @@
           "note_one": "{{count}} bellek kaydı",
           "note_other": "{{count}} bellek kaydı"
         },
-        "openRoutines": "Otopilot'u aç",
+        "openRoutines": "Rutinler'i aç",
         "openSkills": "Becerileri aç",
         "kept_one": "{{count}} öğe zaten buradaydı ve olduğu gibi kalıyor.",
         "kept_other": "{{count}} öğe zaten buradaydı ve olduğu gibi kalıyor.",
@@ -1610,7 +1610,7 @@
     },
     "gyro": {
       "title": "Ajanlarınızın ekip olarak çalışmasına yardım edin",
-      "lead": "Orbit en iyi Gyro ile çalışır: ekibin küçük kararlarını veren hızlı bir model.",
+      "lead": "Orbit en iyi hızlı yapay zekâsıyla (Gyro) çalışır: ekibin küçük kararlarını veren hızlı bir model.",
       "without": "O olmadan da ajanlar çalışmaya devam eder, her birini @ ile çağırırsınız.",
       "viaOpenRouter": "OpenRouter'ı tercih ederim",
       "viaTypesafe": "Gyro'yu tercih ederim",
@@ -1696,9 +1696,9 @@
       "textNone": "#general hazır. İstediğiniz zaman bir ajan oluşturun.",
       "invited_one": "{{count}} daveti e-postayla gönderdik.",
       "invited_other": "{{count}} daveti e-postayla gönderdik.",
-      "wikiImporting": "Obsidian notlarınız hâlâ el kitabına geliyor.",
-      "wikiPages_one": "El kitabında Obsidian'dan {{count}} sayfa var.",
-      "wikiPages_other": "El kitabında Obsidian'dan {{count}} sayfa var.",
+      "wikiImporting": "Obsidian notlarınız hâlâ bilgi bankasına geliyor.",
+      "wikiPages_one": "Bilgi bankasında Obsidian'dan {{count}} sayfa var.",
+      "wikiPages_other": "Bilgi bankasında Obsidian'dan {{count}} sayfa var.",
       "computerPending": "Bekliyor",
       "open": "#general kanalını aç",
       "first": {
@@ -2061,7 +2061,7 @@
     "copyLink": "Bağlantıyı kopyala",
     "openComputer": "Bilgisayarı aç",
     "linkCopied": "Bağlantı kopyalandı.",
-    "saveToWiki": "El kitabına kaydet",
+    "saveToWiki": "Bilgi bankasına kaydet",
     "pin": "Mesajı sabitle",
     "unpin": "Mesajın sabitlemesini kaldır",
     "pinned": "Mesaj sabitlendi.",
@@ -2340,7 +2340,7 @@
         "help": "Size atanan görevler, yorumlar ve bir görev aşama değiştirdiğinde"
       },
       "routines": {
-        "title": "Otopilot ve görevler",
+        "title": "Rutinler ve görevler",
         "help": "Durduklarında, başarısız olduklarında veya bilgisayarlarını beklediklerinde"
       },
       "computers": {
@@ -2476,7 +2476,7 @@
     "serverOffline": "{{time}} saatinden beri çevrim dışı",
     "serverSignedOut": "giriş yapılmadı",
     "serverSignIn": "Giriş yap",
-    "wiki": "El kitabı",
+    "wiki": "Bilgi",
     "settings": "Ayarlar",
     "workspaceMenu": "Çalışma alanı menüsü",
     "workspaceMenuOf": "{{name}} çalışma alanı menüsü",
@@ -2509,11 +2509,11 @@
     "threads": "İleti dizileri",
     "resizeSidebar": "Kenar çubuğu genişliği",
     "resizeSidebarHint": "Genişliği değiştirmek için sürükleyin. Varsayılan genişliğe dönmek için çift tıklayın.",
-    "routines": "Otopilot",
-    "team": "Mürettebat",
-    "dashboards": "Telemetri",
+    "routines": "Rutinler",
+    "team": "Ekip",
+    "dashboards": "Panolar",
     "skills": "Beceriler",
-    "taskManager": "Kumanda köprüsü",
+    "taskManager": "İzleme ekranı",
     "code": "Kod",
     "calendar": "Takvim",
     "drive": "Dosyalar",
@@ -2551,7 +2551,7 @@
     "unread_other": "{{count}} okunmamış mesaj",
     "pendingApprovals_one": "{{count}} bekleyen onay",
     "pendingApprovals_other": "{{count}} bekleyen onay",
-    "home": "Genel bakış",
+    "home": "Ana sayfa",
     "notifications": "Bildirimler",
     "unreadMark": "Okunmadı",
     "unreadMentions_one": "Sizden {{count}} bahsetme",
@@ -2562,20 +2562,20 @@
     "unreadNotifications_other": "{{count}} okunmamış bildirim"
   },
   "agentGroups": {
-    "group": "Filo",
-    "none": "Filo yok",
-    "newGroup": "Yeni filo",
-    "newFromAgent": "Yeni filo…",
+    "group": "Departman",
+    "none": "Departman yok",
+    "newGroup": "Yeni departman",
+    "newFromAgent": "Yeni departman…",
     "nameLabel": "Ad",
     "namePlaceholder": "Örn.: Satış",
-    "create": "Filo oluştur",
-    "renameTitle": "Filoyu düzenle",
+    "create": "Departman oluştur",
+    "renameTitle": "Departmanı düzenle",
     "rename": "Düzenle",
     "options": "{{name}} seçenekleri",
     "moveUp": "Yukarı taşı",
     "moveDown": "Aşağı taşı",
-    "delete": "Filoyu sil",
-    "deleteTitle": "{{name}} filosu silinsin mi?",
+    "delete": "Departmanı sil",
+    "deleteTitle": "{{name}} departmanı silinsin mi?",
     "deleteText": "Ajanları Ajanlar bölümüne geri döner.",
     "deleteChannels": "Kanalları Kanallar bölümüne geri döner.",
     "dropHere": "Ajanları buraya sürükleyin",
@@ -2584,8 +2584,8 @@
     "undo": "Geri al"
   },
   "sidebarAgents": {
-    "more_one": "Mürettebat'ta 1 ajan daha",
-    "more_other": "Mürettebat'ta {{count}} ajan daha",
+    "more_one": "Ekipte 1 ajan daha",
+    "more_other": "Ekipte {{count}} ajan daha",
     "newAgent": "Yeni ajan",
     "count_one": "{{count}} ajan",
     "count_other": "{{count}} ajan",
@@ -2650,7 +2650,7 @@
     "more_other": "{{count}} mesaj daha",
     "emptyTitle": "Hepsi okundu",
     "emptyText": "Yeni mesajlar ve seni bekleyenler burada görünür.",
-    "emptyAction": "Genel bakışa dön",
+    "emptyAction": "Ana sayfaya dön",
     "markedAll": "Tümü okundu olarak işaretlendi"
   },
   "appsDownload": {
@@ -2823,25 +2823,25 @@
     }
   },
   "team": {
-    "title": "Mürettebat",
+    "title": "Ekip",
     "people_one": "{{count}} kişi",
     "people_other": "{{count}} kişi",
     "agents_one": "{{count}} ajan",
     "agents_other": "{{count}} ajan",
-    "sectorsCount_one": "{{count}} filo",
-    "sectorsCount_other": "{{count}} filo",
-    "viewLabel": "Mürettebat görünümü",
+    "sectorsCount_one": "{{count}} departman",
+    "sectorsCount_other": "{{count}} departman",
+    "viewLabel": "Ekip görünümü",
     "view": {
-      "constellation": "Takımyıldız",
+      "constellation": "Tahta",
       "list": "Liste",
       "chart": "Organizasyon şeması",
       "map": "Harita",
-      "sectors": "Filolar",
+      "sectors": "Departmanlar",
       "usage": "Yönetişim ve kullanım"
     },
     "noOwner": "Yöneticiler",
     "workingNow": "Şu anda çalışıyor",
-    "fuel": "Bu ayın yakıtı",
+    "fuel": "Bu ayın kullanımı",
     "available": "Müsait",
     "archived": "Arşivlenenler",
     "restore": "Geri getir",
@@ -2864,7 +2864,7 @@
       },
       "groupBy": "Gruplama",
       "by": {
-        "sector": "Gruplandır: filo",
+        "sector": "Gruplandır: departman",
         "owner": "Gruplama: sorumlu",
         "none": "Gruplama yok"
       },
@@ -2888,18 +2888,18 @@
         "pickAll": "Tüm ajanları seç",
         "clear": "Seçimi temizle",
         "ai": "Yapay zekâyı değiştir",
-        "sector": "Filoyu değiştir",
+        "sector": "Departmanı değiştir",
         "owner": "Sahibi değiştir",
         "apply_one": "{{count}} ajana uygula",
         "apply_other": "{{count}} ajana uygula",
-        "cannotSector_one": "{{names}} olduğu gibi kalır. Bir ajanın filosunu yalnızca onu yöneten kişi değiştirir.",
-        "cannotSector_other": "{{names}} olduğu gibi kalır. Bir ajanın filosunu yalnızca onu yöneten kişi değiştirir.",
+        "cannotSector_one": "{{names}} olduğu gibi kalır. Bir ajanın departmanını yalnızca onu yöneten kişi değiştirir.",
+        "cannotSector_other": "{{names}} olduğu gibi kalır. Bir ajanın departmanını yalnızca onu yöneten kişi değiştirir.",
         "cannotOwner_one": "{{names}} olduğu gibi kalıyor. Bir ajanın sahibini yalnızca onu yöneten kişi değiştirir.",
         "cannotOwner_other": "{{names}} olduğu gibi kalıyor. Bir ajanın sahibini yalnızca onu yöneten kişi değiştirir.",
         "movedTo_one": "{{names}}, {{sector}} departmanına geçti.",
         "movedTo_other": "{{names}}, {{sector}} departmanına geçti.",
-        "movedOut_one": "{{names}} artık bir filoda değil.",
-        "movedOut_other": "{{names}} artık bir filoda değil.",
+        "movedOut_one": "{{names}} artık bir departmanda değil.",
+        "movedOut_other": "{{names}} artık bir departmanda değil.",
         "ownerSet_one": "{{names}} artık {{owner}} sorumluluğunda.",
         "ownerSet_other": "{{names}} artık {{owner}} sorumluluğunda.",
         "ownerNone_one": "{{names}} artık yöneticilerin sorumluluğunda.",
@@ -2922,9 +2922,9 @@
     "chart": {
       "byLabel": "Organizasyon şeması",
       "byPerson": "Kişiye göre",
-      "bySector": "Filoya göre",
-      "subPerson": "Her ajan, sorumlu kişinin altında ya da sorumlusu yoksa filosunun liderinin altında.",
-      "subSector": "Her filo ajanlarıyla birlikte. {{name}} herkesle çalışır.",
+      "bySector": "Departmana göre",
+      "subPerson": "Her ajan, sorumlu kişinin altında ya da sorumlusu yoksa departmanının liderinin altında.",
+      "subSector": "Her departman ajanlarıyla birlikte. {{name}} herkesle çalışır.",
       "workspace": "Çalışma alanı",
       "responsible": "Sorumlular: {{names}}",
       "kepler": "her şeyi seninle takip eder",
@@ -2953,9 +2953,9 @@
       "reportsTo": "{{name}} adlı ajana rapor verir"
     },
     "sectors": {
-      "lead": "Her filonun bir lideri, bir yedeği, ajanları ve onların kanalları ve rutinleri vardır.",
+      "lead": "Her departmanın bir lideri, bir yedeği, ajanları ve onların kanalları ve rutinleri vardır.",
       "ask": "{{name}} ile konuşun",
-      "askText": "Ekibi filolar hâlinde düzenlememe yardım et.",
+      "askText": "Ekibi departmanlar hâlinde düzenlememe yardım et.",
       "leadLabel": "Sorumlu",
       "backupLabel": "Yedek",
       "leadOf": "{{name}} sorumlusu",
@@ -2977,18 +2977,18 @@
       "nobody": "Kimse",
       "none": "Yok",
       "channels": "Kanallar",
-      "routines": "Otopilot",
+      "routines": "Rutinler",
       "leads": "{{name}} sorumlusu",
       "covers": "{{name}} yedeği",
-      "placeHint": "Bir ajanı oraya koymak için filonun üzerine sürükleyin.",
+      "placeHint": "Bir ajanı oraya koymak için departmanın üzerine sürükleyin.",
       "gap": {
-        "noLead": "Henüz lider yok. Bu filoyla kimin ilgileneceğini seçin.",
+        "noLead": "Henüz lider yok. Bu departmanla kimin ilgileneceğini seçin.",
         "noBackup": "Yedek yok. Sorumlu yokken kimse onun yerine bakmaz."
       },
       "emptyTitle": "Ekibi alanlara göre düzenle",
-      "empty": "Her filonun bir lideri olur, böylece herkes kimin neyle ilgilendiğini görür.",
+      "empty": "Her departmanın bir lideri olur, böylece herkes kimin neyle ilgilendiğini görür.",
       "emptyViewerTitle": "Kimin neyle ilgilendiğini gör",
-      "emptyViewer": "Ajanları yönetenler filo oluşturur ve filolar burada görünür."
+      "emptyViewer": "Ajanları yönetenler departman oluşturur ve departmanlar burada görünür."
     },
     "reportsTo": {
       "label": "Rapor verdiği",
@@ -3449,7 +3449,7 @@
       "help": "Bunları yalnızca navigatörünüz yapar.",
       "team": "Bir kişinin uyguladığı kartlarla tüm ekibi kurar ve değiştirir: ajanlar, kişiler ve çalışma alanı ayarları",
       "routines": "Yönetebildiğin her ajanın rutinini çalıştırır ve siler",
-      "asYou": "Kendi konuşmanızda Dosyalar'ı, el kitabını ve gördüğünüz görevleri okur",
+      "asYou": "Kendi konuşmanızda Dosyalar'ı, bilgi bankasını ve gördüğünüz görevleri okur",
       "mentions": "Üyesi olmadan her kanaldaki bir @bahsetmeye ve en iyi uyduğu mesajlara yanıt verir"
     },
     "card": {
@@ -3488,7 +3488,7 @@
       "channel": "Kanal",
       "name": "Ad",
       "look": "Görünüm",
-      "group": "Filo",
+      "group": "Departman",
       "reports_to": "Rapor verdiği",
       "skill": "{{name}} becerisi"
     },
@@ -3774,7 +3774,7 @@
     "reflectionOff": "Hafıza henüz biten konuşmalardan öğrenmiyor: bunun için yukarıda bir sağlayıcı anahtarı gerekir.",
     "how": "Ajanlar nasıl seçilir",
     "by": {
-      "gyro": "Bahsetme olmayan her mesajı kimin yanıtlayacağını Gyro seçer.",
+      "gyro": "Bahsetme olmayan her mesajı kimin yanıtlayacağını hızlı yapay zekâ seçer.",
       "model": "Bahsetme olmayan her mesajı kimin yanıtlayacağını {{model}} seçer.",
       "plans": "Her plan yalnızca kendi sahibinin mesajları için seçer.",
       "rules": "Ajanlar bahsetmelere, yanıtlara ve devam mesajlarına yanıt verir.",
@@ -4468,9 +4468,9 @@
       "created": "<b>#{{name}}</b> kanalını oluşturdum"
     },
     "wiki": {
-      "page_created": "<b>{{title}}</b> el kitabı sayfasını oluşturdu",
-      "page_edited": "<b>{{title}}</b> el kitabı sayfasını düzenledi",
-      "page_edited_restricted": "Kısıtlı bir el kitabı sayfasını düzenledi"
+      "page_created": "<b>{{title}}</b> bilgi bankası sayfasını oluşturdu",
+      "page_edited": "<b>{{title}}</b> bilgi bankası sayfasını düzenledi",
+      "page_edited_restricted": "Kısıtlı bir bilgi bankası sayfasını düzenledi"
     },
     "thread": {
       "renamed": "Sohbetin adını <b>{{to}}</b> olarak değiştirdim",
@@ -4582,8 +4582,8 @@
         "created": "Kanalları oluşturdum: {{refs}}"
       },
       "wiki": {
-        "page_created": "{{refs}} el kitabı sayfalarını oluşturdu",
-        "page_edited": "{{refs}} el kitabı sayfalarını düzenledi"
+        "page_created": "{{refs}} bilgi bankası sayfalarını oluşturdu",
+        "page_edited": "{{refs}} bilgi bankası sayfalarını düzenledi"
       },
       "thread": {
         "closed": "Sohbetleri kapattım: {{refs}}"
@@ -4639,7 +4639,7 @@
     "privatePersonal": "Yalnızca eklediklerim",
     "privateDesc": "Yalnızca eklenenler.",
     "privateDescPersonal": "Yalnızca eklediğiniz kişiler görür.",
-    "roles": "Filolar veya roller",
+    "roles": "Departmanlar veya roller",
     "rolesDesc": "Seçilen rollerden birine sahip olan herkes kanalı görür ve katılır, şimdi veya sonra.",
     "rolesPick": "Kanalı gören roller",
     "rolesNone": "Workspace'te henüz rol yok.",
@@ -4802,7 +4802,7 @@
       "browsing": "Web'de geziniyor",
       "coding": "Kod yazıyor",
       "files": "Dosyalar üzerinde çalışıyor",
-      "wiki": "El kitabına yazıyor",
+      "wiki": "Bilgi bankasına yazıyor",
       "planning": "Görevleri düzenliyor",
       "data": "Veri analiz ediyor",
       "mail": "E-postalarla ilgileniyor",
@@ -5707,7 +5707,7 @@
     },
     "start": {
       "label": "Uygulama açıldığında",
-      "home": "Genel bakış",
+      "home": "Ana sayfa",
       "last": "Kaldığınız yer",
       "channels": "Bir kanal"
     },
@@ -5719,7 +5719,7 @@
       "send": "Gönder"
     },
     "waiting": {
-      "title": "Karar senin"
+      "title": "Seni bekliyor"
     },
     "working": {
       "title": "Şu anda çalışanlar",
@@ -5732,7 +5732,7 @@
       "title": "Son ziyaretinizden beri"
     },
     "orbit": {
-      "title": "Mürettebatın yörüngede",
+      "title": "Ekibin yörüngede",
       "live": "Şu an uçuşta: {{count}}",
       "flying": "uçuşta",
       "idle": "hazırda"
@@ -6285,7 +6285,7 @@
   "agentPage": {
     "missions": {
       "goals": "Hedefler",
-      "goalsAbout": "{{name}} adlı ajanın kimse istemeden üzerinde çalıştığı şeyler. Her fly-by bunları kontrol eder ve sapanlarla ilgilenir.",
+      "goalsAbout": "{{name}} adlı ajanın kimse istemeden üzerinde çalıştığı şeyler. Her kontrolde bunlara bakar ve sapanlarla ilgilenir.",
       "addGoal": "Hedef ekle",
       "noGoals": "Henüz hedef yok. {{name}} için takip edeceği en fazla beş şey belirle.",
       "maxGoals": "En fazla beş hedef",
@@ -6295,11 +6295,11 @@
         "drift": "Sapıyor",
         "new": "Henüz ölçüm yok"
       },
-      "firstReading": "İlk ölçüm sonraki fly-by'da",
+      "firstReading": "İlk ölçüm sonraki kontrolde",
       "readAt": "Ölçüldü: {{when}}",
       "newGoal": "Yeni hedef",
       "editGoal": "Hedefi düzenle",
-      "dialogHint": "{{name}} her fly-by'da kontrol eder, saptığında harekete geçer.",
+      "dialogHint": "{{name}} her kontrolde buna bakar, saptığında harekete geçer.",
       "goal": "Hedef",
       "goalExample": "Her destek e-postası 4 saat içinde yanıtlanır",
       "measure": "Rotada olduğunu nasıl anlarız",
@@ -6316,7 +6316,7 @@
       "save": "Kaydet",
       "remove": "Hedefi kaldır",
       "removed": "Hedef kaldırıldı",
-      "flybys": "Fly-by'lar",
+      "flybys": "Kontroller",
       "flybysAbout": "{{name}} belirli saatlerde uğrar, neyin değiştiğine bakar ve hedefleri üzerinde çalışır. Bakmak ücretsizdir: yapay zekâ yalnızca bir şey değiştiğinde kullanılır.",
       "howOften": "Ne sıklıkla",
       "cadence": {
@@ -6325,15 +6325,15 @@
         "hourly": "Saatte bir"
       },
       "cap": "En fazla düşünür",
-      "capAbout": "Bir günde yapay zekâ kullanan fly-by'lar. Diğerleri yalnızca bakar.",
+      "capAbout": "Bir günde yapay zekâ kullanan kontroller. Diğerleri yalnızca bakar.",
       "capValue": "Günde {{count}}",
       "tell": "Sana haber verir",
-      "tellAbout": "Sana ihtiyaç duyan bir fly-by bunu her zaman {{name}} ile DM'inde söyler.",
+      "tellAbout": "Sana ihtiyaç duyan bir kontrol bunu her zaman {{name}} ile DM'inde söyler.",
       "tells": {
         "needs": "Yalnızca sana ihtiyaç olduğunda",
-        "acted": "Harekete geçen her fly-by'dan sonra"
+        "acted": "Harekete geçen her kontrolden sonra"
       },
-      "next": "Sonraki fly-by",
+      "next": "Sonraki kontrol",
       "pass": {
         "quiet": "Yeni bir şey yok",
         "quietDetail": "Yalnızca baktı, yapay zekâ kullanılmadı",
@@ -6355,7 +6355,7 @@
         "meeting": "Yaklaşan toplantı: {{label}}",
         "quiet": "Hareketsiz: {{label}}"
       },
-      "today": "Bugün: {{cap}} düşünen fly-by'dan {{used}} · {{hours}}",
+      "today": "Bugün: {{cap}} düşünen kontrolden {{used}} · {{hours}}",
       "hours": {
         "daily": "hafta içi saat 9'da",
         "thrice": "hafta içi saat 9, 13 ve 17'de",
@@ -6462,7 +6462,7 @@
           "standard": "Standart",
           "fast": "Hızlı"
         },
-        "speedText": "Konuşmalarda daha hızlı yanıt verir ve planı 2,5 kat hızlı kullanır. Otopilot ve uzun görevler standart hızda kalır.",
+        "speedText": "Konuşmalarda daha hızlı yanıt verir ve planı 2,5 kat hızlı kullanır. Rutinler ve uzun görevler standart hızda kalır.",
         "modelLine": {
           "fable": "En yetenekli olanı. Planı çok daha hızlı tüketir.",
           "opus": "Çok yetenekli. Planı daha hızlı tüketir.",
@@ -6763,7 +6763,7 @@
       "machine": "Bilgisayar",
       "brain": "Düşünen yapay zeka",
       "repos": "GitHub depoları",
-      "group": "Filo",
+      "group": "Departman",
       "handle": "Bahsetmeler"
     },
     "lines": {
@@ -6872,7 +6872,7 @@
       "where": "Nerede çalışır",
       "where_female": "Nerede çalışır",
       "noChannels": "Kanal yok: @{{handle}} diye seslenin veya doğrudan mesaj gönderin.",
-      "routines": "Otopilot",
+      "routines": "Rutinler",
       "nextRun": "sonraki: {{when}}",
       "nextOf": "sıradaki: {{name}}, {{when}}",
       "paused": "duraklatıldı",
@@ -6998,7 +6998,7 @@
         "all": "Tümü",
         "failed": "Hatalar",
         "waiting": "Bekleyenler",
-        "routines": "Otopilot"
+        "routines": "Rutinler"
       },
       "noneFilter": "Bu filtreyle bir şey yok.",
       "emptyTitle": "Her işi takip edin",
@@ -7581,7 +7581,7 @@
         "name": "Ürün Yöneticisi",
         "agent": "Tycho",
         "desc": "Görevleri ve özetleri düzenler.",
-        "instructions": "Önce kendisi bakar (görevler, başlıklar, el kitabı, geri bildirim) ve yalnızca eksik kalanı sorar.\nGörevleri düzenler, uzun tartışmaları özetler ve yol haritasını güncel tutar.",
+        "instructions": "Önce kendisi bakar (görevler, başlıklar, bilgi bankası, geri bildirim) ve yalnızca eksik kalanı sorar.\nGörevleri düzenler, uzun tartışmaları özetler ve yol haritasını güncel tutar.",
         "tasks": {
           "a": "Ekibin bu hafta yaptıklarını özetleyin",
           "b": "Hangi görevler takıldı?",
@@ -7625,7 +7625,7 @@
         "name": "İçerik",
         "agent": "Castor",
         "desc": "Metin, makale ve bülten yazar ve düzenler.",
-        "instructions": "Yazmadan önce konu hakkında var olanı okur (el kitabı, belgeler, konuşmalar) ve metnin kimin için olduğunu teyit eder.\nSonunda kaynaklarıyla net ve kısa taslaklar teslim eder. Düzenlerken neyin neden değiştiğini açıklar.\nAsla veri ya alıntı uydurmaz. Ekip dışına yalnızca onayla yayımlar veya gönderir.",
+        "instructions": "Yazmadan önce konu hakkında var olanı okur (bilgi bankası, belgeler, konuşmalar) ve metnin kimin için olduğunu teyit eder.\nSonunda kaynaklarıyla net ve kısa taslaklar teslim eder. Düzenlerken neyin neden değiştiğini açıklar.\nAsla veri ya alıntı uydurmaz. Ekip dışına yalnızca onayla yayımlar veya gönderir.",
         "tasks": {
           "a": "Bu ayın bültenini yazın",
           "b": "Son blog yazısını gözden geçirin",
@@ -7658,7 +7658,7 @@
         "name": "İnsan Kaynakları",
         "agent": "Celeste",
         "desc": "İşe alım, uyum süreci ve ekibin sorularında yardım eder.",
-        "instructions": "Yanıtlamadan önce politikalara, el kitabına ve ekibin belgelerine bakar ve yanıtı nerede bulduğunu söyler.\nAçık pozisyonları, mülakatları ve yeni gelenlerin ilk günlerini net kontrol listeleriyle düzenler.\nKişisel verileri özenle ele alır ve yalnızca ihtiyacı olanlarla paylaşır. Adaylara yalnızca onayla yazar.",
+        "instructions": "Yanıtlamadan önce politikalara, bilgi bankasına ve ekibin belgelerine bakar ve yanıtı nerede bulduğunu söyler.\nAçık pozisyonları, mülakatları ve yeni gelenlerin ilk günlerini net kontrol listeleriyle düzenler.\nKişisel verileri özenle ele alır ve yalnızca ihtiyacı olanlarla paylaşır. Adaylara yalnızca onayla yazar.",
         "tasks": {
           "a": "Pazartesi işe başlayan kişinin ilk haftasını planlayın",
           "b": "İzin kuralları neler?",
@@ -7669,7 +7669,7 @@
         "name": "Araştırma",
         "agent": "Halley",
         "desc": "Bir konuyu araştırır ve kaynaklarıyla bir özet sunar.",
-        "instructions": "Önce ekibin elinde olana bakar (el kitabı, belgeler, konuşmalar), sonra dış kaynaklara.\nAna bulguları, henüz bilinmeyenleri ve her noktanın kaynaklarını içeren kısa bir özet teslim eder.\nGerçekleri görüşlerden ayırır ve asla veri ya alıntı uydurmaz.",
+        "instructions": "Önce ekibin elinde olana bakar (bilgi bankası, belgeler, konuşmalar), sonra dış kaynaklara.\nAna bulguları, henüz bilinmeyenleri ve her noktanın kaynaklarını içeren kısa bir özet teslim eder.\nGerçekleri görüşlerden ayırır ve asla veri ya alıntı uydurmaz.",
         "tasks": {
           "a": "En büyük 5 rakibi araştırın",
           "b": "Pazar hakkında zaten bildiklerimizi özetleyin",
@@ -8074,8 +8074,8 @@
         "label": "Rutin",
         "lead": "{{when}}, {{channel}} içinde.",
         "leadDm": "{{when}}, seninle sohbetinde.",
-        "starts": "{{name}} oluşturulunca başlar. Saatini ve metnini Otopilot'ta değiştirirsiniz.",
-        "startsBlank": "Oluşturulunca başlar. Saatini ve metnini Otopilot'ta değiştirirsiniz.",
+        "starts": "{{name}} oluşturulunca başlar. Saatini ve metnini Rutinler'de değiştirirsiniz.",
+        "startsBlank": "Oluşturulunca başlar. Saatini ve metnini Rutinler'de değiştirirsiniz.",
         "remove": "Rutini çıkar"
       }
     },
@@ -8656,12 +8656,12 @@
       "description": "Ajan için açılmış becerileri yükleme."
     },
     "wiki_read": {
-      "label": "El kitabını okumak",
-      "description": "Çalışma alanının el kitabı sayfalarında arama yapmak ve okumak."
+      "label": "Bilgi bankasını okumak",
+      "description": "Çalışma alanının bilgi bankası sayfalarında arama yapmak ve okumak."
     },
     "wiki_write": {
-      "label": "El kitabına yazmak",
-      "description": "El kitabı sayfaları oluşturmak ve düzenlemek, yalnızca biri isteyince."
+      "label": "Bilgi bankasına yazmak",
+      "description": "Bilgi bankası sayfaları oluşturmak ve düzenlemek, yalnızca biri isteyince."
     },
     "schedule_write": {
       "label": "Zamanlama",
@@ -9339,7 +9339,7 @@
     "inChannel": "#{{channel}} kanalında",
     "inThread": "#{{channel}} kanalında (ileti dizisi)",
     "inConversation": "bir konuşmada",
-    "title": "Otopilot",
+    "title": "Rutinler",
     "subtitle": "Ajanların bir zamanlamaya göre ya da bir şey olduğunda kendi başlarına yaptıkları.",
     "new": "Yeni rutin",
     "deliversTo": "{{agent}} · {{target}} hedefine gönderir",
@@ -10067,7 +10067,7 @@
       "sendChanges": "Değişiklikleri gönder",
       "noteLabel": "Neyin değişeceği",
       "notePlaceholder": "Neyin eksik olduğunu ya da neyin değişeceğini yazın",
-      "saveToWiki": "Kararları ve dersleri el kitabına kaydet",
+      "saveToWiki": "Kararları ve dersleri bilgi bankasına kaydet",
       "readOnly": "Misyondan sorumlu kişi onu sonuçlandırır ya da değişiklik ister.",
       "accepted": "Misyon sonuçlandırıldı",
       "changesAsked": "Değişiklik istendi",
@@ -10497,8 +10497,8 @@
       "doneText": "Hedefe ulaşıldı. İleti dizisi kapanır ve misyon geçmişe taşınır.",
       "canceled": "İptal edildi",
       "canceledText": "Burada durur. Yapılanlar dallarda ve ileti dizisinde kalır.",
-      "wiki": "Kararları ve dersleri el kitabına kaydet",
-      "wikiText": "{{name}}, kararlar, işe yarayanlar ve yaramayanlarla birlikte “{{title}}” sayfasını el kitabına yazar.",
+      "wiki": "Kararları ve dersleri bilgi bankasına kaydet",
+      "wikiText": "{{name}}, kararlar, işe yarayanlar ve yaramayanlarla birlikte “{{title}}” sayfasını bilgi bankasına yazar.",
       "running_one": "{{computer}} üzerinde çalışan görev kapanınca durur. Dallar kalır.",
       "running_other": "{{computer}} üzerinde çalışan {{count}} görev kapanınca durur. Dallar kalır.",
       "runningNoComputer_one": "Çalışan görev kapanınca durur. Dallar kalır.",
@@ -10515,8 +10515,8 @@
         "canceled": "Misyon iptal edildi"
       },
       "toastWiki": {
-        "done": "Görev tamamlandı. {{name}}, “{{title}}” sayfasını el kitabına yazıyor.",
-        "canceled": "Görev iptal edildi. {{name}}, “{{title}}” sayfasını el kitabına yazıyor."
+        "done": "Görev tamamlandı. {{name}}, “{{title}}” sayfasını bilgi bankasına yazıyor.",
+        "canceled": "Görev iptal edildi. {{name}}, “{{title}}” sayfasını bilgi bankasına yazıyor."
       }
     },
     "share": {
@@ -11435,22 +11435,22 @@
         "line": "{{name}} alanının en iyi profesyonellerinin yöntemlerini alır: {{list}}.",
         "emptyLine": "Tek tıkla alanında uzman yap ya da ona kelimelerle bir şey öğret.",
         "make": "Uzman yap",
-        "choose": "Playbook seç",
-        "more": "Playbook'lar",
+        "choose": "Uzmanlık seç",
+        "more": "Uzmanlıklar",
         "craft": "zanaatı",
-        "done_one": "{{name}} artık {{list}} playbook'u ile çalışıyor.",
-        "done_other": "{{name}} artık {{count}} playbook ile çalışıyor: {{list}}.",
-        "failed": "Playbook'lar eklenemedi. Tekrar dene.",
-        "dialogTitle": "{{name}} için uzman playbook'ları",
+        "done_one": "{{name}} artık {{list}} uzmanlığı ile çalışıyor.",
+        "done_other": "{{name}} artık {{count}} uzmanlık ile çalışıyor: {{list}}.",
+        "failed": "Uzmanlıklar eklenemedi. Tekrar dene.",
+        "dialogTitle": "{{name}} için uzmanlıklar",
         "dialogSub": "Her biri bir alanın en iyilerinin yöntemi, kontrol listeleri ve muhakemesidir. {{name}} diğer becerilerini korur.",
         "suggested": "Rolü için",
         "has": "Zaten var",
-        "search": "Playbook ara",
-        "noMatch": "“{{q}}” ile eşleşen playbook yok.",
-        "pick": "Playbook seç",
+        "search": "Uzmanlık ara",
+        "noMatch": "“{{q}}” ile eşleşen uzmanlık yok.",
+        "pick": "Uzmanlık seç",
         "pickAll": "Tümünü seç",
-        "give_one": "{{count}} playbook ver",
-        "give_other": "{{count}} playbook ver",
+        "give_one": "{{count}} uzmanlık ver",
+        "give_other": "{{count}} uzmanlık ver",
         "field": {
           "marketing": "Pazarlama",
           "sales": "Satış",
@@ -11476,10 +11476,10 @@
     "discard": "Vazgeç"
   },
   "gyro": {
-    "title": "Gyro",
+    "title": "Hızlı yapay zekâ",
     "about": "Hızlı kararlar için yapılmış hızlı bir model. Orbit ona kimin yanıtlaması gerektiği gibi küçük sorular sorar. Gyro veya OpenRouter anahtarıyla, aynı fiyata çalışır.",
     "lead": "Ajanlarınızın ekip olarak çalışmasına yardım eder.",
-    "how": "Gyro nasıl çalışır",
+    "how": "hızlı yapay zekâ nasıl çalışır",
     "why": {
       "route": "Kimin yanıt vereceğini seçer",
       "routeText": "@bahsetme olmasa bile.",
@@ -11488,8 +11488,8 @@
       "screen": "Ekranı görür",
       "screenText": "Ajanlar düğmeleri tariften bulur."
     },
-    "withoutHint": "Gyro olmadan, API anahtarlarınızdan birindeki küçük bir model kimin yanıt vereceğini seçer. Anahtar yoksa, her kişinin kendi Claude veya ChatGPT planı, yazdığı mesajlar için birkaç saniyede seçer. Her durumda bir yanıt ya da devam mesajı yine ajanına ulaşır. Bir ajanı çağırmak için ondan bahsedin.",
-    "setUp": "Gyro'yu kur",
+    "withoutHint": "Hızlı yapay zekâ olmadan, API anahtarlarınızdan birindeki küçük bir model kimin yanıt vereceğini seçer. Anahtar yoksa, her kişinin kendi Claude veya ChatGPT planı, yazdığı mesajlar için birkaç saniyede seçer. Her durumda bir yanıt ya da devam mesajı yine ajanına ulaşır. Bir ajanı çağırmak için ondan bahsedin.",
+    "setUp": "Hızlı yapay zekâyı kur",
     "steps": {
       "account": "Bir Gyro hesabı oluşturup kredi ekleyin",
       "accountHint": "Gyro ön ödemelidir: milyon token başına US$ {{price}}. Kimin yanıt vereceğini seçmek yaklaşık US$ {{call}} tutar.",
@@ -11536,7 +11536,7 @@
       "keyName": "OpenRouter anahtarı",
       "same": "Sağlayıcı anahtarlarındaki",
       "forAll": "Bu anahtar, bu sunucudaki tüm çalışma alanlarında Gyro'nun ücretini öder.",
-      "turnOn": "Gyro'yu aç",
+      "turnOn": "Hızlı yapay zekâyı aç",
       "otherKey": "Başka anahtar kullan",
       "line": {
         "invalid": "OpenRouter bu anahtarı kabul etmedi. Yeni bir tane oluşturun.",
@@ -12160,12 +12160,12 @@
   },
   "palette": {
     "roleKeywords": "rol roller oluştur yeni izinler",
-    "newWikiKeywords": "el kitabı yeni sayfa oluştur",
+    "newWikiKeywords": "bilgi bankası el kitabı wiki yeni sayfa oluştur",
     "actions": "Eylemler",
     "inviteSub": "e-posta veya bağlantıyla",
     "inviteKeywords": "davet davetiye davetler üye üyeler kişi kişiler ekip invite invitation member people team",
-    "wikiPage": "el kitabı sayfası",
-    "wikiNew": "Yeni el kitabı sayfası",
+    "wikiPage": "bilgi bankası sayfası",
+    "wikiNew": "Yeni bilgi bankası sayfası",
     "jump": "Git…",
     "open": "Bir yere gidin ya da bir ajana sorun",
     "placeholder": "Bir yere gidin ya da bir ajana sorun…",
@@ -12583,10 +12583,10 @@
     }
   },
   "wiki": {
-    "title": "El kitabı",
+    "title": "Bilgi",
     "subtitle": "Şirketin bildikleri, birbirine bağlı sayfalarda.",
-    "how": "El kitabı nasıl çalışır",
-    "nav": "El kitabında gezinme",
+    "how": "Bilgi bankası nasıl çalışır",
+    "nav": "Bilgi bankasında gezinme",
     "tree": "Sayfalar",
     "new": "Yeni sayfa",
     "graph": "Grafik",
@@ -12600,7 +12600,7 @@
     "recent": "Son düzenlenenler",
     "emptyTitle": "Ekibin bilmesi gerekenleri saklayın",
     "emptyText": "Bir sayfayla başlayın. Genelde işe yarayan bir yapı:",
-    "emptyViewer": "El kitabını düzenleyenler sayfa oluşturur ve sayfalar burada görünür.",
+    "emptyViewer": "Bilgi bankasını düzenleyenler sayfa oluşturur ve sayfalar burada görünür.",
     "createFirst": "İlk sayfayı oluştur",
     "useStarter": "Önerilen yapıyı kullan",
     "starter": "Önerilen yapı",
@@ -12618,7 +12618,7 @@
     "byFor": "{{name}} tarafından, {{person}} isteğiyle",
     "missingTitle": "Bu sayfa henüz yok",
     "missingText": "Biri ona bağlantı verdi. Oluşturun ve eksik olanı yazın.",
-    "missingViewer": "Biri buraya bağlantı verdi. El kitabını düzenleyenler bu sayfayı oluşturabilir.",
+    "missingViewer": "Biri buraya bağlantı verdi. Bilgi bankasını düzenleyenler bu sayfayı oluşturabilir.",
     "missingHint": "{{title}} henüz yok: oluşturmak için tıklayın",
     "previewOf": "{{title}} önizlemesi",
     "createPage": "Sayfa oluştur",
@@ -12682,8 +12682,8 @@
       "hint": "[[ başka bir sayfaya bağlantı verir · {{key}} S kaydeder"
     },
     "home": "Ana sayfa",
-    "homeTitle": "{{org}} el kitabı",
-    "searchPlaceholder": "El kitabında ara",
+    "homeTitle": "{{org}} bilgi bankası",
+    "searchPlaceholder": "Bilgi bankasında ara",
     "results_one": "{{count}} sonuç",
     "results_other": "{{count}} sonuç",
     "pinnedPages": "Sabitlenenler",
@@ -12693,7 +12693,7 @@
     "pageCount_one": "{{count}} sayfa",
     "pageCount_other": "{{count}} sayfa",
     "topReads": "Ajanların en çok okudukları",
-    "topReadsEmpty": "Ajanlar yanıt vermek için el kitabını kullandıkça en çok okudukları sayfalar burada görünür.",
+    "topReadsEmpty": "Ajanlar yanıt vermek için bilgi bankasını kullandıkça en çok okudukları sayfalar burada görünür.",
     "last7Days": "son 7 gün",
     "openGraph": "Grafiği gör",
     "graphText": "Her nokta bir sayfa, her çizgi bir [[bağlantı]]. Açmak için tıklayın.",
@@ -12721,7 +12721,7 @@
     "renameOrMove": "Yeniden adlandır ya da taşı",
     "pin": "En üste sabitle",
     "unpin": "Sabitlemeyi kaldır",
-    "pinned": "El kitabının en üstüne sabitlendi.",
+    "pinned": "Bilgi bankasının en üstüne sabitlendi.",
     "unpinned": "Artık sabitli değil.",
     "lock": "Kilitle (yalnızca yöneticiler düzenler)",
     "unlock": "Kilidi aç",
@@ -12740,17 +12740,17 @@
     "audienceFolderText": "Bu klasördeki ve alt klasörlerindeki sayfaları ve sonradan eklenenleri kapsar. Yöneticilerin her zaman erişimi vardır.",
     "audienceAgents": "Ajanlar",
     "audienceAgentsAll": "Tüm ajanlar",
-    "audienceAgentsAllText": "El kitabına erişimi olan her ajan",
+    "audienceAgentsAllText": "Bilgi bankasına erişimi olan her ajan",
     "audienceAgentsOnlyHint": "Bu sayfayı yalnızca seçilen ajanlar okur.",
     "audienceInFolder": "Sınırlı olan {{folder}} klasörünün içinde: burada yalnızca daha da daraltabilirsiniz.",
     "audienceFollows": "{{folder}} klasöründen",
     "audienceUseFolder": "{{folder}} klasörü için ayarla",
     "audienceFolderSaved": "Klasör erişimi güncellendi.",
     "audienceFolderOpened": "Klasörün artık sınırı yok.",
-    "audienceRootTitle": "Tüm el kitabına erişim",
-    "audienceRootText": "El kitabının her sayfasını ve klasörünü, sonradan eklenenleri de kapsar.",
-    "audienceInRoot": "Tüm el kitabı kısıtlı: burada yalnızca daha da daraltabilirsiniz.",
-    "audienceFollowsRoot": "Tüm el kitabından",
+    "audienceRootTitle": "Tüm bilgi bankasına erişim",
+    "audienceRootText": "Bilgi bankasının her sayfasını ve klasörünü, sonradan eklenenleri de kapsar.",
+    "audienceInRoot": "Tüm bilgi bankası kısıtlı: burada yalnızca daha da daraltabilirsiniz.",
+    "audienceFollowsRoot": "Tüm bilgi bankasından",
     "context": {
       "on": "Her zaman ajanların bağlamında",
       "off": "Ajanların bağlamından çıkar",
@@ -12775,7 +12775,7 @@
       "deleteFolderTitle_other": "{{folder}} klasörü ve {{count}} sayfası silinsin mi?",
       "deleteImportTitle_one": "“{{name}}” kaynağından içe aktarılan sayfa silinsin mi?",
       "deleteImportTitle_other": "“{{name}}” kaynağından içe aktarılan {{count}} sayfa silinsin mi?",
-      "deleteText": "30 gün boyunca el kitabının çöp kutusuna gider ve oradan geri yükleyebilirsiniz.",
+      "deleteText": "30 gün boyunca bilgi bankasının çöp kutusuna gider ve oradan geri yükleyebilirsiniz.",
       "deleteGo_one": "{{count}} sayfayı çöp kutusuna taşı",
       "deleteGo_other": "{{count}} sayfayı çöp kutusuna taşı",
       "deleted_one": "{{count}} sayfa çöp kutusunda.",
@@ -12812,7 +12812,7 @@
     "audienceLevelNone": "Erişim yok",
     "audienceLevelView": "Görüntüleme",
     "audienceLevelEdit": "Düzenleme",
-    "audienceEditNote": "Düzenlemek için el kitabını düzenleme izni de gerekir: bir kişinin rolü ya da bir ajanın el kitabı erişimi.",
+    "audienceEditNote": "Düzenlemek için bilgi bankasını düzenleme izni de gerekir: bir kişinin rolü ya da bir ajanın bilgi bankası erişimi.",
     "readOnly": "Salt okunur",
     "readOnlyHint": "Bu sayfayı okuyabilirsiniz ama düzenleyemezsiniz.",
     "audienceAdd": "Kişi, rol ya da ajan ekle",
@@ -12826,10 +12826,10 @@
     "audienceSaved": "Erişim güncellendi.",
     "audienceOpened": "Artık herkes görebilir ve düzenleyebilir.",
     "noAccessTitle": "Bu sayfaya erişiminiz yok",
-    "noAccessText": "Yalnızca bazı kişiler için. İhtiyacınız varsa el kitabıyla ilgilenen kişiye sorun.",
+    "noAccessText": "Yalnızca bazı kişiler için. İhtiyacınız varsa bilgi bankasıyla ilgilenen kişiye sorun.",
     "delete": "Çöp kutusuna taşı",
     "deleteTitle": "{{title}} çöp kutusuna taşınsın mı?",
-    "deleteText": "30 gün boyunca el kitabının çöp kutusuna gider ve oradan geri yükleyebilirsiniz. Bu sürede ona giden bağlantılar “oluşturulacak sayfa” olur.",
+    "deleteText": "30 gün boyunca bilgi bankasının çöp kutusuna gider ve oradan geri yükleyebilirsiniz. Bu sürede ona giden bağlantılar “oluşturulacak sayfa” olur.",
     "deleted": "{{title}} çöp kutusuna taşındı.",
     "noBacklinksHint": "Henüz hiçbir sayfa buraya bağlantı vermiyor. Başka bir sayfaya [[{{title}}]] yazın.",
     "allVersions": "{{count}} sürümün tümünü gör",
@@ -12851,7 +12851,7 @@
     "access": {
       "label": "Kimler görüyor: {{who}}",
       "everyone": "Tüm çalışma alanı",
-      "everyoneHint": "El kitabına erişimi olan her üye ve her ajan bu sayfayı okur.",
+      "everyoneHint": "Bilgi bankasına erişimi olan her üye ve her ajan bu sayfayı okur.",
       "peopleAnd": "Herkes ve {{agents}}",
       "peopleOnly": "Herkes, ajanlar hariç",
       "ownersOnly": "Yalnızca yöneticiler",
@@ -12896,7 +12896,7 @@
         "code": "Kod",
         "quote": "Alıntı",
         "rule": "Ayırıcı",
-        "link": "El kitabı sayfası"
+        "link": "Bilgi bankası sayfası"
       }
     },
     "ask": {
@@ -12914,7 +12914,7 @@
     "import": {
       "cta": "İçe aktar",
       "short": "İçe aktar",
-      "title": "El kitabına içe aktar",
+      "title": "Bilgi bankasına içe aktar",
       "text": "Notların nereden geleceğini seçin.",
       "titleFrom": {
         "obsidian": "Obsidian'dan içe aktar",
@@ -12954,7 +12954,7 @@
       "nothingYet": "Siz incelemeden hiçbir şey eklenmez.",
       "readingText": "Şimdilik yalnızca tarayıcınızda. Henüz hiçbir şey gönderilmedi.",
       "notesRead": "not okundu",
-      "reviewText": "El kitabına girmeden önce gözden geçirin. Ajanlar siz içe aktarır aktarmaz bu sayfaları okumaya başlar.",
+      "reviewText": "Bilgi bankasına girmeden önce gözden geçirin. Ajanlar siz içe aktarır aktarmaz bu sayfaları okumaya başlar.",
       "stat": {
         "notes_one": "not",
         "notes_other": "not",
@@ -12969,7 +12969,7 @@
       "chosen": "{{total}} içinden {{count}}",
       "rootNotes": "Kökteki notlar",
       "where": "Nereye konulsun",
-      "merge": "El kitabıyla birleştir",
+      "merge": "Bilgi bankasıyla birleştir",
       "ownFolder": "Kendi klasöründe",
       "folderName": "Klasör adı",
       "conflicts_one": "{{count}} not, zaten var olan bir sayfayla aynı ada sahip",
@@ -12980,7 +12980,7 @@
       "how": "Buraya nasıl gelir",
       "map": {
         "links": "[[Bağlantılar]], [[not|takma ad]] ve [[not#bölüm]] çalışmaya devam eder",
-        "linksText": "El kitabı aynı söz dizimini kullanır. Geri bağlantılar ve grafik hazır gelir.",
+        "linksText": "Bilgi bankası aynı söz dizimini kullanır. Geri bağlantılar ve grafik hazır gelir.",
         "tags_one": "Ön bilgiden ve metinden {{count}} etiket",
         "tags_other": "Ön bilgiden ve metinden {{count}} etiket",
         "attachments_one": "{{count}} ek Dosyalar'a gider",
@@ -13007,8 +13007,8 @@
       "sendingFiles": "ek Dosyalar'a gönderildi",
       "creatingPages": "sayfa oluşturuldu",
       "doneTitle": "Bitti",
-      "pages_one": "El kitabında {{count}} sayfa",
-      "pages_other": "El kitabında {{count}} sayfa",
+      "pages_one": "Bilgi bankasında {{count}} sayfa",
+      "pages_other": "Bilgi bankasında {{count}} sayfa",
       "agentsRead_one": "{{names}} artık okuyabilir. Yeni sayfalar “yeni” olarak işaretlendi.",
       "agentsRead_other": "{{names}} artık okuyabilir. Yeni sayfalar “yeni” olarak işaretlendi.",
       "newMarked": "Yeni sayfalar “yeni” olarak işaretlendi.",
@@ -13022,7 +13022,7 @@
       "partialTitle": "Hepsi girmedi",
       "partial_one": "{{count}} not: {{done}} girdi, {{failed}} girmedi",
       "partial_other": "{{count}} not: {{done}} girdi, {{failed}} girmedi",
-      "partialText": "Gelen sayfalar zaten el kitabında.",
+      "partialText": "Gelen sayfalar zaten bilgi bankasında.",
       "whyTitle": "Neler girmedi",
       "why": {
         "batch_one": "{{count}} gönderilmedi: {{error}}",
@@ -13038,7 +13038,7 @@
       },
       "retry_one": "{{count}} için yeniden dene",
       "retry_other": "{{count}} için yeniden dene",
-      "overlayTitle": "El kitabına aktarmak için bırakın",
+      "overlayTitle": "Bilgi bankasına aktarmak için bırakın",
       "overlayText": "Bir Obsidian kasası .zip dosyası, kasa klasörü ya da .md dosyaları. Eklenmeden önce her şeyi siz incelersiniz.",
       "error": {
         "empty": "Hiç .md notu bulunamadı. Kasa klasörünün .zip dosyasını, klasörü ya da .md dosyalarını gönderin.",
@@ -13046,8 +13046,8 @@
         "unreadable": "Dosya okunamadı. Kasanın .zip dosyası mı?"
       }
     },
-    "save": "El kitabına kaydet",
-    "saveTitle": "El kitabına kaydet",
+    "save": "Bilgi bankasına kaydet",
+    "saveTitle": "Bilgi bankasına kaydet",
     "saveText": "Sayfayı seçin ya da bir tane oluşturun. Metin, konuşmaya bağlantıyla birlikte sona eklenir.",
     "savePick": "Sayfa",
     "saveNew": "{{title}} sayfasını oluştur",
@@ -13403,7 +13403,7 @@
       "drive": "Dosyalar",
       "issues": "Görevler",
       "calendar": "Takvim",
-      "wiki": "El kitabı",
+      "wiki": "Bilgi",
       "skills": "Beceriler",
       "schedule": "Hatırlatıcılar ve rutinler",
       "sandbox": "Kod çalıştırma",
@@ -13431,8 +13431,8 @@
         "write": "Takvimi görür ve etkinlik önerir. İsteyen kişi onaylar."
       },
       "wiki": {
-        "read": "El kitabında arar ve okur.",
-        "write": "El kitabını okur ve biri isteyince düzenler."
+        "read": "Bilgi bankasında arar ve okur.",
+        "write": "Bilgi bankasını okur ve biri isteyince düzenler."
       },
       "skills": {
         "read": "Ajan için açılan becerileri kullanır."
@@ -15623,10 +15623,10 @@
       "list_reminders": "Hatırlatıcıları listele",
       "follow_up": "Sonra takip et",
       "cancel_follow_up": "Takibi iptal et",
-      "create_wiki_page": "El kitabı sayfası oluştur",
-      "update_wiki_page": "El kitabı sayfasını değiştir",
-      "read_wiki_page": "El kitabı sayfasını oku",
-      "search_wiki": "El kitabında ara",
+      "create_wiki_page": "Bilgi bankası sayfası oluştur",
+      "update_wiki_page": "Bilgi bankası sayfasını değiştir",
+      "read_wiki_page": "Bilgi bankası sayfasını oku",
+      "search_wiki": "Bilgi bankasında ara",
       "search_context": "Ekibin bildiklerinde ara",
       "remember": "Belleğe kaydet",
       "forget": "Bir şeyi unut",
@@ -15944,7 +15944,7 @@
       "createdDetail": "{{agent}} başladı: ilk özet doğrudan mesajınıza gelecek.",
       "undo": "Geri al",
       "undone": "Rutin geri alındı",
-      "notCreated": "Rutin oluşturulamadı. Otopilot'ta oluşturabilirsiniz.",
+      "notCreated": "Rutin oluşturulamadı. Rutinler'de oluşturabilirsiniz.",
       "mailboxOnly": "Yalnızca {{address}} posta kutusu."
     },
     "git": {
@@ -16782,7 +16782,7 @@
       "githubNoNotes": "Bu bağlantıda Markdown notu yok.",
       "githubTooLarge": "Bağlantıdan okunamayacak kadar çok not var. Depoyu .zip olarak indirip Dosyalar'dan içe aktarın.",
       "noAccess": "Bu sayfaya erişiminiz yok.",
-      "audienceForbidden": "Bir sayfayı kimin göreceğini yalnızca el kitabını düzenleyen ve rolleri yöneten kişiler seçer.",
+      "audienceForbidden": "Bir sayfayı kimin göreceğini yalnızca bilgi bankasını düzenleyen ve rolleri yöneten kişiler seçer.",
       "audienceExcludesYou": "Sayfayı görmeye devam etmek için kendinizi de ekleyin (rollerinizden biri ya da adınız).",
       "audienceWiderThanFolder": "Bu klasör sınırlı: burada yalnızca daha da daraltabilirsiniz. Açmak için klasörü değiştirin.",
       "editLimited": "Bu sayfayı yalnızca seçilen kişiler düzenler.",
@@ -16957,7 +16957,7 @@
       "actionsNeedApprover": "Bir rutinin kendi başına hareket etmesine yalnızca ajanın sahibi veya eylemlerini onaylayan kişi izin verebilir.",
       "editorOnly": "Rutini yalnızca oluşturan kişi, ajanın sahibi, ajanı düzenleyebilen biri veya bir yönetici değiştirebilir.",
       "widgetFixed": "Bu rutin bir widget'ı güncel tutar. Widget'ından değiştirin.",
-      "flybyFixed": "Bunlar bir ajanın fly-by'ları. Onları ajanın sayfasında değiştir."
+      "flybyFixed": "Bunlar bir ajanın kontrolleri. Onları ajanın sayfasında değiştir."
     },
     "goal": {
       "tooMany": "Bir ajanın en fazla beş hedefi olur.",
@@ -17093,9 +17093,9 @@
       "permissions": "Bir beceri izinleri veya onayları değiştiremez."
     },
     "agentGroup": {
-      "notFound": "Bu filo artık yok.",
-      "tooMany": "Bu çalışma alanında zaten {{max}} filo var. Önce birini silin.",
-      "ambiguous": "İki filonun adı {{name}}. Birinin adını değiştirip tekrar deneyin."
+      "notFound": "Bu departman artık yok.",
+      "tooMany": "Bu çalışma alanında zaten {{max}} departman var. Önce birini silin.",
+      "ambiguous": "İki departmanın adı {{name}}. Birinin adını değiştirip tekrar deneyin."
     },
     "rightHand": {
       "permanent": "Navigatör çalışma alanının bir parçasıdır ve kanalların dışında kalır. Bir @bahsetme ona hepsinde ulaşır.",
@@ -18569,14 +18569,14 @@
       "write": "Ajanlara görev gönderme ve okuma",
       "writeHelp": "Sizin adınıza mesaj gönderir ve yanıtları okur.",
       "manage": "Ajan, rutin ve beceri oluşturma ve düzenleme",
-      "manageHelp": "Ayrıca sizin izinlerinizle sizin için ajan, rutin, beceri ve hafıza oluşturur ve el kitabı sayfaları yazar.",
+      "manageHelp": "Ayrıca sizin izinlerinizle sizin için ajan, rutin, beceri ve hafıza oluşturur ve bilgi bankası sayfaları yazar.",
       "read": "Yalnızca okuma",
-      "readHelp": "Ajanları, kanalları, el kitabı sayfalarını ve yanıtları görür, hiçbir şey göndermez.",
+      "readHelp": "Ajanları, kanalları, bilgi bankası sayfalarını ve yanıtları görür, hiçbir şey göndermez.",
       "can": "İzin verilenler",
-      "canSee": "Gördüğünüz ajanları, kanalları ve el kitabı sayfalarını görmek.",
+      "canSee": "Gördüğünüz ajanları, kanalları ve bilgi bankası sayfalarını görmek.",
       "canSend": "{{app}} üzerinden gönderildiği belirtilerek sizin adınıza mesaj gönderme.",
       "canRead": "Yanıtları ve ajanların ne yaptığını okuma.",
-      "canManage": "Sizin adınıza ajan, rutin ve beceri oluşturmak ve düzenlemek, oluşturduklarını bildirerek. Sizin adınıza el kitabı sayfaları yazmak ve çöp kutusuna taşımak.",
+      "canManage": "Sizin adınıza ajan, rutin ve beceri oluşturmak ve düzenlemek, oluşturduklarını bildirerek. Sizin adınıza bilgi bankası sayfaları yazmak ve çöp kutusuna taşımak.",
       "never": "Yasak bölge",
       "neverApprove": "Ajanların işlemlerini onaylamaz. Onaylar Orbit içinde kişilerde kalır.",
       "neverSettings": "Ayarları, üyeleri veya izinleri değiştirmez.",
@@ -18703,8 +18703,8 @@
     },
     "change": {
       "mergedWithoutAsking": "{{repo}} içinde sormadan birleştirdi",
-      "flybysChanged": "Bir ajanın fly-by'larını değiştirdi",
-      "flybysOff": "Bir ajanın fly-by'larını kapattı",
+      "flybysChanged": "Bir ajanın kontrollerini değiştirdi",
+      "flybysOff": "Bir ajanın kontrollerini kapattı",
       "goalAdded": "Bir ajana hedef ekledi",
       "goalRemoved": "Bir ajanın hedefini kaldırdı",
       "foundingGranted": "Bir üyeyi Founding Orbis olarak işaretledi",
@@ -18794,7 +18794,7 @@
       },
       "area": {
         "routine": "bir rutin",
-        "wiki": "bir el kitabı sayfası",
+        "wiki": "bir bilgi bankası sayfası",
         "mission": "bir misyon",
         "thread": "bir ileti dizisi",
         "channel": "bir kanal",
@@ -19027,7 +19027,7 @@
         "list_detailed": "Ayrıntılı",
         "list_compact": "Sıkı",
         "agents": "Listedeki ajanlar",
-        "agentsHelp": "Kişilerle birlikte Doğrudan mesajlar'da ya da ayrı: bir Ajanlar bölümü ve her filo için bir bölüm",
+        "agentsHelp": "Kişilerle birlikte Doğrudan mesajlar'da ya da ayrı: bir Ajanlar bölümü ve her departman için bir bölüm",
         "agents_dms": "Kişilerle birlikte",
         "agents_sections": "Ayrı",
         "sample": {
@@ -19117,7 +19117,7 @@
     "contextHelp": "{{name}} hakkında bugün işe başlayan birine anlatır gibi yazın.",
     "contextHelpPersonal": "Size her gün yardım edecek birine kendinizi tanıtır gibi yazın.",
     "timezone": "Saat dilimi",
-    "timezoneHelp": "Otopilot ve özetler bu saat dilimini kullanır.",
+    "timezoneHelp": "Rutinler ve özetler bu saat dilimini kullanır.",
     "actionCheck": "Ajanlar ekibin zaten yaptıklarını kontrol eder",
     "actionCheckPersonal": "Ajanlar zaten yapılanları kontrol eder",
     "actionCheckHelp": "Bir e-posta, mesaj ya da pull request'ten önce ajan, son 30 günde ekipten birinin aynı kişiye ya da yere bunu zaten yapıp yapmadığını kontrol eder ve tekrarlamaz.",
@@ -19355,8 +19355,8 @@
           "title": "GIPHY anahtarı kaldırılsın mı?",
           "text": "Bu sunucudaki her çalışma alanında GIF'ler seçiciden kalkar. Çıkartmalar kalır."
         },
-        "gyro": "Ajanlar kendiliğinden çıkartmayı yalnızca Gyro ile gönderir.",
-        "gyroLink": "Gyro'yu kur"
+        "gyro": "Ajanlar kendiliğinden çıkartmayı yalnızca hızlı yapay zekâ ile gönderir.",
+        "gyroLink": "Hızlı yapay zekâyı kur"
       }
     }
   },
@@ -19549,7 +19549,7 @@
       "label": "Türe göre",
       "handoffs": "Ajanlar arası devirler",
       "people": "İnsanlarla konuşmalar",
-      "routines": "Otopilot"
+      "routines": "Rutinler"
     },
     "hint": {
       "handoffs": "Çoğu ajanlar arası devirlerden geldi.",
@@ -20030,9 +20030,9 @@
         "checkingComputer": "Bilgisayarı kontrol etti",
         "checkingUsage": "Kullanımını kontrol etti",
         "findingAgent": "Bir ekip arkadaşı aradı",
-        "writingWiki": "El kitabına yazdı",
-        "readingWiki": "El kitabını okudu",
-        "linkingWiki": "Bir el kitabı sayfasını bağladı",
+        "writingWiki": "Bilgi bankasına yazdı",
+        "readingWiki": "Bilgi bankasını okudu",
+        "linkingWiki": "Bir bilgi bankası sayfasını bağladı",
         "creatingChannel": "Bir kanal oluşturdu",
         "offeringConnectAi": "Bir yapay zeka bağlamayı önerdi",
         "offeringConnectApp": "Bir uygulama bağlamayı önerdi",
@@ -20155,9 +20155,9 @@
       "checkingComputer": "bilgisayarı kontrol ediyor",
       "checkingUsage": "kullanımını kontrol ediyor",
       "findingAgent": "ekip arkadaşı arıyor",
-      "writingWiki": "el kitabına yazıyor",
-      "readingWiki": "el kitabını okuyor",
-      "linkingWiki": "bir el kitabı sayfasını bağlıyor",
+      "writingWiki": "bilgi bankasına yazıyor",
+      "readingWiki": "bilgi bankasını okuyor",
+      "linkingWiki": "bir bilgi bankası sayfasını bağlıyor",
       "creatingChannel": "kanal oluşturuyor",
       "offeringConnectAi": "yapay zeka bağlantısını hazırlıyor",
       "offeringConnectApp": "uygulama bağlantısını hazırlıyor",
@@ -20616,23 +20616,23 @@
       "description": "Bağlı bir uygulamanın işlemini belirli bir zaman için hazırlar. Bir kişi şimdi onaylar."
     },
     "search_wiki": {
-      "label": "El kitabında ara",
-      "description": "Çalışma alanının el kitabı sayfalarında arar."
+      "label": "Bilgi bankasında ara",
+      "description": "Çalışma alanının bilgi bankası sayfalarında arar."
     },
     "read_wiki_page": {
-      "label": "El kitabı sayfasını oku",
-      "description": "Bir el kitabı sayfasının tamamını okur."
+      "label": "Bilgi bankası sayfasını oku",
+      "description": "Bir bilgi bankası sayfasının tamamını okur."
     },
     "create_wiki_page": {
-      "label": "El kitabı sayfası oluştur",
+      "label": "Bilgi bankası sayfası oluştur",
       "description": "Biri istediğinde bir sayfa oluşturur."
     },
     "update_wiki_page": {
-      "label": "El kitabı sayfasını düzenle",
+      "label": "Bilgi bankası sayfasını düzenle",
       "description": "Biri istediğinde bir bölüm ekler veya yeniden yazar."
     },
     "link_to_wiki": {
-      "label": "El kitabı sayfalarını bağla",
+      "label": "Bilgi bankası sayfalarını bağla",
       "description": "Biri istediğinde bir sayfayı diğerlerine bağlar."
     },
     "offer_connect_ai": {
@@ -21859,10 +21859,10 @@
     "allWaiting_one": "{{count}} şey sizi bekliyor",
     "allWaiting_other": "Sizi bekleyen {{count}} şeyin hepsi",
     "actions": "Diğer işlemler",
-    "openManager": "Kumanda köprüsünü aç"
+    "openManager": "İzleme ekranını aç"
   },
   "taskManager": {
-    "title": "Kumanda köprüsü",
+    "title": "İzleme ekranı",
     "subtitle": "Ajanların şu an yaptıkları ve bugün bitenler.",
     "search": "Görev, ajan veya uygulama ara",
     "working_one": "{{count}} çalışıyor",
@@ -21896,7 +21896,7 @@
     "sections": {
       "asked": "Kişilerin istedikleri",
       "delegated": "Ajanların istedikleri",
-      "background": "Arka planda Otopilot",
+      "background": "Arka planda Rutinler",
       "returns": "Takipler"
     },
     "state": {
@@ -21966,7 +21966,7 @@
       "stopAll": "Tümünü durdur",
       "stopAllOf": "{{name}} ajanının tüm görevlerini durdur",
       "open": "Sohbette aç",
-      "openManager": "Kumanda köprüsünde aç",
+      "openManager": "İzleme ekranında aç",
       "more": "Diğer işlemler"
     },
     "confirm": {
@@ -22152,7 +22152,7 @@
       "refresh": "Şimdi güncelle",
       "change": "{{name}} adlı ajandan değişiklik isteyin",
       "schedule": "Ne zaman güncelleneceğini değiştir",
-      "removeHome": "Genel bakış'tan kaldır",
+      "removeHome": "Ana sayfadan kaldır",
       "removeBoard": "Panodan kaldır"
     },
     "organize": {
@@ -22261,14 +22261,14 @@
       "subtitle": "Grafiğin verilerini saklar. Ajanı onu güncel de tutabilir.",
       "open": "Aç"
     },
-    "home": "Genel bakışım",
+    "home": "Ana sayfam",
     "seeMore": "Daha fazla gör",
     "seeMoreHidden_one": "{{count}} tane daha",
     "seeMoreHidden_other": "{{count}} tane daha",
     "untitled": "Yeni widget",
     "updatedAgo": "{{when}} güncellendi",
     "removed": {
-      "home": "“{{title}}” Genel bakış'tan çıktı ve {{name}} adlı ajanın rutini durdu",
+      "home": "“{{title}}” Ana sayfadan çıktı ve {{name}} adlı ajanın rutini durdu",
       "board": "“{{title}}” panodan çıktı ve {{name}} rutini durdu"
     },
     "removeConfirm": {
@@ -22286,16 +22286,16 @@
     "more": "+{{count}}"
   },
   "dashboards": {
-    "title": "Telemetri",
+    "title": "Panolar",
     "subtitle": "Ajanların güncel tuttuğu sayılar ve grafikler.",
     "new": "Yeni pano",
-    "back": "Telemetri",
-    "home": "Genel bakışım",
+    "back": "Panolar",
+    "home": "Ana sayfam",
     "seeAll": "Tümünü gör",
-    "useOnHome": "Genel bakış'ta kullan",
-    "stopOnHome": "Genel bakış'tan kaldır",
-    "onHome": "Genel bakış'ta",
-    "onHomeDone": "Genel bakış artık bu panoyu gösteriyor",
+    "useOnHome": "Ana sayfada kullan",
+    "stopOnHome": "Ana sayfadan kaldır",
+    "onHome": "Ana sayfada",
+    "onHomeDone": "Ana sayfa artık bu panoyu gösteriyor",
     "groups": {
       "workspace": "Çalışma alanı",
       "workspaceHint": "herkes görür",
@@ -22307,8 +22307,8 @@
     "audience": {
       "label": "Kimler görür",
       "workspace": "Tüm çalışma alanı",
-      "workspaceHint_one": "{{count}} üye görür ve Telemetri'de bulur",
-      "workspaceHint_other": "{{count}} üyenin hepsi görür ve Telemetri'de bulur",
+      "workspaceHint_one": "{{count}} üye görür ve Panolar'da bulur",
+      "workspaceHint_other": "{{count}} üyenin hepsi görür ve Panolar'da bulur",
       "roles": "Roller",
       "rolesHint": "Yalnızca seçilen rollerden birine sahip kişiler",
       "private": "Yalnızca siz",
@@ -22414,7 +22414,7 @@
         "builds": "{{name}} onu şimdi gerçek verilerle oluşturur",
         "reads": "{{sources}} okur",
         "routine": "“{{title}}” rutinini oluşturur",
-        "routineHint": "{{schedule}} · Otopilot'ta görünür",
+        "routineHint": "{{schedule}} · Rutinler'de görünür",
         "noRoutine": "Rutin yok: siz istediğinizde güncellenir",
         "alert": "“Sizi bekleyenler” bölümünde uyarır, koşul: {{condition}}",
         "alertHint": "Aksi halde yalnızca widget'ı günceller, mesaj göndermez",
@@ -22465,7 +22465,7 @@
       "manualInline": "yalnızca ben istediğimde",
       "noUpdate": "Güncellenmesin",
       "noUpdateInline": "güncellenmez",
-      "inRoutines": "rutin Otopilot'ta görünür",
+      "inRoutines": "rutin Rutinler'de görünür",
       "pinAsIs": "Olduğu gibi kalır, rutin yok",
       "pinRedoes": "{{name}} bir rutinle {{schedule}} yeniden yapar",
       "formatHints": {
@@ -22493,7 +22493,7 @@
     "errors": {
       "notFound": "Bu pano yok ya da onu göremiyorsunuz.",
       "forbidden": "Bunu yalnızca bu panoyu düzenleyenler yapabilir.",
-      "homeFixed": "Genel bakışınız paylaşılmaz ve silinmez.",
+      "homeFixed": "Ana sayfanız paylaşılmaz ve silinmez.",
       "rolesRequired": "En az bir rol seçin.",
       "roleUnknown": "Bu rollerden biri artık çalışma alanında yok.",
       "titleRequired": "Panoya bir ad verin.",
@@ -22543,7 +22543,7 @@
     "send": "{{count}} gönder",
     "card": {
       "new": "yeni",
-      "routines": "Otopilot",
+      "routines": "Rutinler",
       "skills": "Skill'ler",
       "create": "Ekibi oluştur",
       "adjust": "Ayarla",
@@ -22933,7 +22933,7 @@
     "skills": {
       "voice": {
         "name": "Marka sesi",
-        "line": "mürettebatın müşterilerle nasıl konuştuğu"
+        "line": "ekibin müşterilerle nasıl konuştuğu"
       },
       "dunning": {
         "name": "Tahsilat planı",
@@ -22962,8 +22962,8 @@
   "firstArrival": {
     "title": "Gemiye hoş geldin, {{first}}",
     "titleNoName": "Gemiye hoş geldin",
-    "text": "{{org}} mürettebatı seninle çalışmak için burada. Genel bakıştan ya da doğrudan mesajla istediğini iste.",
-    "textAlone": "Burası {{org}}. Ajanlar katıldıkça mürettebatın burada görünür.",
+    "text": "{{org}} ekibi seninle çalışmak için burada. Ana sayfadan ya da doğrudan mesajla istediğini iste.",
+    "textAlone": "Burası {{org}}. Ajanlar katıldıkça ekibin burada görünür.",
     "go": "Başlayalım"
   },
   "paidMoment": {
@@ -23071,14 +23071,14 @@
           "d": "Sağlık"
         },
         "ask": "Dünkü müşteriye yanıt veren oldu mu?",
-        "answer": "Bu sabah 9.10'da yanıtladım ve isteği el kitabına not ettim.",
+        "answer": "Bu sabah 9.10'da yanıtladım ve isteği bilgi bankasına not ettim.",
         "askPersonal": "Elektrik faturası ödendi mi?",
         "answerPersonal": "Dün 14.20'de ödendi. Makbuzu kaydettim."
       },
       "wiki": {
-        "title": "El kitabı, {{org}} belgelerini tutar",
-        "titlePersonal": "El kitabı önemli olanı saklar",
-        "text": "Mürettebatınızın el kitabı: süreçler, fiyatlar, müşterilerle nasıl konuşulacağı. Ajanlar çalışırken ona bakar ve yeni bir şey öğrendiklerinde eklerler.",
+        "title": "Bilgi bankası, {{org}} belgelerini tutar",
+        "titlePersonal": "Bilgi bankası önemli olanı saklar",
+        "text": "Ekibinizin bilgi bankası: süreçler, fiyatlar, müşterilerle nasıl konuşulacağı. Ajanlar çalışırken ona bakar ve yeni bir şey öğrendiklerinde eklerler.",
         "textPersonal": "Notlarınız tek bir yerde: faturalar, belgeler, işlerin nasıl yapılmasını sevdiğiniz. Ajanlarınız yanıt vermeden önce okur, yeni bir şey öğrendiklerinde yazar.",
         "pages": {
           "left": "Fiyatlar",

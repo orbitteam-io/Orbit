@@ -222,7 +222,7 @@ describe("the sidebar's own menu, on its empty space", () => {
       "Novo canal",
       "Criar agente",
       "Convidar pessoas",
-      "Tripulação",
+      "Equipe",
     ]);
     await click(within(appMenu()).getByRole("menuitem", { name: "Personalizar a barra lateral" }));
     expect(screen().getByRole("dialog", { name: "Personalizar a barra lateral" })).toBeTruthy();
@@ -231,7 +231,7 @@ describe("the sidebar's own menu, on its empty space", () => {
   test("a member's lists only what they may do", async () => {
     await go(asMember());
     await rightClick(scroll());
-    expect(labels(appMenu())).toEqual(["Personalizar a barra lateral", "Novo canal", "Tripulação"]);
+    expect(labels(appMenu())).toEqual(["Personalizar a barra lateral", "Novo canal", "Equipe"]);
   });
 
   test("rows and headers keep their own menus, and a tool's link keeps the browser's", async () => {
