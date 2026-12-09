@@ -9374,7 +9374,7 @@
     "value": "Who picks the agents"
   },
   "routing.reflectionOff": {
-    "value": "Memory doesn't learn from finished conversations yet: that needs a provider key, added above."
+    "value": "Memory isn't learning yet: turn on a computer with a Claude or ChatGPT plan, or add a provider key above."
   },
   "routing.how": {
     "value": "How agents are picked"
@@ -39874,7 +39874,7 @@
     "value": "There aren't enough emails you sent from this mailbox yet. Send a few and try again."
   },
   "mail.voice.unavailable": {
-    "value": "There is no AI to learn with yet. Add an AI key in Settings."
+    "value": "There is no AI to learn with yet. Turn on a computer with a Claude or ChatGPT plan, or add an AI key in Settings."
   },
   "mail.voice.failed": {
     "value": "Couldn't learn your writing style. Try again in a moment."

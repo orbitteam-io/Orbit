@@ -4166,8 +4166,9 @@ export const en = {
   },
   routing: {
     title: "Who picks the agents",
-    /** Memory's reflection on finished conversations needs a provider key (Settings › AI accounts, above). */
-    reflectionOff: "Memory doesn't learn from finished conversations yet: that needs a provider key, added above.",
+    /** Memory learns on a provider key, or on a Claude or ChatGPT plan signed in on a computer that is on. */
+    reflectionOff:
+      "Memory isn't learning yet: turn on a computer with a Claude or ChatGPT plan, or add a provider key above.",
     how: "How agents are picked",
     by: {
       gyro: "Gyro picks who answers each message without a mention.",
@@ -16878,7 +16879,7 @@ export const en = {
       learnedLine_other: "Learned from {{count}} sent emails · {{when}}",
       notYet: "Agents don't know how you write yet",
       tooFew: "There aren't enough emails you sent from this mailbox yet. Send a few and try again.",
-      unavailable: "There is no AI to learn with yet. Add an AI key in Settings.",
+      unavailable: "There is no AI to learn with yet. Turn on a computer with a Claude or ChatGPT plan, or add an AI key in Settings.",
       failed: "Couldn't learn your writing style. Try again in a moment.",
       buttonName: "Writing style of {{name}}",
     },

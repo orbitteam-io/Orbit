@@ -40,8 +40,9 @@ import {
   mergeEvidence,
 } from "./items";
 import { overlap } from "./judgments";
+import { memoryComplete } from "./plan-memory";
 import { askedWords, proposeSkillChange } from "./proposals";
-import { type ContextDeps, judgeOf, resolveSummaryModel } from "./summaries";
+import { type ContextDeps, judgeOf } from "./summaries";
 
 const { skills, agentSkills, contextItems, contextUsage, outcomes, agentRuns, agentActions, routines, channels } =
   schema;
@@ -582,11 +583,9 @@ async function learnedFor(db: Database, orgId: string, cluster: ContextItem[]) {
 async function promoteCluster(deps: ContextDeps, orgId: string, agentId: string, cluster: ContextItem[]) {
   const { db } = deps;
   const notesText = cluster.map((n, i) => `n${i + 1} ${n.title ? `${n.title}: ` : ""}${n.content}`).join("\n\n");
-  const result = await deps.gateway.complete({
+  const result = await memoryComplete(deps, {
     orgId,
     agentId,
-    kind: "summary",
-    model: await resolveSummaryModel(deps, orgId),
     system: SKILL_SYSTEM,
     messages: [{ role: "user", content: `<notes>\n${notesText.slice(0, 20_000)}\n</notes>` }],
     maxTokens: 3000,

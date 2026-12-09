@@ -3616,7 +3616,7 @@
   },
   "routing": {
     "title": "Siapa yang memilih agen",
-    "reflectionOff": "Memori belum belajar dari percakapan yang selesai: untuk itu perlu kunci penyedia, di atas.",
+    "reflectionOff": "Memori belum belajar: nyalakan komputer dengan paket Claude atau ChatGPT, atau tambahkan kunci penyedia di atas.",
     "how": "Cara agen dipilih",
     "by": {
       "gyro": "Gyro memilih siapa yang menjawab tiap pesan tanpa sebutan.",
@@ -15670,7 +15670,7 @@
       "learnedLine_other": "Dipelajari dari {{count}} email terkirim · {{when}}",
       "notYet": "Agen belum tahu cara Anda menulis",
       "tooFew": "Belum cukup email yang dikirim dari kotak ini. Kirim beberapa lalu coba lagi.",
-      "unavailable": "Belum ada AI untuk belajar. Tambahkan kunci AI di Pengaturan.",
+      "unavailable": "Belum ada AI untuk belajar. Nyalakan komputer dengan paket Claude atau ChatGPT, atau tambahkan kunci AI di Pengaturan.",
       "failed": "Gaya menulis Anda tidak dapat dipelajari. Coba lagi sebentar lagi.",
       "buttonName": "Gaya menulis {{name}}"
     },

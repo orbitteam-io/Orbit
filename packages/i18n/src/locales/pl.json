@@ -4098,7 +4098,7 @@
   },
   "routing": {
     "title": "Kto wybiera agentów",
-    "reflectionOff": "Pamięć jeszcze nie uczy się z zakończonych rozmów: do tego potrzebny jest klucz dostawcy, powyżej.",
+    "reflectionOff": "Pamięć jeszcze się nie uczy: włącz komputer z planem Claude lub ChatGPT albo dodaj powyżej klucz dostawcy.",
     "how": "Jak wybierani są agenci",
     "by": {
       "gyro": "Gyro wybiera, kto odpowie na każdą wiadomość bez wzmianki.",
@@ -17399,7 +17399,7 @@
       "learnedLine_other": "Na podstawie {{count}} wysłanych e-maili · {{when}}",
       "notYet": "Agenci jeszcze nie wiedzą, jak piszesz",
       "tooFew": "Z tej skrzynki nie wysłano jeszcze wystarczająco e-maili. Wyślij kilka i spróbuj ponownie.",
-      "unavailable": "Nie ma jeszcze AI do nauki. Dodaj klucz AI w Ustawieniach.",
+      "unavailable": "Nie ma jeszcze AI, z którą można się uczyć. Włącz komputer z planem Claude lub ChatGPT albo dodaj klucz AI w Ustawieniach.",
       "failed": "Nie udało się poznać Twojego stylu pisania. Spróbuj ponownie za chwilę.",
       "buttonName": "Styl pisania: {{name}}"
     },
