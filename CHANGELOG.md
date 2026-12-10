@@ -54,6 +54,8 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ### Changed
 
+- A message kept as a note ends with who said it, where and when in the language of who kept it, not
+  always in English (ADR 0310).
 - Every email looks like the workspace: the official Orbit picture on top, the app's white and
   graphite cards, the painted Orbis over the planet's horizon and stars over the page, in light
   and dark (ADR 0069 addendum).

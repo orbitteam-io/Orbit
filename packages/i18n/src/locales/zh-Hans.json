@@ -16189,7 +16189,10 @@
       "savedTeam": "已加入知识的收件箱",
       "onlyMine": "只有你能看到",
       "tip": "只有你能看到，在我的笔记中。用 … 保存消息，用 Orbit 扩展保存网页。",
-      "tipTeam": "它会成为知识收件箱文件夹中的一页，智能体会读到它。"
+      "tipTeam": "它会成为知识收件箱文件夹中的一页，智能体会读到它。",
+      "fromChannel": "{{who}}，#{{channel}}，{{date}}",
+      "fromDirect": "{{who}}，私信，{{date}}",
+      "someone": "某人"
     },
     "scope": {
       "label": "谁能看到",

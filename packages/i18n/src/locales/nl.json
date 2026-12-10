@@ -16829,7 +16829,10 @@
       "savedTeam": "Toegevoegd aan de Inbox van Kennis",
       "onlyMine": "Alleen jij ziet het",
       "tip": "Alleen jij ziet het, in Mijn notities. Bewaar berichten met … en pagina's met de Orbit-extensie.",
-      "tipTeam": "Het wordt een pagina in de map Inbox van Kennis, en de agents lezen het."
+      "tipTeam": "Het wordt een pagina in de map Inbox van Kennis, en de agents lezen het.",
+      "fromChannel": "{{who}} in #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} in een direct bericht, {{date}}",
+      "someone": "Iemand"
     },
     "scope": {
       "label": "Wie het ziet",

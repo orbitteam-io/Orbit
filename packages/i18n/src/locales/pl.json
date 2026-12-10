@@ -17948,7 +17948,10 @@
       "savedTeam": "Dodano do Skrzynki odbiorczej Wiedzy",
       "onlyMine": "Widzisz ją tylko ty",
       "tip": "Widzisz ją tylko ty, w Moich notatkach. Zapisuj wiadomości przez … i strony rozszerzeniem Orbit.",
-      "tipTeam": "Staje się stroną w folderze Skrzynka odbiorcza Wiedzy, a agenci ją czytają."
+      "tipTeam": "Staje się stroną w folderze Skrzynka odbiorcza Wiedzy, a agenci ją czytają.",
+      "fromChannel": "{{who}} na #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} w wiadomości bezpośredniej, {{date}}",
+      "someone": "Ktoś"
     },
     "scope": {
       "label": "Kto widzi",

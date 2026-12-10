@@ -17347,7 +17347,10 @@
       "savedTeam": "Ajoutée à la Boîte de réception des Connaissances",
       "onlyMine": "Vous seul la voyez",
       "tip": "Vous seul la voyez, dans Mes notes. Enregistrez des messages avec … et des pages avec l’extension Orbit.",
-      "tipTeam": "Elle devient une page du dossier Boîte de réception des Connaissances, et les agents la lisent."
+      "tipTeam": "Elle devient une page du dossier Boîte de réception des Connaissances, et les agents la lisent.",
+      "fromChannel": "{{who}} dans #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} dans un message direct, {{date}}",
+      "someone": "Quelqu’un"
     },
     "scope": {
       "label": "Qui le voit",

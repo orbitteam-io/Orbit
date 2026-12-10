@@ -16764,7 +16764,10 @@
       "savedTeam": "Zum Eingang in Wissen hinzugefügt",
       "onlyMine": "Nur du siehst sie",
       "tip": "Nur du siehst es, in Meine Notizen. Speichere Nachrichten mit … und Seiten mit der Orbit-Erweiterung.",
-      "tipTeam": "Sie wird eine Seite im Ordner Eingang in Wissen, und die Agenten lesen sie."
+      "tipTeam": "Sie wird eine Seite im Ordner Eingang in Wissen, und die Agenten lesen sie.",
+      "fromChannel": "{{who}} in #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} in einer Direktnachricht, {{date}}",
+      "someone": "Jemand"
     },
     "scope": {
       "label": "Wer es sieht",

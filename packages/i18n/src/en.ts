@@ -17375,6 +17375,10 @@ export const en = {
       onlyMine: "Only you see it",
       tip: "Only you see it, in My notes. Save messages with … and pages with the Orbit extension.",
       tipTeam: "It becomes a page in the Inbox folder in Knowledge, and the agents read it.",
+      /** The line under a message kept as a note, in the language of who kept it: who said it, where, the date. */
+      fromChannel: "{{who}} in #{{channel}}, {{date}}",
+      fromDirect: "{{who}} in a direct message, {{date}}",
+      someone: "Someone",
     },
     scope: {
       label: "Who sees it",
