@@ -180,3 +180,13 @@ The decision:
 4. **What a surface turn may ask.** `ask_choices` of one question and `start_poll` of one pick each are no longer
    refused there. A card of several questions or a poll of several picks is (`several_picks`), and the model reads
    that the person answers with one number, so it asks one question at a time.
+
+## Addendum 2026-12-10: charts as pictures
+
+A ```chart block is drawn by the apps; a chat app showed its JSON. A reply's charts now go as pictures beside its
+words (`surfaces/charts.ts`): the first `SURFACE_CHARTS_MAX` (3) that read as charts are drawn by the server as the
+dark chart card (bars, lines, a ring with its shares, or one big number), rasterized with the brand fonts, and listed
+as more files under an id derived from the message and the block's place, so the contract is unchanged and the file
+route serves them as it serves stored files. The block's place in the text keeps the chart's title in bold. A chart
+past those, one this process can't draw, and every chart on Instagram (whose pictures Meta fetches from stored files
+only) is written as its title and one line per point instead. A block that isn't a chart stays as written.

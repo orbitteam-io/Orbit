@@ -13,7 +13,6 @@ import {
 import { and, asc, type Database, eq, isNull, schema, sql } from "@cyryx-orbit/db";
 import { serverText } from "@cyryx-orbit/i18n";
 import { isAppLocale } from "@cyryx-orbit/i18n/locale";
-import { artifactFile } from "../artifacts";
 import { openSecret, sealSecret, sha256 } from "../crypto";
 import {
   ConflictError,
@@ -27,7 +26,7 @@ import { publishUserEvent } from "../events";
 import { getMembership } from "../organizations";
 import { surfaceAgentFor } from "./agent";
 import { WHATSAPP_SURFACE, whatsappOn } from "./config";
-import { closePushed, pushableDelivery, type SurfaceDeliveryView } from "./deliveries";
+import { closePushed, pushableDelivery, replyFileBytes, type SurfaceDeliveryView } from "./deliveries";
 import { postFromSurface, type SurfaceInboundDeps, type SurfacePost } from "./inbound";
 import { queueLinkedEmail } from "./links";
 
@@ -490,9 +489,9 @@ export async function pushWhatsAppDelivery(
     for (const file of view.files) {
       const kind = whatsappKindOf(file.contentType, file.size);
       if (!kind) continue;
-      const stored = await artifactFile(deps.artifacts, link.userId, view.orgId, file.id);
+      const bytes = await replyFileBytes(deps, view, link.userId, file.id);
       const mediaId = await deps.whatsapp.upload(key, {
-        bytes: new Uint8Array(stored.body),
+        bytes,
         type: file.contentType,
         filename: file.name,
       });

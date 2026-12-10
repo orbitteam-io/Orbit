@@ -31,7 +31,8 @@ import { RIGHT_HAND } from "../right-hand";
 import { postFromKepler } from "../right-hand-proactive";
 import { surfaceAgentFor } from "./agent";
 import { openAskOf } from "./answers";
-import { anySurfaceOn, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
+import { chartPictureBytes, chartsFor } from "./charts";
+import { anySurfaceOn, INSTAGRAM_SURFACE, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
 import { activeLinkById, type SurfaceLinkRow } from "./links";
 import { unreadFor } from "./nudge";
 import { confirmPageLink, prunePageLinks } from "./pages";
@@ -455,7 +456,7 @@ async function contentOf(
   deps: DeliveryDeps,
   orgId: string,
   m: StoredMessage,
-  link: { id: string; userId: string },
+  link: { id: string; userId: string; surface: string },
   locale: string,
 ) {
   const { db } = deps;
@@ -478,10 +479,15 @@ async function contentOf(
         )
         .where(and(eq(artifacts.orgId, orgId), inArray(artifacts.id, ids), isNull(artifacts.deletedAt)))
     : [];
-  const files = ids.flatMap((id) => {
-    const a = attached.find((x) => x.id === id && x.kind === "file");
-    return a ? [{ id: a.id, name: a.name ?? a.title, contentType: a.contentType, size: a.size }] : [];
-  });
+  // Charts the apps draw as cards go as pictures where the surface fetches them from us; on Instagram, as lines.
+  const charts = await chartsFor(m.id, m.body, locale, link.surface !== INSTAGRAM_SURFACE.id);
+  const files = [
+    ...ids.flatMap((id) => {
+      const a = attached.find((x) => x.id === id && x.kind === "file");
+      return a ? [{ id: a.id, name: a.name ?? a.title, contentType: a.contentType, size: a.size }] : [];
+    }),
+    ...charts.files,
+  ];
   const media = mediaOf(m.meta);
   const meta = m.meta;
   const cardKind: CardKind | null = meta.questionId
@@ -507,7 +513,7 @@ async function contentOf(
   if (ask) {
     return {
       messageId: m.id,
-      text: ask.line ?? m.body,
+      text: ask.line ?? charts.text,
       files,
       media: null,
       card: null,
@@ -517,7 +523,7 @@ async function contentOf(
   }
   return {
     messageId: m.id,
-    text: m.body,
+    text: charts.text,
     files,
     media: media
       ? media.kind === "gif"
@@ -591,7 +597,23 @@ export async function deliveryFile(deps: DeliveryDeps, deliveryId: string, artif
     );
   const row = found?.row;
   const message = row?.messageId ? await messageOf(deps.db, row.orgId, row.messageId, row.messageCreatedAt) : null;
-  if (!found || !row || !message || message.deletedAt || !fileIdsOf(message.meta).includes(artifactId)) throw gone();
+  if (!found || !row || !message || message.deletedAt) throw gone();
+  if (!fileIdsOf(message.meta).includes(artifactId)) {
+    const chart = await chartPictureBytes(
+      message.id,
+      message.body,
+      await personLocale(deps.db, found.userId),
+      artifactId,
+    );
+    if (!chart) throw gone();
+    return {
+      body: chart,
+      contentType: "image/png",
+      size: chart.byteLength,
+      name: "chart.png",
+      audit: { linkId: row.linkId, userId: found.userId, orgId: row.orgId },
+    };
+  }
   try {
     const file = await artifactFile(deps.artifacts, found.userId, row.orgId, artifactId);
     return {
@@ -605,6 +627,23 @@ export async function deliveryFile(deps: DeliveryDeps, deliveryId: string, artif
     if (error instanceof NotFoundError || error instanceof ForbiddenError) throw gone();
     throw error;
   }
+}
+
+/**
+ * The bytes of one file of a reply a surface the server carries sends (`surface.push`): a chart drawn for it, or the
+ * stored file as the linked person reads it.
+ */
+export async function replyFileBytes(
+  deps: DeliveryDeps & { artifacts: ArtifactDeps },
+  view: { orgId: string; messageId: string | null; locale: string },
+  userId: string,
+  fileId: string,
+): Promise<Uint8Array> {
+  const message = view.messageId ? await messageOf(deps.db, view.orgId, view.messageId, null) : null;
+  const chart = message ? await chartPictureBytes(message.id, message.body, view.locale, fileId) : null;
+  if (chart) return chart;
+  const stored = await artifactFile(deps.artifacts, userId, view.orgId, fileId);
+  return new Uint8Array(stored.body);
 }
 
 /** Deliveries after `SURFACE_DELIVERY_KEEP_MS`, bridge call records after 90 days. Returns the rows deleted. */
