@@ -14,6 +14,8 @@ import { surfaceOfRun } from "./deliveries";
 
 export type SurfaceRefusalClass =
   | "card"
+  /** A choice card of several questions, or a poll of several picks: a reply with one number can't answer it. */
+  | "several_picks"
   | "approval"
   | "sends_deletes_pays"
   | "roles_budgets_money"
@@ -21,8 +23,6 @@ export type SurfaceRefusalClass =
 
 const CARD_TOOLS = new Set([
   SHOW_BLOCK_TOOL,
-  START_POLL_TOOL,
-  ASK_CHOICES_TOOL,
   "offer_connect_ai",
   "propose_agent",
   "propose_remove_agents",
@@ -73,6 +73,11 @@ export function surfaceRefusalClass(
   input: Record<string, unknown>,
 ): SurfaceRefusalClass | null {
   if (CARD_TOOLS.has(tool.name)) return "card";
+  // One pick of a few options goes out numbered and is answered with a number (ADR 0187 addendum of 2026-12-10).
+  if (tool.name === ASK_CHOICES_TOOL) {
+    return Array.isArray(input.questions) && input.questions.length === 1 ? null : "several_picks";
+  }
+  if (tool.name === START_POLL_TOOL) return input.multiple === true ? "several_picks" : null;
   // `unasked` is ignored on purpose: a surface turn never runs these, whoever would have approved them.
   if (
     tool.sensitive === true ||
@@ -161,6 +166,11 @@ export async function surfaceGate(
     .where(eq(schema.users.id, turn.userId));
   const who = person?.name ?? "the person";
   if (own && CONFIRMED.has(kind)) return { confirm: { userId: turn.userId, name: who } };
+  if (kind === "several_picks") {
+    return {
+      refuse: `${surface.name} can't show this card: there, ${who} answers by replying with one option's number. Ask one question with one pick at a time.`,
+    };
+  }
   return {
     refuse: `This can't be done from ${surface.name}: tell ${who} in one line to do it in the Orbit app. Don't try another way.`,
   };

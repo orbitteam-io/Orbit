@@ -229,7 +229,7 @@ test("unlinked before the hook, or with the bridge off: the usual notification",
   expect(await queueSurfaceDelivery(f.db, f.org.id, (await reply(second, "Hello again")).id)).toBe(false);
 });
 
-test("the listed view: text, files, a GIF, a question's card with its choices, an approval's card, the quoted message", async () => {
+test("the listed view: text, files, a GIF, a question with its choices, an approval's card, the quoted message", async () => {
   const { id: linkId } = await link();
   const asked = await said("send me the report", { via: linkId });
   const run = await runOn(asked);
@@ -278,8 +278,9 @@ test("the listed view: text, files, a GIF, a question's card with its choices, a
     card: null,
     choices: null,
   });
-  expect(listed[1]?.card?.kind).toBe("question");
-  expect(listed[1]?.card?.url).toContain(`m=${asking.id}`);
+  // A question of a few choices is answered there with a number, so it carries no card (ADR 0187 addendum of
+  // 2026-12-10, `surfaces-answers.test.ts`).
+  expect(listed[1]?.card).toBeNull();
   expect(listed[1]?.choices).toEqual(["PDF", "Sheet"]);
   expect(listed[2]?.card?.kind).toBe("approval");
   expect(await listSurfaceDeliveries(deps(), 1)).toHaveLength(1);

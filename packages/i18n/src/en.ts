@@ -21741,6 +21741,14 @@ export const en = {
         "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you.",
       /** On a reply sent to an outside chat (WhatsApp's agents, ADR 0281): a card there opens in the app. */
       surfaceOpenInApp: "Open in Orbit: {{url}}",
+      /** Under a numbered list of options sent to an outside chat: a reply with one number picks it (ADR 0187). */
+      surfacePickHint: "Reply with a number to choose.",
+      /** An agent's event proposal sent to an outside chat. {{when}} is its day and time in the person's zone. */
+      surfacePickEvent: "Add this to your calendar? {{title}}, {{when}}",
+      /** The first option under an event proposal in an outside chat: the event is created. */
+      surfacePickAddEvent: "Add it",
+      /** The second option under an event proposal in an outside chat: the proposal is set aside. */
+      surfacePickSkipEvent: "Not now",
       /** Instagram's direct messages (ADR 0283): a linking code arrived; the person confirms in the app. */
       instagramConfirm: "Got it. Open Orbit and confirm it's you to finish linking.",
       /** Instagram: sent once the person confirmed. {{assistant}} is the workspace's assistant by name. */

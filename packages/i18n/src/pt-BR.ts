@@ -21497,6 +21497,10 @@ export const ptBR = {
       surfaceUnlinked:
         "{{surface}} foi desvinculado porque a identidade mudou. Vincule de novo em Configurações se foi você.",
       surfaceOpenInApp: "Abrir no Orbit: {{url}}",
+      surfacePickHint: "Responda com o número da opção.",
+      surfacePickEvent: "Coloco na sua agenda? {{title}}, {{when}}",
+      surfacePickAddEvent: "Pode colocar",
+      surfacePickSkipEvent: "Agora não",
       instagramConfirm: "Recebi. Abra o Orbit e confirme que é você para terminar de vincular.",
       instagramLinked:
         "Pronto, vinculado. Escreva aqui quando quiser para falar com {{assistant}}. Escreva parar para desvincular.",

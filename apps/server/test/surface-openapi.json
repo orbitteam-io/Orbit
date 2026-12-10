@@ -363,7 +363,7 @@
             "items": {
               "type": "string"
             },
-            "description": "A question's choices, to list in words."
+            "description": "The options of what it asks, to list numbered: a reply that is only one of their numbers picks it."
           },
           "nudge": {
             "type": ["object", "null"],
