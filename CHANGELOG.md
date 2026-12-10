@@ -37,6 +37,20 @@ its page under GitHub Releases that repeats its section here. How a version is c
   chat with Orbit's Instagram account carrying your code, you send any message and confirm it's you,
   and the assistant answers there within Instagram's 24 hours, the app taking over after. Off unless
   the server sets the four `INSTAGRAM_*` settings (ADR 0283).
+- The Handbook is the team's second brain: notes from the app, messages, the browser extension,
+  the phone's share sheet and imports (Notion, Obsidian, Google Docs, files) become pages; My notes
+  stay private; Ask answers from the pages and notes with their sources; a daily and weekly brief
+  (ADR 0310 and its addendum).
+- Build with Kepler: a few optional questions and a website, and Kepler starts the Handbook with
+  the person in their DM.
+- Memory learns on a Claude or ChatGPT plan, with no provider key.
+- When an agent's whole kind of plan is at its limit, another plan answers, with one line saying so.
+- An Orbi waiting on someone shows it on its face, and hovering one says what it does.
+- A new look for the workspace, behind a switch on each device: a column of areas, Kepler pinned,
+  settings and search in a top bar, Home led by Kepler's brief (ADR 0311).
+- A workspace opens on a cinematic scene with Kepler large and alive.
+- Every app's About screen links the source code of the exact version that runs
+  (`SOURCE_REVISION`, AGPL-3.0 section 13).
 
 ### Changed
 
@@ -56,6 +70,12 @@ its page under GitHub Releases that repeats its section here. How a version is c
   screen without inner scrolling, and keeps the confetti for when the AI is on.
 - Connecting an agent's AI from its setup card opens the AI dialog in place.
 - Asking for a plan without a computer says why a plan needs one.
+- Orbit is licensed under the GNU AGPL-3.0 again, with a commercial license beside it, and
+  self-hosting is free (ADR 0312, supersedes 0274).
+- Plain labels in every language: Home, Team, Routines, Knowledge, Dashboards, Monitor and the rest.
+- Needs you folds repeats of one notice from one author into a single row.
+- A squad keeps the supervisor picked for it, and agents join a squad without dragging.
+- Crew's numbers and labels match what the agents really do.
 
 ### Fixed
 
@@ -63,6 +83,11 @@ its page under GitHub Releases that repeats its section here. How a version is c
   asks for a computer again, and the same computer's older join requests expire.
 - A computer's request to join stays in sight while the onboarding goes on, with "Let it join".
 - The phone's sticker test draws the engine planet whatever loader another test file left behind.
+- Proposing an agent again after asking to remove its namesake works, and a deleted agent's name is
+  free again.
+- With reduced motion, the entering scene's ships hold still too.
+- The launch glass keeps its blur in Chrome and Firefox, a new agent keeps its name while it is
+  made, and the sign-in page names Orbit to screen readers.
 
 ## Foundation
 

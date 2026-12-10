@@ -59,6 +59,7 @@ step "test phone and desktop apps" "bun test apps/mobile/test apps/desktop/test"
 # This branch's own history: other local branches' commits are theirs to scan.
 step "secret scan" "gitleaks git --config .gitleaks.toml --log-opts=HEAD --no-banner --redact --exit-code 1 ."
 step "boundaries" "bun run check:boundaries"
+step "import cycles" "bun test scripts/check-cycles.test.ts && bun run check:cycles"
 
 printf '%s\n' "${results[@]}"
 echo "log: $log"
