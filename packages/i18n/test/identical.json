@@ -1271,6 +1271,7 @@
       "wiki.import.source.google_docs"
     ],
     "de": [
+      "secondBrain.capture.fromChannel",
       "approval.edit.field.body",
       "approval.edit.field.text",
       "approval.edit.field.content",
@@ -1831,6 +1832,7 @@
       "taskManager.title"
     ],
     "it": [
+      "secondBrain.capture.fromChannel",
       "connectors.browser.computer",
       "look.orbi",
       "look.orbiNumbered",
@@ -2271,6 +2273,7 @@
       "taskManager.title"
     ],
     "nl": [
+      "secondBrain.capture.fromChannel",
       "connectors.browser.computer",
       "settings.station.agents",
       "look.accessories.halo",

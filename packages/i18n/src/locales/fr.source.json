@@ -41097,6 +41097,15 @@
   "secondBrain.capture.tipTeam": {
     "value": "It becomes a page in the Inbox folder in Knowledge, and the agents read it."
   },
+  "secondBrain.capture.fromChannel": {
+    "value": "{{who}} in #{{channel}}, {{date}}"
+  },
+  "secondBrain.capture.fromDirect": {
+    "value": "{{who}} in a direct message, {{date}}"
+  },
+  "secondBrain.capture.someone": {
+    "value": "Someone"
+  },
   "secondBrain.scope.label": {
     "value": "Who sees it"
   },

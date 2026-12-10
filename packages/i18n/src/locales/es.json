@@ -17268,7 +17268,10 @@
       "savedTeam": "Añadida a la Bandeja de entrada de Conocimiento",
       "onlyMine": "Solo tú lo ves",
       "tip": "Solo tú lo ves, en Mis notas. Guarda mensajes con … y páginas con la extensión de Orbit.",
-      "tipTeam": "Se convierte en una página de la carpeta Bandeja de entrada de Conocimiento, y los agentes la leen."
+      "tipTeam": "Se convierte en una página de la carpeta Bandeja de entrada de Conocimiento, y los agentes la leen.",
+      "fromChannel": "{{who}} en #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} en un mensaje directo, {{date}}",
+      "someone": "Alguien"
     },
     "scope": {
       "label": "Quién lo ve",

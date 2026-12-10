@@ -1,10 +1,12 @@
 import { eq, schema } from "@cyryx-orbit/db";
+import { serverText } from "@cyryx-orbit/i18n";
 import { requireChannelAccess } from "../channels";
 import { isConfidential } from "../confidential";
 import { ForbiddenError, NotFoundError } from "../errors";
 import { readableBody } from "../message-preview";
 import { getMessage } from "../messages";
 import { requireActiveMembership } from "../organizations";
+import { personLocale } from "../requester";
 import { requireHandbookWriter } from "./handbook";
 import { type BrainDeps, type BrainNoteScope, type BrainNoteView, brainChanged, insertNote, noteView } from "./notes";
 
@@ -12,7 +14,7 @@ const { agents, channels, users } = schema;
 
 /*
  * "Save to Brain" on a message (ADR 0310 §2): its words as a note, with who said it, where and when. A voice message
- * is kept as its transcript. A confidential thread's message never leaves its thread (ADR 0190), so it is refused.
+ * is kept as its transcript; the line under it is in the language of who kept it. A confidential thread's message never leaves its thread (ADR 0190), so it is refused.
  */
 
 export async function captureMessage(
@@ -43,8 +45,14 @@ export async function captureMessage(
         ? await deps.db.select({ name: users.name }).from(users).where(eq(users.id, m.authorUserId))
         : [];
   const words = readableBody(m.body, meta).trim();
-  const where = channel?.kind === "dm" ? "a direct message" : `#${channel?.name ?? "a channel"}`;
-  const said = `${author?.name ?? "Someone"} in ${where}, ${m.createdAt.toISOString().slice(0, 10)}`;
+  const locale = await personLocale(deps.db, userId);
+  const vars = {
+    who: author?.name ?? serverText(locale, "secondBrain.capture.someone"),
+    channel: channel?.name ?? "",
+    date: m.createdAt.toISOString().slice(0, 10),
+  };
+  const direct = channel?.kind === "dm" || !channel?.name;
+  const said = serverText(locale, direct ? "secondBrain.capture.fromDirect" : "secondBrain.capture.fromChannel", vars);
   const own = input.note?.trim();
   const row = await insertNote(deps.db, orgId, userId, {
     scope: input.scope ?? "personal",

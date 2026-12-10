@@ -16684,7 +16684,10 @@
       "savedTeam": "Bilgi'nin Gelen kutusuna eklendi",
       "onlyMine": "Yalnızca sen görürsün",
       "tip": "Yalnızca sen görürsün, Notlarım'da. Mesajları … ile, sayfaları Orbit uzantısıyla kaydet.",
-      "tipTeam": "Bilgi'nin Gelen kutusu klasöründe bir sayfa olur ve ajanlar onu okur."
+      "tipTeam": "Bilgi'nin Gelen kutusu klasöründe bir sayfa olur ve ajanlar onu okur.",
+      "fromChannel": "{{who}}, #{{channel}}, {{date}}",
+      "fromDirect": "{{who}}, doğrudan mesajda, {{date}}",
+      "someone": "Biri"
     },
     "scope": {
       "label": "Kimler görür",

@@ -16180,7 +16180,10 @@
       "savedTeam": "Ditambahkan ke Kotak masuk Pengetahuan",
       "onlyMine": "Hanya kamu yang melihatnya",
       "tip": "Hanya kamu yang melihatnya, di Catatanku. Simpan pesan dengan … dan halaman dengan ekstensi Orbit.",
-      "tipTeam": "Ini menjadi halaman di folder Kotak masuk Pengetahuan, dan agen membacanya."
+      "tipTeam": "Ini menjadi halaman di folder Kotak masuk Pengetahuan, dan agen membacanya.",
+      "fromChannel": "{{who}} di #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} di pesan langsung, {{date}}",
+      "someone": "Seseorang"
     },
     "scope": {
       "label": "Siapa yang melihat",

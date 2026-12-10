@@ -17308,6 +17308,9 @@ export const ptBR = {
       onlyMine: "Só você vê",
       tip: "Só você vê, em Minhas notas. Salve mensagens com … e páginas com a extensão do Orbit.",
       tipTeam: "Vira uma página na pasta Caixa de entrada do Manual, e os agentes leem.",
+      fromChannel: "{{who}} em #{{channel}}, {{date}}",
+      fromDirect: "{{who}} numa mensagem direta, {{date}}",
+      someone: "Alguém",
     },
     scope: {
       label: "Quem vê",

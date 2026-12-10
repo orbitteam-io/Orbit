@@ -17367,7 +17367,10 @@
       "savedTeam": "Aggiunta alla Posta in arrivo della Conoscenza",
       "onlyMine": "Lo vedi solo tu",
       "tip": "Lo vedi solo tu, in Le mie note. Salva i messaggi con … e le pagine con l’estensione di Orbit.",
-      "tipTeam": "Diventa una pagina nella cartella Posta in arrivo della Conoscenza, e gli agenti la leggono."
+      "tipTeam": "Diventa una pagina nella cartella Posta in arrivo della Conoscenza, e gli agenti la leggono.",
+      "fromChannel": "{{who}} in #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} in un messaggio diretto, {{date}}",
+      "someone": "Qualcuno"
     },
     "scope": {
       "label": "Chi lo vede",
