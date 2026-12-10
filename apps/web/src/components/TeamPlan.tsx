@@ -806,7 +806,7 @@ export function TeamTemplatesDialog({
   const actions = useChannelActions();
   const held = usePlanHold() !== null;
   const kepler = dir.agents.find(isRightHand);
-  const name = kepler?.name ?? "Kepler";
+  const name = kepler?.name ?? RIGHT_HAND_DEFAULT.name;
   const personal = isPersonal(org);
   const list = useTeamTemplates(org.id, i18n.language, open);
   const use = useApplyTeamTemplate(org.id);

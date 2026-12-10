@@ -5828,10 +5828,10 @@
     "value": "Try the new look"
   },
   "shellLook.toggleHelp": {
-    "value": "Your areas in a column beside the conversations, Kepler on top, the inbox and settings in the top bar. Turn it off to go back."
+    "value": "Your areas in a column beside the conversations, {{assistant}} on top, the inbox and settings in the top bar. Turn it off to go back."
   },
   "shellLook.command": {
-    "value": "Ask Kepler, search, or go to anything…"
+    "value": "Ask {{assistant}}, search, or go to anything…"
   },
   "shellLook.help": {
     "value": "Help"
@@ -5843,7 +5843,7 @@
     "value": "Ask me anything, I'll find who does it"
   },
   "shellLook.briefTitle": {
-    "value": "Kepler's brief"
+    "value": "{{assistant}}'s brief"
   },
   "shellLook.briefCalm": {
     "value": "All clear. Nothing needs you right now."
@@ -40987,16 +40987,16 @@
     "value": "{{index}} of {{count}}"
   },
   "secondBrain.kepler.cta": {
-    "value": "Build with Kepler"
+    "value": "Build with {{assistant}}"
   },
   "secondBrain.kepler.ctaHint": {
-    "value": "Answer a few questions. Kepler reads your website and files and writes the first pages for you."
+    "value": "Answer a few questions. {{assistant}} reads your website and files and writes the first pages for you."
   },
   "secondBrain.kepler.title": {
-    "value": "Build Knowledge with Kepler"
+    "value": "Build Knowledge with {{assistant}}"
   },
   "secondBrain.kepler.intro": {
-    "value": "Answer what you know and skip the rest. Kepler reads your website and the files you connected, then writes the first pages in the Inbox for you to review."
+    "value": "Answer what you know and skip the rest. {{assistant}} reads your website and the files you connected, then writes the first pages in the Inbox for you to review."
   },
   "secondBrain.kepler.step": {
     "value": "Step {{n}} of {{total}}"
@@ -41044,7 +41044,7 @@
     "value": "What happens next"
   },
   "secondBrain.kepler.nextText": {
-    "value": "Kepler tells you in your conversation which pages it wrote. They wait in the Inbox folder for you to review, fix and move."
+    "value": "{{assistant}} tells you in your conversation which pages it wrote. They wait in the Inbox folder for you to review, fix and move."
   },
   "secondBrain.kepler.back": {
     "value": "Back"
@@ -41056,10 +41056,10 @@
     "value": "Skip"
   },
   "secondBrain.kepler.start": {
-    "value": "Start with Kepler"
+    "value": "Start with {{assistant}}"
   },
   "secondBrain.kepler.started": {
-    "value": "Kepler is writing the first pages"
+    "value": "{{assistant}} is writing the first pages"
   },
   "secondBrain.kepler.cancel": {
     "value": "Cancel"
@@ -41096,6 +41096,15 @@
   },
   "secondBrain.capture.tipTeam": {
     "value": "It becomes a page in the Inbox folder in Knowledge, and the agents read it."
+  },
+  "secondBrain.capture.fromChannel": {
+    "value": "{{who}} in #{{channel}}, {{date}}"
+  },
+  "secondBrain.capture.fromDirect": {
+    "value": "{{who}} in a direct message, {{date}}"
+  },
+  "secondBrain.capture.someone": {
+    "value": "Someone"
   },
   "secondBrain.scope.label": {
     "value": "Who sees it"

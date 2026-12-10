@@ -1,0 +1,7 @@
+{
+  "packages/engine/src": 284,
+  "packages/client/src": 22,
+  "packages/adapters/src": 0,
+  "apps/web/src": 2,
+  "apps/server/src": 2
+}

@@ -1,5 +1,5 @@
 import { useAuthConfig, useOverview } from "@cyryx-orbit/client";
-import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
+import { assistantName, isRightHand } from "@cyryx-orbit/client/lib/right-hand";
 import { helpUrl } from "@cyryx-orbit/client/lib/server";
 import { badgeCount } from "@cyryx-orbit/client/lib/unread";
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
@@ -29,6 +29,7 @@ export function ShellTop() {
   const { org } = useOrg();
   const personal = isPersonal(org);
   const overview = useOverview(org.id);
+  const assistant = assistantName(useDirectory(org.id).agents);
   const newLook = useNewShellLook();
   // A phone has its own bar (ShellBar) and the person's menu in the drawer.
   const compact = useMediaQuery(COMPACT_QUERY);
@@ -57,7 +58,9 @@ export function ShellTop() {
       )}
       <button type="button" className="shell__command" aria-keyshortcuts="Control+K Meta+K" onClick={openPalette}>
         {v2 ? <KeplerMark /> : <Icon name="search" size={16} />}
-        <span className="shell__command-text">{t(v2 ? "shellLook.command" : "palette.placeholder")}</span>
+        <span className="shell__command-text">
+          {v2 ? t("shellLook.command", { assistant }) : t("palette.placeholder")}
+        </span>
         <span className="shell__command-keys" aria-hidden="true">
           <Kbd>{modKey()}</Kbd>
           <Kbd>K</Kbd>

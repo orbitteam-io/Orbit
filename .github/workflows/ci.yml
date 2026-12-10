@@ -176,6 +176,9 @@ jobs:
       - name: Geometry check's own test
         if: success() || failure()
         run: bun test scripts/geometry/check.test.ts
+      - name: Import cycles don't grow
+        if: success() || failure()
+        run: bun test scripts/check-cycles.test.ts && bun run check:cycles
       - name: Bundle budget's own test
         if: success() || failure()
         run: bun test scripts/bundle-budget.test.ts

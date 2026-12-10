@@ -9,13 +9,16 @@
 }
 
 /* The sidebar: the areas' column (76) beside the conversations, at the conversations' own width. */
+.sidebar[data-areas] {
+  --areas-w: 76px;
+}
 .sidebar[data-layout="column"][data-areas] {
-  flex-basis: calc(var(--sidebar-w, 272px) + 76px);
-  width: calc(var(--sidebar-w, 272px) + 76px);
-  min-width: calc(var(--sidebar-w, 272px) + 76px);
+  flex-basis: calc(var(--sidebar-w, 272px) + var(--areas-w));
+  width: calc(var(--sidebar-w, 272px) + var(--areas-w));
+  min-width: calc(var(--sidebar-w, 272px) + var(--areas-w));
 }
 .sidebar[data-areas] .sidebar__col {
-  width: 76px;
+  width: var(--areas-w);
   gap: var(--space-1);
   padding: var(--space-3) 0;
 }
@@ -51,8 +54,8 @@
 }
 /* The count sits on the icon's corner, not the taller tile's. */
 .sidebar[data-areas] .sidebar__tile > .sidebar__tile-count {
-  top: 4px;
-  right: 12px;
+  top: var(--space-1);
+  right: var(--space-3);
 }
 .sidebar[data-areas] .sidebar__main {
   padding-top: var(--space-3);
@@ -101,7 +104,7 @@ html:not([data-pointer]) .kepler-pin:focus-visible {
   min-width: 0;
 }
 .kepler-pin__name {
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 650;
 }
 .kepler-pin__kind {
@@ -109,7 +112,7 @@ html:not([data-pointer]) .kepler-pin:focus-visible {
   min-width: 0;
   overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   white-space: nowrap;
 }
 .kepler-pin__head > :last-child:not(.kepler-pin__kind) {
@@ -120,7 +123,7 @@ html:not([data-pointer]) .kepler-pin:focus-visible {
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   line-height: 18px;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -173,7 +176,7 @@ html:not([data-pointer]) .shell__tool:focus-visible {
   right: -2px;
   min-width: 16px;
   height: 16px;
-  padding: 0 4px;
+  padding: 0 var(--space-1);
   font-size: 10.5px;
   box-shadow: 0 0 0 2px rgba(10, 14, 28, 0.9);
 }
@@ -209,18 +212,18 @@ html:not([data-pointer]) .shell__tool:focus-visible {
   min-width: 0;
 }
 .kepler-brief__name {
-  font-size: 15px;
+  font-size: var(--text-base);
   font-weight: 650;
 }
 .kepler-brief__kind {
   margin-left: var(--space-2);
   color: var(--muted);
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 400;
 }
 .kepler-brief__line {
   color: var(--ink2, var(--ink));
-  font-size: 15px;
+  font-size: var(--text-base);
   line-height: 22px;
 }
 .kepler-brief > .home-ask {
@@ -241,7 +244,7 @@ html:not([data-pointer]) .shell__tool:focus-visible {
   background: rgb(255 255 255 / 0.12);
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
   color: #fff;
-  font-size: 13px;
+  font-size: var(--text-sm);
   font-weight: 600;
   text-decoration: none;
   -webkit-backdrop-filter: var(--lg-blur-thin);

@@ -311,7 +311,7 @@ function StartChoice() {
 function KeplerBrief({ kepler, line, children }: { kepler: Agent; line: ReactNode; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <section className="kepler-brief" aria-label={t("shellLook.briefTitle")}>
+    <section className="kepler-brief" aria-label={t("shellLook.briefTitle", { assistant: kepler.name })}>
       <div className="kepler-brief__head ac-faceline">
         <AgentAvatar agentId={kepler.id} name={kepler.name} size="md" presence />
         <span className="kepler-brief__text">
