@@ -8273,6 +8273,8 @@
     "notFoundTitle": "找不到页面",
     "notFoundText": "该地址不存在或已更改。",
     "goHome": "返回首页",
+    "openHome": "前往首页",
+    "notFoundWorkspaceText": "这个地址在此工作区中没有对应的页面。链接可能已过时，或者有拼写错误。",
     "noOrgTitle": "你不在这个工作区中",
     "noOrgText": "请向那里的人要一个邀请。",
     "noOrgBack": "返回你的工作区",

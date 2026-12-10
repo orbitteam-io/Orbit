@@ -9295,6 +9295,8 @@ export const en = {
     notFoundTitle: "Page not found",
     notFoundText: "The address doesn't exist or has changed.",
     goHome: "Back to start",
+    openHome: "Go to Home",
+    notFoundWorkspaceText: "This address doesn't lead to a page in this workspace. The link may be old or have a typo.",
     noOrgTitle: "You're not part of this workspace",
     noOrgText: "Ask someone there for an invitation.",
     noOrgBack: "Back to your workspaces",
