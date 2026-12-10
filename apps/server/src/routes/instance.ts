@@ -3,6 +3,7 @@ import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
 import { authUiConfig, signupOpen } from "../auth";
 import { apiError } from "../http/errors";
 import { imageFile } from "../http/image-file";
+import { sourceOf } from "../version";
 import type { AppDeps } from "./app/context";
 
 /**
@@ -23,7 +24,8 @@ const InstanceResponse = z
       .string()
       .openapi({ description: "This server's own address (`PUBLIC_URL`).", example: "https://chat.example.com" }),
     sourceUrl: z.string().openapi({
-      description: "This server's `SOURCE_URL`: kept for older apps, no longer shown (ADR 0274).",
+      description:
+        "Where to get this server's source code: `SOURCE_URL`, at the commit it was built from when `SOURCE_REVISION` says it (AGPL-3.0 section 13).",
       example: "https://github.com/CyryxLabs/Orbit",
     }),
     signIn: z.object({ email: z.boolean(), google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
@@ -73,7 +75,7 @@ export function registerInstance(api: OpenAPIHono, deps: AppDeps, version: strin
         api: API,
         minApi: MIN_API,
         url: new URL(config.PUBLIC_URL).origin,
-        sourceUrl: config.SOURCE_URL,
+        sourceUrl: sourceOf(config),
         signIn: {
           email: true,
           ...authUiConfig(config, Boolean(await hostLook(deps.db, c.req.header("host")))).socialProviders,

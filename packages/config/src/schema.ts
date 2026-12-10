@@ -158,9 +158,19 @@ export const envVars = {
   SOURCE_URL: {
     schema: z.url().default("https://github.com/CyryxLabs/Orbit"),
     description:
-      "Where this server's source code is kept, sent to apps that still read it. No app shows it since ADR 0274.",
+      "Where people get this server's source code, shown as \"Source code\" on the About screen of every app (AGPL-3.0 section 13, ADR 0312). Running a modified version: point it at your modified source. Default: Orbit's public repository.",
     section: "Server",
     example: "https://github.com/your-org/your-fork",
+  },
+  SOURCE_REVISION: {
+    schema: z
+      .string()
+      .regex(/^[0-9a-f]{7,40}$/, "must be a git commit id")
+      .optional(),
+    description:
+      'The commit this server was built from. With it, "Source code" on the About screen opens that exact version (`SOURCE_URL/tree/<commit>` on GitHub, GitLab and Codeberg), as AGPL-3.0 section 13 asks (ADR 0312). `deploy/deploy.sh` sets it in the image it deploys. Unset (default): the link opens `SOURCE_URL` itself.',
+    section: "Server",
+    example: "4f1c2a9e8b7d6c5b4a39281706f5e4d3c2b1a098",
   },
   WEB_DIR: {
     schema: z.string().default("./public"),

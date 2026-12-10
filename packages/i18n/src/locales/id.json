@@ -532,7 +532,7 @@
     "title": "Di mana ruang kerjamu berada?",
     "lead": "Aplikasinya sama. Yang berbeda hanya siapa yang mengurus servernya.",
     "recommended": "Disarankan",
-    "free": "Dengan lisensi",
+    "free": "Gratis · sumber terbuka",
     "cloud": {
       "name": "Orbit Cloud",
       "short": "Selalu menyala, tanpa perlu instal apa pun.",
@@ -549,14 +549,14 @@
       "server": "Kamu yang mengurus server dan Postgres",
       "care": "Pembaruan dan cadangan jadi tanggunganmu",
       "off": "Agen berhenti saat server mati",
-      "license": "Dengan lisensi dari Cyryx Labs",
+      "license": "Gratis selamanya, lisensi AGPL",
       "continue": "Lanjut di server saya",
       "address": "Alamat server",
       "connect": "Hubungkan",
       "invalid": "Itu bukan alamat. Tulis seperti di peramban, misalnya orbit.example.com.",
       "unreachable": "Kami tidak menemukan Orbit di {{host}}. Periksa alamatnya dan pastikan servernya menyala.",
       "none": "Belum punya?",
-      "noneLink": "Lihat cara mendapatkannya"
+      "noneLink": "Lihat cara punya sendiri, gratis"
     },
     "get": {
       "title": "Punya server sendiri",
@@ -2081,7 +2081,7 @@
       "system": "Sistem",
       "whyTitle": "Kenapa komputerku meminta konfirmasi?",
       "whyText": "Orbit masih beta: versi Mac belum dinotarisasi oleh Apple, dan penginstal Windows belum membawa sertifikat Microsoft. Tanpa keduanya, komputermu bertanya sekali sebelum membuka aplikasi yang diunduh dari internet. Setelah itu, aplikasinya langsung terbuka dan memperbarui dirinya sendiri. Sebelum beta berakhir, langkah ini akan hilang.",
-      "openSource": "Dibuat oleh Cyryx Labs",
+      "openSource": "Sumber terbuka",
       "onlyHere": "Hanya diterbitkan di sini",
       "signedUpdates": "Pembaruan bertanda tangan"
     },
@@ -18613,7 +18613,7 @@
       "integrations": "App yang memposting di kanal sebagai dirinya sendiri, seperti bot dukungan.",
       "apps": "Minta tugas ke agen dari Claude, Cursor, dan aplikasi lain.",
       "approvals": "Siapa yang memutuskan untukmu saat agen meminta persetujuanmu.",
-      "about": "Siapa pembuatnya, versi, dan lisensinya.",
+      "about": "Siapa pembuatnya, lisensinya, dan letak kode sumbernya.",
       "generalPersonal": "Yang diketahui agen-agenmu tentang kamu, dan cara kerja ruang kerja ini.",
       "usagePersonal": "Seberapa banyak AI yang dipakai agen-agenmu, dan paketmu.",
       "connectorsPersonal": "Aplikasi dan server MCP-mu, dihubungkan sekali untuk agen-agenmu.",
@@ -18621,11 +18621,11 @@
       "rolesPersonal": "Apa yang bisa dilakukan setiap orang di sini. Pemilik bisa melakukan semuanya."
     },
     "about": {
-      "basedOn": "<site>Orbit</site> dari Cyryx Labs LLC",
+      "basedOn": "Berdasarkan <site>Orbit</site> oleh Cyryx Labs LLC",
       "version": "Versi",
-      "license": "Perangkat lunak berpemilik, digunakan menurut <license>ketentuan Orbit</license>, tanpa jaminan.",
+      "license": "Perangkat lunak bebas di bawah <license>GNU Affero General Public License v3</license>, tanpa jaminan.",
       "source": "Kode sumber",
-      "copyright": "Copyright © 2026 Cyryx Labs LLC. Hak cipta dilindungi.",
+      "copyright": "Copyright © 2026 Cyryx Labs LLC dan para kontributor",
       "latest": "Rilis terbaru",
       "newer": "{{version}} sudah keluar",
       "notes": "Yang baru",

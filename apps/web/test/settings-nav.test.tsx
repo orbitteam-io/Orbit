@@ -141,22 +141,25 @@ describe("finding the settings", () => {
     expect(org.parentElement?.className).toBe("ac-pagehead__meta");
   });
 
-  test("Sobre o Orbit: for a member too, with who makes it, the version and its license", async () => {
+  test("Sobre o Orbit: for a member too, with the license's attribution, the version and the source", async () => {
     const state = seedState();
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     state.instance = { version: "2026.11.06.1", sourceUrl: "https://git.example.com/fork" };
     await go("settings/about", state);
     expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o Orbit" }).length).toBeGreaterThan(0);
     const site = screen().getByRole("link", { name: "Orbit" });
-    expect(site.closest("h2")?.textContent).toBe("Orbit da Cyryx Labs LLC");
+    expect(site.closest("h2")?.textContent).toBe("Baseado no Orbit da Cyryx Labs LLC");
     expect(site.getAttribute("href")).toBe("https://orbitteam.io");
     expect(screen().getByText("2026.11.06.1")).toBeTruthy();
-    expect(screen().getByRole("link", { name: "termos do Orbit" }).getAttribute("href")).toBe(
-      "https://orbitteam.io/terms/",
+    expect(screen().getByRole("link", { name: "GNU Affero General Public License v3" }).getAttribute("href")).toBe(
+      "https://www.gnu.org/licenses/agpl-3.0.html",
     );
-    // The source's address is no longer shown (ADR 0274).
-    expect(screen().queryByRole("link", { name: /git\.example\.com\/fork/ })).toBeNull();
-    expect(screen().getByText("Copyright © 2026 Cyryx Labs LLC. Todos os direitos reservados.")).toBeTruthy();
+    expect(
+      screen()
+        .getByRole("link", { name: /git\.example\.com\/fork/ })
+        .getAttribute("href"),
+    ).toBe("https://git.example.com/fork");
+    expect(screen().getByText("Copyright © 2026 Cyryx Labs LLC e colaboradores")).toBeTruthy();
   });
 
   test("a newer server release: who configures the workspace gets its upgrade and one notice, a member neither", async () => {
@@ -189,7 +192,7 @@ describe("finding the settings", () => {
 
   test("Sobre o Orbit only on a self-hosted server: Orbit Cloud lists it nowhere, its link opens Sua conta", async () => {
     const nav = () => within(screen().getByRole("navigation", { name: "Seções das configurações" }));
-    const license = () => screen().queryByRole("link", { name: "termos do Orbit" });
+    const license = () => screen().queryByRole("link", { name: "GNU Affero General Public License v3" });
     const inPalette = async () => {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
       await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "sobre");

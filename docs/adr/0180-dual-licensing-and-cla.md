@@ -1,6 +1,6 @@
 # 0180. Two licenses, and a contributor license agreement for outside contributions
 
-- Status: Superseded by [ADR 0274](0274-proprietary-license.md)
+- Status: Superseded by [ADR 0274](0274-proprietary-license.md); its §1 (two licenses, one codebase) restored by [ADR 0312](0312-agpl-and-commercial-license.md)
 - Date: 2026-11-13
 - Revises: [ADR 0002](0002-editions-and-modules.md) §5
 - Code: `CLA.md`, `.github/workflows/cla.yml`, `COMMERCIAL.md`, `CONTRIBUTING.md` ("Licensing of your contribution"),

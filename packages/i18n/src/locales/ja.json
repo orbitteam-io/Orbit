@@ -532,7 +532,7 @@
     "title": "ワークスペースをどこに置きますか？",
     "lead": "アプリは同じです。サーバーを誰が管理するかが変わります。",
     "recommended": "おすすめ",
-    "free": "ライセンス制",
+    "free": "無料 · オープンソース",
     "cloud": {
       "name": "Orbit Cloud",
       "short": "常に稼働、インストール不要。",
@@ -549,14 +549,14 @@
       "server": "サーバーとPostgresはご自身で管理",
       "care": "アップデートとバックアップはご自身で",
       "off": "電源が切れるとエージェントも止まります",
-      "license": "Cyryx Labs のライセンスで",
+      "license": "永久に無料、AGPLライセンス",
       "continue": "自分のサーバーで続ける",
       "address": "サーバーのアドレス",
       "connect": "接続",
       "invalid": "アドレスではありません。ブラウザと同じように入力してください。例: orbit.example.com",
       "unreachable": "{{host}} で Orbit が見つかりませんでした。アドレスとサーバーの電源を確認してください。",
       "none": "まだお持ちでないですか？",
-      "noneLink": "入手方法を見る"
+      "noneLink": "無料で用意する方法を見る"
     },
     "get": {
       "title": "自分のサーバーを用意する",
@@ -2081,7 +2081,7 @@
       "system": "システム",
       "whyTitle": "コンピューターが確認を求めるのはなぜですか？",
       "whyText": "Orbitはベータ版です。Mac版はまだAppleの公証を受けておらず、WindowsのインストーラーにはまだMicrosoftの証明書がありません。そのため、インターネットからダウンロードしたアプリを開く前に、コンピューターが一度だけ確認を求めます。その後はすぐに開き、自動でアップデートされます。ベータ版が終わるまでに、この手順はなくなります。",
-      "openSource": "Cyryx Labs 製",
+      "openSource": "オープンソース",
       "onlyHere": "公開はここだけ",
       "signedUpdates": "署名付きのアップデート"
     },
@@ -18553,7 +18553,7 @@
       "integrations": "サポートボットのように、アプリ自身としてチャンネルに投稿するアプリ。",
       "apps": "Claude、Cursor などのアプリからエージェントにタスクを頼めます。",
       "approvals": "エージェントがあなたの承認を求めたとき、代わりに決める人。",
-      "about": "作っている会社、バージョン、ライセンス。",
+      "about": "開発元、ライセンス、ソースコードの場所。",
       "generalPersonal": "エージェントがあなたについて知っていることと、このワークスペースの使い方。",
       "usagePersonal": "エージェントが使うAIの量と、あなたのプラン。",
       "connectorsPersonal": "あなたのアプリとMCPサーバー。一度接続すればエージェントが使えます。",
@@ -18561,11 +18561,11 @@
       "rolesPersonal": "ここで各メンバーができること。オーナーはすべてできます。"
     },
     "about": {
-      "basedOn": "Cyryx Labs LLC の <site>Orbit</site>",
+      "basedOn": "Cyryx Labs LLC の <site>Orbit</site> をもとにしています",
       "version": "バージョン",
-      "license": "プロプライエタリ ソフトウェアです。<license>Orbit の規約</license>に基づき、無保証で使用されます。",
+      "license": "<license>GNU Affero General Public License v3</license> のもとで提供される自由ソフトウェアです。保証はありません。",
       "source": "ソースコード",
-      "copyright": "Copyright © 2026 Cyryx Labs LLC. 無断複製・転載を禁じます。",
+      "copyright": "Copyright © 2026 Cyryx Labs LLC およびコントリビューター",
       "latest": "最新のリリースです",
       "newer": "{{version}} が公開されました",
       "notes": "新機能",

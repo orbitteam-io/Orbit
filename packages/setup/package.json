@@ -2,7 +2,7 @@
   "name": "@cyryx-orbit/setup",
   "version": "0.1.1",
   "description": "Sets up a self-hosted Orbit with Docker: private HTTPS on your Tailscale network by default, a public domain, or this machine only.",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "type": "module",
   "bin": {
     "orbit-setup": "dist/index.js"

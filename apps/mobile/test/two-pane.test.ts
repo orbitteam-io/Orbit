@@ -88,7 +88,7 @@ describe("the native module (ADR 0212)", () => {
     expect(existsSync(join(ROOT, MODULE, "android"))).toBe(false);
     const podspec = src(`${MODULE}/ios/DuoLayout.podspec`);
     expect(podspec).toContain("s.name           = 'DuoLayout'");
-    expect(podspec).toContain("s.license        = 'Proprietary'");
+    expect(podspec).toContain("s.license        = 'AGPL-3.0-only'");
     expect(podspec).toContain("s.dependency 'ExpoModulesCore'");
     const module = src(`${MODULE}/ios/DuoLayoutModule.swift`);
     expect(module).toContain("public class DuoLayoutModule: Module {");
