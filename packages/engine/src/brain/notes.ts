@@ -6,7 +6,7 @@ import { cutText } from "../format";
 import { can, type Membership, requireActiveMembership } from "../organizations";
 import { enqueue } from "../outbox";
 
-import { requireHandbookWriter } from "./handbook";
+import { requireHandbookWriter } from "./writer";
 
 const { brainNotes, brainNoteTopics, brainTopics } = schema;
 

@@ -5,6 +5,7 @@ import {
   looksLikeWebsite,
   useStartHandbook,
 } from "@cyryx-orbit/client";
+import { assistantName } from "@cyryx-orbit/client/lib/right-hand";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +14,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { Button, Card, Text, useReducedMotion, useToast } from "@/ui";
 import { router } from "@/ui/navigation";
 import { chatHref } from "../links/logic";
-import { useColors, useErrorToast, useOrgId } from "../shared/hooks";
+import { useColors, useDirectory, useErrorToast, useOrgId } from "../shared/hooks";
 import { PushedLargeTitle } from "../shared/PushedLargeTitle";
 import { TextArea } from "../shared/TextArea";
 
@@ -28,6 +29,7 @@ export function KeplerHandbookScreen() {
   const { t } = useTranslation();
   const c = useColors();
   const orgId = useOrgId();
+  const assistant = assistantName(useDirectory().agents);
   const qc = useQueryClient();
   const toast = useToast();
   const failed = useErrorToast();
@@ -47,7 +49,7 @@ export function KeplerHandbookScreen() {
       {
         onSuccess: (out) => {
           void qc.invalidateQueries({ queryKey: keys.dms(orgId) });
-          toast({ title: t("secondBrain.kepler.started"), icon: "check" });
+          toast({ title: t("secondBrain.kepler.started", { assistant }), icon: "check" });
           router.replace(chatHref(out.channelId));
         },
         onError: failed,
@@ -56,10 +58,10 @@ export function KeplerHandbookScreen() {
   };
 
   return (
-    <PushedLargeTitle title={t("secondBrain.kepler.cta")} grouped>
+    <PushedLargeTitle title={t("secondBrain.kepler.cta", { assistant })} grouped>
       <View style={styles.in}>
         <Text variant="subhead" tone="muted">
-          {t("secondBrain.kepler.intro")}
+          {t("secondBrain.kepler.intro", { assistant })}
         </Text>
         <View style={styles.progress} accessibilityRole="progressbar">
           <Text variant="footnote" tone="muted">
@@ -113,7 +115,7 @@ export function KeplerHandbookScreen() {
                 ) : null}
                 <Text variant="label">{t("secondBrain.kepler.next")}</Text>
                 <Text variant="footnote" tone="muted">
-                  {t("secondBrain.kepler.nextText")}
+                  {t("secondBrain.kepler.nextText", { assistant })}
                 </Text>
               </>
             )}
@@ -133,7 +135,7 @@ export function KeplerHandbookScreen() {
               variant="primary"
               size="md"
               wide
-              label={t("secondBrain.kepler.start")}
+              label={t("secondBrain.kepler.start", { assistant })}
               loading={start.isPending}
               disabled={badSite}
               onPress={begin}

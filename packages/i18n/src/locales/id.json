@@ -2299,12 +2299,12 @@
   },
   "shellLook": {
     "toggle": "Coba tampilan baru",
-    "toggleHelp": "Area kamu dalam kolom di samping percakapan, Kepler di atas, kotak masuk dan pengaturan di bilah atas. Matikan untuk kembali.",
-    "command": "Tanya Kepler, cari, atau buka apa saja…",
+    "toggleHelp": "Area kamu dalam kolom di samping percakapan, {{assistant}} di atas, kotak masuk dan pengaturan di bilah atas. Matikan untuk kembali.",
+    "command": "Tanya {{assistant}}, cari, atau buka apa saja…",
     "help": "Bantuan",
     "helpPages": "Halaman bantuan",
     "keplerAsk": "Tanya apa saja, aku carikan siapa yang mengerjakannya",
-    "briefTitle": "Ringkasan Kepler",
+    "briefTitle": "Ringkasan {{assistant}}",
     "briefCalm": "Semua beres. Tidak ada yang menunggumu sekarang.",
     "crewMore_other": "+{{count}} lainnya"
   },
@@ -16136,10 +16136,10 @@
   },
   "secondBrain": {
     "kepler": {
-      "cta": "Bangun dengan Kepler",
-      "ctaHint": "Jawab beberapa pertanyaan. Kepler membaca situs web dan file Anda, lalu menulis halaman pertama untuk Anda.",
-      "title": "Bangun Pengetahuan dengan Kepler",
-      "intro": "Jawab yang Anda tahu dan lewati sisanya. Kepler membaca situs web dan file yang Anda hubungkan, lalu menulis halaman pertama di Kotak masuk untuk Anda tinjau.",
+      "cta": "Bangun dengan {{assistant}}",
+      "ctaHint": "Jawab beberapa pertanyaan. {{assistant}} membaca situs web dan file Anda, lalu menulis halaman pertama untuk Anda.",
+      "title": "Bangun Pengetahuan dengan {{assistant}}",
+      "intro": "Jawab yang Anda tahu dan lewati sisanya. {{assistant}} membaca situs web dan file yang Anda hubungkan, lalu menulis halaman pertama di Kotak masuk untuk Anda tinjau.",
       "step": "Langkah {{n}} dari {{total}}",
       "q": {
         "what": "Apa yang dilakukan perusahaan Anda?",
@@ -16159,12 +16159,12 @@
       "websiteExample": "perusahaananda.com",
       "websiteBad": "Ini tidak tampak seperti alamat situs web.",
       "next": "Yang terjadi selanjutnya",
-      "nextText": "Kepler memberi tahu Anda di percakapan halaman mana yang ia tulis. Halaman itu menunggu di folder Kotak masuk untuk Anda tinjau, perbaiki, dan pindahkan.",
+      "nextText": "{{assistant}} memberi tahu Anda di percakapan halaman mana yang ia tulis. Halaman itu menunggu di folder Kotak masuk untuk Anda tinjau, perbaiki, dan pindahkan.",
       "back": "Kembali",
       "continue": "Berikutnya",
       "skip": "Lewati",
-      "start": "Mulai dengan Kepler",
-      "started": "Kepler sedang menulis halaman pertama",
+      "start": "Mulai dengan {{assistant}}",
+      "started": "{{assistant}} sedang menulis halaman pertama",
       "cancel": "Batal",
       "close": "Tutup"
     },

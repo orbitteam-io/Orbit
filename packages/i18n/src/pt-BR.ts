@@ -2489,12 +2489,12 @@ export const ptBR = {
   shellLook: {
     toggle: "Experimentar o novo visual",
     toggleHelp:
-      "Suas áreas numa coluna ao lado das conversas, o Kepler no topo, a caixa de entrada e as configurações na barra de cima. Desligue para voltar.",
-    command: "Pergunte ao Kepler, busque ou vá para qualquer lugar…",
+      "Suas áreas numa coluna ao lado das conversas, o {{assistant}} no topo, a caixa de entrada e as configurações na barra de cima. Desligue para voltar.",
+    command: "Pergunte ao {{assistant}}, busque ou vá para qualquer lugar…",
     help: "Ajuda",
     helpPages: "Páginas de ajuda",
     keplerAsk: "Pergunte o que quiser, eu acho quem faz",
-    briefTitle: "Resumo do Kepler",
+    briefTitle: "Resumo do {{assistant}}",
     briefCalm: "Tudo em ordem. Nada precisa de você agora.",
     crewMore_one: "+{{count}} outro",
     crewMore_other: "+{{count}} outros",
@@ -17260,12 +17260,12 @@ export const ptBR = {
     /** The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): its rows in the Handbook. */
     /** "Montar com o Kepler" (ADR 0310, adendo de 2026-12-09): umas perguntas, depois o Kepler escreve as primeiras páginas. */
     kepler: {
-      cta: "Montar com o Kepler",
+      cta: "Montar com o {{assistant}}",
       ctaHint:
-        "Responda umas perguntas. O Kepler lê seu site e seus arquivos e escreve as primeiras páginas para você.",
-      title: "Montar o Manual com o Kepler",
+        "Responda umas perguntas. O {{assistant}} lê seu site e seus arquivos e escreve as primeiras páginas para você.",
+      title: "Montar o Manual com o {{assistant}}",
       intro:
-        "Responda o que souber e pule o resto. O Kepler lê seu site e os arquivos que você conectou, depois escreve as primeiras páginas na Caixa de entrada para você revisar.",
+        "Responda o que souber e pule o resto. O {{assistant}} lê seu site e os arquivos que você conectou, depois escreve as primeiras páginas na Caixa de entrada para você revisar.",
       step: "Passo {{n}} de {{total}}",
       q: {
         what: "O que a sua empresa faz?",
@@ -17286,12 +17286,12 @@ export const ptBR = {
       websiteBad: "Isso não parece um endereço de site.",
       next: "O que acontece depois",
       nextText:
-        "O Kepler avisa na conversa com você quais páginas escreveu. Elas ficam na pasta Caixa de entrada para você revisar, corrigir e mover.",
+        "O {{assistant}} avisa na conversa com você quais páginas escreveu. Elas ficam na pasta Caixa de entrada para você revisar, corrigir e mover.",
       back: "Voltar",
       continue: "Próximo",
       skip: "Pular",
-      start: "Começar com o Kepler",
-      started: "O Kepler está escrevendo as primeiras páginas",
+      start: "Começar com o {{assistant}}",
+      started: "O {{assistant}} está escrevendo as primeiras páginas",
       cancel: "Cancelar",
       close: "Fechar",
     },

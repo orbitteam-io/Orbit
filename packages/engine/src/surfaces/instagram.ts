@@ -11,6 +11,7 @@ import { serverText } from "@cyryx-orbit/i18n";
 import { type AppLocale, isAppLocale } from "@cyryx-orbit/i18n/locale";
 import { openSecret, sealSecret, sha256 } from "../crypto";
 import { personLocale } from "../requester";
+import { RIGHT_HAND_DEFAULTS } from "../right-hand";
 import { keplerFor } from "../right-hand-proactive";
 import { INSTAGRAM_SURFACE, instagramOn } from "./config";
 import { closePushed, pushableDelivery, type SurfaceDeliveryView } from "./deliveries";
@@ -302,7 +303,7 @@ export async function pushInstagramDelivery(
     if (view.kind === "linked") {
       const kepler = await keplerFor(deps.db, view.orgId, link.userId);
       const text = serverText(localeOf(view.locale), "chat.body.instagramLinked", {
-        assistant: kepler?.name ?? "Kepler",
+        assistant: kepler?.name ?? RIGHT_HAND_DEFAULTS.name,
       });
       await deps.instagram.sendText(token, { to, text });
       return closeSent(deps, deliveryId);

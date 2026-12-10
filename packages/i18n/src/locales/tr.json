@@ -2371,12 +2371,12 @@
   },
   "shellLook": {
     "toggle": "Yeni görünümü dene",
-    "toggleHelp": "Alanların sohbetlerin yanında bir sütunda, Kepler en üstte, gelen kutusu ve ayarlar üst çubukta. Geri dönmek için kapat.",
-    "command": "Kepler'e sor, ara veya istediğin yere git…",
+    "toggleHelp": "Alanların sohbetlerin yanında bir sütunda, {{assistant}} en üstte, gelen kutusu ve ayarlar üst çubukta. Geri dönmek için kapat.",
+    "command": "{{assistant}}'e sor, ara veya istediğin yere git…",
     "help": "Yardım",
     "helpPages": "Yardım sayfaları",
     "keplerAsk": "Bana her şeyi sor, kimin yapacağını bulurum",
-    "briefTitle": "Kepler'in özeti",
+    "briefTitle": "{{assistant}}'in özeti",
     "briefCalm": "Her şey yolunda. Şu an seni bekleyen bir şey yok.",
     "crewMore_one": "+{{count}} kişi daha",
     "crewMore_other": "+{{count}} kişi daha"
@@ -16640,10 +16640,10 @@
   },
   "secondBrain": {
     "kepler": {
-      "cta": "Kepler ile oluştur",
-      "ctaHint": "Birkaç soruyu yanıtlayın. Kepler web sitenizi ve dosyalarınızı okur, ilk sayfaları sizin için yazar.",
-      "title": "Bilgi'yi Kepler ile oluştur",
-      "intro": "Bildiklerinizi yanıtlayın, gerisini atlayın. Kepler web sitenizi ve bağladığınız dosyaları okur, ardından ilk sayfaları incelemeniz için Gelen kutusuna yazar.",
+      "cta": "{{assistant}} ile oluştur",
+      "ctaHint": "Birkaç soruyu yanıtlayın. {{assistant}} web sitenizi ve dosyalarınızı okur, ilk sayfaları sizin için yazar.",
+      "title": "Bilgi'yi {{assistant}} ile oluştur",
+      "intro": "Bildiklerinizi yanıtlayın, gerisini atlayın. {{assistant}} web sitenizi ve bağladığınız dosyaları okur, ardından ilk sayfaları incelemeniz için Gelen kutusuna yazar.",
       "step": "Adım {{n}} / {{total}}",
       "q": {
         "what": "Şirketiniz ne yapıyor?",
@@ -16663,12 +16663,12 @@
       "websiteExample": "sirketiniz.com",
       "websiteBad": "Bu bir web sitesi adresine benzemiyor.",
       "next": "Sonra ne olacak",
-      "nextText": "Kepler hangi sayfaları yazdığını size sohbetinizde söyler. Sayfalar incelemeniz, düzeltmeniz ve taşımanız için Gelen kutusu klasöründe bekler.",
+      "nextText": "{{assistant}} hangi sayfaları yazdığını size sohbetinizde söyler. Sayfalar incelemeniz, düzeltmeniz ve taşımanız için Gelen kutusu klasöründe bekler.",
       "back": "Geri",
       "continue": "İleri",
       "skip": "Atla",
-      "start": "Kepler ile başla",
-      "started": "Kepler ilk sayfaları yazıyor",
+      "start": "{{assistant}} ile başla",
+      "started": "{{assistant}} ilk sayfaları yazıyor",
       "cancel": "İptal",
       "close": "Kapat"
     },

@@ -1,8 +1,11 @@
 import { and, eq, schema } from "@cyryx-orbit/db";
-import { ForbiddenError, NotFoundError } from "../errors";
-import { can, getMembership, requireActiveMembership } from "../organizations";
+import { NotFoundError } from "../errors";
+import { can, getMembership } from "../organizations";
 import { createWikiPage, type WikiDeps } from "../wiki";
 import { type BrainDeps, type BrainNoteScope, brainChanged, dropEmptyTopics, topicsOfNotes } from "./notes";
+import { requireHandbookWriter } from "./writer";
+
+export { requireHandbookWriter };
 
 const { brainNotes } = schema;
 
@@ -15,15 +18,6 @@ const { brainNotes } = schema;
 
 /** The Handbook folder new team notes land in. */
 export const HANDBOOK_INBOX = "Inbox";
-
-/** Keeping something for the team writes the Handbook: who can't edit it keeps notes for themselves only. */
-export async function requireHandbookWriter(db: BrainDeps["db"], userId: string, orgId: string) {
-  const membership = await requireActiveMembership(db, userId, orgId);
-  if (!can(membership, "edit_wiki")) {
-    throw new ForbiddenError("Only who edits the Handbook keeps notes for the team", "brain.handbook_writer");
-  }
-  return membership;
-}
 
 export interface PublishedPage {
   slug: string;

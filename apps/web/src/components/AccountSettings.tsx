@@ -19,6 +19,7 @@ import {
   REAUTH_SIGN_IN,
 } from "@cyryx-orbit/client/lib/errors";
 import { CODE_LENGTH, typedCode } from "@cyryx-orbit/client/lib/join-requests";
+import { assistantName } from "@cyryx-orbit/client/lib/right-hand";
 import { browserTimezone, isTimeZone, timezoneName, zoneDisplayName } from "@cyryx-orbit/client/lib/routines";
 import { isEmail } from "@cyryx-orbit/client/lib/text";
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
@@ -322,7 +323,7 @@ export function AccountSection() {
               id="account-new-look"
               icon="sparkle"
               label={t("shellLook.toggle")}
-              hint={t("shellLook.toggleHelp")}
+              hint={t("shellLook.toggleHelp", { assistant: assistantName(dir.agents) })}
               control={
                 <Switch
                   checked={newLook}

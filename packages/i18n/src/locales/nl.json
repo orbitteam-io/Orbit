@@ -2376,12 +2376,12 @@
   },
   "shellLook": {
     "toggle": "Probeer de nieuwe look",
-    "toggleHelp": "Je onderdelen in een kolom naast de gesprekken, Kepler bovenaan, de inbox en instellingen in de bovenbalk. Zet het uit om terug te gaan.",
-    "command": "Vraag het Kepler, zoek of ga ergens heen…",
+    "toggleHelp": "Je onderdelen in een kolom naast de gesprekken, {{assistant}} bovenaan, de inbox en instellingen in de bovenbalk. Zet het uit om terug te gaan.",
+    "command": "Vraag het {{assistant}}, zoek of ga ergens heen…",
     "help": "Hulp",
     "helpPages": "Helppagina's",
     "keplerAsk": "Vraag me alles, ik vind wie het doet",
-    "briefTitle": "Keplers overzicht",
+    "briefTitle": "{{assistant}}s overzicht",
     "briefCalm": "Alles op orde. Er wacht nu niets op je.",
     "crewMore_one": "+{{count}} andere",
     "crewMore_other": "+{{count}} andere"
@@ -16785,10 +16785,10 @@
   },
   "secondBrain": {
     "kepler": {
-      "cta": "Bouwen met Kepler",
-      "ctaHint": "Beantwoord een paar vragen. Kepler leest je website en bestanden en schrijft de eerste pagina's voor je.",
-      "title": "Kennis bouwen met Kepler",
-      "intro": "Beantwoord wat je weet en sla de rest over. Kepler leest je website en de gekoppelde bestanden en schrijft daarna de eerste pagina's in de Inbox, zodat jij ze nakijkt.",
+      "cta": "Bouwen met {{assistant}}",
+      "ctaHint": "Beantwoord een paar vragen. {{assistant}} leest je website en bestanden en schrijft de eerste pagina's voor je.",
+      "title": "Kennis bouwen met {{assistant}}",
+      "intro": "Beantwoord wat je weet en sla de rest over. {{assistant}} leest je website en de gekoppelde bestanden en schrijft daarna de eerste pagina's in de Inbox, zodat jij ze nakijkt.",
       "step": "Stap {{n}} van {{total}}",
       "q": {
         "what": "Wat doet je bedrijf?",
@@ -16808,12 +16808,12 @@
       "websiteExample": "jouwbedrijf.nl",
       "websiteBad": "Dit lijkt geen websiteadres.",
       "next": "Wat er daarna gebeurt",
-      "nextText": "Kepler vertelt je in jullie gesprek welke pagina's het schreef. Ze wachten in de map Inbox, zodat jij ze nakijkt, verbetert en verplaatst.",
+      "nextText": "{{assistant}} vertelt je in jullie gesprek welke pagina's het schreef. Ze wachten in de map Inbox, zodat jij ze nakijkt, verbetert en verplaatst.",
       "back": "Terug",
       "continue": "Volgende",
       "skip": "Overslaan",
-      "start": "Starten met Kepler",
-      "started": "Kepler schrijft de eerste pagina's",
+      "start": "Starten met {{assistant}}",
+      "started": "{{assistant}} schrijft de eerste pagina's",
       "cancel": "Annuleren",
       "close": "Sluiten"
     },

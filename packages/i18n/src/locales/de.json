@@ -2379,12 +2379,12 @@
   },
   "shellLook": {
     "toggle": "Neuen Look ausprobieren",
-    "toggleHelp": "Deine Bereiche in einer Spalte neben den Unterhaltungen, Kepler oben, Posteingang und Einstellungen in der oberen Leiste. Schalte es aus, um zurückzukehren.",
-    "command": "Frag Kepler, suche oder geh irgendwohin…",
+    "toggleHelp": "Deine Bereiche in einer Spalte neben den Unterhaltungen, {{assistant}} oben, Posteingang und Einstellungen in der oberen Leiste. Schalte es aus, um zurückzukehren.",
+    "command": "Frag {{assistant}}, suche oder geh irgendwohin…",
     "help": "Hilfe",
     "helpPages": "Hilfeseiten",
     "keplerAsk": "Frag mich alles, ich finde, wer es macht",
-    "briefTitle": "Keplers Überblick",
+    "briefTitle": "{{assistant}}s Überblick",
     "briefCalm": "Alles klar. Gerade braucht nichts dich.",
     "crewMore_one": "+{{count}} weiterer",
     "crewMore_other": "+{{count}} weitere"
@@ -16720,10 +16720,10 @@
   },
   "secondBrain": {
     "kepler": {
-      "cta": "Mit Kepler aufbauen",
-      "ctaHint": "Beantworte ein paar Fragen. Kepler liest deine Website und Dateien und schreibt die ersten Seiten für dich.",
-      "title": "Das Wissen mit Kepler aufbauen",
-      "intro": "Beantworte, was du weißt, und überspringe den Rest. Kepler liest deine Website und die verbundenen Dateien und schreibt dann die ersten Seiten in den Eingang, damit du sie prüfst.",
+      "cta": "Mit {{assistant}} aufbauen",
+      "ctaHint": "Beantworte ein paar Fragen. {{assistant}} liest deine Website und Dateien und schreibt die ersten Seiten für dich.",
+      "title": "Das Wissen mit {{assistant}} aufbauen",
+      "intro": "Beantworte, was du weißt, und überspringe den Rest. {{assistant}} liest deine Website und die verbundenen Dateien und schreibt dann die ersten Seiten in den Eingang, damit du sie prüfst.",
       "step": "Schritt {{n}} von {{total}}",
       "q": {
         "what": "Was macht dein Unternehmen?",
@@ -16743,12 +16743,12 @@
       "websiteExample": "deinefirma.de",
       "websiteBad": "Das sieht nicht wie eine Website-Adresse aus.",
       "next": "Wie es weitergeht",
-      "nextText": "Kepler sagt dir im Gespräch, welche Seiten es geschrieben hat. Sie warten im Ordner Eingang, damit du sie prüfst, korrigierst und verschiebst.",
+      "nextText": "{{assistant}} sagt dir im Gespräch, welche Seiten es geschrieben hat. Sie warten im Ordner Eingang, damit du sie prüfst, korrigierst und verschiebst.",
       "back": "Zurück",
       "continue": "Weiter",
       "skip": "Überspringen",
-      "start": "Mit Kepler starten",
-      "started": "Kepler schreibt die ersten Seiten",
+      "start": "Mit {{assistant}} starten",
+      "started": "{{assistant}} schreibt die ersten Seiten",
       "cancel": "Abbrechen",
       "close": "Schließen"
     },
