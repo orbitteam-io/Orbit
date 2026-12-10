@@ -327,11 +327,11 @@ test("a reply WhatsApp won't take falls back to the app; a send that may have go
   expect(notes.length).toBeGreaterThan(0);
 });
 
-test("a WhatsApp turn refuses and confirms what any surface turn does, naming WhatsApp", async () => {
+test("a WhatsApp turn refuses a card as any surface turn does, naming WhatsApp", async () => {
   const replied = await askAndReply("On it.");
   const ctx = { db: f.db, orgId: f.org.id, runId: replied.agentRunId ?? "" } as never;
   const gate = await surfaceGate(ctx, { name: "show_block", scope: "chat", sensitive: false } as never, {});
-  expect(gate).toEqual({ refuse: expect.stringContaining("from WhatsApp") });
+  expect(gate).toEqual({ refuse: expect.stringContaining("WhatsApp can't show this card") });
 });
 
 test("a reply's text for WhatsApp: its marks, a question's choices numbered, a card's link to the app", () => {

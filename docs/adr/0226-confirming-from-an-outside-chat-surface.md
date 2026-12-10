@@ -109,3 +109,30 @@ new link starts without one, so a new password (which ends the link) clears it t
   emailed link chooses the new one itself.
 - Guessing is slow and loud: three tries, then locks that grow to a day, and the person hears of each one by email.
 - Self-hosters with a bridge get the same pages; nothing changes without `SURFACE_BRIDGE_TOKEN`.
+
+## Addendum 2026-12-10: the app's rules, and a few acts decided with a number
+
+In use, the PIN asked a second secret for acts the workspace's own rules already let the person do from the app, and
+every such act from a chat app went through a page. The workspace owner chose to drop that step.
+
+1. **A surface turn follows the app's approval rules.** The Tool Gateway no longer turns a call into an approval
+   because of where the message came from: what runs at once in the app (the agent's level, "Aprovar sempre", an
+   allowed repository, a routine's own job) runs at once, and what asks someone asks whoever the app asks. Routines
+   that post elsewhere, work that runs apart from the turn and what an agent the turn asked or told does follow the
+   same rules. Only what the surface can't carry is refused (`surfaceGate`): a card with its own buttons or fields,
+   and several picks at once (ADR 0187 addendum of the same day).
+2. **Three acts are decided on the surface with a number** (`surfaces/approval-text.ts`): a new email from a workspace
+   mailbox that names its From (`mail_<mailbox>_send`), GitHub's `github_merge_pull_request` (`github:pr.merge`) and
+   `delete_branches` on GitHub (`github:git.write`). Each is told by its exact tool and scope, never by a name an
+   argument chooses, and goes out written in full in the person's language: a heading, then one labelled line per
+   field, the only field that may take several lines last and under its own label. Options: 1 approves, 2 refuses,
+   answered as the person by `decideApproval` with the surface in the audit's details. It is offered only when the
+   approval is pending, not approved ahead, the person's to decide now (`canDecide`) and the only one its run waits
+   on, and when every value reads as exactly itself (`shownAsIs`): no control, invisible, direction or joiner
+   character, no space but the plain one and no run of them, no combining mark left over after composing, no letter
+   written right to left outside the last field, ASCII only in addresses, repositories and branches, no line break
+   outside the last field, no more than two in a row there, and at most `SURFACE_APPROVAL_MAX_CHARS` (900) characters
+   and `SURFACE_APPROVAL_MAX_LINES` (20) lines in all. An argument the text doesn't know sends it to the app. The run
+   then does exactly the hashed action the person read.
+3. **Everything else keeps its page**: an approval the person decides that isn't one of those goes out with the link
+   to its page, PIN included, as before; one that someone else decides opens the app.

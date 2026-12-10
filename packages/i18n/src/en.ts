@@ -21742,6 +21742,32 @@ export const en = {
       /** On a reply sent to an outside chat (WhatsApp's agents, ADR 0281): a card there opens in the app. */
       surfaceOpenInApp: "Open in Orbit: {{url}}",
       /** Under a numbered list of options sent to an outside chat: a reply with one number picks it (ADR 0187). */
+      surfaceApproval: {
+        /** Heading of an approval decided from an outside chat with a number (ADR 0226 addendum of 2026-12-10): a new email. */
+        email: "Send this email?",
+        /** Heading: merging a pull request on GitHub. */
+        merge: "Merge this pull request?",
+        /** Heading: deleting branches on GitHub. */
+        branches: "Delete these branches?",
+        from: "From",
+        to: "To",
+        cc: "Cc",
+        bcc: "Bcc",
+        subject: "Subject",
+        text: "Text",
+        repository: "Repository",
+        pullRequest: "Pull request",
+        method: "Method",
+        commitTitle: "Commit title",
+        commitMessage: "Commit message",
+        branch: "Branch",
+        /** A field of that approval given with nothing in it. */
+        empty: "(empty)",
+        /** The first option under that approval: 1 approves. */
+        approve: "Approve",
+        /** The second option: 2 refuses. */
+        refuse: "Refuse",
+      },
       surfacePickHint: "Reply with a number to choose.",
       /** An agent's event proposal sent to an outside chat. {{when}} is its day and time in the person's zone. */
       surfacePickEvent: "Add this to your calendar? {{title}}, {{when}}",

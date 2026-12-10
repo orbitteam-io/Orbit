@@ -142,6 +142,7 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
       text: input.text,
       locale: await personLocale(db, userId),
       clientId,
+      surface: surface.id,
       meta: { via, ...surfaceWordsMeta(via) },
     });
     if (picked) {

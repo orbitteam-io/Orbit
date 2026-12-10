@@ -2,6 +2,7 @@ import type { PubSub, RateLimiter } from "@cyryx-orbit/adapters";
 import { and, type Database, desc, eq, gt, isNull, or, schema } from "@cyryx-orbit/db";
 import { serverText } from "@cyryx-orbit/i18n";
 import { isAppLocale } from "@cyryx-orbit/i18n/locale";
+import { decideApproval } from "../approvals";
 import { type ArtifactDeps, getArtifact } from "../artifacts";
 import { answerChoices, votePoll } from "../blocks";
 import { confirmCalendarProposal, dismissCalendarProposal } from "../calendar";
@@ -9,6 +10,7 @@ import { zoneOf } from "../context";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "../errors";
 import { fileIdsOf } from "../messages";
 import { answerQuestion } from "../questions";
+import { surfaceApprovalText } from "./approval-text";
 
 /**
  * Picking an option from an outside chat (ADR 0187 addendum of 2026-12-10). A chat app has no card to tap, so what an
@@ -28,7 +30,7 @@ export const SURFACE_PICK_WINDOW_MS = 24 * 3600_000;
 const RECENT_REPLIES = 10;
 
 export type SurfaceAsk = {
-  kind: "question" | "choices" | "poll" | "event";
+  kind: "question" | "choices" | "poll" | "event" | "approval";
   /** The question's, card's, poll's or proposal's id. */
   id: string;
   options: string[];
@@ -57,6 +59,21 @@ export async function openAskOf(
 ): Promise<SurfaceAsk | null> {
   const { db } = deps;
   const meta = m.meta;
+  if (typeof meta.approvalId === "string") {
+    const code = localeOf(locale);
+    const line = await surfaceApprovalText(db, orgId, meta.approvalId, userId, code);
+    return line
+      ? {
+          kind: "approval",
+          id: meta.approvalId,
+          options: [
+            serverText(code, "chat.body.surfaceApproval.approve"),
+            serverText(code, "chat.body.surfaceApproval.refuse"),
+          ],
+          line,
+        }
+      : null;
+  }
   if (typeof meta.questionId === "string") {
     const [q] = await db
       .select()
@@ -167,6 +184,8 @@ export async function pickFromSurface(
     text: string | null | undefined;
     locale: string;
     clientId: string;
+    /** The surface it came through, recorded with an approval decided from it. */
+    surface: string;
     /** The meta a typed message from this link carries (`via`…): a card's answer is sent with it, as words are. */
     meta: Record<string, unknown>;
   },
@@ -234,7 +253,7 @@ async function answerAsk(
   userId: string,
   ask: SurfaceAsk,
   index: number,
-  input: { clientId: string; meta: Record<string, unknown> },
+  input: { clientId: string; meta: Record<string, unknown>; surface: string },
 ): Promise<SurfacePicked> {
   switch (ask.kind) {
     case "question":
@@ -251,6 +270,12 @@ async function answerAsk(
     }
     case "poll":
       await votePoll(deps.artifacts, userId, orgId, ask.id, [index]);
+      return { kind: ask.kind, messageId: null };
+    case "approval":
+      await decideApproval(deps, userId, orgId, ask.id, {
+        decision: index === 0 ? "approve" : "refuse",
+        surface: input.surface,
+      });
       return { kind: ask.kind, messageId: null };
     case "event":
       if (index === 0) await confirmCalendarProposal(deps, userId, orgId, ask.id);

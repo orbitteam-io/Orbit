@@ -1,6 +1,9 @@
 {
   "app": {
     "pt-BR": [
+      "chat.body.surfaceApproval.cc",
+      "chat.body.surfaceApproval.pullRequest",
+      "chat.body.surfaceApproval.branch",
       "look.accessories.halo",
       "look.orbi",
       "look.orbiNumbered",
@@ -381,6 +384,8 @@
       "taskManager.title"
     ],
     "es": [
+      "chat.body.surfaceApproval.cc",
+      "chat.body.surfaceApproval.pullRequest",
       "look.accessories.halo",
       "look.orbi",
       "look.orbiNumbered",
@@ -707,6 +712,8 @@
       "taskManager.title"
     ],
     "fr": [
+      "chat.body.surfaceApproval.cc",
+      "chat.body.surfaceApproval.pullRequest",
       "approval.edit.field.message",
       "approval.edit.field.description",
       "settings.station.agents",
@@ -1271,6 +1278,11 @@
       "wiki.import.source.google_docs"
     ],
     "de": [
+      "chat.body.surfaceApproval.cc",
+      "chat.body.surfaceApproval.bcc",
+      "chat.body.surfaceApproval.text",
+      "chat.body.surfaceApproval.repository",
+      "chat.body.surfaceApproval.branch",
       "approval.edit.field.body",
       "approval.edit.field.text",
       "approval.edit.field.content",
@@ -1831,6 +1843,10 @@
       "taskManager.title"
     ],
     "it": [
+      "chat.body.surfaceApproval.cc",
+      "chat.body.surfaceApproval.repository",
+      "chat.body.surfaceApproval.pullRequest",
+      "chat.body.surfaceApproval.branch",
       "connectors.browser.computer",
       "look.orbi",
       "look.orbiNumbered",
@@ -2271,6 +2287,11 @@
       "taskManager.title"
     ],
     "nl": [
+      "chat.body.surfaceApproval.cc",
+      "chat.body.surfaceApproval.bcc",
+      "chat.body.surfaceApproval.repository",
+      "chat.body.surfaceApproval.pullRequest",
+      "chat.body.surfaceApproval.branch",
       "connectors.browser.computer",
       "settings.station.agents",
       "look.accessories.halo",
@@ -3590,6 +3611,10 @@
       "wiki.import.source.google_docs"
     ],
     "id": [
+      "chat.body.surfaceApproval.cc",
+      "chat.body.surfaceApproval.bcc",
+      "chat.body.surfaceApproval.pullRequest",
+      "chat.body.surfaceApproval.branch",
       "approval.edit.start",
       "look.accessories.halo",
       "look.orbi",
@@ -3973,6 +3998,7 @@
       "taskManager.title"
     ],
     "tr": [
+      "chat.body.surfaceApproval.pullRequest",
       "newAgentCard.names.agenda",
       "look.orbi",
       "look.orbiNumbered",
@@ -4209,6 +4235,7 @@
       "wiki.import.source.google_docs"
     ],
     "pl": [
+      "chat.body.surfaceApproval.pullRequest",
       "settings.station.agents",
       "look.accessories.halo",
       "look.orbi",
@@ -4585,6 +4612,7 @@
       "taskManager.title"
     ],
     "ru": [
+      "chat.body.surfaceApproval.pullRequest",
       "newAgentCard.names.agenda",
       "look.orbi",
       "look.orbiNumbered",
