@@ -164,7 +164,9 @@ const Delivery = z
         url: z.string().openapi({ description: "Where the card opens in the app." }),
       })
       .nullable(),
-    choices: z.array(z.string()).nullable().openapi({ description: "The options of what it asks, to list numbered: a reply that is only one of their numbers picks it." }),
+    choices: z.array(z.string()).nullable().openapi({
+      description: "The options of what it asks, to list numbered: a reply that is only one of their numbers picks it.",
+    }),
     nudge: z
       .object({
         unread: z.number().int().openapi({ description: "What waits unread in `orgName` now." }),
