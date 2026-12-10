@@ -55,6 +55,8 @@
     "today": "Oggi",
     "yesterday": "Ieri",
     "loadFailed": "Impossibile caricare. Controlla la connessione e riprova.",
+    "slowLoad": "Ancora in caricamento. Il server ci mette un attimo.",
+    "stuckLoad": "Ci sta mettendo più del solito. Controlla la connessione.",
     "gone": "Questo non c'è più. È stato eliminato, oppure non hai più accesso.",
     "notAllowed": "Non hai i permessi per farlo.",
     "tooMany": "Troppi tentativi. Riprova più tardi.",
@@ -2457,6 +2459,7 @@
     "crewMore_other": "+{{count}} altri"
   },
   "shell": {
+    "listFailed": "Non caricato. Riprova",
     "otherChannels": "Altri canali",
     "otherChannelsPersonal": "Altre conversazioni di gruppo",
     "titleBar": {

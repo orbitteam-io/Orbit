@@ -491,7 +491,7 @@ function WikiNav({
         >
           <Icon name="diagram" size={14} />
           <span className="wiki-row__t">{t("wiki.graph")}</span>
-          <span className="wiki-row__n ac-num">{pages.length}</span>
+          {pages.length > 0 && <span className="wiki-row__n ac-num">{pages.length}</span>}
         </button>
         <button
           type="button"

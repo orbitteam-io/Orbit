@@ -55,6 +55,8 @@
     "today": "Hoy",
     "yesterday": "Ayer",
     "loadFailed": "No se pudo cargar. Revisa tu conexión e intenta de nuevo.",
+    "slowLoad": "Todavía cargando. El servidor está tardando un momento.",
+    "stuckLoad": "Está tardando más de lo normal. Revisa tu conexión.",
     "gone": "Esto ya no está aquí. Se eliminó o ya no tienes acceso.",
     "notAllowed": "No tienes permiso para esto.",
     "tooMany": "Demasiados intentos. Intenta más tarde.",
@@ -2457,6 +2459,7 @@
     "crewMore_other": "+{{count}} más"
   },
   "shell": {
+    "listFailed": "No cargó. Intentar de nuevo",
     "otherChannels": "Otros canales",
     "otherChannelsPersonal": "Otras conversaciones en grupo",
     "titleBar": {

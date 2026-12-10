@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { cx } from "../cx";
 import { PixelSpinner } from "./PixelSpinner";
 
@@ -51,6 +51,41 @@ let lastOnScreenAt = 0;
 /** A skeleton is on screen, or was a moment ago: what replaces it continues it (no blank gap, no second entrance). */
 export const skeletonOnScreen = () => groupsOnScreen > 0 || Date.now() - lastOnScreenAt < TAKE_OVER_MS;
 
+/** Since when some skeleton has been on screen without a break (null: none now). Read by `useWaitingSince`. */
+let waitingSince: number | null = null;
+const waitListeners = new Set<() => void>();
+const groupShown = () => {
+  groupsOnScreen += 1;
+  if (waitingSince === null) {
+    // One that takes over from another a moment ago continues the same wait.
+    waitingSince = Date.now() - lastOnScreenAt < TAKE_OVER_MS && lastWaitStart !== null ? lastWaitStart : Date.now();
+    lastWaitStart = waitingSince;
+    for (const l of waitListeners) l();
+  }
+};
+let lastWaitStart: number | null = null;
+const groupHidden = () => {
+  groupsOnScreen -= 1;
+  lastOnScreenAt = Date.now();
+  if (groupsOnScreen <= 0) {
+    groupsOnScreen = 0;
+    waitingSince = null;
+    for (const l of waitListeners) l();
+  }
+};
+
+/** When the screen started waiting on a load (some skeleton on it since then), or null while nothing loads. */
+export function useWaitingSince() {
+  return useSyncExternalStore(
+    (listener) => {
+      waitListeners.add(listener);
+      return () => waitListeners.delete(listener);
+    },
+    () => waitingSince,
+    () => null,
+  );
+}
+
 /**
  * A loading region: `role="status"` with a label ("Carregando mensagens"). Its
  * shapes take their final size at once (no layout shift) but stay invisible
@@ -72,11 +107,8 @@ export function SkeletonGroup({
   const visible = useDelayed(true, takesOver ? 0 : delayMs);
   useEffect(() => {
     if (!visible) return;
-    groupsOnScreen += 1;
-    return () => {
-      groupsOnScreen -= 1;
-      lastOnScreenAt = Date.now();
-    };
+    groupShown();
+    return groupHidden;
   }, [visible]);
   return (
     <div

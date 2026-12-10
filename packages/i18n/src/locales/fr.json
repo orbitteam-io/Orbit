@@ -55,6 +55,8 @@
     "today": "Aujourd'hui",
     "yesterday": "Hier",
     "loadFailed": "Impossible de charger ceci. Vérifiez votre connexion et réessayez.",
+    "slowLoad": "Chargement en cours. Le serveur prend un instant.",
+    "stuckLoad": "C'est plus long que d'habitude. Vérifiez votre connexion.",
     "gone": "Ceci n'est plus là. Il a été supprimé, ou vous n'y avez plus accès.",
     "notAllowed": "Vous n'avez pas l'autorisation pour cela.",
     "tooMany": "Trop de tentatives. Réessayez plus tard.",
@@ -2462,6 +2464,7 @@
     "crewMore_other": "+{{count}} autres"
   },
   "shell": {
+    "listFailed": "Pas chargé. Réessayer",
     "otherChannels": "Autres canaux",
     "otherChannelsPersonal": "Autres conversations de groupe",
     "titleBar": {

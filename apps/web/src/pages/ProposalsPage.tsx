@@ -17,6 +17,7 @@ import {
   proposalOutcome,
   SettingChange,
 } from "@/components/ChatCards";
+import { ErrorState, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { ProseDiff } from "@/components/ProseDiff";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -84,6 +85,8 @@ export function ProposalsPage({ agentId }: { agentId?: string }) {
         )}
         <PageHeader title={t("proposals.title")} meta={t(modeKey(org, "proposals.subtitle"), { org: org.name })} />
 
+        {proposals.isPending && <LoadingList count={4} />}
+        {proposals.isLoadingError && <ErrorState error={proposals.error} onRetry={() => void proposals.refetch()} />}
         {proposals.isSuccess && list.length === 0 && (
           <EmptyState size="page" agent={look} mood="deal" title={t("proposals.emptyTitle")}>
             {t("proposals.empty")}

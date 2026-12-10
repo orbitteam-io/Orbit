@@ -1779,6 +1779,9 @@ export function NotificationsPage({
         {requestsView ? (
           <>
             {approvals.isPending && <LoadingCards count={3} />}
+            {approvals.isLoadingError && (
+              <ErrorState error={approvals.error} onRetry={() => void approvals.refetch()} />
+            )}
             {approvals.isSuccess && decided.length === 0 && (
               <EmptyState size="panel" agent={look}>
                 {t("notifications.noneRequests")}

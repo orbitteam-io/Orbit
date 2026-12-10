@@ -394,7 +394,9 @@ export {
   Spinner,
   skeletonOnScreen,
   useDelayed,
+  useWaitingSince,
 } from "./components/Skeleton";
+export { SLOW_LOAD_MS, SlowLoadNotice, STUCK_LOAD_MS, slowLoadStage } from "./components/SlowLoadNotice";
 export { SpaceSky } from "./components/SpaceSky";
 export { PlanetOrbit, type Star, Starfield, type StarfieldProps, starRandom, starsOf } from "./components/Starfield";
 export { StepTrack, type StepTrackState, type StepTrackStep } from "./components/StepTrack";

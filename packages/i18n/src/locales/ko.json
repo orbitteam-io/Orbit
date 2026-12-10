@@ -51,6 +51,8 @@
     "today": "오늘",
     "yesterday": "어제",
     "loadFailed": "불러오지 못했어요. 연결을 확인하고 다시 시도해 주세요.",
+    "slowLoad": "아직 불러오는 중이에요. 서버가 잠시 시간이 걸리고 있어요.",
+    "stuckLoad": "평소보다 오래 걸리고 있어요. 연결을 확인하세요.",
     "gone": "이제 여기에 없어요. 삭제되었거나 더 이상 접근할 수 없어요.",
     "notAllowed": "이 작업을 할 권한이 없어요.",
     "tooMany": "시도 횟수가 너무 많아요. 나중에 다시 시도해 주세요.",
@@ -2309,6 +2311,7 @@
     "crewMore_other": "+{{count}}명 더"
   },
   "shell": {
+    "listFailed": "불러오지 못했어요. 다시 시도",
     "otherChannels": "다른 채널",
     "otherChannelsPersonal": "다른 그룹 대화",
     "titleBar": {

@@ -16,9 +16,18 @@ export function StationHero({ name }: { name: string }) {
   const dir = useDirectory(org.id);
   const channels = useChannels(org.id).data;
   const agents = dir.agents.filter((a) => !isRightHand(a)).length;
+  // The counts once the team is in: never "0 people" while it loads or after it failed.
   const facts = [
-    { key: "people", count: dir.members.length, label: t("settings.station.people", { count: dir.members.length }) },
-    { key: "agents", count: agents, label: t("settings.station.agents", { count: agents }) },
+    ...(dir.loading || dir.failed
+      ? []
+      : [
+          {
+            key: "people",
+            count: dir.members.length,
+            label: t("settings.station.people", { count: dir.members.length }),
+          },
+          { key: "agents", count: agents, label: t("settings.station.agents", { count: agents }) },
+        ]),
     ...(channels
       ? [{ key: "channels", count: channels.length, label: t("settings.station.channels", { count: channels.length }) }]
       : []),

@@ -58,7 +58,7 @@ import { useFilterCopy } from "@/components/filters";
 import { useCopied } from "@/components/invite/copied";
 import { LocalOnlyInvites } from "@/components/invite/InviteLinkPanel";
 import { State, Who, whenWords } from "@/components/invite/InviteRows";
-import { LoadingList } from "@/components/Loading";
+import { ErrorState, LoadingList } from "@/components/Loading";
 import { CreateAgentLink } from "@/components/new-agent/new-agent-context";
 import { useOrg } from "@/components/org-context";
 import { ProfileTrigger } from "@/components/ProfileCard";
@@ -151,12 +151,17 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
       <PageHeader
         level={embedded ? 2 : 1}
         title={t(settingsSectionNameKey(org, "members"))}
-        meta={t(modeKey(org, "members.subtitle"), {
-          count: people.length,
-          people: people.length,
-          agents: dir.agents.length,
-          org: org.name,
-        })}
+        // The counts only once both lists are in: never "0 people and 0 agents" while they load.
+        meta={
+          peopleQuery.isSuccess && !dir.loading && !dir.failed
+            ? t(modeKey(org, "members.subtitle"), {
+                count: people.length,
+                people: people.length,
+                agents: dir.agents.length,
+                org: org.name,
+              })
+            : false
+        }
         actions={invites && <InviteActions />}
       />
       {invites && <LocalOnlyInvites />}
@@ -196,6 +201,9 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
             />
           )}
           {peopleQuery.isLoading && <LoadingList count={3} trailing />}
+          {peopleQuery.isLoadingError && (
+            <ErrorState error={peopleQuery.error} onRetry={() => void peopleQuery.refetch()} />
+          )}
           <List>
             {rows.map(({ m, isMe, gives, linksPassword, dm, out, admin }) => {
               const held = rolesOf(m, orgRoles);
@@ -351,7 +359,11 @@ export function MembersPage({ embedded = false }: { embedded?: boolean } = {}) {
         <section aria-labelledby="sec-agents" className="section section--tight">
           <GroupHeading id="sec-agents" title={t("members.agents")} aside={makesAgents(org) && <CreateAgentLink />} />
           <List>
-            {dir.agents.length === 0 && <div className="ac-list__row muted">{t("members.noAgents")}</div>}
+            {dir.loading && dir.agents.length === 0 && <LoadingList count={2} />}
+            {dir.failed && dir.agents.length === 0 && <ErrorState error={dir.error} onRetry={dir.retry} />}
+            {!dir.loading && !dir.failed && dir.agents.length === 0 && (
+              <div className="ac-list__row muted">{t("members.noAgents")}</div>
+            )}
             {dir.agents.map((a) => {
               // A person's name or, when a role answers for it, the role's (ADR 0085, addendum of 2026-11-21).
               const owner = dir.ownerName(a);

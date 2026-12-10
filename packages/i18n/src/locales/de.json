@@ -53,6 +53,8 @@
     "today": "Heute",
     "yesterday": "Gestern",
     "loadFailed": "Das konnte nicht geladen werden. Prüf deine Verbindung und versuch es noch einmal.",
+    "slowLoad": "Lädt noch. Der Server braucht einen Moment.",
+    "stuckLoad": "Das dauert länger als sonst. Prüf deine Verbindung.",
     "gone": "Das gibt es hier nicht mehr. Es wurde gelöscht, oder du hast keinen Zugriff mehr.",
     "notAllowed": "Dafür hast du keine Berechtigung.",
     "tooMany": "Zu viele Versuche. Versuch es später noch einmal.",
@@ -2390,6 +2392,7 @@
     "crewMore_other": "+{{count}} weitere"
   },
   "shell": {
+    "listFailed": "Nicht geladen. Erneut versuchen",
     "otherChannels": "Weitere Kanäle",
     "otherChannelsPersonal": "Weitere Gruppenunterhaltungen",
     "titleBar": {

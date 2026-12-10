@@ -53,6 +53,8 @@
     "today": "Vandaag",
     "yesterday": "Gisteren",
     "loadFailed": "Dit kon niet geladen worden. Controleer je verbinding en probeer het opnieuw.",
+    "slowLoad": "Nog aan het laden. De server heeft even nodig.",
+    "stuckLoad": "Dit duurt langer dan normaal. Controleer je verbinding.",
     "gone": "Dit is er niet meer. Het is verwijderd, of je hebt er geen toegang meer toe.",
     "notAllowed": "Je hebt hier geen toestemming voor.",
     "tooMany": "Te veel pogingen. Probeer het later opnieuw.",
@@ -2387,6 +2389,7 @@
     "crewMore_other": "+{{count}} andere"
   },
   "shell": {
+    "listFailed": "Niet geladen. Opnieuw proberen",
     "otherChannels": "Andere kanalen",
     "otherChannelsPersonal": "Andere groepsgesprekken",
     "titleBar": {

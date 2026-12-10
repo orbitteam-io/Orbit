@@ -75,6 +75,16 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
       </main>
     );
   }
+  // The team's list didn't load: who this is with can't be told, so say so with a retry.
+  if (dir.failed && !agent && !person) {
+    return (
+      <main className="shell__main">
+        <div className="page page--mid">
+          <ErrorState error={dir.error} onRetry={dir.retry} />
+        </div>
+      </main>
+    );
+  }
   if (!dm.data || dir.loading) return <ChannelSkeleton dm={kind} />;
 
   // A person's name or, when a role answers for it, the role's (ADR 0085, addendum of 2026-11-21).

@@ -63,7 +63,7 @@ import { resourceName, useConnectedById, useSetLevels } from "@/components/Acces
 import { audienceValid } from "@/components/AgentAudience";
 import { DEFAULT_KEY, keyOptions, NO_OWNER, usd } from "@/components/AgentFields";
 import { DeleteAgentDialog } from "@/components/DeleteAgentDialog";
-import { LoadingPage } from "@/components/Loading";
+import { ErrorState, LoadingPage } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { useWidenAsk } from "@/components/ReachLines";
 import { RightHandSettingsSection } from "@/components/RightHandSettings";
@@ -163,6 +163,14 @@ export function AgentPage(props: AgentPageProps) {
     return (
       <div className="page page--full">
         <LoadingPage rows={6} />
+      </div>
+    );
+  }
+  // The team's list didn't load: say so with a retry, never "this agent doesn't exist".
+  if (!agent && dir.failed) {
+    return (
+      <div className="page page--full">
+        <ErrorState error={dir.error} onRetry={dir.retry} />
       </div>
     );
   }

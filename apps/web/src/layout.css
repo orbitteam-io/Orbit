@@ -882,6 +882,16 @@ html:not([data-pointer]) .sidebar__item:focus-visible {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* A list that didn't load: its words wrap, never cut, and the row grows to hold them (rule 17 of the kit). */
+.sidebar__failed {
+  height: auto;
+  min-height: var(--control-h-md);
+}
+.sidebar__failed .sidebar__item-label {
+  overflow: visible;
+  white-space: normal;
+  text-wrap: pretty;
+}
 /* The label grows from nothing (`flex: 1`), so a long state at the row's end would hide the name: it gets at most
    half, on one line (the row's title has it whole). */
 .sidebar__item-meta {
