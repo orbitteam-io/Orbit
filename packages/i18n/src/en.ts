@@ -2554,16 +2554,19 @@ export const en = {
       why: "Even with the tab closed. Change it anytime in <link>Notifications</link>.",
     },
   },
-  /** The workspace's new look (ADR 0311): its switch, the top bar's tools, Kepler pinned and Kepler's brief on Home. */
+  /**
+   * The workspace's new look (ADR 0311): its switch, the top bar's tools, Kepler pinned and Kepler's brief on Home.
+   * {{assistant}} is the right hand's name in the workspace (Kepler unless an admin renamed it).
+   */
   shellLook: {
     toggle: "Try the new look",
     toggleHelp:
-      "Your areas in a column beside the conversations, Kepler on top, the inbox and settings in the top bar. Turn it off to go back.",
-    command: "Ask Kepler, search, or go to anything…",
+      "Your areas in a column beside the conversations, {{assistant}} on top, the inbox and settings in the top bar. Turn it off to go back.",
+    command: "Ask {{assistant}}, search, or go to anything…",
     help: "Help",
     helpPages: "Help pages",
     keplerAsk: "Ask me anything, I'll find who does it",
-    briefTitle: "Kepler's brief",
+    briefTitle: "{{assistant}}'s brief",
     briefCalm: "All clear. Nothing needs you right now.",
     crewMore_one: "+{{count}} more",
     crewMore_other: "+{{count}} more",
@@ -17320,13 +17323,16 @@ export const en = {
   /** The Second Brain (ADR 0310). */
   secondBrain: {
     /** The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): its rows in Knowledge. */
-    /** "Build with Kepler" (ADR 0310, addendum of 2026-12-09): a few questions, then Kepler drafts the first pages. */
+    /**
+     * "Build with Kepler" (ADR 0310, addendum of 2026-12-09): a few questions, then Kepler drafts the first pages.
+     * {{assistant}} is the right hand's name in the workspace.
+     */
     kepler: {
-      cta: "Build with Kepler",
-      ctaHint: "Answer a few questions. Kepler reads your website and files and writes the first pages for you.",
-      title: "Build Knowledge with Kepler",
+      cta: "Build with {{assistant}}",
+      ctaHint: "Answer a few questions. {{assistant}} reads your website and files and writes the first pages for you.",
+      title: "Build Knowledge with {{assistant}}",
       intro:
-        "Answer what you know and skip the rest. Kepler reads your website and the files you connected, then writes the first pages in the Inbox for you to review.",
+        "Answer what you know and skip the rest. {{assistant}} reads your website and the files you connected, then writes the first pages in the Inbox for you to review.",
       step: "Step {{n}} of {{total}}",
       q: {
         what: "What does your company do?",
@@ -17347,12 +17353,12 @@ export const en = {
       websiteBad: "This doesn't look like a website address.",
       next: "What happens next",
       nextText:
-        "Kepler tells you in your conversation which pages it wrote. They wait in the Inbox folder for you to review, fix and move.",
+        "{{assistant}} tells you in your conversation which pages it wrote. They wait in the Inbox folder for you to review, fix and move.",
       back: "Back",
       continue: "Next",
       skip: "Skip",
-      start: "Start with Kepler",
-      started: "Kepler is writing the first pages",
+      start: "Start with {{assistant}}",
+      started: "{{assistant}} is writing the first pages",
       cancel: "Cancel",
       close: "Close",
     },
@@ -17369,6 +17375,10 @@ export const en = {
       onlyMine: "Only you see it",
       tip: "Only you see it, in My notes. Save messages with … and pages with the Orbit extension.",
       tipTeam: "It becomes a page in the Inbox folder in Knowledge, and the agents read it.",
+      /** The line under a message kept as a note, in the language of who kept it: who said it, where, the date. */
+      fromChannel: "{{who}} in #{{channel}}, {{date}}",
+      fromDirect: "{{who}} in a direct message, {{date}}",
+      someone: "Someone",
     },
     scope: {
       label: "Who sees it",

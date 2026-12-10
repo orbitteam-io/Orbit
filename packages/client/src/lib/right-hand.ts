@@ -229,6 +229,10 @@ export const rightHandOf = <A extends Pick<Agent, "builtin">>(agents: readonly A
 export const rightHandName = (agents: readonly Pick<Agent, "builtin" | "name">[] | undefined) =>
   (agents && rightHandOf(agents)?.name) ?? null;
 
+/** The name texts give it (`{{assistant}}`): the right hand's own, or its default name while the agents load. */
+export const assistantName = (agents: readonly Pick<Agent, "builtin" | "name">[] | undefined): string =>
+  rightHandName(agents) ?? RIGHT_HAND_DEFAULT.name;
+
 /** The agents a scene of the team shows: the right hand in front (second in the row), then the others, four at most. */
 export function sceneTeam<A extends { id: string }>(agents: readonly A[], lead: A | undefined): A[] {
   const rest = agents.filter((a) => a.id !== lead?.id).slice(0, lead ? 3 : 4);

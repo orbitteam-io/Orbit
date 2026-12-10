@@ -2445,12 +2445,12 @@
   },
   "shellLook": {
     "toggle": "Prova il nuovo aspetto",
-    "toggleHelp": "Le tue aree in una colonna accanto alle conversazioni, Kepler in alto, la posta in arrivo e le impostazioni nella barra in alto. Disattivalo per tornare indietro.",
-    "command": "Chiedi a Kepler, cerca o vai ovunque…",
+    "toggleHelp": "Le tue aree in una colonna accanto alle conversazioni, {{assistant}} in alto, la posta in arrivo e le impostazioni nella barra in alto. Disattivalo per tornare indietro.",
+    "command": "Chiedi a {{assistant}}, cerca o vai ovunque…",
     "help": "Aiuto",
     "helpPages": "Pagine di aiuto",
     "keplerAsk": "Chiedimi qualsiasi cosa, trovo chi se ne occupa",
-    "briefTitle": "Il punto di Kepler",
+    "briefTitle": "Il punto di {{assistant}}",
     "briefCalm": "Tutto a posto. Niente ha bisogno di te ora.",
     "crewMore_one": "+{{count}} altro",
     "crewMore_many": "+{{count}} altri",
@@ -17323,10 +17323,10 @@
   },
   "secondBrain": {
     "kepler": {
-      "cta": "Crea con Kepler",
-      "ctaHint": "Rispondi a qualche domanda. Kepler legge il tuo sito e i tuoi file e scrive le prime pagine per te.",
-      "title": "Crea la Conoscenza con Kepler",
-      "intro": "Rispondi a ciò che sai e salta il resto. Kepler legge il tuo sito e i file collegati, poi scrive le prime pagine in Posta in arrivo da farti rivedere.",
+      "cta": "Crea con {{assistant}}",
+      "ctaHint": "Rispondi a qualche domanda. {{assistant}} legge il tuo sito e i tuoi file e scrive le prime pagine per te.",
+      "title": "Crea la Conoscenza con {{assistant}}",
+      "intro": "Rispondi a ciò che sai e salta il resto. {{assistant}} legge il tuo sito e i file collegati, poi scrive le prime pagine in Posta in arrivo da farti rivedere.",
       "step": "Passo {{n}} di {{total}}",
       "q": {
         "what": "Che cosa fa la tua azienda?",
@@ -17346,12 +17346,12 @@
       "websiteExample": "tuaazienda.it",
       "websiteBad": "Questo non sembra l'indirizzo di un sito.",
       "next": "Cosa succede dopo",
-      "nextText": "Kepler ti dice nella conversazione quali pagine ha scritto. Ti aspettano nella cartella Posta in arrivo per essere riviste, corrette e spostate.",
+      "nextText": "{{assistant}} ti dice nella conversazione quali pagine ha scritto. Ti aspettano nella cartella Posta in arrivo per essere riviste, corrette e spostate.",
       "back": "Indietro",
       "continue": "Avanti",
       "skip": "Salta",
-      "start": "Inizia con Kepler",
-      "started": "Kepler sta scrivendo le prime pagine",
+      "start": "Inizia con {{assistant}}",
+      "started": "{{assistant}} sta scrivendo le prime pagine",
       "cancel": "Annulla",
       "close": "Chiudi"
     },
@@ -17367,7 +17367,10 @@
       "savedTeam": "Aggiunta alla Posta in arrivo della Conoscenza",
       "onlyMine": "Lo vedi solo tu",
       "tip": "Lo vedi solo tu, in Le mie note. Salva i messaggi con … e le pagine con l’estensione di Orbit.",
-      "tipTeam": "Diventa una pagina nella cartella Posta in arrivo della Conoscenza, e gli agenti la leggono."
+      "tipTeam": "Diventa una pagina nella cartella Posta in arrivo della Conoscenza, e gli agenti la leggono.",
+      "fromChannel": "{{who}} in #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} in un messaggio diretto, {{date}}",
+      "someone": "Qualcuno"
     },
     "scope": {
       "label": "Chi lo vede",

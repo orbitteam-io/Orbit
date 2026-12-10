@@ -102,6 +102,28 @@ describe("Second Brain: notes and who sees them (ADR 0310)", () => {
       captureMessage(deps(), f.owner.id, f.org.id, { channelId: f.general.id, messageId: m.id }),
     ).rejects.toMatchObject({ code: "brain.confidential" });
   });
+
+  test("the line under a kept message is in the language of who kept it", async () => {
+    f = await setup();
+    const m = await postPersonMessage(deps(), f.owner.id, f.org.id, f.general.id, { body: "Ship the beta on Monday" });
+    const day = new Date(m.createdAt).toISOString().slice(0, 10);
+    const name = (
+      await f.db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, f.owner.id))
+    )[0]?.name;
+    const general = (
+      await f.db
+        .select({ name: schema.channels.name })
+        .from(schema.channels)
+        .where(eq(schema.channels.id, f.general.id))
+    )[0]?.name;
+    await f.db.update(schema.users).set({ locale: "en" }).where(eq(schema.users.id, f.owner.id));
+    const english = await captureMessage(deps(), f.owner.id, f.org.id, { channelId: f.general.id, messageId: m.id });
+    expect(english.body).toEndWith(`— ${name} in #${general}, ${day}`);
+
+    await f.db.update(schema.users).set({ locale: "pt-BR" }).where(eq(schema.users.id, f.owner.id));
+    const portuguese = await captureMessage(deps(), f.owner.id, f.org.id, { channelId: f.general.id, messageId: m.id });
+    expect(portuguese.body).toEndWith(`— ${name} em #${general}, ${day}`);
+  });
 });
 
 describe("Second Brain: organizing on its own", () => {

@@ -2299,12 +2299,12 @@
   },
   "shellLook": {
     "toggle": "试用新外观",
-    "toggleHelp": "各个区域排在对话旁的一列,Kepler 置顶,收件箱和设置在顶栏。关闭即可恢复。",
-    "command": "问 Kepler、搜索或前往任何地方…",
+    "toggleHelp": "各个区域排在对话旁的一列,{{assistant}} 置顶,收件箱和设置在顶栏。关闭即可恢复。",
+    "command": "问 {{assistant}}、搜索或前往任何地方…",
     "help": "帮助",
     "helpPages": "帮助页面",
     "keplerAsk": "尽管问,我来找合适的人去做",
-    "briefTitle": "Kepler 简报",
+    "briefTitle": "{{assistant}} 简报",
     "briefCalm": "一切就绪。现在没有需要你处理的事。",
     "crewMore_other": "还有 {{count}} 个"
   },
@@ -16145,10 +16145,10 @@
   },
   "secondBrain": {
     "kepler": {
-      "cta": "与 Kepler 一起搭建",
-      "ctaHint": "回答几个问题。Kepler 会阅读你的网站和文件，为你写出第一批页面。",
-      "title": "与 Kepler 一起搭建知识",
-      "intro": "回答你知道的，其余跳过。Kepler 会阅读你的网站和已连接的文件，然后在收件箱里写好第一批页面供你审阅。",
+      "cta": "与 {{assistant}} 一起搭建",
+      "ctaHint": "回答几个问题。{{assistant}} 会阅读你的网站和文件，为你写出第一批页面。",
+      "title": "与 {{assistant}} 一起搭建知识",
+      "intro": "回答你知道的，其余跳过。{{assistant}} 会阅读你的网站和已连接的文件，然后在收件箱里写好第一批页面供你审阅。",
       "step": "第 {{n}} 步，共 {{total}} 步",
       "q": {
         "what": "你的公司做什么？",
@@ -16168,12 +16168,12 @@
       "websiteExample": "yourcompany.cn",
       "websiteBad": "这看起来不像网站地址。",
       "next": "接下来会怎样",
-      "nextText": "Kepler 会在对话中告诉你它写了哪些页面。这些页面在收件箱文件夹中，等你审阅、修改和移动。",
+      "nextText": "{{assistant}} 会在对话中告诉你它写了哪些页面。这些页面在收件箱文件夹中，等你审阅、修改和移动。",
       "back": "返回",
       "continue": "下一步",
       "skip": "跳过",
-      "start": "与 Kepler 开始",
-      "started": "Kepler 正在写第一批页面",
+      "start": "与 {{assistant}} 开始",
+      "started": "{{assistant}} 正在写第一批页面",
       "cancel": "取消",
       "close": "关闭"
     },
@@ -16189,7 +16189,10 @@
       "savedTeam": "已加入知识的收件箱",
       "onlyMine": "只有你能看到",
       "tip": "只有你能看到，在我的笔记中。用 … 保存消息，用 Orbit 扩展保存网页。",
-      "tipTeam": "它会成为知识收件箱文件夹中的一页，智能体会读到它。"
+      "tipTeam": "它会成为知识收件箱文件夹中的一页，智能体会读到它。",
+      "fromChannel": "{{who}}，#{{channel}}，{{date}}",
+      "fromDirect": "{{who}}，私信，{{date}}",
+      "someone": "某人"
     },
     "scope": {
       "label": "谁能看到",

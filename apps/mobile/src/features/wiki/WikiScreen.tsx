@@ -12,6 +12,7 @@ import {
 } from "@cyryx-orbit/client";
 import { capitalize, relativeTime } from "@cyryx-orbit/client/lib/format";
 import { can } from "@cyryx-orbit/client/lib/permissions";
+import { assistantName } from "@cyryx-orbit/client/lib/right-hand";
 import { titleOfSlug, toggleTask, wikiImportOf } from "@cyryx-orbit/client/lib/wiki";
 import { type DiffLine, diffLines } from "@cyryx-orbit/ui/diff";
 import { useQueryClient } from "@tanstack/react-query";
@@ -373,8 +374,8 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
           {writes ? (
             <ListRow
               leading={<Tile icon="agent" size={ROW_TILE} />}
-              title={t("secondBrain.kepler.cta")}
-              sub={t("secondBrain.kepler.ctaHint")}
+              title={t("secondBrain.kepler.cta", { assistant: assistantName(dir.agents) })}
+              sub={t("secondBrain.kepler.ctaHint", { assistant: assistantName(dir.agents) })}
               subLines={2}
               chevron
               onPress={() => router.push("/wiki-kepler")}

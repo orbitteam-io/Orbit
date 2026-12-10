@@ -1,6 +1,6 @@
 import { HANDBOOK_QUESTIONS, type HandbookQuestion, looksLikeWebsite, useStartHandbook } from "@cyryx-orbit/client";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
-import { rightHandOf } from "@cyryx-orbit/client/lib/right-hand";
+import { assistantName, rightHandOf } from "@cyryx-orbit/client/lib/right-hand";
 import { Button, Dialog, DialogBody, DialogFooter, Field, Input, Textarea } from "@cyryx-orbit/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -23,11 +23,18 @@ const STEPS = HANDBOOK_QUESTIONS.length + 1;
 /** The button that opens it, the kit's ask-an-agent button: on the empty Handbook and on its home. */
 export function KeplerHandbookButton() {
   const { t } = useTranslation();
+  const { org } = useOrg();
+  const assistant = assistantName(useDirectory(org.id).agents);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button variant="agent" icon="agent" onClick={() => setOpen(true)} title={t("secondBrain.kepler.ctaHint")}>
-        {t("secondBrain.kepler.cta")}
+      <Button
+        variant="agent"
+        icon="agent"
+        onClick={() => setOpen(true)}
+        title={t("secondBrain.kepler.ctaHint", { assistant })}
+      >
+        {t("secondBrain.kepler.cta", { assistant })}
       </Button>
       {open && <KeplerHandbookDialog onClose={() => setOpen(false)} />}
     </>
@@ -39,7 +46,9 @@ export function KeplerHandbookDialog({ onClose }: { onClose: () => void }) {
   const { org } = useOrg();
   const navigate = useNavigate();
   const toast = useToast();
-  const kepler = rightHandOf(useDirectory(org.id).agents);
+  const agents = useDirectory(org.id).agents;
+  const kepler = rightHandOf(agents);
+  const assistant = assistantName(agents);
   const start = useStartHandbook(org.id);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Partial<Record<HandbookQuestion, string>>>({});
@@ -55,7 +64,7 @@ export function KeplerHandbookDialog({ onClose }: { onClose: () => void }) {
       { answers, website: website.trim() || null },
       {
         onSuccess: (out) => {
-          toast.show(t("secondBrain.kepler.started"));
+          toast.show(t("secondBrain.kepler.started", { assistant }));
           onClose();
           void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId: out.agentId } });
         },
@@ -68,8 +77,8 @@ export function KeplerHandbookDialog({ onClose }: { onClose: () => void }) {
     <Dialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={t("secondBrain.kepler.title")}
-      description={t("secondBrain.kepler.intro")}
+      title={t("secondBrain.kepler.title", { assistant })}
+      description={t("secondBrain.kepler.intro", { assistant })}
       closeLabel={t("secondBrain.kepler.close")}
       unsaved={typed}
       width={560}
@@ -125,7 +134,7 @@ export function KeplerHandbookDialog({ onClose }: { onClose: () => void }) {
               </Field>
               <section className="kepler-hb__next" aria-labelledby="kepler-hb-next">
                 <h3 id="kepler-hb-next">{t("secondBrain.kepler.next")}</h3>
-                <p>{t("secondBrain.kepler.nextText")}</p>
+                <p>{t("secondBrain.kepler.nextText", { assistant })}</p>
               </section>
             </>
           )}
@@ -139,7 +148,7 @@ export function KeplerHandbookDialog({ onClose }: { onClose: () => void }) {
         )}
         {last ? (
           <Button variant="agent" icon="agent" loading={start.isPending} disabled={badSite} onClick={begin}>
-            {t("secondBrain.kepler.start")}
+            {t("secondBrain.kepler.start", { assistant })}
           </Button>
         ) : (
           <Button
