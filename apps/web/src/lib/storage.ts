@@ -163,6 +163,8 @@ export const STORAGE_KEYS = {
   firstArrival: "orbit.arrival.first",
   /** Focus mode on this device: "on", or nothing (`lib/focus-mode.ts`, ADR 0280 addendum). */
   focusMode: "orbit.focus",
+  /** The workspace's new look on this device: "v2", or nothing (`lib/shell-look.ts`, ADR 0311). */
+  shellLook: "orbit.shell",
   /** Prefix (`.<user id>.<org id>`): that person's recent searches there, newest first (JSON array, ADR 0123). */
   searchRecent: "orbit.search.recent",
   /**

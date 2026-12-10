@@ -20,6 +20,7 @@ import { useNewAgent } from "@/components/new-agent/new-agent-context";
 import { useOrg } from "@/components/org-context";
 import { MyFace } from "@/components/ProfilePhoto";
 import { useDirectory } from "@/hooks/useDirectory";
+import { useNewShellLook } from "@/lib/shell-look";
 import { type ThemePreference, useTheme } from "@/lib/theme";
 import { SETTINGS_SECTIONS } from "@/pages/settings-sections";
 import { isPaletteShortcut } from "./palette";
@@ -324,7 +325,12 @@ export function CommandMenu() {
   ]);
 
   // "Pedir a um agente": the agents I can talk to, with what was typed.
-  const askable = useMemo(() => dir.agents.filter((a) => canTalk(a)), [dir.agents]);
+  // In the new look (ADR 0311) the field says "Ask Kepler": Kepler is the first one asked.
+  const keplerFirst = useNewShellLook();
+  const askable = useMemo(() => {
+    const list = dir.agents.filter((a) => canTalk(a));
+    return keplerFirst ? [...list].sort((a, b) => Number(isRightHand(b)) - Number(isRightHand(a))) : list;
+  }, [dir.agents, keplerFirst]);
   const extra = useCallback(
     (q: string): PaletteItem[] => {
       const text = q.trim();

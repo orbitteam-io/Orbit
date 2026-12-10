@@ -25,7 +25,16 @@ const RIDERS = 9;
  * glowing and marked "in flight", each a link to its page. Decorative motion, held still under prefers-reduced-motion and while a pointer or the
  * keyboard is on the band.
  */
-export function CrewOrbit({ agents, busy }: { agents: readonly Agent[]; busy: ReadonlySet<string> }) {
+export function CrewOrbit({
+  agents,
+  busy,
+  more = false,
+}: {
+  agents: readonly Agent[];
+  busy: ReadonlySet<string>;
+  /** The new look (ADR 0311): how many more than ride the band, a link to Team, so a crew of 30 reads whole. */
+  more?: boolean;
+}) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const band = useRef<HTMLDivElement>(null);
@@ -86,6 +95,11 @@ export function CrewOrbit({ agents, busy }: { agents: readonly Agent[]; busy: Re
             <i aria-hidden="true" />
             {t("home.orbit.live", { count: flying })}
           </span>
+        )}
+        {more && agents.length > riders.length && (
+          <Link className="crew-orbit__more" to="/org/$orgId/team" params={{ orgId: org.id }}>
+            {t("shellLook.crewMore", { count: agents.length - riders.length })}
+          </Link>
         )}
         {riders.map((a) => (
           <Link

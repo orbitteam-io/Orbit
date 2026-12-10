@@ -2374,6 +2374,18 @@
       "why": "Ook met het tabblad dicht. Pas het aan wanneer je wilt via <link>Meldingen</link>."
     }
   },
+  "shellLook": {
+    "toggle": "Probeer de nieuwe look",
+    "toggleHelp": "Je onderdelen in een kolom naast de gesprekken, Kepler bovenaan, de inbox en instellingen in de bovenbalk. Zet het uit om terug te gaan.",
+    "command": "Vraag het Kepler, zoek of ga ergens heen…",
+    "help": "Hulp",
+    "helpPages": "Helppagina's",
+    "keplerAsk": "Vraag me alles, ik vind wie het doet",
+    "briefTitle": "Keplers overzicht",
+    "briefCalm": "Alles op orde. Er wacht nu niets op je.",
+    "crewMore_one": "+{{count}} andere",
+    "crewMore_other": "+{{count}} andere"
+  },
   "shell": {
     "otherChannels": "Andere kanalen",
     "otherChannelsPersonal": "Andere groepsgesprekken",

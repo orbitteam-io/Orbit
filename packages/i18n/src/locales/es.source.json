@@ -5824,6 +5824,36 @@
   "webPushAsk.inline.why": {
     "value": "Even with the tab closed. Change it anytime in <link>Notifications</link>."
   },
+  "shellLook.toggle": {
+    "value": "Try the new look"
+  },
+  "shellLook.toggleHelp": {
+    "value": "Your areas in a column beside the conversations, Kepler on top, the inbox and settings in the top bar. Turn it off to go back."
+  },
+  "shellLook.command": {
+    "value": "Ask Kepler, search, or go to anything…"
+  },
+  "shellLook.help": {
+    "value": "Help"
+  },
+  "shellLook.helpPages": {
+    "value": "Help pages"
+  },
+  "shellLook.keplerAsk": {
+    "value": "Ask me anything, I'll find who does it"
+  },
+  "shellLook.briefTitle": {
+    "value": "Kepler's brief"
+  },
+  "shellLook.briefCalm": {
+    "value": "All clear. Nothing needs you right now."
+  },
+  "shellLook.crewMore": {
+    "value": {
+      "one": "+{{count}} more",
+      "other": "+{{count}} more"
+    }
+  },
   "shell.otherChannels": {
     "value": "Other channels"
   },

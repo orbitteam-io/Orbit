@@ -2369,6 +2369,18 @@
       "why": "Sekme kapalıyken bile. İstediğin zaman <link>Bildirimler</link> bölümünden değiştir."
     }
   },
+  "shellLook": {
+    "toggle": "Yeni görünümü dene",
+    "toggleHelp": "Alanların sohbetlerin yanında bir sütunda, Kepler en üstte, gelen kutusu ve ayarlar üst çubukta. Geri dönmek için kapat.",
+    "command": "Kepler'e sor, ara veya istediğin yere git…",
+    "help": "Yardım",
+    "helpPages": "Yardım sayfaları",
+    "keplerAsk": "Bana her şeyi sor, kimin yapacağını bulurum",
+    "briefTitle": "Kepler'in özeti",
+    "briefCalm": "Her şey yolunda. Şu an seni bekleyen bir şey yok.",
+    "crewMore_one": "+{{count}} kişi daha",
+    "crewMore_other": "+{{count}} kişi daha"
+  },
   "shell": {
     "otherChannels": "Diğer kanallar",
     "otherChannelsPersonal": "Diğer grup sohbetleri",

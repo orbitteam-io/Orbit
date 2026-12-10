@@ -21,6 +21,7 @@ import {
 import { CODE_LENGTH, typedCode } from "@cyryx-orbit/client/lib/join-requests";
 import { browserTimezone, isTimeZone, timezoneName, zoneDisplayName } from "@cyryx-orbit/client/lib/routines";
 import { isEmail } from "@cyryx-orbit/client/lib/text";
+import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
 import {
   AffixInput,
   Alert,
@@ -69,6 +70,7 @@ import { inDesktopApp } from "@/lib/desktop";
 import { setFocusMode, useFocusMode } from "@/lib/focus-mode";
 import { useOpenParam } from "@/lib/open-param";
 import { ownPlanLines, planMeterText } from "@/lib/plan-usage";
+import { setNewShellLook, useNewShellLook } from "@/lib/shell-look";
 import { onSoundChoiceChange, type SoundChoice, setSoundChoice, soundChoice } from "@/lib/sounds";
 import { STORAGE_KEYS, sessionStore } from "@/lib/storage";
 import { type ThemePreference, useTheme } from "@/lib/theme";
@@ -100,6 +102,9 @@ export function AccountSection() {
   const look = useSyncExternalStore(onMenuLookChange, menuLook, () => "ours" as const);
   const sounds = useSyncExternalStore(onSoundChoiceChange, soundChoice, soundChoice);
   const focus = useFocusMode();
+  const newLook = useNewShellLook();
+  // The new look changes a team's workspace only (ADR 0311).
+  const personal = isPersonal(org);
   const [profile, setProfile] = useState<"name" | "timezone" | null>(null);
   const [phone, setPhone] = useState(false);
   const icon = useAppIcon();
@@ -312,6 +317,21 @@ export function AccountSection() {
               />
             }
           />
+          {!personal && (
+            <PrefRow
+              id="account-new-look"
+              icon="sparkle"
+              label={t("shellLook.toggle")}
+              hint={t("shellLook.toggleHelp")}
+              control={
+                <Switch
+                  checked={newLook}
+                  onCheckedChange={(next) => setNewShellLook(next)}
+                  aria-label={t("shellLook.toggle")}
+                />
+              }
+            />
+          )}
           {inDesktopApp() && (
             <PrefRow
               id="account-look"

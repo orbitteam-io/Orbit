@@ -2443,6 +2443,19 @@
       "why": "Incluso con la pestaña cerrada. Cámbialo cuando quieras en <link>Notificaciones</link>."
     }
   },
+  "shellLook": {
+    "toggle": "Probar el nuevo diseño",
+    "toggleHelp": "Tus áreas en una columna junto a las conversaciones, Kepler arriba, la bandeja de entrada y la configuración en la barra superior. Desactívalo para volver.",
+    "command": "Pregunta a Kepler, busca o ve a cualquier sitio…",
+    "help": "Ayuda",
+    "helpPages": "Páginas de ayuda",
+    "keplerAsk": "Pregúntame lo que quieras, encuentro quién lo hace",
+    "briefTitle": "Resumen de Kepler",
+    "briefCalm": "Todo en orden. Nada te necesita ahora.",
+    "crewMore_one": "+{{count}} más",
+    "crewMore_many": "+{{count}} más",
+    "crewMore_other": "+{{count}} más"
+  },
   "shell": {
     "otherChannels": "Otros canales",
     "otherChannelsPersonal": "Otras conversaciones en grupo",

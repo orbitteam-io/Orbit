@@ -2297,6 +2297,17 @@
       "why": "即使标签页已关闭也会提醒。可随时在<link>通知</link>中更改。"
     }
   },
+  "shellLook": {
+    "toggle": "试用新外观",
+    "toggleHelp": "各个区域排在对话旁的一列,Kepler 置顶,收件箱和设置在顶栏。关闭即可恢复。",
+    "command": "问 Kepler、搜索或前往任何地方…",
+    "help": "帮助",
+    "helpPages": "帮助页面",
+    "keplerAsk": "尽管问,我来找合适的人去做",
+    "briefTitle": "Kepler 简报",
+    "briefCalm": "一切就绪。现在没有需要你处理的事。",
+    "crewMore_other": "还有 {{count}} 个"
+  },
   "shell": {
     "otherChannels": "其他频道",
     "otherChannelsPersonal": "其他群组对话",

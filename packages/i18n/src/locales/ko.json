@@ -2297,6 +2297,17 @@
       "why": "탭을 닫아 둬도 알려 드려요. <link>알림</link>에서 언제든지 바꿀 수 있어요."
     }
   },
+  "shellLook": {
+    "toggle": "새 디자인 사용해 보기",
+    "toggleHelp": "영역은 대화 옆 열에, Kepler는 맨 위에, 받은 편지함과 설정은 상단 바에 표시됩니다. 끄면 원래대로 돌아갑니다.",
+    "command": "Kepler에게 묻기, 검색 또는 어디로든 이동…",
+    "help": "도움말",
+    "helpPages": "도움말 페이지",
+    "keplerAsk": "무엇이든 물어보세요. 맡을 사람을 찾아 드릴게요",
+    "briefTitle": "Kepler의 요약",
+    "briefCalm": "모두 정리됐어요. 지금 기다리는 일은 없어요.",
+    "crewMore_other": "+{{count}}명 더"
+  },
   "shell": {
     "otherChannels": "다른 채널",
     "otherChannelsPersonal": "다른 그룹 대화",
