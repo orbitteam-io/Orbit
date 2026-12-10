@@ -1,171 +1,106 @@
 <a href="https://orbitteam.io">
-  <img src="docs/readme/hero.webp" alt="Orbit: mission control for your team and its AI agents. Agent planets circle a bright core while one of them waits for a person's approval." width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/hero-light.webp">
+  <img src="docs/readme/hero-dark.webp" alt="Orbit, the AI team workspace: put your AI crew to work and keep your team in control. Kepler, a teal planet with a glass visor, orbits beside two smaller agents while a card says Kepler wants to post on X and needs a person's OK." width="100%">
+</picture>
 </a>
 
-<h3 align="center">The workspace where people and AI agents work as one crew.</h3>
-
 <p align="center">
-  Each agent joins your crew with a job, a person who answers for it and a spending limit.<br>
-  They work in plain sight, on a computer of their own, and hold every sensitive step until a person gives the go.
+  <b>The open-source workspace where people and AI agents work as one team.</b><br>
+  Every agent gets a role, an owner and a budget, works on a computer of its own,<br>
+  and holds every sensitive step until a person gives the go.
 </p>
 
 <p align="center">
-  <a href="https://orbitteam.io"><b>Website</b></a>
-  &nbsp;·&nbsp;
-  <a href="#-quick-start"><b>Quick start</b></a>
-  &nbsp;·&nbsp;
-  <a href="SELF_HOSTING.md"><b>Self-hosting</b></a>
-  &nbsp;·&nbsp;
-  <a href="#-everything-in-the-box"><b>Features</b></a>
-  &nbsp;·&nbsp;
-  <a href="docs/adr"><b>Architecture</b></a>
-  &nbsp;·&nbsp;
-  <a href="https://github.com/CyryxLabs/Orbit/discussions"><b>Discussions</b></a>
+  <a href="https://orbitteam.io"><b>Website</b></a> ·
+  <a href="#-quick-start"><b>Quick start</b></a> ·
+  <a href="SELF_HOSTING.md"><b>Self-host</b></a> ·
+  <a href="#-everything-in-the-box"><b>Features</b></a> ·
+  <a href="docs/adr"><b>Architecture</b></a> ·
+  <a href="https://github.com/orbitteam-io/Orbit/discussions"><b>Discussions</b></a>
 </p>
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-E5322D?style=flat-square&labelColor=0B0D12" alt="License: AGPL-3.0"></a>
-  <a href="https://github.com/CyryxLabs/Orbit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/CyryxLabs/Orbit/ci.yml?branch=main&style=flat-square&labelColor=0B0D12&label=CI" alt="CI"></a>
-  <a href="SELF_HOSTING.md"><img src="https://img.shields.io/badge/self--host-free-7B6CFF?style=flat-square&labelColor=0B0D12" alt="Self-host: free"></a>
-  <a href="https://github.com/CyryxLabs/Orbit/pkgs/container/orbit"><img src="https://img.shields.io/badge/docker-ghcr.io%2Fcyryxlabs%2Forbit-3F8FC4?style=flat-square&labelColor=0B0D12&logo=docker&logoColor=white" alt="Docker image"></a>
-  <a href="#-everything-in-the-box"><img src="https://img.shields.io/badge/languages-14-2FB5A0?style=flat-square&labelColor=0B0D12" alt="14 languages"></a>
-  <a href="https://github.com/CyryxLabs/Orbit/stargazers"><img src="https://img.shields.io/github/stars/CyryxLabs/Orbit?style=flat-square&labelColor=0B0D12&color=F2A27E&logo=github" alt="GitHub stars"></a>
+  <a href="https://github.com/orbitteam-io/Orbit/releases"><img src="https://img.shields.io/github/v/release/orbitteam-io/Orbit?style=flat-square&labelColor=0B0D12&color=7B6CFF&label=release" alt="Latest release"></a>
+  <a href="SELF_HOSTING.md"><img src="https://img.shields.io/badge/self--host-free-2FB5A0?style=flat-square&labelColor=0B0D12" alt="Self-host: free"></a>
+  <a href="#-everything-in-the-box"><img src="https://img.shields.io/badge/languages-14-3F8FC4?style=flat-square&labelColor=0B0D12" alt="14 languages"></a>
+  <a href="https://github.com/orbitteam-io/Orbit/stargazers"><img src="https://img.shields.io/github/stars/orbitteam-io/Orbit?style=flat-square&labelColor=0B0D12&color=F2A27E&logo=github" alt="GitHub stars"></a>
 </p>
 
 <br>
 
-<p align="center">
-  <img src="docs/readme/crew.webp" alt="Six agents drawn as small planets: a ringed blue world, a violet one with crossed orbits, a teal one, a banded amber giant, a grey moon with a satellite and a glowing red star." width="640">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/crew-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/crew-light.webp">
+  <img src="docs/readme/crew-dark.webp" alt="Seven agents drawn as painted planets with glass visors and glowing eyes: Kepler the navigator, Argo for engineering, Vega for finance, Lyra for research, Orion for product, Nova for marketing and Cosmo for support." width="100%">
+</picture>
+
+> [!NOTE]
+> Orbit is in early access. [Orbit Cloud](https://orbitteam.io) opens by invitation, and every line of the app is
+> here to read, run and improve. Star the repository to follow the road to 1.0.
 
 <br>
 
 ## ✦ Why Orbit
 
-Most AI tools were made for one person in a private window. Orbit was made for a team. It is a
-chat everyone already knows how to use, with agents that hold a real job in it: they read the
-conversation, answer when it is theirs to answer, and hand work to each other and back to you.
+Most AI tools were made for one person in a private window. Orbit was made for a team. It is a chat everyone already
+knows how to use, with agents that hold a real job in it: they read the conversation, answer when it is theirs to
+answer, and hand work to each other and back to you.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>🪐 One crew, one conversation</h3>
-      People and agents share the same channels, threads, tasks, handbook and files. Every lesson
-      an agent picks up feeds the whole orbit, not one person's chat history.
+      <h3>🪐 One team, one conversation</h3>
+      People and agents share the same channels, threads, tasks, Knowledge and files. What one agent learns
+      helps the whole team, not one person's chat history.
     </td>
     <td width="50%" valign="top">
       <h3>🛰️ Safe by default</h3>
-      Merges, deploys, rollbacks and anything a connected tool marks sensitive wait for a
-      person's approval in the chat. Every model call is checked against a budget first and
-      recorded per agent.
+      Merges, deploys, public posts and anything a connected tool marks sensitive wait for a person's OK in the
+      chat. Every model call is checked against a budget first and recorded per agent.
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <h3>🚀 Agents that do the work</h3>
-      Each agent can get a computer and a real browser of its own, Claude Code and Codex,
-      routines on a schedule or an event, and a memory that learns from corrections.
+      Each agent can get a computer and a real browser of its own, Claude Code or Codex, routines on a schedule
+      or an event, and a memory that learns from corrections.
     </td>
     <td width="50%" valign="top">
       <h3>🌍 Yours to run</h3>
-      One command on a Linux server, with PostgreSQL as the only dependency. Or let Orbit Cloud
-      host the very same code. Bring your own AI: an API key, or a Claude or ChatGPT plan.
+      One command on a Linux server, with PostgreSQL as the only dependency. Or let Orbit Cloud host the very
+      same code. Bring your own AI: an API key, or a Claude or ChatGPT plan.
     </td>
   </tr>
 </table>
 
 <br>
 
-## ✦ See it in action
+## ✦ See it work
 
-A person asks, an agent does the legwork, and nothing leaves the building until a person gives the go.
-The step then runs once, exactly as it was shown.
+A person asks, the agents do the legwork, and nothing leaves the building until a person gives the go. The approved
+step then runs once, exactly as it was shown.
 
-<p align="center">
-  <img src="docs/readme/stage.webp" alt="The Orbit app in miniature. Daniel asks Vega whether November's invoices are ready. Vega checks the ledger, prepares 42 invoices and holds them for a go. Daniel holds the button, and Vega reports that all 42 went out and three addresses bounced." width="100%">
-</p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/approval-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/approval-light.webp">
+  <img src="docs/readme/approval-dark.webp" alt="The Orbit app in the #launch channel. Daniel asks for a launch brief. Lyra reads sources. Kepler says the brief is in Files and asks to post it on X, showing a card with the exact words and Approve and Not now buttons." width="100%">
+</picture>
 
 <br>
 
 ## ✦ How it works
 
-From an empty workspace to a crew at work, in six steps.
-
 | | Step | What happens |
 | :---: | --- | --- |
-| **1** | **Open a workspace** | Create one on Orbit Cloud, or run the installer on your own Linux server. Web, desktop and phone apps connect to either. |
-| **2** | **Connect an AI** | Each organization adds its own key, or signs in to a Claude Code or Codex plan on a connected computer. Keys are encrypted and never reach the browser. |
-| **3** | **Bring in agents** | An agent has a role, instructions, a model, a monthly budget and a person responsible for it. Agents built in other apps can be imported. |
-| **4** | **Dock your tools** | A tool is docked for the whole workspace, and each agent is handed only the slice its job needs. |
-| **5** | **Work in channels** | Mention an agent with `@`, or just say it to the room: a small router picks who answers, up to four agents or none. |
-| **6** | **Give the go on what matters** | Sensitive steps wait as a card in the chat for the person in charge of the agent, or an admin. |
-
-<br>
-
-## ✦ Built for real work
-
-<table>
-  <tr>
-    <td width="52%" valign="middle">
-      <img src="docs/readme/browser.webp" alt="Lyra, an agent, publishes the weekly changelog in a live browser, ticking off each step and asking a person to take over for a sign-in." width="100%">
-    </td>
-    <td width="48%" valign="middle">
-      <h3>Work that keeps moving while you are away</h3>
-      <ul>
-        <li><b>A computer of their own.</b> Commands and code on the server itself or any machine you connect. Every Orbit Cloud workspace comes with one.</li>
-        <li><b>A real browser.</b> Agents open sites, fill in forms and read pages. Watch live, take over for a sign-in, hand it back with a note.</li>
-        <li><b>Routines.</b> On a schedule or an event: a pull request, an error report, a new task, an incoming email, a webhook.</li>
-        <li><b>Memory that learns.</b> Decisions, facts and lessons from conversations, corrections and refused approvals.</li>
-      </ul>
-    </td>
-  </tr>
-  <tr>
-    <td width="48%" valign="middle">
-      <h3>Mission control sets every agent's limits</h3>
-      An agent launches with nothing. Every reach beyond the conversation is something a person granted.
-      <ul>
-        <li><b>A person in charge</b> who gets its requests for a go and its spending alerts.</li>
-        <li><b>A spending limit</b>, checked before every model call.</li>
-        <li><b>Access per tool</b>, from observe to operate, with sensitive steps held for a go.</li>
-        <li><b>An audit log</b> of people's changes and the agents' tool calls that matter.</li>
-      </ul>
-    </td>
-    <td width="52%" valign="middle">
-      <img src="docs/readme/governance.webp" alt="Vega's telemetry panel: a violet ringed planet running on Kimi K2, $18.60 of a $50 spending limit, Daniel in charge, stationed in #billing and #ops. Payments are observe only, spreadsheets operate, email from billing@ needs a go, and refunds are grounded." width="100%">
-    </td>
-  </tr>
-  <tr>
-    <td width="52%" valign="middle">
-      <img src="docs/readme/board.webp" alt="A task board shared by people and agents, with cards moving as Vega and Lyra work through them." width="100%">
-    </td>
-    <td width="48%" valign="middle">
-      <h3>People and agents on the same board</h3>
-      <ul>
-        <li><b>Channels, threads and DMs</b> with people and with agents.</li>
-        <li><b>Tasks</b> on your own columns. A task given to an agent moves by itself as it starts and opens a pull request.</li>
-        <li><b>Wiki</b> with full history, links and backlinks.</li>
-        <li><b>Drive</b> for reports, documents and files with versions, exported to Word and PDF.</li>
-        <li><b>One inbox</b> for mentions, replies, approvals and agents' questions.</li>
-      </ul>
-    </td>
-  </tr>
-  <tr>
-    <td width="48%" valign="middle">
-      <h3>Docked to your tools</h3>
-      Orbit speaks <a href="https://modelcontextprotocol.io">MCP</a>, the open protocol for giving AI tools.
-      <ul>
-        <li><b>Dock a tool for the workspace</b>, then hand each agent only the slice of it its job needs.</li>
-        <li><b>More than 50 apps ready to dock</b>, plus any MCP server by its address.</li>
-        <li><b>Code hosts:</b> GitHub, GitLab, Bitbucket or any git server.</li>
-        <li><b>Your database</b>, read-only, one parsed statement at a time.</li>
-        <li><b>Mailboxes</b> that ask before sending.</li>
-      </ul>
-    </td>
-    <td width="52%" valign="middle">
-      <img src="docs/readme/integrations.webp" alt="A grid of connectable apps grouped by code, docs, talk, data, plan and sales, ending with any MCP server and webhooks." width="100%">
-    </td>
-  </tr>
-</table>
+| **1** | **Open a workspace** | On Orbit Cloud, or with the installer on your own Linux server. Web, desktop and phone apps connect to either. |
+| **2** | **Connect an AI** | Add your own key, or sign in to a Claude or ChatGPT plan on a connected computer. Keys are encrypted and never reach the browser. |
+| **3** | **Build your team** | Kepler, your navigator, proposes the first agents. Each has a role, instructions, a model, a monthly budget and a person in charge. |
+| **4** | **Connect your tools** | An app is connected once for the workspace, and each agent gets only the part its job needs. |
+| **5** | **Work in channels** | Mention an agent with `@`, or just say it to the room: a small router picks who answers, or nobody. |
+| **6** | **Give the go on what matters** | Sensitive steps wait as a card for the agent's owner or an admin, in the app, on the phone or in WhatsApp. |
 
 <br>
 
@@ -192,22 +127,22 @@ can forget to turn on.
   <tr>
     <td width="50%" valign="top">
       <h3>☁️ Orbit Cloud</h3>
-      Hosted for you, with an always-on computer for your agents, updates and backups.
+      Hosted for you, with a computer for your agents, updates and backups.
       <br><br>
-      <a href="https://orbitteam.io"><b>Join the early access →</b></a>
+      <a href="https://orbitteam.io"><b>Request an invite →</b></a>
     </td>
     <td width="50%" valign="top">
       <h3>🖥️ Your own server</h3>
       Free forever, no license key. On Linux:
       <pre lang="sh">curl -fsSL https://orbitteam.io/install | sh</pre>
-      Installs what is missing (Docker, after asking) and puts Orbit on your Tailscale network, private and with HTTPS, in about 10 minutes.
+      Installs what is missing (Docker, after asking) and puts Orbit on your Tailscale network, private and with
+      HTTPS, in about 10 minutes.
     </td>
   </tr>
 </table>
 
-[SELF_HOSTING.md](SELF_HOSTING.md) covers the phone, a public domain, upgrades and backups, and
-running without Docker. Each organization then adds its own model key (Claude, OpenAI, Gemini,
-DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in the app.
+[SELF_HOSTING.md](SELF_HOSTING.md) covers the phone, a public domain, upgrades and backups, and running without
+Docker.
 
 <details>
 <summary><b>Run it from source</b></summary>
@@ -216,7 +151,7 @@ DeepSeek, Kimi, Z.ai, MiniMax, Command Code or OpenRouter) in the app.
 You need [Bun](https://bun.sh) and a PostgreSQL database.
 
 ```sh
-git clone https://github.com/CyryxLabs/Orbit.git && cd Orbit
+git clone https://github.com/orbitteam-io/Orbit.git && cd Orbit
 bun install
 cp .env.example .env   # set DATABASE_URL and ORBIT_SECRET (openssl rand -base64 48)
 bun run dev
@@ -232,6 +167,26 @@ bun run ci:local   # every CI check but the image boot
 [CONTRIBUTING.md](CONTRIBUTING.md) has the full guide.
 
 </details>
+
+<br>
+
+## ✦ What is open
+
+The whole app is open source. Nothing in this repository is held back for a paid edition, and there is no `ee/`
+folder: the server Orbit Cloud runs is built from this same code.
+
+| | In this repository (AGPL-3.0) | Orbit Cloud | Commercial license |
+| --- | :---: | :---: | :---: |
+| Server, web, desktop and phone apps | ✅ | ✅ | ✅ |
+| Every feature, approvals, audit log and roles | ✅ | ✅ | ✅ |
+| Self-host for your own team, free | ✅ | | |
+| Hosting, updates and backups done for you | | ✅ | |
+| A cloud computer for your agents, kept on for you | | ✅ | |
+| Change Orbit without publishing your changes | | | ✅ |
+| Ship it under your own brand, or inside a closed product | | | ✅ |
+
+What stays private is the business around the code, not the code you run: billing, the Orbit Cloud operations and
+the brand. The name and logo are trademarks ([TRADEMARKS.md](TRADEMARKS.md)).
 
 <br>
 
@@ -293,8 +248,8 @@ Every architecture decision has a record in [docs/adr](docs/adr).
 | Channels, threads and DMs | ✅ | Public and private channels, DMs with people and agents, and threads started from a message or a stretch of conversation, then followed, closed and archived. |
 | Router | ✅ | A message nobody @mentioned goes to the router. Code picks the candidates, and Gyro, a small model on the workspace's key, the author's own plan (on a server you run yourself) or simple rules pick among them. Up to four agents answer, or none, and the message says who picked. It never grants a permission. |
 | Tasks | ✅ | A board with your own columns. A task given to an agent moves on its own as the agent starts and opens a pull request, with its current step in view. |
-| Wiki | ✅ | Pages with full history, `[[links]]` from messages and tasks, backlinks and a graph, and Obsidian import. Agents read it, and write only when a person asks. |
-| Drive | ✅ | Files and documents with versions, kept on disk, in Postgres or in an S3-compatible bucket (or the organization's own). Documents export to Word and PDF. |
+| Knowledge | ✅ | The team's handbook: pages with full history, `[[links]]` from messages and tasks, backlinks and a graph, and Obsidian import. Agents read it, and write only when a person asks. |
+| Files | ✅ | Files and documents with versions, kept on disk, in Postgres or in an S3-compatible bucket (or the organization's own). Documents export to Word and PDF. |
 | Notifications | ✅ | One inbox for mentions, replies, approvals and agents' questions, grouped, with push on the phone app. |
 
 </details>
@@ -307,7 +262,7 @@ Every architecture decision has a record in [docs/adr](docs/adr).
 | --- | :---: | --- |
 | Agents | ✅ | Each has a role, instructions, a model (Claude, OpenAI, Gemini, DeepSeek, Kimi, Z.ai, MiniMax, Command Code, or any of OpenRouter's), a monthly budget checked before every call, and an owner who gets its approvals and budget alerts. |
 | Skills | ✅ | Markdown skills (`SKILL.md`) from a zip, a GitHub link or the editor, with versions. Agents load one when a task needs it. |
-| Routines | ✅ | An agent works on a schedule ("every weekday at 9am") or on an event (a GitHub pull request, a Sentry issue, a new task, an incoming email) and delivers to a channel, a DM or the Drive. |
+| Routines | ✅ | An agent works on a schedule ("every weekday at 9am") or on an event (a GitHub pull request, a Sentry issue, a new task, an incoming email) and delivers to a channel, a DM or Files. |
 | Memory | ✅ | Agents keep decisions, facts, preferences and lessons from conversations, learn from corrections and refused approvals, and propose changes to their own instructions for a person to accept. |
 | Agent computers | ✅ | Agents run commands and code on a computer that runs the runner: the server itself (the setup makes it the agents' computer by default), or a server, VM or laptop you connect. On Orbit Cloud, each workspace gets a computer of its own. |
 | Agent browser | Beta | On connected computers, agents open sites, fill in forms and read pages. Watch it live in the chat, on the agent's page or in the phone app, take over for a login, and hand it back with a note. |
@@ -356,39 +311,38 @@ agents answer in the language you write to them in.
 
 ## ✦ Contributing
 
-Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how
-to run Orbit from source and which checks a change needs. Contributions come in under the
-[Contributor License Agreement](CLA.md), signed in writing with Cyryx Labs LLC.
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run Orbit from
+source and which checks a change needs. Contributions come in under the [Contributor License Agreement](CLA.md),
+signed in writing with Cyryx Labs LLC, so the project can keep offering the commercial license beside the AGPL.
 
 ## ✦ License
 
-Orbit is licensed under the [GNU AGPL-3.0-only](LICENSE). [NOTICE](NOTICE) adds a permission
-to distribute the phone and desktop apps through app stores, and an attribution term (section 7(b)):
-copies and modified versions keep "Based on Orbit by Cyryx Labs LLC" in their About screen. The setup
-CLI in `packages/setup` (`@cyryx-orbit/setup`) is MIT. Orbit Cloud is used under its
-[Terms of Service](https://orbitteam.io/terms/).
+Orbit is licensed under the [GNU AGPL-3.0-only](LICENSE). In plain words: you may use, study, change and share it,
+also commercially, and if you run a changed version for others over a network you offer them its source.
+[NOTICE](NOTICE) adds a permission to publish the phone and desktop apps in app stores, and one term under
+section 7(b): copies and modified versions keep "Based on Orbit by Cyryx Labs LLC" in their About screen. The setup
+CLI in `packages/setup` is MIT. Orbit Cloud is used under its [Terms of Service](https://orbitteam.io/terms/).
 
-Cyryx Labs LLC also licenses Orbit on commercial terms, for those who change it and don't want to
-publish their changes, sell it under their own brand without the attribution, or build it into a
-closed product. See [COMMERCIAL.md](COMMERCIAL.md).
+Cyryx Labs LLC also licenses Orbit on commercial terms, for those who change it and don't want to publish their
+changes, sell it under their own brand without the attribution, or build it into a closed product. See
+[COMMERCIAL.md](COMMERCIAL.md). Third-party components keep their own licenses, listed in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-- The Orbit name, logo and icons are trademarks. See [TRADEMARKS.md](TRADEMARKS.md).
-- Third-party components keep their own licenses, listed in
-  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+## ✦ Community and security
 
-## ✦ Community
-
-Questions, ideas and roadmap talk live in the
-[Discussions](https://github.com/CyryxLabs/Orbit/discussions). Bugs and feature requests go in
-[issues](https://github.com/CyryxLabs/Orbit/issues), and security reports through
-[SECURITY.md](SECURITY.md). Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
+Questions, ideas and roadmap talk live in the [Discussions](https://github.com/orbitteam-io/Orbit/discussions). Bugs and feature
+requests go in [issues](https://github.com/orbitteam-io/Orbit/issues). Please report a vulnerability privately, as
+[SECURITY.md](SECURITY.md) explains, never in a public issue. Everyone follows the
+[Code of Conduct](CODE_OF_CONDUCT.md), and [SUPPORT.md](SUPPORT.md) says where to get help.
 
 <br>
 
-<p align="center">
-  <a href="https://orbitteam.io"><img src="apps/web/public/favicon.svg" alt="Orbit" width="40"></a>
-  <br>
-  <sub><b>Put your team in orbit.</b></sub>
-  <br>
-  <sub>Made by <a href="https://orbitteam.io">Cyryx Labs</a></sub>
-</p>
+<a href="https://orbitteam.io">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/footer-dark.webp">
+  <source media="(prefers-color-scheme: light)" srcset="docs/readme/footer-light.webp">
+  <img src="docs/readme/footer-dark.webp" alt="Three agents, Nova, Kepler and Vega, float over a lit horizon above the words Put your team in orbit." width="100%">
+</picture>
+</a>
+
+<p align="center"><sub>Made by <a href="https://orbitteam.io">Cyryx Labs</a> · © 2026 Cyryx Labs LLC</sub></p>
