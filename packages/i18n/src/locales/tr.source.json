@@ -50998,6 +50998,18 @@
   "chat.body.surfaceOpenInApp": {
     "value": "Open in Orbit: {{url}}"
   },
+  "chat.body.surfacePickHint": {
+    "value": "Reply with a number to choose."
+  },
+  "chat.body.surfacePickEvent": {
+    "value": "Add this to your calendar? {{title}}, {{when}}"
+  },
+  "chat.body.surfacePickAddEvent": {
+    "value": "Add it"
+  },
+  "chat.body.surfacePickSkipEvent": {
+    "value": "Not now"
+  },
   "chat.body.instagramConfirm": {
     "value": "Got it. Open Orbit and confirm it's you to finish linking."
   },

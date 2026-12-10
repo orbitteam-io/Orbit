@@ -30,6 +30,7 @@ import { personLocale } from "../requester";
 import { RIGHT_HAND } from "../right-hand";
 import { postFromKepler } from "../right-hand-proactive";
 import { surfaceAgentFor } from "./agent";
+import { openAskOf } from "./answers";
 import { anySurfaceOn, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
 import { activeLinkById, type SurfaceLinkRow } from "./links";
 import { unreadFor } from "./nudge";
@@ -386,7 +387,9 @@ async function viewOf(
     }
     return { ...base, ...NO_CONTENT, nudge: counts };
   }
-  return message ? { ...base, ...(await contentOf(db, row.orgId, message, link)) } : { ...base, ...NO_CONTENT };
+  return message
+    ? { ...base, ...(await contentOf(deps, row.orgId, message, link, base.locale)) }
+    : { ...base, ...NO_CONTENT };
 }
 
 /**
@@ -448,7 +451,14 @@ type StoredMessage = NonNullable<Awaited<ReturnType<typeof messageOf>>>;
  * approval's card the person decides opens instead a page of its own, where they decide it with their PIN (ADR 0226):
  * minted each time it is listed, so a delivery listed twice carries two links, each good for one browser.
  */
-async function contentOf(db: Database, orgId: string, m: StoredMessage, link: { id: string; userId: string }) {
+async function contentOf(
+  deps: DeliveryDeps,
+  orgId: string,
+  m: StoredMessage,
+  link: { id: string; userId: string },
+  locale: string,
+) {
+  const { db } = deps;
   const { artifacts, artifactVersions, agentQuestions } = schema;
   const ids = fileIdsOf(m.meta);
   const attached = ids.length
@@ -492,6 +502,19 @@ async function contentOf(db: Database, orgId: string, m: StoredMessage, link: { 
           .from(agentQuestions)
           .where(and(eq(agentQuestions.orgId, orgId), eq(agentQuestions.id, meta.questionId)))
       : [];
+  // What it asks with a few options goes out numbered, answered with a number instead of a card (`answers.ts`).
+  const ask = await openAskOf(deps, orgId, m, link.userId, locale);
+  if (ask) {
+    return {
+      messageId: m.id,
+      text: ask.line ?? m.body,
+      files,
+      media: null,
+      card: null,
+      choices: ask.options,
+      nudge: null,
+    };
+  }
   return {
     messageId: m.id,
     text: m.body,

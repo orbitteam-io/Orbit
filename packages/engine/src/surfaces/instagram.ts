@@ -263,7 +263,11 @@ export async function handleInstagramWebhook(deps: InstagramDeps, events: Instag
 export function instagramTextOf(view: SurfaceDeliveryView): string {
   const parts: string[] = [];
   if (view.text.trim()) parts.push(toInstagramText(view.text));
-  if (view.choices?.length) parts.push(view.choices.map((c, i) => `${i + 1}. ${c}`).join("\n"));
+  if (view.choices?.length) {
+    const list = view.choices.map((c, i) => `${i + 1}. ${c}`).join("\n");
+    // Without a card the list is answered here: a reply with one number picks it (`answers.ts`).
+    parts.push(view.card ? list : `${list}\n\n${serverText(localeOf(view.locale), "chat.body.surfacePickHint")}`);
+  }
   if (view.card) parts.push(serverText(localeOf(view.locale), "chat.body.surfaceOpenInApp", { url: view.card.url }));
   return parts.join("\n\n");
 }

@@ -450,7 +450,12 @@ export function whatsappKindOf(contentType: string, size: number): WhatsAppMedia
 export function whatsappTextOf(view: SurfaceDeliveryView): string {
   const parts: string[] = [];
   if (view.text.trim()) parts.push(toWhatsAppText(view.text));
-  if (view.choices?.length) parts.push(view.choices.map((c, i) => `${i + 1}. ${c}`).join("\n"));
+  if (view.choices?.length) {
+    const list = view.choices.map((c, i) => `${i + 1}. ${c}`).join("\n");
+    // Without a card the list is answered here: a reply with one number picks it (`answers.ts`).
+    const locale = isAppLocale(view.locale) ? view.locale : "en";
+    parts.push(view.card ? list : `${list}\n\n${serverText(locale, "chat.body.surfacePickHint")}`);
+  }
   if (view.card) {
     const locale = isAppLocale(view.locale) ? view.locale : "en";
     parts.push(serverText(locale, "chat.body.surfaceOpenInApp", { url: view.card.url }));

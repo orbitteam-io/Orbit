@@ -80,6 +80,12 @@ describe("surfaceRefusalClass: one row per class, with real tool names", () => {
     ["request_permission", {}, null],
     ["offer_answers", {}, "card"],
     ["propose_team", {}, "card"],
+    // One pick of a few options is answered with a number there; several picks can't be.
+    ["ask_choices", { questions: [{ question: "Which way?", options: [{ label: "A" }, { label: "B" }] }] }, null],
+    ["ask_choices", { questions: [{ question: "1?" }, { question: "2?" }] }, "several_picks"],
+    ["ask_choices", {}, "several_picks"],
+    ["start_poll", { question: "Lunch?", options: ["Pizza", "Sushi"] }, null],
+    ["start_poll", { question: "Lunch?", options: ["Pizza", "Sushi"], multiple: true }, "several_picks"],
   ] as const)("%s %o → %s", (name, input, expected) => {
     expect(surfaceRefusalClass(tool(name), input)).toBe(expected);
   });

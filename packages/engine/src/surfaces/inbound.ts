@@ -10,6 +10,7 @@ import { getMembership } from "../organizations";
 import { personLocale } from "../requester";
 import { acceptVoiceClip, type VoiceDeps } from "../voice";
 import { surfaceAgentFor } from "./agent";
+import { pickFromSurface } from "./answers";
 import { surfaceAllowedFor, surfaceNamed, surfaceOn } from "./config";
 import { activeLink, takeSurfaceCap } from "./links";
 
@@ -127,6 +128,28 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
   await takeLimit(deps.rateLimiter, `surface:post-day:${userId}`, PER_DAY, "day");
   await takeSurfaceCap({ db, rateLimiter: deps.rateLimiter, warn: deps.warn }, "posts");
 
+  const via = {
+    kind: "surface",
+    surface: surface.id,
+    linkId: link.id,
+    ...(input.forwarded ? { forwarded: true } : {}),
+  };
+  // A reply that is only a number picks an option of what was just asked here (ADR 0187 addendum of 2026-12-10).
+  if (!input.files.length && !input.voice && !input.forwarded && !input.replyTo) {
+    const picked = await pickFromSurface(deps, {
+      orgId,
+      link,
+      text: input.text,
+      locale: await personLocale(db, userId),
+      clientId,
+      meta: { via, ...surfaceWordsMeta(via) },
+    });
+    if (picked) {
+      await db.update(surfaceLinks).set({ lastSeenAt: new Date() }).where(eq(surfaceLinks.id, link.id));
+      return picked.kind === "late" ? answer("duplicate", null) : answer("posted", picked.messageId);
+    }
+  }
+
   const dm = await openPersonAgentDm(db, orgId, userId, answerer.id);
   const actor = { type: "person" as const, userId };
   const attachments: string[] = [];
@@ -140,12 +163,6 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
     });
     attachments.push(stored.id);
   }
-  const via = {
-    kind: "surface",
-    surface: surface.id,
-    linkId: link.id,
-    ...(input.forwarded ? { forwarded: true } : {}),
-  };
   // Files this call stored that no message will show: a refused post, or a resend that lost the race to the first.
   const discard = (keep: string[] = []) =>
     Promise.all(
