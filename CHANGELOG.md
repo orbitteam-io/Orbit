@@ -50,7 +50,7 @@ its page under GitHub Releases that repeats its section here. How a version is c
   settings and search in a top bar, Home led by Kepler's brief (ADR 0311).
 - A workspace opens on a cinematic scene with Kepler large and alive.
 - Every app's About screen links the source code of the exact version that runs
-  (`SOURCE_REVISION`, AGPL-3.0 section 13).
+  (`SOURCE_REVISION`).
 
 ### Changed
 
@@ -72,8 +72,9 @@ its page under GitHub Releases that repeats its section here. How a version is c
   screen without inner scrolling, and keeps the confetti for when the AI is on.
 - Connecting an agent's AI from its setup card opens the AI dialog in place.
 - Asking for a plan without a computer says why a plan needs one.
-- Orbit is licensed under the GNU AGPL-3.0 again, with a commercial license beside it, and
-  self-hosting is free (ADR 0312, supersedes 0274).
+- Orbit's source is public under the PolyForm Noncommercial License 1.0.0: free for personal,
+  study and nonprofit use, with a commercial license for every business use (ADR 0313, supersedes
+  0274 and 0312's license).
 - Plain labels in every language: Home, Team, Routines, Knowledge, Dashboards, Monitor and the rest.
 - Needs you folds repeats of one notice from one author into a single row.
 - A squad keeps the supervisor picked for it, and agents join a squad without dragging.

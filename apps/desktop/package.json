@@ -11,7 +11,7 @@
     "icons": "bun scripts/icons.ts",
     "tauri": "tauri"
   },
-  "license": "AGPL-3.0-only",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "dependencies": {
     "@cyryx-orbit/adapters": "workspace:*",
     "@cyryx-orbit/client": "workspace:*",

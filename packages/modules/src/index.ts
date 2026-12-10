@@ -35,9 +35,9 @@ export interface AdapterOverrides extends Partial<Adapters> {
 /**
  * Extension point that lets optional modules (Cloud-only behavior among them)
  * add behaviour without the core ever importing them. The core only knows
- * this interface. Modules are public code under the AGPL: one image serves every
- * deployment, and code held only under the AGPL is part of it, so nothing
- * private may run in this process (ADR 0002 §5, ADR 0312).
+ * this interface. Modules are public code: one image serves every deployment,
+ * and outside code held only under the AGPL is part of it, so nothing
+ * private may run in this process (ADR 0002 §5, ADR 0313).
  *
  * Rule enforced by `bun run check:boundaries`: nothing under `apps/` or
  * `packages/` may import `@cyryx-orbit/cloud` or `@cyryx-orbit/ee`.

@@ -1,6 +1,6 @@
 # 0312. Orbit is AGPL-3.0 again, with a commercial license beside it
 
-- Status: Accepted
+- Status: Accepted; §1 and §5 superseded by [ADR 0313](0313-source-available-noncommercial-license.md)
 - Date: 2026-12-10
 - Supersedes: [ADR 0274](0274-proprietary-license.md) (Orbit is proprietary)
 - Restores: [ADR 0180](0180-dual-licensing-and-cla.md) §1 (two licenses, one codebase); its §2 to §4 stay as ADR 0274's

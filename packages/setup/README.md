@@ -78,4 +78,4 @@ runbook for agents and troubleshooting, is `SELF_HOSTING.md` in the Orbit reposi
 
 ## License
 
-MIT. Orbit itself is AGPL-3.0-only, or under a commercial license from Cyryx Labs LLC (see `COMMERCIAL.md`).
+MIT. Orbit itself is PolyForm-Noncommercial-1.0.0, or under a commercial license from Cyryx Labs LLC (see `COMMERCIAL.md`).

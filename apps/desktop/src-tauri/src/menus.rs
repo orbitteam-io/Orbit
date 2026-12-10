@@ -213,11 +213,11 @@ fn build_app_menu(
     let about = AboutMetadataBuilder::new()
         .name(Some(app.package_info().name.clone()))
         .version(Some(app.package_info().version.to_string()))
-        // The license's required attribution (NOTICE, AGPL-3.0 section 7(b)); never removed.
+        // The license's Required Notice and the attribution NOTICE keeps in every copy; never removed.
         .copyright(Some(
             "Based on Orbit by Cyryx Labs LLC\n\
              Copyright © 2026 Cyryx Labs LLC and contributors\n\
-             AGPL-3.0-only, with no warranty",
+             PolyForm Noncommercial 1.0.0, with no warranty",
         ))
         .build();
 

@@ -24,8 +24,8 @@ const SLUGS = Object.keys(HELP_PAGES) as HelpSlug[];
 
 /**
  * Guides kept off the public site: no page lists or links them, and their addresses answer with a short note in their
- * stead. None today: self-hosting is free under the AGPL (ADR 0312), so the guides to running Orbit on one's own
- * servers are public again. The rule stays for a guide that a commercial license alone covers.
+ * stead. None today: the guides to running Orbit on one's own servers are public (ADR 0313), for the uses the
+ * license allows or with a commercial license. The rule stays for a guide that a commercial license alone covers.
  */
 const LICENSED: ReadonlySet<HelpSlug> = new Set<HelpSlug>();
 const LICENSE_CONTACT = "contact@orbitteam.io";
@@ -251,7 +251,7 @@ for (const kind of ["terms", "privacy"] as const) {
   }
 }
 
-/** Where to get Orbit: the browser while the desktop and phone apps are in beta, and one's own servers, free under the AGPL (ADR 0312). */
+/** Where to get Orbit: the browser while the desktop and phone apps are in beta, and one's own servers, free for noncommercial use (ADR 0313). */
 write(
   "download",
   frame(
@@ -261,7 +261,7 @@ write(
 <p class="summary">Orbit Cloud runs in any browser. The desktop and phone apps are in beta and are not available for download yet.</p>
 <ul class="pages">
 <li><a href="https://app.orbitteam.io/login"><b>Open Orbit in the browser</b><span>Sign in to your workspace on Orbit Cloud</span></a></li>
-<li><a href="${pageUrl("en", "install-on-a-server")}"><b>Your own servers</b><span>Free under the AGPL: install it with one command</span></a></li>
+<li><a href="${pageUrl("en", "install-on-a-server")}"><b>Your own servers</b><span>Free for noncommercial use: install it with one command</span></a></li>
 </ul>`,
     [{ locale: "en", url: "/download" }],
     "/download",

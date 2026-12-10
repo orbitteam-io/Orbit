@@ -564,7 +564,7 @@
       "server": "Jij beheert de server en Postgres",
       "care": "Updates en back-ups liggen bij jou",
       "off": "De agents stoppen als hij uit staat",
-      "license": "Voor altijd gratis, AGPL-licentie",
+      "license": "Gratis voor niet-commercieel gebruik. Bedrijven hebben een licentie nodig",
       "continue": "Verder met mijn server",
       "address": "Serveradres",
       "connect": "Verbinden",
@@ -19309,7 +19309,7 @@
     "about": {
       "basedOn": "Gebaseerd op <site>Orbit</site> van Cyryx Labs LLC",
       "version": "Versie",
-      "license": "Vrije software onder de <license>GNU Affero General Public License v3</license>, zonder garantie.",
+      "license": "Software met beschikbare broncode onder de <license>PolyForm Noncommercial License 1.0.0</license>, zonder garantie.",
       "source": "Broncode",
       "copyright": "Copyright © 2026 Cyryx Labs LLC en bijdragers",
       "latest": "De nieuwste versie",

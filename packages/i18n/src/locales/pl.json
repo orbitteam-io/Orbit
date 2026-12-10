@@ -594,7 +594,7 @@
       "server": "Sam dbasz o serwer i Postgresa",
       "care": "Aktualizacje i kopie zapasowe są po twojej stronie",
       "off": "Agenci stają, gdy jest wyłączony",
-      "license": "Za darmo na zawsze, licencja AGPL",
+      "license": "Za darmo do użytku niekomercyjnego. Firmy potrzebują licencji",
       "continue": "Kontynuuj na moim serwerze",
       "address": "Adres serwera",
       "connect": "Połącz",
@@ -20497,7 +20497,7 @@
     "about": {
       "basedOn": "Oparte na <site>Orbit</site> od Cyryx Labs LLC",
       "version": "Wersja",
-      "license": "Wolne oprogramowanie na licencji <license>GNU Affero General Public License v3</license>, bez gwarancji.",
+      "license": "Oprogramowanie z dostępnym kodem źródłowym na licencji <license>PolyForm Noncommercial License 1.0.0</license>, bez gwarancji.",
       "source": "Kod źródłowy",
       "copyright": "Copyright © 2026 Cyryx Labs LLC i współtwórcy",
       "latest": "Najnowsza wersja",

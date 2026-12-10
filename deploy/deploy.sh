@@ -91,7 +91,7 @@ main() {
     docker build --tag orbit:next .
   fi
   # In the image, not in the container's environment: a rollback to it, or a restart by hand, keeps its version and
-  # the commit its "Source code" link opens (SOURCE_REVISION, AGPL-3.0 section 13).
+  # the commit its "Source code" link opens (SOURCE_REVISION, ADR 0312 §4).
   docker build --quiet --tag orbit:next - <<<$'FROM orbit:next\nENV SOURCE_REVISION='"$target"${version:+$'\nENV APP_VERSION='"$version"} >/dev/null
   if docker compose config --services | grep -x backup >/dev/null; then
     docker build --quiet --tag orbit-backup:current deploy/backup

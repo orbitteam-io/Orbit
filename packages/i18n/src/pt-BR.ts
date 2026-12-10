@@ -594,7 +594,7 @@ export const ptBR = {
       server: "Você cuida do servidor e do Postgres",
       care: "Atualizações e backups ficam com você",
       off: "Os agentes param quando ele desliga",
-      license: "Grátis para sempre, licença AGPL",
+      license: "Grátis para uso não comercial. Empresas precisam de licença",
       continue: "Continuar no meu servidor",
       address: "Endereço do servidor",
       connect: "Conectar",
@@ -19929,7 +19929,7 @@ export const ptBR = {
     about: {
       basedOn: "Baseado no <site>Orbit</site> da Cyryx Labs LLC",
       version: "Versão",
-      license: "Software livre sob a <license>GNU Affero General Public License v3</license>, sem garantia.",
+      license: "Código-fonte disponível sob a <license>PolyForm Noncommercial License 1.0.0</license>, sem garantia.",
       source: "Código-fonte",
       copyright: "Copyright © 2026 Cyryx Labs LLC e colaboradores",
       latest: "A versão mais recente",

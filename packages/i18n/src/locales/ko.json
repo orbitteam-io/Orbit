@@ -549,7 +549,7 @@
       "server": "서버와 Postgres는 직접 관리해요",
       "care": "업데이트와 백업은 직접 맡아요",
       "off": "꺼지면 에이전트도 멈춰요",
-      "license": "영원히 무료, AGPL 라이선스",
+      "license": "비상업적 사용은 무료, 기업은 라이선스가 필요합니다",
       "continue": "내 서버로 계속",
       "address": "서버 주소",
       "connect": "연결",
@@ -18558,7 +18558,7 @@
     "about": {
       "basedOn": "Cyryx Labs LLC의 <site>Orbit</site> 기반",
       "version": "버전",
-      "license": "<license>GNU Affero General Public License v3</license>에 따른 자유 소프트웨어이며 보증은 없습니다.",
+      "license": "<license>PolyForm Noncommercial License 1.0.0</license>에 따라 소스 코드가 공개된 소프트웨어이며, 보증은 없습니다.",
       "source": "소스 코드",
       "copyright": "Copyright © 2026 Cyryx Labs LLC 및 기여자",
       "latest": "최신 릴리스입니다",
