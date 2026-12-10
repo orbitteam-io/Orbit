@@ -1,8 +1,10 @@
 /**
  * Fails when an installed dependency's license is not permissive or weak copyleft (LGPL, MPL-2.0):
  * strong copyleft (GPL, AGPL), source-available (SSPL, Business Source, Elastic, Commons Clause),
- * proprietary, unknown or missing. Orbit is proprietary (ADR 0274): strong copyleft would oblige us to
- * publish the code it goes into, and source-available or proprietary terms aren't ours to grant.
+ * proprietary, unknown or missing. The phone and desktop apps reach app stores through the section 7
+ * permission in NOTICE, and Cyryx Labs also licenses Orbit commercially (ADR 0312); neither can cover code
+ * others license under the GPL or AGPL (and GPL-2.0-only can't be combined with AGPL-3.0 at all), so no
+ * dependency may bring strong copyleft.
  * Run in CI via `bun run check:licenses`, after `bun install`.
  */
 import { existsSync, lstatSync, readdirSync } from "node:fs";
@@ -51,7 +53,7 @@ function* packageDirs(nodeModules: string): Generator<string> {
     if (entry.startsWith(".")) continue;
     const path = join(nodeModules, entry);
     for (const dir of entry.startsWith("@") ? readdirSync(path).map((name) => join(path, name)) : [path]) {
-      // Not a folder: a stray file, a link to one of our own workspaces (ours, ADR 0274), or a link
+      // Not a folder: a stray file, a link to one of our own workspaces (AGPL by design), or a link
       // into the isolated store (node_modules/.bun), which is read as roots of its own.
       if (!lstatSync(dir).isDirectory()) continue;
       yield dir;

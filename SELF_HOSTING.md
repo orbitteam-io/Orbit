@@ -1,8 +1,8 @@
 # Self-hosting Orbit
 
-Running Orbit on your own servers takes a written license agreement with Cyryx Labs LLC
-([COMMERCIAL.md](COMMERCIAL.md)). Orbit Cloud is the hosted option. There is no license key: this
-guide is for licensees, and the agreement says where and for how many people Orbit may run.
+Self-hosting is free under the [AGPL-3.0](LICENSE), with no license key. Orbit Cloud is the paid,
+hosted option. Changing it without publishing your changes, or reselling it under your own brand,
+takes a [commercial license](COMMERCIAL.md).
 
 Orbit runs as two containers: Postgres 18 with the pgvector extension, and the app, one Bun
 process that serves the web app, the API and the WebSockets and runs the background workers. A

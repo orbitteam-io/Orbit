@@ -108,8 +108,14 @@ app, a package or the Docker files also boots the image with `docker-compose.yml
 
 ## Licensing of your contribution
 
-- Orbit is proprietary software of Cyryx Labs LLC ([LICENSE](LICENSE), [ADR 0274](docs/adr/0274-proprietary-license.md)).
-  Contributions come from the team and from people Cyryx Labs invites.
+- Orbit is AGPL-3.0-only ([LICENSE](LICENSE), [ADR 0312](docs/adr/0312-agpl-and-commercial-license.md)). A package
+  published under MIT says so in its own LICENSE, and contributions to it are MIT: today that is the setup
+  CLI, `packages/setup` (`@cyryx-orbit/setup`).
+- You keep the copyright in your contribution. It is licensed to everyone under the license of the
+  code it goes into: here AGPL-3.0-only together with the additional permission under section 7
+  for app stores (at the top of [NOTICE](NOTICE)), so your code ships in the phone and desktop
+  apps like the rest. Through the CLA you also grant Cyryx Labs LLC, which maintains Orbit, the
+  right to license it on other terms, commercial ones included ([COMMERCIAL.md](COMMERCIAL.md)).
 - Contributions require a signed [Contributor License Agreement](CLA.md) (CLA) with Cyryx Labs LLC,
   in writing, before your first pull request is merged: write to contact@orbitteam.io. Once signed,
   it covers your later contributions too. A commit that a bot or an AI tool authored under its own
@@ -117,7 +123,8 @@ app, a package or the Docker files also boots the image with `docker-compose.yml
 - Contributing for your employer: make sure it allows you to. If you sign the CLA on behalf of a
   company, you need to be able to bind it, and it then covers the company's contributions.
 - Submit only your own code, or code under MIT, BSD, ISC, Apache-2.0 or MPL-2.0 (whole files, with
-  their notices). Never GPL, AGPL, unlicensed or proprietary code of others.
+  their notices). Never GPL, AGPL, unlicensed or proprietary code of others: the
+  commercial license and the app stores permission can't cover it.
 - AI-assisted code is fine. You answer for its origin.
 
 ## Names and logos

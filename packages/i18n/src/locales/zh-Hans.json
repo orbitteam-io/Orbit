@@ -532,7 +532,7 @@
     "title": "你的工作区放在哪里？",
     "lead": "应用是一样的，区别在于谁来维护服务器。",
     "recommended": "推荐",
-    "free": "需授权",
+    "free": "免费 · 开源",
     "cloud": {
       "name": "Orbit Cloud",
       "short": "始终在线，无需安装。",
@@ -549,14 +549,14 @@
       "server": "由你维护服务器和 Postgres",
       "care": "更新和备份由你负责",
       "off": "服务器关机时智能体也会停止",
-      "license": "使用 Cyryx Labs 的许可",
+      "license": "永久免费，AGPL 许可",
       "continue": "继续使用我的服务器",
       "address": "服务器地址",
       "connect": "连接",
       "invalid": "这不是一个地址。请像在浏览器中一样输入，例如 orbit.example.com。",
       "unreachable": "在 {{host}} 没有找到 Orbit。请检查地址以及服务器是否开机。",
       "none": "还没有服务器？",
-      "noneLink": "了解如何获取"
+      "noneLink": "看看如何免费拥有自己的服务器"
     },
     "get": {
       "title": "拥有自己的服务器",
@@ -2081,7 +2081,7 @@
       "system": "系统",
       "whyTitle": "为什么我的电脑要求确认？",
       "whyText": "Orbit 还在测试阶段：Mac 版本还没有经过 Apple 公证，Windows 安装程序也还没有 Microsoft 证书。没有这些，电脑在打开从网上下载的应用之前会询问一次。之后它会直接打开，并自动更新。测试阶段结束前，这一步会取消。",
-      "openSource": "由 Cyryx Labs 打造",
+      "openSource": "开源",
       "onlyHere": "仅在此发布",
       "signedUpdates": "签名更新"
     },
@@ -18622,7 +18622,7 @@
       "integrations": "像客服机器人一样，以自己的身份在频道里发帖的应用。",
       "apps": "从 Claude、Cursor 等应用给智能体分配任务。",
       "approvals": "当智能体请求你的批准时，替你做决定的人。",
-      "about": "开发者、版本和许可。",
+      "about": "开发者、许可证以及源代码的位置。",
       "generalPersonal": "你的智能体对你的了解，以及这个工作区的使用方式。",
       "usagePersonal": "你的智能体用了多少 AI，以及你的套餐。",
       "connectorsPersonal": "你的应用和 MCP 服务器，连接一次即可供智能体使用。",
@@ -18630,11 +18630,11 @@
       "rolesPersonal": "这里每个人可以做什么。所有者可以做任何事。"
     },
     "about": {
-      "basedOn": "Cyryx Labs LLC 出品的 <site>Orbit</site>",
+      "basedOn": "基于 Cyryx Labs LLC 的 <site>Orbit</site>",
       "version": "版本",
-      "license": "专有软件，依据 <license>Orbit 条款</license>使用，不提供任何担保。",
+      "license": "依据 <license>GNU Affero General Public License v3</license> 发布的自由软件，不提供任何担保。",
       "source": "源代码",
-      "copyright": "Copyright © 2026 Cyryx Labs LLC. 保留所有权利。",
+      "copyright": "Copyright © 2026 Cyryx Labs LLC 及贡献者",
       "latest": "已是最新版本",
       "newer": "{{version}} 已发布",
       "notes": "新功能",

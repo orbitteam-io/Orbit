@@ -278,8 +278,8 @@ jobs:
   # The backend suite (PGlite, servers) on eight runners at once. One file after another, a third of it took
   # 13 to 20 minutes on a runner whose other cores sat idle (2026-11-10), so each runner now spreads its files
   # over its cores and Bun does the split. In three, a shard took 9 to 17 minutes on GitHub's 4 vCPU runners
-  # (2026-11-11), so the split went to five. A private repository's standard runners have 2 vCPUs (ADR 0274 made
-  # it private), and in five the shards took 21 to past 25 minutes (2026-12-05), so the split is in eight: the
+  # (2026-11-11), so the split went to five. A private repository's standard runners have 2 vCPUs (the repository is
+  # private), and in five the shards took 21 to past 25 minutes (2026-12-05), so the split is in eight: the
   # same minutes in all, each shard about 15. The paths select the same test files as before.
   test-backend:
     name: Test (backend ${{ matrix.shard }}/8)

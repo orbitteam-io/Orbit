@@ -1293,7 +1293,7 @@
     "value": "Recommended"
   },
   "hosting.free": {
-    "value": "By license"
+    "value": "Free · open source"
   },
   "hosting.cloud.name": {
     "value": "Orbit Cloud"
@@ -1335,7 +1335,7 @@
     "value": "The agents stop when it's off"
   },
   "hosting.own.license": {
-    "value": "With a license from Cyryx Labs"
+    "value": "Free forever, AGPL license"
   },
   "hosting.own.continue": {
     "value": "Continue on my server"
@@ -1356,7 +1356,7 @@
     "value": "Don't have one yet?"
   },
   "hosting.own.noneLink": {
-    "value": "See how to get yours"
+    "value": "See how to get yours, free"
   },
   "hosting.get.title": {
     "value": "Get your own server"
@@ -5321,7 +5321,7 @@
     "value": "Orbit is in beta: the Mac version isn't notarized by Apple yet, and the Windows installer doesn't carry a Microsoft certificate yet. Without them, your computer asks once before it opens an app downloaded from the internet. After that, it opens straight away and updates itself. Before the beta ends, this step goes away."
   },
   "install.page.openSource": {
-    "value": "Made by Cyryx Labs"
+    "value": "Open source"
   },
   "install.page.onlyHere": {
     "value": "Published only here"
@@ -47250,7 +47250,7 @@
     "value": "Who decides for you when an agent asks for your approval."
   },
   "settings.sectionText.about": {
-    "value": "Who makes it, its version and its license."
+    "value": "Who makes it, its license and where its source code is."
   },
   "settings.sectionText.generalPersonal": {
     "value": "What your agents know about you, and how this workspace works."
@@ -47268,19 +47268,19 @@
     "value": "What each person here can do. The owner can do everything."
   },
   "settings.about.basedOn": {
-    "value": "<site>Orbit</site> by Cyryx Labs LLC"
+    "value": "Based on <site>Orbit</site> by Cyryx Labs LLC"
   },
   "settings.about.version": {
     "value": "Version"
   },
   "settings.about.license": {
-    "value": "Proprietary software, used under the <license>Orbit terms</license>, with no warranty."
+    "value": "Free software under the <license>GNU Affero General Public License v3</license>, with no warranty."
   },
   "settings.about.source": {
     "value": "Source code"
   },
   "settings.about.copyright": {
-    "value": "Copyright © 2026 Cyryx Labs LLC. All rights reserved."
+    "value": "Copyright © 2026 Cyryx Labs LLC and contributors"
   },
   "settings.about.latest": {
     "value": "The newest release"

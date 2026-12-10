@@ -174,7 +174,7 @@ esac
     expect(selfHosted.deploy([commits.second]).code).toBe(0);
   });
 
-  test("a version as the second argument goes into the image as APP_VERSION, through the commit's own script", () => {
+  test("a version as the second argument goes into the image as APP_VERSION, and the commit as SOURCE_REVISION", () => {
     const env = "ORBIT_IMAGE=orbit:current\nRUN_MIGRATIONS_ON_BOOT=false\n";
     const at = server(commits.first, env);
     const { code, out, calls } = at.deploy([commits.second, "2026.10.31.4"]);
@@ -187,12 +187,17 @@ esac
     ].map((step) => calls.findIndex((call) => call.startsWith(step)));
     expect(steps.filter((index) => index < 0)).toEqual([]);
     expect(steps).toEqual([...steps].sort((a, b) => a - b));
-    expect(readFileSync(join(at.state, "dockerfile"), "utf8")).toBe("FROM orbit:next\nENV APP_VERSION=2026.10.31.4\n");
+    expect(readFileSync(join(at.state, "dockerfile"), "utf8")).toBe(
+      `FROM orbit:next\nENV SOURCE_REVISION=${commits.second}\nENV APP_VERSION=2026.10.31.4\n`,
+    );
 
-    // Without one, the image is the commit's build alone, as before.
-    const plain = server(commits.first, env).deploy([commits.second]);
+    // Without one, the image still says its commit, so the About screen links that exact source (AGPL-3.0 section 13).
+    const plainAt = server(commits.first, env);
+    const plain = plainAt.deploy([commits.second]);
     expect(plain.code).toBe(0);
-    expect(plain.calls.filter((call) => call.endsWith(" -"))).toEqual([]);
+    expect(readFileSync(join(plainAt.state, "dockerfile"), "utf8")).toBe(
+      `FROM orbit:next\nENV SOURCE_REVISION=${commits.second}\n`,
+    );
 
     const bad = server(commits.first, env);
     const refused = bad.deploy([commits.second, "1.0; rm -rf /"]);
