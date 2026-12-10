@@ -2297,6 +2297,17 @@
       "why": "Bahkan saat tab ditutup. Ubah kapan saja di <link>Notifikasi</link>."
     }
   },
+  "shellLook": {
+    "toggle": "Coba tampilan baru",
+    "toggleHelp": "Area kamu dalam kolom di samping percakapan, Kepler di atas, kotak masuk dan pengaturan di bilah atas. Matikan untuk kembali.",
+    "command": "Tanya Kepler, cari, atau buka apa saja…",
+    "help": "Bantuan",
+    "helpPages": "Halaman bantuan",
+    "keplerAsk": "Tanya apa saja, aku carikan siapa yang mengerjakannya",
+    "briefTitle": "Ringkasan Kepler",
+    "briefCalm": "Semua beres. Tidak ada yang menunggumu sekarang.",
+    "crewMore_other": "+{{count}} lainnya"
+  },
   "shell": {
     "otherChannels": "Kanal lain",
     "otherChannelsPersonal": "Percakapan grup lain",

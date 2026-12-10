@@ -2377,6 +2377,18 @@
       "why": "Auch bei geschlossenem Tab. Ändern kannst du das jederzeit unter <link>Benachrichtigungen</link>."
     }
   },
+  "shellLook": {
+    "toggle": "Neuen Look ausprobieren",
+    "toggleHelp": "Deine Bereiche in einer Spalte neben den Unterhaltungen, Kepler oben, Posteingang und Einstellungen in der oberen Leiste. Schalte es aus, um zurückzukehren.",
+    "command": "Frag Kepler, suche oder geh irgendwohin…",
+    "help": "Hilfe",
+    "helpPages": "Hilfeseiten",
+    "keplerAsk": "Frag mich alles, ich finde, wer es macht",
+    "briefTitle": "Keplers Überblick",
+    "briefCalm": "Alles klar. Gerade braucht nichts dich.",
+    "crewMore_one": "+{{count}} weiterer",
+    "crewMore_other": "+{{count}} weitere"
+  },
   "shell": {
     "otherChannels": "Weitere Kanäle",
     "otherChannelsPersonal": "Weitere Gruppenunterhaltungen",

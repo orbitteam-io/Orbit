@@ -2486,6 +2486,19 @@ export const ptBR = {
       why: "Mesmo com a aba fechada. Você muda quando quiser em <link>Notificações</link>.",
     },
   },
+  shellLook: {
+    toggle: "Experimentar o novo visual",
+    toggleHelp:
+      "Suas áreas numa coluna ao lado das conversas, o Kepler no topo, a caixa de entrada e as configurações na barra de cima. Desligue para voltar.",
+    command: "Pergunte ao Kepler, busque ou vá para qualquer lugar…",
+    help: "Ajuda",
+    helpPages: "Páginas de ajuda",
+    keplerAsk: "Pergunte o que quiser, eu acho quem faz",
+    briefTitle: "Resumo do Kepler",
+    briefCalm: "Tudo em ordem. Nada precisa de você agora.",
+    crewMore_one: "+{{count}} outro",
+    crewMore_other: "+{{count}} outros",
+  },
   shell: {
     otherChannels: "Outros canais",
     otherChannelsPersonal: "Outras conversas em grupo",

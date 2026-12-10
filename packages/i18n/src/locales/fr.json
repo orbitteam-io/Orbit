@@ -2448,6 +2448,19 @@
       "why": "Même avec l'onglet fermé. Modifiez-le quand vous voulez dans <link>Notifications</link>."
     }
   },
+  "shellLook": {
+    "toggle": "Essayer le nouveau look",
+    "toggleHelp": "Tes espaces dans une colonne à côté des conversations, Kepler en haut, la boîte de réception et les réglages dans la barre du haut. Désactive-le pour revenir.",
+    "command": "Demande à Kepler, cherche ou va n'importe où…",
+    "help": "Aide",
+    "helpPages": "Pages d'aide",
+    "keplerAsk": "Demande-moi n'importe quoi, je trouve qui s'en charge",
+    "briefTitle": "Le point de Kepler",
+    "briefCalm": "Tout est en ordre. Rien ne t'attend pour l'instant.",
+    "crewMore_one": "+{{count}} autre",
+    "crewMore_many": "+{{count}} autres",
+    "crewMore_other": "+{{count}} autres"
+  },
   "shell": {
     "otherChannels": "Autres canaux",
     "otherChannelsPersonal": "Autres conversations de groupe",

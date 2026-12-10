@@ -2297,6 +2297,17 @@
       "why": "タブを閉じていても届きます。<link>通知</link>でいつでも変更できます。"
     }
   },
+  "shellLook": {
+    "toggle": "新しいデザインを試す",
+    "toggleHelp": "エリアは会話の横の列に、Kepler は一番上に、受信トレイと設定は上部バーに表示されます。オフにすると元に戻ります。",
+    "command": "Kepler に聞く、検索する、どこへでも移動…",
+    "help": "ヘルプ",
+    "helpPages": "ヘルプページ",
+    "keplerAsk": "何でも聞いてください。担当を見つけます",
+    "briefTitle": "Kepler のまとめ",
+    "briefCalm": "問題ありません。今あなたを待っているものはありません。",
+    "crewMore_other": "ほか {{count}} 人"
+  },
   "shell": {
     "otherChannels": "その他のチャンネル",
     "otherChannelsPersonal": "その他のグループ会話",

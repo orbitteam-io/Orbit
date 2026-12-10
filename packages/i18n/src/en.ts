@@ -2554,6 +2554,20 @@ export const en = {
       why: "Even with the tab closed. Change it anytime in <link>Notifications</link>.",
     },
   },
+  /** The workspace's new look (ADR 0311): its switch, the top bar's tools, Kepler pinned and Kepler's brief on Home. */
+  shellLook: {
+    toggle: "Try the new look",
+    toggleHelp:
+      "Your areas in a column beside the conversations, Kepler on top, the inbox and settings in the top bar. Turn it off to go back.",
+    command: "Ask Kepler, search, or go to anything…",
+    help: "Help",
+    helpPages: "Help pages",
+    keplerAsk: "Ask me anything, I'll find who does it",
+    briefTitle: "Kepler's brief",
+    briefCalm: "All clear. Nothing needs you right now.",
+    crewMore_one: "+{{count}} more",
+    crewMore_other: "+{{count}} more",
+  },
   shell: {
     otherChannels: "Other channels",
     /** A personal workspace's channels (ADR 0159). */

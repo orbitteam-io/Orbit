@@ -2443,6 +2443,19 @@
       "why": "Anche con la scheda chiusa. Puoi cambiarlo quando vuoi in <link>Notifiche</link>."
     }
   },
+  "shellLook": {
+    "toggle": "Prova il nuovo aspetto",
+    "toggleHelp": "Le tue aree in una colonna accanto alle conversazioni, Kepler in alto, la posta in arrivo e le impostazioni nella barra in alto. Disattivalo per tornare indietro.",
+    "command": "Chiedi a Kepler, cerca o vai ovunque…",
+    "help": "Aiuto",
+    "helpPages": "Pagine di aiuto",
+    "keplerAsk": "Chiedimi qualsiasi cosa, trovo chi se ne occupa",
+    "briefTitle": "Il punto di Kepler",
+    "briefCalm": "Tutto a posto. Niente ha bisogno di te ora.",
+    "crewMore_one": "+{{count}} altro",
+    "crewMore_many": "+{{count}} altri",
+    "crewMore_other": "+{{count}} altri"
+  },
   "shell": {
     "otherChannels": "Altri canali",
     "otherChannelsPersonal": "Altre conversazioni di gruppo",
