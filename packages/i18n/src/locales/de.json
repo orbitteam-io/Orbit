@@ -547,7 +547,7 @@
     "title": "Wo liegt dein Workspace?",
     "lead": "Die App ist dieselbe. Es ändert sich nur, wer sich um den Server kümmert.",
     "recommended": "Empfohlen",
-    "free": "Mit Lizenz",
+    "free": "Kostenlos · Open Source",
     "cloud": {
       "name": "Orbit Cloud",
       "short": "Immer an, nichts zu installieren.",
@@ -564,14 +564,14 @@
       "server": "Du kümmerst dich um Server und Postgres",
       "care": "Updates und Backups liegen bei dir",
       "off": "Die Agenten stoppen, wenn er aus ist",
-      "license": "Mit einer Lizenz von Cyryx Labs",
+      "license": "Für immer kostenlos, AGPL-Lizenz",
       "continue": "Weiter mit meinem Server",
       "address": "Serveradresse",
       "connect": "Verbinden",
       "invalid": "Das ist keine Adresse. Schreib sie wie im Browser, zum Beispiel orbit.example.com.",
       "unreachable": "Wir haben Orbit unter {{host}} nicht gefunden. Prüf die Adresse und ob der Server an ist.",
       "none": "Noch keinen?",
-      "noneLink": "So bekommst du deinen"
+      "noneLink": "So bekommst du deinen, kostenlos"
     },
     "get": {
       "title": "Einen eigenen Server haben",
@@ -2161,7 +2161,7 @@
       "system": "System",
       "whyTitle": "Warum bittet mein Computer um eine Bestätigung?",
       "whyText": "Orbit ist in der Beta: Die Mac-Version ist noch nicht von Apple notarisiert, und das Windows-Installationsprogramm trägt noch kein Microsoft-Zertifikat. Ohne sie fragt dein Computer einmal nach, bevor er eine aus dem Internet geladene App öffnet. Danach öffnet sie sich sofort und aktualisiert sich selbst. Vor dem Ende der Beta fällt dieser Schritt weg.",
-      "openSource": "Von Cyryx Labs entwickelt",
+      "openSource": "Open Source",
       "onlyHere": "Nur hier veröffentlicht",
       "signedUpdates": "Signierte Updates"
     },
@@ -19231,7 +19231,7 @@
       "integrations": "Apps, die in Kanälen als sie selbst posten, etwa ein Support-Bot.",
       "apps": "Gib den Agenten Aufgaben aus Claude, Cursor und anderen Apps.",
       "approvals": "Wer für dich entscheidet, wenn ein Agent deine Freigabe braucht.",
-      "about": "Wer es macht, die Version und die Lizenz.",
+      "about": "Wer es macht, seine Lizenz und wo sein Quellcode liegt.",
       "generalPersonal": "Was deine Agenten über dich wissen und wie dieser Workspace funktioniert.",
       "usagePersonal": "Wie viel KI deine Agenten nutzen, und dein Tarif.",
       "connectorsPersonal": "Deine Apps und MCP-Server, einmal für deine Agenten verbunden.",
@@ -19239,11 +19239,11 @@
       "rolesPersonal": "Was jede Person hier tun kann. Inhaber können alles."
     },
     "about": {
-      "basedOn": "<site>Orbit</site> von Cyryx Labs LLC",
+      "basedOn": "Basiert auf <site>Orbit</site> von Cyryx Labs LLC",
       "version": "Version",
-      "license": "Proprietäre Software, genutzt nach den <license>Orbit-Bedingungen</license>, ohne Gewährleistung.",
+      "license": "Freie Software unter der <license>GNU Affero General Public License v3</license>, ohne Gewährleistung.",
       "source": "Quellcode",
-      "copyright": "Copyright © 2026 Cyryx Labs LLC. Alle Rechte vorbehalten.",
+      "copyright": "Copyright © 2026 Cyryx Labs LLC und Mitwirkende",
       "latest": "Die neueste Version",
       "newer": "{{version}} ist erschienen",
       "notes": "Was ist neu",

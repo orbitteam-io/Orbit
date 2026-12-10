@@ -1,7 +1,8 @@
 import { instanceQuery, useApi } from "@cyryx-orbit/client";
-import { LICENSE_URL } from "@cyryx-orbit/client/lib/about";
+import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@cyryx-orbit/client/lib/about";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { serverReleaseQuery, serverUpdate } from "@cyryx-orbit/client/lib/server-release";
+import { shownAddress } from "@cyryx-orbit/client/lib/sites";
 import { DOCS_SITE } from "@cyryx-orbit/i18n/docs";
 import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
@@ -16,12 +17,14 @@ const link = (href: string) => (
 );
 
 /**
- * Sobre o Orbit, pushed from Você: who makes Orbit, its version and the terms it is used under (ADR 0274). Shown on every self-hosted server, with no setting that hides it (`showsAbout`).
+ * Sobre o Orbit, pushed from Você: AGPL-3.0's Appropriate Legal Notices and the attribution the license's
+ * section 7(b) term in NOTICE requires. Shown on every self-hosted server, with no setting that hides it (`showsAbout`).
  */
 export function AboutPage() {
   const { t } = useTranslation();
   const api = useApi();
   const instance = useQuery(instanceQuery(api));
+  const source = instance.data?.sourceUrl ?? PUBLIC_SOURCE_URL;
   // A newer release, for who configures the workspace (the web's Settings › About has the commands): the phone asks
   // GitHub, never the server.
   const admin = can(useOrgMaybe()?.org, "configure");
@@ -41,6 +44,12 @@ export function AboutPage() {
                 onPress: () => openPage(update.url),
               }
             : {})}
+        />
+        <GroupedRow
+          label={t("settings.about.source")}
+          value={shownAddress(source)}
+          chevron
+          onPress={() => openPage(source)}
         />
       </GroupedList>
       <GroupedFooter>

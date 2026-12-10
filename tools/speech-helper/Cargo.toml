@@ -2,7 +2,7 @@
 name = "orbit-speech"
 version = "0.1.0"
 edition = "2021"
-license-file = "../../LICENSE"
+license = "AGPL-3.0-only"
 description = "Speech to text for Orbit voice messages on the server's own computer: Parakeet on sherpa-onnx, behind the OpenAI transcription API"
 publish = false
 

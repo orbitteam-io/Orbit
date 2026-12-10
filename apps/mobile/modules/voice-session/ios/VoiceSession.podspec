@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'Haptics and the start sound while a voice message records.'
   s.description    = s.summary
-  s.license        = 'Proprietary'
+  s.license        = 'AGPL-3.0-only'
   s.author         = 'Orbit'
   s.homepage       = 'https://orbitteam.io'
   s.platforms      = { :ios => '16.4' }

@@ -155,7 +155,7 @@ export async function buildFolders(out: string, version: string) {
     banner: "#!/usr/bin/env node",
     outdir: join(base, "web/runner"),
     naming: "orbit-runner.mjs",
-    // Every computer downloads it: minified, as the image's is (ADR 0274).
+    // Every computer downloads it: minified, as the image's is.
     minify: true,
     metafile: true,
   });

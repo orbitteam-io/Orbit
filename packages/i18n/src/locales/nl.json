@@ -547,7 +547,7 @@
     "title": "Waar staat je werkruimte?",
     "lead": "De app is dezelfde. Alleen wie de server beheert verandert.",
     "recommended": "Aanbevolen",
-    "free": "Met licentie",
+    "free": "Gratis · open source",
     "cloud": {
       "name": "Orbit Cloud",
       "short": "Altijd aan, niets te installeren.",
@@ -564,14 +564,14 @@
       "server": "Jij beheert de server en Postgres",
       "care": "Updates en back-ups liggen bij jou",
       "off": "De agents stoppen als hij uit staat",
-      "license": "Met een licentie van Cyryx Labs",
+      "license": "Voor altijd gratis, AGPL-licentie",
       "continue": "Verder met mijn server",
       "address": "Serveradres",
       "connect": "Verbinden",
       "invalid": "Dat is geen adres. Schrijf het zoals in de browser, bijvoorbeeld orbit.example.com.",
       "unreachable": "We hebben Orbit niet gevonden op {{host}}. Controleer het adres en of de server aan staat.",
       "none": "Heb je er nog geen?",
-      "noneLink": "Zo krijg je de jouwe"
+      "noneLink": "Zie hoe je er een krijgt, gratis"
     },
     "get": {
       "title": "Je eigen server",
@@ -2158,7 +2158,7 @@
       "system": "Systeem",
       "whyTitle": "Waarom vraagt mijn computer om een bevestiging?",
       "whyText": "Orbit is in beta: de Mac-versie is nog niet door Apple genotariseerd, en het Windows-installatieprogramma heeft nog geen Microsoft-certificaat. Zonder die twee vraagt je computer één keer om bevestiging voordat hij een app van internet opent. Daarna opent hij meteen en werkt hij zichzelf bij. Voordat de beta afloopt, verdwijnt deze stap.",
-      "openSource": "Gemaakt door Cyryx Labs",
+      "openSource": "Opensource",
       "onlyHere": "Alleen hier gepubliceerd",
       "signedUpdates": "Ondertekende updates"
     },
@@ -19296,7 +19296,7 @@
       "integrations": "Apps die als zichzelf in kanalen posten, zoals een supportbot.",
       "apps": "Geef de agents taken vanuit Claude, Cursor en andere apps.",
       "approvals": "Wie voor je beslist als een agent om je goedkeuring vraagt.",
-      "about": "Wie het maakt, de versie en de licentie.",
+      "about": "Wie het maakt, de licentie en waar de broncode staat.",
       "generalPersonal": "Wat je agents over je weten, en hoe deze werkruimte werkt.",
       "usagePersonal": "Hoeveel AI je agents gebruiken, en je abonnement.",
       "connectorsPersonal": "Je apps en MCP-servers, één keer verbonden voor je agents.",
@@ -19304,11 +19304,11 @@
       "rolesPersonal": "Wat ieder hier kan doen. Eigenaren kunnen alles."
     },
     "about": {
-      "basedOn": "<site>Orbit</site> van Cyryx Labs LLC",
+      "basedOn": "Gebaseerd op <site>Orbit</site> van Cyryx Labs LLC",
       "version": "Versie",
-      "license": "Propriëtaire software, gebruikt onder de <license>voorwaarden van Orbit</license>, zonder garantie.",
+      "license": "Vrije software onder de <license>GNU Affero General Public License v3</license>, zonder garantie.",
       "source": "Broncode",
-      "copyright": "Copyright © 2026 Cyryx Labs LLC. Alle rechten voorbehouden.",
+      "copyright": "Copyright © 2026 Cyryx Labs LLC en bijdragers",
       "latest": "De nieuwste versie",
       "newer": "{{version}} is uit",
       "notes": "Wat is er nieuw",

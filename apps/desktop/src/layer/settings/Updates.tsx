@@ -1,4 +1,4 @@
-import { LICENSE_URL } from "@cyryx-orbit/client/lib/about";
+import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@cyryx-orbit/client/lib/about";
 import { DOCS_SITE } from "@cyryx-orbit/i18n/docs";
 import { Button, Switch } from "@cyryx-orbit/ui";
 import { type ReactNode, useEffect, useState } from "react";
@@ -230,8 +230,8 @@ function Out({ href, children }: { href: string; children?: ReactNode }) {
 
 /**
  * App settings › About: with the server here, its versions and the way to Gyro's key (its owner sets it on the web,
- * and the app has no session there to read it with); then who makes Orbit and the terms it is used under
- * (ADR 0274), with no setting that hides them.
+ * and the app has no session there to read it with); then AGPL-3.0's Appropriate Legal Notices and the attribution
+ * the section 7(b) term in NOTICE requires, with no setting that hides them.
  */
 export function About() {
   const { t } = useTranslation();
@@ -269,6 +269,9 @@ export function About() {
         </p>
         <p className="dk-help">
           <Trans i18nKey="settings.about.license" components={{ license: <Out href={LICENSE_URL} /> }} />
+        </p>
+        <p className="dk-help">
+          <Out href={PUBLIC_SOURCE_URL}>{t("settings.about.source")}</Out>
         </p>
         <p className="dk-help">{t("settings.about.copyright")}</p>
       </PrefCard>

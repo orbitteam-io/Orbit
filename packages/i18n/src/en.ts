@@ -579,7 +579,7 @@ export const en = {
     title: "Where does your workspace live?",
     lead: "The app is the same. What changes is who looks after the server.",
     recommended: "Recommended",
-    free: "By license",
+    free: "Free · open source",
     cloud: {
       name: "Orbit Cloud",
       short: "Always on, nothing to install.",
@@ -596,14 +596,14 @@ export const en = {
       server: "You look after the server and Postgres",
       care: "Updates and backups are yours",
       off: "The agents stop when it's off",
-      license: "With a license from Cyryx Labs",
+      license: "Free forever, AGPL license",
       continue: "Continue on my server",
       address: "Server address",
       connect: "Connect",
       invalid: "That isn't an address. Write it as in the browser, for example orbit.example.com.",
       unreachable: "We didn't find Orbit at {{host}}. Check the address and that the server is on.",
       none: "Don't have one yet?",
-      noneLink: "See how to get yours",
+      noneLink: "See how to get yours, free",
     },
     get: {
       title: "Get your own server",
@@ -2348,7 +2348,7 @@ export const en = {
       whyTitle: "Why does my computer ask to confirm?",
       whyText:
         "Orbit is in beta: the Mac version isn't notarized by Apple yet, and the Windows installer doesn't carry a Microsoft certificate yet. Without them, your computer asks once before it opens an app downloaded from the internet. After that, it opens straight away and updates itself. Before the beta ends, this step goes away.",
-      openSource: "Made by Cyryx Labs",
+      openSource: "Open source",
       onlyHere: "Published only here",
       signedUpdates: "Signed updates",
     },
@@ -20130,7 +20130,7 @@ export const en = {
       integrations: "Apps that post in channels as themselves, like a support bot.",
       apps: "Ask the agents for tasks from Claude, Cursor and other apps.",
       approvals: "Who decides for you when an agent asks for your approval.",
-      about: "Who makes it, its version and its license.",
+      about: "Who makes it, its license and where its source code is.",
       generalPersonal: "What your agents know about you, and how this workspace works.",
       usagePersonal: "How much AI your agents use, and your plan.",
       connectorsPersonal: "Your apps and MCP servers, connected once for your agents.",
@@ -20138,15 +20138,15 @@ export const en = {
       rolesPersonal: "What each person here can do. The owner can do everything.",
     },
     /**
-     * Who makes Orbit and its license (ADR 0274): translate it, but keep "Orbit" and "Cyryx Labs LLC" and
-     * its meaning.
+     * The license's required attribution (AGPL-3.0 section 7(b), see NOTICE): translate it, but keep
+     * "Orbit" and "Cyryx Labs LLC" and its meaning.
      */
     about: {
-      basedOn: "<site>Orbit</site> by Cyryx Labs LLC",
+      basedOn: "Based on <site>Orbit</site> by Cyryx Labs LLC",
       version: "Version",
-      license: "Proprietary software, used under the <license>Orbit terms</license>, with no warranty.",
+      license: "Free software under the <license>GNU Affero General Public License v3</license>, with no warranty.",
       source: "Source code",
-      copyright: "Copyright © 2026 Cyryx Labs LLC. All rights reserved.",
+      copyright: "Copyright © 2026 Cyryx Labs LLC and contributors",
       /** Beside the version, for who configures the workspace: the public releases on GitHub, asked by the browser. */
       latest: "The newest release",
       newer: "{{version}} is out",

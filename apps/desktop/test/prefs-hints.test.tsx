@@ -945,9 +945,9 @@ describe("Settings › This computer › App settings", () => {
         expect(gyro?.querySelector(".dk-crow__text > small")).toBeNull();
         await act(async () => gyro?.querySelector<HTMLButtonElement>(".dk-crow__end button")?.click());
         expect(opened).toEqual(["http://127.0.0.1:4310/?open=gyro"]);
-        // Who makes Orbit and its legal notices, always (ADR 0274).
-        expect(el.textContent).toContain("Orbit by Cyryx Labs LLC");
-        expect(el.textContent).toContain("Copyright © 2026 Cyryx Labs LLC. All rights reserved.");
+        // The license's attribution and legal notices, always.
+        expect(el.textContent).toContain("Based on Orbit by Cyryx Labs LLC");
+        expect(el.textContent).toContain("Copyright © 2026 Cyryx Labs LLC and contributors");
       },
     ));
 
@@ -955,7 +955,7 @@ describe("Settings › This computer › App settings", () => {
     pane(
       "selfhost",
       <About />,
-      (el) => el.textContent?.includes("Orbit by Cyryx Labs LLC"),
+      (el) => el.textContent?.includes("Based on Orbit"),
       (el) => {
         expect(row(el, "Gyro")).toBeUndefined();
       },

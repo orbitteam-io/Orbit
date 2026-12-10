@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'The agents a person sends to, offered at the top of the system share sheet.'
   s.description    = s.summary
-  s.license        = 'Proprietary'
+  s.license        = 'AGPL-3.0-only'
   s.author         = 'Orbit'
   s.homepage       = 'https://orbitteam.io'
   s.platforms      = { :ios => '16.4' }

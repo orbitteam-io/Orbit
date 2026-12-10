@@ -11,6 +11,12 @@ Third-party software keeps its own license. The license texts are next to what t
   runner from this repository with a modified one.
 - apps/desktop/src-tauri/licenses/agent-browser: agent-browser (Apache-2.0), bundled with the
   desktop app, and axe-core (MPL-2.0), embedded in it.
+- apps/desktop/src-tauri/licenses/agent-desktop: agent-desktop (Apache-2.0), bundled with the
+  desktop app for the person's own apps (ADR 0258).
+- apps/web/public/brands, apps/mobile/assets/images/brands and the makers' marks in
+  packages/ui/src/brand/marks.ts: other companies' logos and icons, used only to name their products
+  under each owner's terms (the table in apps/web/public/brands/README.md). They are not covered by
+  Orbit's license.
 - apps/web/src/fonts, apps/web/public/email, apps/desktop/src/fonts, apps/mobile/assets/fonts:
   the Doto and Funnel Display fonts (SIL Open Font License 1.1); apps/web/public/email also has
   the Source Sans 3 and Unbounded fonts (SIL Open Font License 1.1).
