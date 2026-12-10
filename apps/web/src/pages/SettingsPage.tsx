@@ -95,7 +95,7 @@ import { FoundingOrbisCard } from "@/components/FoundingOrbisCard";
 import { ImportExportSection } from "@/components/ImportFlow";
 import { IntegrationAppsSection } from "@/components/IntegrationApps";
 import { BillingMeters } from "@/components/Limits";
-import { ErrorState, LoadingLine, LoadingList } from "@/components/Loading";
+import { ErrorState, LoadingCards, LoadingLine, LoadingList } from "@/components/Loading";
 import { MediaSettingsSection } from "@/components/MediaSettings";
 import { NoticePrefsSection } from "@/components/NoticePrefs";
 import { useOrg } from "@/components/org-context";
@@ -694,8 +694,17 @@ function GeneralSection() {
       {!editable && <p className="page__note">{t("settings.readOnly")}</p>}
 
       {!personal && <StationHero name={orgName} />}
-      {personal ? contextCard : workspaceCard}
-      {personal ? workspaceCard : contextCard}
+      {/* The form only with the workspace's own values: never an empty name or switches that flip once they arrive. */}
+      {settings.isLoadingError ? (
+        <ErrorState error={settings.error} onRetry={() => void settings.refetch()} />
+      ) : !settings.data ? (
+        <LoadingCards count={2} />
+      ) : (
+        <>
+          {personal ? contextCard : workspaceCard}
+          {personal ? workspaceCard : contextCard}
+        </>
+      )}
 
       <TeamMemoryCard />
 

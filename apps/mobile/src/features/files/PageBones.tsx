@@ -1,6 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
-import { SCREEN_X, usePulse } from "@/ui";
+import { SCREEN_X, usePulse, useWaitingBone } from "@/ui";
 import { useColors } from "../shared/hooks";
 
 /** Widths of the text's lines while it loads, so it reads as a page of text, not a pattern. */
@@ -14,6 +14,7 @@ const BONES = [92, 84, 96, 71, 88, 64, 90, 78];
 export function PageBones({ cover = false }: { cover?: boolean }) {
   const c = useColors();
   const pulse = usePulse();
+  useWaitingBone();
   const bones = (
     <Animated.View
       style={[styles.bones, pulse]}

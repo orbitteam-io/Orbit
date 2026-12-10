@@ -156,6 +156,23 @@ export function useDirectory(): Directory {
   );
 }
 
+/**
+ * Whether the team's lists failed their first load, and how to ask again: a screen that can't find its agent or person
+ * then says the list didn't load, with Try again, never that they don't exist.
+ */
+export function useDirectoryFailure(): { failed: boolean; retry: () => void } {
+  const orgId = useOrgId();
+  const agents = useAllAgents(orgId);
+  const members = useMembers(orgId);
+  return {
+    failed: agents.isLoadingError || members.isLoadingError,
+    retry: () => {
+      if (agents.isLoadingError) void agents.refetch();
+      if (members.isLoadingError) void members.refetch();
+    },
+  };
+}
+
 /** The signed-in person's roles (their member row's), for `ownsAgentAs`; none while they load. */
 export function useMyRoleIds(): readonly string[] {
   return roleIdsOf(useDirectory().memberById, useMeId());

@@ -57,6 +57,8 @@
     "today": "Dzisiaj",
     "yesterday": "Wczoraj",
     "loadFailed": "Nie udało się tego wczytać. Sprawdź połączenie i spróbuj ponownie.",
+    "slowLoad": "Wciąż się wczytuje. Serwer potrzebuje chwili.",
+    "stuckLoad": "Trwa to dłużej niż zwykle. Sprawdź połączenie.",
     "gone": "Tego już tu nie ma. Zostało usunięte albo nie masz już dostępu.",
     "notAllowed": "Nie masz do tego uprawnień.",
     "tooMany": "Zbyt wiele prób. Spróbuj później.",
@@ -2532,6 +2534,7 @@
     "crewMore_other": "+{{count}} innych"
   },
   "shell": {
+    "listFailed": "Nie wczytano. Spróbuj ponownie",
     "otherChannels": "Inne kanały",
     "otherChannelsPersonal": "Inne rozmowy grupowe",
     "titleBar": {

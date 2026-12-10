@@ -3859,6 +3859,60 @@ html:not([data-pointer]) .ac-row:focus-visible {
   overflow-wrap: break-word;
 }
 
+/*
+ * A wait that lasts (SlowLoadNotice): one glass line at the bottom middle, over everything but toasts, saying it is still
+ * loading. It rises in once; under reduced motion it just appears.
+ */
+.ac-slowload {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: var(--z-toast);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: min(480px, calc(100% - 32px));
+  min-height: var(--control-h-md);
+  padding: 4px 8px 4px 12px;
+  translate: -50% 0;
+  background: var(--glass-solid);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-full);
+  box-shadow: var(--overlay);
+  font-size: 14px;
+  line-height: 20px;
+  pointer-events: auto;
+}
+.ac-slowload:not(:has(.ac-btn)) {
+  padding-right: 16px;
+}
+.ac-slowload__text {
+  min-width: 0;
+  color: var(--ink2);
+}
+.ac-slowload .ac-btn {
+  flex: none;
+}
+@supports ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .ac-slowload {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(18px) saturate(1.6);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ac-slowload {
+    animation: ac-slowload-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+}
+@keyframes ac-slowload-in {
+  from {
+    opacity: 0;
+    translate: -50% 8px;
+  }
+}
+
 /* Progress bars */
 .ac-steps {
   display: flex;

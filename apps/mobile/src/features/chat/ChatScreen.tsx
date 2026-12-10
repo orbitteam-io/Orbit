@@ -32,7 +32,7 @@ import { MissionCardView } from "../missions/cards";
 import { isOpenMission } from "../missions/logic";
 import { RightHandIntro } from "../right-hand/Intro";
 import { TeamFlight } from "../right-hand/TeamFlight";
-import { FirstUse } from "../shared/FirstUse";
+import { FirstUse, LoadFailed } from "../shared/FirstUse";
 import { useColors, useDirectory, useMeId, useMyHandle, useOrgId, useWhen } from "../shared/hooks";
 import { FocusLive } from "../shared/parts";
 import { SheetHostProvider, useSheet } from "../shared/SheetHost";
@@ -482,6 +482,9 @@ function Chat({
   const loading = isThread
     ? threadMessages.isLoading || (threadMessages.isPlaceholderData && (thread.data?.replyCount ?? 1) > 0)
     : top.isLoading;
+  // Messages that didn't load aren't an empty conversation: the screen says so, with Try again, never "say hi".
+  const messagesRead = isThread ? threadMessages : top;
+  const messagesFailed = !loading && messagesRead.isError && messagesRead.data === undefined;
 
   // ── Asking for notifications where it makes sense ──
   // Right after an agent says it will take a while (a long work it is still on, ADR 0121), once, under that
@@ -868,7 +871,11 @@ function Chat({
                       };
                       return (
                         <View style={StyleSheet.absoluteFill}>
-                          {dmAgent && rightHand ? (
+                          {messagesFailed ? (
+                            <View style={[styles.center, { paddingBottom: dockHeight }]}>
+                              <LoadFailed onRetry={() => void messagesRead.refetch()} />
+                            </View>
+                          ) : dmAgent && rightHand ? (
                             <ScrollView {...introScroll}>
                               <RightHandIntro agent={dmAgent} channelId={channelId} waveFrom={waveFrom} />
                             </ScrollView>

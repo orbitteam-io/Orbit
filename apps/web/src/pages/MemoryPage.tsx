@@ -105,7 +105,11 @@ export function MemoryPage({ agentId, item }: { agentId: string; item?: string }
   if (!agent) {
     return (
       <div className="page page--mid">
-        <EmptyState icon="agent">{t("agent.notFound")}</EmptyState>
+        {dir.failed ? (
+          <ErrorState error={dir.error} onRetry={dir.retry} />
+        ) : (
+          <EmptyState icon="agent">{t("agent.notFound")}</EmptyState>
+        )}
       </div>
     );
   }

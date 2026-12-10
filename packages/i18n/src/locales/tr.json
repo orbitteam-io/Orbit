@@ -53,6 +53,8 @@
     "today": "Bugün",
     "yesterday": "Dün",
     "loadFailed": "Bu yüklenemedi. Bağlantınızı kontrol edip tekrar deneyin.",
+    "slowLoad": "Hâlâ yükleniyor. Sunucu biraz zaman alıyor.",
+    "stuckLoad": "Bu normalden uzun sürüyor. Bağlantınızı kontrol edin.",
     "gone": "Bu artık burada değil. Silindi ya da artık erişiminiz yok.",
     "notAllowed": "Bunun için izniniz yok.",
     "tooMany": "Çok fazla deneme yapıldı. Daha sonra tekrar deneyin.",
@@ -2382,6 +2384,7 @@
     "crewMore_other": "+{{count}} kişi daha"
   },
   "shell": {
+    "listFailed": "Yüklenemedi. Tekrar dene",
     "otherChannels": "Diğer kanallar",
     "otherChannelsPersonal": "Diğer grup sohbetleri",
     "titleBar": {

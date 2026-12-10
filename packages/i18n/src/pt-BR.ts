@@ -70,6 +70,8 @@ export const ptBR = {
     today: "Hoje",
     yesterday: "Ontem",
     loadFailed: "Não foi possível carregar. Confira a conexão e tente de novo.",
+    slowLoad: "Ainda carregando. O servidor está levando um instante.",
+    stuckLoad: "Está demorando mais que o normal. Confira sua conexão.",
     gone: "Isso não está mais aqui. Foi apagado, ou você não tem mais acesso.",
     notAllowed: "Você não tem permissão para isso.",
     tooMany: "Muitas tentativas. Tente de novo mais tarde.",
@@ -2500,6 +2502,7 @@ export const ptBR = {
     crewMore_other: "+{{count}} outros",
   },
   shell: {
+    listFailed: "Não carregou. Tentar de novo",
     otherChannels: "Outros canais",
     otherChannelsPersonal: "Outras conversas em grupo",
     // The Mac app's own title bar (ADR 0036).

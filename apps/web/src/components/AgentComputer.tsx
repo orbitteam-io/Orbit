@@ -37,7 +37,7 @@ import {
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
-import { LoadingLine } from "@/components/Loading";
+import { ErrorState, LoadingLine } from "@/components/Loading";
 import { MachineChip } from "@/components/machine-bits";
 import { useOrg } from "@/components/org-context";
 import { ReconnectThisMacButton, useIsThisMac } from "@/components/ThisMac";
@@ -250,6 +250,14 @@ export function AgentComputersCard() {
       <CardHeader id="sec-agent-computers" icon="agent" title={t("computers.agents.title")} />
       {agents.isLoading || machines.isLoading ? (
         <LoadingLine width={240} />
+      ) : agents.isLoadingError || machines.isLoadingError ? (
+        <ErrorState
+          error={agents.error ?? machines.error}
+          onRetry={() => {
+            if (agents.isLoadingError) void agents.refetch();
+            if (machines.isLoadingError) void machines.refetch();
+          }}
+        />
       ) : list.length === 0 ? (
         <p className="small muted">{t("computers.agents.empty")}</p>
       ) : (

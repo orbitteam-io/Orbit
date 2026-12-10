@@ -37,6 +37,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { CrewOrbit, HomeGauges } from "@/components/CrewOrbit";
 import { useFirstRun } from "@/components/FirstRun";
+import { ErrorState, LoadingList } from "@/components/Loading";
 import { useMissionsWaitingYou } from "@/components/missions/MissionWaiting";
 import { useNotificationOpener } from "@/components/NotificationOpen";
 import { Face, Headline, SystemFace } from "@/components/NotificationParts";
@@ -107,6 +108,12 @@ export function HomePage() {
   const firstRun = useFirstRun(kepler);
   const showSteps = firstRun.ready && firstRun.state === "open";
   const loaded = waitingList.isSuccess && inbox.isSuccess && missionList.isSuccess && !runs.isLoading;
+  // A list that never came (the server failed, the connection dropped) says so with a retry, never a blank card.
+  const waitLists = [waitingList, inbox, missionList];
+  const waitFailed = waitLists.some((q) => q.isLoadingError);
+  const retryWait = () => {
+    for (const q of waitLists) if (q.isLoadingError) void q.refetch();
+  };
   const calm = loaded && !showSteps && waitingCount === 0 && working.length === 0 && done.length === 0;
 
   const summary =
@@ -219,7 +226,11 @@ export function HomePage() {
               </EmptyState>
             ) : loaded ? (
               <p className="wg__empty">{t("home.summary.calm")}</p>
-            ) : null,
+            ) : waitFailed ? (
+              <ErrorState error={waitLists.find((q) => q.isLoadingError)?.error} onRetry={retryWait} />
+            ) : (
+              <LoadingList count={2} trailing={false} />
+            ),
           horizon: !(waitingCount === 0 && calm),
         }}
         working={{
@@ -237,6 +248,10 @@ export function HomePage() {
                   <WorkRow key={w.key} w={w} dir={dir} now={now} />
                 ))}
               </ul>
+            ) : runs.isLoadingError ? (
+              <ErrorState error={runs.error} onRetry={() => void runs.refetch()} />
+            ) : runs.isPending ? (
+              <LoadingList count={2} trailing={false} />
             ) : (
               <p className="wg__empty">{t("home.working.none")}</p>
             ),

@@ -101,6 +101,7 @@ import {
   useRevealCount,
   useTheme,
   useToast,
+  useWaitingBone,
   WithPresence,
 } from "@/ui";
 import { CoverBarBackdrop, CoverParallax, useCoverScroll, useScrollFade } from "@/ui/cover";
@@ -124,6 +125,7 @@ import { LoadFailed } from "../shared/FirstUse";
 import {
   useColors,
   useDirectory,
+  useDirectoryFailure,
   useErrorToast,
   useMeId,
   useMyRoleIds,
@@ -209,6 +211,18 @@ export function AgentProfileScreen({ id, view }: { id: string; view?: ProfileVie
   const { t } = useTranslation();
   const c = useColors();
   const agent = useDirectory().anyAgent(id);
+  const team = useDirectoryFailure();
+  // The team's list didn't load: not "no such agent", a way to ask again.
+  if (!agent && team.failed) {
+    return (
+      <View style={[styles.screen, { backgroundColor: c.bg }]}>
+        <PushedHeader title="" solid={false} />
+        <View style={styles.failed}>
+          <LoadFailed onRetry={team.retry} />
+        </View>
+      </View>
+    );
+  }
   // No longer in the team (archived or deleted): its messages name it, it has no profile.
   if (agent?.former) {
     return (
@@ -1192,6 +1206,7 @@ function TabPage({ loading, bones, children }: { loading: boolean; bones: number
 /** Stand-ins shaped as grouped lists: a header's bar, then a group of one or two rows. */
 function GroupBones({ groups }: { groups: number }) {
   const c = useColors();
+  useWaitingBone();
   const bone = { backgroundColor: c.sunken };
   return (
     <View>
@@ -1621,6 +1636,8 @@ const NAME_UNDER_BAR = 70;
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
+  // A list that didn't load: its line and Try again in the middle of the screen, at the page's sides.
+  failed: { flex: 1, justifyContent: "center", paddingHorizontal: SCREEN_X },
   // Not clipped: on a pull the sky grows up into the gap above the content.
   cover: { height: COVER_HEIGHT, alignItems: "center", justifyContent: "flex-end", paddingBottom: COVER_FOOT },
   // Face, name 28, what it does 15: 8 apart; the buttons 16 under them. At the page's sides, as everything under it.

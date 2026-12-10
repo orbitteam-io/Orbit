@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
-import { usePulse, useReducedMotion, useTheme } from "@/ui";
+import { usePulse, useReducedMotion, useTheme, useWaitingBone } from "@/ui";
 import { MSG_AVATAR, MSG_GAP, MSG_INSET, rowBodyInset } from "./logic";
 import type { RowLook } from "./look";
 
@@ -34,6 +34,7 @@ function Bones({ look, top, bottom }: { look: RowLook; top: number; bottom: numb
   const { colors } = useTheme();
   const reduced = useReducedMotion();
   const pulse = usePulse();
+  useWaitingBone();
   const bone = { backgroundColor: colors.sunken };
   const rhythm = CHAT_RHYTHM[look.style];
   const inset = rowBodyInset(look);

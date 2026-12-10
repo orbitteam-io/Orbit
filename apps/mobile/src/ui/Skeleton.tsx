@@ -6,6 +6,7 @@ import { useDrawingClock } from "@/sky/clock";
 import { LIST_AVATAR } from "./ListRow";
 import { SCREEN_X } from "./rhythm";
 import { useReducedMotion, useTheme } from "./theme";
+import { useWaitingBone } from "./waiting";
 
 /**
  * The shape of a list while it loads: rows with the avatar's square and two bars where the name and the preview
@@ -33,6 +34,7 @@ export function SkeletonRow({ name = 42, preview = 80 }: { name?: number; previe
 
 /** A few rows of a list, as `SkeletonRow`, each a little different so it reads as a list and not a pattern. */
 export function SkeletonList({ rows = 4 }: { rows?: number }) {
+  useWaitingBone();
   return (
     <View>
       {SHAPES.slice(0, rows).map((s, i) => (

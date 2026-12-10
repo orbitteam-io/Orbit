@@ -96,7 +96,34 @@ export function useDirectory(orgId: string) {
       roleById,
       rolesOf,
       ownerName,
-      loading: agents.isPending || members.isPending,
+      // Loading is the first load only. A list that failed once counts as failed until it loads: a page asking again
+      // (a view mounting a reader of it) puts it back to pending, and a page that showed its skeleton then would
+      // unmount that view, mount it again on the error, and ask again, forever.
+      loading:
+        (agents.isPending && agents.errorUpdateCount === 0) || (members.isPending && members.errorUpdateCount === 0),
+      // A first load that failed: a page shows the error and a retry, never a team that reads as empty or missing.
+      failed:
+        (agents.data === undefined && agents.errorUpdateCount > 0) ||
+        (members.data === undefined && members.errorUpdateCount > 0),
+      error: agents.error ?? members.error,
+      retry: () => {
+        if (agents.data === undefined) void agents.refetch();
+        if (members.data === undefined) void members.refetch();
+      },
     };
-  }, [agents.data, former.data, members.data, roles.data, agents.isPending, members.isPending, t]);
+  }, [
+    agents.data,
+    former.data,
+    members.data,
+    roles.data,
+    agents.isPending,
+    members.isPending,
+    agents.errorUpdateCount,
+    members.errorUpdateCount,
+    agents.error,
+    members.error,
+    agents.refetch,
+    members.refetch,
+    t,
+  ]);
 }

@@ -761,10 +761,22 @@ export function ChannelPage({
   }
   if (!channel && dms.isPending) return <ChannelSkeleton />;
   if (!channel) {
+    // A list that failed to load says so, with a retry: only a list that loaded can tell the channel isn't there.
+    const failed = [channels, dms].find((q) => q.isLoadingError);
     return (
       <main className="shell__main">
         <div className="page page--mid">
-          <EmptyState icon="channel">{t("channel.notFound")}</EmptyState>
+          {failed ? (
+            <ErrorState
+              error={failed.error}
+              onRetry={() => {
+                if (channels.isLoadingError) void channels.refetch();
+                if (dms.isLoadingError) void dms.refetch();
+              }}
+            />
+          ) : (
+            <EmptyState icon="channel">{t("channel.notFound")}</EmptyState>
+          )}
         </div>
       </main>
     );

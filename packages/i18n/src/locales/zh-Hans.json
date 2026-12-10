@@ -51,6 +51,8 @@
     "today": "今天",
     "yesterday": "昨天",
     "loadFailed": "无法加载，请检查网络连接后重试。",
+    "slowLoad": "仍在加载，服务器需要一点时间。",
+    "stuckLoad": "加载时间比平时长。请检查网络连接。",
     "gone": "这项内容已不在这里。它已被删除，或你已无权访问。",
     "notAllowed": "你没有权限执行此操作。",
     "tooMany": "尝试次数过多，请稍后再试。",
@@ -2309,6 +2311,7 @@
     "crewMore_other": "还有 {{count}} 个"
   },
   "shell": {
+    "listFailed": "未能加载。重试",
     "otherChannels": "其他频道",
     "otherChannelsPersonal": "其他群组对话",
     "titleBar": {

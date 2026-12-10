@@ -152,6 +152,12 @@
   "common.loadFailed": {
     "value": "Couldn't load this. Check your connection and try again."
   },
+  "common.slowLoad": {
+    "value": "Still loading. The server is taking a moment."
+  },
+  "common.stuckLoad": {
+    "value": "This is taking longer than usual. Check your connection."
+  },
   "common.gone": {
     "value": "This isn't here anymore. It was deleted, or you no longer have access."
   },
@@ -5853,6 +5859,9 @@
       "one": "+{{count}} more",
       "other": "+{{count}} more"
     }
+  },
+  "shell.listFailed": {
+    "value": "Couldn't load. Try again"
   },
   "shell.otherChannels": {
     "value": "Other channels"

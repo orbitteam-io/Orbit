@@ -51,6 +51,8 @@
     "today": "Hari ini",
     "yesterday": "Kemarin",
     "loadFailed": "Tidak bisa memuat ini. Periksa koneksimu dan coba lagi.",
+    "slowLoad": "Masih memuat. Server butuh waktu sebentar.",
+    "stuckLoad": "Ini lebih lama dari biasanya. Periksa koneksimu.",
     "gone": "Ini sudah tidak ada di sini. Sudah dihapus, atau kamu tidak punya akses lagi.",
     "notAllowed": "Kamu tidak punya izin untuk ini.",
     "tooMany": "Terlalu banyak percobaan. Coba lagi nanti.",
@@ -2309,6 +2311,7 @@
     "crewMore_other": "+{{count}} lainnya"
   },
   "shell": {
+    "listFailed": "Gagal memuat. Coba lagi",
     "otherChannels": "Kanal lain",
     "otherChannelsPersonal": "Percakapan grup lain",
     "titleBar": {

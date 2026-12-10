@@ -19,6 +19,7 @@ import { startPerfReports } from "@/lib/perf";
 import { usePlace } from "@/lib/server";
 import { savedSnapshotFor, snapshotStoreFor } from "@/lib/snapshot";
 import { hintTouches } from "@/ui/hints";
+import { SlowLoadToast } from "@/ui/SlowLoadToast";
 import { ToastHost } from "@/ui/Toast";
 import { DuoProvider } from "@/ui/TwoPane";
 import { TextScaleProvider } from "@/ui/text-scale";
@@ -129,6 +130,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
                                 <PushProvider>
                                   <ToastHost>
                                     {children}
+                                    {/* A wait that lasts says so, once for the whole app. */}
+                                    <SlowLoadToast />
                                     {/* Every picker (`pickOne`) and Android's action menus, in the app's sheet, once for the whole app. */}
                                     <PickerHost />
                                   </ToastHost>

@@ -69,6 +69,10 @@ export const en = {
     today: "Today",
     yesterday: "Yesterday",
     loadFailed: "Couldn't load this. Check your connection and try again.",
+    /** The line at the bottom of the screen while a load lasts more than a few seconds (SlowLoadNotice). */
+    slowLoad: "Still loading. The server is taking a moment.",
+    /** The same line once the wait is well past normal, beside Try again. */
+    stuckLoad: "This is taking longer than usual. Check your connection.",
     /** What a page loads was deleted, archived or isn't this person's to see: no try brings it back. */
     gone: "This isn't here anymore. It was deleted, or you no longer have access.",
     notAllowed: "You don't have permission for this.",
@@ -2572,6 +2576,8 @@ export const en = {
     crewMore_other: "+{{count}} more",
   },
   shell: {
+    /** A sidebar list (channels, direct messages) that didn't load: the row loads it again. */
+    listFailed: "Couldn't load. Try again",
     otherChannels: "Other channels",
     /** A personal workspace's channels (ADR 0159). */
     otherChannelsPersonal: "Other group conversations",

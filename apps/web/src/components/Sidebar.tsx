@@ -197,6 +197,19 @@ const DeleteAccountDialog = lazyDialog(() => import("./DeleteAccount").then((m) 
 const OpenOnPhoneDialog = lazyDialog(() => import("./OpenOnPhone").then((m) => m.OpenOnPhoneDialog));
 const InvitesDialog = lazyDialog(() => import("./InvitesDialog").then((m) => m.InvitesDialog));
 
+/** A sidebar list that didn't load: one row that says so and loads it again, never an empty list that reads as none. */
+function SidebarFailed({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <button type="button" className="sidebar__item sidebar__new-agent sidebar__failed" onClick={onRetry}>
+      <span className="sidebar__new-agent-face" aria-hidden="true">
+        <Icon name="refresh" size={16} />
+      </span>
+      <span className="sidebar__item-label">{t("shell.listFailed")}</span>
+    </button>
+  );
+}
+
 /** Sidebar rows loading: an icon (or avatar) and a name bar, at the real row height. */
 function SidebarSkeleton({ count, avatar, label }: { count: number; avatar?: boolean; label: string }) {
   return (
@@ -602,6 +615,7 @@ export function Sidebar() {
       rows={channelRows}
       all={listedChannels}
       loading={channels.isLoading}
+      onRetry={channels.isLoadingError ? () => void channels.refetch() : undefined}
       sections={sections}
       onNewChannel={() => setCreatingChannel(true)}
       headProps={personal ? sectionMenu("channels") : undefined}
@@ -633,6 +647,7 @@ export function Sidebar() {
           />
         )}
         {dir.loading && team.length === 0 && <SidebarSkeleton count={2} avatar label={t("common.loadingList")} />}
+        {dir.failed && team.length === 0 && <SidebarFailed onRetry={dir.retry} />}
         {ownAgents.top.map((a) => agentRow(a))}
         {ownAgents.top.length > 0 && ownAgents.rest.length > 0 && <hr className="sidebar__pins-end" />}
         {ownAgents.rest.map((a) => agentRow(a))}
@@ -890,6 +905,14 @@ export function Sidebar() {
         >
           {(dir.loading || dms.isLoading) && dmRows.length === 0 && (
             <SidebarSkeleton count={3} avatar label={t("common.loadingList")} />
+          )}
+          {(dir.failed || dms.isLoadingError) && dmRows.length === 0 && (
+            <SidebarFailed
+              onRetry={() => {
+                dir.retry();
+                if (dms.isLoadingError) void dms.refetch();
+              }}
+            />
           )}
           {dmRows.map(dmRowOf)}
           {pendingInvites.map((i) => (
@@ -1649,6 +1672,7 @@ function SidebarChannels({
   rows,
   all,
   loading,
+  onRetry,
   sections,
   onNewChannel,
   headProps,
@@ -1657,6 +1681,8 @@ function SidebarChannels({
   rows: ReturnType<typeof useChannelSections>;
   all: Channel[];
   loading: boolean;
+  /** The list didn't load: a row to load it again. */
+  onRetry?: () => void;
   sections: ReturnType<typeof useSidebarSections>;
   onNewChannel: () => void;
   /** A personal workspace's "Canais" header: the part's own menu (its place in the sidebar). */
@@ -1685,10 +1711,11 @@ function SidebarChannels({
         drop={rows.sections.length > 0 ? rows.loose : undefined}
       >
         {loading && <SidebarSkeleton count={3} label={t("common.loadingList")} />}
+        {onRetry && <SidebarFailed onRetry={onRetry} />}
         {rows.looseRows()}
         {/* A personal workspace with no group conversation yet (ADR 0159): a row to create the first; after it, the
             header's + does. */}
-        {isPersonal(org) && mayCreate && !loading && all.length === 0 && (
+        {isPersonal(org) && mayCreate && !loading && !onRetry && all.length === 0 && (
           <button type="button" className="sidebar__item sidebar__new-channel" onClick={onNewChannel}>
             <Icon name="plus" className="sidebar__channel-icon" />
             <span className="sidebar__item-label">{t("shell.sidebarMenu.newChannelPersonal")}</span>

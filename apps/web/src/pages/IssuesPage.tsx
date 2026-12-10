@@ -247,22 +247,25 @@ export function IssuesPage() {
                 t("issues.title")
               )
             }
+            // The counts once the list is in: never "0 open" while it loads or after it failed.
             count={
-              <>
-                <span>
-                  {t("issues.summary", {
-                    open: open.length,
-                    agents: open.filter((i) => i.assignees.some((a) => a.type === "agent")).length,
-                  })}
-                </span>
-                {open.some((i) => i.assignees.length === 0) && (
+              issues.isSuccess && (
+                <>
                   <span>
-                    {" "}
-                    · {t("issues.unassigned", { count: open.filter((i) => i.assignees.length === 0).length })}
+                    {t("issues.summary", {
+                      open: open.length,
+                      agents: open.filter((i) => i.assignees.some((a) => a.type === "agent")).length,
+                    })}
                   </span>
-                )}
-                {project?.archived && <span> · {t("issues.projects.archivedMark")}</span>}
-              </>
+                  {open.some((i) => i.assignees.length === 0) && (
+                    <span>
+                      {" "}
+                      · {t("issues.unassigned", { count: open.filter((i) => i.assignees.length === 0).length })}
+                    </span>
+                  )}
+                  {project?.archived && <span> · {t("issues.projects.archivedMark")}</span>}
+                </>
+              )
             }
             actions={
               // The empty state takes over this button: one way in, in the middle of the page.
