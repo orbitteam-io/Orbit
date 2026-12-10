@@ -1,8 +1,9 @@
 import { instanceQuery } from "@cyryx-orbit/client";
-import { LICENSE_URL } from "@cyryx-orbit/client/lib/about";
+import { LICENSE_URL, PUBLIC_SOURCE_URL } from "@cyryx-orbit/client/lib/about";
 import { dockerUpgrade, nativeUpgrade, type ServerRelease } from "@cyryx-orbit/client/lib/server-release";
+import { shownAddress } from "@cyryx-orbit/client/lib/sites";
 import { DOCS_SITE } from "@cyryx-orbit/i18n/docs";
-import { Card, CardHeader, codeAndBold } from "@cyryx-orbit/ui";
+import { Card, CardHeader, codeAndBold, Icon } from "@cyryx-orbit/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect } from "react";
@@ -26,12 +27,13 @@ function Out({ href, children }: { href: string; children?: ReactNode }) {
 }
 
 /**
- * Configurações › Sobre: who makes Orbit, its version and the terms it is used under (ADR 0274). Shown to everyone
- * on every self-hosted server, with no setting that hides it (`showsAbout`).
+ * Configurações › Sobre: AGPL-3.0's Appropriate Legal Notices and the attribution the 7(b) term in NOTICE
+ * requires. Shown to everyone on every self-hosted server, with no setting that hides it (`showsAbout`).
  */
 export function AboutSection() {
   const { t } = useTranslation();
   const instance = useQuery(instanceQuery(useApi()));
+  const source = instance.data?.sourceUrl ?? PUBLIC_SOURCE_URL;
   const server = useServerUpdate();
   return (
     <>
@@ -62,6 +64,19 @@ export function AboutSection() {
             }
             control={
               instance.data ? <span className="ac-num">{instance.data.version}</span> : <LoadingLine width={80} />
+            }
+          />
+          <PrefRow
+            id="about-source"
+            icon="code"
+            label={t("settings.about.source")}
+            control={
+              <Out href={source}>
+                <span className="ac-iconline">
+                  {shownAddress(source)}
+                  <Icon name="external" size={14} />
+                </span>
+              </Out>
             }
           />
           {server.ahead > 0 && (

@@ -1,6 +1,6 @@
 # 0274. Orbit is proprietary
 
-- Status: Accepted. Amended 2026-12-04: contributor agreements are signed in writing, with no bot (addendum)
+- Status: Superseded by [ADR 0312](0312-agpl-and-commercial-license.md) (2026-12-10). Amended 2026-12-04: contributor agreements are signed in writing, with no bot (addendum), which ADR 0312 keeps
 - Date: 2026-12-03
 - Supersedes: [ADR 0180](0180-dual-licensing-and-cla.md) (the public AGPL license and the commercial one beside it)
 - Revises: [ADR 0002](0002-editions-and-modules.md) §5

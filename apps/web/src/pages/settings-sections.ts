@@ -85,8 +85,8 @@ export const SETTINGS_SECTIONS: {
   { id: "import", icon: "archiveBox", allowed: (o) => can(o, "create_agents") },
   // What agents did and people changed: only for who may see it (it shows everyone's work).
   { id: "audit", icon: "shield", allowed: (o) => can(o, "view_audit") },
-  // Who makes Orbit, its version and its license (ADR 0274): for everyone on a self-hosted server, never hidden
-  // there; none on Orbit Cloud (`showsAbout`).
+  // AGPL-3.0's legal notices and the license's required attribution: for everyone on a self-hosted server, never
+  // hidden there; none on Orbit Cloud (`showsAbout`).
   { id: "about", icon: "info", allowed: (_o, server) => showsAbout(server) },
 ];
 

@@ -547,7 +547,7 @@
     "title": "Çalışma alanınız nerede olsun?",
     "lead": "Uygulama aynı. Değişen, sunucuyla kimin ilgilendiği.",
     "recommended": "Önerilen",
-    "free": "Lisansla",
+    "free": "Ücretsiz · açık kaynak",
     "cloud": {
       "name": "Orbit Cloud",
       "short": "Her zaman açık, kurulacak bir şey yok.",
@@ -564,14 +564,14 @@
       "server": "Sunucu ve Postgres sizde",
       "care": "Güncellemeler ve yedekler sizde",
       "off": "Kapandığında ajanlar da durur",
-      "license": "Cyryx Labs lisansıyla",
+      "license": "Sonsuza dek ücretsiz, AGPL lisansı",
       "continue": "Kendi sunucumla devam et",
       "address": "Sunucu adresi",
       "connect": "Bağlan",
       "invalid": "Bu bir adres değil. Tarayıcıdaki gibi yazın, örneğin orbit.example.com.",
       "unreachable": "{{host}} adresinde Orbit bulunamadı. Adresi ve sunucunun açık olduğunu kontrol edin.",
       "none": "Henüz yok mu?",
-      "noneLink": "Kendininkini nasıl alacağını gör"
+      "noneLink": "Nasıl ücretsiz edineceğinizi görün"
     },
     "get": {
       "title": "Kendi sunucunuz",
@@ -2153,7 +2153,7 @@
       "system": "Sistem",
       "whyTitle": "Bilgisayarım neden onay istiyor?",
       "whyText": "Orbit beta aşamasında: Mac sürümü henüz Apple tarafından onaylanmadı (notarize edilmedi) ve Windows yükleyicisi henüz bir Microsoft sertifikası taşımıyor. Bunlar olmadan bilgisayarınız, internetten indirilen bir uygulamayı açmadan önce bir kez sorar. Sonrasında doğrudan açılır ve kendini günceller. Beta bitmeden bu adım kalkacak.",
-      "openSource": "Cyryx Labs tarafından",
+      "openSource": "Açık kaynak",
       "onlyHere": "Yalnızca burada yayımlanır",
       "signedUpdates": "İmzalı güncellemeler"
     },
@@ -19151,7 +19151,7 @@
       "integrations": "Destek botu gibi kanallarda kendisi olarak paylaşan uygulamalar.",
       "apps": "Claude, Cursor ve diğer uygulamalardan ajanlara görev verin.",
       "approvals": "Bir ajan onayınızı istediğinde sizin yerinize kimin karar verdiği.",
-      "about": "Kim yapıyor, sürümü ve lisansı.",
+      "about": "Kimin yaptığı, lisansı ve kaynak kodunun yeri.",
       "generalPersonal": "Ajanlarınızın sizin hakkınızda bildikleri ve bu çalışma alanının nasıl işlediği.",
       "usagePersonal": "Ajanlarınızın ne kadar yapay zeka kullandığı ve planınız.",
       "connectorsPersonal": "Uygulamalarınız ve MCP sunucularınız, ajanlarınız için bir kez bağlanır.",
@@ -19159,11 +19159,11 @@
       "rolesPersonal": "Buradaki her kişinin neler yapabileceği. Sahip her şeyi yapabilir."
     },
     "about": {
-      "basedOn": "Cyryx Labs LLC'den <site>Orbit</site>",
+      "basedOn": "Cyryx Labs LLC tarafından geliştirilen <site>Orbit</site> tabanlı",
       "version": "Sürüm",
-      "license": "Tescilli yazılım, <license>Orbit koşulları</license> altında, garanti olmadan kullanılır.",
+      "license": "<license>GNU Affero General Public License v3</license> kapsamında özgür yazılım, garantisi yoktur.",
       "source": "Kaynak kodu",
-      "copyright": "Copyright © 2026 Cyryx Labs LLC. Tüm hakları saklıdır.",
+      "copyright": "Copyright © 2026 Cyryx Labs LLC ve katkıda bulunanlar",
       "latest": "En yeni sürüm",
       "newer": "{{version}} çıktı",
       "notes": "Yenilikler",

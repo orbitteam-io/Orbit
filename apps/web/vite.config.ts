@@ -35,8 +35,7 @@ export default defineConfig({
   // `terminal.html`: a code session's terminal for the phone app (ADR 0215), the same way.
   build: {
     outDir: "dist",
-    // No source maps in what ships: the code is proprietary (ADR 0274), and a map would hand any visitor the source.
-    sourcemap: false,
+    sourcemap: true,
     rollupOptions: {
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),

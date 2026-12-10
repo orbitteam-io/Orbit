@@ -24,9 +24,9 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-proprietary-E5322D?style=flat-square&labelColor=0B0D12" alt="License: proprietary"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-E5322D?style=flat-square&labelColor=0B0D12" alt="License: AGPL-3.0"></a>
   <a href="https://github.com/CyryxLabs/Orbit/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/CyryxLabs/Orbit/ci.yml?branch=main&style=flat-square&labelColor=0B0D12&label=CI" alt="CI"></a>
-  <a href="SELF_HOSTING.md"><img src="https://img.shields.io/badge/self--host-by%20license-7B6CFF?style=flat-square&labelColor=0B0D12" alt="Self-host: by license"></a>
+  <a href="SELF_HOSTING.md"><img src="https://img.shields.io/badge/self--host-free-7B6CFF?style=flat-square&labelColor=0B0D12" alt="Self-host: free"></a>
   <a href="https://github.com/CyryxLabs/Orbit/pkgs/container/orbit"><img src="https://img.shields.io/badge/docker-ghcr.io%2Fcyryxlabs%2Forbit-3F8FC4?style=flat-square&labelColor=0B0D12&logo=docker&logoColor=white" alt="Docker image"></a>
   <a href="#-everything-in-the-box"><img src="https://img.shields.io/badge/languages-14-2FB5A0?style=flat-square&labelColor=0B0D12" alt="14 languages"></a>
   <a href="https://github.com/CyryxLabs/Orbit/stargazers"><img src="https://img.shields.io/github/stars/CyryxLabs/Orbit?style=flat-square&labelColor=0B0D12&color=F2A27E&logo=github" alt="GitHub stars"></a>
@@ -362,9 +362,15 @@ to run Orbit from source and which checks a change needs. Contributions come in 
 
 ## ✦ License
 
-Orbit is proprietary software of Cyryx Labs LLC ([LICENSE](LICENSE)). Using, copying, changing or
-hosting it needs a written agreement with Cyryx Labs LLC, and Orbit Cloud is used under its
-[Terms of Service](https://orbitteam.io/terms/). See [COMMERCIAL.md](COMMERCIAL.md).
+Orbit is licensed under the [GNU AGPL-3.0-only](LICENSE). [NOTICE](NOTICE) adds a permission
+to distribute the phone and desktop apps through app stores, and an attribution term (section 7(b)):
+copies and modified versions keep "Based on Orbit by Cyryx Labs LLC" in their About screen. The setup
+CLI in `packages/setup` (`@cyryx-orbit/setup`) is MIT. Orbit Cloud is used under its
+[Terms of Service](https://orbitteam.io/terms/).
+
+Cyryx Labs LLC also licenses Orbit on commercial terms, for those who change it and don't want to
+publish their changes, sell it under their own brand without the attribution, or build it into a
+closed product. See [COMMERCIAL.md](COMMERCIAL.md).
 
 - The Orbit name, logo and icons are trademarks. See [TRADEMARKS.md](TRADEMARKS.md).
 - Third-party components keep their own licenses, listed in

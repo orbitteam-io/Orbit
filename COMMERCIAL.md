@@ -1,21 +1,39 @@
 # Licensing Orbit
 
-Orbit is proprietary software of Cyryx Labs LLC. The code in this repository is not open source,
-and nothing here grants a right to use, copy, change, host or resell it ([LICENSE](LICENSE)).
+Orbit comes under two licenses. You pick the one that fits.
 
-## Ways to use Orbit
+## The AGPL (free)
 
-- **Orbit Cloud**: the hosted service at [orbitteam.io](https://orbitteam.io), under its
-  [Terms of Service](https://orbitteam.io/terms/).
-- **On your own servers**: by a written license agreement with Cyryx Labs LLC, which says where
-  and for how many people Orbit may run.
-- **Partners and resellers**: by a written agreement too.
+The code in this repository is licensed under the [GNU AGPL-3.0-only](LICENSE), with the terms in
+[NOTICE](NOTICE): a permission to distribute the phone and desktop apps through app stores, and the
+attribution "Based on Orbit by Cyryx Labs LLC" kept in the About screen. A few packages
+say they are MIT in their own LICENSE file.
 
-The Orbit name and logo stay ours ([TRADEMARKS.md](TRADEMARKS.md)).
+Under it you can, at no charge and without asking:
+
+- run Orbit on your own server and use it in your company, for as many people as you like;
+- change the code;
+- install and run it for clients and charge for your work;
+- offer a changed version to others, as long as you publish your changes under the AGPL and show
+  its users where to get the source code.
+
+The AGPL always asks you to keep the license and the attribution, and the Orbit name and
+logo stay ours ([TRADEMARKS.md](TRADEMARKS.md)): a fork needs a name, a logo and apps of its own.
+
+## The commercial license
+
+Cyryx Labs LLC also licenses Orbit on commercial terms, by contract, for those who:
+
+- change it and offer it to others without publishing their changes;
+- sell it under their own brand, without the attribution;
+- build it into a closed product;
+- work for a company that doesn't allow AGPL software.
+
+There is no license key: the code is the same under both licenses.
 
 ## Questions
 
-Write to contact@orbitteam.io.
+Not sure which one you need? Write to contact@orbitteam.io.
 
-Contributions to this repository come in under our [Contributor License Agreement](CLA.md)
-([ADR 0274](docs/adr/0274-proprietary-license.md)).
+Contributions to this repository come in under our [Contributor License Agreement](CLA.md), which is
+what lets us offer both ([ADR 0312](docs/adr/0312-agpl-and-commercial-license.md)).

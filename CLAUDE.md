@@ -8,7 +8,7 @@ Product name in code and docs: **Orbit**. Package scope `@cyryx-orbit/*`. The pr
 
 Bun + Hono + Drizzle on the server, Vite + React + TanStack on the web, Bun's native WebSocket, Better Auth (ADR 0011). PostgreSQL is the only required dependency (ADR 0005).
 
-Licensing: proprietary, Cyryx Labs LLC (`LICENSE`, `COMMERCIAL.md`, ADR 0274): every package is `UNLICENSED` (private, but for the setup CLI that licensees' installs fetch from npm), contributions only from the team and invited people under `CLA.md`, no `ee/` directory (ADR 0002). Self-hosting is by written agreement (`SELF_HOSTING.md`); Orbit Cloud runs this same image, configured by env vars. Any external service is optional, switched on by an env var behind an interface or module (swappable adapters). Third-party components keep their licenses (`THIRD_PARTY_NOTICES.md`).
+Licensing: AGPL-3.0-only with the terms in `NOTICE` (app stores permission, the "Based on Orbit by Cyryx Labs LLC" attribution), and a commercial license from Cyryx Labs LLC beside it (`LICENSE`, `COMMERCIAL.md`, ADR 0312): every package is `AGPL-3.0-only` but the setup CLI (MIT), contributions under `CLA.md` signed in writing, no `ee/` directory (ADR 0002). Every app's About shows the source of the running version (`SOURCE_URL`, `SOURCE_REVISION`, AGPL-3.0 §13). Self-hosting is free (`SELF_HOSTING.md`); Orbit Cloud runs this same image, configured by env vars. Any external service is optional, switched on by an env var behind an interface or module (swappable adapters). Third-party components keep their licenses (`THIRD_PARTY_NOTICES.md`).
 
 ## Concepts
 
@@ -23,7 +23,7 @@ Licensing: proprietary, Cyryx Labs LLC (`LICENSE`, `COMMERCIAL.md`, ADR 0274): e
 ## Non-negotiables
 
 - PostgreSQL is the only required dependency (no Redis/BullMQ in core). Jobs = Postgres outbox, in-process workers (ADR 0005).
-- `apps/` and `packages/` never import `ee/` or any cloud package (`bun run check:boundaries`). Cloud-only behavior is code in this repository switched on by env vars (through `OrbitModule` and adapters) or a separate service over the network, never a private in-process module, because one image serves every deployment (ADR 0002 §5, ADR 0274).
+- `apps/` and `packages/` never import `ee/` or any cloud package (`bun run check:boundaries`). Cloud-only behavior is code in this repository switched on by env vars (through `OrbitModule` and adapters) or a separate service over the network, never a private in-process module, because one image serves every deployment and code held only under the AGPL is part of it (ADR 0002 §5, ADR 0312).
 - Every tenant-owned table has `org_id` (a test enforces it).
 - Never expose keys to a client: every model and MCP call goes through the backend.
 - Model calls go only through the Model Gateway (`packages/engine/src/gateway.ts`): budget checked before the call, tokens and cost recorded with `org_id` and `agent_id`. Provider keys are encrypted per org (envelope encryption) and never returned to clients (ADR 0007).
