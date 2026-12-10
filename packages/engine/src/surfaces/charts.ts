@@ -175,16 +175,21 @@ export function chartSvg(chart: Chart, locale: string): string {
   }
   // Bars and lines share the frame: rules with their values on the left, labels under the plot.
   const all = chart.series.flatMap((s) => s.values);
-  const low = Math.min(0, ...all);
-  const high = Math.max(0, ...all) || 1;
+  // Rules on round values: a step of 1, 2, 2.5 or 5 times a power of ten, the plot stretched to the next one.
+  const span = Math.max(0, ...all) - Math.min(0, ...all) || 1;
+  const power = 10 ** Math.floor(Math.log10(span / 4));
+  const step = ([1, 2, 2.5, 5, 10].find((m) => m * power * 4 >= span) ?? 10) * power;
+  const low = Math.floor(Math.min(0, ...all) / step) * step;
+  const high = Math.max(low + step, Math.ceil(Math.max(0, ...all) / step) * step);
+  const rules = Math.round((high - low) / step);
   const left = 150;
   const right = WIDTH - 64;
   const legend = chart.series.length > 1;
   const plotTop = top + (legend ? 56 : 16);
   const bottom = HEIGHT - 96;
   const y = (v: number) => bottom - ((v - low) / (high - low || 1)) * (bottom - plotTop);
-  for (let k = 0; k <= 4; k++) {
-    const v = low + ((high - low) * k) / 4;
+  for (let k = 0; k <= rules; k++) {
+    const v = low + step * k;
     parts.push(
       `<line x1="${left}" x2="${right}" y1="${r1(y(v))}" y2="${r1(y(v))}" stroke="${RULE}" stroke-width="2"/>`,
     );
