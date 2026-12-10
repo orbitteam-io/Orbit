@@ -1,6 +1,6 @@
 import { errorWords, noAnswer } from "@cyryx-orbit/client/lib/errors";
 import { AgentSticker, Button, PixelSpinner } from "@cyryx-orbit/ui";
-import { type ErrorComponentProps, Link } from "@tanstack/react-router";
+import { type ErrorComponentProps, Link, useRouter } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
 import { useBrowserOffline } from "@/chat/offline";
@@ -85,6 +85,8 @@ export function ErrorScreen({ error }: ErrorComponentProps) {
 /** An address that leads nowhere (the root's not-found), in the same look: the way back to the start. */
 export function NotFoundScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
+  const canGoBack = typeof window !== "undefined" && window.history.length > 1;
   return (
     <NoticeScreen
       face="notFound"
@@ -95,7 +97,14 @@ export function NotFoundScreen() {
           <Link to="/">{t("empty.goHome")}</Link>
         </Button>
       }
-    />
+    >
+      {/* Where the person came from, when this tab has somewhere to go back to. */}
+      {canGoBack && (
+        <Button variant="ghost" size="lg" icon="chevronLeft" onClick={() => router.history.back()}>
+          {t("common.back")}
+        </Button>
+      )}
+    </NoticeScreen>
   );
 }
 

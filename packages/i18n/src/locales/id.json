@@ -8271,6 +8271,8 @@
     "notFoundTitle": "Halaman tidak ditemukan",
     "notFoundText": "Alamat ini tidak ada atau sudah berubah.",
     "goHome": "Kembali ke awal",
+    "openHome": "Ke Beranda",
+    "notFoundWorkspaceText": "Alamat ini tidak mengarah ke halaman mana pun di ruang kerja ini. Mungkin tautannya lama atau salah ketik.",
     "noOrgTitle": "Kamu bukan anggota ruang kerja ini",
     "noOrgText": "Minta undangan ke seseorang di sana.",
     "noOrgBack": "Kembali ke ruang kerjamu",

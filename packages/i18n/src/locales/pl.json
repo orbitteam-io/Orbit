@@ -9214,6 +9214,8 @@
     "notFoundTitle": "Nie znaleziono strony",
     "notFoundText": "Ten adres nie istnieje albo się zmienił.",
     "goHome": "Wróć na start",
+    "openHome": "Przejdź do strony głównej",
+    "notFoundWorkspaceText": "Ten adres nie prowadzi do żadnej strony w tej przestrzeni roboczej. Link może być stary albo zawierać literówkę.",
     "noOrgTitle": "Nie należysz do tej przestrzeni roboczej",
     "noOrgText": "Poproś kogoś stamtąd o zaproszenie.",
     "noOrgBack": "Wróć do swoich przestrzeni roboczych",
