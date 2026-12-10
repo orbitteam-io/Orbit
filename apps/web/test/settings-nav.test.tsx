@@ -151,8 +151,8 @@ describe("finding the settings", () => {
     expect(site.closest("h2")?.textContent).toBe("Baseado no Orbit da Cyryx Labs LLC");
     expect(site.getAttribute("href")).toBe("https://orbitteam.io");
     expect(screen().getByText("2026.11.06.1")).toBeTruthy();
-    expect(screen().getByRole("link", { name: "GNU Affero General Public License v3" }).getAttribute("href")).toBe(
-      "https://www.gnu.org/licenses/agpl-3.0.html",
+    expect(screen().getByRole("link", { name: "PolyForm Noncommercial License 1.0.0" }).getAttribute("href")).toBe(
+      "https://polyformproject.org/licenses/noncommercial/1.0.0",
     );
     expect(
       screen()
@@ -192,7 +192,7 @@ describe("finding the settings", () => {
 
   test("Sobre o Orbit only on a self-hosted server: Orbit Cloud lists it nowhere, its link opens Sua conta", async () => {
     const nav = () => within(screen().getByRole("navigation", { name: "Seções das configurações" }));
-    const license = () => screen().queryByRole("link", { name: "GNU Affero General Public License v3" });
+    const license = () => screen().queryByRole("link", { name: "PolyForm Noncommercial License 1.0.0" });
     const inPalette = async () => {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
       await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "sobre");

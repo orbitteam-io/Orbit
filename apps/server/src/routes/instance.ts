@@ -25,7 +25,7 @@ const InstanceResponse = z
       .openapi({ description: "This server's own address (`PUBLIC_URL`).", example: "https://chat.example.com" }),
     sourceUrl: z.string().openapi({
       description:
-        "Where to get this server's source code: `SOURCE_URL`, at the commit it was built from when `SOURCE_REVISION` says it (AGPL-3.0 section 13).",
+        "Where to get this server's source code: `SOURCE_URL`, at the commit it was built from when `SOURCE_REVISION` says it.",
       example: "https://github.com/CyryxLabs/Orbit",
     }),
     signIn: z.object({ email: z.boolean(), google: z.boolean(), github: z.boolean(), apple: z.boolean() }),

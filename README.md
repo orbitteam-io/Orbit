@@ -7,7 +7,7 @@
 </a>
 
 <p align="center">
-  <b>The open-source workspace where people and AI agents work as one team.</b><br>
+  <b>The source-available workspace where people and AI agents work as one team.</b><br>
   Every agent gets a role, an owner and a budget, works on a computer of its own,<br>
   and holds every sensitive step until a person gives the go.
 </p>
@@ -22,9 +22,9 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-E5322D?style=flat-square&labelColor=0B0D12" alt="License: AGPL-3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-E5322D?style=flat-square&labelColor=0B0D12" alt="License: PolyForm Noncommercial 1.0.0"></a>
   <a href="https://github.com/orbitteam-io/Orbit/releases"><img src="https://img.shields.io/github/v/release/orbitteam-io/Orbit?style=flat-square&labelColor=0B0D12&color=7B6CFF&label=release" alt="Latest release"></a>
-  <a href="SELF_HOSTING.md"><img src="https://img.shields.io/badge/self--host-free-2FB5A0?style=flat-square&labelColor=0B0D12" alt="Self-host: free"></a>
+  <a href="COMMERCIAL.md"><img src="https://img.shields.io/badge/business%20use-licensed-2FB5A0?style=flat-square&labelColor=0B0D12" alt="Business use: commercial license"></a>
   <a href="#-everything-in-the-box"><img src="https://img.shields.io/badge/languages-14-3F8FC4?style=flat-square&labelColor=0B0D12" alt="14 languages"></a>
   <a href="https://github.com/orbitteam-io/Orbit/stargazers"><img src="https://img.shields.io/github/stars/orbitteam-io/Orbit?style=flat-square&labelColor=0B0D12&color=F2A27E&logo=github" alt="GitHub stars"></a>
 </p>
@@ -172,18 +172,21 @@ bun run ci:local   # every CI check but the image boot
 
 ## ✦ What is open
 
-The whole app is open source. Nothing in this repository is held back for a paid edition, and there is no `ee/`
-folder: the server Orbit Cloud runs is built from this same code.
+The whole app's source is public, to read, study and try. Nothing in this repository is held back for a paid
+edition, and there is no `ee/` folder: the server Orbit Cloud runs is built from this same code. Using it for
+business is what takes a license.
 
-| | In this repository (AGPL-3.0) | Orbit Cloud | Commercial license |
+| | In this repository (PolyForm Noncommercial) | Orbit Cloud | Commercial license |
 | --- | :---: | :---: | :---: |
-| Server, web, desktop and phone apps | ✅ | ✅ | ✅ |
+| Read and study the server, web, desktop and phone apps | ✅ | ✅ | ✅ |
 | Every feature, approvals, audit log and roles | ✅ | ✅ | ✅ |
-| Self-host for your own team, free | ✅ | | |
+| Personal use, study, research and hobby projects, free | ✅ | | |
+| Charities, schools and public institutions, free | ✅ | | |
+| Use it in your company, for your team's work | | ✅ | ✅ |
 | Hosting, updates and backups done for you | | ✅ | |
 | A cloud computer for your agents, kept on for you | | ✅ | |
-| Change Orbit without publishing your changes | | | ✅ |
-| Ship it under your own brand, or inside a closed product | | | ✅ |
+| Self-host it for a company, or run it for clients | | | ✅ |
+| Offer it as a service, or inside another product | | | ✅ |
 
 What stays private is the business around the code, not the code you run: billing, the Orbit Cloud operations and
 the brand. The name and logo are trademarks ([TRADEMARKS.md](TRADEMARKS.md)).
@@ -313,19 +316,18 @@ agents answer in the language you write to them in.
 
 Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to run Orbit from
 source and which checks a change needs. Contributions come in under the [Contributor License Agreement](CLA.md),
-signed in writing with Cyryx Labs LLC, so the project can keep offering the commercial license beside the AGPL.
+signed in writing with Cyryx Labs LLC, so the project can keep offering the commercial license beside the public one.
 
 ## ✦ License
 
-Orbit is licensed under the [GNU AGPL-3.0-only](LICENSE). In plain words: you may use, study, change and share it,
-also commercially, and if you run a changed version for others over a network you offer them its source.
-[NOTICE](NOTICE) adds a permission to publish the phone and desktop apps in app stores, and one term under
-section 7(b): copies and modified versions keep "Based on Orbit by Cyryx Labs LLC" in their About screen. The setup
-CLI in `packages/setup` is MIT. Orbit Cloud is used under its [Terms of Service](https://orbitteam.io/terms/).
+Orbit is source available under the [PolyForm Noncommercial License 1.0.0](LICENSE). In plain words: anyone may
+read, study, change and share it for noncommercial purposes, such as personal use, study, research, hobby projects
+and charities, schools and public institutions, keeping the license and its Required Notice with every copy
+([NOTICE](NOTICE)). The setup CLI in `packages/setup` is MIT. Orbit Cloud is used under its
+[Terms of Service](https://orbitteam.io/terms/).
 
-Cyryx Labs LLC also licenses Orbit on commercial terms, for those who change it and don't want to publish their
-changes, sell it under their own brand without the attribution, or build it into a closed product. See
-[COMMERCIAL.md](COMMERCIAL.md). Third-party components keep their own licenses, listed in
+Any business use, from running Orbit for your own company to offering it to clients or inside another product,
+takes a commercial license from Cyryx Labs LLC, and Orbit Cloud includes one. See [COMMERCIAL.md](COMMERCIAL.md). Third-party components keep their own licenses, listed in
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## ✦ Community and security

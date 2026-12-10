@@ -17,8 +17,8 @@ const link = (href: string) => (
 );
 
 /**
- * Sobre o Orbit, pushed from Você: AGPL-3.0's Appropriate Legal Notices and the attribution the license's
- * section 7(b) term in NOTICE requires. Shown on every self-hosted server, with no setting that hides it (`showsAbout`).
+ * Sobre o Orbit, pushed from Você: the license, its Required Notice and the attribution NOTICE keeps in
+ * every copy. Shown on every self-hosted server, with no setting that hides it (`showsAbout`).
  */
 export function AboutPage() {
   const { t } = useTranslation();

@@ -1,4 +1,4 @@
-orbit-speech, speech to text for Orbit voice messages (AGPL-3.0-only, the repository's LICENSE), and the
+orbit-speech, speech to text for Orbit voice messages (PolyForm-Noncommercial-1.0.0, the repository's LICENSE), and the
 files it loads. The models come unchanged from the files models.txt names, each under its own license. The core
 writes this notice into the models folder beside them, and Settings › Voice links to it.
 

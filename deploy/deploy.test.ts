@@ -191,7 +191,7 @@ esac
       `FROM orbit:next\nENV SOURCE_REVISION=${commits.second}\nENV APP_VERSION=2026.10.31.4\n`,
     );
 
-    // Without one, the image still says its commit, so the About screen links that exact source (AGPL-3.0 section 13).
+    // Without one, the image still says its commit, so the About screen links that exact source (ADR 0312 §4).
     const plainAt = server(commits.first, env);
     const plain = plainAt.deploy([commits.second]);
     expect(plain.code).toBe(0);

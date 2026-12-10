@@ -1335,7 +1335,7 @@
     "value": "The agents stop when it's off"
   },
   "hosting.own.license": {
-    "value": "Free forever, AGPL license"
+    "value": "Free for noncommercial use. Companies need a license"
   },
   "hosting.own.continue": {
     "value": "Continue on my server"
@@ -47283,7 +47283,7 @@
     "value": "Version"
   },
   "settings.about.license": {
-    "value": "Free software under the <license>GNU Affero General Public License v3</license>, with no warranty."
+    "value": "Source-available software under the <license>PolyForm Noncommercial License 1.0.0</license>, with no warranty."
   },
   "settings.about.source": {
     "value": "Source code"

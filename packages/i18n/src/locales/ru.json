@@ -594,7 +594,7 @@
       "server": "Вы следите за сервером и Postgres",
       "care": "Обновления и резервные копии на вас",
       "off": "Когда он выключен, агенты останавливаются",
-      "license": "Бесплатно навсегда, лицензия AGPL",
+      "license": "Бесплатно для некоммерческого использования. Компаниям нужна лицензия",
       "continue": "Продолжить на моём сервере",
       "address": "Адрес сервера",
       "connect": "Подключиться",
@@ -20441,7 +20441,7 @@
     "about": {
       "basedOn": "Основано на <site>Orbit</site> от Cyryx Labs LLC",
       "version": "Версия",
-      "license": "Свободное ПО по лицензии <license>GNU Affero General Public License v3</license>, без гарантий.",
+      "license": "Программа с открытым для чтения исходным кодом по лицензии <license>PolyForm Noncommercial License 1.0.0</license>, без гарантий.",
       "source": "Исходный код",
       "copyright": "Copyright © 2026 Cyryx Labs LLC и участники",
       "latest": "Самая новая версия",

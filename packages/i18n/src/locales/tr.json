@@ -564,7 +564,7 @@
       "server": "Sunucu ve Postgres sizde",
       "care": "Güncellemeler ve yedekler sizde",
       "off": "Kapandığında ajanlar da durur",
-      "license": "Sonsuza dek ücretsiz, AGPL lisansı",
+      "license": "Ticari olmayan kullanım için ücretsiz. Şirketlerin lisansa ihtiyacı var",
       "continue": "Kendi sunucumla devam et",
       "address": "Sunucu adresi",
       "connect": "Bağlan",
@@ -19164,7 +19164,7 @@
     "about": {
       "basedOn": "Cyryx Labs LLC tarafından geliştirilen <site>Orbit</site> tabanlı",
       "version": "Sürüm",
-      "license": "<license>GNU Affero General Public License v3</license> kapsamında özgür yazılım, garantisi yoktur.",
+      "license": "<license>PolyForm Noncommercial License 1.0.0</license> kapsamında kaynak kodu erişilebilir yazılım, garanti verilmez.",
       "source": "Kaynak kodu",
       "copyright": "Copyright © 2026 Cyryx Labs LLC ve katkıda bulunanlar",
       "latest": "En yeni sürüm",

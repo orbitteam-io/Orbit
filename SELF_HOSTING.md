@@ -1,8 +1,8 @@
 # Self-hosting Orbit
 
-Self-hosting is free under the [AGPL-3.0](LICENSE), with no license key. Orbit Cloud is the paid,
-hosted option. Changing it without publishing your changes, or reselling it under your own brand,
-takes a [commercial license](COMMERCIAL.md).
+Self-hosting is free for noncommercial use under the [PolyForm Noncommercial License](LICENSE),
+with no license key. Running it in or for a company takes a [commercial license](COMMERCIAL.md);
+Orbit Cloud is the hosted option and includes one.
 
 Orbit runs as two containers: Postgres 18 with the pgvector extension, and the app, one Bun
 process that serves the web app, the API and the WebSockets and runs the background workers. A

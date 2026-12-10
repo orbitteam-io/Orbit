@@ -549,7 +549,7 @@
       "server": "サーバーとPostgresはご自身で管理",
       "care": "アップデートとバックアップはご自身で",
       "off": "電源が切れるとエージェントも止まります",
-      "license": "永久に無料、AGPLライセンス",
+      "license": "非商用なら無料。企業での利用にはライセンスが必要です",
       "continue": "自分のサーバーで続ける",
       "address": "サーバーのアドレス",
       "connect": "接続",
@@ -18566,7 +18566,7 @@
     "about": {
       "basedOn": "Cyryx Labs LLC の <site>Orbit</site> をもとにしています",
       "version": "バージョン",
-      "license": "<license>GNU Affero General Public License v3</license> のもとで提供される自由ソフトウェアです。保証はありません。",
+      "license": "<license>PolyForm Noncommercial License 1.0.0</license> のもとでソースコードが公開されているソフトウェアです。保証はありません。",
       "source": "ソースコード",
       "copyright": "Copyright © 2026 Cyryx Labs LLC およびコントリビューター",
       "latest": "最新のリリースです",

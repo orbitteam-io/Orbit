@@ -596,7 +596,7 @@ export const en = {
       server: "You look after the server and Postgres",
       care: "Updates and backups are yours",
       off: "The agents stop when it's off",
-      license: "Free forever, AGPL license",
+      license: "Free for noncommercial use. Companies need a license",
       continue: "Continue on my server",
       address: "Server address",
       connect: "Connect",
@@ -20148,13 +20148,14 @@ export const en = {
       rolesPersonal: "What each person here can do. The owner can do everything.",
     },
     /**
-     * The license's required attribution (AGPL-3.0 section 7(b), see NOTICE): translate it, but keep
+     * Where every copy keeps the license's Required Notice (see NOTICE): translate it, but keep
      * "Orbit" and "Cyryx Labs LLC" and its meaning.
      */
     about: {
       basedOn: "Based on <site>Orbit</site> by Cyryx Labs LLC",
       version: "Version",
-      license: "Free software under the <license>GNU Affero General Public License v3</license>, with no warranty.",
+      license:
+        "Source-available software under the <license>PolyForm Noncommercial License 1.0.0</license>, with no warranty.",
       source: "Source code",
       copyright: "Copyright © 2026 Cyryx Labs LLC and contributors",
       /** Beside the version, for who configures the workspace: the public releases on GitHub, asked by the browser. */

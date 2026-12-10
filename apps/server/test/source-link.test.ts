@@ -4,7 +4,7 @@ import { sourceOf } from "../src/version";
 const repo = "https://github.com/CyryxLabs/Orbit";
 const sha = "4f1c2a9e8b7d6c5b4a39281706f5e4d3c2b1a098";
 
-describe("sourceOf: where the About screen's Source code opens (AGPL-3.0 section 13, ADR 0312)", () => {
+describe("sourceOf: where the About screen's Source code opens (ADR 0312 §4, ADR 0313)", () => {
   test("without a revision, SOURCE_URL itself", () => {
     expect(sourceOf({ SOURCE_URL: repo, SOURCE_REVISION: undefined })).toBe(repo);
   });

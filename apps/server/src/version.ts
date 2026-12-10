@@ -11,7 +11,7 @@ export const releaseOf = (config: Pick<Config, "APP_VERSION">) => config.APP_VER
 const TREE_HOSTS = new Set(["github.com", "gitlab.com", "codeberg.org"]);
 
 /**
- * Where to get this server's own source code (AGPL-3.0 section 13, ADR 0312): the commit it was built from when the
+ * Where to get this server's own source code (ADR 0312 §4, ADR 0313): the commit it was built from when the
  * deploy says it (`SOURCE_REVISION`) and `SOURCE_URL` is a repository on a host that opens commits at `/tree/`, else
  * `SOURCE_URL` as it is.
  */

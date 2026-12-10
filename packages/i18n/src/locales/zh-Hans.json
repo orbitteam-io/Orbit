@@ -549,7 +549,7 @@
       "server": "由你维护服务器和 Postgres",
       "care": "更新和备份由你负责",
       "off": "服务器关机时智能体也会停止",
-      "license": "永久免费，AGPL 许可",
+      "license": "非商业用途免费。企业使用需要许可证",
       "continue": "继续使用我的服务器",
       "address": "服务器地址",
       "connect": "连接",
@@ -18635,7 +18635,7 @@
     "about": {
       "basedOn": "基于 Cyryx Labs LLC 的 <site>Orbit</site>",
       "version": "版本",
-      "license": "依据 <license>GNU Affero General Public License v3</license> 发布的自由软件，不提供任何担保。",
+      "license": "依据 <license>PolyForm Noncommercial License 1.0.0</license> 提供源代码的软件，不提供任何担保。",
       "source": "源代码",
       "copyright": "Copyright © 2026 Cyryx Labs LLC 及贡献者",
       "latest": "已是最新版本",

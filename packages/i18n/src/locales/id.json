@@ -549,7 +549,7 @@
       "server": "Kamu yang mengurus server dan Postgres",
       "care": "Pembaruan dan cadangan jadi tanggunganmu",
       "off": "Agen berhenti saat server mati",
-      "license": "Gratis selamanya, lisensi AGPL",
+      "license": "Gratis untuk penggunaan nonkomersial. Perusahaan perlu lisensi",
       "continue": "Lanjut di server saya",
       "address": "Alamat server",
       "connect": "Hubungkan",
@@ -18626,7 +18626,7 @@
     "about": {
       "basedOn": "Berdasarkan <site>Orbit</site> oleh Cyryx Labs LLC",
       "version": "Versi",
-      "license": "Perangkat lunak bebas di bawah <license>GNU Affero General Public License v3</license>, tanpa jaminan.",
+      "license": "Perangkat lunak dengan kode sumber terbuka untuk dibaca di bawah <license>PolyForm Noncommercial License 1.0.0</license>, tanpa jaminan.",
       "source": "Kode sumber",
       "copyright": "Copyright © 2026 Cyryx Labs LLC dan para kontributor",
       "latest": "Rilis terbaru",

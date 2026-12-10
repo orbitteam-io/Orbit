@@ -230,8 +230,8 @@ function Out({ href, children }: { href: string; children?: ReactNode }) {
 
 /**
  * App settings › About: with the server here, its versions and the way to Gyro's key (its owner sets it on the web,
- * and the app has no session there to read it with); then AGPL-3.0's Appropriate Legal Notices and the attribution
- * the section 7(b) term in NOTICE requires, with no setting that hides them.
+ * and the app has no session there to read it with); then the license, its Required Notice and the attribution
+ * NOTICE keeps in every copy, with no setting that hides them.
  */
 export function About() {
   const { t } = useTranslation();

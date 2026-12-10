@@ -1,10 +1,9 @@
 import type { AuthConfig } from "../api/types";
 
 /**
- * The About screen's links (AGPL-3.0's Appropriate Legal Notices and the attribution its section 7(b) term asks for,
- * see NOTICE). The same on every server: there is no setting that hides them.
+ * The About screen's links (the license, its Required Notice and the attribution every copy keeps, see NOTICE). The same on every server: there is no setting that hides them.
  */
-export const LICENSE_URL = "https://www.gnu.org/licenses/agpl-3.0.html";
+export const LICENSE_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0";
 
 /** Mirror of `SOURCE_URL`'s default (packages/config/src/schema.ts), for a server too old to send `sourceUrl`. */
 export const PUBLIC_SOURCE_URL = "https://github.com/CyryxLabs/Orbit";

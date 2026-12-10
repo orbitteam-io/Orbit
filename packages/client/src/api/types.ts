@@ -422,7 +422,7 @@ export interface Instance {
   minApi: number;
   /** The server's own address (`PUBLIC_URL`), the only one its realtime accepts. */
   url: string;
-  /** Where to get the server's source code (AGPL-3.0 section 13; absent: an older server). */
+  /** Where to get the server's source code (ADR 0313; absent: an older server). */
   sourceUrl?: string;
   signIn: { email: boolean; google: boolean; github: boolean; apple: boolean };
   signup: "open" | "invite";

@@ -5,7 +5,7 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = "Where the iPhone Duo's fold crosses a view, and whether the window is regular width."
   s.description    = s.summary
-  s.license        = 'AGPL-3.0-only'
+  s.license        = 'PolyForm-Noncommercial-1.0.0'
   s.author         = 'Orbit'
   s.homepage       = 'https://orbitteam.io'
   s.platforms      = { :ios => '16.4' }
