@@ -16,6 +16,7 @@ import {
   setSurface,
 } from "../src";
 import { pickedNumber } from "../src/surfaces/answers";
+import { shownAsIs } from "../src/surfaces/approval-text";
 import { surfaceRefusalClass } from "../src/surfaces/turn";
 import { whatsappTextOf } from "../src/surfaces/whatsapp";
 import { addMember, type Fixture, setup } from "./fixtures";
@@ -321,4 +322,112 @@ test("a question with a single choice, or none, keeps its card's link into the a
   expect(listed?.choices).toEqual(["Only"]);
   if (!listed) throw new Error("not listed");
   expect(whatsappTextOf(listed)).not.toContain("Responda com o número");
+});
+
+// ── Approvals decided with a number (ADR 0226 addendum of 2026-12-10) ─────────────────────────────────────────────
+
+async function approval(
+  run: { id: string; channelId: string; threadRootId: string },
+  tool: string,
+  scope: string,
+  params: Record<string, unknown>,
+) {
+  const [row] = await f.db
+    .insert(schema.approvals)
+    .values({
+      orgId: f.org.id,
+      runId: run.id,
+      agentId: (await kepler()).id,
+      channelId: run.channelId,
+      threadRootId: run.threadRootId,
+      toolUseId: crypto.randomUUID(),
+      tool,
+      scope,
+      params,
+      actionHash: crypto.randomUUID(),
+      title: tool,
+      ownerUserId: f.owner.id,
+      expiresAt: new Date(Date.now() + 3_600_000),
+    })
+    .returning();
+  if (!row) throw new Error("no approval");
+  return row;
+}
+
+const listedOne = async () => {
+  const [listed] = await listSurfaceDeliveries({ db: f.db, pubsub: f.pubsub, artifacts: f.artifactDeps }, 10);
+  if (!listed) throw new Error("not listed");
+  return listed;
+};
+
+test("deleting branches on GitHub goes out written in full, and 1 approves it as the person, from the surface", async () => {
+  const { id } = await link();
+  const { run } = await turn(id);
+  const asked = await approval(run, "delete_branches", "github:git.write", {
+    repo: "acme/app",
+    branches: ["old-1", "old-2"],
+  });
+  await reply(run, "Approval request: delete_branches", { approvalId: asked.id });
+  const listed = await listedOne();
+  expect(listed.text).toBe("Apago estas branches?\n\nRepositório: acme/app\nBranch: old-1\nBranch: old-2");
+  expect(listed.choices).toEqual(["Aprovar", "Recusar"]);
+  expect(listed.card).toBeNull();
+
+  expect(await send("1")).toMatchObject({ status: "posted", messageId: null });
+  const [decided] = await f.db.select().from(schema.approvals).where(eq(schema.approvals.id, asked.id));
+  expect(decided).toMatchObject({ status: "approved", decidedByUserId: f.owner.id });
+  const [audit] = await f.db
+    .select()
+    .from(schema.auditLog)
+    .where(and(eq(schema.auditLog.orgId, f.org.id), eq(schema.auditLog.action, "approval.approved")));
+  expect(audit?.details).toMatchObject({ surface: "example chat" });
+});
+
+test("2 refuses a merge; one whose text could hide something, or one of two waiting, keeps its page", async () => {
+  const { id } = await link();
+  const { run } = await turn(id);
+  const merge = (title: string) =>
+    approval(run, "github_merge_pull_request", "github:pr.merge", {
+      owner: "acme",
+      repo: "app",
+      pullNumber: 42,
+      merge_method: "squash",
+      commit_title: title,
+      commit_message: "",
+    });
+  const plain = await merge("Ship the new login");
+  await reply(run, "Approval request", { approvalId: plain.id });
+  const listed = await listedOne();
+  expect(listed.text).toBe(
+    "Faço o merge deste pull request?\n\nRepositório: acme/app\nPull request: #42\nMétodo: squash\nTítulo do commit: Ship the new login\nMensagem do commit:\n(vazio)",
+  );
+  expect(await send("2")).toMatchObject({ status: "posted" });
+  const [refused] = await f.db.select().from(schema.approvals).where(eq(schema.approvals.id, plain.id));
+  expect(refused?.status).toBe("refused");
+
+  await f.db.delete(surfaceDeliveries);
+  const hidden = await merge(`Ship it${String.fromCodePoint(0x202e)}nigol`);
+  await reply(run, "Approval request", { approvalId: hidden.id });
+  const shown = await listedOne();
+  expect(shown.choices).toBeNull();
+  expect(shown.card?.kind).toBe("approval");
+
+  await f.db.delete(surfaceDeliveries);
+  await merge("Another one");
+  await reply(run, "Approval request", { approvalId: hidden.id });
+  expect((await listedOne()).choices).toBeNull();
+});
+
+test("only what reads as exactly itself is shown", () => {
+  expect(shownAsIs("acme/app", "branch")).toBe(true);
+  expect(shownAsIs("açme/app", "branch")).toBe(false);
+  expect(shownAsIs("Plain title", "line")).toBe(true);
+  expect(shownAsIs("Two\nlines", "line")).toBe(false);
+  expect(shownAsIs("wide   gap", "line")).toBe(false);
+  expect(shownAsIs(`no${String.fromCodePoint(0x200b)}space`, "line")).toBe(false);
+  expect(shownAsIs(`nbsp${String.fromCodePoint(0xa0)}here`, "line")).toBe(false);
+  expect(shownAsIs(`ﬁx ${String.fromCodePoint(0x5d0)}`, "line")).toBe(false);
+  expect(shownAsIs("Olá, café", "line")).toBe(true);
+  expect(shownAsIs("Hi,\n\nThanks.", "text")).toBe(true);
+  expect(shownAsIs("Hi,\n\n\n\nThanks.", "text")).toBe(false);
 });

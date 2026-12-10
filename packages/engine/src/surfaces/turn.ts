@@ -140,21 +140,22 @@ async function surfaceTurnBehind(db: Executor, orgId: string, runId: string) {
   return null;
 }
 
-/** Classes a person may confirm from the surface with their PIN (ADR 0226); cards and routines that post elsewhere stay refused. */
-const CONFIRMED: ReadonlySet<SurfaceRefusalClass> = new Set(["approval", "sends_deletes_pays", "roles_budgets_money"]);
+/** What a surface can't carry: a card with its own buttons or fields, or several picks a number can't answer. */
+const REFUSED: ReadonlySet<SurfaceRefusalClass> = new Set(["card", "several_picks"]);
 
 /**
- * What a surface turn does with a call of a refused class: `refuse` with the line the model reads instead of the
- * result, or `confirm` it as an approval the person decides with their PIN on a page linked from the surface. Only the
- * right hand's own surface turn confirms: an agent it asked or told is still refused. Null when nothing applies.
+ * What a surface turn does with a call: `refuse` it, with the line the model reads instead of the result, only when
+ * the surface can't carry it (`REFUSED`), for the turn's own run and for an agent it asked or told. Anything else
+ * follows the app's own approval rules, as the same request typed in the app would (ADR 0226 addendum of
+ * 2026-12-10): what runs at once there runs at once, and what asks someone asks them. Null when nothing applies.
  */
 export async function surfaceGate(
   ctx: ToolContext,
   tool: Pick<ToolDefinition, "name" | "scope" | "sensitive" | "actions">,
   input: Record<string, unknown>,
-): Promise<{ refuse: string } | { confirm: { userId: string; name: string } } | null> {
+): Promise<{ refuse: string } | null> {
   const kind = anySurfaceOn() ? surfaceRefusalClass(tool, input) : null;
-  if (!kind) return null;
+  if (!kind || !REFUSED.has(kind)) return null;
   const own = await surfaceOfRun(ctx.db, ctx.orgId, ctx.runId);
   const turn = own ?? (await surfaceTurnBehind(ctx.db, ctx.orgId, ctx.runId));
   if (!turn) return null;
@@ -165,13 +166,12 @@ export async function surfaceGate(
     .from(schema.users)
     .where(eq(schema.users.id, turn.userId));
   const who = person?.name ?? "the person";
-  if (own && CONFIRMED.has(kind)) return { confirm: { userId: turn.userId, name: who } };
   if (kind === "several_picks") {
     return {
       refuse: `${surface.name} can't show this card: there, ${who} answers by replying with one option's number. Ask one question with one pick at a time.`,
     };
   }
   return {
-    refuse: `This can't be done from ${surface.name}: tell ${who} in one line to do it in the Orbit app. Don't try another way.`,
+    refuse: `${surface.name} can't show this card. Say it in words instead, or tell ${who} in one line that it is done in the Orbit app. Don't try another way.`,
   };
 }

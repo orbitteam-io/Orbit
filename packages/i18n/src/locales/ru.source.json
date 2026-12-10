@@ -50998,6 +50998,60 @@
   "chat.body.surfaceOpenInApp": {
     "value": "Open in Orbit: {{url}}"
   },
+  "chat.body.surfaceApproval.email": {
+    "value": "Send this email?"
+  },
+  "chat.body.surfaceApproval.merge": {
+    "value": "Merge this pull request?"
+  },
+  "chat.body.surfaceApproval.branches": {
+    "value": "Delete these branches?"
+  },
+  "chat.body.surfaceApproval.from": {
+    "value": "From"
+  },
+  "chat.body.surfaceApproval.to": {
+    "value": "To"
+  },
+  "chat.body.surfaceApproval.cc": {
+    "value": "Cc"
+  },
+  "chat.body.surfaceApproval.bcc": {
+    "value": "Bcc"
+  },
+  "chat.body.surfaceApproval.subject": {
+    "value": "Subject"
+  },
+  "chat.body.surfaceApproval.text": {
+    "value": "Text"
+  },
+  "chat.body.surfaceApproval.repository": {
+    "value": "Repository"
+  },
+  "chat.body.surfaceApproval.pullRequest": {
+    "value": "Pull request"
+  },
+  "chat.body.surfaceApproval.method": {
+    "value": "Method"
+  },
+  "chat.body.surfaceApproval.commitTitle": {
+    "value": "Commit title"
+  },
+  "chat.body.surfaceApproval.commitMessage": {
+    "value": "Commit message"
+  },
+  "chat.body.surfaceApproval.branch": {
+    "value": "Branch"
+  },
+  "chat.body.surfaceApproval.empty": {
+    "value": "(empty)"
+  },
+  "chat.body.surfaceApproval.approve": {
+    "value": "Approve"
+  },
+  "chat.body.surfaceApproval.refuse": {
+    "value": "Refuse"
+  },
   "chat.body.surfacePickHint": {
     "value": "Reply with a number to choose."
   },
