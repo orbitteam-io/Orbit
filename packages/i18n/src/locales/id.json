@@ -14114,6 +14114,29 @@
         "1": "Melihat kampanye, flow, dan metrik",
         "2": "Membuat kampanye dan mengelola profil"
       },
+      "mailchimp": {
+        "1": "Lihat kampanye, audiens, dan laporan",
+        "2": "Tulis kampanye dan tambahkan kontak",
+        "ask": "Mengirim atau menjadwalkan kampanye selalu meminta persetujuanmu"
+      },
+      "google_ads": {
+        "1": "Lihat kampanye, hasil, dan ide kata kunci",
+        "ask": "Mengubah kampanye, anggaran, dan iklan selalu meminta persetujuanmu"
+      },
+      "google_analytics": {
+        "1": "Buat laporan pengunjung, sumber, halaman, dan konversi",
+        "2": "Lihat siapa yang ada di situs sekarang"
+      },
+      "quickbooks": {
+        "1": "Lihat faktur, tagihan, pelanggan, dan laporan",
+        "2": "Tambahkan pelanggan dan penawaran harga",
+        "ask": "Faktur, tagihan, dan pembayaran selalu meminta persetujuanmu"
+      },
+      "zoom": {
+        "1": "Lihat rapat, rekaman, dan ringkasan",
+        "2": "Jadwalkan dan ubah rapat",
+        "ask": "Mendaftarkan orang dan menghapus rapat selalu meminta persetujuanmu"
+      },
       "millionsend": {
         "1": "Melihat kampanye dan daftar",
         "2": "Membuat kampanye dan mengelola kontak"
@@ -14356,6 +14379,11 @@
       "meta_ads": "Kampanye iklan Facebook dan Instagram beserta hasilnya.",
       "tiktok_ads": "Kampanye, grup iklan, dan iklan TikTok beserta hasilnya.",
       "klaviyo": "Kampanye, flow, daftar, dan profil.",
+      "mailchimp": "Kampanye email, audiens, dan laporan.",
+      "google_ads": "Kampanye, hasil, dan ide kata kunci.",
+      "google_analytics": "Pengunjung, sumber, halaman, dan konversi.",
+      "quickbooks": "Faktur, tagihan, pelanggan, dan laporan keuangan.",
+      "zoom": "Rapat, rekaman, dan ringkasan.",
       "millionsend": "Kampanye email, daftar, dan kontak.",
       "semrush": "Data kata kunci, domain, dan backlink.",
       "ahrefs": "Data kata kunci, backlink, dan situs.",
@@ -14960,6 +14988,25 @@
       "create_zendesk_ticket": "Buat tiket",
       "update_zendesk_ticket": "Ubah tiket",
       "reply_zendesk_ticket": "Balas tiket",
+      "run_report": "Buat laporan",
+      "run_realtime_report": "Lihat siapa yang ada di situs sekarang",
+      "get_profit_and_loss_report": "Lihat laba rugi",
+      "get_balance_sheet_report": "Lihat neraca",
+      "get_report_cash_flow": "Lihat arus kas",
+      "get_aged_receivables_report": "Lihat siapa yang berutang",
+      "create_estimate": "Buat penawaran harga",
+      "create_bill": "Catat tagihan",
+      "create_payment": "Catat pembayaran",
+      "search_stream_gaql": "Baca hasil kampanye",
+      "generate_keyword_ideas": "Cari ide kata kunci",
+      "mutate_campaigns": "Ubah kampanye",
+      "mutate_campaign_budgets": "Ubah anggaran kampanye",
+      "get_campaign_report": "Lihat laporan kampanye",
+      "send_campaign": "Kirim kampanye",
+      "schedule_campaign": "Jadwalkan kampanye",
+      "add_or_update_list_member": "Tambah atau perbarui kontak",
+      "get_meeting_summary": "Baca ringkasan rapat",
+      "get_meeting_recordings": "Lihat rekaman rapat",
       "get_user_info": "Lihat profil",
       "get_user_insights": "Lihat insight akun",
       "get_ig_user_media": "Daftar postingan",

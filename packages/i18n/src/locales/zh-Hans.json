@@ -14123,6 +14123,29 @@
         "1": "查看营销活动、流程和指标",
         "2": "创建营销活动并管理用户档案"
       },
+      "mailchimp": {
+        "1": "查看营销活动、受众和报告",
+        "2": "撰写营销活动并添加联系人",
+        "ask": "发送或定时发送营销活动总会先请你批准"
+      },
+      "google_ads": {
+        "1": "查看广告系列、效果和关键词建议",
+        "ask": "更改广告系列、预算和广告总会先请你批准"
+      },
+      "google_analytics": {
+        "1": "生成访客、来源、页面和转化报告",
+        "2": "查看现在谁在网站上"
+      },
+      "quickbooks": {
+        "1": "查看发票、应付账单、客户和报告",
+        "2": "添加客户和报价单",
+        "ask": "发票、应付账单和付款总会先请你批准"
+      },
+      "zoom": {
+        "1": "查看会议、录制和摘要",
+        "2": "安排和更改会议",
+        "ask": "登记参会者和删除会议总会先请你批准"
+      },
       "millionsend": {
         "1": "查看营销活动和列表",
         "2": "创建营销活动并管理联系人"
@@ -14365,6 +14388,11 @@
       "meta_ads": "Facebook 和 Instagram 广告系列及效果。",
       "tiktok_ads": "TikTok 广告系列、广告组、广告及效果。",
       "klaviyo": "营销活动、流程、列表和用户档案。",
+      "mailchimp": "邮件营销活动、受众和报告。",
+      "google_ads": "广告系列、效果和关键词建议。",
+      "google_analytics": "访客、来源、页面和转化。",
+      "quickbooks": "发票、应付账单、客户和财务报告。",
+      "zoom": "会议、录制和摘要。",
       "millionsend": "邮件营销活动、列表和联系人。",
       "semrush": "关键词、域名和外链数据。",
       "ahrefs": "关键词、外链和网站数据。",
@@ -14969,6 +14997,25 @@
       "create_zendesk_ticket": "创建工单",
       "update_zendesk_ticket": "更新工单",
       "reply_zendesk_ticket": "回复工单",
+      "run_report": "生成报告",
+      "run_realtime_report": "查看现在谁在网站上",
+      "get_profit_and_loss_report": "查看损益",
+      "get_balance_sheet_report": "查看资产负债表",
+      "get_report_cash_flow": "查看现金流",
+      "get_aged_receivables_report": "查看谁欠款",
+      "create_estimate": "创建报价单",
+      "create_bill": "记录应付账单",
+      "create_payment": "记录付款",
+      "search_stream_gaql": "读取广告系列效果",
+      "generate_keyword_ideas": "查找关键词建议",
+      "mutate_campaigns": "更改广告系列",
+      "mutate_campaign_budgets": "更改广告系列预算",
+      "get_campaign_report": "查看营销活动报告",
+      "send_campaign": "发送营销活动",
+      "schedule_campaign": "定时发送营销活动",
+      "add_or_update_list_member": "添加或更新联系人",
+      "get_meeting_summary": "阅读会议摘要",
+      "get_meeting_recordings": "查看会议录制",
       "get_user_info": "查看个人资料",
       "get_user_insights": "查看账号洞察",
       "get_ig_user_media": "列出帖子",

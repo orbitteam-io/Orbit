@@ -14654,6 +14654,29 @@
         "1": "Kampagnen, Flows und Metriken ansehen",
         "2": "Kampagnen erstellen und Profile verwalten"
       },
+      "mailchimp": {
+        "1": "Kampagnen, Zielgruppen und Berichte ansehen",
+        "2": "Kampagnen schreiben und Kontakte hinzufügen",
+        "ask": "Eine Kampagne senden oder planen fragt immer nach deiner Zustimmung"
+      },
+      "google_ads": {
+        "1": "Kampagnen, Ergebnisse und Keyword-Ideen ansehen",
+        "ask": "Kampagnen, Budgets und Anzeigen ändern fragt immer nach deiner Zustimmung"
+      },
+      "google_analytics": {
+        "1": "Berichte zu Besuchern, Quellen, Seiten und Conversions erstellen",
+        "2": "Sehen, wer gerade auf der Website ist"
+      },
+      "quickbooks": {
+        "1": "Rechnungen, Ausgaben, Kunden und Berichte ansehen",
+        "2": "Kunden und Angebote anlegen",
+        "ask": "Rechnungen, Ausgaben und Zahlungen fragen immer nach deiner Zustimmung"
+      },
+      "zoom": {
+        "1": "Meetings, Aufzeichnungen und Zusammenfassungen ansehen",
+        "2": "Meetings planen und ändern",
+        "ask": "Personen anmelden und Meetings löschen fragt immer nach deiner Zustimmung"
+      },
       "millionsend": {
         "1": "Kampagnen und Listen ansehen",
         "2": "Kampagnen erstellen und Kontakte verwalten"
@@ -14901,6 +14924,11 @@
       "meta_ads": "Werbekampagnen auf Facebook und Instagram und ihre Ergebnisse.",
       "tiktok_ads": "TikTok-Werbekampagnen, Anzeigengruppen, Anzeigen und ihre Ergebnisse.",
       "klaviyo": "Kampagnen, Flows, Listen und Profile.",
+      "mailchimp": "E-Mail-Kampagnen, Zielgruppen und Berichte.",
+      "google_ads": "Kampagnen, Ergebnisse und Keyword-Ideen.",
+      "google_analytics": "Besucher, Quellen, Seiten und Conversions.",
+      "quickbooks": "Rechnungen, Ausgaben, Kunden und Finanzberichte.",
+      "zoom": "Meetings, Aufzeichnungen und Zusammenfassungen.",
       "millionsend": "E-Mail-Kampagnen, Listen und Kontakte.",
       "semrush": "Daten zu Keywords, Domains und Backlinks.",
       "ahrefs": "Daten zu Keywords, Backlinks und Websites.",
@@ -15505,6 +15533,25 @@
       "create_zendesk_ticket": "Ticket erstellen",
       "update_zendesk_ticket": "Ticket ändern",
       "reply_zendesk_ticket": "Auf ein Ticket antworten",
+      "run_report": "Bericht erstellen",
+      "run_realtime_report": "Sehen, wer gerade auf der Website ist",
+      "get_profit_and_loss_report": "Gewinn und Verlust ansehen",
+      "get_balance_sheet_report": "Bilanz ansehen",
+      "get_report_cash_flow": "Cashflow ansehen",
+      "get_aged_receivables_report": "Sehen, wer Geld schuldet",
+      "create_estimate": "Angebot erstellen",
+      "create_bill": "Ausgabe erfassen",
+      "create_payment": "Zahlung erfassen",
+      "search_stream_gaql": "Kampagnenergebnisse lesen",
+      "generate_keyword_ideas": "Keyword-Ideen finden",
+      "mutate_campaigns": "Kampagnen ändern",
+      "mutate_campaign_budgets": "Kampagnenbudgets ändern",
+      "get_campaign_report": "Kampagnenbericht ansehen",
+      "send_campaign": "Kampagne senden",
+      "schedule_campaign": "Kampagne planen",
+      "add_or_update_list_member": "Kontakt hinzufügen oder aktualisieren",
+      "get_meeting_summary": "Meeting-Zusammenfassung lesen",
+      "get_meeting_recordings": "Meeting-Aufzeichnungen ansehen",
       "get_user_info": "Profil anzeigen",
       "get_user_insights": "Analysen des Kontos anzeigen",
       "get_ig_user_media": "Beiträge auflisten",

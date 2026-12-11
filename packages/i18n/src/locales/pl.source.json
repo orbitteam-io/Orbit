@@ -35574,6 +35574,45 @@
   "connectors.can.klaviyo.2": {
     "value": "Create campaigns and manage profiles"
   },
+  "connectors.can.mailchimp.1": {
+    "value": "See campaigns, audiences and reports"
+  },
+  "connectors.can.mailchimp.2": {
+    "value": "Write campaigns and add contacts"
+  },
+  "connectors.can.mailchimp.ask": {
+    "value": "Sending or scheduling a campaign always asks for your approval"
+  },
+  "connectors.can.google_ads.1": {
+    "value": "See campaigns, results and keyword ideas"
+  },
+  "connectors.can.google_ads.ask": {
+    "value": "Changing campaigns, budgets and ads always asks for your approval"
+  },
+  "connectors.can.google_analytics.1": {
+    "value": "Run reports on visitors, sources, pages and conversions"
+  },
+  "connectors.can.google_analytics.2": {
+    "value": "See who is on the site now"
+  },
+  "connectors.can.quickbooks.1": {
+    "value": "See invoices, bills, customers and reports"
+  },
+  "connectors.can.quickbooks.2": {
+    "value": "Add customers and estimates"
+  },
+  "connectors.can.quickbooks.ask": {
+    "value": "Invoices, bills and payments always ask for your approval"
+  },
+  "connectors.can.zoom.1": {
+    "value": "See meetings, recordings and summaries"
+  },
+  "connectors.can.zoom.2": {
+    "value": "Schedule and change meetings"
+  },
+  "connectors.can.zoom.ask": {
+    "value": "Registering people and deleting meetings always asks for your approval"
+  },
   "connectors.can.millionsend.1": {
     "value": "See campaigns and lists"
   },
@@ -36134,6 +36173,21 @@
   },
   "connectors.descriptions.klaviyo": {
     "value": "Campaigns, flows, lists and profiles."
+  },
+  "connectors.descriptions.mailchimp": {
+    "value": "Email campaigns, audiences and reports."
+  },
+  "connectors.descriptions.google_ads": {
+    "value": "Campaigns, results and keyword ideas."
+  },
+  "connectors.descriptions.google_analytics": {
+    "value": "Visitors, sources, pages and conversions."
+  },
+  "connectors.descriptions.quickbooks": {
+    "value": "Invoices, bills, customers and financial reports."
+  },
+  "connectors.descriptions.zoom": {
+    "value": "Meetings, recordings and summaries."
   },
   "connectors.descriptions.millionsend": {
     "value": "Email campaigns, lists and contacts."
@@ -37922,6 +37976,63 @@
   },
   "toolNames.label.reply_zendesk_ticket": {
     "value": "Reply to a ticket"
+  },
+  "toolNames.label.run_report": {
+    "value": "Run a report"
+  },
+  "toolNames.label.run_realtime_report": {
+    "value": "See who is on the site now"
+  },
+  "toolNames.label.get_profit_and_loss_report": {
+    "value": "See profit and loss"
+  },
+  "toolNames.label.get_balance_sheet_report": {
+    "value": "See the balance sheet"
+  },
+  "toolNames.label.get_report_cash_flow": {
+    "value": "See cash flow"
+  },
+  "toolNames.label.get_aged_receivables_report": {
+    "value": "See who owes money"
+  },
+  "toolNames.label.create_estimate": {
+    "value": "Create estimate"
+  },
+  "toolNames.label.create_bill": {
+    "value": "Record a bill"
+  },
+  "toolNames.label.create_payment": {
+    "value": "Record a payment"
+  },
+  "toolNames.label.search_stream_gaql": {
+    "value": "Read campaign results"
+  },
+  "toolNames.label.generate_keyword_ideas": {
+    "value": "Find keyword ideas"
+  },
+  "toolNames.label.mutate_campaigns": {
+    "value": "Change campaigns"
+  },
+  "toolNames.label.mutate_campaign_budgets": {
+    "value": "Change campaign budgets"
+  },
+  "toolNames.label.get_campaign_report": {
+    "value": "See campaign report"
+  },
+  "toolNames.label.send_campaign": {
+    "value": "Send campaign"
+  },
+  "toolNames.label.schedule_campaign": {
+    "value": "Schedule campaign"
+  },
+  "toolNames.label.add_or_update_list_member": {
+    "value": "Add or update a contact"
+  },
+  "toolNames.label.get_meeting_summary": {
+    "value": "Read meeting summary"
+  },
+  "toolNames.label.get_meeting_recordings": {
+    "value": "See meeting recordings"
   },
   "toolNames.label.get_user_info": {
     "value": "See the profile"

@@ -280,7 +280,7 @@ Every architecture decision has a record in [docs/adr](docs/adr).
 
 | Feature | Status | Notes |
 | --- | :---: | --- |
-| Connectors (MCP) | ✅ | The organization connects an MCP server once (official servers such as Linear, Sentry, Notion and Stripe in one click, or any server by URL), and each agent gets only the scopes granted to it. With a Composio key, Google Workspace, Slack, Microsoft Teams, HubSpot, Salesforce, Zendesk, Asana, Figma and many more connect too. |
+| Connectors (MCP) | ✅ | The organization connects an MCP server once (official servers such as Linear, Sentry, Notion and Stripe in one click, or any server by URL), and each agent gets only the scopes granted to it. With a Composio key, Google Workspace, Slack, Microsoft Teams, HubSpot, Salesforce, Zendesk, QuickBooks, Google Analytics, Google Ads, Mailchimp, Zoom, Asana, Figma and many more connect too. |
 | Approvals | ✅ | Merge, deploy, rollback and anything a connector marks sensitive wait for the agent's owner or an admin, as a card in the chat. The approved action runs once, exactly as approved. |
 | Postgres connector | Beta | Agents query your database with SQL, read-only: one parsed statement in a read-only transaction, with time and row limits. |
 | Agent mailboxes | Beta | Agents read, draft and send from mailboxes the organization connects: Gmail and Outlook through Composio, any other over IMAP/SMTP. Sending asks for approval by default. |

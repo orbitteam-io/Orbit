@@ -14048,6 +14048,29 @@
         "1": "캠페인, 플로, 지표 보기",
         "2": "캠페인 만들기와 프로필 관리"
       },
+      "mailchimp": {
+        "1": "캠페인, 대상, 보고서 보기",
+        "2": "캠페인 작성과 연락처 추가",
+        "ask": "캠페인 발송이나 예약은 항상 승인을 요청합니다"
+      },
+      "google_ads": {
+        "1": "캠페인, 성과, 키워드 아이디어 보기",
+        "ask": "캠페인, 예산, 광고 변경은 항상 승인을 요청합니다"
+      },
+      "google_analytics": {
+        "1": "방문자, 유입 경로, 페이지, 전환 보고서 만들기",
+        "2": "지금 사이트에 있는 사람 보기"
+      },
+      "quickbooks": {
+        "1": "청구서, 지불할 비용, 고객, 보고서 보기",
+        "2": "고객과 견적 추가",
+        "ask": "청구서, 지불할 비용, 결제는 항상 승인을 요청합니다"
+      },
+      "zoom": {
+        "1": "회의, 녹화, 요약 보기",
+        "2": "회의 예약과 변경",
+        "ask": "참가자 등록과 회의 삭제는 항상 승인을 요청합니다"
+      },
       "millionsend": {
         "1": "캠페인과 목록 보기",
         "2": "캠페인 만들기와 연락처 관리"
@@ -14290,6 +14313,11 @@
       "meta_ads": "Facebook과 Instagram 광고 캠페인과 성과.",
       "tiktok_ads": "TikTok 광고 캠페인, 광고 그룹, 광고와 성과.",
       "klaviyo": "캠페인, 플로, 목록, 프로필.",
+      "mailchimp": "이메일 캠페인, 대상, 보고서.",
+      "google_ads": "캠페인, 성과, 키워드 아이디어.",
+      "google_analytics": "방문자, 유입 경로, 페이지, 전환.",
+      "quickbooks": "청구서, 지불할 비용, 고객, 재무 보고서.",
+      "zoom": "회의, 녹화, 요약.",
       "millionsend": "이메일 캠페인, 목록, 연락처.",
       "semrush": "키워드, 도메인, 백링크 데이터.",
       "ahrefs": "키워드, 백링크, 사이트 데이터.",
@@ -14894,6 +14922,25 @@
       "create_zendesk_ticket": "티켓 생성",
       "update_zendesk_ticket": "티켓 업데이트",
       "reply_zendesk_ticket": "티켓에 답장",
+      "run_report": "보고서 만들기",
+      "run_realtime_report": "지금 사이트에 있는 사람 보기",
+      "get_profit_and_loss_report": "손익 보기",
+      "get_balance_sheet_report": "대차대조표 보기",
+      "get_report_cash_flow": "현금 흐름 보기",
+      "get_aged_receivables_report": "돈을 갚지 않은 사람 보기",
+      "create_estimate": "견적 만들기",
+      "create_bill": "지불할 비용 기록",
+      "create_payment": "결제 기록",
+      "search_stream_gaql": "캠페인 성과 읽기",
+      "generate_keyword_ideas": "키워드 아이디어 찾기",
+      "mutate_campaigns": "캠페인 변경",
+      "mutate_campaign_budgets": "캠페인 예산 변경",
+      "get_campaign_report": "캠페인 보고서 보기",
+      "send_campaign": "캠페인 발송",
+      "schedule_campaign": "캠페인 예약",
+      "add_or_update_list_member": "연락처 추가 또는 수정",
+      "get_meeting_summary": "회의 요약 읽기",
+      "get_meeting_recordings": "회의 녹화 보기",
       "get_user_info": "프로필 조회",
       "get_user_insights": "계정 인사이트 조회",
       "get_ig_user_media": "게시물 목록 조회",

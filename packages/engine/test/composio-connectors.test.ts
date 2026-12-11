@@ -171,7 +171,7 @@ const call = (gateway: ReturnType<typeof createToolGateway>, ctx: ToolContext, n
   gateway.invoke(ctx, { toolUseId: `call-${++seq}`, name, input: input as Record<string, unknown> });
 
 describe("the entries", () => {
-  test("23 services, each once: explicit actions under one prefix, names that never collide, no meta tool", () => {
+  test("28 services, each once: explicit actions under one prefix, names that never collide, no meta tool", () => {
     const ways = MCP_PRESETS.filter((p) => p.composio);
     expect(ways.map((p) => p.id).sort()).toEqual(
       [
@@ -181,6 +181,8 @@ describe("the entries", () => {
         "dropbox",
         "facebook",
         "figma",
+        "google-ads",
+        "google-analytics",
         "google-calendar",
         "google-docs",
         "google-sheets",
@@ -188,9 +190,11 @@ describe("the entries", () => {
         "instagram",
         "intercom",
         "linkedin",
+        "mailchimp",
         "microsoft-teams",
         "onedrive",
         "pinterest",
+        "quickbooks",
         "reddit",
         "salesforce",
         "slack",
@@ -198,6 +202,7 @@ describe("the entries", () => {
         "whatsapp",
         "youtube",
         "zendesk",
+        "zoom",
       ].sort(),
     );
     for (const p of ways) {

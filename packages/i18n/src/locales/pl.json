@@ -15750,6 +15750,29 @@
         "1": "Podgląd kampanii, przepływów i metryk",
         "2": "Tworzenie kampanii i zarządzanie profilami"
       },
+      "mailchimp": {
+        "1": "Zobacz kampanie, odbiorców i raporty",
+        "2": "Pisz kampanie i dodawaj kontakty",
+        "ask": "Wysłanie lub zaplanowanie kampanii zawsze wymaga twojej zgody"
+      },
+      "google_ads": {
+        "1": "Zobacz kampanie, wyniki i pomysły na słowa kluczowe",
+        "ask": "Zmiana kampanii, budżetów i reklam zawsze wymaga twojej zgody"
+      },
+      "google_analytics": {
+        "1": "Twórz raporty o odwiedzających, źródłach, stronach i konwersjach",
+        "2": "Zobacz, kto jest teraz na stronie"
+      },
+      "quickbooks": {
+        "1": "Zobacz faktury, rachunki, klientów i raporty",
+        "2": "Dodawaj klientów i oferty",
+        "ask": "Faktury, rachunki i płatności zawsze wymagają twojej zgody"
+      },
+      "zoom": {
+        "1": "Zobacz spotkania, nagrania i podsumowania",
+        "2": "Planuj i zmieniaj spotkania",
+        "ask": "Rejestrowanie osób i usuwanie spotkań zawsze wymaga twojej zgody"
+      },
       "millionsend": {
         "1": "Podgląd kampanii i list",
         "2": "Tworzenie kampanii i zarządzanie kontaktami"
@@ -16007,6 +16030,11 @@
       "meta_ads": "Kampanie reklamowe na Facebooku i Instagramie oraz ich wyniki.",
       "tiktok_ads": "Kampanie, grupy reklam i reklamy w TikToku oraz ich wyniki.",
       "klaviyo": "Kampanie, przepływy, listy i profile.",
+      "mailchimp": "Kampanie e-mail, odbiorcy i raporty.",
+      "google_ads": "Kampanie, wyniki i pomysły na słowa kluczowe.",
+      "google_analytics": "Odwiedzający, źródła, strony i konwersje.",
+      "quickbooks": "Faktury, rachunki, klienci i raporty finansowe.",
+      "zoom": "Spotkania, nagrania i podsumowania.",
       "millionsend": "Kampanie e-mailowe, listy i kontakty.",
       "semrush": "Dane o słowach kluczowych, domenach i linkach zwrotnych.",
       "ahrefs": "Dane o słowach kluczowych, linkach zwrotnych i witrynach.",
@@ -16611,6 +16639,25 @@
       "create_zendesk_ticket": "Utwórz zgłoszenie",
       "update_zendesk_ticket": "Zaktualizuj zgłoszenie",
       "reply_zendesk_ticket": "Odpowiedz na zgłoszenie",
+      "run_report": "Utwórz raport",
+      "run_realtime_report": "Zobacz, kto jest teraz na stronie",
+      "get_profit_and_loss_report": "Zobacz zyski i straty",
+      "get_balance_sheet_report": "Zobacz bilans",
+      "get_report_cash_flow": "Zobacz przepływy pieniężne",
+      "get_aged_receivables_report": "Zobacz, kto zalega z płatnością",
+      "create_estimate": "Utwórz ofertę",
+      "create_bill": "Zapisz rachunek",
+      "create_payment": "Zapisz płatność",
+      "search_stream_gaql": "Czytaj wyniki kampanii",
+      "generate_keyword_ideas": "Znajdź pomysły na słowa kluczowe",
+      "mutate_campaigns": "Zmień kampanie",
+      "mutate_campaign_budgets": "Zmień budżety kampanii",
+      "get_campaign_report": "Zobacz raport kampanii",
+      "send_campaign": "Wyślij kampanię",
+      "schedule_campaign": "Zaplanuj kampanię",
+      "add_or_update_list_member": "Dodaj lub zaktualizuj kontakt",
+      "get_meeting_summary": "Przeczytaj podsumowanie spotkania",
+      "get_meeting_recordings": "Zobacz nagrania spotkania",
       "get_user_info": "Zobacz profil",
       "get_user_insights": "Zobacz statystyki konta",
       "get_ig_user_media": "Wyświetl posty",

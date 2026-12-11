@@ -15195,6 +15195,29 @@
         "1": "Voir les campagnes, flows et métriques",
         "2": "Créer des campagnes et gérer les profils"
       },
+      "mailchimp": {
+        "1": "Voir les campagnes, audiences et rapports",
+        "2": "Rédiger des campagnes et ajouter des contacts",
+        "ask": "Envoyer ou programmer une campagne demande toujours votre accord"
+      },
+      "google_ads": {
+        "1": "Voir les campagnes, résultats et idées de mots-clés",
+        "ask": "Modifier les campagnes, budgets et annonces demande toujours votre accord"
+      },
+      "google_analytics": {
+        "1": "Faire des rapports sur les visiteurs, sources, pages et conversions",
+        "2": "Voir qui est sur le site en ce moment"
+      },
+      "quickbooks": {
+        "1": "Voir les factures, dépenses, clients et rapports",
+        "2": "Ajouter des clients et des devis",
+        "ask": "Les factures, dépenses et paiements demandent toujours votre accord"
+      },
+      "zoom": {
+        "1": "Voir les réunions, enregistrements et résumés",
+        "2": "Planifier et modifier des réunions",
+        "ask": "Inscrire des personnes et supprimer des réunions demande toujours votre accord"
+      },
       "millionsend": {
         "1": "Voir les campagnes et les listes",
         "2": "Créer des campagnes et gérer les contacts"
@@ -15447,6 +15470,11 @@
       "meta_ads": "Campagnes publicitaires Facebook et Instagram et leurs résultats.",
       "tiktok_ads": "Campagnes, groupes d’annonces et annonces TikTok, avec leurs résultats.",
       "klaviyo": "Campagnes, flows, listes et profils.",
+      "mailchimp": "Campagnes e-mail, audiences et rapports.",
+      "google_ads": "Campagnes, résultats et idées de mots-clés.",
+      "google_analytics": "Visiteurs, sources, pages et conversions.",
+      "quickbooks": "Factures, dépenses, clients et rapports financiers.",
+      "zoom": "Réunions, enregistrements et résumés.",
       "millionsend": "Campagnes e-mail, listes et contacts.",
       "semrush": "Données sur les mots-clés, domaines et backlinks.",
       "ahrefs": "Données sur les mots-clés, backlinks et sites.",
@@ -16051,6 +16079,25 @@
       "create_zendesk_ticket": "Créer un ticket",
       "update_zendesk_ticket": "Modifier un ticket",
       "reply_zendesk_ticket": "Répondre à un ticket",
+      "run_report": "Faire un rapport",
+      "run_realtime_report": "Voir qui est sur le site",
+      "get_profit_and_loss_report": "Voir le compte de résultat",
+      "get_balance_sheet_report": "Voir le bilan",
+      "get_report_cash_flow": "Voir la trésorerie",
+      "get_aged_receivables_report": "Voir qui doit de l'argent",
+      "create_estimate": "Créer un devis",
+      "create_bill": "Enregistrer une dépense",
+      "create_payment": "Enregistrer un paiement",
+      "search_stream_gaql": "Lire les résultats des campagnes",
+      "generate_keyword_ideas": "Trouver des idées de mots-clés",
+      "mutate_campaigns": "Modifier les campagnes",
+      "mutate_campaign_budgets": "Modifier les budgets de campagne",
+      "get_campaign_report": "Voir le rapport de la campagne",
+      "send_campaign": "Envoyer la campagne",
+      "schedule_campaign": "Programmer la campagne",
+      "add_or_update_list_member": "Ajouter ou mettre à jour un contact",
+      "get_meeting_summary": "Lire le résumé de la réunion",
+      "get_meeting_recordings": "Voir les enregistrements de la réunion",
       "get_user_info": "Voir le profil",
       "get_user_insights": "Voir les statistiques du compte",
       "get_ig_user_media": "Lister les publications",
