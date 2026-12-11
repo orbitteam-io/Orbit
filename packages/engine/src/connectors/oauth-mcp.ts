@@ -243,6 +243,14 @@ export function oauthScope(meta: AuthServerMetadata, scopes: string[]): string |
   return (offline ? [...new Set([...scopes, "offline_access"])] : scopes).join(" ") || null;
 }
 
+/** `asked` cut to the scopes the client was registered with; `asked` itself when that leaves none (or none is known). */
+export function scopeWithin(asked: string | null, registered: string | null): string | null {
+  if (!asked || !registered) return asked;
+  const held = new Set(registered.split(/\s+/).filter(Boolean));
+  const kept = asked.split(/\s+/).filter((s) => held.has(s));
+  return kept.length > 0 ? kept.join(" ") : asked;
+}
+
 /**
  * The client Orbit registered with this issuer for this org, or a new
  * one (Dynamic Client Registration). A registration is reused only while an
@@ -263,7 +271,7 @@ export async function ensureOAuthClient(
    * server refuses beside the first (an http loopback address, ADR 0265 §5) is left out of a second try.
    */
   input: { redirectUris: string[]; scope: string | null },
-): Promise<OAuthClientRow | NotApproved | null> {
+): Promise<(OAuthClientRow & { granted?: string }) | NotApproved | null> {
   const [existing] = await deps.db
     .select()
     .from(oauthClients)
@@ -324,8 +332,13 @@ export async function ensureOAuthClient(
     client_id?: string;
     client_secret?: string;
     token_endpoint_auth_method?: string;
+    scope?: string;
   };
   if (!body.client_id) return null;
+  // The scope it registered may be narrower than the one asked for (Zapier drops `openid`): that one is all
+  // `/authorize` may ask for on this authorization, as a token for a scope the client doesn't hold is refused at the
+  // MCP server. Not kept in the row: a client reused later has no answer of its own, and its stored scope is the ask.
+  const granted = typeof body.scope === "string" && body.scope.trim() ? body.scope.trim() : null;
   // It may register another method than the one asked for (RFC 7591 §3.2.1): its answer is the one it checks. A
   // secret it gives for `none` without naming a method still goes, in the form, as for a client with no method stored.
   const answered = AUTH_METHODS.find((m) => m === body.token_endpoint_auth_method);
@@ -351,7 +364,7 @@ export async function ensureOAuthClient(
       })
       .where(eq(oauthClients.id, existing.id))
       .returning();
-    return updated ?? null;
+    return updated ? { ...updated, ...(granted ? { granted } : {}) } : null;
   }
   const [row] = await deps.db
     .insert(oauthClients)
@@ -371,7 +384,7 @@ export async function ensureOAuthClient(
     })
     .onConflictDoNothing()
     .returning();
-  if (row) return row;
+  if (row) return { ...row, ...(granted ? { granted } : {}) };
   const [raced] = await deps.db
     .select()
     .from(oauthClients)
