@@ -14327,6 +14327,7 @@
       "bandTitle_one": "{{count}} dienst om te koppelen",
       "bandTitle_other": "{{count}} diensten om te koppelen",
       "bandText": "{{names}} en meer.",
+      "lede": "Geef je agents de tools waar je team al mee werkt.",
       "appMissing": "De app van deze server is nog niet gemaakt",
       "appEvents": "De app mist gebeurtenissen",
       "appLine": "App van deze server",

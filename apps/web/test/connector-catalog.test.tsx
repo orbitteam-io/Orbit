@@ -148,16 +148,16 @@ describe("the connectors store: one page", () => {
     await backToList();
     await searchStore(storeRoot(), "");
 
-    // "Featured", then the categories by name.
+    // "Featured", then the categories by relevance to a team's day.
     expect(tabNames(storeRoot())).toEqual([
       "Destaques",
-      "Automação",
-      "Desenvolvimento",
       "Docs",
+      "Produto",
       "Marketing",
       "Pagamentos",
-      "Produto",
+      "Desenvolvimento",
       "Suporte",
+      "Automação",
     ]);
     expect(tab(storeRoot(), "Destaques").getAttribute("aria-pressed")).toBe("true");
     await click(tab(storeRoot(), "Docs"));
@@ -182,7 +182,8 @@ describe("the connectors store: one page", () => {
     };
     api.connectors.catalog = async () => ({ ...CATALOG, connectors: [...CATALOG.connectors, whatsapp] });
     const { store } = await open(state, api);
-    expect(tabNames(store).slice(-2)).toEqual(["Redes sociais", "Suporte"]);
+    // By relevance, social networks come right after marketing.
+    expect(tabNames(store).slice(3, 5)).toEqual(["Marketing", "Redes sociais"]);
     await click(tab(store, "Redes sociais"));
     expect(names(store)).toEqual(["WhatsApp"]);
     const whats = line(store, "WhatsApp");
@@ -191,7 +192,7 @@ describe("the connectors store: one page", () => {
     expect([mark?.includes("/connectors/whatsapp.svg"), mark?.includes("#25d366")]).toEqual([true, true]);
   });
 
-  test("under the features, the Data row shows Amplitude, Mixpanel and PostHog alone; See all opens the category", async () => {
+  test("under the features, the Data row shows Mixpanel, Amplitude and PostHog alone, by relevance; See all opens the category", async () => {
     const state = seedState({ connections: [] });
     const api = createFakeApi(state);
     const base = CATALOG.connectors.find((d) => d.id === "linear") as ConnectorDef;
@@ -213,10 +214,11 @@ describe("the connectors store: one page", () => {
     api.connectors.catalog = async () => ({ ...CATALOG, connectors: [...CATALOG.connectors, ...extra] });
     const { store } = await open(state, api);
     const row = within(store).getByRole("region", { name: "Dados" });
-    expect(names(row)).toEqual(["Amplitude", "Mixpanel", "PostHog"]);
+    expect(names(row)).toEqual(["Mixpanel", "Amplitude", "PostHog"]);
     await click(within(row).getByRole("button", { name: "Ver todos" }));
     expect(tab(storeRoot(), "Dados").getAttribute("aria-pressed")).toBe("true");
-    expect(names(storeRoot())).toEqual(["Himetrica", "PostHog", "Mixpanel", "Amplitude"]);
+    // The whole category by relevance, the one no list ranks last.
+    expect(names(storeRoot())).toEqual(["Mixpanel", "Amplitude", "PostHog", "Himetrica"]);
   });
 
   test("nothing found: one of our agents searching, with the way in by address", async () => {

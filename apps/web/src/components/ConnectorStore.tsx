@@ -24,6 +24,7 @@ import {
   StoreEmpty,
   StoreFeatured,
   StoreFoot,
+  StoreOrbit,
   StoreRows,
   StoreSkeleton,
   type StoreTab,
@@ -32,6 +33,7 @@ import {
 import { DatabaseConnectFlow, type DatabaseFlowState } from "@/components/DatabaseConnect";
 import { MailConnectFlow, type MailFlowState, mailChoices } from "@/components/MailConnect";
 import { useOrg } from "@/components/org-context";
+import "./connector-store.css";
 
 /**
  * The connectors store, a page of its own (`/connectors`, opened from Settings › Connectors): the suggestions as
@@ -101,6 +103,8 @@ export function ConnectorStorePage({ service }: { service?: string }) {
   // Any service by its address: the connect dialog itself says what to paste.
   const other = () => setFlow({ step: 0, def: null, personal });
   const tabs: StoreTab[] = ["featured", ...categories];
+  // How many services wait to be connected here, under the title.
+  const ready = entries.filter((e) => e.available && !e.connected).length;
 
   return (
     <div className="page store-wrap">
@@ -113,8 +117,13 @@ export function ConnectorStorePage({ service }: { service?: string }) {
           <Icon name="chevronLeft" size={16} />
           {t("settings.title")}
         </Link>
-        <div className="store-top">
-          <h1 className="store-title">{t("connectors.title")}</h1>
+        <header className="store-top">
+          <div className="store-top__words">
+            <h1 className="store-title">{t("connectors.title")}</h1>
+            <p className="store-lede">{t("connectors.store.lede")}</p>
+            {ready > 0 && <p className="store-count">{t("connectors.store.bandTitle", { count: ready })}</p>}
+          </div>
+          <StoreOrbit entries={entries} />
           <SearchField
             size="sm"
             className="store-search"
@@ -125,7 +134,7 @@ export function ConnectorStorePage({ service }: { service?: string }) {
             onClear={() => setQ("")}
             clearLabel={t("filters.clearSearch")}
           />
-        </div>
+        </header>
         <nav className="store-cats" aria-label={t("connectors.categories")}>
           {tabs.map((c) => (
             <button

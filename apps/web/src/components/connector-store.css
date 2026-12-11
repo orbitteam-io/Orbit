@@ -1,0 +1,526 @@
+/*
+ * The connectors store in Orbit's glass (its own page, `/connectors`): a sky over the title where the services ready
+ * here circle a small planet, the categories on a glass rail, the suggestions as lit panes that follow the pointer,
+ * and every service a pane of its own that lights in its brand's color. Look only: the same controls, words and
+ * places as the layout sheet's store. Everything that moves rests under reduced motion, and a system that asks for less
+ * transparency gets solid panes (glass.css's own rule for its tokens).
+ */
+.store-wrap {
+  --store-radius: 24px;
+  --store-pane-radius: 16px;
+  --store-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The sky over the title: a pane of glass with its own stars, the words on the left, the orbit on the right. */
+.store-wrap .store-top {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "words orbit"
+    "search orbit";
+  align-items: center;
+  column-gap: 32px;
+  row-gap: 16px;
+  min-height: 232px;
+  padding: 32px;
+  border-radius: var(--store-radius);
+  background: var(--lg-card);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+  box-shadow:
+    var(--lg-shine),
+    inset 0 0 0 1px var(--lg-rim-soft),
+    var(--lg-drop);
+}
+.store-wrap .store-top::before,
+.store-wrap .store-top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+/* A nebula in the workspace's accent behind the orbit, and a cooler one under the words. */
+.store-wrap .store-top::before {
+  background:
+    radial-gradient(360px 260px at 82% 40%, color-mix(in srgb, var(--agent) 30%, transparent), transparent 70%),
+    radial-gradient(420px 220px at 6% 110%, color-mix(in srgb, #6f7dff 22%, transparent), transparent 72%),
+    var(--lg-sheen);
+}
+/* Its stars, twinkling slowly. */
+.store-wrap .store-top::after {
+  --sky-star: rgba(255, 255, 255, 0.7);
+  background-image:
+    radial-gradient(1px 1px at 9% 22%, var(--sky-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 31% 78%, var(--sky-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 47% 14%, var(--sky-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 66%, var(--sky-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 12%, var(--sky-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 93% 84%, var(--sky-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 86% 30%, var(--sky-star) 50%, transparent 51%);
+}
+[data-theme="light"] .store-wrap .store-top::after {
+  --sky-star: rgba(48, 58, 140, 0.3);
+}
+.store-wrap .store-top__words {
+  grid-area: words;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.store-wrap .store-title {
+  margin: 0;
+  font: 650 36px / 42px var(--font-display, var(--font-sans));
+  letter-spacing: -0.025em;
+  background: linear-gradient(100deg, var(--ink) 30%, color-mix(in srgb, var(--agent) 55%, var(--ink)));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.store-lede {
+  margin: 0;
+  max-width: 460px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--ink2);
+}
+.store-count {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+/* A live dot: services wait here. */
+.store-count::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 18%, transparent);
+}
+.store-wrap .store-search {
+  grid-area: search;
+  width: min(100%, 400px);
+}
+
+/* The orbit: a planet in the accent's light, two faint rings and the services riding them. */
+.store-orbit {
+  grid-area: orbit;
+  position: relative;
+  width: 208px;
+  height: 208px;
+  margin: -12px 8px -12px 0;
+}
+.store-orbit__ring {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  border-radius: 50%;
+  border: 1px dashed var(--lg-rim);
+  translate: -50% -50%;
+}
+.store-orbit__ring--in {
+  width: 128px;
+  height: 128px;
+}
+.store-orbit__ring--out {
+  width: 204px;
+  height: 204px;
+  border-style: solid;
+  border-color: var(--lg-rim-soft);
+}
+.store-orbit__planet {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  translate: -50% -50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.75), transparent 34%),
+    radial-gradient(circle at 60% 70%, color-mix(in srgb, var(--agent) 90%, #000), var(--agent) 60%);
+  box-shadow:
+    0 0 32px color-mix(in srgb, var(--agent) 55%, transparent),
+    inset -8px -10px 18px rgba(0, 0, 0, 0.35);
+}
+.store-orbit__mark {
+  --r: 64px;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  transform: rotate(var(--a0)) translateX(var(--r)) rotate(calc(-1 * var(--a0)));
+}
+.store-orbit__mark--out {
+  --r: 102px;
+}
+.store-orbit__mark .connector-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--lg-float);
+  box-shadow:
+    inset 0 0 0 1px var(--lg-float-rim),
+    0 6px 16px -6px rgba(0, 0, 0, 0.5);
+}
+
+/* The categories on a glass rail; the open one is a lit pane on it. */
+.store-wrap .store-cats {
+  gap: 4px;
+  margin-top: -12px;
+  padding: 4px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--lg-card);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+  box-shadow:
+    var(--lg-shine),
+    inset 0 0 0 1px var(--lg-rim-soft);
+}
+.store-wrap .store-cats button {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 14px;
+  transition:
+    color 160ms ease,
+    background-color 220ms var(--store-ease),
+    box-shadow 220ms var(--store-ease);
+}
+.store-wrap .store-cats button:last-child {
+  padding-right: 14px;
+  margin-right: 44px;
+}
+.store-wrap .store-cats button:hover {
+  background: var(--lg-card);
+}
+.store-wrap .store-cats button[aria-pressed="true"] {
+  background: var(--lg-card-2);
+  box-shadow:
+    var(--lg-shine),
+    0 6px 18px -10px color-mix(in srgb, var(--agent) 70%, transparent);
+}
+
+/* The suggestions: each a lit pane over its brand's art, a soft light under the pointer, its mark floating. */
+.store-wrap .store-hero,
+.store-wrap .store-role {
+  border-radius: var(--store-radius);
+  box-shadow: var(--lg-drop);
+  /* A hover lifts with `translate`, which the rise's `transform` never holds down. */
+  transition:
+    translate 320ms var(--store-ease),
+    box-shadow 320ms var(--store-ease);
+}
+.store-wrap .store-role {
+  border-radius: 20px;
+}
+/* Drawn after the brand's art at the same depth: over the art, under the words and the whole-card link. */
+.store-wrap .store-hero::after,
+.store-wrap .store-role::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-under);
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(260px circle at var(--mx, 70%) var(--my, 0%), rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(to top, color-mix(in srgb, var(--deep-0) 62%, transparent), transparent 70%), var(--lg-sheen);
+  box-shadow:
+    var(--lg-shine),
+    inset 0 0 0 1px var(--lg-rim-soft);
+  opacity: 0.9;
+  transition: opacity 320ms var(--store-ease);
+}
+[data-theme="light"] .store-wrap .store-hero::after,
+[data-theme="light"] .store-wrap .store-role::after {
+  background:
+    radial-gradient(260px circle at var(--mx, 70%) var(--my, 0%), rgba(255, 255, 255, 0.5), transparent 60%),
+    linear-gradient(to top, rgba(255, 255, 255, 0.55), transparent 70%), var(--lg-sheen);
+}
+.store-wrap .store-hero:hover,
+.store-wrap .store-role:hover {
+  box-shadow:
+    var(--lg-drop),
+    0 24px 48px -24px color-mix(in srgb, var(--agent) 55%, transparent);
+}
+.store-wrap .store-hero__name {
+  font-size: 34px;
+  line-height: 40px;
+  letter-spacing: -0.025em;
+}
+.store-wrap .store-hero__mark .connector-icon,
+.store-wrap .store-role__mark .connector-icon {
+  background: var(--lg-float);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+  box-shadow:
+    inset 0 0 0 1px var(--lg-float-rim),
+    var(--lg-float-drop);
+}
+.store-wrap .store-hero__mark .connector-icon {
+  border-radius: 24px;
+}
+.store-wrap .store-role__mark .connector-icon {
+  border-radius: 16px;
+}
+/* The words keep clear of the mark in the card's corner. */
+.store-wrap .store-role__text {
+  padding-inline-end: 64px;
+}
+.store-wrap .store-skeleton__hero {
+  border-radius: var(--store-radius);
+}
+
+/* Each category's heading carries a small star. */
+.store-wrap .store-sec {
+  gap: 12px;
+}
+.store-wrap .store-sec__head h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.store-wrap .store-sec__head h3::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--agent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--agent) 80%, transparent);
+}
+
+/* Every service a pane of glass; on hover it rises and its brand's color lights its rim and mark. */
+.store-wrap .store-rows {
+  gap: 12px;
+}
+.store-wrap .store-rows > .store-item {
+  --brand: var(--agent);
+  gap: 12px;
+  padding: 0 16px;
+  min-height: 72px;
+  border: 0;
+  border-radius: var(--store-pane-radius);
+  background: var(--lg-card);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+  box-shadow:
+    var(--lg-shine),
+    inset 0 0 0 1px var(--lg-rim-soft);
+  transition:
+    translate 260ms var(--store-ease),
+    background-color 260ms var(--store-ease),
+    box-shadow 260ms var(--store-ease);
+}
+.store-wrap .store-rows > .store-item--link:hover {
+  background: var(--lg-card-2);
+  box-shadow:
+    var(--lg-shine),
+    inset 0 0 0 1px color-mix(in srgb, var(--brand) 45%, transparent),
+    0 16px 32px -20px color-mix(in srgb, var(--brand) 70%, transparent);
+}
+.store-wrap .store-rows > .store-item--link:hover .store-item__text b {
+  text-decoration: none;
+}
+.store-wrap .store-rows .connector-icon {
+  transition:
+    transform 260ms var(--store-ease),
+    box-shadow 260ms var(--store-ease);
+}
+.store-wrap .store-rows > .store-item--link:hover .connector-icon {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--brand) 50%, transparent),
+    0 0 18px color-mix(in srgb, var(--brand) 45%, transparent);
+}
+.store-wrap .store-rows > .store-item--link:hover .store-item__chev {
+  color: var(--ink);
+}
+html:not([data-pointer]) .store-wrap .store-item__open:focus-visible {
+  border-radius: var(--store-pane-radius);
+}
+
+/* Under the store: the way in for any service, on a pane with a small ringed planet. */
+.store-wrap .store-foot-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: var(--store-radius);
+  background: var(--lg-card);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+  box-shadow:
+    var(--lg-shine),
+    inset 0 0 0 1px var(--lg-rim-soft);
+}
+.store-wrap .store-foot-card__words {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.store-wrap .store-foot-card__planet {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255, 255, 255, 0.7), transparent 36%),
+    radial-gradient(circle at 60% 70%, #3c4bd6, #8a7bff 70%);
+  box-shadow: 0 0 18px rgba(138, 123, 255, 0.45);
+}
+.store-wrap .store-foot-card__planet::after {
+  content: "";
+  position: absolute;
+  inset: 11px -9px;
+  border-radius: 50%;
+  border: 2px solid rgba(220, 214, 255, 0.55);
+  transform: rotate(-18deg);
+}
+
+/* Motion, only for who hasn't asked for less: the page rises in order, the marks float and circle, the panes lift. */
+@media (prefers-reduced-motion: no-preference) {
+  .store-wrap .store-top {
+    animation: store-rise 640ms var(--store-ease) both;
+  }
+  .store-wrap .store-top::after {
+    animation: store-twinkle 6s ease-in-out infinite alternate;
+  }
+  .store-wrap .store-cats {
+    animation: store-rise 640ms var(--store-ease) 80ms both;
+  }
+  .store-wrap .store-hero,
+  .store-wrap .store-role,
+  .store-wrap .store-rows > .store-item {
+    animation: store-rise 560ms var(--store-ease) calc(120ms + var(--i, 0) * 45ms) both;
+  }
+  .store-wrap .store-hero__mark,
+  .store-wrap .store-role__mark {
+    animation: store-float 6s ease-in-out infinite;
+  }
+  .store-wrap .store-role:nth-child(2n) .store-role__mark {
+    animation-delay: -3s;
+  }
+  .store-wrap .store-hero:hover,
+  .store-wrap .store-role:hover {
+    translate: 0 -4px;
+  }
+  .store-wrap .store-rows > .store-item--link:hover {
+    translate: 0 -2px;
+  }
+  .store-wrap .store-rows > .store-item--link:hover .connector-icon {
+    transform: scale(1.06);
+  }
+  .store-orbit__mark {
+    animation: store-circle 36s linear infinite;
+  }
+  .store-orbit__mark--out {
+    animation-duration: 58s;
+    animation-direction: reverse;
+  }
+  .store-orbit__planet {
+    animation: store-glow 5s ease-in-out infinite alternate;
+  }
+  .store-orbit:hover .store-orbit__mark,
+  .store-orbit:hover .store-orbit__planet {
+    animation-play-state: paused;
+  }
+  .store-wrap .store-foot-card__planet {
+    animation: store-float 7s ease-in-out infinite;
+  }
+}
+@keyframes store-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes store-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes store-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes store-circle {
+  from {
+    transform: rotate(var(--a0)) translateX(var(--r)) rotate(calc(-1 * var(--a0)));
+  }
+  to {
+    transform: rotate(calc(var(--a0) + 360deg)) translateX(var(--r)) rotate(calc(-1 * var(--a0) - 360deg));
+  }
+}
+@keyframes store-glow {
+  from {
+    box-shadow:
+      0 0 24px color-mix(in srgb, var(--agent) 45%, transparent),
+      inset -8px -10px 18px rgba(0, 0, 0, 0.35);
+  }
+  to {
+    box-shadow:
+      0 0 44px color-mix(in srgb, var(--agent) 70%, transparent),
+      inset -8px -10px 18px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* A narrow page: the orbit gives way, the words and search take the width. */
+@media (max-width: 760px) {
+  .store-wrap .store-top {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "words"
+      "search";
+    min-height: 0;
+    padding: 24px 16px;
+  }
+  .store-wrap .store-title {
+    font-size: 30px;
+    line-height: 36px;
+  }
+  .store-orbit {
+    display: none;
+  }
+  .store-wrap .store-search {
+    width: 100%;
+  }
+}
+
+/* Less transparency asked for: the panes are solid. */
+@media (prefers-reduced-transparency: reduce) {
+  .store-wrap .store-top,
+  .store-wrap .store-cats,
+  .store-wrap .store-rows > .store-item,
+  .store-wrap .store-foot-card {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--surface-raised);
+  }
+}

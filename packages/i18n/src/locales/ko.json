@@ -13656,6 +13656,7 @@
       "addressesText": "에이전트가 이 메일함으로 연락할 수 있는 상대예요.",
       "bandTitle_other": "연결할 수 있는 서비스 {{count}}개",
       "bandText": "{{names}} 등.",
+      "lede": "팀이 이미 쓰는 도구를 에이전트에게도 연결하세요.",
       "appMissing": "이 서버의 앱이 아직 만들어지지 않았어요",
       "appEvents": "앱에 이벤트가 빠져 있어요",
       "appLine": "이 서버의 앱",
