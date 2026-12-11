@@ -15353,6 +15353,7 @@
       "bandTitle_many": "{{count}} usług do połączenia",
       "bandTitle_other": "{{count}} usługi do połączenia",
       "bandText": "{{names}} i inne.",
+      "lede": "Daj swoim agentom narzędzia, z których Twój zespół już korzysta.",
       "appMissing": "Aplikacja tego serwera nie została jeszcze utworzona",
       "appEvents": "Aplikacji brakuje zdarzeń",
       "appLine": "Aplikacja tego serwera",

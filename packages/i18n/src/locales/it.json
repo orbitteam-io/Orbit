@@ -14818,6 +14818,7 @@
       "bandTitle_many": "{{count}} servizi da collegare",
       "bandTitle_other": "{{count}} servizi da collegare",
       "bandText": "{{names}} e altri.",
+      "lede": "Dai ai tuoi agenti gli strumenti che il tuo team usa già.",
       "appMissing": "L'app di questo server non è ancora stata creata",
       "appEvents": "All'app mancano degli eventi",
       "appLine": "App di questo server",
