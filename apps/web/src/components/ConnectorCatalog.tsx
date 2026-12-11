@@ -31,18 +31,116 @@ import { FlowTitle } from "@/components/FlowTitle";
 import { MailIcon, mailAuthKind, mailChoiceName } from "@/components/MailConnect";
 import { useOrg } from "@/components/org-context";
 
+/** The categories by relevance to a team's day: the store's tabs and its rows under Featured come in this order. */
 export const CATEGORIES: ConnectorCategory[] = [
-  "dev",
-  "product",
   "docs",
-  "data",
-  "payments",
+  "product",
   "sales",
-  "support",
   "marketing",
-  "automation",
   "social",
+  "payments",
+  "dev",
+  "support",
+  "data",
+  "automation",
 ];
+
+/**
+ * Services by relevance, the ones most teams reach for first: inside a category the store lists them in this order
+ * (after the ones ready on this server), and the rest after them as the catalog has them.
+ */
+const RELEVANCE = [
+  "mail-gmail",
+  "mail-outlook",
+  "drive",
+  "google-docs",
+  "google-sheets",
+  "notion",
+  "onedrive",
+  "dropbox",
+  "airtable",
+  "miro",
+  "gamma",
+  "granola",
+  "fireflies",
+  "slack",
+  "google-calendar",
+  "microsoft-teams",
+  "atlassian",
+  "asana",
+  "linear",
+  "monday",
+  "clickup",
+  "figma",
+  "todoist",
+  "hubspot",
+  "salesforce",
+  "calendly",
+  "attio",
+  "close",
+  "canva",
+  "meta-ads",
+  "klaviyo",
+  "webflow",
+  "wix",
+  "semrush",
+  "ahrefs",
+  "tiktok-ads",
+  "contentful",
+  "sanity",
+  "jotform",
+  "tally",
+  "millionsend",
+  "whatsapp",
+  "instagram",
+  "linkedin",
+  "facebook",
+  "youtube",
+  "x",
+  "tiktok",
+  "telegram",
+  "threads",
+  "pinterest",
+  "reddit",
+  "stripe",
+  "paypal",
+  "square",
+  "mercadopago",
+  "paddle",
+  "revenuecat",
+  "superwall",
+  "abacatepay",
+  "github",
+  "database",
+  "sentry",
+  "gitlab",
+  "vercel",
+  "supabase",
+  "cloudflare-bindings",
+  "datadog",
+  "netlify",
+  "bitbucket",
+  "grafana",
+  "postman",
+  "neon",
+  "railway",
+  "resend",
+  "prisma",
+  "expo",
+  "zendesk",
+  "intercom",
+  "intercom-eu",
+  "mixpanel",
+  "amplitude",
+  "posthog",
+  "zapier",
+];
+
+/** A service's place in `RELEVANCE`; one not there comes after every one that is. */
+const relevanceOf = (key: string) => {
+  const i = RELEVANCE.indexOf(key);
+  return i === -1 ? RELEVANCE.length : i;
+};
 
 /** Connector search over label, id and description, plus the text shown (`shown`: the name and description in the app's language). */
 export function searchCatalog(list: ConnectorDef[], query: string, shown: (d: ConnectorDef) => string = () => "") {
@@ -135,7 +233,7 @@ const SUGGESTED = [
 
 /** A category's row under the features shows these alone, in this order ("See all" opens the whole category). */
 const FEATURED_ROWS: Partial<Record<ConnectorCategory | "email", string[]>> = {
-  data: ["amplitude", "mixpanel", "posthog"],
+  data: ["mixpanel", "amplitude", "posthog"],
 };
 
 /** How many suggestions the store's front features: one large, two beside it, three under them. */
@@ -253,12 +351,13 @@ export function useCatalogEntries({
         }),
       ),
   ];
-  // Ready to connect first; "Em breve" last.
-  entries.sort((a, b) => Number(b.available) - Number(a.available));
+  // Ready to connect first, "Em breve" last; each by relevance (the sort keeps the catalog's order for ties).
+  entries.sort((a, b) => Number(b.available) - Number(a.available) || relevanceOf(a.key) - relevanceOf(b.key));
+  // The tabs by relevance: email first, then `CATEGORIES`' order.
   const present = [
     ...((mail?.choices.length ?? 0) > 0 ? (["email"] as const) : []),
     ...CATEGORIES.filter((c) => entries.some((e) => e.category === c)),
-  ].sort((a, b) => t(`connectors.category.${a}`).localeCompare(t(`connectors.category.${b}`), i18n.language));
+  ];
   const composioOff = can(org, "manage_connectors") ? composioOffText(t, connectors, SUGGESTED) : null;
   return { entries, categories: present, composioOff };
 }
