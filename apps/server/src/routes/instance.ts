@@ -26,7 +26,7 @@ const InstanceResponse = z
     sourceUrl: z.string().openapi({
       description:
         "Where to get this server's source code: `SOURCE_URL`, at the commit it was built from when `SOURCE_REVISION` says it.",
-      example: "https://github.com/CyryxLabs/Orbit",
+      example: "https://github.com/orbitteam-io/Orbit",
     }),
     signIn: z.object({ email: z.boolean(), google: z.boolean(), github: z.boolean(), apple: z.boolean() }),
     signup: z.enum(["open", "invite"]).openapi({ description: "`invite`: only people with an invitation sign up." }),

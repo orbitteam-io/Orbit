@@ -82,7 +82,7 @@ Parakeet TDT 0.6B v3 by NVIDIA, https://huggingface.co/nvidia/parakeet-tdt-0.6b-
 (https://creativecommons.org/licenses/by/4.0/); exported to ONNX with int8 weights by csukuangfj (k2-fsa),
 https://huggingface.co/csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-v3-int8.
 Whisper tiny by OpenAI (MIT License), exported by csukuangfj (k2-fsa), https://huggingface.co/csukuangfj/sherpa-onnx-whisper-tiny.
-orbit-speech: PolyForm-Noncommercial-1.0.0, https://github.com/CyryxLabs/Orbit/tree/main/tools/speech-helper (its NOTICE).
+orbit-speech: PolyForm-Noncommercial-1.0.0, https://github.com/orbitteam-io/Orbit/tree/main/tools/speech-helper (its NOTICE).
 `;
 
 export type LocalSpeechFit = "fits" | "memory" | "disk" | "platform";
