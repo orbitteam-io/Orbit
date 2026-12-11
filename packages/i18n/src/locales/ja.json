@@ -14054,6 +14054,29 @@
         "1": "キャンペーン、フロー、指標を見る",
         "2": "キャンペーンを作成し、プロフィールを管理する"
       },
+      "mailchimp": {
+        "1": "キャンペーン、オーディエンス、レポートを見る",
+        "2": "キャンペーンを書いて連絡先を追加する",
+        "ask": "キャンペーンの送信や予約はいつも承認を求めます"
+      },
+      "google_ads": {
+        "1": "キャンペーン、成果、キーワード案を見る",
+        "ask": "キャンペーン、予算、広告の変更はいつも承認を求めます"
+      },
+      "google_analytics": {
+        "1": "訪問者、流入元、ページ、コンバージョンのレポートを作る",
+        "2": "いまサイトにいる人を見る"
+      },
+      "quickbooks": {
+        "1": "請求書、支払予定、顧客、レポートを見る",
+        "2": "顧客と見積もりを追加する",
+        "ask": "請求書、支払予定、入金はいつも承認を求めます"
+      },
+      "zoom": {
+        "1": "会議、録画、要約を見る",
+        "2": "会議を予定・変更する",
+        "ask": "参加者の登録と会議の削除はいつも承認を求めます"
+      },
       "millionsend": {
         "1": "キャンペーンとリストを見る",
         "2": "キャンペーンを作成し、連絡先を管理する"
@@ -14296,6 +14319,11 @@
       "meta_ads": "FacebookとInstagramの広告キャンペーンと成果。",
       "tiktok_ads": "TikTokの広告キャンペーン、広告グループ、広告とその成果。",
       "klaviyo": "キャンペーン、フロー、リスト、プロフィール。",
+      "mailchimp": "メールキャンペーン、オーディエンス、レポート。",
+      "google_ads": "キャンペーン、成果、キーワード案。",
+      "google_analytics": "訪問者、流入元、ページ、コンバージョン。",
+      "quickbooks": "請求書、支払予定、顧客、財務レポート。",
+      "zoom": "会議、録画、要約。",
       "millionsend": "メールキャンペーン、リスト、連絡先。",
       "semrush": "キーワード、ドメイン、被リンクのデータ。",
       "ahrefs": "キーワード、被リンク、サイトのデータ。",
@@ -14900,6 +14928,25 @@
       "create_zendesk_ticket": "チケットを作成",
       "update_zendesk_ticket": "チケットを更新",
       "reply_zendesk_ticket": "チケットに返信",
+      "run_report": "レポートを作る",
+      "run_realtime_report": "いまサイトにいる人を見る",
+      "get_profit_and_loss_report": "損益を見る",
+      "get_balance_sheet_report": "貸借対照表を見る",
+      "get_report_cash_flow": "キャッシュフローを見る",
+      "get_aged_receivables_report": "未払いの相手を見る",
+      "create_estimate": "見積もりを作る",
+      "create_bill": "支払予定を記録",
+      "create_payment": "支払いを記録",
+      "search_stream_gaql": "キャンペーンの成果を読む",
+      "generate_keyword_ideas": "キーワード案を探す",
+      "mutate_campaigns": "キャンペーンを変更",
+      "mutate_campaign_budgets": "キャンペーン予算を変更",
+      "get_campaign_report": "キャンペーンのレポートを見る",
+      "send_campaign": "キャンペーンを送信",
+      "schedule_campaign": "キャンペーンを予約",
+      "add_or_update_list_member": "連絡先を追加・更新",
+      "get_meeting_summary": "会議の要約を読む",
+      "get_meeting_recordings": "会議の録画を見る",
       "get_user_info": "プロフィールを表示",
       "get_user_insights": "アカウントのインサイトを表示",
       "get_ig_user_media": "投稿を一覧表示",

@@ -15116,6 +15116,29 @@
         "1": "Ver campañas, flujos y métricas",
         "2": "Crear campañas y gestionar perfiles"
       },
+      "mailchimp": {
+        "1": "Ver campañas, audiencias e informes",
+        "2": "Escribir campañas y añadir contactos",
+        "ask": "Enviar o programar una campaña siempre pide tu aprobación"
+      },
+      "google_ads": {
+        "1": "Ver campañas, resultados e ideas de palabras clave",
+        "ask": "Cambiar campañas, presupuestos y anuncios siempre pide tu aprobación"
+      },
+      "google_analytics": {
+        "1": "Sacar informes de visitantes, orígenes, páginas y conversiones",
+        "2": "Ver quién está en el sitio ahora"
+      },
+      "quickbooks": {
+        "1": "Ver facturas, cuentas por pagar, clientes e informes",
+        "2": "Añadir clientes y presupuestos",
+        "ask": "Las facturas, las cuentas por pagar y los pagos siempre piden tu aprobación"
+      },
+      "zoom": {
+        "1": "Ver reuniones, grabaciones y resúmenes",
+        "2": "Programar y cambiar reuniones",
+        "ask": "Inscribir personas y borrar reuniones siempre pide tu aprobación"
+      },
       "millionsend": {
         "1": "Ver campañas y listas",
         "2": "Crear campañas y gestionar contactos"
@@ -15368,6 +15391,11 @@
       "meta_ads": "Campañas de anuncios de Facebook e Instagram y sus resultados.",
       "tiktok_ads": "Campañas, grupos de anuncios y anuncios de TikTok, con sus resultados.",
       "klaviyo": "Campañas, flujos, listas y perfiles.",
+      "mailchimp": "Campañas de correo, audiencias e informes.",
+      "google_ads": "Campañas, resultados e ideas de palabras clave.",
+      "google_analytics": "Visitantes, orígenes, páginas y conversiones.",
+      "quickbooks": "Facturas, cuentas por pagar, clientes e informes financieros.",
+      "zoom": "Reuniones, grabaciones y resúmenes.",
       "millionsend": "Campañas de correo, listas y contactos.",
       "semrush": "Datos de palabras clave, dominios y backlinks.",
       "ahrefs": "Datos de palabras clave, backlinks y sitios.",
@@ -15972,6 +16000,25 @@
       "create_zendesk_ticket": "Crear ticket",
       "update_zendesk_ticket": "Actualizar ticket",
       "reply_zendesk_ticket": "Responder a un ticket",
+      "run_report": "Generar informe",
+      "run_realtime_report": "Ver quién está en el sitio ahora",
+      "get_profit_and_loss_report": "Ver pérdidas y ganancias",
+      "get_balance_sheet_report": "Ver el balance",
+      "get_report_cash_flow": "Ver flujo de caja",
+      "get_aged_receivables_report": "Ver quién debe dinero",
+      "create_estimate": "Crear presupuesto",
+      "create_bill": "Registrar una cuenta por pagar",
+      "create_payment": "Registrar un pago",
+      "search_stream_gaql": "Leer resultados de campañas",
+      "generate_keyword_ideas": "Buscar ideas de palabras clave",
+      "mutate_campaigns": "Cambiar campañas",
+      "mutate_campaign_budgets": "Cambiar presupuestos de campaña",
+      "get_campaign_report": "Ver informe de la campaña",
+      "send_campaign": "Enviar campaña",
+      "schedule_campaign": "Programar campaña",
+      "add_or_update_list_member": "Añadir o actualizar un contacto",
+      "get_meeting_summary": "Leer resumen de la reunión",
+      "get_meeting_recordings": "Ver grabaciones de la reunión",
       "get_user_info": "Ver el perfil",
       "get_user_insights": "Ver los insights de la cuenta",
       "get_ig_user_media": "Listar publicaciones",

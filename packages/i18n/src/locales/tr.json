@@ -14574,6 +14574,29 @@
         "1": "Kampanyaları, akışları ve ölçümleri görür",
         "2": "Kampanya oluşturur ve profilleri yönetir"
       },
+      "mailchimp": {
+        "1": "Kampanyaları, kitleleri ve raporları gör",
+        "2": "Kampanya yaz ve kişi ekle",
+        "ask": "Bir kampanyayı göndermek ya da zamanlamak her zaman onayını ister"
+      },
+      "google_ads": {
+        "1": "Kampanyaları, sonuçları ve anahtar kelime fikirlerini gör",
+        "ask": "Kampanyaları, bütçeleri ve reklamları değiştirmek her zaman onayını ister"
+      },
+      "google_analytics": {
+        "1": "Ziyaretçi, kaynak, sayfa ve dönüşüm raporları çıkar",
+        "2": "Şu an sitede kim var gör"
+      },
+      "quickbooks": {
+        "1": "Faturaları, ödenecekleri, müşterileri ve raporları gör",
+        "2": "Müşteri ve teklif ekle",
+        "ask": "Faturalar, ödenecekler ve ödemeler her zaman onayını ister"
+      },
+      "zoom": {
+        "1": "Toplantıları, kayıtları ve özetleri gör",
+        "2": "Toplantı planla ve değiştir",
+        "ask": "Kişi kaydetmek ve toplantı silmek her zaman onayını ister"
+      },
       "millionsend": {
         "1": "Kampanyaları ve listeleri görür",
         "2": "Kampanya oluşturur ve kişileri yönetir"
@@ -14821,6 +14844,11 @@
       "meta_ads": "Facebook ve Instagram reklam kampanyaları ve sonuçları.",
       "tiktok_ads": "TikTok reklam kampanyaları, reklam grupları, reklamlar ve sonuçları.",
       "klaviyo": "Kampanyalar, akışlar, listeler ve profiller.",
+      "mailchimp": "E-posta kampanyaları, kitleler ve raporlar.",
+      "google_ads": "Kampanyalar, sonuçlar ve anahtar kelime fikirleri.",
+      "google_analytics": "Ziyaretçiler, kaynaklar, sayfalar ve dönüşümler.",
+      "quickbooks": "Faturalar, ödenecekler, müşteriler ve mali raporlar.",
+      "zoom": "Toplantılar, kayıtlar ve özetler.",
       "millionsend": "E-posta kampanyaları, listeler ve kişiler.",
       "semrush": "Anahtar kelime, alan adı ve geri bağlantı verileri.",
       "ahrefs": "Anahtar kelime, geri bağlantı ve site verileri.",
@@ -15425,6 +15453,25 @@
       "create_zendesk_ticket": "Destek talebi oluştur",
       "update_zendesk_ticket": "Destek talebini güncelle",
       "reply_zendesk_ticket": "Destek talebini yanıtla",
+      "run_report": "Rapor çıkar",
+      "run_realtime_report": "Şu an sitede kim var gör",
+      "get_profit_and_loss_report": "Kâr ve zararı gör",
+      "get_balance_sheet_report": "Bilançoyu gör",
+      "get_report_cash_flow": "Nakit akışını gör",
+      "get_aged_receivables_report": "Kimin borcu var gör",
+      "create_estimate": "Teklif oluştur",
+      "create_bill": "Ödenecek kaydet",
+      "create_payment": "Ödeme kaydet",
+      "search_stream_gaql": "Kampanya sonuçlarını oku",
+      "generate_keyword_ideas": "Anahtar kelime fikirleri bul",
+      "mutate_campaigns": "Kampanyaları değiştir",
+      "mutate_campaign_budgets": "Kampanya bütçelerini değiştir",
+      "get_campaign_report": "Kampanya raporunu gör",
+      "send_campaign": "Kampanyayı gönder",
+      "schedule_campaign": "Kampanyayı zamanla",
+      "add_or_update_list_member": "Kişi ekle ya da güncelle",
+      "get_meeting_summary": "Toplantı özetini oku",
+      "get_meeting_recordings": "Toplantı kayıtlarını gör",
       "get_user_info": "Profili görüntüle",
       "get_user_insights": "Hesabın içgörülerini görüntüle",
       "get_ig_user_media": "Gönderileri listele",

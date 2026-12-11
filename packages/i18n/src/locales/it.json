@@ -15215,6 +15215,29 @@
         "1": "Vedere campagne, flussi e metriche",
         "2": "Creare campagne e gestire profili"
       },
+      "mailchimp": {
+        "1": "Vedere campagne, pubblici e report",
+        "2": "Scrivere campagne e aggiungere contatti",
+        "ask": "Inviare o programmare una campagna chiede sempre la tua approvazione"
+      },
+      "google_ads": {
+        "1": "Vedere campagne, risultati e idee di parole chiave",
+        "ask": "Cambiare campagne, budget e annunci chiede sempre la tua approvazione"
+      },
+      "google_analytics": {
+        "1": "Fare report su visitatori, sorgenti, pagine e conversioni",
+        "2": "Vedere chi è sul sito adesso"
+      },
+      "quickbooks": {
+        "1": "Vedere fatture, spese, clienti e report",
+        "2": "Aggiungere clienti e preventivi",
+        "ask": "Fatture, spese e pagamenti chiedono sempre la tua approvazione"
+      },
+      "zoom": {
+        "1": "Vedere riunioni, registrazioni e riepiloghi",
+        "2": "Fissare e cambiare riunioni",
+        "ask": "Iscrivere persone ed eliminare riunioni chiede sempre la tua approvazione"
+      },
       "millionsend": {
         "1": "Vedere campagne e liste",
         "2": "Creare campagne e gestire contatti"
@@ -15467,6 +15490,11 @@
       "meta_ads": "Campagne pubblicitarie e risultati su Facebook e Instagram.",
       "tiktok_ads": "Campagne, gruppi di annunci e annunci su TikTok, con i risultati.",
       "klaviyo": "Campagne, flussi, liste e profili.",
+      "mailchimp": "Campagne email, pubblici e report.",
+      "google_ads": "Campagne, risultati e idee di parole chiave.",
+      "google_analytics": "Visitatori, sorgenti, pagine e conversioni.",
+      "quickbooks": "Fatture, spese, clienti e report finanziari.",
+      "zoom": "Riunioni, registrazioni e riepiloghi.",
       "millionsend": "Campagne email, liste e contatti.",
       "semrush": "Dati su parole chiave, domini e backlink.",
       "ahrefs": "Dati su parole chiave, backlink e siti.",
@@ -16071,6 +16099,25 @@
       "create_zendesk_ticket": "Crea ticket",
       "update_zendesk_ticket": "Modifica ticket",
       "reply_zendesk_ticket": "Rispondi a un ticket",
+      "run_report": "Fare un report",
+      "run_realtime_report": "Vedere chi è sul sito adesso",
+      "get_profit_and_loss_report": "Vedere profitti e perdite",
+      "get_balance_sheet_report": "Vedere lo stato patrimoniale",
+      "get_report_cash_flow": "Vedere il flusso di cassa",
+      "get_aged_receivables_report": "Vedere chi deve soldi",
+      "create_estimate": "Creare preventivo",
+      "create_bill": "Registrare una spesa",
+      "create_payment": "Registrare un pagamento",
+      "search_stream_gaql": "Leggere i risultati delle campagne",
+      "generate_keyword_ideas": "Trovare idee di parole chiave",
+      "mutate_campaigns": "Cambiare campagne",
+      "mutate_campaign_budgets": "Cambiare i budget delle campagne",
+      "get_campaign_report": "Vedere il report della campagna",
+      "send_campaign": "Inviare la campagna",
+      "schedule_campaign": "Programmare la campagna",
+      "add_or_update_list_member": "Aggiungere o aggiornare un contatto",
+      "get_meeting_summary": "Leggere il riepilogo della riunione",
+      "get_meeting_recordings": "Vedere le registrazioni della riunione",
       "get_user_info": "Vedi il profilo",
       "get_user_insights": "Vedi gli insight dell'account",
       "get_ig_user_media": "Elenca post",

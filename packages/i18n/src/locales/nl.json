@@ -14719,6 +14719,29 @@
         "1": "Campagnes, flows en statistieken bekijken",
         "2": "Campagnes maken en profielen beheren"
       },
+      "mailchimp": {
+        "1": "Campagnes, doelgroepen en rapporten bekijken",
+        "2": "Campagnes schrijven en contacten toevoegen",
+        "ask": "Een campagne versturen of inplannen vraagt altijd om je goedkeuring"
+      },
+      "google_ads": {
+        "1": "Campagnes, resultaten en zoekwoordideeën bekijken",
+        "ask": "Campagnes, budgetten en advertenties wijzigen vraagt altijd om je goedkeuring"
+      },
+      "google_analytics": {
+        "1": "Rapporten maken over bezoekers, bronnen, pagina's en conversies",
+        "2": "Zien wie er nu op de site is"
+      },
+      "quickbooks": {
+        "1": "Facturen, rekeningen, klanten en rapporten bekijken",
+        "2": "Klanten en offertes toevoegen",
+        "ask": "Facturen, rekeningen en betalingen vragen altijd om je goedkeuring"
+      },
+      "zoom": {
+        "1": "Vergaderingen, opnames en samenvattingen bekijken",
+        "2": "Vergaderingen plannen en wijzigen",
+        "ask": "Mensen aanmelden en vergaderingen verwijderen vraagt altijd om je goedkeuring"
+      },
       "millionsend": {
         "1": "Campagnes en lijsten bekijken",
         "2": "Campagnes maken en contacten beheren"
@@ -14966,6 +14989,11 @@
       "meta_ads": "Advertentiecampagnes en resultaten op Facebook en Instagram.",
       "tiktok_ads": "TikTok-advertentiecampagnes, advertentiegroepen, advertenties en hun resultaten.",
       "klaviyo": "Campagnes, flows, lijsten en profielen.",
+      "mailchimp": "E-mailcampagnes, doelgroepen en rapporten.",
+      "google_ads": "Campagnes, resultaten en zoekwoordideeën.",
+      "google_analytics": "Bezoekers, bronnen, pagina's en conversies.",
+      "quickbooks": "Facturen, rekeningen, klanten en financiële rapporten.",
+      "zoom": "Vergaderingen, opnames en samenvattingen.",
       "millionsend": "E-mailcampagnes, lijsten en contacten.",
       "semrush": "Data over zoekwoorden, domeinen en backlinks.",
       "ahrefs": "Data over zoekwoorden, backlinks en sites.",
@@ -15570,6 +15598,25 @@
       "create_zendesk_ticket": "Ticket maken",
       "update_zendesk_ticket": "Ticket bijwerken",
       "reply_zendesk_ticket": "Op een ticket antwoorden",
+      "run_report": "Rapport maken",
+      "run_realtime_report": "Zien wie er nu op de site is",
+      "get_profit_and_loss_report": "Winst en verlies bekijken",
+      "get_balance_sheet_report": "De balans bekijken",
+      "get_report_cash_flow": "Kasstroom bekijken",
+      "get_aged_receivables_report": "Zien wie geld schuldig is",
+      "create_estimate": "Offerte maken",
+      "create_bill": "Rekening boeken",
+      "create_payment": "Betaling boeken",
+      "search_stream_gaql": "Campagneresultaten lezen",
+      "generate_keyword_ideas": "Zoekwoordideeën vinden",
+      "mutate_campaigns": "Campagnes wijzigen",
+      "mutate_campaign_budgets": "Campagnebudgetten wijzigen",
+      "get_campaign_report": "Campagnerapport bekijken",
+      "send_campaign": "Campagne versturen",
+      "schedule_campaign": "Campagne inplannen",
+      "add_or_update_list_member": "Contact toevoegen of bijwerken",
+      "get_meeting_summary": "Samenvatting van de vergadering lezen",
+      "get_meeting_recordings": "Opnames van de vergadering bekijken",
       "get_user_info": "Profiel bekijken",
       "get_user_insights": "Inzichten van het account bekijken",
       "get_ig_user_media": "Posts weergeven",
