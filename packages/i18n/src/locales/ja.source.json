@@ -20987,6 +20987,12 @@
   "empty.goHome": {
     "value": "Back to start"
   },
+  "empty.openHome": {
+    "value": "Go to Home"
+  },
+  "empty.notFoundWorkspaceText": {
+    "value": "This address doesn't lead to a page in this workspace. The link may be old or have a typo."
+  },
   "empty.noOrgTitle": {
     "value": "You're not part of this workspace"
   },

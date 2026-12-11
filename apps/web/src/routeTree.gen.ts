@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SplatRouteImport } from './routes/$'
 import { Route as AutorizarRouteImport } from './routes/autorizar'
 import { Route as BaixarRouteImport } from './routes/baixar'
 import { Route as ConectandoRouteImport } from './routes/conectando'
@@ -40,6 +41,7 @@ import { Route as InviteTokenRouteImport } from './routes/invite.$token'
 import { Route as OrgOrgIdRouteImport } from './routes/org.$orgId'
 import { Route as WelcomeOrgIdRouteImport } from './routes/welcome.$orgId'
 import { Route as OrgOrgIdIndexRouteImport } from './routes/org.$orgId.index'
+import { Route as OrgOrgIdSplatRouteImport } from './routes/org.$orgId.$'
 import { Route as OrgOrgIdApprovalsRouteImport } from './routes/org.$orgId.approvals'
 import { Route as OrgOrgIdCalendarRouteImport } from './routes/org.$orgId.calendar'
 import { Route as OrgOrgIdConnectorsRouteImport } from './routes/org.$orgId.connectors'
@@ -86,6 +88,11 @@ import { Route as OrgOrgIdSettingsDevicesPhonesPhoneIdRouteImport } from './rout
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SplatRoute = SplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AutorizarRoute = AutorizarRouteImport.update({
@@ -236,6 +243,11 @@ const WelcomeOrgIdRoute = WelcomeOrgIdRouteImport.update({
 const OrgOrgIdIndexRoute = OrgOrgIdIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => OrgOrgIdRoute,
+} as any)
+const OrgOrgIdSplatRoute = OrgOrgIdSplatRouteImport.update({
+  id: '/$',
+  path: '/$',
   getParentRoute: () => OrgOrgIdRoute,
 } as any)
 const OrgOrgIdApprovalsRoute = OrgOrgIdApprovalsRouteImport.update({
@@ -460,6 +472,7 @@ const OrgOrgIdSettingsDevicesPhonesPhoneIdRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/autorizar': typeof AutorizarRoute
   '/baixar': typeof BaixarRoute
   '/conectando': typeof ConectandoRoute
@@ -489,6 +502,7 @@ export interface FileRoutesByFullPath {
   '/invite/$token': typeof InviteTokenRoute
   '/org/$orgId': typeof OrgOrgIdRouteWithChildren
   '/welcome/$orgId': typeof WelcomeOrgIdRoute
+  '/org/$orgId/$': typeof OrgOrgIdSplatRoute
   '/org/$orgId/approvals': typeof OrgOrgIdApprovalsRoute
   '/org/$orgId/calendar': typeof OrgOrgIdCalendarRoute
   '/org/$orgId/connectors': typeof OrgOrgIdConnectorsRoute
@@ -535,6 +549,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/autorizar': typeof AutorizarRoute
   '/baixar': typeof BaixarRoute
   '/conectando': typeof ConectandoRoute
@@ -563,6 +578,7 @@ export interface FileRoutesByTo {
   '/dev/gallery': typeof DevGalleryRoute
   '/invite/$token': typeof InviteTokenRoute
   '/welcome/$orgId': typeof WelcomeOrgIdRoute
+  '/org/$orgId/$': typeof OrgOrgIdSplatRoute
   '/org/$orgId/approvals': typeof OrgOrgIdApprovalsRoute
   '/org/$orgId/calendar': typeof OrgOrgIdCalendarRoute
   '/org/$orgId/connectors': typeof OrgOrgIdConnectorsRoute
@@ -610,6 +626,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/$': typeof SplatRoute
   '/autorizar': typeof AutorizarRoute
   '/baixar': typeof BaixarRoute
   '/conectando': typeof ConectandoRoute
@@ -639,6 +656,7 @@ export interface FileRoutesById {
   '/invite/$token': typeof InviteTokenRoute
   '/org/$orgId': typeof OrgOrgIdRouteWithChildren
   '/welcome/$orgId': typeof WelcomeOrgIdRoute
+  '/org/$orgId/$': typeof OrgOrgIdSplatRoute
   '/org/$orgId/approvals': typeof OrgOrgIdApprovalsRoute
   '/org/$orgId/calendar': typeof OrgOrgIdCalendarRoute
   '/org/$orgId/connectors': typeof OrgOrgIdConnectorsRoute
@@ -687,6 +705,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/$'
     | '/autorizar'
     | '/baixar'
     | '/conectando'
@@ -716,6 +735,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/org/$orgId'
     | '/welcome/$orgId'
+    | '/org/$orgId/$'
     | '/org/$orgId/approvals'
     | '/org/$orgId/calendar'
     | '/org/$orgId/connectors'
@@ -762,6 +782,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/$'
     | '/autorizar'
     | '/baixar'
     | '/conectando'
@@ -790,6 +811,7 @@ export interface FileRouteTypes {
     | '/dev/gallery'
     | '/invite/$token'
     | '/welcome/$orgId'
+    | '/org/$orgId/$'
     | '/org/$orgId/approvals'
     | '/org/$orgId/calendar'
     | '/org/$orgId/connectors'
@@ -836,6 +858,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/$'
     | '/autorizar'
     | '/baixar'
     | '/conectando'
@@ -865,6 +888,7 @@ export interface FileRouteTypes {
     | '/invite/$token'
     | '/org/$orgId'
     | '/welcome/$orgId'
+    | '/org/$orgId/$'
     | '/org/$orgId/approvals'
     | '/org/$orgId/calendar'
     | '/org/$orgId/connectors'
@@ -912,6 +936,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  SplatRoute: typeof SplatRoute
   AutorizarRoute: typeof AutorizarRoute
   BaixarRoute: typeof BaixarRoute
   ConectandoRoute: typeof ConectandoRoute
@@ -950,6 +975,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/$': {
+      id: '/$'
+      path: '/$'
+      fullPath: '/$'
+      preLoaderRoute: typeof SplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/autorizar': {
@@ -1160,6 +1192,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/org/$orgId/'
       preLoaderRoute: typeof OrgOrgIdIndexRouteImport
+      parentRoute: typeof OrgOrgIdRoute
+    }
+    '/org/$orgId/$': {
+      id: '/org/$orgId/$'
+      path: '/$'
+      fullPath: '/org/$orgId/$'
+      preLoaderRoute: typeof OrgOrgIdSplatRouteImport
       parentRoute: typeof OrgOrgIdRoute
     }
     '/org/$orgId/approvals': {
@@ -1460,6 +1499,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface OrgOrgIdRouteChildren {
+  OrgOrgIdSplatRoute: typeof OrgOrgIdSplatRoute
   OrgOrgIdApprovalsRoute: typeof OrgOrgIdApprovalsRoute
   OrgOrgIdCalendarRoute: typeof OrgOrgIdCalendarRoute
   OrgOrgIdConnectorsRoute: typeof OrgOrgIdConnectorsRoute
@@ -1506,6 +1546,7 @@ interface OrgOrgIdRouteChildren {
 }
 
 const OrgOrgIdRouteChildren: OrgOrgIdRouteChildren = {
+  OrgOrgIdSplatRoute: OrgOrgIdSplatRoute,
   OrgOrgIdApprovalsRoute: OrgOrgIdApprovalsRoute,
   OrgOrgIdCalendarRoute: OrgOrgIdCalendarRoute,
   OrgOrgIdConnectorsRoute: OrgOrgIdConnectorsRoute,
@@ -1561,6 +1602,7 @@ const OrgOrgIdRouteWithChildren = OrgOrgIdRoute._addFileChildren(
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  SplatRoute: SplatRoute,
   AutorizarRoute: AutorizarRoute,
   BaixarRoute: BaixarRoute,
   ConectandoRoute: ConectandoRoute,

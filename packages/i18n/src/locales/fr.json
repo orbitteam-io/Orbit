@@ -8905,6 +8905,8 @@
     "notFoundTitle": "Page introuvable",
     "notFoundText": "L'adresse n'existe pas ou a changé.",
     "goHome": "Retour à l'accueil",
+    "openHome": "Aller à l'accueil",
+    "notFoundWorkspaceText": "Cette adresse ne mène à aucune page de cet espace de travail. Le lien est peut-être ancien ou mal saisi.",
     "noOrgTitle": "Vous ne faites pas partie de cet espace de travail",
     "noOrgText": "Demandez une invitation à quelqu'un de là-bas.",
     "noOrgBack": "Retour à vos espaces de travail",
