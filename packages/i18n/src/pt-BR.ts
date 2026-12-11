@@ -3014,6 +3014,13 @@ export const ptBR = {
     restoreAction: "Restaurar o {{name}}",
     restoreAction_female: "Restaurar a {{name}}",
     restored: "O {{name}} voltou para o time.",
+    crewOffer: {
+      title: "Conheça a equipe padrão",
+      body: "Especialistas ao lado do Kepler, um por área: {{names}}. Cada um trabalha como os melhores da sua área e pede OK antes de agir. Os seus agentes continuam como estão.",
+      add: "Adicionar a equipe padrão",
+      dismiss: "Agora não",
+      added: "A equipe padrão chegou. Diga oi no chat do Kepler.",
+    },
     restored_female: "A {{name}} voltou para o time.",
     emptyTitle: "Monte seu time de agentes",
     empty: "Cada agente tem uma função e trabalha junto com as pessoas, nos mesmos canais.",
@@ -24095,6 +24102,53 @@ export const ptBR = {
   teamTemplates: {
     lead: "Um time para a {{org}}, cada agente no seu canal. Dá para ajustar antes de criar.",
     leadPersonal: "Os seus agentes, cada um conversando com você no próprio chat. Dá para ajustar antes de criar.",
+    crew: {
+      name: "Equipe padrão",
+      sub: "Seis especialistas, um por área",
+      desc: "Engenharia, finanças, pesquisa, produto, marketing e suporte: cada agente trabalha como os melhores da sua área e pede OK antes de agir.",
+      lead: "Seis especialistas para a {{org}}, um por área, ao lado do Kepler. Cada um responde no próprio chat.",
+      leadPersonal: "Seis especialistas para você, um por área, ao lado do Kepler. Cada um responde no próprio chat.",
+      approvals:
+        "Ler, pesquisar e escrever rascunhos não precisa de OK. O que sai do workspace, custa dinheiro ou não tem volta espera o seu sim.",
+      agents: {
+        argo: {
+          role: "Engenharia",
+          line: "Cria e conserta software, revisa código e mantém os sistemas no ar.",
+          task: "Olhe a nossa estrutura e me diga os três riscos técnicos que devo resolver primeiro.",
+          hello: "Oi, {{first}}! Aqui é o Argo. Código, sistemas e tudo que for técnico: é só chamar.",
+        },
+        vega: {
+          role: "Finanças",
+          line: "Caixa, margens, previsões e cobranças, explicados em palavras simples.",
+          task: "Me ajude a ver quanto dinheiro temos para os próximos três meses.",
+          hello: "Oi, {{first}}! Sou a Vega. Vou cuidar dos números junto com você.",
+        },
+        lyra: {
+          role: "Pesquisa",
+          line: "Pesquisa mercados, concorrentes e clientes, com fontes e datas.",
+          task: "Pesquise nossos três principais concorrentes: o que oferecem, para quem e por quanto.",
+          hello: "Oi, {{first}}! Sou a Lyra. Me peça qualquer coisa que você precise descobrir.",
+        },
+        orion: {
+          role: "Produto",
+          line: "Decide o que construir e por quê, com evidências, e transforma isso em plano.",
+          task: "Me ajude a escolher a coisa mais importante para melhorar no nosso produto este mês.",
+          hello: "Oi, {{first}}! Aqui é o Orion. Vamos decidir juntos o que vale a pena construir.",
+        },
+        nova: {
+          role: "Marketing",
+          line: "Posicionamento, conteúdo e campanhas que trazem clientes, em rascunhos para o seu OK.",
+          task: "Escreva três ideias de post que expliquem o que fazemos para um cliente novo.",
+          hello: "Oi, {{first}}! Sou a Nova! Posts, campanhas e como falamos com os clientes.",
+        },
+        cosmo: {
+          role: "Suporte",
+          line: "Responde os clientes com rapidez e gentileza, e transforma perguntas repetidas em artigos de ajuda.",
+          task: "Escreva respostas simpáticas para as cinco perguntas que nossos clientes mais fazem.",
+          hello: "Oi, {{first}}! Aqui é o Cosmo. Vou te ajudar a cuidar de cada cliente.",
+        },
+      },
+    },
     life: {
       name: "Vida em ordem",
       sub: "Agenda, lembretes e contas",

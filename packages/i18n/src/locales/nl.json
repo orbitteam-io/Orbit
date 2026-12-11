@@ -2864,6 +2864,13 @@
     "restore": "Terugzetten",
     "restoreAction": "{{name}} terugzetten",
     "restored": "{{name}} is terug in het team.",
+    "crewOffer": {
+      "title": "Maak kennis met het standaardteam",
+      "body": "Experts naast Kepler, één per gebied: {{names}}. Elk werkt zoals de besten in zijn vak en vraagt eerst voordat hij iets doet. Je agents blijven zoals ze zijn.",
+      "add": "Standaardteam toevoegen",
+      "dismiss": "Nu niet",
+      "added": "Het standaardteam is er. Zeg hallo in de chat met Kepler."
+    },
     "emptyTitle": "Stel je team van agents samen",
     "empty": "Elke agent heeft een rol en werkt samen met mensen, in dezelfde kanalen.",
     "emptyViewerTitle": "Je team van agents verschijnt hier",
@@ -23227,6 +23234,52 @@
   "teamTemplates": {
     "lead": "Een team voor {{org}}, elke agent in een eigen kanaal. Je kunt het aanpassen voordat je het maakt.",
     "leadPersonal": "Je agents, die elk in een eigen chat met je praten. Je kunt ze aanpassen voordat je ze maakt.",
+    "crew": {
+      "name": "Standaardteam",
+      "sub": "Zes experts, één per gebied",
+      "desc": "Engineering, financiën, onderzoek, product, marketing en support: elke agent werkt zoals de besten in zijn vak en vraagt eerst voordat hij iets doet.",
+      "lead": "Zes experts voor {{org}}, één per gebied, naast Kepler. Elk antwoordt in een eigen chat.",
+      "leadPersonal": "Zes experts voor jou, één per gebied, naast Kepler. Elk antwoordt in een eigen chat.",
+      "approvals": "Lezen, onderzoeken en concepten schrijven heeft geen OK nodig. Wat de workspace verlaat, geld kost of niet terug te draaien is, wacht op jouw ja.",
+      "agents": {
+        "argo": {
+          "role": "Engineering",
+          "line": "Bouwt en repareert software, beoordeelt code en houdt systemen draaiende.",
+          "task": "Bekijk onze opzet en noem de drie technische risico's die ik eerst moet oplossen.",
+          "hello": "Hoi {{first}}, met Argo. Code, systemen en alles wat technisch is: roep me maar."
+        },
+        "vega": {
+          "role": "Financiën",
+          "line": "Kas, marges, prognoses en incasso, in gewone woorden uitgelegd.",
+          "task": "Help me zien hoeveel geld we hebben voor de komende drie maanden.",
+          "hello": "Hoi {{first}}, ik ben Vega. Ik houd de cijfers samen met jou in de gaten."
+        },
+        "lyra": {
+          "role": "Onderzoek",
+          "line": "Onderzoekt markten, concurrenten en klanten, met bronnen en data.",
+          "task": "Onderzoek onze drie belangrijkste concurrenten: wat ze bieden, voor wie en tegen welke prijs.",
+          "hello": "Hoi {{first}}, ik ben Lyra. Vraag me alles wat je moet uitzoeken."
+        },
+        "orion": {
+          "role": "Product",
+          "line": "Bepaalt met bewijs wat er gebouwd wordt en waarom, en maakt er een plan van.",
+          "task": "Help me het belangrijkste te kiezen om deze maand in ons product te verbeteren.",
+          "hello": "Hoi {{first}}, met Orion. Laten we samen bepalen wat het bouwen waard is."
+        },
+        "nova": {
+          "role": "Marketing",
+          "line": "Positionering, content en campagnes die klanten opleveren, als concepten voor jouw OK.",
+          "task": "Schrijf drie ideeën voor posts die een nieuwe klant uitleggen wat we doen.",
+          "hello": "Hoi {{first}}, ik ben Nova! Posts, campagnes en hoe we met klanten praten."
+        },
+        "cosmo": {
+          "role": "Support",
+          "line": "Helpt klanten snel en vriendelijk, en maakt van terugkerende vragen helpartikelen.",
+          "task": "Schrijf vriendelijke antwoorden op de vijf vragen die onze klanten het vaakst stellen.",
+          "hello": "Hoi {{first}}, met Cosmo. Ik help je voor elke klant te zorgen."
+        }
+      }
+    },
     "life": {
       "name": "Leven op orde",
       "sub": "Agenda, herinneringen en rekeningen",

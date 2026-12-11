@@ -82,6 +82,8 @@ export const STORAGE_KEYS = {
   driveView: "orbit.drive.view",
   /** Equipe's view (ADR 0148): "list" (default), "chart", "map", "sectors" or "usage". */
   teamView: "orbit.team.view",
+  /** Prefix (`.<org id>`): "1" when the person said "Not now" to the standard team's offer there (ADR 0314). */
+  crewOffer: "orbit.team.crewOffer",
   /** "1" when the person shrank the sidebar to its icon rail (desktop). */
   sidebarCollapsed: "orbit.sidebar.collapsed",
   /** Prefix (`.<user id>.<org id>`): the sidebar categories that person closed in that workspace (JSON array of ids). */

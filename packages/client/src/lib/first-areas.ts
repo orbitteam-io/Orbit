@@ -7,7 +7,9 @@ import { ROUTINE_TEMPLATES, type TemplateRule, templateRule } from "./routine-te
  * The onboarding's first agent by the work it does (ADR 0264, addendum of 2026-11-27): a team's areas and a personal
  * workspace's (ADR 0159), each one agent with its own name and look, the apps it works in (connecting one brings its
  * routine, ADR 0242) and, for work that needs no app, the routine it starts with. Their words are
- * `onboarding.areas.list.<id>` in every language; the names are names, the same everywhere.
+ * `onboarding.areas.list.<id>` in every language; the names are names, the same everywhere. An area the standard team
+ * covers (ADR 0314) is that member's own name, so the team that joins once the onboarding ends finds it already there;
+ * the other areas take names none of the team has.
  */
 export const TEAM_AREAS = ["support", "sales", "finance", "marketing", "day", "tech"] as const;
 export const PERSONAL_AREAS = ["life", "freelance", "study", "travel", "home", "health"] as const;
@@ -46,20 +48,20 @@ const weekdaysAt = (...times: string[]): TemplateRule => ({
 export const FIRST_AREAS: Record<FirstArea, FirstAreaDef> = {
   support: {
     id: "support",
-    name: "Vega",
-    look: { color: "violet", world: "bands", eyes: "happy", accessory: "sparkle" },
+    name: "Cosmo",
+    look: { color: "graphite", world: "moon", eyes: "round", accessory: "halo" },
     apps: ["gmail", "zendesk", "intercom"],
   },
   sales: {
     id: "sales",
-    name: "Orion",
+    name: "Halley",
     look: { color: "indigo", world: "giant", eyes: "round", accessory: "dish" },
     apps: ["hubspot", "gmail", "linkedin"],
   },
   finance: {
     id: "finance",
-    name: "Cosmo",
-    look: { color: "graphite", world: "moon", eyes: "round", accessory: "halo" },
+    name: "Vega",
+    look: { color: "violet", world: "bands", eyes: "happy", accessory: "sparkle" },
     apps: ["stripe", "google-sheets"],
   },
   marketing: {
@@ -71,49 +73,49 @@ export const FIRST_AREAS: Record<FirstArea, FirstAreaDef> = {
   },
   day: {
     id: "day",
-    name: "Argo",
-    look: { color: "sky", world: "ring", eyes: "happy", accessory: "flag" },
+    name: "Carina",
+    look: { color: "green", world: "ice", eyes: "happy", accessory: "flag" },
     apps: ["gmail", "google-calendar", "notion"],
   },
   tech: {
     id: "tech",
-    name: "Lyra",
-    look: { color: "green", world: "ice", eyes: "wide", accessory: "moon" },
+    name: "Argo",
+    look: { color: "sky", world: "ring", eyes: "wide", accessory: "moon" },
     apps: ["github", "sentry", "linear"],
   },
   life: {
     id: "life",
-    name: "Nova",
+    name: "Celeste",
     look: { color: "rose", world: "lava", eyes: "dots", accessory: "rocket" },
     apps: ["gmail", "google-calendar", "drive"],
   },
   freelance: {
     id: "freelance",
-    name: "Orion",
+    name: "Rigel",
     look: { color: "indigo", world: "double", eyes: "round", accessory: "halo" },
     apps: ["gmail", "stripe", "google-calendar"],
   },
   study: {
     id: "study",
-    name: "Vega",
+    name: "Gaia",
     look: { color: "violet", world: "swirl", eyes: "dots", accessory: "corona" },
     apps: ["notion", "google-docs", "drive"],
   },
   travel: {
     id: "travel",
-    name: "Argo",
+    name: "Vesta",
     look: { color: "sky", world: "ocean", eyes: "wide", accessory: "beacon" },
     apps: ["gmail", "google-calendar"],
   },
   home: {
     id: "home",
-    name: "Lyra",
+    name: "Rhea",
     look: { color: "green", world: "crystal", eyes: "happy", accessory: "rocket" },
     apps: ["google-sheets", "google-calendar"],
   },
   health: {
     id: "health",
-    name: "Cosmo",
+    name: "Lynx",
     look: { color: "graphite", world: "asteroid", eyes: "round", accessory: "comet" },
     apps: ["google-calendar"],
   },

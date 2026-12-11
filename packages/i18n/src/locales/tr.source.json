@@ -7093,6 +7093,21 @@
   "team.restored": {
     "value": "{{name}} is back on the team."
   },
+  "team.crewOffer.title": {
+    "value": "Meet the standard team"
+  },
+  "team.crewOffer.body": {
+    "value": "Experts beside Kepler, one per area: {{names}}. Each one works like the best in its field and asks before acting. Your agents stay as they are."
+  },
+  "team.crewOffer.add": {
+    "value": "Add the standard team"
+  },
+  "team.crewOffer.dismiss": {
+    "value": "Not now"
+  },
+  "team.crewOffer.added": {
+    "value": "The standard team is here. Say hi in Kepler's chat."
+  },
   "team.emptyTitle": {
     "value": "Build your team of agents"
   },
@@ -56345,6 +56360,96 @@
   },
   "teamTemplates.leadPersonal": {
     "value": "Your agents, each one talking to you in its own chat. You can adjust them before creating."
+  },
+  "teamTemplates.crew.name": {
+    "value": "Standard team"
+  },
+  "teamTemplates.crew.sub": {
+    "value": "Six experts, one per area"
+  },
+  "teamTemplates.crew.desc": {
+    "value": "Engineering, finance, research, product, marketing and support: each agent works like the best in its field and asks before acting."
+  },
+  "teamTemplates.crew.lead": {
+    "value": "Six experts for {{org}}, one per area, beside Kepler. Each one answers in its own chat."
+  },
+  "teamTemplates.crew.leadPersonal": {
+    "value": "Six experts for you, one per area, beside Kepler. Each one answers in its own chat."
+  },
+  "teamTemplates.crew.approvals": {
+    "value": "Reading, research and drafts need no OK. Anything that leaves the workspace, costs money or can't be undone waits for your yes."
+  },
+  "teamTemplates.crew.agents.argo.role": {
+    "value": "Engineering"
+  },
+  "teamTemplates.crew.agents.argo.line": {
+    "value": "Builds and fixes software, reviews code and keeps systems running."
+  },
+  "teamTemplates.crew.agents.argo.task": {
+    "value": "Look at our setup and tell me the three technical risks I should fix first."
+  },
+  "teamTemplates.crew.agents.argo.hello": {
+    "value": "Hi {{first}}, Argo here. Code, systems and anything technical: call me."
+  },
+  "teamTemplates.crew.agents.vega.role": {
+    "value": "Finance"
+  },
+  "teamTemplates.crew.agents.vega.line": {
+    "value": "Cash, margins, forecasts and collections, explained in plain words."
+  },
+  "teamTemplates.crew.agents.vega.task": {
+    "value": "Help me see how much cash we have for the next three months."
+  },
+  "teamTemplates.crew.agents.vega.hello": {
+    "value": "Hi {{first}}, I'm Vega. I'll keep an eye on the numbers with you."
+  },
+  "teamTemplates.crew.agents.lyra.role": {
+    "value": "Research"
+  },
+  "teamTemplates.crew.agents.lyra.line": {
+    "value": "Researches markets, competitors and customers, with sources and dates."
+  },
+  "teamTemplates.crew.agents.lyra.task": {
+    "value": "Research our three main competitors: what they offer, for whom and at what price."
+  },
+  "teamTemplates.crew.agents.lyra.hello": {
+    "value": "Hi {{first}}, I'm Lyra. Ask me anything you need to find out."
+  },
+  "teamTemplates.crew.agents.orion.role": {
+    "value": "Product"
+  },
+  "teamTemplates.crew.agents.orion.line": {
+    "value": "Decides what to build and why, with evidence, and turns it into a plan."
+  },
+  "teamTemplates.crew.agents.orion.task": {
+    "value": "Help me pick the most important thing to improve in our product this month."
+  },
+  "teamTemplates.crew.agents.orion.hello": {
+    "value": "Hi {{first}}, Orion here. Let's decide together what's worth building."
+  },
+  "teamTemplates.crew.agents.nova.role": {
+    "value": "Marketing"
+  },
+  "teamTemplates.crew.agents.nova.line": {
+    "value": "Positioning, content and campaigns that bring customers, as drafts for your OK."
+  },
+  "teamTemplates.crew.agents.nova.task": {
+    "value": "Write three post ideas that explain what we do to a new customer."
+  },
+  "teamTemplates.crew.agents.nova.hello": {
+    "value": "Hi {{first}}, I'm Nova! Posts, campaigns and how we talk to customers."
+  },
+  "teamTemplates.crew.agents.cosmo.role": {
+    "value": "Support"
+  },
+  "teamTemplates.crew.agents.cosmo.line": {
+    "value": "Answers customers quickly and kindly, and turns repeated questions into help articles."
+  },
+  "teamTemplates.crew.agents.cosmo.task": {
+    "value": "Draft friendly replies to the five questions our customers ask most."
+  },
+  "teamTemplates.crew.agents.cosmo.hello": {
+    "value": "Hi {{first}}, Cosmo here. I'll help you take care of every customer."
   },
   "teamTemplates.life.name": {
     "value": "Life in order"

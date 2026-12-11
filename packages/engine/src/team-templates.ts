@@ -7,12 +7,14 @@ import { type AiStatusDeps, orgHasAi } from "./ai-status";
 import type { AgentAppearance } from "./appearance";
 import { addChannelMember, CHANNEL_NAME_PATTERN } from "./channels";
 import type { ContextDeps } from "./context/summaries";
+import { ConflictError } from "./errors";
 import { publishMessageCreated } from "./events";
 import { firstName } from "./format";
 import { getMessage, insertMessage, messageView } from "./messages";
-import { requirePermission } from "./organizations";
+import { can, getMembership, requirePermission } from "./organizations";
 import { enqueue } from "./outbox";
 import { personLocale } from "./requester";
+import { STANDARD_CREW, STANDARD_CREW_TEMPLATE, standardCrewInput, templateAgents } from "./standard-crew";
 import { billingHold, closedRefusal, orgStanding, TEAM_HELLO_JOB } from "./standing";
 import {
   channelPlaces,
@@ -36,8 +38,11 @@ export const BUSINESS_TEMPLATES = ["agency", "store", "clinic", "software", "sup
  * the person, so they make no channel.
  */
 export const PERSONAL_TEMPLATES = ["life", "health", "studies", "home", "travel", "freelance"] as const;
-/** Every template: either list can be used in either mode, the mode only picks the one the gallery shows. */
-export const TEAM_TEMPLATES = [...BUSINESS_TEMPLATES, ...PERSONAL_TEMPLATES] as const;
+/**
+ * Every template: the standard team (ADR 0314), first in both galleries, then the business and personal ones. Either
+ * list can be used in either mode, the mode only picks the one the gallery shows.
+ */
+export const TEAM_TEMPLATES = [STANDARD_CREW_TEMPLATE, ...BUSINESS_TEMPLATES, ...PERSONAL_TEMPLATES] as const;
 export type TeamTemplateId = (typeof TEAM_TEMPLATES)[number];
 export const isTeamTemplate = (v: unknown): v is TeamTemplateId => TEAM_TEMPLATES.includes(v as TeamTemplateId);
 const isPersonalTemplate = (id: TeamTemplateId) => (PERSONAL_TEMPLATES as readonly string[]).includes(id);
@@ -161,7 +166,9 @@ const MEMBERS: Record<Member, { name: string; look: AgentAppearance; cron: strin
   },
 };
 
-const TEAMS: Record<TeamTemplateId, Member[]> = {
+type MemberTemplateId = Exclude<TeamTemplateId, typeof STANDARD_CREW_TEMPLATE>;
+
+const TEAMS: Record<MemberTemplateId, Member[]> = {
   agency: ["lyra", "tycho", "ida"],
   store: ["ida", "orion", "lyra"],
   clinic: ["nyx", "cosmo", "ida"],
@@ -232,7 +239,7 @@ async function blockedChannels(db: Database, orgId: string, userId: string, loca
  * usable channel name (`financeiro-2` when #financeiro is a private channel this person isn't in). A personal
  * template's agents get no channel: each lives in its DM with the person (ADR 0159).
  */
-function templateInput(id: TeamTemplateId, locale: AppLocale, org: string, taken: Set<string>, blocked: Set<string>) {
+function templateInput(id: MemberTemplateId, locale: AppLocale, org: string, taken: Set<string>, blocked: Set<string>) {
   const t = (key: string, vars: Record<string, string> = {}) => serverText(locale, key, { org, ...vars });
   const members = TEAMS[id];
   const handleOf = (m: Member) => {
@@ -308,15 +315,22 @@ export async function listTeamTemplates(
   const blocked = personal ? new Set<string>() : await blockedChannels(deps.db, orgId, userId, locale);
   // Read only: no card goes anywhere yet.
   const place = { orgId, channelId: "", personId: userId };
-  return Promise.all(
-    (personal ? PERSONAL_TEMPLATES : BUSINESS_TEMPLATES).map(async (id) => ({
-      id,
-      name: serverText(locale, `teamTemplates.${id}.name`),
-      sub: serverText(locale, `teamTemplates.${id}.sub`),
-      description: serverText(locale, `teamTemplates.${id}.desc`),
-      team: await checkTeam(deps, place, templateInput(id, locale, org, taken, blocked), locale),
-    })),
+  const view = (id: TeamTemplateId, team: TeamParams): TeamTemplateView => ({
+    id,
+    name: serverText(locale, `teamTemplates.${id}.name`),
+    sub: serverText(locale, `teamTemplates.${id}.sub`),
+    description: serverText(locale, `teamTemplates.${id}.desc`),
+    team,
+  });
+  // The standard team first, with the members this workspace still lacks; gone once it has them all.
+  const crew = await standardCrewInput(deps.db, orgId, locale);
+  const first = crew ? [view(STANDARD_CREW_TEMPLATE, await checkTeam(deps, place, crew, locale))] : [];
+  const rest = await Promise.all(
+    (personal ? PERSONAL_TEMPLATES : BUSINESS_TEMPLATES).map(async (id) =>
+      view(id, await checkTeam(deps, place, templateInput(id, locale, org, taken, blocked), locale)),
+    ),
   );
+  return [...first, ...rest];
 }
 
 /**
@@ -333,6 +347,11 @@ export async function useTeamTemplate(
   preferred?: string | null,
 ) {
   await requirePermission(deps.db, userId, orgId, "create_agents");
+  if (id === STANDARD_CREW_TEMPLATE) {
+    const made = await addStandardCrew(deps, userId, orgId, preferred);
+    if (!made) throw new ConflictError("The whole standard team is already here", "team_template.crew_complete");
+    return made;
+  }
   const [locale, org, taken, { kepler, dm }] = await Promise.all([
     personLocale(deps.db, userId, preferred),
     orgName(deps.db, orgId),
@@ -348,6 +367,29 @@ export async function useTeamTemplate(
   );
   const made = await createTeamNow(deps, userId, orgId, { kepler, dm }, params);
   return { channelId: dm.id, messageId: made.messageId, state: made.card.state, error: made.card.error ?? null };
+}
+
+/**
+ * The members of the standard team a workspace lacks (ADR 0314), made as the right hand's team card in the person's DM
+ * with it, read as created with Undo, as a template's team is (`createTeamNow`): from the gallery, and for a new
+ * workspace once its onboarding ends (`STANDARD_CREW_JOB`). Only who may create agents; null when there is nothing to
+ * make (the whole team is there) or they may not.
+ */
+export async function addStandardCrew(
+  deps: TeamDeps & { context?: ContextDeps },
+  userId: string,
+  orgId: string,
+  preferred?: string | null,
+) {
+  const membership = await getMembership(deps.db, userId, orgId);
+  if (!membership || !can(membership, "create_agents")) return null;
+  const locale = await personLocale(deps.db, userId, preferred);
+  const input = await standardCrewInput(deps.db, orgId, locale);
+  if (!input) return null;
+  const at = await rightHandDm(deps.db, orgId, userId);
+  const params = await checkTeam(deps, { orgId, channelId: at.dm.id, personId: userId }, input, locale);
+  const made = await createTeamNow(deps, userId, orgId, at, params);
+  return { channelId: at.dm.id, messageId: made.messageId, state: made.card.state, error: made.card.error ?? null };
 }
 
 /**
@@ -440,14 +482,20 @@ export async function sayTeamHello(
       .from(agents)
       .where(and(eq(agents.orgId, orgId), isNull(agents.archivedAt)))
       .orderBy(asc(agents.createdAt));
+    // A first agent or a proposed one that only shares a template agent's handle says nothing.
+    const { crew, untemplated } = await templateAgents(deps.db, orgId);
     const made = rows.flatMap((a) => {
-      const member = a.builtin ? null : memberOf(a.handle);
+      const member = a.builtin ? null : (crew.get(a.id) ?? (untemplated.has(a.id) ? null : memberOf(a.handle)));
       return member ? [{ ...a, member, at: a.createdAt.getTime() }] : [];
     });
-    // A team is made in one transaction, so its agents share a creation time: among them, their template's order.
+    // A team is made in one transaction, so its agents share a creation time: among them, their template's order (the
+    // standard team's own, ADR 0314).
     const rank = (a: (typeof made)[number]) => {
-      const group = made.filter((b) => b.at === a.at).map((b) => b.member);
-      return (Object.values(TEAMS).find((team) => group.every((m) => team.includes(m))) ?? group).indexOf(a.member);
+      if (crew.has(a.id)) return STANDARD_CREW.findIndex((m) => m.key === a.member);
+      const group = made.filter((b) => b.at === a.at).map((b) => b.member as Member);
+      return (Object.values(TEAMS).find((team) => group.every((m) => team.includes(m))) ?? group).indexOf(
+        a.member as Member,
+      );
     };
     const greeters = [
       ...rows.filter((a) => a.builtin === "right_hand"),
@@ -471,8 +519,11 @@ export async function sayTeamHello(
     .select({ handle: agents.handle, builtin: agents.builtin })
     .from(agents)
     .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.archivedAt)));
-  const member = agent && !agent.builtin ? memberOf(agent.handle) : null;
-  if (!agent || (!agent.builtin && !member)) return;
+  // A standard team's member says its own line (ADR 0314), whatever template agent shares its handle.
+  const made = agent && !agent.builtin ? await templateAgents(deps.db, orgId) : null;
+  const crewMember = made?.crew.get(agentId) ?? null;
+  const member = made && !crewMember && !made.untemplated.has(agentId) ? memberOf(agent?.handle ?? "") : null;
+  if (!agent || (!agent.builtin && !member && !crewMember)) return;
   const [said] = await deps.db
     .select({ id: messages.id })
     .from(messages)
@@ -486,14 +537,15 @@ export async function sayTeamHello(
     .limit(1);
   if (said) return;
   // A seat someone already gave it in #general keeps its own auto-reply.
-  const [seated] = member
-    ? await deps.db
-        .select({ agentId: channelMembers.agentId })
-        .from(channelMembers)
-        .where(and(eq(channelMembers.channelId, general.id), eq(channelMembers.agentId, agentId)))
-        .limit(1)
-    : [];
-  if (member && !seated)
+  const [seated] =
+    member || crewMember
+      ? await deps.db
+          .select({ agentId: channelMembers.agentId })
+          .from(channelMembers)
+          .where(and(eq(channelMembers.channelId, general.id), eq(channelMembers.agentId, agentId)))
+          .limit(1)
+      : [];
+  if ((member || crewMember) && !seated)
     await addChannelMember(deps.db, userId, orgId, general.id, { agentId, autoReply: false }, deps);
   const [[person], [computer], locale] = await Promise.all([
     deps.db.select({ name: users.name }).from(users).where(eq(users.id, userId)),
@@ -507,11 +559,15 @@ export async function sayTeamHello(
     how !== "paid" ? "created" : deps.workspaceComputer && computer?.state !== "ready" ? "starting" : "ready";
   const thinks =
     member !== null ||
+    crewMember !== null ||
     !deps.gateway ||
     (await orgHasAi({ db: deps.db, gateway: deps.gateway, machines: deps.machines }, orgId));
-  const body = member
-    ? serverText(locale, `teamTemplates.agents.${member}.hello`, { first: firstName(person?.name ?? "") })
-    : serverText(locale, `teamTemplates.hello.${thinks ? "kepler" : "keplerNoAi"}.${keplerWord}`);
+  const first = firstName(person?.name ?? "");
+  const body = crewMember
+    ? serverText(locale, `teamTemplates.crew.agents.${crewMember}.hello`, { first })
+    : member
+      ? serverText(locale, `teamTemplates.agents.${member}.hello`, { first })
+      : serverText(locale, `teamTemplates.hello.${thinks ? "kepler" : "keplerNoAi"}.${keplerWord}`);
   const message = await insertMessage(deps.db, {
     orgId,
     channelId: general.id,
