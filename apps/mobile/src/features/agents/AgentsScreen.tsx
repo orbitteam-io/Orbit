@@ -76,6 +76,7 @@ import { StatusWord } from "../shared/StatusBadge";
 import { useTabHeader } from "../shared/tabHeader";
 import { channelNameIn, useChannelNames, usePresenceOf } from "../status/hooks";
 import { useTasksToday } from "../task-manager/hooks";
+import { CrewEntry } from "../team/CrewEntry";
 import { useSectorMenu } from "../team/SectorScreen";
 import { TeamEntry } from "../team/TeamEntry";
 import { AgentsBulkStrip, PickingContext, PickMark, usePickable, usePicking } from "./AgentsBulk";
@@ -100,8 +101,8 @@ const TASKS_POLL_MS = 15_000;
  * something seen many times a day (animate-expo's gate).
  */
 const STATE_IN = FadeIn.duration(140);
-/** On the first load the two fixed rows on top arrive first, then the agents in the order they show. */
-const LEAD_ROWS = 2;
+/** On the first load the fixed rows on top arrive first, then the agents in the order they show. */
+const LEAD_ROWS = 3;
 /** Back from a routine: the body comes back into its sky's frame. */
 const FACE_IN = FadeIn.duration(280).easing(Easing.bezier(0.23, 1, 0.32, 1));
 
@@ -360,6 +361,12 @@ function AgentsList() {
       {total > 0 && !isPersonal(org) ? (
         <LandRow land={load.landing} index={1}>
           <TeamEntry divider={showsManager} />
+        </LandRow>
+      ) : null}
+      {/* The standard team while some of it is missing (ADR 0314), for who may make agents. */}
+      {total > 0 && creates && !picked ? (
+        <LandRow land={load.landing} index={2}>
+          <CrewEntry divider={showsManager || !isPersonal(org)} />
         </LandRow>
       ) : null}
       <PickingContext.Provider value={picking}>

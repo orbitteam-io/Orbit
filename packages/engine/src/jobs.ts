@@ -140,13 +140,13 @@ import { activateDeliveredSecret, discardClosedSecret } from "./secrets";
 import { describeSkill, SKILL_DESCRIBE_JOB } from "./skill-library";
 import { runSkillUpdates, SKILL_UPDATES_JOB } from "./skill-updates";
 import type { SkillDeps } from "./skills";
-import { FIRST_DELIVERY_JOB, TEAM_HELLO_JOB } from "./standing";
+import { FIRST_DELIVERY_JOB, STANDARD_CREW_JOB, TEAM_HELLO_JOB } from "./standing";
 import { ROUTE_RELEASED_JOB } from "./steering";
 import { purgeOrgFiles, purgeUserFiles, runMigration, type StorageDeps } from "./storage";
 import { postStretchCard, STRETCH_JOB, type StretchHold } from "./stretch";
 import { forgetReplyWords } from "./support-requests";
 import { fallBack, queueSurfaceDelivery, SURFACE_FALLBACK_JOB } from "./surfaces/deliveries";
-import { sayTeamHello } from "./team-templates";
+import { addStandardCrew, sayTeamHello } from "./team-templates";
 import { postTeamWeek, TEAM_DAY_JOB, TEAM_WEEK_JOB } from "./team-week";
 import { isOrbitCloud } from "./telemetry";
 import { assessThread } from "./thread-assess";
@@ -1131,6 +1131,11 @@ export function createJobHandlers(deps: JobDeps): JobHandlers {
     // The team says hi in #general once it can work (ADR 0162).
     [TEAM_HELLO_JOB]: async (job) => {
       await sayTeamHello(deps, orgOf(job), job.payload);
+    },
+    // The standard team joins a new workspace once its onboarding ends (ADR 0314).
+    [STANDARD_CREW_JOB]: async (job) => {
+      if (typeof job.payload.userId !== "string") return;
+      await addStandardCrew(deps, job.payload.userId, orgOf(job));
     },
     // The first deliveries that can fire now (ADR 0264 addendum): the plan, the AI and the computer all there.
     [FIRST_DELIVERY_JOB]: async (job) => {

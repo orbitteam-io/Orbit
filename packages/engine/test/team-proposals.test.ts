@@ -487,11 +487,11 @@ describe("the team card", () => {
 });
 
 describe("team templates", () => {
-  test("six, in the person's language, each a team its card would propose", async () => {
+  test("the standard team, then six, in the person's language, each a team its card would propose", async () => {
     f = await setup({ rightHand: true });
     const list = await listTeamTemplates({ db: f.db }, f.owner.id, f.org.id, "pt-BR");
-    expect(list.map((t) => t.id)).toEqual([...BUSINESS_TEMPLATES]);
-    expect(TEAM_TEMPLATES).toEqual([...BUSINESS_TEMPLATES, ...PERSONAL_TEMPLATES]);
+    expect(list.map((t) => t.id)).toEqual(["crew", ...BUSINESS_TEMPLATES]);
+    expect(TEAM_TEMPLATES).toEqual(["crew", ...BUSINESS_TEMPLATES, ...PERSONAL_TEMPLATES]);
     const software = list.find((t) => t.id === "software");
     expect(software?.name).toBe("Software e apps");
     expect(software?.team.agents.map((a) => [a.name, a.channel])).toEqual([
@@ -529,7 +529,7 @@ describe("team templates", () => {
     f = await setup({ rightHand: true });
     await updateOrgSettings(f.db, f.owner.id, f.org.id, { mode: "personal" });
     const list = await listTeamTemplates({ db: f.db }, f.owner.id, f.org.id, "pt-BR");
-    expect(list.map((t) => t.id)).toEqual([...PERSONAL_TEMPLATES]);
+    expect(list.map((t) => t.id)).toEqual(["crew", ...PERSONAL_TEMPLATES]);
     const life = list.find((t) => t.id === "life");
     expect(life?.name).toBe("Vida em ordem");
     expect(life?.team.agents.map((a) => [a.name, a.channel])).toEqual([
@@ -538,7 +538,9 @@ describe("team templates", () => {
     ]);
     for (const t of list) {
       expect(t.team.newChannels).toEqual([]);
-      expect(t.team.agents.every((a) => a.channel === "" && a.routines.length === 1)).toBe(true);
+      // The standard team (ADR 0314) starts with no routine: nothing spends the person's AI until they ask.
+      const routines = t.id === "crew" ? 0 : 1;
+      expect(t.team.agents.every((a) => a.channel === "" && a.routines.length === routines)).toBe(true);
       // The weekly check reports on a team's work: not one person's agents.
       expect(t.team.weekly).toBeNull();
     }

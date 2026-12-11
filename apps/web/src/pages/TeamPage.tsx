@@ -19,6 +19,7 @@ import { AgentAvatar } from "@/components/AgentAvatar";
 import { DeleteAgentDialog } from "@/components/DeleteAgentDialog";
 import { ErrorState, LoadingCards } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
+import { CrewOffer } from "@/components/team/CrewOffer";
 import { TeamChart } from "@/components/team/TeamChart";
 import { TeamConstellation } from "@/components/team/TeamConstellation";
 import { TeamList } from "@/components/team/TeamList";
@@ -114,6 +115,8 @@ export function TeamPage() {
           options={VIEWS.map((v) => ({ value: v, label: t(`team.view.${v}`) }))}
         />
       </PageHeader>
+      {/* The standard team for a workspace that lacks some of it (ADR 0314): only who may make agents. */}
+      {maker && view !== "usage" && data && <CrewOffer />}
       {view !== "usage" &&
         (team.isLoading || (data && agents.length > 0 && !lookupFailed && lookups.some((q) => q.isPending))) && (
           <LoadingCards count={2} />

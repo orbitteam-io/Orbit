@@ -85,7 +85,7 @@ describe("the agent the work step makes (areaAgentInput)", () => {
     const input = areaAgentInput(pt, "support", "Acme");
     expect(input).toEqual({
       area: "support",
-      name: "Vega",
+      name: "Cosmo",
       role: "Atendimento",
       instructions: pt("onboarding.areas.list.support.instructions"),
       appearance: FIRST_AREAS.support.look,
