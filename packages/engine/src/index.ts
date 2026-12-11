@@ -387,6 +387,7 @@ export * from "./speech-local";
 export * from "./speech-settings";
 export * from "./speed-report";
 export * from "./stage-breakdown";
+export * from "./standard-crew";
 export * from "./standing";
 export * from "./starter-channels";
 export * from "./storage";

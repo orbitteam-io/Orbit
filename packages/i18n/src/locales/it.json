@@ -2953,6 +2953,13 @@
     "restore": "Ripristina",
     "restoreAction": "Ripristina {{name}}",
     "restored": "{{name}} è di nuovo nel team.",
+    "crewOffer": {
+      "title": "Ecco il team standard",
+      "body": "Esperti accanto a Kepler, uno per area: {{names}}. Ognuno lavora come i migliori del suo campo e chiede prima di agire. I tuoi agenti restano come sono.",
+      "add": "Aggiungi il team standard",
+      "dismiss": "Non ora",
+      "added": "Il team standard è arrivato. Saluta nella chat con Kepler."
+    },
     "emptyTitle": "Crea il tuo team di agenti",
     "empty": "Ogni agente ha un ruolo e lavora insieme alle persone, negli stessi canali.",
     "emptyViewerTitle": "Il tuo team di agenti compare qui",
@@ -23919,6 +23926,52 @@
   "teamTemplates": {
     "lead": "Un team per {{org}}, ogni agente nel suo canale. Puoi modificarlo prima di crearlo.",
     "leadPersonal": "I tuoi agenti, ognuno parla con te nella sua chat. Puoi modificarli prima di crearli.",
+    "crew": {
+      "name": "Team standard",
+      "sub": "Sei esperti, uno per area",
+      "desc": "Ingegneria, finanza, ricerca, prodotto, marketing e supporto: ogni agente lavora come i migliori del suo campo e chiede prima di agire.",
+      "lead": "Sei esperti per {{org}}, uno per area, accanto a Kepler. Ognuno risponde nella sua chat.",
+      "leadPersonal": "Sei esperti per te, uno per area, accanto a Kepler. Ognuno risponde nella sua chat.",
+      "approvals": "Leggere, cercare e scrivere bozze non richiede approvazione. Ciò che esce dal workspace, costa denaro o non si può annullare aspetta il tuo sì.",
+      "agents": {
+        "argo": {
+          "role": "Ingegneria",
+          "line": "Crea e corregge software, revisiona il codice e tiene i sistemi in funzione.",
+          "task": "Guarda la nostra configurazione e dimmi i tre rischi tecnici da risolvere per primi.",
+          "hello": "Ciao {{first}}, sono Argo. Codice, sistemi e tutto ciò che è tecnico: chiamami."
+        },
+        "vega": {
+          "role": "Finanza",
+          "line": "Cassa, margini, previsioni e solleciti, spiegati in parole semplici.",
+          "task": "Aiutami a capire quanti soldi abbiamo per i prossimi tre mesi.",
+          "hello": "Ciao {{first}}, sono Vega. Terrò d'occhio i numeri insieme a te."
+        },
+        "lyra": {
+          "role": "Ricerca",
+          "line": "Studia mercati, concorrenti e clienti, con fonti e date.",
+          "task": "Studia i nostri tre principali concorrenti: cosa offrono, a chi e a che prezzo.",
+          "hello": "Ciao {{first}}, sono Lyra. Chiedimi tutto ciò che devi scoprire."
+        },
+        "orion": {
+          "role": "Prodotto",
+          "line": "Decide cosa costruire e perché, con prove, e lo trasforma in un piano.",
+          "task": "Aiutami a scegliere la cosa più importante da migliorare nel nostro prodotto questo mese.",
+          "hello": "Ciao {{first}}, sono Orion. Decidiamo insieme cosa vale la pena costruire."
+        },
+        "nova": {
+          "role": "Marketing",
+          "line": "Posizionamento, contenuti e campagne che portano clienti, come bozze per la tua approvazione.",
+          "task": "Scrivi tre idee di post che spieghino cosa facciamo a un nuovo cliente.",
+          "hello": "Ciao {{first}}, sono Nova! Post, campagne e come parliamo ai clienti."
+        },
+        "cosmo": {
+          "role": "Supporto",
+          "line": "Risponde ai clienti con rapidità e gentilezza, e trasforma le domande ripetute in articoli di aiuto.",
+          "task": "Scrivi risposte gentili alle cinque domande che i nostri clienti fanno più spesso.",
+          "hello": "Ciao {{first}}, sono Cosmo. Ti aiuterò a prenderti cura di ogni cliente."
+        }
+      }
+    },
     "life": {
       "name": "Vita in ordine",
       "sub": "Agenda, promemoria e bollette",

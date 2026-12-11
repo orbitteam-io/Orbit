@@ -75,6 +75,7 @@ import {
   openOrg,
   readRefusal,
   refusesNewWorkspace,
+  STANDARD_CREW_JOB,
   STANDING_COLUMNS,
   type WorkspaceStanding,
   waitsForPlan,
@@ -434,7 +435,20 @@ export async function saveOnboarding(
   if (membership.role !== "owner") throw new ForbiddenError("Only the workspace's owner sets it up");
   const open = and(eq(organizations.id, orgId), isNull(organizations.onboardedAt));
   if (input.finished) {
-    await db.update(organizations).set({ onboardingStep: "done", onboardedAt: new Date() }).where(open);
+    const [ended] = await db
+      .update(organizations)
+      .set({ onboardingStep: "done", onboardedAt: new Date() })
+      .where(open)
+      .returning({ id: organizations.id });
+    // The onboarding ended just now: the standard team joins the first agent (ADR 0314), once.
+    if (ended)
+      await enqueue(db, {
+        orgId,
+        kind: STANDARD_CREW_JOB,
+        payload: { userId },
+        dedupeKey: `${STANDARD_CREW_JOB}:${orgId}`,
+        maxAttempts: 3,
+      });
   } else if (input.step) {
     // The steps before it, in the statement itself: two tabs saving at once never take it back.
     const before = ONBOARDING_STEPS.slice(0, ONBOARDING_STEPS.indexOf(input.step));

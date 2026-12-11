@@ -156,7 +156,7 @@ const proposal = (): FirstAgents => ({
   id: "fa-1",
   about: "A Acme vende assinaturas para clínicas e cobra todo mês.",
   source: "mcp",
-  options: [option("Cosmo", "Cobrança", "amber"), option("Nyx", "Agenda", "teal")],
+  options: [option("Castor", "Cobrança", "amber"), option("Nyx", "Agenda", "teal")],
   picked: null,
   agentId: null,
   createdAt: new Date().toISOString(),
@@ -564,7 +564,7 @@ describe("the work its first agent does (ADR 0264)", () => {
         ORG_ID,
         {
           area: "support",
-          name: "Vega",
+          name: "Cosmo",
           role: "Atendimento",
           instructions: expect.stringContaining("Você cuida do atendimento"),
           appearance: FIRST_AREAS.support.look,
@@ -574,26 +574,26 @@ describe("the work its first agent does (ADR 0264)", () => {
         },
       ],
     ]);
-    expect(heading()).toBe("Vega, do atendimento");
-    const ida = state.agents.find((a) => a.name === "Vega")?.id;
+    expect(heading()).toBe("Cosmo, do atendimento");
+    const ida = state.agents.find((a) => a.name === "Cosmo")?.id;
 
-    // Back: the work again, and another one takes Vega's place, her first delivery not gone yet.
+    // Back: the work again, and another one takes Cosmo's place, his first delivery not gone yet.
     await click(button("Voltar"), 8);
     expect(heading()).toBe(AREAS);
     await click(area("Financeiro"), 20);
     expect(calls(state, "firstAgents.start")[1]?.args[1]).toMatchObject({
       area: "finance",
-      name: "Cosmo",
+      name: "Vega",
       replace: ida,
     });
-    expect(state.agents.some((a) => a.name === "Vega")).toBe(false);
-    expect(heading()).toBe("Cosmo, do financeiro");
+    expect(state.agents.some((a) => a.name === "Cosmo")).toBe(false);
+    expect(heading()).toBe("Vega, do financeiro");
 
     // The same work again: the agent made for it stays.
     await click(button("Voltar"), 8);
     await click(area("Financeiro"), 12);
     expect(calls(state, "firstAgents.start")).toHaveLength(2);
-    expect(heading()).toBe("Cosmo, do financeiro");
+    expect(heading()).toBe("Vega, do financeiro");
   });
 
   test("the footer says the workspace's name and zone; Trocar saves both, and an empty name can't", async () => {
@@ -685,7 +685,7 @@ describe("the work its first agent does (ADR 0264)", () => {
     // The top option, the task it found repeated most.
     expect(calls(state, "firstAgents.pick").map((c) => c.args)).toEqual([[ORG_ID, "fa-1", 0]]);
     expect(screen().queryByRole("dialog")).toBeNull();
-    expect(heading()).toBe("Cosmo");
+    expect(heading()).toBe("Castor");
     expect(eyebrow()).toBe("Passo 3 de 4 · O seu primeiro agente");
     expect(lead()).toBe("Cobrança: toda segunda, 8:00, lista o que atrasou");
     // Asked of the AI: nothing has to be connected first.
@@ -698,10 +698,10 @@ describe("the work its first agent does (ADR 0264)", () => {
   test("one first agent: one asked of the AI takes the place of the work's agent, and asked again, that one's", async () => {
     const state = settingUp({ area: "support" });
     const r = await open(state);
-    expect(heading()).toBe("Vega, do atendimento");
+    expect(heading()).toBe("Cosmo, do atendimento");
     /** The person's own agents, the right hand aside. */
     const firsts = () => state.agents.filter((a) => a.builtin !== "right_hand").map((a) => a.name);
-    expect(firsts()).toEqual(["Vega"]);
+    expect(firsts()).toEqual(["Cosmo"]);
     /** Back on the work step, Ask your AI, an AI picked, and its proposal `id` arriving. */
     const askAgain = async (id: string) => {
       await click(button("Voltar"), 8);
@@ -713,14 +713,14 @@ describe("the work its first agent does (ADR 0264)", () => {
     };
     await askAgain("fa-1");
     expect(calls(state, "firstAgents.pick").map((c) => c.args)).toEqual([[ORG_ID, "fa-1", 0, agentIdOf("support")]]);
-    expect(firsts()).toEqual(["Cosmo"]);
-    expect(heading()).toBe("Cosmo");
-    const cosmo = state.agents.find((a) => a.name === "Cosmo")?.id;
+    expect(firsts()).toEqual(["Castor"]);
+    expect(heading()).toBe("Castor");
+    const castor = state.agents.find((a) => a.name === "Castor")?.id;
     await askAgain("fa-2");
-    expect(calls(state, "firstAgents.pick").at(-1)?.args).toEqual([ORG_ID, "fa-2", 0, cosmo]);
-    expect(firsts()).toEqual(["Cosmo"]);
-    expect(state.agents.some((a) => a.id === cosmo)).toBe(false);
-    expect(heading()).toBe("Cosmo");
+    expect(calls(state, "firstAgents.pick").at(-1)?.args).toEqual([ORG_ID, "fa-2", 0, castor]);
+    expect(firsts()).toEqual(["Castor"]);
+    expect(state.agents.some((a) => a.id === castor)).toBe(false);
+    expect(heading()).toBe("Castor");
   });
 
   test("an app picked there: the import over the step, open on that app; Another app, on the import's own list", async () => {
@@ -816,7 +816,7 @@ describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
   test("an app's agents brought over the work step: the one it brought becomes the first agent, in the work's agent's place", async () => {
     const state = settingUp({ area: "support" });
     await open(state);
-    expect(heading()).toBe("Vega, do atendimento");
+    expect(heading()).toBe("Cosmo, do atendimento");
     await click(button("Voltar"), 8);
     await click(button("Pedir à sua IA"), 8);
     await click(within(screen().getByRole("dialog")).getByRole("button", { name: "OpenMausBot" }), 16);
@@ -877,7 +877,7 @@ describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
     const applied = calls(state, "imports.apply").filter((c) => !(c.args[1] as { dryRun: boolean }).dryRun);
     expect(applied).toHaveLength(1);
     await settle(24);
-    // The import closes by itself; its agent is the first agent, in Vega's place, with nothing left for later.
+    // The import closes by itself; its agent is the first agent, in Cosmo's place, with nothing left for later.
     const newsy = state.agents.find((a) => a.name === "Newsy")?.id;
     expect(calls(state, "firstAgents.adopt").map((c) => c.args)).toEqual([
       [ORG_ID, { agentId: newsy, replace: agentIdOf("support"), rest: null }],
@@ -953,7 +953,7 @@ describe("one first agent, whatever way in (ADR 0264 addendum)", () => {
     await renderApp("/onboarding", { api });
     await settle(14);
     await click(area("Atendimento"), 24);
-    expect(heading()).toBe("Cosmo, do financeiro");
+    expect(heading()).toBe("Vega, do financeiro");
     expect(document.querySelector(".ac-toasts")?.textContent ?? "").toBe("");
   });
 
@@ -990,7 +990,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     plans(PLANS);
     const state = settingUp({ held: true, area: "support" });
     await open(state);
-    expect(heading()).toBe("Vega, do atendimento");
+    expect(heading()).toBe("Cosmo, do atendimento");
     expect(eyebrow()).toBe("Passo 3 de 5 · O seu primeiro agente");
     expect(lead()).toBe(
       "Responde e-mails e chamados de clientes, com um rascunho pronto em cada um. Nada sai sem o seu ok.",
@@ -1008,7 +1008,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     // Continue with nothing connected: on to the plan.
     await click(button(/^Continuar/), 20);
     expect(calls(state, "orgs.saveOnboarding")[0]?.args).toEqual([ORG_ID, { step: "agents" }]);
-    expect(heading()).toBe("O time da Acme começa com a Vega");
+    expect(heading()).toBe("O time da Acme começa com o Cosmo");
   });
 
   test("work that starts with no app: Continue at once, in her own words", async () => {
@@ -1033,11 +1033,11 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     };
     await renderApp("/onboarding?connected=stripe&outcome=connected", { api });
     await settle(20);
-    expect(heading()).toBe("Cosmo, do financeiro");
+    expect(heading()).toBe("Vega, do financeiro");
     // The connect flow reopens on its confirmation, with the routine the app brings, for this agent.
     const flow = screen().getAllByRole("dialog").at(-1) as HTMLElement;
     expect(within(flow).getByText("Pagamentos com problema")).toBeTruthy();
-    expect(within(flow).getByRole("combobox", { name: "Quem faz" }).textContent).toContain("Cosmo");
+    expect(within(flow).getByRole("combobox", { name: "Quem faz" }).textContent).toContain("Vega");
     await click(within(flow).getByRole("button", { name: "Pronto" }), 16);
     const made = (await api.routines.list(ORG_ID)).filter((x) => x.name === "Pagamentos com problema");
     expect(made.map((x) => x.agentId)).toEqual([agentIdOf("finance")]);
@@ -1066,7 +1066,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     if (made.status !== "connected") throw new Error("the fake server didn't connect");
     await renderApp(`/onboarding?connected=custom:${made.server.id}&outcome=connected`, { api });
     await settle(20);
-    expect(heading()).toBe("Cosmo, do financeiro");
+    expect(heading()).toBe("Vega, do financeiro");
     // The connect flow reopens on that server's confirmation.
     expect(screen().getByRole("dialog", { name: "Stripe conectado" })).toBeTruthy();
     // Its row says Connected, as for a catalog connection.
@@ -1093,7 +1093,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     expect(left).toEqual(["https://composio.example/connect/gmail"]);
     cleanup();
 
-    // Back from Google: the flow reopens on what the mailbox does, then who may use it, Vega writing.
+    // Back from Google: the flow reopens on what the mailbox does, then who may use it, Cosmo writing.
     mail.accounts = [
       {
         id: "mail-1",
@@ -1117,7 +1117,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
     await settle(20);
     expect(screen().getByRole("dialog", { name: "O que atende@acme.com.br faz" })).toBeTruthy();
     await click(within(flow()).getByRole("button", { name: "Continuar" }), 8);
-    const ida = within(flow()).getByRole("radiogroup", { name: "Nível de Vega" });
+    const ida = within(flow()).getByRole("radiogroup", { name: "Nível de Cosmo" });
     expect(within(ida).getByRole("radio", { checked: true }).textContent).toBe("Operar");
     const kepler = within(flow()).getByRole("radiogroup", { name: "Nível de Kepler" });
     expect(within(kepler).getByRole("radio", { checked: true }).textContent).toBe("Sem acesso");
@@ -1157,7 +1157,7 @@ describe("meeting the first agent and connecting its apps (ADR 0264, ADR 0242)",
 
   test("a server that can't connect Gmail at all: no Gmail row to click", async () => {
     await open(settingUp({ area: "support" }), "/onboarding", 14, { composio: false, imap: false, presets: [] });
-    expect(heading()).toBe("Vega, do atendimento");
+    expect(heading()).toBe("Cosmo, do atendimento");
     expect(appRows()).toEqual([]);
   });
 
@@ -1239,13 +1239,13 @@ describe("Search apps on the agent step: the app's picker over the catalog", () 
 
   test("Connect on an app there: the picker closes, the app lands on the list and its connect flow opens", async () => {
     await open(settingUp({ area: "support" }));
-    expect(heading()).toBe("Vega, do atendimento");
+    expect(heading()).toBe("Cosmo, do atendimento");
     expect(findMarkApps()).toEqual(["notion", "github", "stripe"]);
     await click(findApps(), 6);
-    const picker = screen().getByRole("dialog", { name: "Apps da Vega" });
+    const picker = screen().getByRole("dialog", { name: "Apps do Cosmo" });
     expect(picker.textContent).toContain("Um app conectado entra na lista na hora.");
     await click(within(pickerRow(picker, "Notion")).getByRole("button", { name: "Conectar" }), 10);
-    expect(screen().queryByRole("dialog", { name: "Apps da Vega" })).toBeNull();
+    expect(screen().queryByRole("dialog", { name: "Apps do Cosmo" })).toBeNull();
     expect(screen().getByRole("dialog", { name: "Conectar Notion" })).toBeTruthy();
     expect(appRows().map((a) => a.name)).toEqual(["Gmail", "Notion"]);
     // Listed now: no longer among the marks on Search apps, another app's in its place.
@@ -1257,7 +1257,7 @@ describe("Search apps on the agent step: the app's picker over the catalog", () 
     state.connections = [connection("github", "acme")];
     await open(state);
     await click(findApps(), 6);
-    const picker = screen().getByRole("dialog", { name: "Apps da Vega" });
+    const picker = screen().getByRole("dialog", { name: "Apps do Cosmo" });
     const connected = within(picker).getByRole("region", { name: "Conectados" });
     await click(within(pickerRow(connected, "GitHub")).getByRole("button", { name: "Usar" }), 6);
     // Said in the picker, which stays open for more.
@@ -1295,10 +1295,10 @@ describe("the plan (Orbit Cloud, ADR 0079)", () => {
     plans(PLANS);
     const state = settingUp({ held: true, step: "agents", area: "support" });
     await open(state);
-    expect(heading()).toBe("O time da Acme começa com a Vega");
+    expect(heading()).toBe("O time da Acme começa com o Cosmo");
     expect(eyebrow()).toBe("Passo 4 de 5");
     // One line: what it delivers today (the plan's own line says agents have no limit).
-    expect(lead()).toBe("Hoje ela já entrega os e-mails que pedem resposta.");
+    expect(lead()).toBe("Hoje ele já entrega os e-mails que pedem resposta.");
     // On the band: four empty places around the agent; no words on the sky.
     expect(box().querySelectorAll(".onb-pass .onb-place")).toHaveLength(4);
     expect(box().querySelector(".onb-pass")?.textContent).toBe("");
@@ -1322,7 +1322,7 @@ describe("the plan (Orbit Cloud, ADR 0079)", () => {
   test("a personal workspace's: its agents begin with the one made, the plan for one person", async () => {
     plans(PLANS);
     await open(settingUp({ held: true, step: "agents", personal: true, area: "life" }));
-    expect(heading()).toBe("Os seus agentes começam com a Nova");
+    expect(heading()).toBe("Os seus agentes começam com a Celeste");
     expect(box().querySelector(".onb-offer__name")?.textContent).toContain("Plano Pessoal");
     expect(box().querySelector(".onb-offer__fine")?.textContent).toBe(
       "Quantos agentes você precisar, só para você. Cancele em um clique.",
@@ -1336,8 +1336,8 @@ describe("the plan (Orbit Cloud, ADR 0079)", () => {
     // An agent brought from another app: its first delivery has no work of the list.
     if (state.firstDelivery) state.firstDelivery.area = null;
     await open(state);
-    expect(heading()).toBe("O time da Acme começa com a Vega");
-    expect(lead()).toBe("Hoje ela já começa a primeira entrega.");
+    expect(heading()).toBe("O time da Acme começa com o Cosmo");
+    expect(lead()).toBe("Hoje ele já começa a primeira entrega.");
     expect(box().querySelector(".onb-offer__name")?.textContent).toContain("Um plano do Orbit");
     expect(box().querySelector(".onb-offer__fine")?.textContent).toBe(
       "Quantos agentes você precisar. Cancele em um clique.",
@@ -1353,14 +1353,14 @@ describe("the plan (Orbit Cloud, ADR 0079)", () => {
     await click(button("Agora não"), 6);
     const ask = screen().getByRole("dialog", { name: "Continuar sem um plano?" });
     expect(ask.textContent).toContain(
-      "Sem um plano, a Vega não começa a trabalhar e a primeira entrega fica esperando. Dá para assinar depois, no workspace.",
+      "Sem um plano, o Cosmo não começa a trabalhar e a primeira entrega fica esperando. Dá para assinar depois, no workspace.",
     );
     expect(within(ask).getByRole("button", { name: "Continuar sem plano" })).toBeTruthy();
     // Closed: the plan step as it was, nothing left for later.
     await act(async () => fireEvent.keyDown(ask, { key: "Escape" }));
     await settle(4);
     expect(screen().queryByRole("dialog")).toBeNull();
-    expect(heading()).toBe("O time da Acme começa com a Vega");
+    expect(heading()).toBe("O time da Acme começa com o Cosmo");
     expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([[ORG_ID, { step: "computer" }]]);
     // Asked again, its primary is the step's own Subscribe: the plan's Checkout.
     await click(button("Agora não"), 6);
@@ -1371,7 +1371,7 @@ describe("the plan (Orbit Cloud, ADR 0079)", () => {
       6,
     );
     expect(calls(state, "orgs.billingLink").map((c) => c.args)).toEqual([[ORG_ID, "onboarding", "team"]]);
-    expect(heading()).toBe("O time da Acme começa com a Vega");
+    expect(heading()).toBe("O time da Acme começa com o Cosmo");
   });
 
   test("Continue without a plan: the photo, its plan still to sign and the first delivery waiting; its button opens the right hand's DM on the welcome wizard alone", async () => {
@@ -1388,11 +1388,11 @@ describe("the plan (Orbit Cloud, ADR 0079)", () => {
     expect(router.state.location.pathname).toBe("/onboarding");
     // No AI step without a plan: the photo, the plan still waiting.
     expect(heading()).toBe(TEAM_PHOTO);
-    expect(lead()).toBe("Você e a Vega, a primeira do time. A partir de hoje, trabalhando juntos.");
+    expect(lead()).toBe("Você e o Cosmo, o primeiro do time. A partir de hoje, trabalhando juntos.");
     expect(photoRows()).toEqual([
       { text: "1Assinar o plano Equipe", done: false, working: false },
       { text: "IA conectada (concluído)", done: true, working: false },
-      { text: "3A primeira entrega da Vega", done: false, working: false },
+      { text: "3A primeira entrega do Cosmo", done: false, working: false },
     ]);
     // Waiting for the plan even though the agents think.
     expect(box().querySelector(".onb-next__delivery")?.hasAttribute("data-waiting")).toBe(true);
@@ -1437,7 +1437,7 @@ describe("the plan left for later, after a reload", () => {
 });
 
 describe("back from Checkout: the AI the person already pays for", () => {
-  /** Acme with Vega, its plan step shown before Checkout ("computer"), back with `?paid=1`. */
+  /** Acme with Cosmo, its plan step shown before Checkout ("computer"), back with `?paid=1`. */
   const paidReturn = async (opts: { lifted: boolean }) => {
     const state = noAiYet(
       settingUp({ held: !opts.lifted, billing: true, step: opts.lifted ? "computer" : "agents", area: "support" }),
@@ -1450,7 +1450,7 @@ describe("back from Checkout: the AI the person already pays for", () => {
   test("the payment received until the hold lifts, then the AI step with the plan named over it", async () => {
     const { state, router } = await paidReturn({ lifted: false });
     expect(router.state.location.pathname).toBe("/onboarding");
-    expect(heading()).toBe("O time da Acme começa com a Vega");
+    expect(heading()).toBe("O time da Acme começa com o Cosmo");
     // The billing service lifts the hold on its next pass: until then, the payment as received, no button.
     expect(box().querySelector(".ac-dialog__foot-note [role='status']")?.textContent).toContain("Pagamento recebido");
     expect(screen().queryByRole("button", { name: /^Assinar o plano/ })).toBeNull();
@@ -1460,7 +1460,7 @@ describe("back from Checkout: the AI the person already pays for", () => {
     expect(heading()).toBe(AI);
     expect(eyebrow()).toBe("Passo 5 de 5 · Plano Equipe ativo");
     expect(lead()).toBe(
-      "A Vega pensa com ela, sem custo a mais aqui. Assim que conectar, ela começa a primeira entrega.",
+      "O Cosmo pensa com ela, sem custo a mais aqui. Assim que conectar, ele começa a primeira entrega.",
     );
     // The choices as flat rows.
     const choices = box().querySelector(".arrival-opts.ac-optlinks--flat") as HTMLElement;
@@ -1481,7 +1481,7 @@ describe("back from Checkout: the AI the person already pays for", () => {
     await click(button("Conectar depois"), 6);
     const ask = screen().getByRole("dialog", { name: "Continuar sem uma IA?" });
     expect(ask.textContent).toContain(
-      "Sem uma IA, a Vega não faz a primeira entrega e não responde. Ela fica esperando até você conectar uma.",
+      "Sem uma IA, o Cosmo não faz a primeira entrega e não responde. Ele fica esperando até você conectar uma.",
     );
     await click(within(ask).getByRole("button", { name: "Conectar agora" }), 6);
     expect(screen().queryByRole("dialog")).toBeNull();
@@ -1614,7 +1614,7 @@ describe("the team's photo, the onboarding's end", () => {
     const { router, landed } = await open(state, "/onboarding", 18);
     expect(heading()).toBe(TEAM_PHOTO);
     expect(eyebrow()).toMatch(/^Time da Acme · desde /);
-    expect(lead()).toBe("Você e a Vega, a primeira do time. A partir de hoje, trabalhando juntos, de dia e de noite.");
+    expect(lead()).toBe("Você e o Cosmo, o primeiro do time. A partir de hoje, trabalhando juntos, de dia e de noite.");
     expect(box().querySelector(".onb-photo__say")?.textContent).toBe("Oi, Walter. A gente começa hoje.");
     // Only the person and the agent on the photo: never the right hand.
     expect(box().querySelectorAll(".onb-photo .team-scene__agent")).toHaveLength(2);
@@ -1623,7 +1623,7 @@ describe("the team's photo, the onboarding's end", () => {
       { text: "Plano Equipe ativo (concluído)", done: true, working: false },
       { text: "IA conectada (concluído)", done: true, working: false },
       {
-        text: "A Vega está lendo os seus e-mailsA primeira entrega chega em alguns minutos.",
+        text: "O Cosmo está lendo os seus e-mailsA primeira entrega chega em alguns minutos.",
         done: false,
         working: true,
       },
@@ -1642,7 +1642,7 @@ describe("the team's photo, the onboarding's end", () => {
     expect(photoRows()).toEqual([
       { text: "Plano Equipe ativo (concluído)", done: true, working: false },
       { text: "2Conectar a IA", done: false, working: false },
-      { text: "3A primeira entrega da Vega", done: false, working: false },
+      { text: "3A primeira entrega do Cosmo", done: false, working: false },
     ]);
     expect(box().querySelector(".onb-next__delivery")?.hasAttribute("data-waiting")).toBe(true);
   });
@@ -1651,14 +1651,18 @@ describe("the team's photo, the onboarding's end", () => {
     await open(settingUp({ step: "ai", area: "support" }), "/onboarding", 18);
     expect(photoRows().map((r) => r.text)).toEqual([
       "IA conectada (concluído)",
-      "A Vega está lendo os seus e-mailsA primeira entrega chega em alguns minutos.",
+      "O Cosmo está lendo os seus e-mailsA primeira entrega chega em alguns minutos.",
     ]);
     cleanup();
     await open(settingUp({ step: "ai", personal: true, area: "life" }), "/onboarding", 18);
     expect(heading()).toBe("Boas-vindas ao seu time");
     expect(eyebrow()).toMatch(/^Seus agentes · desde /);
-    expect(lead()).toBe("Você e a Nova, a primeira dos seus agentes. A partir de hoje, cuidando dos seus dias juntas.");
-    expect(photoRows().at(-1)?.text).toBe("A Nova está montando o seu diaA primeira entrega chega em alguns minutos.");
+    expect(lead()).toBe(
+      "Você e a Celeste, a primeira dos seus agentes. A partir de hoje, cuidando dos seus dias juntas.",
+    );
+    expect(photoRows().at(-1)?.text).toBe(
+      "A Celeste está montando o seu diaA primeira entrega chega em alguns minutos.",
+    );
     expect(footNote()).toBe("Baixar a foto do seu time");
   });
 
@@ -1700,10 +1704,10 @@ describe("a workspace being set up resumes from its data", () => {
   test("at the work, at its agent, at the plan, at the AI until it's answered, then the photo; never a second workspace", async () => {
     for (const [opts, title, saved] of [
       [{}, AREAS, []],
-      [{ area: "support" }, "Vega, do atendimento", []],
+      [{ area: "support" }, "Cosmo, do atendimento", []],
       [
         { held: true, step: "agents", area: "support" },
-        "O time da Acme começa com a Vega",
+        "O time da Acme começa com o Cosmo",
         [[ORG_ID, { step: "computer" }]],
       ],
       // Its agents already think: the AI step all the same, until it's kept as answered ("ai").
@@ -1726,7 +1730,7 @@ describe("a workspace being set up resumes from its data", () => {
     expect(heading()).toBe(AREAS);
     madeFor(state, "tech");
     await refocus();
-    expect(heading()).toBe("Lyra, da tecnologia");
+    expect(heading()).toBe("Argo, da tecnologia");
     expect(calls(state, "firstAgents.start")).toEqual([]);
   });
 
@@ -1916,11 +1920,11 @@ describe("the worst case, measured by CI's geometry in German and Russian too", 
     await languages(r.services);
     await closeDialog();
     await click(area("Tecnologia"), 20);
-    expect(heading()).toBe("Lyra, da tecnologia");
+    expect(heading()).toBe("Argo, da tecnologia");
     await languages(r.services);
     // The app's picker over the step.
     await click(findApps(), 6);
-    expect(screen().getByRole("dialog", { name: "Apps da Lyra" })).toBeTruthy();
+    expect(screen().getByRole("dialog", { name: "Apps do Argo" })).toBeTruthy();
     await languages(r.services);
     await closeDialog();
     await click(button("Voltar"), 8);
@@ -1938,7 +1942,7 @@ describe("the worst case, measured by CI's geometry in German and Russian too", 
       plans: [{ key: "team", name: "Equipe Profissional Ilimitada Plus", price: "US$ 49,00 + impostos", people: 1284 }],
     });
     const r = await open(state, `/org/${ORG_ID}/onboarding?paid=1&plan=team`, 16);
-    expect(heading()).toBe(`O time da ${LONG} começa com a Vega`);
+    expect(heading()).toBe(`O time da ${LONG} começa com o Cosmo`);
     await languages(r.services);
     const org = state.me?.organizations[0];
     if (org) delete org.standing;
@@ -1955,7 +1959,7 @@ describe("the worst case, measured by CI's geometry in German and Russian too", 
     const state = long(settingUp({ held: true, step: "agents", personal: true, area: "freelance" }));
     plans(PLANS);
     const r = await open(state);
-    expect(heading()).toBe("Os seus agentes começam com o Orion");
+    expect(heading()).toBe("Os seus agentes começam com o Rigel");
     await languages(r.services);
   });
 

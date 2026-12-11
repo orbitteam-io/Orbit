@@ -2773,6 +2773,13 @@
     "restore": "Pulihkan",
     "restoreAction": "Pulihkan {{name}}",
     "restored": "{{name}} kembali ke tim.",
+    "crewOffer": {
+      "title": "Kenalan dengan tim standar",
+      "body": "Para pakar di samping Kepler, satu per bidang: {{names}}. Masing-masing bekerja seperti yang terbaik di bidangnya dan bertanya sebelum bertindak. Agen-agenmu tetap seperti sekarang.",
+      "add": "Tambahkan tim standar",
+      "dismiss": "Nanti saja",
+      "added": "Tim standar sudah hadir. Sapa mereka di obrolan Kepler."
+    },
     "emptyTitle": "Bangun tim agenmu",
     "empty": "Setiap agen punya peran dan bekerja bersama orang-orang, di kanal yang sama.",
     "emptyViewerTitle": "Tim agenmu muncul di sini",
@@ -22454,6 +22461,52 @@
   "teamTemplates": {
     "lead": "Tim untuk {{org}}, tiap agen di kanalnya sendiri. Kamu bisa menyesuaikannya sebelum membuat.",
     "leadPersonal": "Agenmu, masing-masing bicara denganmu di chat-nya sendiri. Kamu bisa menyesuaikannya sebelum membuat.",
+    "crew": {
+      "name": "Tim standar",
+      "sub": "Enam pakar, satu per bidang",
+      "desc": "Teknik, keuangan, riset, produk, pemasaran, dan dukungan: setiap agen bekerja seperti yang terbaik di bidangnya dan bertanya sebelum bertindak.",
+      "lead": "Enam pakar untuk {{org}}, satu per bidang, di samping Kepler. Masing-masing menjawab di obrolannya sendiri.",
+      "leadPersonal": "Enam pakar untukmu, satu per bidang, di samping Kepler. Masing-masing menjawab di obrolannya sendiri.",
+      "approvals": "Membaca, meriset, dan menulis draf tidak perlu persetujuan. Apa pun yang keluar dari ruang kerja, memakan biaya, atau tidak bisa dibatalkan menunggu persetujuanmu.",
+      "agents": {
+        "argo": {
+          "role": "Teknik",
+          "line": "Membuat dan memperbaiki perangkat lunak, meninjau kode, dan menjaga sistem tetap berjalan.",
+          "task": "Lihat sistem kita dan sebutkan tiga risiko teknis yang harus saya atasi lebih dulu.",
+          "hello": "Hai {{first}}, ini Argo. Kode, sistem, dan semua hal teknis: panggil saja aku."
+        },
+        "vega": {
+          "role": "Keuangan",
+          "line": "Kas, margin, proyeksi, dan penagihan, dijelaskan dengan bahasa sederhana.",
+          "task": "Bantu saya melihat berapa banyak uang kita untuk tiga bulan ke depan.",
+          "hello": "Hai {{first}}, aku Vega. Aku akan memantau angka-angka bersamamu."
+        },
+        "lyra": {
+          "role": "Riset",
+          "line": "Meriset pasar, pesaing, dan pelanggan, lengkap dengan sumber dan tanggal.",
+          "task": "Riset tiga pesaing utama kita: apa yang mereka tawarkan, untuk siapa, dan berapa harganya.",
+          "hello": "Hai {{first}}, aku Lyra. Tanyakan apa saja yang perlu kamu cari tahu."
+        },
+        "orion": {
+          "role": "Produk",
+          "line": "Memutuskan apa yang dibangun dan mengapa, berdasarkan bukti, lalu menjadikannya rencana.",
+          "task": "Bantu saya memilih hal terpenting untuk diperbaiki di produk kita bulan ini.",
+          "hello": "Hai {{first}}, ini Orion. Ayo putuskan bersama apa yang layak dibangun."
+        },
+        "nova": {
+          "role": "Pemasaran",
+          "line": "Positioning, konten, dan kampanye yang mendatangkan pelanggan, sebagai draf untuk persetujuanmu.",
+          "task": "Tulis tiga ide postingan yang menjelaskan apa yang kita lakukan kepada pelanggan baru.",
+          "hello": "Hai {{first}}, aku Nova! Postingan, kampanye, dan cara kita bicara dengan pelanggan."
+        },
+        "cosmo": {
+          "role": "Dukungan",
+          "line": "Menjawab pelanggan dengan cepat dan ramah, serta mengubah pertanyaan berulang menjadi artikel bantuan.",
+          "task": "Tulis balasan ramah untuk lima pertanyaan yang paling sering diajukan pelanggan kita.",
+          "hello": "Hai {{first}}, ini Cosmo. Aku akan membantumu merawat setiap pelanggan."
+        }
+      }
+    },
     "life": {
       "name": "Hidup teratur",
       "sub": "Jadwal, pengingat, dan tagihan",

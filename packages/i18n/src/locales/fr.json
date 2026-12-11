@@ -2959,6 +2959,13 @@
     "restoreAction": "Restaurer {{name}}",
     "restored": "{{name}} est de retour dans l'équipe.",
     "restored_female": "{{name}} est de retour dans l'équipe.",
+    "crewOffer": {
+      "title": "Découvrez l'équipe standard",
+      "body": "Des experts aux côtés de Kepler, un par domaine : {{names}}. Chacun travaille comme les meilleurs de son domaine et demande votre accord avant d'agir. Vos agents restent tels quels.",
+      "add": "Ajouter l'équipe standard",
+      "dismiss": "Pas maintenant",
+      "added": "L'équipe standard est là. Dites bonjour dans la conversation avec Kepler."
+    },
     "emptyTitle": "Constituez votre équipe d'agents",
     "empty": "Chaque agent a un rôle et travaille avec les personnes, dans les mêmes canaux.",
     "emptyViewerTitle": "Votre équipe d'agents apparaît ici",
@@ -23908,6 +23915,52 @@
   "teamTemplates": {
     "lead": "Une équipe pour {{org}}, chaque agent dans son canal. Tu peux l'ajuster avant de la créer.",
     "leadPersonal": "Tes agents, chacun dans sa propre discussion avec toi. Tu peux les ajuster avant de les créer.",
+    "crew": {
+      "name": "Équipe standard",
+      "sub": "Six experts, un par domaine",
+      "desc": "Ingénierie, finance, recherche, produit, marketing et support : chaque agent travaille comme les meilleurs de son domaine et demande votre accord avant d'agir.",
+      "lead": "Six experts pour {{org}}, un par domaine, aux côtés de Kepler. Chacun répond dans sa propre conversation.",
+      "leadPersonal": "Six experts pour vous, un par domaine, aux côtés de Kepler. Chacun répond dans sa propre conversation.",
+      "approvals": "Lire, chercher et rédiger des brouillons ne demande pas d'accord. Ce qui sort de l'espace de travail, coûte de l'argent ou ne peut pas être annulé attend votre oui.",
+      "agents": {
+        "argo": {
+          "role": "Ingénierie",
+          "line": "Crée et corrige des logiciels, relit le code et garde les systèmes en marche.",
+          "task": "Regarde notre installation et dis-moi les trois risques techniques à corriger en premier.",
+          "hello": "Bonjour {{first}}, ici Argo. Code, systèmes et tout ce qui est technique : appelez-moi."
+        },
+        "vega": {
+          "role": "Finance",
+          "line": "Trésorerie, marges, prévisions et relances, expliquées simplement.",
+          "task": "Aide-moi à voir de combien d'argent nous disposons pour les trois prochains mois.",
+          "hello": "Bonjour {{first}}, je suis Vega. Je garde un œil sur les chiffres avec vous."
+        },
+        "lyra": {
+          "role": "Recherche",
+          "line": "Étudie les marchés, les concurrents et les clients, avec sources et dates.",
+          "task": "Étudie nos trois principaux concurrents : ce qu'ils proposent, à qui et à quel prix.",
+          "hello": "Bonjour {{first}}, je suis Lyra. Demandez-moi tout ce que vous avez besoin de découvrir."
+        },
+        "orion": {
+          "role": "Produit",
+          "line": "Décide quoi construire et pourquoi, avec des preuves, et en fait un plan.",
+          "task": "Aide-moi à choisir la chose la plus importante à améliorer dans notre produit ce mois-ci.",
+          "hello": "Bonjour {{first}}, ici Orion. Décidons ensemble ce qui vaut la peine d'être construit."
+        },
+        "nova": {
+          "role": "Marketing",
+          "line": "Positionnement, contenus et campagnes qui amènent des clients, en brouillons soumis à votre accord.",
+          "task": "Écris trois idées de publications qui expliquent ce que nous faisons à un nouveau client.",
+          "hello": "Bonjour {{first}}, je suis Nova ! Publications, campagnes et façon de parler aux clients."
+        },
+        "cosmo": {
+          "role": "Support",
+          "line": "Répond aux clients vite et avec gentillesse, et transforme les questions répétées en articles d'aide.",
+          "task": "Rédige des réponses aimables aux cinq questions que nos clients posent le plus.",
+          "hello": "Bonjour {{first}}, ici Cosmo. Je vous aide à prendre soin de chaque client."
+        }
+      }
+    },
     "life": {
       "name": "Vie organisée",
       "sub": "Agenda, rappels et factures",

@@ -58,7 +58,7 @@ const proposal = (): FirstAgents => ({
   id: "fa-member",
   about: "Cuido da cobrança da Acme.",
   source: "mcp",
-  options: [option("Cosmo", "Cobrança", "amber"), option("Nyx", "Agenda", "teal")],
+  options: [option("Castor", "Cobrança", "amber"), option("Nyx", "Agenda", "teal")],
   picked: null,
   agentId: null,
   createdAt: new Date().toISOString(),
@@ -206,7 +206,7 @@ describe("a member's onboarding (ADR 0264)", () => {
     await act(() => r.services.queryClient.invalidateQueries({ queryKey: keys.firstAgents(ORG_ID) }));
     await settle(20);
     expect(calls(state, "firstAgents.pick").map((c) => c.args)).toEqual([[ORG_ID, "fa-member", 0]]);
-    expect(heading()).toBe("Cosmo");
+    expect(heading()).toBe("Castor");
     expect(lead()).toBe("Cobrança: lista o que atrasou");
   });
 
@@ -230,13 +230,13 @@ describe("a member's onboarding (ADR 0264)", () => {
     };
     await askAgain("fa-member");
     expect(calls(state, "firstAgents.pick").map((c) => c.args)).toEqual([[ORG_ID, "fa-member", 0, gaia]]);
-    expect(mine()).toEqual(["Cosmo"]);
-    const cosmo = state.agents.find((a) => a.name === "Cosmo")?.id;
+    expect(mine()).toEqual(["Castor"]);
+    const castor = state.agents.find((a) => a.name === "Castor")?.id;
     await askAgain("fa-member-2");
-    expect(calls(state, "firstAgents.pick").at(-1)?.args).toEqual([ORG_ID, "fa-member-2", 0, cosmo]);
-    expect(mine()).toEqual(["Cosmo"]);
-    expect(state.agents.some((a) => a.id === cosmo)).toBe(false);
-    expect(heading()).toBe("Cosmo");
+    expect(calls(state, "firstAgents.pick").at(-1)?.args).toEqual([ORG_ID, "fa-member-2", 0, castor]);
+    expect(mine()).toEqual(["Castor"]);
+    expect(state.agents.some((a) => a.id === castor)).toBe(false);
+    expect(heading()).toBe("Castor");
   });
 
   test("a reload after their agent was made comes back to it", async () => {
@@ -245,7 +245,7 @@ describe("a member's onboarding (ADR 0264)", () => {
     state.agents.push({
       ...(alya as FakeState["agents"][number]),
       id: "agent-ida",
-      name: "Vega",
+      name: "Cosmo",
       handle: "ida",
       ownerUserId: "u-walter",
       appearance: FIRST_AREAS.support.look,
@@ -260,7 +260,7 @@ describe("a member's onboarding (ADR 0264)", () => {
       rest: null,
     };
     await welcome(state);
-    expect(heading()).toBe("Vega, do atendimento");
+    expect(heading()).toBe("Cosmo, do atendimento");
     expect(eyebrow()).toBe("Passo 2 de 2 · O seu primeiro agente");
   });
 
@@ -288,14 +288,14 @@ describe("a member's onboarding (ADR 0264)", () => {
   });
 
   test("opened again once their first delivery is armed: their DM, never the work or the agent's step", async () => {
-    /** Walter with Vega made on this page, her delivery armed (or gone). */
+    /** Walter with Cosmo made on this page, his delivery armed (or gone). */
     const withIda = (delivery: { armedAt: string | null; firedAt: string | null }) => {
       const state = joined();
       const alya = state.agents.find((a) => a.name === "Alya");
       state.agents.push({
         ...(alya as FakeState["agents"][number]),
         id: "agent-ida",
-        name: "Vega",
+        name: "Cosmo",
         handle: "ida",
         ownerUserId: "u-walter",
         appearance: FIRST_AREAS.support.look,
@@ -328,7 +328,7 @@ describe("a member's onboarding (ADR 0264)", () => {
       state.agents.push({
         ...(alya as FakeState["agents"][number]),
         id: "agent-ida",
-        name: "Vega",
+        name: "Cosmo",
         handle: "ida",
         ownerUserId: "u-walter",
         appearance: FIRST_AREAS.support.look,
@@ -347,7 +347,7 @@ describe("a member's onboarding (ADR 0264)", () => {
     await renderApp(`/welcome/${ORG_ID}`, { api });
     await settle(12);
     await click(area("Marketing"), 24);
-    expect(heading()).toBe("Vega, do atendimento");
+    expect(heading()).toBe("Cosmo, do atendimento");
     expect(document.querySelector(".ac-toasts")?.textContent ?? "").toBe("");
   });
 

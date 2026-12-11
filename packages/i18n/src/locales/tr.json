@@ -2862,6 +2862,13 @@
     "restore": "Geri getir",
     "restoreAction": "{{name}} ajanını geri getir",
     "restored": "{{name}} ekibe geri döndü.",
+    "crewOffer": {
+      "title": "Standart ekiple tanış",
+      "body": "Kepler'in yanında, her alana bir uzman: {{names}}. Her biri alanının en iyileri gibi çalışır ve harekete geçmeden önce sorar. Mevcut ajanların olduğu gibi kalır.",
+      "add": "Standart ekibi ekle",
+      "dismiss": "Şimdi değil",
+      "added": "Standart ekip burada. Kepler'in sohbetinde merhaba de."
+    },
     "emptyTitle": "Ajan ekibinizi kurun",
     "empty": "Her ajanın bir rolü vardır ve kişilerle aynı kanallarda birlikte çalışır.",
     "emptyViewerTitle": "Ajan ekibiniz burada görünür",
@@ -23015,6 +23022,52 @@
   "teamTemplates": {
     "lead": "{{org}} için bir ekip, her ajan kendi kanalında. Oluşturmadan önce ayarlayabilirsin.",
     "leadPersonal": "Ajanların, her biri seninle kendi sohbetinde konuşur. Oluşturmadan önce ayarlayabilirsin.",
+    "crew": {
+      "name": "Standart ekip",
+      "sub": "Her alan için bir uzman, toplam altı",
+      "desc": "Mühendislik, finans, araştırma, ürün, pazarlama ve destek: her ajan alanının en iyileri gibi çalışır ve harekete geçmeden önce sorar.",
+      "lead": "{{org}} için altı uzman, her alana bir tane, Kepler'in yanında. Her biri kendi sohbetinde yanıt verir.",
+      "leadPersonal": "Senin için altı uzman, her alana bir tane, Kepler'in yanında. Her biri kendi sohbetinde yanıt verir.",
+      "approvals": "Okumak, araştırmak ve taslak yazmak onay gerektirmez. Çalışma alanının dışına çıkan, para harcayan ya da geri alınamayan her şey senin evetini bekler.",
+      "agents": {
+        "argo": {
+          "role": "Mühendislik",
+          "line": "Yazılım geliştirir ve düzeltir, kodu inceler ve sistemleri ayakta tutar.",
+          "task": "Altyapımıza bak ve önce çözmem gereken üç teknik riski söyle.",
+          "hello": "Merhaba {{first}}, ben Argo. Kod, sistemler ve teknik her şey için bana seslen."
+        },
+        "vega": {
+          "role": "Finans",
+          "line": "Nakit, marjlar, tahminler ve tahsilat, sade bir dille.",
+          "task": "Önümüzdeki üç ay için ne kadar paramız olduğunu görmeme yardım et.",
+          "hello": "Merhaba {{first}}, ben Vega. Rakamları seninle birlikte takip edeceğim."
+        },
+        "lyra": {
+          "role": "Araştırma",
+          "line": "Pazarları, rakipleri ve müşterileri kaynak ve tarihleriyle araştırır.",
+          "task": "En büyük üç rakibimizi araştır: ne sunuyorlar, kime ve hangi fiyata.",
+          "hello": "Merhaba {{first}}, ben Lyra. Öğrenmen gereken her şeyi bana sor."
+        },
+        "orion": {
+          "role": "Ürün",
+          "line": "Neyin neden yapılacağına kanıtla karar verir ve bunu bir plana dönüştürür.",
+          "task": "Bu ay ürünümüzde iyileştirilecek en önemli şeyi seçmeme yardım et.",
+          "hello": "Merhaba {{first}}, ben Orion. Neyi yapmaya değer, birlikte karar verelim."
+        },
+        "nova": {
+          "role": "Pazarlama",
+          "line": "Müşteri getiren konumlandırma, içerik ve kampanyalar, onayın için taslak olarak.",
+          "task": "Ne yaptığımızı yeni bir müşteriye anlatan üç gönderi fikri yaz.",
+          "hello": "Merhaba {{first}}, ben Nova! Gönderiler, kampanyalar ve müşterilerle nasıl konuştuğumuz."
+        },
+        "cosmo": {
+          "role": "Destek",
+          "line": "Müşterilere hızlı ve nazik yanıt verir, tekrarlanan soruları yardım makalelerine dönüştürür.",
+          "task": "Müşterilerimizin en sık sorduğu beş soruya nazik yanıtlar yaz.",
+          "hello": "Merhaba {{first}}, ben Cosmo. Her müşteriyle ilgilenmene yardım edeceğim."
+        }
+      }
+    },
     "life": {
       "name": "Düzenli hayat",
       "sub": "Takvim, hatırlatmalar ve faturalar",
