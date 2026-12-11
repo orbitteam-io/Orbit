@@ -14182,6 +14182,7 @@
       "bandTitle_one": "Bağlanacak {{count}} hizmet",
       "bandTitle_other": "Bağlanacak {{count}} hizmet",
       "bandText": "{{names}} ve daha fazlası.",
+      "lede": "Ajanlarınıza ekibinizin zaten kullandığı araçları verin.",
       "appMissing": "Bu sunucunun uygulaması henüz oluşturulmadı",
       "appEvents": "Uygulamada eksik olaylar var",
       "appLine": "Bu sunucunun uygulaması",

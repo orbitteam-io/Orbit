@@ -14262,6 +14262,7 @@
       "bandTitle_one": "{{count}} Dienst zum Verbinden",
       "bandTitle_other": "{{count}} Dienste zum Verbinden",
       "bandText": "{{names}} und mehr.",
+      "lede": "Gib deinen Agenten die Tools, mit denen dein Team schon arbeitet.",
       "appMissing": "Die App dieses Servers ist noch nicht erstellt",
       "appEvents": "Der App fehlen Ereignisse",
       "appLine": "App dieses Servers",
