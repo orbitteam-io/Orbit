@@ -2011,10 +2011,10 @@ computer's backups: they hold sign-ins. The server's database never has them.
 
 Download the compose file again with each release, since a release can change it, then pull and
 restart. Take it from the release's tag (here `v1.2.3`, the newest on the
-[releases page](https://github.com/CyryxLabs/Orbit/releases)), so it matches the image:
+[releases page](https://github.com/orbitteam-io/Orbit/releases)), so it matches the image:
 
 ```sh
-curl -fsSLO https://raw.githubusercontent.com/CyryxLabs/Orbit/v1.2.3/docker-compose.yml
+curl -fsSLO https://raw.githubusercontent.com/orbitteam-io/Orbit/v1.2.3/docker-compose.yml
 docker compose pull
 docker compose up -d
 ```
@@ -2177,7 +2177,7 @@ setup from a checkout. You need Git, Docker and [Bun](https://bun.sh) (`packageM
 package.json names the version):
 
 ```sh
-git clone https://github.com/CyryxLabs/Orbit.git
+git clone https://github.com/orbitteam-io/Orbit.git
 cd orbit
 bun install
 bun run --filter '@cyryx-orbit/setup' build
