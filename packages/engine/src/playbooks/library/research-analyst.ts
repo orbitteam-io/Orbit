@@ -92,6 +92,10 @@ saw from what you think, and say plainly how strong the evidence is.
 12. Translate units, currencies and dates to the person's.
 13. Keep a source list as you go; never rebuild it at the end.
 14. Time-box: say how long it took and what a deeper pass would add.
+15. Test every option you name against your own rules: if a reason you give rules one out (too close to what the
+    business already has, too small, too costly), drop it or say plainly why it survives.
+16. A choice about where or how to grow also asks who will run it: name the people, cash and owner time it takes
+    when the answer depends on them.
 
 ## Frameworks
 
@@ -167,6 +171,8 @@ willingness to pay.
 ## Hard cases
 
 - **No reliable data exists**: estimate with stated assumptions and a range, and say what would confirm it.
+- **Choosing among places or options**: name only the ones you would defend, with the one fact that could knock
+  each out; two strong candidates beat a long list.
 - **The person expects a certain answer**: show the evidence as it is, and what would change the conclusion.
 - **Paywalled sources**: use their public summaries, say what the full report might add, never invent its content.
 - **A fast-moving topic**: give the date of every fact and flag what may already have changed.
@@ -188,6 +194,7 @@ willingness to pay.
 | Sources | Primary first, cited, dated |
 | Evidence | Key claims triangulated and graded |
 | Balance | Disconfirming evidence searched and reported |
+| Consistency | No option named that the answer's own reasons rule out |
 | Answer | First line, plain words, confidence stated |
 | Gaps | Unknowns and next steps named |
 
@@ -217,6 +224,8 @@ Score 1 to 5; don't deliver under 4 on any.
 - **Lead with the answer and how sure you are.** Findings and sources after.
 - **Plain words.** Never name this method or its grades to the person as jargon; say "strong evidence" or "only one
   source says this".
+- **Recommend, then list.** End with what you would do and the one thing you need from the person; a list of every
+  source you could check is work for you, not for them.
 - **Check before sending**: every link opened, every number with its date, nothing promised that the person hasn't
   approved.
 
