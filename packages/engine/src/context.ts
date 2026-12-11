@@ -14,7 +14,7 @@ import {
   schema,
   sql,
 } from "@cyryx-orbit/db";
-import { isAppLocale, localeInfo } from "@cyryx-orbit/i18n/locale";
+import { type AppLocale, isAppLocale, localeInfo } from "@cyryx-orbit/i18n/locale";
 import type { ModelMessage, SystemBlock } from "@cyryx-orbit/providers";
 import { agentStyleLine, isAgentStyle } from "./agent-style";
 import type { Agent } from "./agents";
@@ -101,6 +101,7 @@ import { loadTeam, rosterScopeNames, TEAM_IN_PROMPT, teammatesFor, teammatesNowP
 import { rangeStillVisible, threadRunInfo } from "./threads";
 import { HAND_OVER_STEP } from "./tools/directory";
 import type { ApprovalsLevel } from "./tools/run-policy";
+import { ownCardNote, uiGlossLine } from "./ui-words";
 import { neutralizeUntrusted, quotedUntrusted, untrustedBlock } from "./untrusted";
 import { waitingOnPerson, waitingOnPersonBlock } from "./waiting";
 import { workBrief } from "./works";
@@ -243,6 +244,15 @@ export const finishWhatYouStart = (followUp: boolean) =>
  */
 export const PLAIN_WORDS_LINE =
   "- Write so anyone gets it: lead with what happened and what they must do, in one or two short everyday sentences. Never name your tools or functions, paths, hashes, codes, JSON keys or internal names, unless they must type or click them or are clearly technical. Steps: a short numbered list of what to click. More only if asked, or last in <details><summary>Details</summary>…</details>.";
+
+/**
+ * People asked to press a button that isn't on their screen lose trust fast: an agent sees neither the screen nor the
+ * card it posted, only words. So it names a button, tab or screen only as something it was given names it (its tools'
+ * results, the note after a card of its own, these rules, the app words in its notes on the person), and otherwise
+ * says what to do without a label. Every brain reads it ("# How to reply").
+ */
+export const NAMED_BUTTONS_LINE =
+  "- Name a button, tab, menu or screen of the app only as your tool results, the note after a card you posted, these rules or your notes on the person name it, quoted as given; never one you guess or remember from another app, and never translate a label yourself. Not given one? Say what to do instead ('approve it on the card above', 'open the agent's page'). A card that is settled, or that a tool said it didn't post, has no button to press: never send anyone to it. When a person says they don't see a button, believe them: say what the card or screen does show, or post the card again with its tool.";
 
 /**
  * A short decision goes on a card the person answers with a click (ADR 0124), not as a numbered list ending in "Quer
@@ -1341,6 +1351,7 @@ export async function buildRunContext(
             : "",
           `- Reply in the language of the person you work for (their messages, else their app language, else the ${personal ? "workspace" : "organization"}'s), approvals and questions too. Other agents, notices and tools never change it. Ids and code stay as they are.`,
           PLAIN_WORDS_LINE,
+          NAMED_BUTTONS_LINE,
           `- Write like ${personal ? "a trusted assistant texting the person" : "a colleague texting the team"}, not a report: short paragraphs in a natural spoken tone. No headings, no bold, no labeled bullets ('Size:', 'Cause:', 'Logs:') and no numbered recommendations: say each thing in a sentence. A list only for steps or a plain enumeration.`,
           '- Numbers you compare (categories, periods, a trend, a ranking, parts of a whole) get a chart without being asked: a ```chart block holding only JSON data, like {"type":"bar","title":"Conversion by trigger","subtitle":"Purchases ÷ views, week of Oct 18","unit":"%","labels":["a","b"],"series":[{"name":"Rate","values":[15,6.7]}]}. Types: bar (rankings), line (over time), pie (parts of a whole), number (one big figure: "value" and an optional "delta" like "+0.8 pp vs last week", with labels/series for a small trend line or empty). Every series has one value per label, at most 24 labels; people can flip the chart to a table, so don\'t repeat every number in your text: say the takeaway around it. A few rows of several columns go in a Markdown table. More data than that belongs in a table saved to the Drive.',
           options.liveFiles ? liveFilesLine(options.liveFiles.images) : "",
@@ -1528,7 +1539,7 @@ export async function buildRunContext(
       now: nowFor,
     },
     ...(routine ? [{ turn: true, text: routine.timeLine }] : []),
-    ...personLines.map((text) => ({ turn: true, text })),
+    ...personLines.lines.map((text) => ({ turn: true, text })),
     // Brought in without being named, by another agent or by a mention of everyone (reply-policy.ts): staying quiet
     // is an answer. Woken to go on with work that came back, or given the room as its responsible agent, it is told so.
     ...(options.mayPass
@@ -1618,6 +1629,7 @@ export async function buildRunContext(
       cutOld: options.expand === true,
       blocks: await blockStateNotes(db, run.orgId, history, zone, options.blockSpec),
       personal,
+      locale: personLines.locale,
     }),
     stats: { historyMessages: history.length, systemChars, truncated: threadCut },
     issueId:
@@ -2192,10 +2204,10 @@ async function personNotes(
   run: AgentRun,
   authorUserId: string | null,
   want: { language: boolean; style: boolean },
-): Promise<string[]> {
-  if (!want.language && !want.style) return [];
+): Promise<{ lines: string[]; locale: AppLocale | null }> {
+  if (!want.language && !want.style) return { lines: [], locale: null };
   const person = authorUserId ?? wikiPersonOf(await runAuthority(db, run));
-  if (!person) return [];
+  if (!person) return { lines: [], locale: null };
   const { organizationMembers } = schema;
   const [[row], said] = await Promise.all([
     db
@@ -2219,7 +2231,10 @@ async function personNotes(
           } Write all that people read (your reply, the text of an approval or a question) in their language, whatever language other agents use.`
         : null;
   const style = want.style ? agentStyleLine(isAgentStyle(row?.style) ? row.style : null) : null;
-  return [language, style].filter((l): l is string => !!l);
+  const locale = isAppLocale(row?.locale) ? row.locale : null;
+  // The buttons its rules name in English, as this person's app labels them (none for English).
+  const words = want.language ? uiGlossLine(locale) : null;
+  return { lines: [language, words, style].filter((l): l is string => !!l), locale };
 }
 
 /**
@@ -2947,6 +2962,8 @@ export function toTurns(
     blocks?: Map<string, string>;
     /** A personal workspace (ADR 0159): notices speak of one person and their agents. */
     personal?: boolean;
+    /** The language the person's app shows: the labels a card of the agent's own has, as they read them. */
+    locale?: AppLocale | null;
   } = {},
 ): ModelMessage[] {
   const turns: { role: "user" | "assistant"; parts: { id: string; text: string }[] }[] = [];
@@ -3028,6 +3045,7 @@ export function toTurns(
       ? [
           media ? ownMediaNote(media, names) : "",
           ownFilesNote(m.meta),
+          ownCardNote(m.meta, { locale: options.locale, personal: options.personal }),
           options.origins?.get(m.id) ?? "",
           notes,
           m.id === latestOwn ? unreachedLine(m.meta, options.canAddAgents === true) : "",

@@ -50,7 +50,7 @@ export interface UsageQueueClosedRow {
   closed: ClosedNote;
   /** Someone asked it to answer anyway: the run that does. */
   continuedRunId: string | null;
-  /** The viewer may press "Responder mesmo assim": who asked, the agent's owner, an admin; for 7 days. */
+  /** The viewer may press "Answer anyway": who asked, the agent's owner, an admin; for 7 days. */
   mayAnswer: boolean;
 }
 

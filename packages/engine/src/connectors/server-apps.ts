@@ -3,6 +3,7 @@ import { type Database, type Executor, eq, schema } from "@cyryx-orbit/db";
 import { type AuditEntry, auditEveryOrg } from "../audit";
 import { openSecret, sealSecret } from "../crypto";
 import { ConflictError, ValidationError } from "../errors";
+import { uiPath } from "../ui-words";
 import { MCP_PRESETS } from "./presets";
 
 const { instanceSecrets } = schema;
@@ -52,10 +53,10 @@ export function turnOnAdvice(service: string): string | null {
     (p) => p.composio && (p.id === id || p.label.toLowerCase() === service.trim().toLowerCase()),
   );
   if (preset) {
-    return `Not turned on for this server yet: ${preset.label} connects through Composio, which the server's owner turns on once for every service it carries, with no file to edit and no restart, in Settings › Connectors and MCPs › Sign-ins this server offers › Composio › Turn on (in Portuguese, Configurações › Conectores e MCPs › Logins que este servidor oferece › Composio › Ligar). The guide there opens Composio's own page for the project's API key. Once it is on, connecting ${preset.label} is one click.`;
+    return `Not turned on for this server yet: ${preset.label} connects through Composio, which the server's owner turns on once for every service it carries, with no file to edit and no restart, in ${uiPath(["settings", "connectorsSection", "serverApps", { text: "Composio" }, "turnOn"], "en")}. The guide there opens Composio's own page for the project's API key. Once it is on, connecting ${preset.label} is one click.`;
   }
   if (!isServerAppId(id) || id === "composio") return null;
-  return `Not turned on for this server yet: the server's owner does it in a minute, with no file to edit and no restart, in Settings › Connectors and MCPs › Sign-ins this server offers › ${service} › Turn on (in Portuguese, Configurações › Conectores e MCPs › Logins que este servidor oferece › ${service} › Ligar). The guide there opens ${service}'s own page to create the app and takes the two values it gives. Once it is on, connecting ${service} is one click.`;
+  return `Not turned on for this server yet: the server's owner does it in a minute, with no file to edit and no restart, in ${uiPath(["settings", "connectorsSection", "serverApps", { text: service }, "turnOn"], "en")}. The guide there opens ${service}'s own page to create the app and takes the two values it gives. Once it is on, connecting ${service} is one click.`;
 }
 
 export interface ServerAppView {

@@ -1498,7 +1498,7 @@ export function agentRoutes(deps: AppDeps) {
     continuedRunId: z.uuid().nullable().openapi({ description: "Someone asked it to answer anyway: that run." }),
     mayAnswer: z.boolean().openapi({
       description:
-        'The viewer may press "Responder mesmo assim" (`POST …/runs/{runId}/continue`): who asked, the owner, an admin, for 7 days.',
+        'The viewer may press "Answer anyway" (`POST …/runs/{runId}/continue`): who asked, the owner, an admin, for 7 days.',
     }),
   });
   const UsageQueue = z

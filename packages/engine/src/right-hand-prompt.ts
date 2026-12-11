@@ -8,6 +8,7 @@ import type { RolePermission } from "./permissions";
 import { type KeplerLane, type KeplerSwitch, keplerPromptBlocks, liveKeplerSwitches } from "./right-hand-lane";
 import type { SeatState } from "./right-hand-seats";
 import { accountInUse, isBillingHold, orgStanding } from "./standing";
+import { uiQuote } from "./ui-words";
 import { agentBudgetsThisMonth } from "./usage";
 import { isPersonalWorkspace } from "./workspace-mode";
 
@@ -108,8 +109,8 @@ const usd = (nano: number) => `US$ ${(nano / 1e9).toFixed(2)}`;
  */
 export function ownCardsLine(personal: boolean, live: readonly KeplerSwitch[]) {
   const cards = personal
-    ? "They get your 'Resumo do dia' card here each day there is something for them (9h unless they moved it) and your weekly card on how their agents did (Fridays at 17h)."
-    : "Everyone gets your 'Resumo do dia' card here each day there is something for them (9h unless they moved it), and admins also get your weekly 'Semana da equipe' (Fridays at 17h).";
+    ? `They get your ${uiQuote("dailySummary", "en")} card here each day there is something for them (9h unless they moved it) and your weekly card on how their agents did (Fridays at 17h).`
+    : `Everyone gets your ${uiQuote("dailySummary", "en")} card here each day there is something for them (9h unless they moved it), and admins also get your weekly ${uiQuote("teamWeek", "en")} (Fridays at 17h).`;
   const more = [
     live.includes("digest") ? "your summary of approvals waiting on them" : "",
     live.includes("reminders") ? "your reminders of what you two agreed on" : "",
