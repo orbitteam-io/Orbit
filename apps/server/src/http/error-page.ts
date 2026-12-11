@@ -1,8 +1,7 @@
 import { serverText } from "@cyryx-orbit/i18n";
 import { type AppLocale, appLocale } from "@cyryx-orbit/i18n/locale";
-import { dark, light, type ThemeColors } from "@cyryx-orbit/tokens";
 import { filePath } from "@cyryx-orbit/tokens/message-links";
-import { bodyPath, bodySvg, eyeShapes } from "@cyryx-orbit/ui/agent/engine";
+import { LIT_MARK } from "@cyryx-orbit/ui/brand/lit-mark";
 import type { Context, MiddlewareHandler } from "hono";
 import { signInPage } from "../routes/app/context";
 
@@ -46,56 +45,96 @@ export function pageLocale(c: Context): AppLocale {
 const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] ?? ch);
 
-const BODY = bodyPath(2, 2, 28);
-const EYES = eyeShapes("round")
-  .map((e) => {
-    const [x, y, w, h] = [2 + e.x * 28, 2 + e.y * 28, e.w * 28, e.h * 28];
-    return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${w / 2}"/>`;
-  })
-  .join("");
-/** The app's logo (`Logo` in packages/ui): the agent mark in the sky's dither and its white eyes, then the word. */
-const LOGO = `<span class="logo" role="img" aria-label="orbit"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><clipPath id="m"><path d="${BODY}"/></clipPath></defs><path class="body" d="${BODY}"/><image href="data:image/svg+xml,${encodeURIComponent(bodySvg("sky", 12))}" x="2" y="2" width="28" height="28" preserveAspectRatio="none" clip-path="url(#m)"/><g fill="#fff">${EYES}</g></svg><span aria-hidden="true">orbit</span></span>`;
+/**
+ * The official logo, as `Logo` (packages/ui) shows it: the mark cut from the official picture (`LIT_MARK`, never
+ * redrawn) and "orbıt" in Geist, the satellite's red dot over its "ı".
+ */
+const LOGO = `<span class="logo" role="img" aria-label="Orbit"><img class="logo__mark" src="${LIT_MARK}" alt=""><span class="logo__word" aria-hidden="true">orb<span class="logo__i">ı</span>t</span></span>`;
 
-const vars = (t: ThemeColors) =>
-  `--bg:${t.bg};--raised:${t.raised};--ink:${t.ink};--muted:${t.muted};--faint:${t.faint};--line:${t.line};--agent:${t.agent};--agent2:${t.agent2};--agent-soft:${t.agentSoft}`;
+/**
+ * The crew standing at the foot of the stage, as on sign-in (ADR 0280 addendum of 2026-12-08): the navigator in the
+ * middle, then right, left, right, left. Each is its painting at rest with its digital eyes and the same one blinking
+ * (`/stage/*`, drawn by packages/ui/scripts/stage-crew), so the styles alone make it breathe and blink.
+ */
+const CREW = ["cosmo", "nova", "kepler", "argo", "lyra"] as const;
+const crew = CREW.map(
+  (name, k) =>
+    `<i class="orbi orbi--${k}"><i class="orbi__body"><img src="/stage/${name}-rest.webp" alt=""><img class="orbi__blink" src="/stage/${name}-blink.webp" alt=""></i></i>`,
+).join("");
 
-/** The sky at the foot of the sign-in pages, drawn with masks as apps/web/public/unavailable.html draws it. */
-const SKY_MASKS = [
-  "M0 0h4v13H0zM0 13h2v1h-2zM3 13h1v1h-1zM0 14h4v1H0zM1 15h1v1h-1zM3 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM1 17h1v1h-1zM0 18h1v1h-1zM2 18h1v1h-1zM0 20h1v1h-1z",
-  "M0 0h4v7H0zM1 7h1v1h-1zM3 7h1v1h-1zM0 8h3v1h-3zM1 9h1v1h-1zM3 9h1v1h-1zM0 10h1v1h-1zM2 10h1v1h-1zM0 12h1v1h-1z",
-  "M0 0h4v1H0zM0 1h2v1h-2zM3 1h1v1h-1zM0 2h1v1h-1zM2 2h2v1h-2zM1 3h1v1h-1zM3 3h1v1h-1zM0 4h1v1h-1zM2 4h1v1h-1z",
-].map(
-  (d) =>
-    `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 4 22' shape-rendering='crispEdges'><path d='${d}'/></svg>`)}")`,
-);
-
-const CSS = `:root{color-scheme:light dark;${vars(light)};--font-sans:Geist,"Segoe UI",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root{${vars(dark)}}}
+/**
+ * Orbit's launch stage without a script (launch.css in the web app): the painted view from orbit before dawn, its sun
+ * on the limb, twinkling stars, the crew along the foot and the question in a glass column under the logo. One scene
+ * in both themes, as sign-in: the stage is always the night. The view arrives from the stars, the question with it, and the crew
+ * breathes and blinks, all of it still under reduced motion. Where the web app's files are not served the night alone
+ * stands, with the system's own sans in place of Geist.
+ */
+const CSS = `@font-face{font-family:Geist;font-style:normal;font-weight:100 900;font-display:swap;src:url(/fonts/geist-latin.woff2) format("woff2")}
+:root{color-scheme:dark;--ink:#f4f6ff;--ink-2:rgb(220 226 255/.74);--faint:rgb(220 226 255/.5);--glass:rgb(10 13 28/.66);--sun:rgb(255 246 232);--font:Geist,"Segoe UI",system-ui,-apple-system,sans-serif}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:96px 16px 34vh;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font-sans);-webkit-font-smoothing:antialiased}
-.logo{position:absolute;top:24px;left:28px;display:inline-flex;align-items:center;gap:.16em;font-size:24px;font-weight:300;letter-spacing:-.02em;line-height:1}
-.logo svg{width:1.25em;height:1.25em;flex:none}
-.logo .body{fill:var(--agent)}
-.logo image{image-rendering:pixelated}
-main{display:flex;flex-direction:column;align-items:flex-start;gap:12px;width:min(100%,460px);margin:auto 0}
-h1{margin:0;font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.03em;text-wrap:balance}
-p{margin:0;color:var(--muted)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;align-self:stretch;margin-top:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--raised);color:var(--ink);font-size:14px;font-weight:600;line-height:normal;text-decoration:none}
-.btn--primary{border-color:transparent;background:var(--ink);color:var(--bg)}
-.btn:hover{opacity:.88}
-.btn:focus-visible{outline:none;box-shadow:0 0 0 2px var(--raised),0 0 0 4px var(--ink)}
+html{background:#03040b}
+body{position:relative;margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden;padding:40px 16px clamp(160px,30vh,300px);color:var(--ink);font:15px/1.5 var(--font);-webkit-font-smoothing:antialiased;isolation:isolate}
+.stage{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.world{position:absolute;left:50%;top:50%;width:max(100%,177.78vh);aspect-ratio:16/9;margin-left:calc(max(100%,177.78vh)/-2);margin-top:calc(max(100%,177.78vh)*.28125/-1);background:radial-gradient(60% 70% at 50% 30%,#0b1440,#03040b 70%);transform:scale(1.03)}
+.world::before{content:"";position:absolute;inset:0;background:url(/launch/orbit-dawn.webp) center/cover no-repeat}
+.sun{position:absolute;left:77.5%;top:54.6%;width:0;height:0}
+.sun i,.sun::before,.sun::after{content:"";position:absolute;left:0;top:0;translate:-50% -50%;border-radius:50%}
+.sun::before{width:1200px;height:420px;background:radial-gradient(closest-side,rgb(130 178 255/.4),rgb(255 110 150/.28) 45%,transparent);opacity:.55}
+.sun::after{width:460px;height:160px;background:radial-gradient(closest-side,rgb(255 150 86/.6),transparent);opacity:.8}
+.sun i{width:14px;height:7px;background:var(--sun);box-shadow:0 0 12px 5px var(--sun),0 0 40px 14px rgb(255 214 170/.45)}
+.stars{position:absolute;inset:0;mask-image:linear-gradient(180deg,#000,#000 34%,transparent 48%);-webkit-mask-image:linear-gradient(180deg,#000,#000 34%,transparent 48%)}
+.stars i{position:absolute;inset:0;background-repeat:repeat}
+.stars i:nth-child(1){background-image:radial-gradient(1px 1px at 20px 30px,#fff,transparent),radial-gradient(1px 1px at 120px 80px,#cfd8ff,transparent),radial-gradient(1.5px 1.5px at 200px 160px,#fff,transparent),radial-gradient(1px 1px at 60px 190px,#e6dcff,transparent);background-size:240px 240px;opacity:.6}
+.stars i:nth-child(2){background-image:radial-gradient(1.5px 1.5px at 50px 120px,#fff,transparent),radial-gradient(1.5px 1.5px at 300px 40px,#d9d2ff,transparent),radial-gradient(2px 2px at 220px 300px,#fff,transparent);background-size:370px 370px;opacity:.8}
+.veil{position:absolute;inset:0;background:linear-gradient(180deg,rgb(2 3 9/.45),transparent 22%),radial-gradient(120% 90% at 50% 45%,transparent 55%,rgb(0 0 0/.55))}
+.crew{position:absolute;left:50%;bottom:clamp(8px,3vh,28px);display:flex;align-items:flex-end;gap:clamp(4px,2vw,40px);translate:-50% 0}
+.orbi{display:block;filter:drop-shadow(0 16px 18px rgb(0 0 0/.5)) drop-shadow(5px -2px 12px rgb(255 170 120/.28))}
+.orbi__body{position:relative;display:block;width:clamp(86px,11vw,150px);aspect-ratio:1;transform-origin:50% 100%}
+.orbi__body img{position:absolute;inset:0;width:100%;height:100%}
+.orbi__blink{opacity:0}
+.orbi--0,.orbi--4{scale:.78;translate:0 -18px}
+.orbi--1,.orbi--3{scale:.88;translate:0 -6px}
+.orbi--2 .orbi__body{width:clamp(110px,14vw,190px)}
+.logo{display:inline-flex;align-items:center;gap:.22em;margin-bottom:22px;font-size:40px;font-weight:560;letter-spacing:-.045em;line-height:1;filter:drop-shadow(0 2px 10px rgb(0 0 0/.7)) drop-shadow(0 0 22px rgb(120 160 255/.35))}
+.logo__mark{width:1.5em;height:1.5em;margin:-.25em -.05em -.25em -.15em;transform:scale(1.34)}
+.logo__word{white-space:nowrap}
+.logo__i{position:relative;display:inline-block}
+.logo__i::after{content:"";position:absolute;left:50%;top:.1em;width:.17em;height:.17em;margin-left:-.085em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe0d4,#ff4a3a 40%,#8c1612);box-shadow:0 0 .3em rgb(255 74 58/.85)}
+main{display:flex;flex-direction:column;gap:10px;width:min(100%,460px);padding:28px;border:1px solid transparent;border-radius:24px;background:linear-gradient(180deg,rgb(255 255 255/.06),transparent 36%) padding-box,linear-gradient(var(--glass),var(--glass)) padding-box,linear-gradient(180deg,rgb(255 255 255/.22),rgb(255 255 255/.06) 30%,rgb(255 255 255/.04) 70%,rgb(140 180 255/.22)) border-box;box-shadow:0 50px 140px -40px rgb(0 0 0/.9),0 0 0 1px rgb(0 0 0/.4),0 0 90px -30px rgb(90 130 255/.28);-webkit-backdrop-filter:blur(30px) saturate(1.5);backdrop-filter:blur(30px) saturate(1.5)}
+h1{margin:0;font-size:24px;line-height:30px;font-weight:650;letter-spacing:-.025em;text-wrap:balance}
+p{margin:0;color:var(--ink-2);text-wrap:pretty}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:40px;padding:0 18px;border-radius:12px;background:var(--ink);color:#0b0a1f;font-size:14px;font-weight:600;line-height:normal;text-decoration:none;box-shadow:0 0 0 1px rgb(255 255 255/.2),0 8px 30px rgb(109 92 255/.4);transition:transform .2s ease,box-shadow .2s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 0 1px rgb(255 255 255/.3),0 10px 36px rgb(109 92 255/.6)}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 2px #03040b,0 0 0 4px var(--ink)}
 .id{font-size:13px;color:var(--faint);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.sky{position:fixed;left:0;right:0;bottom:0;z-index:-1;height:132px;transform:scaleY(-1);pointer-events:none}
-.sky i{position:absolute;inset:0;-webkit-mask:var(--mask) repeat-x 0 0/24px 132px;mask:var(--mask) repeat-x 0 0/24px 132px}
-.sky i:nth-child(1){background:var(--agent-soft);--mask:${SKY_MASKS[0]}}
-.sky i:nth-child(2){background:color-mix(in srgb,var(--agent2) 22%,var(--agent-soft));--mask:${SKY_MASKS[1]}}
-.sky i:nth-child(3){background:color-mix(in srgb,var(--agent2) 44%,var(--agent-soft));--mask:${SKY_MASKS[2]}}
-@media (max-width:639px){body{padding-top:72px}.logo{top:20px;left:16px}.btn{flex:1 1 100%}}`;
+@media (prefers-reduced-motion:no-preference){
+.world{animation:arrive 1.8s cubic-bezier(.16,1,.3,1) both}
+.stars i:nth-child(1){animation:twinkle 4s ease-in-out infinite alternate}
+.stars i:nth-child(2){animation:twinkle 6s ease-in-out -2s infinite alternate}
+.logo,main{animation:rise .9s cubic-bezier(.16,1,.3,1) .15s both}
+main{animation-delay:.25s}
+.crew{animation:rise 1.1s cubic-bezier(.16,1,.3,1) .5s both}
+.orbi__body{animation:breathe 4.6s ease-in-out infinite}
+.orbi__blink{animation:blink 5.2s steps(1) infinite}
+.orbi--1 .orbi__body{animation-duration:5.3s;animation-delay:-1.4s}.orbi--1 .orbi__blink{animation-duration:6.1s;animation-delay:-2s}
+.orbi--2 .orbi__body{animation-duration:4.2s;animation-delay:-.6s}.orbi--2 .orbi__blink{animation-duration:4.7s;animation-delay:-3.1s}
+.orbi--3 .orbi__body{animation-duration:5.8s;animation-delay:-2.2s}.orbi--3 .orbi__blink{animation-duration:7.3s;animation-delay:-.8s}
+.orbi--4 .orbi__body{animation-duration:4.9s;animation-delay:-3s}.orbi--4 .orbi__blink{animation-duration:5.7s;animation-delay:-4.2s}
+.btn{transition:transform .2s ease,box-shadow .2s ease}
+}
+@keyframes arrive{from{scale:1.3;translate:0 10%;filter:brightness(.25) saturate(.6)}}
+@keyframes rise{from{opacity:0;translate:0 14px}}
+@keyframes twinkle{from{opacity:.35}}
+@keyframes breathe{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-7px) scale(.985,1.02)}}
+@keyframes blink{0%,95%{opacity:0}96%,99%{opacity:1}}
+@media (max-width:720px){.world{margin-left:calc(max(100%,177.78vh)*-.7)}.orbi--0,.orbi--4{display:none}}
+@media (max-width:639px){body{justify-content:flex-start;padding-top:40px}.logo{font-size:32px}main{padding:22px}.btn{flex:1 1 100%}}
+@media (max-height:560px){.crew{display:none}body{padding-bottom:28px}}`;
 
-/** Only its own styles and the logo's picture: nothing else loads, nothing runs. */
+/** Only its own styles, the logo's picture and the web app's stage pictures and font: nothing runs. */
 export const PAGE_CSP =
-  "default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+  "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
 export interface ErrorPageInput {
   cause: PageCause;
@@ -133,13 +172,13 @@ export function errorPageHtml({ cause, locale, action, errorId }: ErrorPageInput
 <style>${CSS}</style>
 </head>
 <body>
+<div class="stage" aria-hidden="true"><div class="world"><span class="sun"><i></i></span></div><div class="stars"><i></i><i></i></div><div class="veil"></div><div class="crew">${crew}</div></div>
 ${LOGO}
 <main>
 <h1>${title}</h1>
 <p>${say(`${cause}.text`)}</p>
 ${id}<div class="actions"><a class="btn btn--primary" href="${escapeHtml(action)}">${say(`action.${ACTION_KEY[cause]}`)}</a></div>
 </main>
-<i class="sky" aria-hidden="true"><i></i><i></i><i></i></i>
 </body>
 </html>`;
 }

@@ -594,3 +594,8 @@ html:not([data-pointer]) .auth__quiet:focus-visible {
 html[data-desktop="mac"]:not([data-fullscreen]) .auth > .ls__top {
   padding-top: calc(var(--titlebar-h) + 12px);
 }
+
+/* A card page on the stage (`CenteredLayout`): its cards are the question's glass (launch.css), in the stage's ink. */
+.auth--card .center__card .ac-card {
+  color: var(--ls-ink);
+}
