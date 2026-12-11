@@ -152,3 +152,16 @@ and one shared with everyone becomes its conversation's alone.
 for its maker; the Drive lists a file not shared with everyone in its private section (`isPrivateArtifact`), and
 Copiar link of one only its maker sees opens the dialog (`onlyItsConversation`). The operator's access explanation
 says `owner` for a Drive file's maker and `workspace` only for one shared with everyone.
+
+## Amendment (2026-12-11): the page stands on the launch stage (§4)
+
+The page a refused link shows wears the scene of sign-in (ADR 0280 addendum of 2026-12-08) without running a script:
+the painted view from orbit before dawn (`/launch/orbit-dawn.webp`), the sun on its limb, twinkling stars, the official
+logo (the mark cut from the official picture, `LIT_MARK` in `packages/ui/src/brand/lit-mark.ts`, and "orbıt" in
+Geist from `/fonts/geist-latin.woff2`) over the question in a glass column, and five painted Orbis standing at the foot.
+Each Orbi is its painting with its digital eyes, drawn once at rest and once blinking by the apps' own painter
+(`packages/ui/scripts/stage-crew/render.mjs` → `apps/web/public/stage/*`), so the page's styles alone make them breathe
+and blink. Like sign-in it is one night in both themes; under reduced motion nothing moves. Its policy adds the
+server's own pictures and font (`img-src 'self' data:`, `font-src 'self'`); where the web app's files are not served,
+the night alone stands with the system's sans. The same stage holds the card pages outside a workspace
+(`CenteredLayout`: an AI app asking to act for a person, a computer's pairing code), their cards as its glass.

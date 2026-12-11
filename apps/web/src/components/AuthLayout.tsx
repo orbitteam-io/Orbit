@@ -100,12 +100,21 @@ function HostLockup({ host }: { host: HostLook }) {
   );
 }
 
-/** Centered card of the invitation and onboarding pages. */
+/**
+ * The card pages outside a workspace (an AI app asking to act for the person, a computer's pairing code) on the same
+ * launch stage as sign-in: the logo on top, their card as the glass column over the night (auth.css).
+ */
 export function CenteredLayout({ narrow, children }: { narrow?: boolean; children: ReactNode }) {
   return (
-    <div className="center">
-      <Logo size={24} />
+    <LaunchStage
+      className="auth auth--card"
+      top={
+        <span className="auth__logo">
+          <Logo size={24} />
+        </span>
+      }
+    >
       <main className={narrow ? "center__card center__card--narrow" : "center__card"}>{children}</main>
-    </div>
+    </LaunchStage>
   );
 }
