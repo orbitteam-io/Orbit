@@ -15031,6 +15031,7 @@ export const ptBR = {
       bandTitle_one: "{{count}} serviço para conectar",
       bandTitle_other: "{{count}} serviços para conectar",
       bandText: "{{names}} e outros.",
+      lede: "Dê aos seus agentes as ferramentas que sua equipe já usa.",
       appMissing: "Falta criar o app do servidor",
       appEvents: "Faltam eventos no app",
       appLine: "App deste servidor",

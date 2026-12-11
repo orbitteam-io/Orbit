@@ -14719,6 +14719,7 @@
       "bandTitle_many": "{{count}} servicios para conectar",
       "bandTitle_other": "{{count}} servicios para conectar",
       "bandText": "{{names}} y más.",
+      "lede": "Dale a tus agentes las herramientas que tu equipo ya usa.",
       "appMissing": "La app de este servidor aún no está creada",
       "appEvents": "A la app le faltan eventos",
       "appLine": "App de este servidor",

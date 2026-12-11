@@ -13726,6 +13726,7 @@
       "addressesText": "智能体可以通过这个邮箱联系的人。",
       "bandTitle_other": "{{count}} 个可连接的服务",
       "bandText": "{{names}} 等。",
+      "lede": "让你的智能体用上团队已在用的工具。",
       "appMissing": "这个服务器的应用还没有创建",
       "appEvents": "应用缺少事件",
       "appLine": "这个服务器的应用",

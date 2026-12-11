@@ -15041,6 +15041,8 @@ export const en = {
       bandTitle_one: "{{count}} service to connect",
       bandTitle_other: "{{count}} services to connect",
       bandText: "{{names}} and more.",
+      /** Under the store's title. */
+      lede: "Give your agents the tools your team already works in.",
       appMissing: "This server's app isn't created yet",
       appEvents: "The app is missing events",
       appLine: "This server's app",

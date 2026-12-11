@@ -34845,6 +34845,9 @@
   "connectors.store.bandText": {
     "value": "{{names}} and more."
   },
+  "connectors.store.lede": {
+    "value": "Give your agents the tools your team already works in."
+  },
   "connectors.store.appMissing": {
     "value": "This server's app isn't created yet"
   },

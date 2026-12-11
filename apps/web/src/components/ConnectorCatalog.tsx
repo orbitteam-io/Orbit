@@ -19,7 +19,7 @@ import {
   SkeletonGroup,
 } from "@cyryx-orbit/ui";
 import type { TFunction } from "i18next";
-import type { ReactNode } from "react";
+import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { ConnectorIcon } from "./ConnectorIcon";
 
 export { ConnectorIcon };
@@ -274,14 +274,32 @@ export function matchEntries(t: TFunction, entries: CatalogEntry[], query: strin
   );
 }
 
+/** A feature's glass follows the pointer: a soft light where it is (`--mx`, `--my`), drawn by the page's sheet. */
+function followLight(e: PointerEvent<HTMLElement>) {
+  const box = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${Math.round(e.clientX - box.left)}px`);
+  e.currentTarget.style.setProperty("--my", `${Math.round(e.clientY - box.top)}px`);
+}
+
+/** The order a card or a line arrives in (`--i`), for the page's staggered rise. */
+const order = (i: number) => ({ "--i": i }) as CSSProperties;
+
 /**
  * A suggestion beside or under the large one: its mark on its brand's pixel sky, its name and what it does, and an
  * arrow. The whole card opens the service's dialog (its name is the control).
  */
-function FeatureCard({ entry, onOpen }: { entry: CatalogEntry; onOpen: (entry: CatalogEntry) => void }) {
+function FeatureCard({
+  entry,
+  index,
+  onOpen,
+}: {
+  entry: CatalogEntry;
+  index: number;
+  onOpen: (entry: CatalogEntry) => void;
+}) {
   const { t } = useTranslation();
   return (
-    <article className="store-role">
+    <article className="store-role" style={order(index)} onPointerMove={followLight}>
       <BrandArt look={entry.look} template="glow" surface="--card-well" />
       <span className="store-role__mark">{entry.icon("lg")}</span>
       <span className="store-role__text">
@@ -323,7 +341,7 @@ export function StoreFeatured({
       {hero && (
         <div className="store-feats">
           <div className="store-feat" data-side={side.length || undefined}>
-            <article className="store-hero">
+            <article className="store-hero" style={order(0)} onPointerMove={followLight}>
               <BrandArt look={hero.look} template="glow" surface="--card-well" />
               <span className="store-hero__mark">{hero.icon("lg")}</span>
               <span className="store-kicker">{t("connectors.store.suggested")}</span>
@@ -345,16 +363,16 @@ export function StoreFeatured({
             </article>
             {side.length > 0 && (
               <div className="store-side">
-                {side.map((e) => (
-                  <FeatureCard key={e.key} entry={e} onOpen={onOpen} />
+                {side.map((e, i) => (
+                  <FeatureCard key={e.key} entry={e} index={i + 1} onOpen={onOpen} />
                 ))}
               </div>
             )}
           </div>
           {under.length > 0 && (
             <div className="store-trio">
-              {under.map((e) => (
-                <FeatureCard key={e.key} entry={e} onOpen={onOpen} />
+              {under.map((e, i) => (
+                <FeatureCard key={e.key} entry={e} index={i + 3} onOpen={onOpen} />
               ))}
             </div>
           )}
@@ -385,6 +403,15 @@ export function StoreFeatured({
   );
 }
 
+/** The services ready to connect here, the suggestions first: the marks Settings' band and the store's sky show. */
+export function readyShowcase(entries: CatalogEntry[], count: number) {
+  const ready = entries.filter((e) => e.available && !e.connected);
+  return [
+    ...SUGGESTED.map((k) => ready.find((e) => e.key === k)).filter((e): e is CatalogEntry => !!e),
+    ...ready.filter((e) => !SUGGESTED.includes(e.key)),
+  ].slice(0, count);
+}
+
 /**
  * Settings › Connectors' way to the store: a few services' marks (the suggestions first), how many this server
  * connects and "Browse connectors", on one line between hairlines.
@@ -393,10 +420,7 @@ export function StoreBand({ entries, onOpen }: { entries: CatalogEntry[]; onOpen
   const { t, i18n } = useTranslation();
   const ready = entries.filter((e) => e.available && !e.connected);
   if (ready.length === 0) return null;
-  const shown = [
-    ...SUGGESTED.map((k) => ready.find((e) => e.key === k)).filter((e): e is CatalogEntry => !!e),
-    ...ready.filter((e) => !SUGGESTED.includes(e.key)),
-  ].slice(0, 5);
+  const shown = readyShowcase(entries, 5);
   const names = new Intl.ListFormat(i18n.language, { type: "conjunction" }).format(
     shown.slice(0, 4).map((e) => e.name),
   );
@@ -493,11 +517,13 @@ export function StoreRows({ entries, onOpen }: { entries: CatalogEntry[]; onOpen
   const { t } = useTranslation();
   return (
     <ul className="store-rows">
-      {entries.map((e) => (
+      {entries.map((e, i) => (
         <li
           key={e.key}
           className={e.soon && !e.browser ? "store-item" : "store-item store-item--link"}
           data-soon={(!e.available && !e.browser) || undefined}
+          // Its brand's color lights the line's glass on hover; the order staggers the lines' rise.
+          style={{ ...order(Math.min(i, 12)), ...(e.brandColor ? { "--brand": e.brandColor } : {}) } as CSSProperties}
         >
           <button
             type="button"
@@ -566,15 +592,18 @@ export function StoreEmpty({ query, onOther }: { query: string; onOther: () => v
 export function StoreFoot({ onOther, composioOff }: { onOther: () => void; composioOff?: string | null }) {
   const { t } = useTranslation();
   return (
-    <>
-      <p className="store-foot">
-        {t("connectors.store.notListed")}{" "}
-        <Button variant="link" onClick={onOther}>
-          {t("connectors.otherConnect")}
-        </Button>
-      </p>
-      {composioOff && <p className="small muted">{codeAndBold(composioOff)}</p>}
-    </>
+    <div className="store-foot-card">
+      <span className="store-foot-card__planet" aria-hidden="true" />
+      <div className="store-foot-card__words">
+        <p className="store-foot">
+          {t("connectors.store.notListed")}{" "}
+          <Button variant="link" onClick={onOther}>
+            {t("connectors.otherConnect")}
+          </Button>
+        </p>
+        {composioOff && <p className="small muted">{codeAndBold(composioOff)}</p>}
+      </div>
+    </div>
   );
 }
 
@@ -711,5 +740,34 @@ export function ServiceDialog({
         )}
       </DialogFooter>
     </Dialog>
+  );
+}
+
+/**
+ * The store's sky over its title: a small planet with the services ready here circling it on two orbits, each mark
+ * upright as it travels. Look only (hidden from assistive tech); still under reduced motion, paused while pointed at.
+ */
+export function StoreOrbit({ entries }: { entries: CatalogEntry[] }) {
+  const shown = readyShowcase(entries, 7);
+  return (
+    <div className="store-orbit" aria-hidden="true">
+      <span className="store-orbit__ring store-orbit__ring--in" />
+      <span className="store-orbit__ring store-orbit__ring--out" />
+      <span className="store-orbit__planet" />
+      {shown.map((e, i) => {
+        const inner = i < 3;
+        const slot = inner ? i : i - 3;
+        const of = inner ? Math.min(shown.length, 3) : shown.length - 3;
+        return (
+          <span
+            key={e.key}
+            className={inner ? "store-orbit__mark store-orbit__mark--in" : "store-orbit__mark store-orbit__mark--out"}
+            style={{ "--a0": `${Math.round((360 / Math.max(of, 1)) * slot + (inner ? 20 : 0))}deg` } as CSSProperties}
+          >
+            {e.icon("md")}
+          </span>
+        );
+      })}
+    </div>
   );
 }
