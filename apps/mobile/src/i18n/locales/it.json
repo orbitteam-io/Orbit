@@ -11,8 +11,8 @@
     "or": "oppure"
   },
   "flybys": {
-    "title": "Obiettivi e fly-by",
-    "off": "Fly-by spenti",
+    "title": "Obiettivi e controlli",
+    "off": "Controlli spenti",
     "goals_one": "{{count}} obiettivo",
     "goals_many": "{{count}} obiettivi",
     "goals_other": "{{count}} obiettivi",

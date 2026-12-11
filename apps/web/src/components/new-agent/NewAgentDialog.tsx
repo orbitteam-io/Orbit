@@ -329,6 +329,22 @@ export function NewAgentDialog({
    * only the ones connected here, each at its level (who doesn't manage agents gives none). Its starting point's other
    * apps are suggested by its chat's checklist.
    */
+  // The names the team's agents already have: a ready-made role's or starter's own name gives way to a free one, so a
+  // new agent never reads as a teammate with another job. Held from Criar on, like the @ below: the agent being made
+  // reaches the list before Criar is answered and must not push its own card to another name.
+  const names = useMemo(
+    () => new Set((agents.data ?? []).map((a) => a.name.trim().toLocaleLowerCase())),
+    [agents.data],
+  );
+  const takenNames = useHeldWhile(names, busy);
+  const freeName = (name: string) => {
+    if (!takenNames.has(name.trim().toLocaleLowerCase())) return name;
+    const pool = tt("newAgentCard.names.any")
+      .split(",")
+      .map((n) => n.trim())
+      .filter((n) => n && !takenNames.has(n.toLocaleLowerCase()));
+    return pool[0] ?? name;
+  };
   const fresh = (pick: Pick): Draft => {
     // A proposal as it came: its words, look and instructions, the apps it named at their levels, its channels, the
     // asker's mailboxes when they are mine (only a mailbox's owner gives an agent access to it), its routine.
@@ -365,7 +381,7 @@ export function NewAgentDialog({
     if (pick === "zero") return { name: "", what: "", look: { ...BLANK_LOOK }, apps, skills: null, instructions: "" };
     if (starter)
       return {
-        name: starter.name,
+        name: freeName(starter.name),
         what: tt(`newAgent.hello.${starter.id}`),
         look: { ...starter.look },
         apps,
@@ -374,7 +390,7 @@ export function NewAgentDialog({
       };
     const id = pick as TeamRole;
     return {
-      name: tt(`newAgent.roles.${id}.agent`),
+      name: freeName(tt(`newAgent.roles.${id}.agent`)),
       what: tt(`newAgent.hello.${id}`),
       look: { ...ROLE_DEFAULTS[id].look } as Look,
       apps,
@@ -412,10 +428,6 @@ export function NewAgentDialog({
   const skillName = (id: string) => lib.find((s) => s.id === id)?.name ?? "";
 
   // Name ideas while an agent from scratch has none: a pool that fits what it will do, else the usual one.
-  const takenNames = useMemo(
-    () => new Set((agents.data ?? []).map((a) => a.name.trim().toLocaleLowerCase())),
-    [agents.data],
-  );
   const ideas = useMemo(() => {
     if (sel !== "zero" || draft.name.trim()) return [];
     const list = (key: string) =>
@@ -476,7 +488,7 @@ export function NewAgentDialog({
     const d = drafts[pick];
     if (d?.name.trim()) return d.name.trim();
     const s = starterOf(pick);
-    return s ? s.name : pick === "zero" ? "" : tt(`newAgent.roles.${pick}.agent`);
+    return s ? freeName(s.name) : pick === "zero" ? "" : freeName(tt(`newAgent.roles.${pick}.agent`));
   };
   // How it works: its instructions grow with what's written, up to about eight lines, then scroll.
   // biome-ignore lint/correctness/useExhaustiveDependencies: on each change of the text or of the card

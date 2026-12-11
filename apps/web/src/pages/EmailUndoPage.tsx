@@ -8,8 +8,8 @@ import { Link } from "@tanstack/react-router";
 import { type FormEvent, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { PinFields } from "@/components/PinFields";
 
 /**
@@ -48,7 +48,7 @@ export function EmailUndoPage({ token }: { token?: string }) {
     <AuthShell>
       <form className="auth__form" onSubmit={submit} noValidate>
         <header className="auth__ask">
-          <AgentAvatar
+          <OrbitHost
             name="Orbit"
             size="lg"
             state={undo.isPending ? "writing" : undefined}
@@ -112,7 +112,7 @@ export function SurfaceUndoPage({ token }: { token?: string }) {
     <AuthShell>
       <form className="auth__form" onSubmit={submit} noValidate>
         <header className="auth__ask">
-          <AgentAvatar
+          <OrbitHost
             name="Orbit"
             size="lg"
             state={undo.isPending ? "writing" : undefined}
@@ -175,7 +175,7 @@ export function SurfacePinResetPage({ token }: { token?: string }) {
     <AuthShell>
       <form className="auth__form" onSubmit={submit} noValidate>
         <header className="auth__ask">
-          <AgentAvatar
+          <OrbitHost
             name="Orbit"
             size="lg"
             state={choose.isPending ? "writing" : undefined}

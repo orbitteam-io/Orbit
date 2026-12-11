@@ -167,21 +167,18 @@ export function railState(f: {
 }
 
 /**
- * "Step N of M": what the workspace is for (`who`), a team's name (`name`, before its workspace exists), the work, its
- * agent and the plan count; the AI and the photo after the plan are past the count. Null for a step it doesn't count.
- * A team on Orbit Cloud has five; self-hosted, with no plan, four; a personal workspace has no name step.
+ * "Step N of M", one count from the first screen to the last one that asks something: what the workspace is for
+ * (`who`, with a team's name, `name`, as part of it), the work, its agent, the plan where there is one and the AI the
+ * person brings. The photo after them is past the count. The total never changes on the way: picking a personal
+ * workspace or a team keeps it, so "Step 1 of 4" is never followed by "Step 2 of 3". Null for a step it doesn't count.
+ * A workspace on Orbit Cloud has five; self-hosted, with no plan, four.
  */
 export function stepCount(
   steps: readonly RailStep[],
   step: RailStep | "who" | "name",
-  f: { named?: boolean } = {},
 ): { n: number; total: number } | null {
-  const counted: (RailStep | "who" | "name")[] = [
-    "who",
-    ...(f.named ? (["name"] as const) : []),
-    ...steps.filter((s) => s !== "ai" && s !== "celebrate"),
-  ];
-  const i = counted.indexOf(step);
+  const counted: (RailStep | "who")[] = ["who", ...steps.filter((s) => s !== "celebrate")];
+  const i = counted.indexOf(step === "name" ? "who" : step);
   return i < 0 ? null : { n: i + 1, total: counted.length };
 }
 

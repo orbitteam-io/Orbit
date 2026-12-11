@@ -5,6 +5,7 @@ import {
   useCredentials,
   useModels,
   usePlatformKey,
+  useRoutines,
   useSetTeamWeekPrefs,
   useSettings,
   useTeamWeekPrefs,
@@ -50,6 +51,7 @@ import {
   GroupHeading,
   Icon,
   Input,
+  normalizeAppearance,
   ProviderLogo,
   Switch,
 } from "@cyryx-orbit/ui";
@@ -106,7 +108,7 @@ export function RightHandSettingsSection({ agent }: { agent: Agent }) {
         </Card>
         <RightHandApprovalsCard />
       </section>
-      <RightHandOwn name={agent.name} />
+      <RightHandOwn name={agent.name} agentId={agent.id} />
       {can(org, "manage_agents") && (
         <section className="rh-group" aria-labelledby="rh-group-workspace">
           <GroupHeading
@@ -523,7 +525,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
           <Button
             variant="primary"
             loading={update.isPending}
-            onClick={() => save({ appearance: look }, () => setLooking(false))}
+            onClick={() => save({ appearance: normalizeAppearance(look) }, () => setLooking(false))}
           >
             {t("common.save")}
           </Button>
@@ -539,7 +541,7 @@ function RightHandForm({ agent }: { agent: Agent }) {
  * then the switches of whatever else this server has built. The person's own come first. The workspace's, for who
  * configures it, say before their switch that they are for everyone.
  */
-function RightHandOwn({ name }: { name: string }) {
+function RightHandOwn({ name, agentId }: { name: string; agentId: string }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const prefs = useTeamWeekPrefs(org.id).data;
@@ -547,15 +549,18 @@ function RightHandOwn({ name }: { name: string }) {
     <section className="rh-group" aria-labelledby="rh-group-own">
       <GroupHeading id="rh-group-own" title={t("rightHand.settings.own.title", agentGrammar(name))} />
       {/* The group keeps its place while the person's choice loads: nothing below it jumps. */}
-      <Card>{prefs ? <OwnRows name={name} prefs={prefs} /> : <LoadingLine width={320} />}</Card>
+      <Card>{prefs ? <OwnRows name={name} agentId={agentId} prefs={prefs} /> : <LoadingLine width={320} />}</Card>
     </section>
   );
 }
 
-function OwnRows({ name, prefs }: { name: string; prefs: KeplerPrefs }) {
+function OwnRows({ name, agentId, prefs }: { name: string; agentId: string; prefs: KeplerPrefs }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const admin = can(org, "administrator");
+  // The weekly check a team card made is a routine of its own, apart from this card: named under the card with its
+  // state, so a card that's on beside a routine that's paused reads as the two things they are.
+  const weeklyCheck = useRoutines(org.id, admin).data?.find((r) => r.agentId === agentId && r.weeklyCheck);
   const configures = can(org, "configure");
   const set = useSetTeamWeekPrefs(org.id);
   const settings = useSettings(org.id).data;
@@ -575,6 +580,17 @@ function OwnRows({ name, prefs }: { name: string; prefs: KeplerPrefs }) {
         icon={icon}
         label={label}
         hint={hint}
+        status={
+          period === "week" &&
+          weeklyCheck && (
+            <Link to="/org/$orgId/routines" params={{ orgId: org.id }} search={{ open: weeklyCheck.id }}>
+              {t("teamWeek.settings.routine", {
+                routine: weeklyCheck.name,
+                state: t(weeklyCheck.active ? "routines.state.active" : "routines.state.paused"),
+              })}
+            </Link>
+          )
+        }
         value={
           on && (
             // biome-ignore lint/a11y/useSemanticElements: a labelled group inside a settings row, not a fieldset

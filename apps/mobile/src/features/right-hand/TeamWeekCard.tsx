@@ -11,7 +11,7 @@ import {
 } from "@cyryx-orbit/client";
 import { clockAt, formatTime, formatUsd, joinNames } from "@cyryx-orbit/client/lib/format";
 import { can } from "@cyryx-orbit/client/lib/permissions";
-import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
+import { isRightHand, RIGHT_HAND_DEFAULT } from "@cyryx-orbit/client/lib/right-hand";
 import { teamWeekOn, teamWeekWhen } from "@cyryx-orbit/client/lib/right-hand-prefs";
 import {
   markedAtFirst,
@@ -125,7 +125,7 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
     since: (iso) => clockAt(locale, iso),
     model: (id) => modelLabel(id) ?? id,
     time: (iso) => formatTime(locale, iso),
-    rightHand: dir.agents.find(isRightHand)?.name ?? "Kepler",
+    rightHand: dir.agents.find(isRightHand)?.name ?? RIGHT_HAND_DEFAULT.name,
   };
   const rows = card.rows.map((row) => ({
     row,
@@ -147,7 +147,7 @@ function WeekCard({ message, card }: { message: Message; card: TeamWeekCard }) {
   const groups = teamWeekGroups(card.rows);
   const dismissed = !!card.dismissedAt;
   const kepler = dir.agents.find(isRightHand);
-  const keplerName = kepler?.name ?? "Kepler";
+  const keplerName = kepler?.name ?? RIGHT_HAND_DEFAULT.name;
   const apply = async (row: TeamWeekRow) => {
     const place = teamWeekRowPlace(row);
     if (place)

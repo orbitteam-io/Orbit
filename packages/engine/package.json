@@ -35,5 +35,5 @@
   "devDependencies": {
     "@electric-sql/pglite": "0.5.8"
   },
-  "license": "UNLICENSED"
+  "license": "PolyForm-Noncommercial-1.0.0"
 }

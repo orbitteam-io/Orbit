@@ -30,7 +30,9 @@ export type PanelAsk =
   | { t: "server"; url: string }
   | { t: "share"; tabId: number }
   | { t: "stop"; tabId: number }
-  | { t: "unlink" };
+  | { t: "unlink" }
+  /** "Save to My notes": the page in the person's My notes, with a line of their own. */
+  | { t: "keep"; url: string; title: string; note?: string };
 
 export interface PanelState {
   linked: Linked;

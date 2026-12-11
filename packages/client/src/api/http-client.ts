@@ -1,3 +1,4 @@
+import { createBrainApi } from "../brain/api";
 import { createCodeApi } from "../code/api";
 import { createDashboardsApi } from "../dashboards/api";
 import type { ChatPrefs } from "../lib/chat-look";
@@ -760,7 +761,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       setPin: (linkId, pin) =>
         request<void>(`/api/app/me/surface-links/${enc(linkId)}/pin`, { method: "PUT", json: { pin } }),
       whatsapp: () => request<WhatsAppStatus>("/api/app/me/whatsapp"),
-      linkWhatsApp: (orgId, apiKey) => request<WhatsAppLink>(`${org(orgId)}/whatsapp`, { json: { apiKey } }),
+      linkWhatsApp: (orgId, apiKey, agentId) =>
+        request<WhatsAppLink>(`${org(orgId)}/whatsapp`, { json: agentId ? { apiKey, agentId } : { apiKey } }),
       undo: (token) =>
         request<{ unlinked: boolean; surface: string; display: string | null }>("/api/app/surface-undo", {
           json: { token },
@@ -992,6 +994,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
             json: input,
           })
         ).groups,
+      setSupervisor: (orgId, groupId, supervisorAgentId) =>
+        request(`${org(orgId)}/agent-groups/${enc(groupId)}/supervisor`, {
+          method: "PUT",
+          json: { supervisorAgentId },
+        }),
     },
     agents: {
       list: async (orgId) => (await request<{ agents: Agent[] }>(`${org(orgId)}/agents`)).agents,
@@ -1965,6 +1972,7 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<ThreadInfo>(`${org(orgId)}/threads/${enc(threadId)}/${action}`, { json: {} }),
     },
     dashboards: createDashboardsApi(request),
+    brain: createBrainApi(request, files),
     live: createLiveApi(request, { upload: files.upload, base }),
     code: createCodeApi(request),
     missions: ((): HttpApi["missions"] => {

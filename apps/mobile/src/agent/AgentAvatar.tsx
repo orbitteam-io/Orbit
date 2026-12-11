@@ -108,10 +108,18 @@ export function agentFrame(
   // The paintings start decoding with the first face drawn, so no face draws the earlier planet while they come.
   loadPaintedOrbis();
   const color = typeof agent.color === "string" ? agent.color : undefined;
-  // A painted Orbi (ADR 0280) is the painting alone: no accessory, satellite or zz, and its tile is a smooth night,
-  // not the drawn planet's pixel sky. Those stay only where no painting can come.
-  const paintedLook = paintedReady(color) || paintedPending(color);
-  const accessory = !paintedLook && agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined;
+  // A painted Orbi (ADR 0280): its world picks the body, its color tints it, its eyes rest their own way and nothing
+  // is worn over the painting (no accessory); no satellite or zz, and its tile is a smooth night, not the drawn planet's pixel sky.
+  const painted = {
+    color,
+    world: agent.world,
+    orbi: agent.orbi,
+    eyes: agent.eyes,
+    accessory: agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined,
+    navigator: agent.navigator,
+  };
+  const paintedLook = paintedReady(painted) || paintedPending(painted);
+  const accessory = agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined;
   const box = frame ? framedLayout(size, Boolean(accessory)) : agentLayout(size, Boolean(accessory));
   const rec = new RecordingContext();
   if (frame && extra?.sky !== false) {
@@ -120,7 +128,7 @@ export function agentFrame(
   }
   // Away on a routine: the frame keeps its sky and waits for it.
   if (frame && extra?.bodyless) return compile(rec.commands);
-  const base = poseFor(mode, t, seed, reduced, orbiWayOf(color));
+  const base = poseFor(mode, t, seed, reduced, orbiWayOf(painted));
   const looked = extra?.gaze ? { ...base, ...GAZE[extra.gaze] } : base;
   const px = extra?.px ?? 1;
   // Moving, the surface sways as the planet turns, and at work the body floats up and down a little (the web's
@@ -149,7 +157,7 @@ export function agentFrame(
     box.x * px,
     (box.y - lift * box.inner) * px,
     box.inner * px,
-    { color, pose, sleeping: mode === "sleep", working: mode === "run" || mode === "think", size: "s" },
+    { ...painted, pose, sleeping: mode === "sleep", working: mode === "run" || mode === "think", size: "s" },
     () =>
       drawAgent(asCtx(rec), box.x * px, (box.y - lift * box.inner) * px, box.inner * px, {
         color: agent.color,
@@ -243,7 +251,7 @@ function AgentAvatarView({
   const tile = framed ?? framedByDefault(size);
   const dark = scheme === "dark";
   const { t: tr } = useTranslation();
-  const { color, eyes, accessory, world, id } = agent;
+  const { color, eyes, accessory, world, orbi, id } = agent;
   const seed = useMemo(() => seedOf(id ?? `${color}:${eyes}:${accessory ?? ""}`), [id, color, eyes, accessory]);
   // Living while it is on a screen that shows (`LivePause`), with motion allowed, once faces have woken after the
   // launch (`useFacesAwake`); otherwise its still frame.
@@ -267,7 +275,7 @@ function AgentAvatarView({
   const draw = useCallback(
     (t: number) => {
       const frame = agentFrame(
-        { color, eyes, accessory, world },
+        { color, eyes, accessory, world, orbi },
         size,
         mode,
         t,
@@ -280,7 +288,7 @@ function AgentAvatarView({
       );
       return createPicture((canvas) => replay(canvas, frame), { width: size, height: size });
     },
-    [color, eyes, accessory, world, size, mode, seed, reduced, tile, dark, expression, gaze, bodyless, px],
+    [color, eyes, accessory, world, orbi, size, mode, seed, reduced, tile, dark, expression, gaze, bodyless, px],
   );
   // What shapes the face but the moment: its still frame, and each living frame with the moment.
   const faceKey = [
@@ -288,6 +296,7 @@ function AgentAvatarView({
     eyes,
     accessory ?? "",
     world ?? "",
+    orbi ?? "",
     size,
     mode,
     seed,
@@ -369,5 +378,6 @@ export const AgentAvatar = memo(
     a.agent.eyes === b.agent.eyes &&
     a.agent.accessory === b.agent.accessory &&
     a.agent.world === b.agent.world &&
+    a.agent.orbi === b.agent.orbi &&
     a.agent.id === b.agent.id,
 );

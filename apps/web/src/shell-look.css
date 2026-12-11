@@ -1,0 +1,262 @@
+/*
+ * The workspace's new look (ADR 0311), switched on per device (`lib/shell-look.ts`). Everything here is scoped to
+ * what only the new look draws (`data-areas`, `data-look="v2"`, its own classes), so the current look is untouched.
+ */
+
+/* A tile's name: only in the areas' column, under its icon. */
+.sidebar__tile-label {
+  display: none;
+}
+
+/* The sidebar: the areas' column (76) beside the conversations, at the conversations' own width. */
+.sidebar[data-areas] {
+  --areas-w: 76px;
+}
+.sidebar[data-layout="column"][data-areas] {
+  flex-basis: calc(var(--sidebar-w, 272px) + var(--areas-w));
+  width: calc(var(--sidebar-w, 272px) + var(--areas-w));
+  min-width: calc(var(--sidebar-w, 272px) + var(--areas-w));
+}
+.sidebar[data-areas] .sidebar__col {
+  width: var(--areas-w);
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+}
+.sidebar[data-areas] .sidebar__col > .sidebar__tile,
+.sidebar[data-areas] .sidebar__col .sidebar__tool > .sidebar__tile,
+.sidebar[data-areas] .sidebar__col .sidebar__more.sidebar__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 64px;
+  height: 52px;
+  border-radius: var(--radius-lg);
+}
+.sidebar[data-areas] .sidebar__tile-label {
+  display: block;
+  max-width: 60px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 14px;
+  text-align: center;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sidebar[data-areas] .sidebar__tile[data-status="active"] {
+  background: var(--lg-card-2, var(--side-chosen));
+  box-shadow:
+    inset 0 0 0 1px var(--lg-rim-soft, var(--line)),
+    var(--lg-shine, none);
+  color: var(--ink);
+}
+/* The count sits on the icon's corner, not the taller tile's. */
+.sidebar[data-areas] .sidebar__tile > .sidebar__tile-count {
+  top: var(--space-1);
+  right: var(--space-3);
+}
+.sidebar[data-areas] .sidebar__main {
+  padding-top: var(--space-3);
+}
+
+/* Kepler pinned on top of the conversations: a glass card, the same conversation as its row. */
+.kepler-pin {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--lg-card, var(--surface));
+  box-shadow:
+    inset 0 0 0 1px var(--lg-rim-soft, var(--line)),
+    var(--lg-shine, none);
+  color: var(--ink);
+  text-decoration: none;
+}
+.kepler-pin:hover {
+  background: var(--lg-card-2, var(--surface));
+}
+.kepler-pin[data-status="active"] {
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--agent, var(--accent)) 55%, transparent),
+    var(--lg-shine, none);
+}
+html:not([data-pointer]) .kepler-pin:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.kepler-pin > .ac-avatar {
+  flex: none;
+}
+.kepler-pin__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.kepler-pin__head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.kepler-pin__name {
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.kepler-pin__kind {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+.kepler-pin__head > :last-child:not(.kepler-pin__kind) {
+  align-self: center;
+}
+/* Up to two lines, whole words: the last thing said, or Kepler's offer. */
+.kepler-pin__line {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: var(--text-sm);
+  line-height: 18px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+.kepler-pin[data-unread="true"] .kepler-pin__line {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* The top bar's tools: glyph boxes of 32, 8 apart, no plate; only the icon's colour changes. */
+.shell__top[data-look="v2"] > .shell__top-end {
+  flex-basis: 320px;
+  align-items: center;
+  gap: var(--space-3);
+}
+.shell__tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+}
+.shell__tool {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--control-h-sm);
+  height: var(--control-h-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--control-r-sm);
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  transition: color var(--dur-fast, 0.15s);
+}
+.shell__tool:hover,
+.shell__tool[data-state="open"],
+.shell__tool[data-status="active"] {
+  color: var(--ink);
+}
+html:not([data-pointer]) .shell__tool:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.shell__tool > .shell__tool-count {
+  position: absolute;
+  top: 0;
+  right: -2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 var(--space-1);
+  font-size: 10.5px;
+  box-shadow: 0 0 0 2px rgba(10, 14, 28, 0.9);
+}
+.shell__command-face {
+  flex: none;
+}
+
+/* Kepler's brief on Home: a glass card, its face and one sentence, the ask under them. */
+.kepler-brief {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--card-pad, var(--space-4));
+  border-radius: var(--radius-lg);
+  background: var(--lg-card, var(--surface));
+  box-shadow:
+    inset 0 0 0 1px var(--lg-rim-soft, var(--line)),
+    var(--lg-shine, none),
+    var(--lg-drop, none);
+}
+.kepler-brief__head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.kepler-brief__head > .ac-avatar {
+  flex: none;
+}
+.kepler-brief__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.kepler-brief__name {
+  font-size: var(--text-base);
+  font-weight: 650;
+}
+.kepler-brief__kind {
+  margin-left: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-weight: 400;
+}
+.kepler-brief__line {
+  color: var(--ink2, var(--ink));
+  font-size: var(--text-base);
+  line-height: 22px;
+}
+.kepler-brief > .home-ask {
+  margin: 0;
+}
+
+/* "+N more" on the crew's band: a small glass button to Team, top right, "in flight" under it. */
+.crew-orbit__more {
+  position: absolute;
+  z-index: 1;
+  top: var(--space-4);
+  right: var(--space-6);
+  display: inline-flex;
+  align-items: center;
+  height: var(--control-h-sm);
+  padding: 0 var(--space-3);
+  border-radius: var(--control-r-sm);
+  background: rgb(255 255 255 / 0.12);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+}
+.crew-orbit__more:hover {
+  background: rgb(255 255 255 / 0.2);
+}
+html:not([data-pointer]) .crew-orbit__more:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.crew-orbit__band:has(> .crew-orbit__more) > .crew-orbit__live {
+  top: calc(var(--space-4) + var(--control-h-sm) + var(--space-2));
+}

@@ -169,3 +169,16 @@ The mark under a person's message is gone on web and phone. The agent's reply an
 - **The same checks as every skill write:** kebab-case name and description limits (`validateSkill`), no credentials (`looksLikeSecret`), no permission or approval rules (the permission judge), a name nobody holds here (a removed skill keeps its name), and at most 2 a run and 6 a day per agent (`SKILL_CREATE_LIMITS`).
 - **Prompt:** the install line names it too ("Asked to make one: `create_skill`. Never a repository or your CLI's own skills folder"), one line for both since every DM's prompt carries it (the size ceiling in `turns-eval.test.ts`).
 - Code: `context/learned-skills.ts` (`createSkillAsAgent`), `skill-tools.ts` (`create_skill`), `capabilities.ts`, `tools/run-policy.ts` (area `skills`), `tools/directory.ts` (`RARE_TOOLS`).
+
+## Addendum (2026-12-09): memory learns on a plan
+
+A workspace that thinks only on Claude or ChatGPT plans had no key for its summary model, so learning from runs,
+reflection, thread and period summaries, promoted skills and a mailbox's writing style never ran there. Each of these
+calls now goes through `memoryComplete` (`packages/engine/src/context/plan-memory.ts`): on the summary model's key when
+it has one, as before; else on a plan sign-in on a computer through `brain.route` (ADR 0074 §3: every tool off, no
+session kept, in a folder of its own), the agent's own sign-in first, then the workspace owner's, then the ones the
+workspace's agents think with that serve the owner (`answerOnPlan`). It is recorded on that plan as a summary, at no
+cost to the workspace. Memory is background work: a sign-in past `BACKGROUND_PAUSE` of its window is skipped, so the
+quarter kept for people stays theirs (ADR 0118 addendum), and a sign-in with a turn open answers `busy`, so memory never
+slows an agent at work: the job is tried again later. The plan reads at most `ROUTE_LIMITS.prompt` of input, the newest
+part. `summaryModelReady` says memory can learn when either is there, so the AI status no longer asks for a key alone.

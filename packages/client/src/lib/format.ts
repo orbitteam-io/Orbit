@@ -155,8 +155,16 @@ const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDat
 export const daysBetween = (iso: string, now: Date) =>
   Math.round((startOfDay(now) - startOfDay(new Date(iso))) / 86_400_000);
 
+/**
+ * Whether a text starts with a name written as typed ("orbit-1 está offline", "gpt-5.5", "@vega"): a first word with a
+ * digit, an underscore, an @ or a #. Raising its first letter would rename it ("Orbit-1").
+ */
+const startsAsTyped = (s: string) => /^[^\s]*[\d_@#]/u.test(s);
+
 /** A line's first letter in upper case, by the language's rules (Turkish "i" → "İ"). */
-export const capitalize = (s: string, locale?: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
+
+export const capitalize = (s: string, locale?: string) =>
+  startsAsTyped(s) ? s : s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
 
 /**
  * One fact of a line of facts kept whole ("há 40 min", "245 kB", "#eng ops"): its spaces don't break, so a narrow line
@@ -175,7 +183,8 @@ export const stripCodeTags = (words: string) => words.replace(/<\/?code>/g, "");
  * nouns are capitalized, so only a translator knows a lowercase form there. A name ("GitHub", "PDF") stays as it is.
  */
 /** A sentence's rest standing on its own line: "não conseguiu atualizar…" → "Não conseguiu atualizar…". */
-export const upperFirst = (s: string, locale?: string) => (s ? s.charAt(0).toLocaleUpperCase(locale) + s.slice(1) : s);
+export const upperFirst = (s: string, locale?: string) =>
+  s && !startsAsTyped(s) ? s.charAt(0).toLocaleUpperCase(locale) + s.slice(1) : s;
 
 export const lowerFirst = (s: string, locale?: string) =>
   !s || locale?.startsWith("de") || /^\p{Lu}\p{L}*\p{Lu}/u.test(s)

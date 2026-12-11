@@ -395,7 +395,7 @@ export const en = {
       chat: "Conversations",
       agents: "Agents",
       tools: "Apps and computers",
-      knowledge: "Handbook and files",
+      knowledge: "Knowledge and files",
       org: "Workspace",
     },
     administrator: {
@@ -437,7 +437,7 @@ export const en = {
     },
     view_all_agents: {
       title: "See all agents",
-      desc: "In Crew and in the sidebar, except other people's personal agents. Without it, only the ones that answer them.",
+      desc: "In Team and in the sidebar, except other people's personal agents. Without it, only the ones that answer them.",
       short: "see all agents",
       say: "sees all agents",
     },
@@ -514,10 +514,10 @@ export const en = {
       say: "looks after AI keys",
     },
     edit_wiki: {
-      title: "Edit the handbook",
+      title: "Edit the knowledge base",
       desc: "Create and change pages.",
-      short: "edit the handbook",
-      say: "edits the handbook",
+      short: "edit the knowledge base",
+      say: "edits the knowledge base",
     },
     upload_files: {
       title: "Upload to Files",
@@ -579,7 +579,7 @@ export const en = {
     title: "Where does your workspace live?",
     lead: "The app is the same. What changes is who looks after the server.",
     recommended: "Recommended",
-    free: "By license",
+    free: "Free · open source",
     cloud: {
       name: "Orbit Cloud",
       short: "Always on, nothing to install.",
@@ -596,14 +596,14 @@ export const en = {
       server: "You look after the server and Postgres",
       care: "Updates and backups are yours",
       off: "The agents stop when it's off",
-      license: "With a license from Cyryx Labs",
+      license: "Free for noncommercial use. Companies need a license",
       continue: "Continue on my server",
       address: "Server address",
       connect: "Connect",
       invalid: "That isn't an address. Write it as in the browser, for example orbit.example.com.",
       unreachable: "We didn't find Orbit at {{host}}. Check the address and that the server is on.",
       none: "Don't have one yet?",
-      noneLink: "See how to get yours",
+      noneLink: "See how to get yours, free",
     },
     get: {
       title: "Get your own server",
@@ -686,7 +686,7 @@ export const en = {
     poweredBy: "Powered by Orbit",
     /** The window onto the team's system beside sign-in (`OrbitWindow`): its title and line. */
     sky: {
-      title: "Your crew and its agents, one system.",
+      title: "Your team and its agents, one system.",
       text: "Every agent is a world in orbit, working alongside people.",
     },
     signOut: "Sign out",
@@ -1014,7 +1014,7 @@ export const en = {
       agents: "Agents",
       computer: "Computer",
       ai: "AI",
-      team: "Crew",
+      team: "Team",
       done: "Done",
     },
     hosts: {
@@ -1114,7 +1114,7 @@ export const en = {
       personal: "For me",
       personalText: "Agents that look after your day.",
       team: "For my team",
-      teamText: "The whole crew in one orbit: channels, roles and approvals.",
+      teamText: "The whole team in one orbit: channels, roles and approvals.",
       /** A quiet line of what it does, under each answer. */
       personalExamples: "Your day at 7 · Bills · Training",
       teamExamples: "Customer support · Finance · Reports",
@@ -1155,10 +1155,10 @@ export const en = {
     },
     vault: {
       title: "Already documented in Obsidian?",
-      text: "It becomes the workspace's handbook.",
+      text: "It becomes the workspace's knowledge base.",
       ready: "Ready",
       optional: "optional",
-      when: "It goes into the handbook when you continue.",
+      when: "It goes into the knowledge base when you continue.",
     },
     context: {
       title: "What does the company do?",
@@ -1382,7 +1382,7 @@ export const en = {
         agent: "Agents",
         skill: "Skills",
         channel: "Channels",
-        routine: "Autopilot",
+        routine: "Routines",
         note: "Memory",
       },
       bringAll: "Bring everything in {{group}}",
@@ -1633,7 +1633,7 @@ export const en = {
           note_one: "{{count}} memory",
           note_other: "{{count}} memories",
         },
-        openRoutines: "Open Autopilot",
+        openRoutines: "Open Routines",
         openSkills: "Open Skills",
         kept_one: "{{count}} item was already here and stays as it is.",
         kept_other: "{{count}} items were already here and stay as they are.",
@@ -1712,7 +1712,7 @@ export const en = {
     /** Gyro's step, for a self-hosted server's owner with no key (ADR 0073 §10). */
     gyro: {
       title: "Help your agents work as a team",
-      lead: "Orbit works best with Gyro, a fast model that makes the team's small decisions.",
+      lead: "Orbit works best with its quick AI (Gyro), a fast model that makes the team's small decisions.",
       without: "Without it the agents keep working, and you call each one with @.",
       viaOpenRouter: "I'd rather use OpenRouter",
       viaTypesafe: "I'd rather use a Gyro key",
@@ -1802,9 +1802,9 @@ export const en = {
       textNone: "#general is ready. Create an agent whenever you like.",
       invited_one: "We emailed {{count}} invitation.",
       invited_other: "We emailed {{count}} invitations.",
-      wikiImporting: "Your Obsidian notes are still arriving in the handbook.",
-      wikiPages_one: "The handbook has {{count}} page from Obsidian.",
-      wikiPages_other: "The handbook has {{count}} pages from Obsidian.",
+      wikiImporting: "Your Obsidian notes are still arriving in the knowledge base.",
+      wikiPages_one: "The knowledge base has {{count}} page from Obsidian.",
+      wikiPages_other: "The knowledge base has {{count}} pages from Obsidian.",
       computerPending: "Pending",
       open: "Open #general",
       first: {
@@ -2148,6 +2148,8 @@ export const en = {
       eyebrowPersonal: "Your agents · since {{date}}",
       title: "Welcome to the {{org}} team",
       titlePersonal: "Welcome to your team",
+      /** The title while no AI is connected: nothing to celebrate yet, the one thing left leads. */
+      titleAiLeft: "One step left: connect the AI",
       you: "You",
       lead: "{{you}} and {{agent}}, the team's first. From today on, working together, day and night.",
       /** The same where there is no plan to wait for (a self-hosted server): its computers aren't ours to keep on. */
@@ -2248,7 +2250,7 @@ export const en = {
     copyLink: "Copy link",
     openComputer: "Open the computer",
     linkCopied: "Link copied.",
-    saveToWiki: "Save to handbook",
+    saveToWiki: "Save to knowledge",
     pin: "Pin message",
     unpin: "Unpin message",
     pinned: "Message pinned.",
@@ -2346,7 +2348,7 @@ export const en = {
       whyTitle: "Why does my computer ask to confirm?",
       whyText:
         "Orbit is in beta: the Mac version isn't notarized by Apple yet, and the Windows installer doesn't carry a Microsoft certificate yet. Without them, your computer asks once before it opens an app downloaded from the internet. After that, it opens straight away and updates itself. Before the beta ends, this step goes away.",
-      openSource: "Made by Cyryx Labs",
+      openSource: "Open source",
       onlyHere: "Published only here",
       signedUpdates: "Signed updates",
     },
@@ -2533,7 +2535,7 @@ export const en = {
       mentions: { title: "Mentions and direct messages", help: "When someone mentions you or sends you a message" },
       threads: { title: "Threads you follow", help: "Replies in threads you wrote in or follow" },
       tasks: { title: "Tasks", help: "Tasks for you, comments and when one changes stage" },
-      routines: { title: "Autopilot and missions", help: "When they stop, fail or wait for their computer" },
+      routines: { title: "Routines and missions", help: "When they stop, fail or wait for their computer" },
       computers: { title: "Computers", help: "A computer joined or is ready" },
       reactions: { title: "Reactions", help: "When someone reacts to a message of yours" },
     },
@@ -2551,6 +2553,23 @@ export const en = {
       title: "Want to know the moment {{name}} answers?",
       why: "Even with the tab closed. Change it anytime in <link>Notifications</link>.",
     },
+  },
+  /**
+   * The workspace's new look (ADR 0311): its switch, the top bar's tools, Kepler pinned and Kepler's brief on Home.
+   * {{assistant}} is the right hand's name in the workspace (Kepler unless an admin renamed it).
+   */
+  shellLook: {
+    toggle: "Try the new look",
+    toggleHelp:
+      "Your areas in a column beside the conversations, {{assistant}} on top, the inbox and settings in the top bar. Turn it off to go back.",
+    command: "Ask {{assistant}}, search, or go to anything…",
+    help: "Help",
+    helpPages: "Help pages",
+    keplerAsk: "Ask me anything, I'll find who does it",
+    briefTitle: "{{assistant}}'s brief",
+    briefCalm: "All clear. Nothing needs you right now.",
+    crewMore_one: "+{{count}} more",
+    crewMore_other: "+{{count}} more",
   },
   shell: {
     otherChannels: "Other channels",
@@ -2669,7 +2688,7 @@ export const en = {
     serverOffline: "offline since {{time}}",
     serverSignedOut: "not signed in",
     serverSignIn: "Sign in",
-    wiki: "Handbook",
+    wiki: "Knowledge",
     settings: "Settings",
     workspaceMenu: "Workspace menu",
     workspaceMenuOf: "{{name}} workspace menu",
@@ -2704,11 +2723,11 @@ export const en = {
     /** The handle on the sidebar's right edge (a separator with a value). */
     resizeSidebar: "Sidebar width",
     resizeSidebarHint: "Drag to change the width. Double-click to go back to the default.",
-    routines: "Autopilot",
-    team: "Crew",
-    dashboards: "Telemetry",
+    routines: "Routines",
+    team: "Team",
+    dashboards: "Dashboards",
     skills: "Skills",
-    taskManager: "Flight deck",
+    taskManager: "Monitor",
     code: "Code",
     calendar: "Calendar",
     drive: "Files",
@@ -2750,7 +2769,7 @@ export const en = {
     unread_other: "{{count}} unread messages",
     pendingApprovals_one: "{{count}} pending approval",
     pendingApprovals_other: "{{count}} pending approvals",
-    home: "Overview",
+    home: "Home",
     notifications: "Notifications",
     /** Read by screen readers on an unread channel with no number (the pill at its edge). */
     unreadMark: "Unread",
@@ -2762,20 +2781,20 @@ export const en = {
     unreadNotifications_other: "{{count}} unread notifications",
   },
   agentGroups: {
-    group: "Squad",
-    none: "No squad",
-    newGroup: "New squad",
-    newFromAgent: "New squad…",
+    group: "Department",
+    none: "No department",
+    newGroup: "New department",
+    newFromAgent: "New department…",
     nameLabel: "Name",
     namePlaceholder: "E.g. Sales",
-    create: "Create squad",
-    renameTitle: "Edit squad",
+    create: "Create department",
+    renameTitle: "Edit department",
     rename: "Edit",
     options: "{{name}} options",
     moveUp: "Move up",
     moveDown: "Move down",
-    delete: "Delete squad",
-    deleteTitle: "Delete the squad {{name}}?",
+    delete: "Delete department",
+    deleteTitle: "Delete the department {{name}}?",
     deleteText: "Its agents go back to Agents.",
     /** After deleteText when the department holds channels (ADR 0240). */
     deleteChannels: "Its channels go back to Channels.",
@@ -2787,8 +2806,8 @@ export const en = {
   /** The agents in the sidebar's lists (ADR 0083, ADR 0260). */
   sidebarAgents: {
     /** Under the agents, only when some aren't listed (they don't talk to me): it opens Team, where all are. */
-    more_one: "1 more agent in Crew",
-    more_other: "{{count}} more agents in Crew",
+    more_one: "1 more agent in Team",
+    more_other: "{{count}} more agents in Team",
     /** The row under a personal workspace's agents (ADR 0159): opens "What should your new agent do?". */
     newAgent: "New agent",
     count_one: "{{count}} agent",
@@ -2874,7 +2893,7 @@ export const en = {
     emptyTitle: "All caught up",
     emptyText: "New messages and what waits for you show up here.",
     /** The all-caught-up page's next step (ADR 0280 addendum of 2026-12-07). */
-    emptyAction: "Back to the Overview",
+    emptyAction: "Back to Home",
     markedAll: "Everything marked as read",
   },
   /** Settings › Orbit apps (`AppsDownload.tsx`): the desktop app for this computer and the phone apps. */
@@ -2951,6 +2970,18 @@ export const en = {
       taken: "This WhatsApp agent is linked to another Orbit account. Unlink it there first.",
       doneTitle: "WhatsApp is connected",
       doneText: "Send {{assistant}} a message there. It answers you on WhatsApp from now on.",
+    },
+    /**
+     * A chat for each of the person's agents (ADR 0281 addendum of 2026-12-09): WhatsApp lets a person add {{max}}
+     * agents, each its own chat, and each one here answers as the agent picked for it.
+     */
+    agents: {
+      add: "Add an agent",
+      addHint: "Each agent you add in WhatsApp answers in a chat of its own. Up to {{max}} chats.",
+      choose: "Choose",
+      pickTitle: "Who answers on WhatsApp",
+      pickText: "Then add an agent with that name in WhatsApp and paste its key.",
+      full: "WhatsApp takes {{max}} agents. Unlink one to add another.",
     },
   },
   /** An outside chat app linked to a person's account (ADR 0187). {{surface}} is that app's name, as the server sets it. */
@@ -3083,27 +3114,27 @@ export const en = {
     },
   },
   team: {
-    title: "Crew",
+    title: "Team",
     people_one: "{{count}} person",
     people_other: "{{count}} people",
     agents_one: "{{count}} agent",
     agents_other: "{{count}} agents",
-    sectorsCount_one: "{{count}} squad",
-    sectorsCount_other: "{{count}} squads",
+    sectorsCount_one: "{{count}} department",
+    sectorsCount_other: "{{count}} departments",
     /** Equipe's five views (ADR 0148), a segmented control in the header. */
-    viewLabel: "Crew view",
+    viewLabel: "Team view",
     view: {
-      constellation: "Constellation",
+      constellation: "Board",
       list: "List",
       chart: "Org chart",
       map: "Map",
-      sectors: "Squads",
+      sectors: "Departments",
       usage: "Governance and usage",
     },
     noOwner: "Admins",
     workingNow: "Working now",
     /** Constellation's meter: this month's spend over the agent's budget. */
-    fuel: "Fuel this month",
+    fuel: "Usage this month",
     available: "Available",
     archived: "Archived",
     restore: "Restore",
@@ -3126,7 +3157,7 @@ export const en = {
       },
       groupBy: "Group by",
       by: {
-        sector: "Group by: squad",
+        sector: "Group by: department",
         owner: "Group by: responsible",
         none: "Don't group",
       },
@@ -3151,19 +3182,19 @@ export const en = {
         pickAll: "Select all agents",
         clear: "Clear selection",
         ai: "Change AI",
-        sector: "Change squad",
+        sector: "Change department",
         owner: "Change owner",
         apply_one: "Apply to {{count}} agent",
         apply_other: "Apply to {{count}} agents",
         /** `names`: "Alya, Argo and 2 more". */
-        cannotSector_one: "{{names}} stays as it is. Only someone who manages an agent changes its squad.",
-        cannotSector_other: "{{names}} stay as they are. Only someone who manages an agent changes its squad.",
+        cannotSector_one: "{{names}} stays as it is. Only someone who manages an agent changes its department.",
+        cannotSector_other: "{{names}} stay as they are. Only someone who manages an agent changes its department.",
         cannotOwner_one: "{{names}} stays as it is. Only someone who manages an agent changes its owner.",
         cannotOwner_other: "{{names}} stay as they are. Only someone who manages an agent changes its owner.",
         movedTo_one: "{{names}} moved to {{sector}}.",
         movedTo_other: "{{names}} moved to {{sector}}.",
-        movedOut_one: "{{names}} has no squad now.",
-        movedOut_other: "{{names}} have no squad now.",
+        movedOut_one: "{{names}} has no department now.",
+        movedOut_other: "{{names}} have no department now.",
         ownerSet_one: "{{owner}} now answers for {{names}}.",
         ownerSet_other: "{{owner}} now answers for {{names}}.",
         ownerNone_one: "The admins now answer for {{names}}.",
@@ -3187,9 +3218,9 @@ export const en = {
     chart: {
       byLabel: "Org chart by",
       byPerson: "By person",
-      bySector: "By squad",
-      subPerson: "Each agent under the person responsible for it, or under its squad's lead when it has none.",
-      subSector: "Each squad with its agents. {{name}} works with everyone.",
+      bySector: "By department",
+      subPerson: "Each agent under the person responsible for it, or under its department's lead when it has none.",
+      subSector: "Each department with its agents. {{name}} works with everyone.",
       workspace: "Workspace",
       responsible: "Responsible: {{names}}",
       /** Kepler beside the workspace, out of the reporting line. */
@@ -3223,10 +3254,10 @@ export const en = {
       reportsTo: "Reports to {{name}}",
     },
     sectors: {
-      lead: "Each squad has a lead, a substitute, its agents and their channels and routines.",
+      lead: "Each department has a lead, a substitute, its agents and their channels and routines.",
       ask: "Talk to {{name}}",
       /** Left in the right hand's composer, not sent. */
-      askText: "Help me organize the team into squads.",
+      askText: "Help me organize the team into departments.",
       leadLabel: "Lead",
       backupLabel: "Substitute",
       leadOf: "Lead of {{name}}",
@@ -3240,22 +3271,27 @@ export const en = {
       supervisorDone_other: "{{count}} agents of {{sector}} now report to {{name}}",
       supervisorCleared_one: "{{count}} agent of {{sector}} no longer reports to a supervisor",
       supervisorCleared_other: "{{count}} agents of {{sector}} no longer report to a supervisor",
+      supervisorKept: "{{name}} is now the supervisor of {{sector}}",
+      addAgent: "Add an agent",
+      addTo: "Add an agent to {{name}}",
+      addFrom: "{{name}} (from {{from}})",
+      added: "{{name}} is now in {{sector}}",
       nobody: "Nobody",
       none: "None",
       channels: "Channels",
-      routines: "Autopilot",
+      routines: "Routines",
       leads: "Leads {{name}}",
       covers: "Covers {{name}}",
-      placeHint: "Drag an agent onto a squad to put it there.",
+      placeHint: "Drag an agent onto a department to put it there.",
       gap: {
-        noLead: "No lead yet. Pick who looks after this squad.",
+        noLead: "No lead yet. Pick who looks after this department.",
         noBackup: "No substitute. If the lead is away, nobody covers.",
       },
       emptyTitle: "Organize the team by area",
-      empty: "Each squad has a lead, so everyone can see who looks after what.",
+      empty: "Each department has a lead, so everyone can see who looks after what.",
       /** For who can't create one. */
       emptyViewerTitle: "See who looks after what",
-      emptyViewer: "Whoever manages the agents creates squads, and they show up here.",
+      emptyViewer: "Whoever manages the agents creates departments, and they show up here.",
     },
     /** Responde a (ADR 0148 addendum): who an agent reports to. It grants nothing. */
     reportsTo: {
@@ -3780,7 +3816,7 @@ export const en = {
       help: "Only your navigator does these.",
       team: "Sets up and changes the whole team with cards a person applies: agents, people and workspace settings",
       routines: "Runs and deletes any agent's routine you may manage",
-      asYou: "In your own conversation, reads Files, the handbook and the tasks you can see",
+      asYou: "In your own conversation, reads Files, the knowledge base and the tasks you can see",
       mentions: "Answers an @mention in any channel without being a member, and messages it fits best",
     },
     card: {
@@ -3822,7 +3858,7 @@ export const en = {
       channel: "Channel",
       name: "Name",
       look: "Look",
-      group: "Squad",
+      group: "Department",
       reports_to: "Reports to",
       skill: "{{name}} skill",
     },
@@ -4137,6 +4173,8 @@ export const en = {
     settings: {
       label: "Team week",
       help: "Every week {{name}} tells you in your DM how the team did and what to fix. Only admins get it.",
+      /** Under the card: the weekly check a team card made, a routine apart from it, with its state (Active, Paused). */
+      routine: "Also “{{routine}}” in Routines · {{state}}",
       /** "Resumo do dia": the day's card, which everyone gets unless they stop it. */
       dayLabel: "Daily summary",
       dayHelp:
@@ -4145,11 +4183,12 @@ export const en = {
   },
   routing: {
     title: "Who picks the agents",
-    /** Memory's reflection on finished conversations needs a provider key (Settings › AI accounts, above). */
-    reflectionOff: "Memory doesn't learn from finished conversations yet: that needs a provider key, added above.",
+    /** Memory learns on a provider key, or on a Claude or ChatGPT plan signed in on a computer that is on. */
+    reflectionOff:
+      "Memory isn't learning yet: turn on a computer with a Claude or ChatGPT plan, or add a provider key above.",
     how: "How agents are picked",
     by: {
-      gyro: "Gyro picks who answers each message without a mention.",
+      gyro: "The quick AI picks who answers each message without a mention.",
       model: "{{model}} picks who answers each message without a mention.",
       plans: "Each plan picks only for its owner's messages.",
       rules: "Agents answer mentions, replies and follow-ups.",
@@ -4500,7 +4539,7 @@ export const en = {
       connecting: "This server's computer connects within a minute. You sign in here as soon as it does.",
       /** On the onboarding with no computer: one is connected only once the workspace opens. */
       computerLater:
-        "Accounts need a computer, and this workspace has none yet. You can add one once the workspace opens.",
+        "A plan signs in through its own app, which runs on a computer your agents work on. Connect one once the workspace opens, or use an API key now.",
     },
     /** The Cloud's one computer in a plan's sign-in, unnamed: "Send to the computer". */
     theComputer: "the computer",
@@ -4948,9 +4987,9 @@ export const en = {
       created: "Created the channel <b>#{{name}}</b>",
     },
     wiki: {
-      page_created: "Created the handbook page <b>{{title}}</b>",
-      page_edited: "Edited the handbook page <b>{{title}}</b>",
-      page_edited_restricted: "Edited a restricted handbook page",
+      page_created: "Created the knowledge page <b>{{title}}</b>",
+      page_edited: "Edited the knowledge page <b>{{title}}</b>",
+      page_edited_restricted: "Edited a restricted knowledge page",
     },
     thread: {
       renamed: "Renamed the conversation to <b>{{to}}</b>",
@@ -5073,8 +5112,8 @@ export const en = {
         created: "Created the channels {{refs}}",
       },
       wiki: {
-        page_created: "Created the handbook pages {{refs}}",
-        page_edited: "Edited the handbook pages {{refs}}",
+        page_created: "Created the knowledge pages {{refs}}",
+        page_edited: "Edited the knowledge pages {{refs}}",
       },
       thread: {
         closed: "Closed the conversations {{refs}}",
@@ -5131,7 +5170,7 @@ export const en = {
     privatePersonal: "Only who I add",
     privateDesc: "Only who is added.",
     privateDescPersonal: "Only the people you add see it.",
-    roles: "Squads or roles",
+    roles: "Departments or roles",
     rolesDesc: "Whoever holds a role you pick sees and joins it, now or later.",
     rolesPick: "Roles that see the channel",
     rolesNone: "The workspace has no roles yet.",
@@ -5301,7 +5340,7 @@ export const en = {
       browsing: "Browsing the web",
       coding: "Coding",
       files: "Working on files",
-      wiki: "Writing in the handbook",
+      wiki: "Writing in the knowledge base",
       planning: "Organizing tasks",
       data: "Analyzing data",
       mail: "Handling email",
@@ -5421,6 +5460,7 @@ export const en = {
     line: "Went on with the <to/> account because the <from/> account is near its limit",
     extra: "Went on with the <to/> account because the <from/> account would go into paid extra usage",
     busy: "Went on with the <to/> account because the <from/> account was already answering as many conversations as it can at once",
+    balance: "Went on with the <to/> account because it had more room left than the <from/> account",
   },
   channelRefs: {
     list: "Channels",
@@ -6271,6 +6311,9 @@ export const en = {
     },
   },
   home: {
+    /** "Needs you": older notices of the same kind from the same author, folded into one row (`groupAlike`). */
+    alike_one: "+{{count}} like this",
+    alike_other: "+{{count}} like this",
     greeting: {
       morning: "Good morning, {{name}}",
       afternoon: "Good afternoon, {{name}}",
@@ -6285,7 +6328,7 @@ export const en = {
     },
     start: {
       label: "When the app opens",
-      home: "Overview",
+      home: "Home",
       last: "Where you left off",
       channels: "A channel",
     },
@@ -6296,7 +6339,7 @@ export const en = {
       agent: "Agent",
       send: "Send",
     },
-    waiting: { title: "Your call" },
+    waiting: { title: "Needs you" },
     working: {
       title: "Working now",
       none: "No agent is working right now.",
@@ -6307,7 +6350,7 @@ export const en = {
     done: { title: "Since you were last here" },
     /** The band on top: the crew riding an orbit, the ones at work "in flight". */
     orbit: {
-      title: "Your crew in orbit",
+      title: "Your team in orbit",
       live: "In flight now: {{count}}",
       flying: "in flight",
       idle: "standing by",
@@ -6876,17 +6919,17 @@ export const en = {
     missions: {
       goals: "Goals",
       goalsAbout:
-        "What {{name}} keeps working toward without being asked. Each fly-by checks them and acts on the ones that drift.",
+        "What {{name}} keeps working toward without being asked. Each check-in checks them and acts on the ones that drift.",
       addGoal: "Add goal",
       noGoals: "No goals yet. Give {{name}} up to five things to keep an eye on.",
       maxGoals: "Five goals at most",
       onItsOwn: "On its own: {{list}}",
       state: { on: "On course", drift: "Drifting", new: "No reading yet" },
-      firstReading: "First reading at the next fly-by",
+      firstReading: "First reading at the next check-in",
       readAt: "Read {{when}}",
       newGoal: "New goal",
       editGoal: "Edit goal",
-      dialogHint: "{{name}} checks it on every fly-by and acts when it drifts.",
+      dialogHint: "{{name}} checks it on every check-in and acts when it drifts.",
       goal: "Goal",
       goalExample: "Every support email answered within 4 hours",
       measure: "How to know it's on course",
@@ -6896,25 +6939,25 @@ export const en = {
         reply: "Reply to simple questions",
         task: "Open a task",
         files: "Draft in Files",
-        crew: "Ask a crewmate",
+        crew: "Ask a teammate",
         email: "Send an email",
       },
       safety: "Sending, deleting, paying and posting still follow {{name}}'s approvals.",
       save: "Save",
       remove: "Remove goal",
       removed: "Goal removed",
-      flybys: "Fly-bys",
+      flybys: "Check-ins",
       flybysAbout:
         "{{name}} passes by on a schedule, looks at what changed and works on its goals. Looking is free: the AI is used only when something changed.",
       howOften: "How often",
       cadence: { daily: "Once a day", thrice: "3× a day", hourly: "Hourly" },
       cap: "Thinks at most",
-      capAbout: "Fly-bys that use the AI in one day. The rest only look.",
+      capAbout: "Check-ins that use the AI in one day. The rest only look.",
       capValue: "{{count}} a day",
       tell: "Tells you",
-      tellAbout: "A fly-by that needs you always says so in your DM with {{name}}.",
-      tells: { needs: "Only when it needs you", acted: "After each fly-by that acts" },
-      next: "Next fly-by",
+      tellAbout: "A check-in that needs you always says so in your DM with {{name}}.",
+      tells: { needs: "Only when it needs you", acted: "After each check-in that acts" },
+      next: "Next check-in",
       pass: {
         quiet: "Nothing new",
         quietDetail: "Looked only, no AI used",
@@ -6936,7 +6979,7 @@ export const en = {
         meeting: "Meeting coming up: {{label}}",
         quiet: "Gone quiet: {{label}}",
       },
-      today: "Today: {{used}} of {{cap}} thinking fly-bys · {{hours}}",
+      today: "Today: {{used}} of {{cap}} thinking check-ins · {{hours}}",
       hours: { daily: "weekdays at 9 AM", thrice: "weekdays at 9 AM, 1 PM and 5 PM", hourly: "weekdays, 9 AM to 6 PM" },
       off: "Off. {{name}} works only when someone asks.",
       paused: "Paused: {{reason}}",
@@ -7047,7 +7090,7 @@ export const en = {
         speed: "Speed",
         speeds: { standard: "Standard", fast: "Fast" },
         speedText:
-          "Answers faster in conversations and uses the plan 2.5× as fast. Autopilot and long tasks stay at standard speed.",
+          "Answers faster in conversations and uses the plan 2.5× as fast. Routines and long tasks stay at standard speed.",
         modelLine: {
           fable: "The most capable. Uses up the plan much faster.",
           opus: "Very capable. Uses up the plan faster.",
@@ -7262,6 +7305,8 @@ export const en = {
           title: "Who thinks for {{name}}",
           /** The first screen's footer note: one line. */
           only: "Only for {{name}}.",
+          /** On a plan: its owner's other agents with no AI at all think with it too. */
+          alsoOthers: "Your agents without an AI think with this plan too.",
           /** A line on the first screen that opens effort, speed, context and the rest. */
           more: "More options",
           /** `when` is a day and a time ("Saturday at 18:00"). */
@@ -7396,7 +7441,7 @@ export const en = {
       machine: "Computer",
       brain: "Who thinks",
       repos: "GitHub repositories",
-      group: "Squad",
+      group: "Department",
       handle: "Mentions",
     },
     lines: {
@@ -7516,9 +7561,16 @@ export const en = {
       where: "Where he works",
       where_female: "Where she works",
       noChannels: "No channels: call @{{handle}} or send a direct message.",
-      routines: "Autopilot",
+      routines: "Routines",
       nextRun: "next: {{when}}",
+      /** Under several routines' names: the soonest, by its name. */
+      nextOf: "next: {{name}}, {{when}}",
       paused: "paused",
+      /** Under the routines' names: how many of them are paused, all of them or some. */
+      pausedAll_one: "paused",
+      pausedAll_other: "all {{count}} paused",
+      pausedSome_one: "{{count}} paused",
+      pausedSome_other: "{{count}} paused",
       spentOf: "{{spent}} of {{limit}} in {{month}}",
       percent: "{{percent}} of the agent's budget",
       percentDefault: "{{percent}} of the workspace default budget",
@@ -7642,7 +7694,7 @@ export const en = {
       failuresCount_other: "{{count}} failures this month",
       spent: "Spent",
       filter: "Filter runs",
-      filters: { all: "All", failed: "Failures", waiting: "Waiting", routines: "Autopilot" },
+      filters: { all: "All", failed: "Failures", waiting: "Waiting", routines: "Routines" },
       noneFilter: "Nothing with this filter.",
       emptyTitle: "Follow every job",
       emptyText: "The steps and cost of each job {{name}} does show up here.",
@@ -8261,7 +8313,7 @@ export const en = {
         agent: "Tycho",
         desc: "Organizes tasks and summaries.",
         instructions:
-          "Looks things up first (tasks, threads, handbook, feedback) and only asks what's left.\nOrganizes tasks, summarizes long discussions and keeps the roadmap up to date.",
+          "Looks things up first (tasks, threads, knowledge base, feedback) and only asks what's left.\nOrganizes tasks, summarizes long discussions and keeps the roadmap up to date.",
         tasks: { a: "Summarize what the team did this week", b: "Which tasks are stuck?", c: "Update the roadmap" },
       },
       support: {
@@ -8305,7 +8357,7 @@ export const en = {
         agent: "Castor",
         desc: "Writes and edits texts, articles and newsletters.",
         instructions:
-          "Before writing, reads what already exists on the subject (handbook, documents, conversations) and confirms who the text is for.\nDelivers clear, short drafts with the sources at the end. When editing, explains what changed and why.\nNever makes up data or quotes. Publishes or sends outside the team only with approval.",
+          "Before writing, reads what already exists on the subject (knowledge base, documents, conversations) and confirms who the text is for.\nDelivers clear, short drafts with the sources at the end. When editing, explains what changed and why.\nNever makes up data or quotes. Publishes or sends outside the team only with approval.",
         tasks: {
           a: "Write this month's newsletter",
           b: "Review the latest blog post",
@@ -8333,7 +8385,7 @@ export const en = {
         agent: "Celeste",
         desc: "Helps with hiring, onboarding and the team's questions.",
         instructions:
-          "Before answering, looks in the policies, the handbook and the team's documents, and says where it found the answer.\nOrganizes openings, interviews and new joiners' first days, with clear checklists.\nHandles personal data with care and shares it only with who needs it. Messages candidates only with approval.",
+          "Before answering, looks in the policies, the knowledge base and the team's documents, and says where it found the answer.\nOrganizes openings, interviews and new joiners' first days, with clear checklists.\nHandles personal data with care and shares it only with who needs it. Messages candidates only with approval.",
         tasks: {
           a: "Plan the first week of whoever starts Monday",
           b: "What are the vacation rules?",
@@ -8345,7 +8397,7 @@ export const en = {
         agent: "Halley",
         desc: "Researches a subject and delivers a summary with sources.",
         instructions:
-          "Looks first at what the team already has (handbook, documents, conversations), then at outside sources.\nDelivers a short summary with the main findings, what's still unknown and the sources for each point.\nKeeps facts apart from opinions and never makes up data or quotes.",
+          "Looks first at what the team already has (knowledge base, documents, conversations), then at outside sources.\nDelivers a short summary with the main findings, what's still unknown and the sources for each point.\nKeeps facts apart from opinions and never makes up data or quotes.",
         tasks: {
           a: "Research the 5 biggest competitors",
           b: "Summarize what we already know about the market",
@@ -8752,8 +8804,8 @@ export const en = {
         label: "Routine",
         lead: "{{when}}, in {{channel}}.",
         leadDm: "{{when}}, in its chat with you.",
-        starts: "Starts once {{name}} is created. Change its time and text in Autopilot.",
-        startsBlank: "Starts once it's created. Change its time and text in Autopilot.",
+        starts: "Starts once {{name}} is created. Change its time and text in Routines.",
+        startsBlank: "Starts once it's created. Change its time and text in Routines.",
         remove: "Remove the routine",
       },
     },
@@ -9347,12 +9399,12 @@ export const en = {
       description: "Load the skills enabled for the agent.",
     },
     wiki_read: {
-      label: "Read the handbook",
-      description: "Search and read the workspace's handbook pages.",
+      label: "Read the knowledge base",
+      description: "Search and read the workspace's knowledge pages.",
     },
     wiki_write: {
-      label: "Write to the handbook",
-      description: "Create and edit handbook pages, only when a person asks.",
+      label: "Write to the knowledge base",
+      description: "Create and edit knowledge pages, only when a person asks.",
     },
     schedule_write: {
       label: "Schedule",
@@ -10047,7 +10099,7 @@ export const en = {
     inChannel: "in #{{channel}}",
     inThread: "in #{{channel}} (thread)",
     inConversation: "in a conversation",
-    title: "Autopilot",
+    title: "Routines",
     subtitle: "What the agents do on their own, on a schedule or when something happens.",
     new: "New routine",
     deliversTo: "{{agent}} · delivers to {{target}}",
@@ -10770,7 +10822,7 @@ export const en = {
       sendChanges: "Send changes",
       noteLabel: "What to change",
       notePlaceholder: "Say what's still missing or what to change",
-      saveToWiki: "Save decisions and lessons to the handbook",
+      saveToWiki: "Save decisions and lessons to the knowledge base",
       readOnly: "Whoever is responsible for the mission concludes it or asks for changes.",
       accepted: "Mission concluded",
       changesAsked: "Changes asked",
@@ -11194,8 +11246,8 @@ export const en = {
       doneText: "The goal was reached. The thread closes and the mission goes to the history.",
       canceled: "Canceled",
       canceledText: "It stops here. What was done stays in the branches and in the thread.",
-      wiki: "Save decisions and lessons to the handbook",
-      wikiText: "{{name}} writes “{{title}}” in the handbook with the decisions, what worked and what didn't.",
+      wiki: "Save decisions and lessons to the knowledge base",
+      wikiText: "{{name}} writes “{{title}}” in the knowledge base with the decisions, what worked and what didn't.",
       running_one: "The task running on {{computer}} stops when it closes. The branches stay.",
       running_other: "The {{count}} tasks running on {{computer}} stop when it closes. The branches stay.",
       runningNoComputer_one: "The task that is running stops when it closes. The branches stay.",
@@ -11209,8 +11261,8 @@ export const en = {
       deleteBranchText: "Deletes {{branch}} and the mission's copy of the project. This can't be undone.",
       toast: { done: "Mission done", canceled: "Mission canceled" },
       toastWiki: {
-        done: "Mission done. {{name}} is writing “{{title}}” in the handbook.",
-        canceled: "Mission canceled. {{name}} is writing “{{title}}” in the handbook.",
+        done: "Mission done. {{name}} is writing “{{title}}” in the knowledge base.",
+        canceled: "Mission canceled. {{name}} is writing “{{title}}” in the knowledge base.",
       },
     },
     share: {
@@ -12078,23 +12130,23 @@ export const en = {
         line: "Gives {{name}} the methods the best professionals of its field use: {{list}}.",
         emptyLine: "Make it an expert in its field in one click, or teach it something in words.",
         make: "Make expert",
-        choose: "Choose playbooks",
-        more: "Playbooks",
+        choose: "Choose expertise",
+        more: "Expertise",
         craft: "its craft",
-        done_one: "{{name}} now works with the {{list}} playbook.",
-        done_other: "{{name}} now works with {{count}} playbooks: {{list}}.",
-        failed: "The playbooks didn't come in. Try again.",
-        dialogTitle: "Expert playbooks for {{name}}",
+        done_one: "{{name}} now has the {{list}} expertise.",
+        done_other: "{{name}} now has {{count}} areas of expertise: {{list}}.",
+        failed: "The expertise didn't come in. Try again.",
+        dialogTitle: "Expertise for {{name}}",
         dialogSub:
           "Each one is the method, checklists and judgment of the best in a field. {{name}} keeps its other skills.",
         suggested: "For its role",
         has: "Has it",
-        search: "Search playbooks",
-        noMatch: "No playbook matches “{{q}}”.",
-        pick: "Pick playbooks",
+        search: "Search expertise",
+        noMatch: "No expertise matches “{{q}}”.",
+        pick: "Pick expertise",
         pickAll: "Pick all",
-        give_one: "Give {{count}} playbook",
-        give_other: "Give {{count}} playbooks",
+        give_one: "Give {{count}} area of expertise",
+        give_other: "Give {{count}} areas of expertise",
         field: {
           marketing: "Marketing",
           sales: "Sales",
@@ -12118,11 +12170,11 @@ export const en = {
     discard: "Discard",
   },
   gyro: {
-    title: "Gyro",
+    title: "Quick AI",
     about:
       "A fast model made for quick decisions. Orbit asks it small questions, like who should answer. It runs on a Gyro or OpenRouter key, at the same price.",
     lead: "Helps your agents work as a team.",
-    how: "How Gyro works",
+    how: "How the quick AI works",
     why: {
       route: "Picks who answers",
       routeText: "Even without an @mention.",
@@ -12132,8 +12184,8 @@ export const en = {
       screenText: "Agents find buttons from a description.",
     },
     withoutHint:
-      "Without Gyro, a small model on one of your API keys picks who answers. Without a key, each person's own Claude or ChatGPT plan picks for the messages they write, in a few seconds. Otherwise a reply or a follow-up still reaches its agent. Mention an agent to call it.",
-    setUp: "Set up Gyro",
+      "Without the quick AI, a small model on one of your API keys picks who answers. Without a key, each person's own Claude or ChatGPT plan picks for the messages they write, in a few seconds. Otherwise a reply or a follow-up still reaches its agent. Mention an agent to call it.",
+    setUp: "Set up the quick AI",
     steps: {
       account: "Create a Gyro account and add credit",
       accountHint: "Gyro is prepaid: US$ {{price}} per million tokens. Picking who answers costs about US$ {{call}}.",
@@ -12183,7 +12235,7 @@ export const en = {
       keyName: "OpenRouter key",
       same: "The one in Provider keys",
       forAll: "It pays for Gyro in every workspace on this server.",
-      turnOn: "Turn on Gyro",
+      turnOn: "Turn on the quick AI",
       otherKey: "Use another key",
       line: {
         invalid: "OpenRouter didn't accept this key. Create a new one.",
@@ -12353,7 +12405,9 @@ export const en = {
       needs: {
         keys: "Update Orbit on the computer to use a plan's key",
       },
-      noComputer: "Accounts stay on a connected computer. Connect one of yours first.",
+      /** Why a plan needs a computer: its own app signs in and runs there, never in the browser. */
+      noComputer:
+        "A plan signs in through its own app, which runs on a computer your agents work on. Connect one first, it takes about a minute.",
       addComputer: "Connect a computer",
       /**
        * The Cloud's: why a plan can't sign in on the workspace's computer yet (`gateLine`), with what happens next.
@@ -12873,12 +12927,12 @@ export const en = {
   },
   palette: {
     roleKeywords: "role roles create new permissions cargo",
-    newWikiKeywords: "handbook new page create",
+    newWikiKeywords: "knowledge base handbook wiki new page create",
     actions: "Actions",
     inviteSub: "by email or link",
     inviteKeywords: "invite invitation invitations member members person people team convidar",
-    wikiPage: "handbook page",
-    wikiNew: "New handbook page",
+    wikiPage: "knowledge page",
+    wikiNew: "New knowledge page",
     jump: "Go to…",
     open: "Go to, or ask an agent",
     placeholder: "Go to, or ask an agent…",
@@ -13249,6 +13303,10 @@ export const en = {
     parts: "Look parts",
     use: "Use this look",
     color: "Color",
+    /** The painted character an agent wears, one of the Orbis (ADR 0280); "Orbi" is the characters' name in every language. */
+    orbi: "Orbi",
+    /** An Orbi without a name of its own, by its number. */
+    orbiNumbered: "Orbi {{n}}",
     /** The world an agent is: its surface, rings or tail (AGENT_WORLDS). */
     world: "World",
     worlds: {
@@ -13310,10 +13368,10 @@ export const en = {
     },
   },
   wiki: {
-    title: "Handbook",
+    title: "Knowledge",
     subtitle: "What the company knows, in linked pages.",
-    how: "How the handbook works",
-    nav: "Handbook navigation",
+    how: "How the knowledge base works",
+    nav: "Knowledge navigation",
     tree: "Pages",
     new: "New page",
     graph: "Graph",
@@ -13327,7 +13385,7 @@ export const en = {
     recent: "Recently edited",
     emptyTitle: "Keep what the team needs to know",
     emptyText: "Start with one page. A structure that tends to work:",
-    emptyViewer: "Whoever edits the handbook creates pages, and they show up here.",
+    emptyViewer: "Whoever edits the knowledge base creates pages, and they show up here.",
     createFirst: "Create the first page",
     useStarter: "Use the suggested structure",
     starter: "Suggested structure",
@@ -13345,7 +13403,7 @@ export const en = {
     byFor: "by {{name}}, asked by {{person}}",
     missingTitle: "This page doesn't exist yet",
     missingText: "Someone linked to it. Create it and write what's missing.",
-    missingViewer: "Someone linked to it. Whoever edits the handbook can create it.",
+    missingViewer: "Someone linked to it. Whoever edits the knowledge base can create it.",
     missingHint: "{{title}} doesn't exist yet: click to create it",
     previewOf: "Preview of {{title}}",
     createPage: "Create page",
@@ -13405,8 +13463,8 @@ export const en = {
       hint: "[[ links another page · {{key}} S saves",
     },
     home: "Home",
-    homeTitle: "{{org}} handbook",
-    searchPlaceholder: "Search the handbook",
+    homeTitle: "{{org}} knowledge base",
+    searchPlaceholder: "Search the knowledge base",
     results_one: "{{count}} result",
     results_other: "{{count}} results",
     pinnedPages: "Pinned",
@@ -13416,7 +13474,7 @@ export const en = {
     pageCount_one: "{{count}} page",
     pageCount_other: "{{count}} pages",
     topReads: "What the agents read most",
-    topReadsEmpty: "When agents use the handbook to answer, the pages they read most show up here.",
+    topReadsEmpty: "When agents use the knowledge base to answer, the pages they read most show up here.",
     last7Days: "last 7 days",
     openGraph: "See the graph",
     graphText: "Each dot is a page and each line a [[link]]. Click to open.",
@@ -13428,6 +13486,8 @@ export const en = {
       imported: "Imported",
       obsidian: "Obsidian",
       github: "GitHub",
+      notion: "Notion",
+      google_docs: "Google Docs",
       files: "Imported",
     },
     blankPage: "Blank page",
@@ -13435,14 +13495,20 @@ export const en = {
     emptyPage: "Empty page. Press E to write.",
     atRequestOf: "at the request of",
     /** A page's origin, on the page: by where its import came from. */
-    from: { obsidian: "From Obsidian", github: "From GitHub", files: "Imported" },
+    from: {
+      obsidian: "From Obsidian",
+      github: "From GitHub",
+      files: "Imported",
+      notion: "From Notion",
+      google_docs: "From Google Docs",
+    },
     more: "More actions",
     copyLink: "Copy link",
     linkCopied: "Link copied: paste [[{{title}}]] in any page, message or task.",
     renameOrMove: "Rename or move",
     pin: "Pin to the top",
     unpin: "Unpin",
-    pinned: "Pinned to the top of the handbook.",
+    pinned: "Pinned to the top of the knowledge base.",
     unpinned: "No longer pinned.",
     lock: "Lock (only admins edit)",
     unlock: "Unlock",
@@ -13462,17 +13528,17 @@ export const en = {
       "It reaches the pages in this folder and its subfolders, and the ones added later. Administrators always have access.",
     audienceAgents: "Agents",
     audienceAgentsAll: "All agents",
-    audienceAgentsAllText: "Any agent with access to the handbook",
+    audienceAgentsAllText: "Any agent with access to the knowledge base",
     audienceAgentsOnlyHint: "Only the agents chosen read this page.",
     audienceInFolder: "Inside {{folder}}, which is limited: here you can only narrow it further.",
     audienceFollows: "From {{folder}}",
     audienceUseFolder: "Set for the folder {{folder}}",
     audienceFolderSaved: "Folder access updated.",
     audienceFolderOpened: "The folder has no limit now.",
-    audienceRootTitle: "Access to the whole handbook",
-    audienceRootText: "It reaches every page and folder of the handbook, and the ones added later.",
-    audienceInRoot: "The whole handbook is limited: here you can only narrow it further.",
-    audienceFollowsRoot: "From the whole handbook",
+    audienceRootTitle: "Access to the whole knowledge base",
+    audienceRootText: "It reaches every page and folder of the knowledge base, and the ones added later.",
+    audienceInRoot: "The whole knowledge base is limited: here you can only narrow it further.",
+    audienceFollowsRoot: "From the whole knowledge base",
     /** "Sempre no contexto dos agentes": a page that goes into every run of an agent that reads it (at most 3). */
     context: {
       on: "Always in the agents' context",
@@ -13499,7 +13565,7 @@ export const en = {
       deleteFolderTitle_other: "Delete the folder {{folder}} and its {{count}} pages?",
       deleteImportTitle_one: "Delete the page imported from “{{name}}”?",
       deleteImportTitle_other: "Delete the {{count}} pages imported from “{{name}}”?",
-      deleteText: "They go to the handbook's trash for 30 days, and you can restore them from there.",
+      deleteText: "They go to the knowledge base's trash for 30 days, and you can restore them from there.",
       deleteGo_one: "Move {{count}} page to the trash",
       deleteGo_other: "Move {{count}} pages to the trash",
       deleted_one: "{{count}} page moved to the trash.",
@@ -13538,7 +13604,7 @@ export const en = {
     audienceLevelView: "View",
     audienceLevelEdit: "Edit",
     audienceEditNote:
-      "Editing also needs permission to edit the handbook: a person's role, or an agent's handbook access.",
+      "Editing also needs permission to edit the knowledge base: a person's role, or an agent's knowledge base access.",
     readOnly: "Read only",
     readOnlyHint: "You can read this page but not edit it.",
     audienceAdd: "Add a person, role or agent",
@@ -13552,11 +13618,11 @@ export const en = {
     audienceSaved: "Access updated.",
     audienceOpened: "Everyone can see and edit it.",
     noAccessTitle: "You don't have access to this page",
-    noAccessText: "It's for some people only. If you need it, ask whoever looks after the handbook.",
+    noAccessText: "It's for some people only. If you need it, ask whoever looks after the knowledge base.",
     delete: "Move to trash",
     deleteTitle: "Move {{title}} to the trash?",
     deleteText:
-      "It goes to the handbook's trash for 30 days, and you can restore it from there. Meanwhile, links to it become “page to create”.",
+      "It goes to the knowledge base's trash for 30 days, and you can restore it from there. Meanwhile, links to it become “page to create”.",
     deleted: "{{title}} moved to the trash.",
     noBacklinksHint: "No page links here yet. Write [[{{title}}]] in another one.",
     allVersions: "See all {{count}} versions",
@@ -13578,7 +13644,7 @@ export const en = {
     access: {
       label: "Who sees it: {{who}}",
       everyone: "The whole workspace",
-      everyoneHint: "Any member and any agent with access to the handbook read this page.",
+      everyoneHint: "Any member and any agent with access to the knowledge base read this page.",
       peopleAnd: "Everyone and {{agents}}",
       peopleOnly: "Everyone, no agents",
       ownersOnly: "Administrators only",
@@ -13623,7 +13689,7 @@ export const en = {
         code: "Code",
         quote: "Quote",
         rule: "Divider",
-        link: "Handbook page",
+        link: "Knowledge page",
       },
     },
     ask: {
@@ -13641,17 +13707,25 @@ export const en = {
     import: {
       cta: "Import",
       short: "Import",
-      title: "Import into the handbook",
+      title: "Import into the knowledge base",
       text: "Choose where the notes come from.",
-      titleFrom: { obsidian: "Import from Obsidian", github: "Import from GitHub", files: "Import files" },
+      titleFrom: {
+        obsidian: "Import from Obsidian",
+        notion: "Import from Notion",
+        google_docs: "Import from Google Docs",
+        github: "Import from GitHub",
+        files: "Import files",
+      },
       textFrom: {
         obsidian: "Bring the whole vault: folders, tags, aliases and [[links]] keep working here.",
         github: "The repository's Markdown notes become pages, in its folders.",
         files: "Markdown notes from any app: .md files, a folder or a .zip.",
+        notion: "Your Notion export becomes pages, in its folders.",
+        google_docs: "Your docs become pages: Word, HTML or a Takeout .zip.",
       },
       /** The source cards' group: where the notes come from. */
       from: "Where to import from",
-      source: { obsidian: "Obsidian", github: "GitHub", files: "Files" },
+      source: { obsidian: "Obsidian", notion: "Notion", google_docs: "Google Docs", github: "GitHub", files: "Files" },
       files: {
         dropTitle: "Drop the .md files here",
         dropText: "A folder or a .zip with the notes works too",
@@ -13674,7 +13748,8 @@ export const en = {
       nothingYet: "Nothing goes in before you review it.",
       readingText: "Only in your browser for now. Nothing has been sent yet.",
       notesRead: "notes read",
-      reviewText: "Review it before it goes into the handbook. Agents start reading these pages as soon as you import.",
+      reviewText:
+        "Review it before it goes into the knowledge base. Agents start reading these pages as soon as you import.",
       stat: {
         notes_one: "note",
         notes_other: "notes",
@@ -13689,7 +13764,7 @@ export const en = {
       chosen: "{{count}} of {{total}}",
       rootNotes: "Notes at the root",
       where: "Where to put it",
-      merge: "Merge with the handbook",
+      merge: "Merge with the knowledge base",
       ownFolder: "In its own folder",
       folderName: "Folder name",
       conflicts_one: "{{count}} note has the name of a page that already exists",
@@ -13700,7 +13775,7 @@ export const en = {
       how: "How it lands here",
       map: {
         links: "[[Links]], [[note|alias]] and [[note#section]] keep working",
-        linksText: "The handbook uses the same syntax. Backlinks and the graph come ready.",
+        linksText: "The knowledge base uses the same syntax. Backlinks and the graph come ready.",
         tags_one: "{{count}} tag from the frontmatter and the text",
         tags_other: "{{count}} tags from the frontmatter and the text",
         attachments_one: "{{count}} attachment goes to Files",
@@ -13727,8 +13802,8 @@ export const en = {
       sendingFiles: "attachments sent to Files",
       creatingPages: "pages created",
       doneTitle: "Done",
-      pages_one: "{{count}} page in the handbook",
-      pages_other: "{{count}} pages in the handbook",
+      pages_one: "{{count}} page in the knowledge base",
+      pages_other: "{{count}} pages in the knowledge base",
       agentsRead_one: "{{names}} can read it now. New pages are marked “new”.",
       agentsRead_other: "{{names}} can read them now. New pages are marked “new”.",
       newMarked: "New pages are marked “new”.",
@@ -13742,7 +13817,7 @@ export const en = {
       partialTitle: "Not everything came in",
       partial_one: "{{count}} note: {{done}} came in, {{failed}} didn't",
       partial_other: "{{count}} notes: {{done}} came in, {{failed}} didn't",
-      partialText: "The pages that came in are in the handbook already.",
+      partialText: "The pages that came in are in the knowledge base already.",
       whyTitle: "What didn't come in",
       why: {
         batch_one: "{{count}} wasn't sent: {{error}}",
@@ -13758,7 +13833,7 @@ export const en = {
       },
       retry_one: "Try {{count}} again",
       retry_other: "Try {{count}} again",
-      overlayTitle: "Drop to import into the handbook",
+      overlayTitle: "Drop to import into the knowledge base",
       overlayText: "An Obsidian vault .zip, the vault folder or .md files. You review everything before it goes in.",
       error: {
         empty: "No .md notes found. Send the vault folder's .zip, the folder or .md files.",
@@ -13766,8 +13841,8 @@ export const en = {
         unreadable: "Couldn't read the file. Is it a .zip of the vault?",
       },
     },
-    save: "Save to handbook",
-    saveTitle: "Save to handbook",
+    save: "Save to knowledge",
+    saveTitle: "Save to knowledge",
     saveText: "Choose the page or create one. The text goes at the end, with a link to the conversation.",
     savePick: "Page",
     saveNew: "Create the page {{title}}",
@@ -14164,7 +14239,7 @@ export const en = {
       drive: "Files",
       issues: "Tasks",
       calendar: "Calendar",
-      wiki: "Handbook",
+      wiki: "Knowledge",
       skills: "Skills",
       schedule: "Reminders and routines",
       sandbox: "Run code",
@@ -14185,7 +14260,10 @@ export const en = {
         read: "Sees the calendar and free time.",
         write: "Sees the calendar and proposes events. The person who asked confirms.",
       },
-      wiki: { read: "Searches and reads the handbook.", write: "Reads the handbook and edits it when someone asks." },
+      wiki: {
+        read: "Searches and reads the knowledge base.",
+        write: "Reads the knowledge base and edits it when someone asks.",
+      },
       skills: { read: "Uses the skills turned on for the agent." },
       schedule: { write: "Creates reminders and routines for whoever asked." },
       sandbox: { write: "Runs code on the agent's computer." },
@@ -16280,10 +16358,10 @@ export const en = {
       list_reminders: "List reminders",
       follow_up: "Follow up later",
       cancel_follow_up: "Cancel follow-up",
-      create_wiki_page: "Create handbook page",
-      update_wiki_page: "Change handbook page",
-      read_wiki_page: "Read handbook page",
-      search_wiki: "Search the handbook",
+      create_wiki_page: "Create knowledge page",
+      update_wiki_page: "Change knowledge page",
+      read_wiki_page: "Read knowledge page",
+      search_wiki: "Search the knowledge base",
       search_context: "Search what the team knows",
       remember: "Remember something",
       forget: "Forget something",
@@ -16612,7 +16690,7 @@ export const en = {
       createdDetail: "{{agent}} has started: the first summary arrives in your DM.",
       undo: "Undo",
       undone: "Routine undone",
-      notCreated: "Couldn't create the routine. You can create it in Autopilot.",
+      notCreated: "Couldn't create the routine. You can create it in Routines.",
       /** Added to a mailbox routine's instructions: the mailbox it was made for. */
       mailboxOnly: "Only the mailbox {{address}}.",
     },
@@ -16841,7 +16919,8 @@ export const en = {
       learnedLine_other: "Learned from {{count}} sent emails · {{when}}",
       notYet: "Agents don't know how you write yet",
       tooFew: "There aren't enough emails you sent from this mailbox yet. Send a few and try again.",
-      unavailable: "There is no AI to learn with yet. Add an AI key in Settings.",
+      unavailable:
+        "There is no AI to learn with yet. Turn on a computer with a Claude or ChatGPT plan, or add an AI key in Settings.",
       failed: "Couldn't learn your writing style. Try again in a moment.",
       buttonName: "Writing style of {{name}}",
     },
@@ -17241,7 +17320,197 @@ export const en = {
       place: "{{index}} of {{count}}",
     },
   },
+  /** The Second Brain (ADR 0310). */
+  secondBrain: {
+    /** The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): its rows in Knowledge. */
+    /**
+     * "Build with Kepler" (ADR 0310, addendum of 2026-12-09): a few questions, then Kepler drafts the first pages.
+     * {{assistant}} is the right hand's name in the workspace.
+     */
+    kepler: {
+      cta: "Build with {{assistant}}",
+      ctaHint: "Answer a few questions. {{assistant}} reads your website and files and writes the first pages for you.",
+      title: "Build Knowledge with {{assistant}}",
+      intro:
+        "Answer what you know and skip the rest. {{assistant}} reads your website and the files you connected, then writes the first pages in the Inbox for you to review.",
+      step: "Step {{n}} of {{total}}",
+      q: {
+        what: "What does your company do?",
+        customers: "Who are your customers?",
+        work: "How does your team work?",
+        tools: "Which tools and rules does the team use?",
+        first: "What should every new person know first?",
+      },
+      example: {
+        what: "We sell handmade furniture online and in two stores.",
+        customers: "Small offices and families furnishing a new home.",
+        work: "Orders come in through the site, we build in three weeks, then deliver.",
+        tools: "Gmail, Google Drive and Shopify. We answer customers within a day.",
+        first: "Who to ask, where files live and how we talk to customers.",
+      },
+      website: "Your website",
+      websiteExample: "yourcompany.com",
+      websiteBad: "This doesn't look like a website address.",
+      next: "What happens next",
+      nextText:
+        "{{assistant}} tells you in your conversation which pages it wrote. They wait in the Inbox folder for you to review, fix and move.",
+      back: "Back",
+      continue: "Next",
+      skip: "Skip",
+      start: "Start with {{assistant}}",
+      started: "{{assistant}} is writing the first pages",
+      cancel: "Cancel",
+      close: "Close",
+    },
+    nav: {
+      ask: "Ask",
+      notes: "My notes",
+    },
+    capture: {
+      label: "New note",
+      placeholder: "Write a note or paste a link…",
+      keep: "Keep",
+      saved: "Kept in My notes",
+      savedTeam: "Added to the Inbox in Knowledge",
+      onlyMine: "Only you see it",
+      tip: "Only you see it, in My notes. Save messages with … and pages with the Orbit extension.",
+      tipTeam: "It becomes a page in the Inbox folder in Knowledge, and the agents read it.",
+      /** The line under a message kept as a note, in the language of who kept it: who said it, where, the date. */
+      fromChannel: "{{who}} in #{{channel}}, {{date}}",
+      fromDirect: "{{who}} in a direct message, {{date}}",
+      someone: "Someone",
+    },
+    scope: {
+      label: "Who sees it",
+      personal: "Only me",
+      team: "Team",
+      teamBadge: "Team",
+    },
+    notes: {
+      title: "My notes",
+      subtitle: "What you keep for yourself. No agent reads it until you make it a Knowledge page.",
+    },
+    search: "Search my notes",
+    filterTopic: "About {{name}}",
+    clearTopic: "Show every note",
+    empty: {
+      title: "No notes yet",
+      text: "Keep your first note above. When the team should know it, make it a Knowledge page.",
+    },
+    noMatch: "No note matches.",
+    more: "Show older notes",
+    organizing: "Organizing…",
+    kind: {
+      topic: "Topic",
+      person: "Person",
+      project: "Project",
+    },
+    kinds: {
+      topic: "Topics",
+      person: "People",
+      project: "Projects",
+    },
+    via: {
+      app: "Kept here",
+      chat: "From a conversation",
+      agent: "Saved by an agent",
+      extension: "From your browser",
+      phone: "From your phone",
+      import: "Imported",
+    },
+    noteKind: {
+      note: "Note",
+      link: "Link",
+      message: "Message",
+      file: "File",
+      voice: "Voice message",
+      email: "Email",
+      import: "Imported note",
+    },
+    note: {
+      edit: "Edit",
+      save: "Save",
+      cancel: "Cancel",
+      delete: "Delete",
+      deleteTitle: "Delete this note?",
+      deleteText: "It's gone for good.",
+      deleted: "Note deleted",
+      makePage: "Make it a Knowledge page",
+      madePage: "“{{title}}” is now a Knowledge page",
+      privateHint: "Only you see this note. Make it a Knowledge page so the team and its agents read it.",
+      openLink: "Open link",
+      openMessage: "Open the conversation",
+      titleLabel: "Title",
+      bodyLabel: "Note",
+      about: "About",
+      notOrganized: "Not organized yet",
+      kept: "Kept {{when}}",
+      close: "Close",
+    },
+    topics: {
+      title: "Topics",
+      empty: "Topics, people and projects show up here as your notes are organized.",
+    },
+    brief: {
+      label: "Brief",
+      day: "Today",
+      week: "This week",
+      rewrite: "Write again",
+      empty: "Nothing new yet. What you keep and what changes in Knowledge show up here.",
+      newPlain_one: "You kept {{count}} note:",
+      newPlain_other: "You kept {{count}} notes:",
+      pagesPlain_one: "{{count}} Knowledge page changed:",
+      pagesPlain_other: "{{count}} Knowledge pages changed:",
+      backPlain: "From your notes:",
+      plainHint: "Turn on a computer with a Claude or ChatGPT plan to get it written for you.",
+      kinds: {
+        new: "New",
+        back: "Back",
+        next: "Next",
+      },
+    },
+    ask: {
+      label: "Ask Knowledge",
+      question: "Your question",
+      placeholder: "Ask anything the team wrote down…",
+      button: "Ask",
+      thinking: "Reading Knowledge…",
+      pages: "From these pages",
+      sources: "From your notes",
+      none: "Nothing in Knowledge or your notes speaks of this yet.",
+      noAi: "No AI can answer now. These match your question:",
+      busy: "Every plan is busy now. These match your question:",
+      hint: "It answers only from the Knowledge pages and your notes, and shows where it read it.",
+      cite: "Source {{n}}",
+    },
+    import: {
+      how: {
+        notion:
+          "In Notion, open Settings, choose Export all workspace content as Markdown & CSV, then pick the .zip here.",
+        google_docs: "Download your docs as Word (.docx) or HTML, or a Google Takeout .zip, then pick them here.",
+      },
+      pickFiles: "Pick files",
+      picked_one: "{{count}} file picked",
+      picked_other: "{{count}} files picked",
+      start: "Import",
+      importing: "Importing…",
+    },
+  },
   errors: {
+    secondBrain: {
+      empty: "Write something or paste a link first.",
+      notYours: "Only who kept this note can change it.",
+      notFound: "This note isn't here any more.",
+      confidential: "A confidential message stays in its own thread.",
+      emptyQuestion: "Write a question first.",
+      questionLong: "The question is too long. Keep it under {{max}} characters.",
+      importEmpty: "No notes were found in these files.",
+      importTooLarge: "These files are too large to import at once. Import them in parts.",
+      importBadZip: "This .zip can't be opened. Export it again and try once more.",
+      noAi: "The AI can't answer here yet.",
+      handbookWriter: "You can't add pages to Knowledge here. Keep it only for you instead.",
+      noKepler: "Kepler isn't in this workspace yet.",
+    },
     /** Moving a plan to another workspace (ADR 0079). */
     planMove: {
       notPayer: "Only the person who pays for the plan can move it.",
@@ -17256,6 +17525,7 @@ export const en = {
       keyRefused: "WhatsApp didn't accept this key. Make a new one in the agent's chat info and paste it.",
       keyInUse: "Another app is reading this WhatsApp agent. Stop it there, or make a new key.",
       unreachable: "WhatsApp didn't answer. Try again in a minute.",
+      tooMany: "WhatsApp takes {{max}} agents at most. Unlink one first.",
     },
     surface: {
       off: "Linking chat apps was turned off. Reload to see your settings as they are now.",
@@ -17309,6 +17579,8 @@ export const en = {
       privateNetwork:
         "This address is on a private network. Use a public address, or on a self-hosted server allow it with `OUTBOUND_ALLOW_CIDRS`.",
       tooLong: "That's too long. Shorten it and try again.",
+      /** A field's text past the server's limit, when it says the limit (a number of characters). */
+      tooLongMax: "That's too long. The limit is {{max}} characters. Shorten it and try again.",
       updateComputerApp: "The computer's app is too old for this. Update it and try again.",
       cliNotFetched: "This computer doesn't get that program by itself.",
       computerUpdatesItself: "The workspace's computer updates itself for this. Try again in a little while.",
@@ -17441,7 +17713,7 @@ export const en = {
       githubNoNotes: "No Markdown notes in this link.",
       githubTooLarge: "Too many notes to read from a link. Download the repository as a .zip and import it in Files.",
       noAccess: "You don't have access to this page.",
-      audienceForbidden: "Only people who edit the handbook and manage roles choose who sees a page.",
+      audienceForbidden: "Only people who edit the knowledge base and manage roles choose who sees a page.",
       audienceExcludesYou: "Include yourself (one of your roles, or your name) to keep seeing the page.",
       audienceWiderThanFolder:
         "This folder is limited: here you can only narrow it further. To open it, change the folder.",
@@ -17642,7 +17914,7 @@ export const en = {
       editorOnly:
         "Only who created the routine, the agent's owner, whoever can edit the agent or an admin can change it.",
       widgetFixed: "This routine keeps a widget up to date. Change it from its widget.",
-      flybyFixed: "These are an agent's fly-bys. Change them on its page.",
+      flybyFixed: "These are an agent's check-ins. Change them on its page.",
     },
     goal: {
       tooMany: "An agent has five goals at most.",
@@ -17789,10 +18061,10 @@ export const en = {
       permissions: "A skill can't change permissions or approvals.",
     },
     agentGroup: {
-      notFound: "This squad no longer exists.",
-      tooMany: "This workspace already has {{max}} squads. Delete one first.",
+      notFound: "This department no longer exists.",
+      tooMany: "This workspace already has {{max}} departments. Delete one first.",
       /** `agent_group.ambiguous`: a card names a department two of them are called; renaming one decides. */
-      ambiguous: "Two squads are called {{name}}. Rename one of them, then try again.",
+      ambiguous: "Two departments are called {{name}}. Rename one of them, then try again.",
     },
     /** `agent.right_hand_permanent`: archiving, deleting or adding the right hand to a channel (ADR 0137). */
     rightHand: {
@@ -17809,6 +18081,8 @@ export const en = {
     },
     agent: {
       ownerOrAdmin: "Only the agent's owner or an admin can do this.",
+      lineDeep:
+        "That would make a chain of more than {{max}} supervisors. Pick a supervisor that reports to nobody, or shorten its chain first.",
       detailsHidden: "Only who talks to {{agentName}} sees how it works.",
       undoForbidden: "Only the person the agent worked for, its owner or an admin can undo this.",
       /**
@@ -19451,15 +19725,15 @@ export const en = {
       writeHelp: "Sends messages as you and reads the replies.",
       manage: "Create and edit agents, routines and skills",
       manageHelp:
-        "Also creates agents, routines, skills and memories and writes handbook pages for you, with your permissions.",
+        "Also creates agents, routines, skills and memories and writes knowledge pages for you, with your permissions.",
       read: "Read only",
-      readHelp: "Sees agents, channels, handbook pages and replies, without sending anything.",
+      readHelp: "Sees agents, channels, knowledge pages and replies, without sending anything.",
       can: "Cleared for",
-      canSee: "See the agents, channels and handbook pages you see.",
+      canSee: "See the agents, channels and knowledge pages you see.",
       canSend: "Send messages as you, marked via {{app}}.",
       canRead: "Read the replies and what agents are doing.",
       canManage:
-        "Create and edit agents, routines and skills as you, with a notice of what it creates. Write handbook pages and move them to the trash as you.",
+        "Create and edit agents, routines and skills as you, with a notice of what it creates. Write knowledge pages and move them to the trash as you.",
       never: "Off-limits",
       neverApprove: "Approve agents' actions. Approvals stay with people in Orbit.",
       neverSettings: "Change settings, members or permissions.",
@@ -19606,8 +19880,8 @@ export const en = {
     },
     change: {
       mergedWithoutAsking: "Merged in {{repo}} without asking",
-      flybysChanged: "Changed an agent's fly-bys",
-      flybysOff: "Turned off an agent's fly-bys",
+      flybysChanged: "Changed an agent's check-ins",
+      flybysOff: "Turned off an agent's check-ins",
       goalAdded: "Added a goal to an agent",
       goalRemoved: "Removed an agent's goal",
       /** The installation's owner marked or unmarked a member (ADR 0278). */
@@ -19700,7 +19974,7 @@ export const en = {
       },
       area: {
         routine: "a routine",
-        wiki: "a handbook page",
+        wiki: "a knowledge page",
         mission: "a mission",
         thread: "a thread",
         channel: "a channel",
@@ -19866,7 +20140,7 @@ export const en = {
       integrations: "Apps that post in channels as themselves, like a support bot.",
       apps: "Ask the agents for tasks from Claude, Cursor and other apps.",
       approvals: "Who decides for you when an agent asks for your approval.",
-      about: "Who makes it, its version and its license.",
+      about: "Who makes it, its license and where its source code is.",
       generalPersonal: "What your agents know about you, and how this workspace works.",
       usagePersonal: "How much AI your agents use, and your plan.",
       connectorsPersonal: "Your apps and MCP servers, connected once for your agents.",
@@ -19874,15 +20148,16 @@ export const en = {
       rolesPersonal: "What each person here can do. The owner can do everything.",
     },
     /**
-     * Who makes Orbit and its license (ADR 0274): translate it, but keep "Orbit" and "Cyryx Labs LLC" and
-     * its meaning.
+     * Where every copy keeps the license's Required Notice (see NOTICE): translate it, but keep
+     * "Orbit" and "Cyryx Labs LLC" and its meaning.
      */
     about: {
-      basedOn: "<site>Orbit</site> by Cyryx Labs LLC",
+      basedOn: "Based on <site>Orbit</site> by Cyryx Labs LLC",
       version: "Version",
-      license: "Proprietary software, used under the <license>Orbit terms</license>, with no warranty.",
+      license:
+        "Source-available software under the <license>PolyForm Noncommercial License 1.0.0</license>, with no warranty.",
       source: "Source code",
-      copyright: "Copyright © 2026 Cyryx Labs LLC. All rights reserved.",
+      copyright: "Copyright © 2026 Cyryx Labs LLC and contributors",
       /** Beside the version, for who configures the workspace: the public releases on GitHub, asked by the browser. */
       latest: "The newest release",
       newer: "{{version}} is out",
@@ -19960,15 +20235,15 @@ export const en = {
         list_compact: "Compact",
         /** Where the sidebar lists agents (the chat settings): with the people, or apart, by department. */
         agents: "Agents in the list",
-        agentsHelp: "With the people in Direct messages, or apart: an Agents section and a section per squad",
+        agentsHelp: "With the people in Direct messages, or apart: an Agents section and a section per department",
         agents_dms: "With people",
         agents_sections: "Apart",
         sample: {
           ask: "Is the launch checklist done?",
           answer: "3 items left. Shall I finish them?",
           go: "Go ahead.",
-          send: "Share the launch plan with the crew.",
-          sent: "Shared with the whole crew.",
+          send: "Share the launch plan with the team.",
+          sent: "Shared with the whole team.",
           new1: "Liftoff moved to Friday.",
           new2: "Budget approved just now.",
           new3: "Docs are ready for review.",
@@ -20053,7 +20328,7 @@ export const en = {
     contextHelp: "Write it as if explaining {{name}} to someone who started today.",
     contextHelpPersonal: "Write it as if introducing yourself to someone who will help you every day.",
     timezone: "Time zone",
-    timezoneHelp: "Autopilot and summaries use this time zone.",
+    timezoneHelp: "Routines and summaries use this time zone.",
     actionCheck: "Agents check what the team already did",
     actionCheckPersonal: "Agents check what was already done",
     actionCheckHelp:
@@ -20293,8 +20568,8 @@ export const en = {
           title: "Remove the GIPHY key?",
           text: "GIFs leave the picker in every workspace on this server. Stickers stay.",
         },
-        gyro: "Agents send stickers on their own only with Gyro.",
-        gyroLink: "Set up Gyro",
+        gyro: "Agents send stickers on their own only with the quick AI.",
+        gyroLink: "Set up the quick AI",
       },
     },
   },
@@ -20469,7 +20744,7 @@ export const en = {
       /** Runs one agent started by handing work to another (tell_agent, ask_agent). */
       handoffs: "Handoffs between agents",
       people: "Conversations with people",
-      routines: "Autopilot",
+      routines: "Routines",
     },
     hint: {
       /** Shown when handoffs led the week's use; followed by the `message` link. */
@@ -21053,9 +21328,9 @@ export const en = {
         checkingComputer: "Checked the PC",
         checkingUsage: "Checked its usage",
         findingAgent: "Looked up a teammate",
-        writingWiki: "Wrote in the handbook",
-        readingWiki: "Read the handbook",
-        linkingWiki: "Linked a handbook page",
+        writingWiki: "Wrote in the knowledge base",
+        readingWiki: "Read the knowledge base",
+        linkingWiki: "Linked a knowledge page",
         creatingChannel: "Created a channel",
         offeringConnectAi: "Offered to connect an AI",
         offeringConnectApp: "Offered to connect an app",
@@ -21179,9 +21454,9 @@ export const en = {
       checkingComputer: "checking the PC",
       checkingUsage: "checking its usage",
       findingAgent: "looking up a teammate",
-      writingWiki: "writing in the handbook",
-      readingWiki: "reading the handbook",
-      linkingWiki: "linking a handbook page",
+      writingWiki: "writing in the knowledge base",
+      readingWiki: "reading the knowledge base",
+      linkingWiki: "linking a knowledge page",
       creatingChannel: "creating a channel",
       offeringConnectAi: "getting an AI ready to connect",
       offeringConnectApp: "getting an app ready to connect",
@@ -21477,6 +21752,40 @@ export const en = {
         "{{surface}} was unlinked because its identity changed. Link it again in Settings if it was you.",
       /** On a reply sent to an outside chat (WhatsApp's agents, ADR 0281): a card there opens in the app. */
       surfaceOpenInApp: "Open in Orbit: {{url}}",
+      /** Under a numbered list of options sent to an outside chat: a reply with one number picks it (ADR 0187). */
+      surfaceApproval: {
+        /** Heading of an approval decided from an outside chat with a number (ADR 0226 addendum of 2026-12-10): a new email. */
+        email: "Send this email?",
+        /** Heading: merging a pull request on GitHub. */
+        merge: "Merge this pull request?",
+        /** Heading: deleting branches on GitHub. */
+        branches: "Delete these branches?",
+        from: "From",
+        to: "To",
+        cc: "Cc",
+        bcc: "Bcc",
+        subject: "Subject",
+        text: "Text",
+        repository: "Repository",
+        pullRequest: "Pull request",
+        method: "Method",
+        commitTitle: "Commit title",
+        commitMessage: "Commit message",
+        branch: "Branch",
+        /** A field of that approval given with nothing in it. */
+        empty: "(empty)",
+        /** The first option under that approval: 1 approves. */
+        approve: "Approve",
+        /** The second option: 2 refuses. */
+        refuse: "Refuse",
+      },
+      surfacePickHint: "Reply with a number to choose.",
+      /** An agent's event proposal sent to an outside chat. {{when}} is its day and time in the person's zone. */
+      surfacePickEvent: "Add this to your calendar? {{title}}, {{when}}",
+      /** The first option under an event proposal in an outside chat: the event is created. */
+      surfacePickAddEvent: "Add it",
+      /** The second option under an event proposal in an outside chat: the proposal is set aside. */
+      surfacePickSkipEvent: "Not now",
       /** Instagram's direct messages (ADR 0283): a linking code arrived; the person confirms in the app. */
       instagramConfirm: "Got it. Open Orbit and confirm it's you to finish linking.",
       /** Instagram: sent once the person confirmed. {{assistant}} is the workspace's assistant by name. */
@@ -21715,23 +22024,23 @@ export const en = {
       description: "Prepares a connected app's action for a set time. A person approves it now.",
     },
     search_wiki: {
-      label: "Search handbook",
-      description: "Searches the workspace's handbook pages.",
+      label: "Search knowledge",
+      description: "Searches the workspace's knowledge pages.",
     },
     read_wiki_page: {
-      label: "Read handbook page",
-      description: "Reads a whole handbook page.",
+      label: "Read knowledge page",
+      description: "Reads a whole knowledge page.",
     },
     create_wiki_page: {
-      label: "Create handbook page",
+      label: "Create knowledge page",
       description: "Creates a page when someone asks.",
     },
     update_wiki_page: {
-      label: "Edit handbook page",
+      label: "Edit knowledge page",
       description: "Adds or rewrites a section when someone asks.",
     },
     link_to_wiki: {
-      label: "Link handbook pages",
+      label: "Link knowledge pages",
       description: "Links a page to others when someone asks.",
     },
     offer_connect_ai: {
@@ -23103,10 +23412,10 @@ export const en = {
     allWaiting_one: "{{count}} thing waiting for you",
     allWaiting_other: "All {{count}} things waiting for you",
     actions: "More actions",
-    openManager: "Open the flight deck",
+    openManager: "Open the Monitor",
   },
   taskManager: {
-    title: "Flight deck",
+    title: "Monitor",
     /** Under the title when no agent is working or waiting on you. */
     subtitle: "What the agents are doing now and what ended today.",
     search: "Search a task, agent or app",
@@ -23140,7 +23449,7 @@ export const en = {
     sections: {
       asked: "Asked by people",
       delegated: "Asked by agents",
-      background: "Autopilot in the background",
+      background: "Routines in the background",
       returns: "Follow-ups",
     },
     state: {
@@ -23216,7 +23525,7 @@ export const en = {
       stopAll: "Stop all",
       stopAllOf: "Stop everything of {{name}}",
       open: "Open in the conversation",
-      openManager: "Open in the flight deck",
+      openManager: "Open in the Monitor",
       /** A row's ⋯: its tooltip, and with the row's title for screen readers. */
       more: "More actions",
     },
@@ -23398,7 +23707,7 @@ export const en = {
       refresh: "Update now",
       change: "Ask {{name}} for a change",
       schedule: "Change when it updates",
-      removeHome: "Remove from Overview",
+      removeHome: "Remove from Home",
       removeBoard: "Remove from dashboard",
     },
     organize: {
@@ -23494,7 +23803,7 @@ export const en = {
       subtitle: "It keeps the chart's data. Its agent can also keep it up to date.",
       open: "Open",
     },
-    home: "My overview",
+    home: "My home",
     /** A card taller than the board allows: cut, faded out, this button on the fade opens all of it. */
     seeMore: "See more",
     /** What the cut hides, for screen readers, after "See more". */
@@ -23504,7 +23813,7 @@ export const en = {
     untitled: "New widget",
     updatedAgo: "updated {{when}}",
     removed: {
-      home: "“{{title}}” left Overview and {{name}}'s routine stopped",
+      home: "“{{title}}” left Home and {{name}}'s routine stopped",
       board: "“{{title}}” left the dashboard and {{name}}'s routine stopped",
     },
     /** Asked before a widget goes, from its card's menu, Organize or its panel. */
@@ -23526,16 +23835,16 @@ export const en = {
   },
   // Dashboards (ADR 0135): the boards' page, a board, its dialogs. The web and the phone add their own keys here.
   dashboards: {
-    title: "Telemetry",
+    title: "Dashboards",
     subtitle: "Numbers and charts the agents keep up to date.",
     new: "New dashboard",
-    back: "Telemetry",
-    home: "My overview",
+    back: "Dashboards",
+    home: "My home",
     seeAll: "See all",
-    useOnHome: "Use on Overview",
-    stopOnHome: "Remove from Overview",
-    onHome: "On Overview",
-    onHomeDone: "Overview now shows this dashboard",
+    useOnHome: "Use on Home",
+    stopOnHome: "Remove from Home",
+    onHome: "On Home",
+    onHomeDone: "Home now shows this dashboard",
     groups: {
       workspace: "Workspace",
       workspaceHint: "everyone sees",
@@ -23547,8 +23856,8 @@ export const en = {
     audience: {
       label: "Who sees",
       workspace: "Whole workspace",
-      workspaceHint_one: "{{count}} member sees it and finds it in Telemetry",
-      workspaceHint_other: "All {{count}} members see it and find it in Telemetry",
+      workspaceHint_one: "{{count}} member sees it and finds it in Dashboards",
+      workspaceHint_other: "All {{count}} members see it and find it in Dashboards",
       roles: "Roles",
       rolesHint: "Only people with one of the chosen roles",
       private: "Only you",
@@ -23662,7 +23971,7 @@ export const en = {
         builds: "{{name}} builds it now, with real data",
         reads: "Reads {{sources}}",
         routine: "Creates the routine “{{title}}”",
-        routineHint: "{{schedule}} · shows in Autopilot",
+        routineHint: "{{schedule}} · shows in Routines",
         noRoutine: "No routine: updates when you ask",
         alert: "Alerts in Waiting on you if {{condition}}",
         alertHint: "Otherwise it only updates the widget, no message",
@@ -23715,7 +24024,7 @@ export const en = {
       manualInline: "only when I ask",
       noUpdate: "Don't update",
       noUpdateInline: "doesn't update",
-      inRoutines: "the routine shows in Autopilot",
+      inRoutines: "the routine shows in Routines",
       pinAsIs: "Stays as it is, no routine",
       pinRedoes: "{{name}} redoes it {{schedule}} with a routine",
       /** Under each format in the "Format" dropdown. */
@@ -23744,7 +24053,7 @@ export const en = {
     errors: {
       notFound: "This dashboard isn't there, or you don't see it.",
       forbidden: "Only who edits this dashboard can do that.",
-      homeFixed: "Your overview isn't shared or deleted.",
+      homeFixed: "Your home isn't shared or deleted.",
       rolesRequired: "Pick at least one role.",
       roleUnknown: "One of these roles isn't in the workspace anymore.",
       titleRequired: "Give the dashboard a name.",
@@ -23800,7 +24109,7 @@ export const en = {
     send: "Send {{count}}",
     card: {
       new: "new",
-      routines: "Autopilot",
+      routines: "Routines",
       skills: "Skills",
       create: "Create the team",
       adjust: "Adjust",
@@ -24216,7 +24525,7 @@ export const en = {
     skills: {
       voice: {
         name: "Brand voice",
-        line: "how the crew talks to customers",
+        line: "how the team talks to customers",
       },
       dunning: {
         name: "Payment reminders",
@@ -24249,8 +24558,8 @@ export const en = {
     title: "Welcome aboard, {{first}}",
     titleNoName: "Welcome aboard",
     /** `{{org}}`: the workspace's name. */
-    text: "The crew of {{org}} is here to work with you. Ask for anything from the Overview or in a direct message.",
-    textAlone: "This is {{org}}. Your crew shows up here as agents join.",
+    text: "The team of {{org}} is here to work with you. Ask for anything from Home or in a direct message.",
+    textAlone: "This is {{org}}. Your team shows up here as agents join.",
     go: "Let's go",
   },
   /**
@@ -24364,14 +24673,14 @@ export const en = {
         listPersonal: { a: "Home", b: "Bills", c: "Trips", d: "Health" },
         /** The person's question in the picture, then the agent's answer. Sample words. */
         ask: "Did anyone get back to yesterday's customer?",
-        answer: "I replied this morning at 9:10 and noted the request in the handbook.",
+        answer: "I replied this morning at 9:10 and noted the request in the knowledge base.",
         askPersonal: "Did the power bill get paid?",
         answerPersonal: "Yesterday at 2:20 PM. I saved the receipt.",
       },
       wiki: {
-        title: "The handbook is {{org}}'s documentation",
-        titlePersonal: "The handbook keeps what matters",
-        text: "Your crew's handbook: processes, prices, how to talk to customers. Agents check it as they work and add to it when they learn something new.",
+        title: "The knowledge base is {{org}}'s documentation",
+        titlePersonal: "The knowledge base keeps what matters",
+        text: "Your team's knowledge base: processes, prices, how to talk to customers. Agents check it as they work and add to it when they learn something new.",
         textPersonal:
           "Your notes in one place: bills, documents, how you like things done. Your agents read them before they answer and write when they learn something new.",
         /** The picture's pages: one being written in front, two behind it. Sample titles. */

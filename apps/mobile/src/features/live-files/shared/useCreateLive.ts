@@ -18,7 +18,10 @@ export function useCreateLive() {
   const [busy, setBusy] = useState<LiveKind | null>(null);
   const making = useRef(false);
   const make = useCallback(
-    async (kind: LiveKind, where: { channelId?: string | null; threadId?: string | null } = {}) => {
+    async (
+      kind: LiveKind,
+      where: { channelId?: string | null; threadId?: string | null; folderId?: string | null } = {},
+    ) => {
       if (making.current) return;
       making.current = true;
       setBusy(kind);

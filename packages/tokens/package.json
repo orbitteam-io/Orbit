@@ -22,5 +22,5 @@
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
   },
-  "license": "UNLICENSED"
+  "license": "PolyForm-Noncommercial-1.0.0"
 }

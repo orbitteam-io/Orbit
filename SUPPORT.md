@@ -1,6 +1,6 @@
 # Support
 
-**[GitHub Discussions](https://github.com/CyryxLabs/Orbit/discussions) is the support channel.**
+**[GitHub Discussions](https://github.com/orbitteam-io/Orbit/discussions) is the support channel.**
 Ask anything there: self-hosting, model keys, connectors, agent computers, development.
 
 Issues are for confirmed bugs and concrete feature requests (the issue forms will guide you).

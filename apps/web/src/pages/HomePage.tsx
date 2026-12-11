@@ -15,6 +15,7 @@ import { canTalk, listsAgent } from "@cyryx-orbit/client/lib/audience";
 import { firstName, relativeTime, timeLeft, upcomingAt } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import {
+  groupAlike,
   HOME_ROWS,
   homeDone,
   homeMentions,
@@ -28,7 +29,7 @@ import { allItems, waitingCardOf, widgetNoticeOf } from "@cyryx-orbit/client/lib
 import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
 import { dayPart, skyHour } from "@cyryx-orbit/client/lib/welcome";
 import { WORKING_POLL_MS, type WorkItem, workByAgent, workingNow } from "@cyryx-orbit/client/lib/working";
-import { modeKey } from "@cyryx-orbit/client/lib/workspace-mode";
+import { isPersonal, modeKey } from "@cyryx-orbit/client/lib/workspace-mode";
 import { Composer, EmptyState, GroupHeading, Icon, OrbitGlyph, PageHeader, Select, Starfield } from "@cyryx-orbit/ui";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, type RefObject, useRef, useState } from "react";
@@ -47,6 +48,7 @@ import { useNow } from "@/hooks/useNow";
 import { agentLine, useAgentPresence } from "@/hooks/usePresence";
 import { TYPED_VALUES } from "@/i18n";
 import { lookOf } from "@/lib/look";
+import { useNewShellLook } from "@/lib/shell-look";
 import "./home.css";
 // Its "Para você" draws the inbox's rows (Face, SystemFace, the calm card).
 import "./notifications.css";
@@ -74,7 +76,8 @@ export function HomePage() {
   const composer = useRef<HTMLTextAreaElement>(null);
 
   const listed = (id: string) => listsAgent(org, dir.agentById.get(id));
-  const waiting = homeWaiting(allItems(waitingList.data), now);
+  // Repeats of one notice from one author are one row (`groupAlike`): five alike checks read as one.
+  const waiting = groupAlike(homeWaiting(allItems(waitingList.data), now));
   // My widgets that stopped updating wait on me too (ADR 0135), with Resolve.
   const failures = homeWidgetFailures(allItems(inbox.data), now);
   const missions = mine.filter((m) => waitingParts(m).length > 0);
@@ -117,6 +120,11 @@ export function HomePage() {
           .join(" · ");
 
   const hour = skyHour(new Date(now).getHours());
+  // The new look (ADR 0311), a team's: Kepler's brief heads the page, the ask inside it with Kepler first.
+  const newLook = useNewShellLook();
+  const talkingKepler = kepler && canTalk(kepler) && listsAgent(org, kepler) ? kepler : undefined;
+  const brief = newLook && !isPersonal(org) && talkingKepler !== undefined;
+  const askFirst = brief ? [talkingKepler, ...askable.filter((a) => a.id !== talkingKepler.id)] : askable;
 
   return (
     <div className="page page--list home">
@@ -127,7 +135,8 @@ export function HomePage() {
       </div>
       <PageHeader
         title={t(`home.greeting.${dayPart(new Date(now).getHours())}`, { name: firstName(me.user.name) })}
-        meta={loaded && summary}
+        // Kepler's brief says it in the new look: once.
+        meta={!brief && loaded && summary}
         actions={<StartChoice />}
       />
 
@@ -152,7 +161,13 @@ export function HomePage() {
         </Link>
       )}
 
-      <CrewOrbit agents={crew} busy={busy} />
+      {brief && (
+        <KeplerBrief kepler={talkingKepler} line={loaded ? (calm ? t("shellLook.briefCalm") : summary) : null}>
+          {!org.deletion && <AskAgent agents={askFirst} composer={composer} />}
+        </KeplerBrief>
+      )}
+
+      <CrewOrbit agents={crew} busy={busy} more={newLook && !isPersonal(org)} />
       {loaded && crew.length > 0 && (
         <HomeGauges
           items={[
@@ -164,7 +179,7 @@ export function HomePage() {
       )}
 
       {/* Being deleted, the workspace takes no message: the line on top says why. */}
-      {askable.length > 0 && !org.deletion && <AskAgent agents={askable} composer={composer} />}
+      {!brief && askable.length > 0 && !org.deletion && <AskAgent agents={askable} composer={composer} />}
 
       <HomeMural
         orgId={org.id}
@@ -181,11 +196,11 @@ export function HomePage() {
             waitingCount > 0 ? (
               <ul className="home-list">
                 {[
-                  ...waiting.map((n) =>
+                  ...waiting.map(({ n, alike }) =>
                     widgetNoticeOf(n) ? (
                       <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />
                     ) : (
-                      <InboxRow key={n.id} n={n} dir={dir} now={now} />
+                      <InboxRow key={n.id} n={n} dir={dir} now={now} alike={alike.length} />
                     ),
                   ),
                   ...failures.map((n) => <WidgetNoticeRow key={n.id} n={n} dir={dir} now={now} />),
@@ -286,6 +301,29 @@ function StartChoice() {
         }
       />
     </div>
+  );
+}
+
+/**
+ * Kepler's brief on Home in the new look (ADR 0311): its face, its name and "your navigator", one sentence of what
+ * waits and what works, and the ask under it.
+ */
+function KeplerBrief({ kepler, line, children }: { kepler: Agent; line: ReactNode; children: ReactNode }) {
+  const { t } = useTranslation();
+  return (
+    <section className="kepler-brief" aria-label={t("shellLook.briefTitle", { assistant: kepler.name })}>
+      <div className="kepler-brief__head ac-faceline">
+        <AgentAvatar agentId={kepler.id} name={kepler.name} size="md" presence />
+        <span className="kepler-brief__text">
+          <span className="kepler-brief__name ac-captop">
+            {kepler.name}
+            <span className="kepler-brief__kind">{t("rightHand.label")}</span>
+          </span>
+          <span className="kepler-brief__line">{line ?? "\u00a0"}</span>
+        </span>
+      </div>
+      {children}
+    </section>
   );
 }
 
@@ -426,7 +464,7 @@ function RowBody({
 }
 
 /** An inbox item: what waits on me, a mention, or what an agent finished. It opens where the inbox would. */
-export function InboxRow({ n, dir, now }: { n: AppNotification; dir: Dir; now: number }) {
+export function InboxRow({ n, dir, now, alike = 0 }: { n: AppNotification; dir: Dir; now: number; alike?: number }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const channels = useChannels(org.id);
@@ -441,6 +479,8 @@ export function InboxRow({ n, dir, now }: { n: AppNotification; dir: Dir; now: n
       ? latestText(t, n.latest)
       : (n.source.label ?? n.latest.title ?? n.latest.text);
   const meta = [
+    // Older ones of the same kind from the same author folded into this row (`groupAlike`).
+    alike > 0 ? t("home.alike", { count: alike }) : "",
     left ? t("approvals.left", { time: left }) : "",
     relativeTime(t, i18n.language, n.updatedAt, new Date(now)),
   ]

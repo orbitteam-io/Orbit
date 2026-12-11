@@ -80,6 +80,12 @@ describe("surfaceRefusalClass: one row per class, with real tool names", () => {
     ["request_permission", {}, null],
     ["offer_answers", {}, "card"],
     ["propose_team", {}, "card"],
+    // One pick of a few options is answered with a number there; several picks can't be.
+    ["ask_choices", { questions: [{ question: "Which way?", options: [{ label: "A" }, { label: "B" }] }] }, null],
+    ["ask_choices", { questions: [{ question: "1?" }, { question: "2?" }] }, "several_picks"],
+    ["ask_choices", {}, "several_picks"],
+    ["start_poll", { question: "Lunch?", options: ["Pizza", "Sushi"] }, null],
+    ["start_poll", { question: "Lunch?", options: ["Pizza", "Sushi"], multiple: true }, "several_picks"],
   ] as const)("%s %o → %s", (name, input, expected) => {
     expect(surfaceRefusalClass(tool(name), input)).toBe(expected);
   });
@@ -161,7 +167,7 @@ const ctxOf = (run: { id: string; agentId: string; channelId: string; triggerMes
   triggerMessageId: run.triggerMessageId,
 });
 
-describe("through the gateway: a surface turn refuses each class, an app turn goes on as before", () => {
+describe("through the gateway: a surface turn refuses only cards, and goes as an app turn otherwise", () => {
   let ran: string[] = [];
   beforeEach(() => {
     ran = [];
@@ -196,59 +202,43 @@ describe("through the gateway: a surface turn refuses each class, an app turn go
     ["create_routine", { channel: "#general" }],
   ];
 
-  test("cards and routines that post elsewhere: refused with tool.surface and the sentence, recorded as refused", async () => {
+  test("a card: refused with tool.surface and the sentence, recorded as refused", async () => {
     const run = await runOn(await said("pode apagar a chave antiga?", "surface"));
     const gateway = createToolGateway({ sources: [fixture] });
-    for (const [name, input] of calls.filter(([n]) => n === "show_block" || n === "create_routine")) {
-      const res = await gateway.invoke(ctxOf(run), { toolUseId: `tu_${name}`, name, input });
-      if (res.type !== "result") throw new Error(`${name}: ${res.type}`);
-      expect(res.output.isError).toBe(true);
-      expect(res.output.data).toMatchObject({ code: "tool.surface", refusal: "surface" });
-      expect(res.output.content).toBe(
-        `This can't be done from Example Chat: tell ${f.owner.name} in one line to do it in the Orbit app. Don't try another way.`,
-      );
-      const [audit] = await f.db
-        .select()
-        .from(auditLog)
-        .where(and(eq(auditLog.orgId, f.org.id), eq(auditLog.targetId, name)));
-      expect(audit).toMatchObject({ outcome: "refused" });
-      expect(audit?.details).toMatchObject({ refusal: "surface" });
-    }
+    const res = await gateway.invoke(ctxOf(run), { toolUseId: "tu_show_block", name: "show_block", input: {} });
+    if (res.type !== "result") throw new Error(`show_block: ${res.type}`);
+    expect(res.output.isError).toBe(true);
+    expect(res.output.data).toMatchObject({ code: "tool.surface", refusal: "surface" });
+    expect(res.output.content).toBe(
+      `Example Chat can't show this card. Say it in words instead, or tell ${f.owner.name} in one line that it is done in the Orbit app. Don't try another way.`,
+    );
+    const [audit] = await f.db
+      .select()
+      .from(auditLog)
+      .where(and(eq(auditLog.orgId, f.org.id), eq(auditLog.targetId, "show_block")));
+    expect(audit).toMatchObject({ outcome: "refused" });
+    expect(audit?.details).toMatchObject({ refusal: "surface" });
     expect(ran).toEqual([]);
   });
 
-  test("deleting, settings and roles wait for the person's own say with their PIN; a merge asks as usual", async () => {
-    const run = await runOn(await said("pode apagar a chave antiga?", "surface"));
-    const gateway = createToolGateway({ sources: [fixture] });
-    const asked: Record<string, unknown> = {};
-    for (const [name, input] of calls.filter(([n]) => n !== "show_block" && n !== "create_routine")) {
-      const res = await gateway.invoke(ctxOf(run), { toolUseId: `tu_${name}`, name, input });
-      if (res.type !== "approval") throw new Error(`${name}: ${res.type}`);
-      asked[name] = res.approval.approvers?.userIds ?? null;
-    }
-    const person = [f.owner.id];
-    expect(asked).toEqual({
-      github_merge_pull_request: null,
-      vault_delete: person,
-      propose_settings_change: person,
-      workspace_action: person,
-    });
-    expect(ran).toEqual([]);
-  });
-
-  test("the person alone decides it: an admin can't approve it in the app in their place, without the PIN", async () => {
-    const run = await runOn(await said("pode apagar a chave antiga?", "surface"));
-    const res = await createToolGateway({ sources: [fixture] }).invoke(ctxOf(run), {
-      toolUseId: "tu_alone",
-      name: "vault_delete",
-      input: {},
-    });
-    if (res.type !== "approval") throw new Error(res.type);
-    const admin = await addMember(f.db, f.org.id, "admin", "Another Admin");
-    await expect(
-      decideApproval({ db: f.db, pubsub: f.pubsub }, admin.id, f.org.id, res.approval.id, { decision: "approve" }),
-    ).rejects.toBeInstanceOf(ForbiddenError);
-    expect(ran).toEqual([]);
+  // ADR 0226 addendum of 2026-12-10, the owner's choice: nothing asks because of where the message came from.
+  test("everything else goes as the same request typed in the app: run at once, or asked of whoever the app asks", async () => {
+    const outcomes = async (via: "surface" | "app") => {
+      ran = [];
+      const run = await runOn(await said("pode apagar a chave antiga?", via));
+      const gateway = createToolGateway({ sources: [fixture] });
+      const out: Record<string, string> = {};
+      for (const [name, input] of calls.filter(([n]) => n !== "show_block")) {
+        const res = await gateway.invoke(ctxOf(run), { toolUseId: `tu_${via}_${name}`, name, input });
+        out[name] =
+          res.type === "approval" ? `asks ${JSON.stringify(res.approval.approvers?.userIds ?? null)}` : res.type;
+      }
+      return { out, ran: [...ran] };
+    };
+    const surface = await outcomes("surface");
+    const app = await outcomes("app");
+    expect(surface).toEqual(app);
+    expect(surface.ran).toEqual(expect.arrayContaining(["vault_delete", "propose_settings_change", "create_routine"]));
   });
 
   test("the same calls on an app turn are not refused for the surface", async () => {
@@ -265,7 +255,7 @@ describe("through the gateway: a surface turn refuses each class, an app turn go
     expect(ran).toEqual(expect.arrayContaining(["vault_delete", "propose_settings_change", "create_routine"]));
   });
 
-  test("an agent asked or told by a surface turn is held to the same refusals", async () => {
+  test("an agent asked or told by a surface turn shows no card either", async () => {
     const asker = await runOn(await said("diz pro dev apagar a chave antiga", "surface"));
     const dm = await openPersonAgentDm(f.db, f.org.id, f.owner.id, f.agent.id);
     const note = await insertMessage(f.db, {
@@ -289,7 +279,7 @@ describe("through the gateway: a surface turn refuses each class, an app turn go
       .returning();
     if (!target) throw new Error("no run");
     const gateway = createToolGateway({ sources: [fixture] });
-    const call = { toolUseId: "tu_told", name: "vault_delete", input: {} };
+    const call = { toolUseId: "tu_told", name: "show_block", input: {} };
     const before = await gateway.invoke(ctxOf(target), call);
     expect(before.type === "result" && before.output.data?.code).not.toBe("tool.surface");
     await f.db.insert(schema.agentConsultations).values({
@@ -315,7 +305,7 @@ describe("through the gateway: a surface turn refuses each class, an app turn go
     await said("e apaga a chave antiga", "surface", { steeredRunIds: [run.id] });
     const gateway = createToolGateway({ sources: [fixture] });
     const res = await gateway.invoke(ctxOf(run), { toolUseId: "tu_steered", name: "vault_delete", input: {} });
-    expect(res.type).toBe("approval");
+    expect(res.type === "result" && res.output.data?.code).not.toBe("tool.surface");
     const card = await gateway.invoke(ctxOf(run), { toolUseId: "tu_steered_card", name: "show_block", input: {} });
     expect(card.type === "result" && card.output.data?.code).toBe("tool.surface");
   });
@@ -325,7 +315,7 @@ describe("through the gateway: a surface turn refuses each class, an app turn go
     setSurface(null);
     const res = await createToolGateway({ sources: [fixture] }).invoke(ctxOf(run), {
       toolUseId: "tu_off",
-      name: "vault_delete",
+      name: "show_block",
       input: {},
     });
     expect(res.type === "result" && res.output.data?.code).not.toBe("tool.surface");
@@ -351,8 +341,9 @@ describe("the turn's context", () => {
     const line = onSurface.system.find((b) => b.text.includes(ON_SURFACE));
     expect(line?.turn).toBe(true);
     expect(line?.text).toContain(`${f.owner.name} reads this conversation on Example Chat right now`);
-    expect(line?.text).toContain("No cards, blocks, polls or choices: ask in words.");
-    expect(line?.text).toContain(`wait for ${f.owner.name} to confirm with their PIN on a page linked here`);
+    expect(line?.text).toContain("No cards or blocks.");
+    expect(line?.text).toContain(`they go out numbered and ${f.owner.name} answers with the number`);
+    expect(line?.text).toContain("Everything else follows the app's approval rules as usual");
     expect(systemText(inApp.system)).not.toContain(ON_SURFACE);
     expect(onSurface.system[0]?.text).toBe(inApp.system[0]?.text ?? "");
   });

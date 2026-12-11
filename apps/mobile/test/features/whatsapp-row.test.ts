@@ -17,6 +17,7 @@ const link = (over: Partial<WhatsAppLink> = {}): WhatsAppLink => ({
   confirmedAt: "2026-12-07T12:00:00.000Z",
   lastSeenAt: null,
   pinSet: false,
+  agent: null,
   ...over,
 });
 
@@ -39,4 +40,14 @@ test("Notificações shows WhatsApp and Instagram beside the chat bridge", () =>
   const page = readFileSync(join(import.meta.dir, "../../src/features/me/PreferencePages.tsx"), "utf8");
   expect(page).toContain("<WhatsAppRow />");
   expect(page).toContain('<SurfaceLinkRow surface="instagram" />');
+});
+
+test("an agent's own WhatsApp chat waits for a message to that agent, by its name (ADR 0281 addendum)", async () => {
+  const t = await translator("en");
+  const alya = link({ waitingFirstMessage: true, agent: { id: "a1", name: "Alya", handle: "alya" } });
+  expect(whatsAppLine(t, alya, alya.agent?.name ?? "")).toBe("Send Alya a message on WhatsApp to finish");
+  const row = readFileSync(join(import.meta.dir, "../../src/features/me/WhatsAppLink.tsx"), "utf8");
+  // Who answers is picked on the app's agent picker, pushed, then the same sheet sends the key with that agent.
+  expect(row).toContain('router.push("/agent-pick")');
+  expect(row).toContain("agentId: agentId ?? null");
 });

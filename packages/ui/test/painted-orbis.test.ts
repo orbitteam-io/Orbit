@@ -1,4 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { AGENT_ORBIS, AGENT_WORLDS, orbiOwnColor } from "@cyryx-orbit/tokens/look";
+import { drawLedEyes, type LedShape } from "../src/agent/led-eyes";
 import {
   drawOrbi,
   drawPainted,
@@ -8,6 +10,7 @@ import {
   ORBI_NAMES,
   ORBI_WAYS,
   orbiOf,
+  orbiTint,
   orbiWayOf,
   paintedLoaded,
   paintedPending,
@@ -22,8 +25,9 @@ import { FADE_SECONDS, SCENE_SECONDS, SPACE_SCENES, sceneOrder, scenesAt } from 
 afterEach(() => setPaintedLoader(null));
 
 describe("painted Orbis (ADR 0280)", () => {
-  test("each agent color has its own painting, amber borrowing Nova's and graphite Cosmo's", () => {
-    expect(orbiOf("teal")).toBe("kepler");
+  test("each agent color has its own painting, amber borrowing Nova's and graphite Cosmo's; teal is never Kepler's", () => {
+    // Kepler's painting is the navigator's alone (owner's decision, ADR 0280 addendum of 2026-12-08).
+    expect(orbiOf("teal")).toBe("argo");
     expect(orbiOf("sky")).toBe("argo");
     expect(orbiOf("violet")).toBe("vega");
     expect(orbiOf("green")).toBe("lyra");
@@ -33,6 +37,19 @@ describe("painted Orbis (ADR 0280)", () => {
     expect(orbiOf("graphite")).toBe("cosmo");
     // No color is the default sky.
     expect(orbiOf(undefined)).toBe("argo");
+  });
+
+  test("Kepler only for the navigator; the world picks the body, the color tints it", () => {
+    expect(orbiOf({ color: "teal", navigator: true })).toBe("kepler");
+    expect(orbiOf({ color: "sky", world: "moon", navigator: true })).toBe("kepler");
+    for (const w of AGENT_WORLDS) expect(orbiOf({ color: "teal", world: w })).not.toBe("kepler");
+    // Every non-Kepler painting is some world's, so the world row shows them all.
+    const bodies = new Set(AGENT_WORLDS.map((w) => orbiOf({ world: w })));
+    expect([...bodies].sort()).toEqual(["argo", "cosmo", "lyra", "nova", "orion", "vega"]);
+    expect(orbiOf({ color: "sky", world: "bands" })).toBe("vega");
+    // Two colors on one body never look the same.
+    expect(orbiTint({ color: "green", world: "ring" })).not.toBe(orbiTint({ color: "rose", world: "ring" }));
+    expect(orbiTint({ color: "sky", world: "ring" })).toBeNull();
   });
 
   test("a custom color goes to the nearest hue, a grey one to Cosmo", () => {
@@ -213,6 +230,62 @@ describe("each Orbi's own ways (ADR 0280)", () => {
     const seen = new Set<string | undefined>();
     for (let t = 0; t < 400; t += 0.5) seen.add(restPose(t, 0.3, ORBI_WAYS.nova).expression);
     for (const face of ORBI_WAYS.nova.faces) expect(seen).toContain(face);
+  });
+});
+
+describe("the whole family (ADR 0280, addendum of 2026-12-08)", () => {
+  test("57 paintings: the navigator's and 56 anyone may pick, each its own", () => {
+    expect(ORBI_NAMES.length).toBe(57);
+    expect(new Set(ORBI_NAMES).size).toBe(57);
+    for (const o of AGENT_ORBIS) expect(ORBI_NAMES).toContain(o);
+    expect(AGENT_ORBIS as readonly string[]).not.toContain("kepler");
+  });
+
+  test("a picked Orbi is worn as painted in its own color, tinted by any other; only the navigator wears Kepler", () => {
+    expect(orbiOf({ color: "rose", world: "ice", orbi: "orb-12" })).toBe("orb-12");
+    // Picking it sets its own color: as painted. A color picked after it tints it, as the editor's Color row does.
+    expect(orbiTint({ color: orbiOwnColor("orb-12"), orbi: "orb-12" })).toBeNull();
+    expect(orbiTint({ color: orbiOwnColor("orb-12").toUpperCase() as `#${string}`, orbi: "orb-12" })).toBeNull();
+    expect(orbiTint({ orbi: "orb-12" })).toBeNull();
+    expect(orbiTint({ color: "#2f6fd6", orbi: "nova" })).toMatch(/^hue-rotate\(/);
+    for (const o of AGENT_ORBIS) expect(orbiOwnColor(o)).toMatch(/^#[0-9a-f]{6}$/);
+    expect(orbiOf({ color: "teal", orbi: "kepler" as never })).not.toBe("kepler");
+    expect(orbiOf({ color: "rose", orbi: "orb-12", navigator: true })).toBe("kepler");
+  });
+
+  test("every Orbi's sphere and eyes sit inside its picture", () => {
+    for (const name of ORBI_NAMES) {
+      const m = ORBI_META[name];
+      for (const v of m.sphere) expect(v).toBeGreaterThan(0);
+      for (const [x, y, w, h] of m.eyes) {
+        expect(x).toBeGreaterThanOrEqual(0);
+        expect(y).toBeGreaterThanOrEqual(0);
+        expect(x + w).toBeLessThanOrEqual(1);
+        expect(y + h).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+
+  test("the digital eyes draw every face without throwing, on every kind of visor", () => {
+    const calls: string[] = [];
+    const ctx = new Proxy(
+      {},
+      {
+        get: (_, k) =>
+          typeof k === "string" && /^[a-z]/.test(k) ? (...a: unknown[]) => calls.push(`${k}${a.length}`) : undefined,
+        set: () => true,
+      },
+    ) as CanvasRenderingContext2D;
+    const eyes = [
+      { x: 30, y: 40, w: 8, h: 14 },
+      { x: 60, y: 40, w: 8, h: 14 },
+    ] as const;
+    for (const face of ["cap", "dash", "dash2", "slant", "arc"] as const)
+      for (const shape of EYE_FACES as readonly LedShape[]) {
+        const before = calls.length;
+        drawLedEyes(ctx, [eyes[0], eyes[1]], { face, shape: [shape, shape], t: 1.5 });
+        expect(calls.length).toBeGreaterThan(before);
+      }
   });
 });
 

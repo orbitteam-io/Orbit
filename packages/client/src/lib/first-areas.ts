@@ -15,6 +15,8 @@ export type FirstArea = (typeof TEAM_AREAS)[number] | (typeof PERSONAL_AREAS)[nu
 
 export interface FirstAreaLook {
   color: string;
+  /** The world that picks its painted body (ADR 0280): each area's agent is one of the Orbis, by name and by face. */
+  world?: string;
   eyes: string;
   accessory: string;
 }
@@ -44,81 +46,81 @@ const weekdaysAt = (...times: string[]): TemplateRule => ({
 export const FIRST_AREAS: Record<FirstArea, FirstAreaDef> = {
   support: {
     id: "support",
-    name: "Ida",
-    look: { color: "violet", eyes: "happy", accessory: "sparkle" },
+    name: "Vega",
+    look: { color: "violet", world: "bands", eyes: "happy", accessory: "sparkle" },
     apps: ["gmail", "zendesk", "intercom"],
   },
   sales: {
     id: "sales",
-    name: "Tycho",
-    look: { color: "indigo", eyes: "round", accessory: "dish" },
+    name: "Orion",
+    look: { color: "indigo", world: "giant", eyes: "round", accessory: "dish" },
     apps: ["hubspot", "gmail", "linkedin"],
   },
   finance: {
     id: "finance",
     name: "Cosmo",
-    look: { color: "rose", eyes: "round", accessory: "halo" },
+    look: { color: "graphite", world: "moon", eyes: "round", accessory: "halo" },
     apps: ["stripe", "google-sheets"],
   },
   marketing: {
     id: "marketing",
-    name: "Gaia",
-    look: { color: "amber", eyes: "wide", accessory: "aurora" },
+    name: "Nova",
+    look: { color: "rose", world: "twin", eyes: "wide", accessory: "aurora" },
     apps: ["instagram", "linkedin", "x"],
     open: { template: "mentions", rule: weekdaysAt("09:00") },
   },
   day: {
     id: "day",
-    name: "Celeste",
-    look: { color: "sky", eyes: "happy", accessory: "flag" },
+    name: "Argo",
+    look: { color: "sky", world: "ring", eyes: "happy", accessory: "flag" },
     apps: ["gmail", "google-calendar", "notion"],
   },
   tech: {
     id: "tech",
-    name: "Alya",
-    look: { color: "green", eyes: "wide", accessory: "moon" },
+    name: "Lyra",
+    look: { color: "green", world: "ice", eyes: "wide", accessory: "moon" },
     apps: ["github", "sentry", "linear"],
   },
   life: {
     id: "life",
-    name: "Nyx",
-    look: { color: "green", eyes: "dots", accessory: "rocket" },
+    name: "Nova",
+    look: { color: "rose", world: "lava", eyes: "dots", accessory: "rocket" },
     apps: ["gmail", "google-calendar", "drive"],
   },
   freelance: {
     id: "freelance",
-    name: "Rigel",
-    look: { color: "graphite", eyes: "round", accessory: "halo" },
+    name: "Orion",
+    look: { color: "indigo", world: "double", eyes: "round", accessory: "halo" },
     apps: ["gmail", "stripe", "google-calendar"],
   },
   study: {
     id: "study",
-    name: "Lyra",
-    look: { color: "rose", eyes: "dots", accessory: "corona" },
+    name: "Vega",
+    look: { color: "violet", world: "swirl", eyes: "dots", accessory: "corona" },
     apps: ["notion", "google-docs", "drive"],
   },
   travel: {
     id: "travel",
-    name: "Vesta",
-    look: { color: "sky", eyes: "wide", accessory: "beacon" },
+    name: "Argo",
+    look: { color: "sky", world: "ocean", eyes: "wide", accessory: "beacon" },
     apps: ["gmail", "google-calendar"],
   },
   home: {
     id: "home",
-    name: "Rhea",
-    look: { color: "teal", eyes: "happy", accessory: "rocket" },
+    name: "Lyra",
+    look: { color: "green", world: "crystal", eyes: "happy", accessory: "rocket" },
     apps: ["google-sheets", "google-calendar"],
   },
   health: {
     id: "health",
-    name: "Dione",
-    look: { color: "amber", eyes: "round", accessory: "comet" },
+    name: "Cosmo",
+    look: { color: "graphite", world: "asteroid", eyes: "round", accessory: "comet" },
     apps: ["google-calendar"],
   },
 };
 
 /** The look of an agent the person makes on "Other": one of its own, none of the areas'. */
-export const CUSTOM_LOOK: FirstAreaLook = { color: "indigo", eyes: "round", accessory: "comet" };
+export const CUSTOM_LOOK: FirstAreaLook = { color: "amber", eyes: "round", accessory: "comet" };
 
 /** The area key of "Other" (`area=custom`), kept on the first delivery so a reload comes back to the same step. */
 export const CUSTOM_AREA = "custom";

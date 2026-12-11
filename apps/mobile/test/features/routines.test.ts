@@ -200,13 +200,13 @@ describe("the list", () => {
 });
 
 describe("the row's lines", () => {
-  test("the next run: within the hour, within 20 hours, else the day", () => {
+  test("the next run: now within a minute, else its moment, near or far, in one way", () => {
     const at = (ms: number) => nextLine(routine({ id: "r", nextRunAt: later(ms) }), NOW);
     expect(at(30_000)).toEqual({ kind: "soon" });
     expect(at(MIN)).toEqual({ kind: "soon" });
-    expect(at(10 * MIN + 5_000)).toEqual({ kind: "minutes", minutes: 10 });
-    expect(at(2 * HOUR + 10 * MIN)).toEqual({ kind: "hours", h: 2, m: 10 });
-    expect(at(3 * HOUR)).toEqual({ kind: "hours", h: 3, m: 0 });
+    expect(at(10 * MIN + 5_000)).toEqual({ kind: "at", iso: later(10 * MIN + 5_000) });
+    expect(at(2 * HOUR + 10 * MIN)).toEqual({ kind: "at", iso: later(2 * HOUR + 10 * MIN) });
+    expect(at(3 * HOUR)).toEqual({ kind: "at", iso: later(3 * HOUR) });
     expect(at(25 * HOUR)).toEqual({ kind: "at", iso: later(25 * HOUR) });
     expect(nextLine(routine({ id: "r" }), NOW)).toEqual({ kind: "none" });
   });

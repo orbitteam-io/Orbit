@@ -366,4 +366,4 @@ export function LocalSpeechChoice({ view, onReady }: { view: LocalSpeech; onRead
   );
 }
 
-const NOTICE_URL = "https://github.com/CyryxLabs/Orbit/blob/main/tools/speech-helper/NOTICE";
+const NOTICE_URL = "https://github.com/orbitteam-io/Orbit/blob/main/tools/speech-helper/NOTICE";

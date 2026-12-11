@@ -1,10 +1,28 @@
-Orbit — Copyright (C) 2026 Cyryx Labs LLC. All rights reserved.
+Orbit — Copyright (C) 2026 Cyryx Labs LLC and contributors
 
-This repository is proprietary software of Cyryx Labs LLC, under the terms in
-LICENSE. No right to use, copy, modify, distribute or host it is granted except
-by a written agreement with Cyryx Labs LLC.
+Unless a file or package says otherwise, this repository is licensed under the
+PolyForm Noncommercial License 1.0.0 (SPDX: PolyForm-Noncommercial-1.0.0), in
+LICENSE. Packages with their own LICENSE file and package.json "license"
+(the setup CLI) are licensed as stated there. Third-party components keep
+their licenses (THIRD_PARTY_NOTICES.md).
 
-"Orbit", "Cyryx Labs" and the Orbit logo are trademarks of Cyryx Labs LLC (TRADEMARKS.md).
+Required Notice: Copyright © 2026 Cyryx Labs LLC (https://orbitteam.io)
+
+The license allows noncommercial use only: personal use, study, research,
+hobby projects, and use by the noncommercial organizations it names. Any other
+use, including running Orbit in or for a company, selling it, or offering it as
+a service, needs a commercial license from Cyryx Labs LLC (COMMERCIAL.md).
+
+Anyone who gets a copy of Orbit, or of a changed version, from you must also get
+the license terms or its address and the Required Notice line above. Every
+copy that has a user interface keeps "Orbit by Cyryx Labs LLC" in its About
+screen, where its users can find it.
+
+TRADEMARKS: the license grants no rights to "Orbit", "Cyryx Labs" or their
+logos. See TRADEMARKS.md.
+
+--------------------------------------------------------------------------------
+
 Release images and desktop app releases are built from the tag of their version.
 
 Third-party software keeps its own license: THIRD_PARTY_NOTICES.md lists it.

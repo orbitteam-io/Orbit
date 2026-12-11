@@ -1,5 +1,5 @@
 import { holdEvents, type PubSub } from "@cyryx-orbit/adapters";
-import { and, count, eq, inArray, isNull, or, schema, sql } from "@cyryx-orbit/db";
+import { and, count, type Database, eq, inArray, isNull, or, schema, sql } from "@cyryx-orbit/db";
 import { isKnownProvider, PROVIDERS } from "@cyryx-orbit/providers";
 import { ROUTINE_PROMPT_MAX } from "@cyryx-orbit/tokens/routines";
 import { actWithUndo, publishMessageActions } from "./agent-actions";
@@ -11,6 +11,7 @@ import {
   checkAgentDraft,
   deciderCanOpen,
   mayCreateAgents,
+  notLeavingFor,
   type SuggestedAi,
   suggestAgentAi,
   supersedeOlderProposals,
@@ -690,7 +691,13 @@ export function createSetupToolSource(deps: {
       inputSchema: {
         type: "object",
         properties: {
-          name: { type: "string", minLength: 1, maxLength: 80, description: "Its name, e.g. Alya." },
+          name: {
+            type: "string",
+            minLength: 1,
+            maxLength: 80,
+            description:
+              "Its name: one no agent of this workspace has (a star's, a moon's or a constellation's fits), never a teammate's.",
+          },
           handle: {
             type: "string",
             pattern: "^@?[a-z0-9][a-z0-9_-]{1,31}$",
@@ -810,6 +817,14 @@ export function createSetupToolSource(deps: {
           const forUserId = await personBehindCall(ctx);
           const like = input.also_new === true ? [] : await agentsLike(ctx.db, ctx.orgId, [input], forUserId);
           if (like.length > 0) return { content: agentsLikeText(like, PROPOSE_AGENT_TOOL) };
+          // A new agent named like a teammate reads as that teammate in every list and mention: ask for another name.
+          const namesake = await agentNamed(ctx.db, ctx.orgId, str(input.name), forUserId);
+          if (namesake) {
+            return {
+              content: `Nothing was posted: ${namesake.name} already works here${namesake.role ? ` (${namesake.role})` : ""}. Propose it again with a name no agent here has.`,
+              isError: true,
+            };
+          }
           // The right hand's card goes to whoever may create agents when the person who asked can't ("Pedir a um admin").
           const rightHand = isRightHand(await getAgentCached(ctx.db, ctx.orgId, ctx.agentId));
           if (!rightHand && !(await deciderCanOpen(ctx.db, ctx.orgId, at.channelId))) {
@@ -2220,4 +2235,28 @@ function settingsTool(deps: { pubsub?: PubSub }, own = false): ToolDefinition {
       }
     },
   };
+}
+
+/**
+ * The active agent of this workspace already called `name` (letter case and spaces aside), if any. A deleted one's
+ * name is free again, and so is the name of one `personId` asked to remove on a card still open: starting the team
+ * over, its replacement may keep the name (`notLeavingFor`).
+ */
+async function agentNamed(db: Database, orgId: string, name: string, personId: string | null) {
+  const wanted = name.trim();
+  if (!wanted) return null;
+  const [row] = await db
+    .select({ name: schema.agents.name, role: schema.agents.role })
+    .from(schema.agents)
+    .where(
+      and(
+        eq(schema.agents.orgId, orgId),
+        isNull(schema.agents.archivedAt),
+        isNull(schema.agents.deletedAt),
+        sql`lower(trim(${schema.agents.name})) = lower(${wanted})`,
+        notLeavingFor(personId),
+      ),
+    )
+    .limit(1);
+  return row ?? null;
 }

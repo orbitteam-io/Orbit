@@ -5,6 +5,7 @@ import { cutText, cutTextEnd } from "../format";
 import type { ModelGateway } from "../gateway";
 import type { IntentWriter } from "../intent-line";
 import { createLlmJudge, type Judge } from "../judge";
+import type { MachineCaller } from "../machine-hub";
 import { ownTyped } from "../message-origin";
 import type { Message } from "../messages";
 import { cheapModelForOrg } from "../router";
@@ -13,6 +14,7 @@ import type { ToolLabelWriter } from "../tool-label-words";
 import { neutralizeUntrusted } from "../untrusted";
 import { isPersonalWorkspace } from "../workspace-mode";
 import { type ContextItem, insertContextItem, type MemoryJudging, supersede } from "./items";
+import { memoryComplete, memoryModelReady } from "./plan-memory";
 
 const { messages, users, agents, contextItems, organizationSettings } = schema;
 
@@ -38,6 +40,11 @@ export interface ContextDeps {
   toolLabels?: ToolLabelWriter;
   /** Where learning's failures are reported (ADR 0104, `reportLearnFailure`); absent: not reported. */
   errors?: ErrorReporter;
+  /**
+   * The computers' hub, for memory that learns on a plan when the summary model has no key (`memoryComplete`, ADR 0120
+   * addendum of 2026-12-09); absent: memory learns only on a key.
+   */
+  plans?: Pick<MachineCaller, "call" | "status">;
 }
 
 /** How memory writes are judged: by meaning, in every organization (ADR 0028). */
@@ -73,19 +80,13 @@ export async function resolveSummaryModel(
 }
 
 /**
- * Whether the workspace's summary model can be called now (its key, or the server's own): reflection and summaries
- * need it, so without it none is queued, and the AI status says so (ADR 0167). No key is decrypted.
+ * Whether memory can think now: the workspace's summary model has a key (its own, or the server's), or a plan sign-in
+ * that could learn is online. Reflection and summaries need one, so without it none is queued, and the AI status says
+ * so (ADR 0167). No key is decrypted.
  */
-export async function summaryModelReady(
-  deps: Pick<ContextDeps, "db" | "gateway" | "summaryModel" | "cheapModels">,
-  orgId: string,
-): Promise<boolean> {
-  try {
-    const model = await resolveSummaryModel(deps, orgId);
-    return await deps.gateway.hasModelCredential({ orgId, model, credentialId: null });
-  } catch {
-    return false;
-  }
+export async function summaryModelReady(deps: ContextDeps, orgId: string): Promise<boolean> {
+  // Its key, else a plan sign-in online that could learn (ADR 0120 addendum of 2026-12-09).
+  return memoryModelReady(deps, orgId);
 }
 
 /**
@@ -233,10 +234,8 @@ async function summarizeThread(
           `${isTrustedMessage(m) ? "" : "[untrusted] "}[${authorOf(thread, m)}]: ${neutralizeUntrusted(cutText(m.body, 2000))}`,
       )
       .join("\n");
-    const result = await deps.gateway.complete({
+    const result = await memoryComplete(deps, {
       orgId,
-      kind: "summary",
-      model: await resolveSummaryModel(deps, orgId),
       system: await summarySystem(deps.db, orgId),
       messages: [{ role: "user", content: `<thread>\n${cutTextEnd(body, 60_000)}\n</thread>` }],
       maxTokens: 4096,
@@ -306,10 +305,8 @@ export async function ensurePeriodSummary(
   const last = rows.at(-1);
   if (!last || rows.length < (options.minMessages ?? 30)) return existing ?? null;
   if (existing?.coversUntil && existing.coversUntil >= last.createdAt) return existing;
-  const result = await deps.gateway.complete({
+  const result = await memoryComplete(deps, {
     orgId,
-    kind: "summary",
-    model: await resolveSummaryModel(deps, orgId),
     system: await summarySystem(deps.db, orgId),
     messages: [
       {

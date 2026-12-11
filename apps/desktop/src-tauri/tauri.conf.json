@@ -55,7 +55,7 @@
     "category": "Productivity",
     "shortDescription": "Orbit",
     "copyright": "Copyright © 2026 Cyryx Labs LLC",
-    "license": "LicenseRef-Orbit",
+    "license": "PolyForm-Noncommercial-1.0.0",
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.png"],
     "externalBin": ["binaries/orbit-runner", "binaries/agent-browser", "binaries/agent-desktop"],
     "resources": {

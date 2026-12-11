@@ -23,11 +23,11 @@ if (!out) {
 const SLUGS = Object.keys(HELP_PAGES) as HelpSlug[];
 
 /**
- * The guides to running Orbit on one's own servers come with a license to do so (ADR 0274), so they stay in the repository
- * and off the public site: no page lists or links them, and their addresses answer with a short note in their stead,
- * since the installer, the setup and the apps of a licensed server still link there (`INSTALL_DOCS_URL`).
+ * Guides kept off the public site: no page lists or links them, and their addresses answer with a short note in their
+ * stead. None today: the guides to running Orbit on one's own servers are public (ADR 0313), for the uses the
+ * license allows or with a commercial license. The rule stays for a guide that a commercial license alone covers.
  */
-const LICENSED: ReadonlySet<HelpSlug> = new Set<HelpSlug>(["install-on-a-server", "run-on-your-computer"]);
+const LICENSED: ReadonlySet<HelpSlug> = new Set<HelpSlug>();
 const LICENSE_CONTACT = "contact@orbitteam.io";
 
 /** The few words of the pages' frame, per language. */
@@ -251,7 +251,7 @@ for (const kind of ["terms", "privacy"] as const) {
   }
 }
 
-/** Where to get Orbit: the browser while the desktop and phone apps are in beta, and a license for one's own servers (ADR 0274). */
+/** Where to get Orbit: the browser while the desktop and phone apps are in beta, and one's own servers, free for noncommercial use (ADR 0313). */
 write(
   "download",
   frame(
@@ -261,7 +261,7 @@ write(
 <p class="summary">Orbit Cloud runs in any browser. The desktop and phone apps are in beta and are not available for download yet.</p>
 <ul class="pages">
 <li><a href="https://app.orbitteam.io/login"><b>Open Orbit in the browser</b><span>Sign in to your workspace on Orbit Cloud</span></a></li>
-<li><a href="mailto:contact@orbitteam.io"><b>Your own servers</b><span>Orbit is available by license: write to contact@orbitteam.io</span></a></li>
+<li><a href="${pageUrl("en", "install-on-a-server")}"><b>Your own servers</b><span>Free for noncommercial use: install it with one command</span></a></li>
 </ul>`,
     [{ locale: "en", url: "/download" }],
     "/download",

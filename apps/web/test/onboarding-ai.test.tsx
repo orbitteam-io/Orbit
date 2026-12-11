@@ -43,6 +43,8 @@ const CONNECT = "Agora, dê a eles a sua própria IA";
 const ARRIVAL_CONNECT = "Conecte uma IA para o seu time pensar";
 /** The onboarding's last step, after this one: the team's photo. */
 const PHOTO = "Boas-vindas ao time da Acme";
+// The photo while the AI is still off: what is left, no welcome and no confetti yet.
+const AI_LEFT = "Falta 1 passo: conectar a IA";
 /** The welcome wizard's first step (ADR 0160, addendum of 2026-11-26). */
 const WELCOME = "Boas-vindas à Acme, Walter";
 
@@ -116,8 +118,8 @@ describe("Connect an AI, after the first agent", () => {
     const state = madeTeam();
     await renderApp("/onboarding", { api: createFakeApi(state) });
     await settle(16);
-    // Past the count: no step number over it, and no plan (self-hosted) to name.
-    expect(eyebrow()).toBeUndefined();
+    // The last counted step (self-hosted, with no plan): the count ends on the AI.
+    expect(eyebrow()).toBe("Passo 4 de 4");
     expect(heading()).toBe(CONNECT);
     expect(document.querySelector(".onbx__lead")?.textContent).toBe(
       "A Alya pensa com ela, sem custo a mais aqui. Assim que conectar, ela começa a primeira entrega.",
@@ -151,7 +153,7 @@ describe("Connect an AI, after the first agent", () => {
     const asked = arrivals(router);
     await click(button("Conectar depois"), 6);
     await click(within(screen().getByRole("dialog")).getByRole("button", { name: "Continuar sem IA" }), 16);
-    expect(heading()).toBe(PHOTO);
+    expect(heading()).toBe(AI_LEFT);
     await click(button(/^Conhecer o workspace/), 16);
     await settle(8);
     expect(calls(state, "orgs.saveOnboarding").map((c) => c.args)).toEqual([
@@ -248,7 +250,7 @@ describe("Connect an AI, after the first agent", () => {
     const { router } = await renderApp("/onboarding", { api: createFakeApi(state) });
     await settle(16);
     expect(heading()).toBe("O time da Acme começa com a Alya");
-    expect(eyebrow()).toBe("Passo 5 de 5");
+    expect(eyebrow()).toBe("Passo 4 de 5");
     await click(button("Agora não"), 6);
     await click(
       within(screen().getByRole("dialog", { name: "Continuar sem um plano?" })).getByRole("button", {
@@ -392,7 +394,9 @@ describe("each card opens Connect for the whole team on its own steps (ADR 0162)
     await settle(16);
     await click(within(body()).getByRole("button", { name: /^Claude/ }), 12);
     const panel = within(screen().getByRole("dialog")).getByRole("region", { name: "Seu plano do Claude" });
-    expect(panel.textContent).toContain("As contas ficam num computador conectado. Conecte um seu primeiro.");
+    expect(panel.textContent).toContain(
+      "Um plano entra pelo próprio app, que roda num computador onde seus agentes trabalham. Conecte um primeiro, leva cerca de um minuto.",
+    );
     await click(within(panel).getByRole("button", { name: "Conectar um computador" }), 6);
     expect(router.state.location.pathname).toBe("/onboarding");
   });

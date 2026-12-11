@@ -88,7 +88,7 @@ export function InviteCrew({
   agents,
   happy = false,
 }: {
-  agents: readonly { id: string; appearance?: unknown; mode?: AgentMode }[];
+  agents: readonly { id: string; appearance?: unknown; builtin?: string | null; mode?: AgentMode }[];
   happy?: boolean;
 }) {
   const { reducedMotion } = useTheme();

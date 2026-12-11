@@ -11,6 +11,7 @@ import { serverText } from "@cyryx-orbit/i18n";
 import { type AppLocale, isAppLocale } from "@cyryx-orbit/i18n/locale";
 import { openSecret, sealSecret, sha256 } from "../crypto";
 import { personLocale } from "../requester";
+import { RIGHT_HAND_DEFAULTS } from "../right-hand";
 import { keplerFor } from "../right-hand-proactive";
 import { INSTAGRAM_SURFACE, instagramOn } from "./config";
 import { closePushed, pushableDelivery, type SurfaceDeliveryView } from "./deliveries";
@@ -263,7 +264,11 @@ export async function handleInstagramWebhook(deps: InstagramDeps, events: Instag
 export function instagramTextOf(view: SurfaceDeliveryView): string {
   const parts: string[] = [];
   if (view.text.trim()) parts.push(toInstagramText(view.text));
-  if (view.choices?.length) parts.push(view.choices.map((c, i) => `${i + 1}. ${c}`).join("\n"));
+  if (view.choices?.length) {
+    const list = view.choices.map((c, i) => `${i + 1}. ${c}`).join("\n");
+    // Without a card the list is answered here: a reply with one number picks it (`answers.ts`).
+    parts.push(view.card ? list : `${list}\n\n${serverText(localeOf(view.locale), "chat.body.surfacePickHint")}`);
+  }
   if (view.card) parts.push(serverText(localeOf(view.locale), "chat.body.surfaceOpenInApp", { url: view.card.url }));
   return parts.join("\n\n");
 }
@@ -302,7 +307,7 @@ export async function pushInstagramDelivery(
     if (view.kind === "linked") {
       const kepler = await keplerFor(deps.db, view.orgId, link.userId);
       const text = serverText(localeOf(view.locale), "chat.body.instagramLinked", {
-        assistant: kepler?.name ?? "Kepler",
+        assistant: kepler?.name ?? RIGHT_HAND_DEFAULTS.name,
       });
       await deps.instagram.sendText(token, { to, text });
       return closeSent(deps, deliveryId);

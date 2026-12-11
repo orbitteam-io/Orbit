@@ -1275,3 +1275,44 @@ html:not([data-pointer]) .dv-screen:focus-visible {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+
+/* A computer asking to join while its maker is on a screen with no inbox (PendingJoins, the onboarding): one quiet
+   card under the top bar, over the step's picture, until the ask is answered or expires. Never at the bottom, where
+   a step's buttons are. */
+.dv-pending {
+  position: fixed;
+  inset-inline: var(--space-4);
+  top: calc(56px + var(--space-2));
+  z-index: var(--z-floating);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  max-width: 560px;
+  margin-inline: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--raised);
+  box-shadow: var(--e3);
+  animation: dv-pending-in 240ms ease-out;
+}
+/* On the launch stage, the stage's night, nearly solid: it floats over the box's own words, which must not show
+   through. */
+.ls .dv-pending {
+  background: rgb(12 15 30);
+  box-shadow:
+    inset 0 0 0 1px var(--ls-glass-edge),
+    var(--e3);
+}
+@keyframes dv-pending-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dv-pending {
+    animation: none;
+  }
+}

@@ -109,5 +109,20 @@
   },
   "problemNotWeb": {
     "message": "Os agentes só usam páginas da web (https)."
+  },
+  "keep": {
+    "message": "Salvar em Minhas notas"
+  },
+  "keeping": {
+    "message": "Salvando…"
+  },
+  "kept": {
+    "message": "Salvo em Minhas notas. Veja no Orbit, no Manual, em Minhas notas."
+  },
+  "keepFailed": {
+    "message": "Não deu para salvar esta página. Tente de novo."
+  },
+  "keepOffline": {
+    "message": "Conecte ao Orbit antes de salvar páginas."
   }
 }

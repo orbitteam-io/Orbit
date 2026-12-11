@@ -88,15 +88,18 @@ export {
   AGENT_ACCESSORIES,
   AGENT_COLORS,
   AGENT_EYES,
+  AGENT_ORBIS,
   type AgentAccessory,
   type AgentAppearance,
   type AgentColor,
   type AgentEyes,
+  type AgentOrbi,
   type AgentWorld,
   agentGradient,
   appearanceStyle,
   type FullLook,
   normalizeAppearance,
+  orbiOwnColor,
   randomAppearance,
 } from "./components/AgentLook";
 export { AgentSticker, type AgentStickerProps } from "./components/AgentSticker";

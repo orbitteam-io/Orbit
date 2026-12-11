@@ -42,6 +42,7 @@ import {
   nextLabel,
   relativeTime,
   toYmd,
+  upcomingAt,
   whenAt,
 } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
@@ -643,16 +644,9 @@ function useNextText() {
     if (!r.nextRunAt) return "";
     const ms = new Date(r.nextRunAt).getTime() - now.getTime();
     if (ms <= 60_000) return t("routines.nextSoon");
-    if (ms < 3_600_000)
-      return t("routines.nextIn", { when: t("format.inMinutes", { count: Math.floor(ms / 60_000) }) });
-    if (ms < 20 * 3_600_000) {
-      const h = Math.floor(ms / 3_600_000);
-      const m = Math.floor((ms % 3_600_000) / 60_000);
-      return t("routines.nextIn", {
-        when: m ? t("routines.hoursMinutes", { h, m }) : t("format.inHours", { count: h }),
-      });
-    }
-    return t("routines.next", { when: nextLabel(i18n.language, r.nextRunAt) });
+    // One way to say when, near or far ("Next: today 5:00 PM", "Next: Mon 9:00 AM"), so a list never mixes a
+    // countdown with a date.
+    return t("routines.next", { when: upcomingAt(t, i18n.language, r.nextRunAt, now) });
   };
 }
 

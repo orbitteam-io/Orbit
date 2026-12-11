@@ -226,8 +226,16 @@ describe("a failed request in the person's words (errorText)", () => {
       issue: "too_long",
       max: 20000,
     });
-    expect(errorText(lang("en"), long)).toBe(enStrings.errors.said.tooLong);
-    expect(errorText(lang("pt-BR"), long)).toBe(ptBR.errors.said.tooLong);
+    // With its limit the line says it, as the reader writes numbers; without one, the kind alone.
+    expect(errorText(lang("en"), long)).toBe(
+      "That's too long. The limit is 20,000 characters. Shorten it and try again.",
+    );
+    expect(errorText(lang("pt-BR"), long, "pt-BR")).toBe(
+      "Ficou longo demais. O limite é 20.000 caracteres. Encurte e tente de novo.",
+    );
+    expect(errorText(lang("en"), refused("context: Too big", { field: "context", issue: "too_long" }))).toBe(
+      enStrings.errors.said.tooLong,
+    );
     expect(errorText(lang("en"), refused("name: Too small", { field: "name", issue: "missing" }))).toBe(
       enStrings.errors.said.fillIn,
     );

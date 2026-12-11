@@ -365,7 +365,7 @@
       "chat": "Gesprekken",
       "agents": "Agents",
       "tools": "Apps en computers",
-      "knowledge": "Handboek en bestanden",
+      "knowledge": "Kennisbank en bestanden",
       "org": "Werkruimte"
     },
     "administrator": {
@@ -406,7 +406,7 @@
     },
     "view_all_agents": {
       "title": "Alle agents zien",
-      "desc": "In Crew en in de zijbalk, behalve de persoonlijke agents van anderen. Zonder deze rechten alleen degene die jou antwoorden.",
+      "desc": "In Team en in de zijbalk, behalve de persoonlijke agents van anderen. Zonder deze rechten alleen degene die jou antwoorden.",
       "short": "alle agents zien",
       "say": "ziet alle agents"
     },
@@ -483,10 +483,10 @@
       "say": "beheert AI-sleutels"
     },
     "edit_wiki": {
-      "title": "Het handboek bewerken",
+      "title": "De kennisbank bewerken",
       "desc": "Pagina's maken en wijzigen.",
-      "short": "het handboek bewerken",
-      "say": "bewerkt het handboek"
+      "short": "de kennisbank bewerken",
+      "say": "bewerkt de kennisbank"
     },
     "upload_files": {
       "title": "Uploaden naar Bestanden",
@@ -547,7 +547,7 @@
     "title": "Waar staat je werkruimte?",
     "lead": "De app is dezelfde. Alleen wie de server beheert verandert.",
     "recommended": "Aanbevolen",
-    "free": "Met licentie",
+    "free": "Gratis · open source",
     "cloud": {
       "name": "Orbit Cloud",
       "short": "Altijd aan, niets te installeren.",
@@ -564,14 +564,14 @@
       "server": "Jij beheert de server en Postgres",
       "care": "Updates en back-ups liggen bij jou",
       "off": "De agents stoppen als hij uit staat",
-      "license": "Met een licentie van Cyryx Labs",
+      "license": "Gratis voor niet-commercieel gebruik. Bedrijven hebben een licentie nodig",
       "continue": "Verder met mijn server",
       "address": "Serveradres",
       "connect": "Verbinden",
       "invalid": "Dat is geen adres. Schrijf het zoals in de browser, bijvoorbeeld orbit.example.com.",
       "unreachable": "We hebben Orbit niet gevonden op {{host}}. Controleer het adres en of de server aan staat.",
       "none": "Heb je er nog geen?",
-      "noneLink": "Zo krijg je de jouwe"
+      "noneLink": "Zie hoe je er een krijgt, gratis"
     },
     "get": {
       "title": "Je eigen server",
@@ -648,7 +648,7 @@
     "termsAfter": ".",
     "poweredBy": "Mogelijk gemaakt door Orbit",
     "sky": {
-      "title": "Je bemanning en haar agents, één systeem.",
+      "title": "Je team en zijn agents, één systeem.",
       "text": "Elke agent is een wereld in een baan, die zij aan zij met mensen werkt."
     },
     "signOut": "Uitloggen",
@@ -949,7 +949,7 @@
       "agents": "Agents",
       "computer": "Computer",
       "ai": "AI",
-      "team": "Crew",
+      "team": "Team",
       "done": "Klaar"
     },
     "hosts": {
@@ -1029,7 +1029,7 @@
       "personal": "Voor mezelf",
       "personalText": "Agents voor je agenda, rekeningen, training en alles wat je vraagt.",
       "team": "Voor mijn team",
-      "teamText": "De hele crew in één baan: kanalen, rollen en goedkeuringen.",
+      "teamText": "Het hele team in één baan: kanalen, rollen en goedkeuringen.",
       "personalExamples": "Je dag om 7 uur · Rekeningen · Training",
       "teamExamples": "Klantenservice · Financiën · Rapporten",
       "personalLine": "Een eenvoudigere weergave, met alle functies.",
@@ -1066,10 +1066,10 @@
     },
     "vault": {
       "title": "Al gedocumenteerd in Obsidian?",
-      "text": "Het wordt het handboek van de werkruimte.",
+      "text": "Het wordt de kennisbank van de werkruimte.",
       "ready": "Klaar",
       "optional": "optioneel",
-      "when": "Het gaat naar het handboek als je verdergaat."
+      "when": "Het gaat naar de kennisbank als je verdergaat."
     },
     "context": {
       "title": "Wat doet het bedrijf?",
@@ -1292,7 +1292,7 @@
         "agent": "Agents",
         "skill": "Skills",
         "channel": "Kanalen",
-        "routine": "Automatische piloot",
+        "routine": "Routines",
         "note": "Geheugen"
       },
       "bringAll": "Alles uit {{group}} meenemen",
@@ -1532,7 +1532,7 @@
           "note_one": "{{count}} herinnering",
           "note_other": "{{count}} herinneringen"
         },
-        "openRoutines": "Automatische piloot openen",
+        "openRoutines": "Routines openen",
         "openSkills": "Skills openen",
         "kept_one": "{{count}} item stond er al en blijft zoals het is.",
         "kept_other": "{{count}} items stonden er al en blijven zoals ze zijn.",
@@ -1611,7 +1611,7 @@
     },
     "gyro": {
       "title": "Help je agents samenwerken als team",
-      "lead": "Orbit werkt het best met Gyro, een snel model dat de kleine beslissingen van het team neemt.",
+      "lead": "Orbit werkt het best met zijn snelle AI (Gyro), een snel model dat de kleine beslissingen van het team neemt.",
       "without": "Zonder hem blijven de agents werken, en roep je elk met @.",
       "viaOpenRouter": "Liever OpenRouter",
       "viaTypesafe": "Liever Gyro",
@@ -1697,9 +1697,9 @@
       "textNone": "#general is klaar. Maak een agent wanneer je wilt.",
       "invited_one": "We hebben {{count}} uitnodiging gemaild.",
       "invited_other": "We hebben {{count}} uitnodigingen gemaild.",
-      "wikiImporting": "Je Obsidian-notities komen nog binnen in het handboek.",
-      "wikiPages_one": "Het handboek heeft {{count}} pagina uit Obsidian.",
-      "wikiPages_other": "Het handboek heeft {{count}} pagina's uit Obsidian.",
+      "wikiImporting": "Je Obsidian-notities komen nog binnen in de kennisbank.",
+      "wikiPages_one": "De kennisbank heeft {{count}} pagina uit Obsidian.",
+      "wikiPages_other": "De kennisbank heeft {{count}} pagina's uit Obsidian.",
       "computerPending": "In behandeling",
       "open": "#general openen",
       "first": {
@@ -1983,6 +1983,7 @@
       "eyebrowPersonal": "Je agents · sinds {{date}}",
       "title": "Welkom in het team van {{org}}",
       "titlePersonal": "Welkom in je team",
+      "titleAiLeft": "Nog 1 stap: verbind de AI",
       "you": "Jij",
       "lead": "{{you}} en {{agent}}, de eerste van het team. Vanaf vandaag samen aan het werk, dag en nacht.",
       "leadNoPlan": "{{you}} en {{agent}}, de eerste van het team. Vanaf vandaag samen aan het werk.",
@@ -2065,7 +2066,7 @@
     "copyLink": "Link kopiëren",
     "openComputer": "Computer openen",
     "linkCopied": "Link gekopieerd.",
-    "saveToWiki": "Opslaan in het handboek",
+    "saveToWiki": "Opslaan in de kennisbank",
     "pin": "Bericht vastzetten",
     "unpin": "Bericht losmaken",
     "pinned": "Bericht vastgezet.",
@@ -2157,7 +2158,7 @@
       "system": "Systeem",
       "whyTitle": "Waarom vraagt mijn computer om een bevestiging?",
       "whyText": "Orbit is in beta: de Mac-versie is nog niet door Apple genotariseerd, en het Windows-installatieprogramma heeft nog geen Microsoft-certificaat. Zonder die twee vraagt je computer één keer om bevestiging voordat hij een app van internet opent. Daarna opent hij meteen en werkt hij zichzelf bij. Voordat de beta afloopt, verdwijnt deze stap.",
-      "openSource": "Gemaakt door Cyryx Labs",
+      "openSource": "Opensource",
       "onlyHere": "Alleen hier gepubliceerd",
       "signedUpdates": "Ondertekende updates"
     },
@@ -2344,7 +2345,7 @@
         "help": "Taken voor jou, reacties en als er een van fase verandert"
       },
       "routines": {
-        "title": "Automatische piloot en missies",
+        "title": "Routines en missies",
         "help": "Als ze stoppen, mislukken of op hun computer wachten"
       },
       "computers": {
@@ -2372,6 +2373,18 @@
       "title": "Wil je meteen weten wanneer {{name}} antwoordt?",
       "why": "Ook met het tabblad dicht. Pas het aan wanneer je wilt via <link>Meldingen</link>."
     }
+  },
+  "shellLook": {
+    "toggle": "Probeer de nieuwe look",
+    "toggleHelp": "Je onderdelen in een kolom naast de gesprekken, {{assistant}} bovenaan, de inbox en instellingen in de bovenbalk. Zet het uit om terug te gaan.",
+    "command": "Vraag het {{assistant}}, zoek of ga ergens heen…",
+    "help": "Hulp",
+    "helpPages": "Helppagina's",
+    "keplerAsk": "Vraag me alles, ik vind wie het doet",
+    "briefTitle": "{{assistant}}s overzicht",
+    "briefCalm": "Alles op orde. Er wacht nu niets op je.",
+    "crewMore_one": "+{{count}} andere",
+    "crewMore_other": "+{{count}} andere"
   },
   "shell": {
     "otherChannels": "Andere kanalen",
@@ -2480,7 +2493,7 @@
     "serverOffline": "offline sinds {{time}}",
     "serverSignedOut": "niet aangemeld",
     "serverSignIn": "Aanmelden",
-    "wiki": "Handboek",
+    "wiki": "Kennis",
     "settings": "Instellingen",
     "workspaceMenu": "Werkruimtemenu",
     "workspaceMenuOf": "Menu van werkruimte {{name}}",
@@ -2513,11 +2526,11 @@
     "threads": "Threads",
     "resizeSidebar": "Breedte van de zijbalk",
     "resizeSidebarHint": "Sleep om de breedte te wijzigen. Dubbelklik om terug te gaan naar de standaardbreedte.",
-    "routines": "Automatische piloot",
-    "team": "Crew",
-    "dashboards": "Telemetrie",
+    "routines": "Routines",
+    "team": "Team",
+    "dashboards": "Dashboards",
     "skills": "Skills",
-    "taskManager": "Commandobrug",
+    "taskManager": "Monitor",
     "code": "Code",
     "calendar": "Agenda",
     "drive": "Bestanden",
@@ -2555,7 +2568,7 @@
     "unread_other": "{{count}} ongelezen berichten",
     "pendingApprovals_one": "{{count}} goedkeuring open",
     "pendingApprovals_other": "{{count}} goedkeuringen open",
-    "home": "Overzicht",
+    "home": "Start",
     "notifications": "Meldingen",
     "unreadMark": "Ongelezen",
     "unreadMentions_one": "{{count}} vermelding van jou",
@@ -2566,20 +2579,20 @@
     "unreadNotifications_other": "{{count}} ongelezen meldingen"
   },
   "agentGroups": {
-    "group": "Squad",
-    "none": "Geen squad",
-    "newGroup": "Nieuwe squad",
-    "newFromAgent": "Nieuwe squad…",
+    "group": "Afdeling",
+    "none": "Geen afdeling",
+    "newGroup": "Nieuwe afdeling",
+    "newFromAgent": "Nieuwe afdeling…",
     "nameLabel": "Naam",
     "namePlaceholder": "Bijv. Verkoop",
-    "create": "Squad maken",
-    "renameTitle": "Squad bewerken",
+    "create": "Afdeling maken",
+    "renameTitle": "Afdeling bewerken",
     "rename": "Bewerken",
     "options": "Opties voor {{name}}",
     "moveUp": "Omhoog",
     "moveDown": "Omlaag",
-    "delete": "Squad verwijderen",
-    "deleteTitle": "De squad {{name}} verwijderen?",
+    "delete": "Afdeling verwijderen",
+    "deleteTitle": "De afdeling {{name}} verwijderen?",
     "deleteText": "De agents gaan terug naar Agents.",
     "deleteChannels": "De kanalen gaan terug naar Kanalen.",
     "dropHere": "Sleep agents hierheen",
@@ -2588,8 +2601,8 @@
     "undo": "Ongedaan maken"
   },
   "sidebarAgents": {
-    "more_one": "Nog 1 agent in Crew",
-    "more_other": "Nog {{count}} agents in Crew",
+    "more_one": "Nog 1 agent in Team",
+    "more_other": "Nog {{count}} agents in Team",
     "newAgent": "Nieuwe agent",
     "count_one": "{{count}} agent",
     "count_other": "{{count}} agents",
@@ -2654,7 +2667,7 @@
     "more_other": "Nog {{count}} berichten",
     "emptyTitle": "Helemaal bij",
     "emptyText": "Nieuwe berichten en wat op je wacht, verschijnen hier.",
-    "emptyAction": "Terug naar het overzicht",
+    "emptyAction": "Terug naar Start",
     "markedAll": "Alles gemarkeerd als gelezen"
   },
   "appsDownload": {
@@ -2714,6 +2727,14 @@
       "taken": "Deze WhatsApp-agent is gekoppeld aan een ander Orbit-account. Ontkoppel hem daar eerst.",
       "doneTitle": "WhatsApp is gekoppeld",
       "doneText": "Stuur {{assistant}} daar een bericht. Vanaf nu antwoordt hij je op WhatsApp."
+    },
+    "agents": {
+      "add": "Agent toevoegen",
+      "addHint": "Elke agent die je in WhatsApp toevoegt, antwoordt in een eigen chat. Tot {{max}} chats.",
+      "choose": "Kiezen",
+      "pickTitle": "Wie antwoordt op WhatsApp",
+      "pickText": "Voeg daarna in WhatsApp een agent met die naam toe en plak de sleutel.",
+      "full": "WhatsApp staat {{max}} agents toe. Ontkoppel er een om een andere toe te voegen."
     }
   },
   "surface": {
@@ -2819,25 +2840,25 @@
     }
   },
   "team": {
-    "title": "Crew",
+    "title": "Team",
     "people_one": "{{count}} persoon",
     "people_other": "{{count}} mensen",
     "agents_one": "{{count}} agent",
     "agents_other": "{{count}} agenten",
-    "sectorsCount_one": "{{count}} squad",
-    "sectorsCount_other": "{{count}} squads",
-    "viewLabel": "Crewweergave",
+    "sectorsCount_one": "{{count}} afdeling",
+    "sectorsCount_other": "{{count}} afdelingen",
+    "viewLabel": "Teamweergave",
     "view": {
-      "constellation": "Sterrenbeeld",
+      "constellation": "Bord",
       "list": "Lijst",
       "chart": "Organogram",
       "map": "Kaart",
-      "sectors": "Squads",
+      "sectors": "Afdelingen",
       "usage": "Beheer en gebruik"
     },
     "noOwner": "Beheerders",
     "workingNow": "Nu aan het werk",
-    "fuel": "Brandstof deze maand",
+    "fuel": "Verbruik deze maand",
     "available": "Beschikbaar",
     "archived": "Gearchiveerd",
     "restore": "Terugzetten",
@@ -2860,7 +2881,7 @@
       },
       "groupBy": "Groeperen op",
       "by": {
-        "sector": "Groeperen op: squad",
+        "sector": "Groeperen op: afdeling",
         "owner": "Groeperen op: verantwoordelijke",
         "none": "Niet groeperen"
       },
@@ -2884,18 +2905,18 @@
         "pickAll": "Alle agenten selecteren",
         "clear": "Selectie wissen",
         "ai": "AI wijzigen",
-        "sector": "Squad wijzigen",
+        "sector": "Afdeling wijzigen",
         "owner": "Eigenaar wijzigen",
         "apply_one": "Toepassen op {{count}} agent",
         "apply_other": "Toepassen op {{count}} agenten",
-        "cannotSector_one": "{{names}} blijft zoals het is. Alleen wie een agent beheert, wijzigt de squad ervan.",
-        "cannotSector_other": "{{names}} blijven zoals ze zijn. Alleen wie een agent beheert, wijzigt de squad ervan.",
+        "cannotSector_one": "{{names}} blijft zoals het is. Alleen wie een agent beheert, wijzigt de afdeling ervan.",
+        "cannotSector_other": "{{names}} blijven zoals ze zijn. Alleen wie een agent beheert, wijzigt de afdeling ervan.",
         "cannotOwner_one": "{{names}} blijft zoals het is. Alleen wie een agent beheert, wijzigt de eigenaar.",
         "cannotOwner_other": "{{names}} blijven zoals ze zijn. Alleen wie een agent beheert, wijzigt de eigenaar.",
         "movedTo_one": "{{names}} zit nu in {{sector}}.",
         "movedTo_other": "{{names}} zitten nu in {{sector}}.",
-        "movedOut_one": "{{names}} heeft nu geen squad.",
-        "movedOut_other": "{{names}} hebben nu geen squad.",
+        "movedOut_one": "{{names}} heeft nu geen afdeling.",
+        "movedOut_other": "{{names}} hebben nu geen afdeling.",
         "ownerSet_one": "{{owner}} is nu verantwoordelijk voor {{names}}.",
         "ownerSet_other": "{{owner}} is nu verantwoordelijk voor {{names}}.",
         "ownerNone_one": "De beheerders zijn nu verantwoordelijk voor {{names}}.",
@@ -2918,9 +2939,9 @@
     "chart": {
       "byLabel": "Organogram per",
       "byPerson": "Per persoon",
-      "bySector": "Per squad",
-      "subPerson": "Elke agent onder de persoon die ervoor verantwoordelijk is, of onder de leider van zijn squad als die er niet is.",
-      "subSector": "Elke squad met zijn agents. {{name}} werkt met iedereen.",
+      "bySector": "Per afdeling",
+      "subPerson": "Elke agent onder de persoon die ervoor verantwoordelijk is, of onder de leider van zijn afdeling als die er niet is.",
+      "subSector": "Elke afdeling met zijn agents. {{name}} werkt met iedereen.",
       "workspace": "Werkruimte",
       "responsible": "Verantwoordelijk: {{names}}",
       "kepler": "volgt alles met je",
@@ -2949,9 +2970,9 @@
       "reportsTo": "Rapporteert aan {{name}}"
     },
     "sectors": {
-      "lead": "Elke squad heeft een leider, een vervanger, zijn agents en hun kanalen en routines.",
+      "lead": "Elke afdeling heeft een leider, een vervanger, zijn agents en hun kanalen en routines.",
       "ask": "Praat met {{name}}",
-      "askText": "Help me het team in squads te organiseren.",
+      "askText": "Help me het team in afdelingen te organiseren.",
       "leadLabel": "Hoofd",
       "backupLabel": "Vervanger",
       "leadOf": "Hoofd van {{name}}",
@@ -2965,21 +2986,26 @@
       "supervisorDone_other": "{{count}} agenten van {{sector}} rapporteren nu aan {{name}}",
       "supervisorCleared_one": "{{count}} agent van {{sector}} rapporteert niet meer aan een supervisor",
       "supervisorCleared_other": "{{count}} agenten van {{sector}} rapporteren niet meer aan een supervisor",
+      "supervisorKept": "{{name}} is nu de supervisor van {{sector}}",
+      "addAgent": "Een agent toevoegen",
+      "addTo": "Een agent toevoegen aan {{name}}",
+      "addFrom": "{{name}} (uit {{from}})",
+      "added": "{{name}} zit nu in {{sector}}",
       "nobody": "Niemand",
       "none": "Geen",
       "channels": "Kanalen",
-      "routines": "Automatische piloot",
+      "routines": "Routines",
       "leads": "Hoofd van {{name}}",
       "covers": "Vervanger bij {{name}}",
-      "placeHint": "Sleep een agent op een squad om hem daar te plaatsen.",
+      "placeHint": "Sleep een agent op een afdeling om hem daar te plaatsen.",
       "gap": {
-        "noLead": "Nog geen leider. Kies wie voor deze squad zorgt.",
+        "noLead": "Nog geen leider. Kies wie voor deze afdeling zorgt.",
         "noBackup": "Geen vervanger. Als het hoofd weg is, neemt niemand het over."
       },
       "emptyTitle": "Deel het team in per gebied",
-      "empty": "Elke squad heeft een leider, zodat iedereen ziet wie waarvoor zorgt.",
+      "empty": "Elke afdeling heeft een leider, zodat iedereen ziet wie waarvoor zorgt.",
       "emptyViewerTitle": "Zie wie waarvoor zorgt",
-      "emptyViewer": "Wie de agents beheert, maakt squads, en die verschijnen hier."
+      "emptyViewer": "Wie de agents beheert, maakt afdelingen, en die verschijnen hier."
     },
     "reportsTo": {
       "label": "Rapporteert aan",
@@ -3443,7 +3469,7 @@
       "help": "Alleen je navigator doet dit.",
       "team": "Zet het hele team op en past het aan met kaarten die een persoon toepast: agents, mensen en workspace-instellingen",
       "routines": "Start en verwijdert routines van elke agent die jij mag beheren",
-      "asYou": "Leest in je eigen gesprek Bestanden, het handboek en de taken die je ziet",
+      "asYou": "Leest in je eigen gesprek Bestanden, de kennisbank en de taken die je ziet",
       "mentions": "Antwoordt op een @vermelding in elk kanaal zonder lid te zijn, en op berichten waar het het best bij past"
     },
     "card": {
@@ -3482,7 +3508,7 @@
       "channel": "Kanaal",
       "name": "Naam",
       "look": "Uiterlijk",
-      "group": "Squad",
+      "group": "Afdeling",
       "reports_to": "Rapporteert aan",
       "skill": "Skill {{name}}"
     },
@@ -3758,16 +3784,17 @@
     "settings": {
       "label": "Teamweek",
       "help": "Elke week vertelt {{name}} je in je DM hoe het team het deed en wat beter kan. Alleen admins krijgen hem.",
+      "routine": "Ook “{{routine}}” in Routines · {{state}}",
       "dayLabel": "Dagoverzicht",
       "dayHelp": "Elke dag vertelt {{name}} je in je DM wat op je wacht, wat je agents hebben afgerond en wat vastzit, alleen op dagen met iets nieuws."
     }
   },
   "routing": {
     "title": "Wie de agents kiest",
-    "reflectionOff": "Het geheugen leert nog niet van afgeronde gesprekken: daarvoor is een sleutel van een aanbieder nodig, hierboven.",
+    "reflectionOff": "Het geheugen leert nog niet: zet een computer aan met een Claude- of ChatGPT-abonnement, of voeg hierboven een providersleutel toe.",
     "how": "Hoe agents worden gekozen",
     "by": {
-      "gyro": "Gyro kiest wie elk bericht zonder vermelding beantwoordt.",
+      "gyro": "snelle AI kiest wie elk bericht zonder vermelding beantwoordt.",
       "model": "{{model}} kiest wie elk bericht zonder vermelding beantwoordt.",
       "plans": "Elk abonnement kiest alleen voor de berichten van zijn eigenaar.",
       "rules": "Agents beantwoorden vermeldingen, antwoorden en vervolgvragen.",
@@ -4075,7 +4102,7 @@
       "ready": "De computer is klaar.",
       "useKey": "Nu een API-sleutel gebruiken",
       "connecting": "De computer van deze server maakt binnen een minuut verbinding. Je logt hier in zodra dat gebeurt.",
-      "computerLater": "Accounts hebben een computer nodig, en deze werkruimte heeft er nog geen. Je kunt er een toevoegen zodra de werkruimte open is."
+      "computerLater": "Een abonnement meldt zich aan via een eigen app, die draait op een computer waar je agents werken. Verbind er een zodra de workspace open is, of gebruik nu een API-sleutel."
     },
     "theComputer": "de computer",
     "own": {
@@ -4480,9 +4507,9 @@
       "created": "Kanaal <b>#{{name}}</b> aangemaakt"
     },
     "wiki": {
-      "page_created": "Heeft de handboekpagina <b>{{title}}</b> gemaakt",
-      "page_edited": "Heeft de handboekpagina <b>{{title}}</b> bewerkt",
-      "page_edited_restricted": "Heeft een beperkte handboekpagina bewerkt"
+      "page_created": "Heeft de kennisbankpagina <b>{{title}}</b> gemaakt",
+      "page_edited": "Heeft de kennisbankpagina <b>{{title}}</b> bewerkt",
+      "page_edited_restricted": "Heeft een beperkte kennisbankpagina bewerkt"
     },
     "thread": {
       "renamed": "Gesprek hernoemd naar <b>{{to}}</b>",
@@ -4594,8 +4621,8 @@
         "created": "Kanalen aangemaakt: {{refs}}"
       },
       "wiki": {
-        "page_created": "Heeft de handboekpagina's {{refs}} gemaakt",
-        "page_edited": "Heeft de handboekpagina's {{refs}} bewerkt"
+        "page_created": "Heeft de kennisbankpagina's {{refs}} gemaakt",
+        "page_edited": "Heeft de kennisbankpagina's {{refs}} bewerkt"
       },
       "thread": {
         "closed": "Gesprekken gesloten: {{refs}}"
@@ -4651,7 +4678,7 @@
     "privatePersonal": "Alleen wie ik toevoeg",
     "privateDesc": "Alleen wie wordt toegevoegd.",
     "privateDescPersonal": "Alleen de mensen die je toevoegt zien het.",
-    "roles": "Squads of rollen",
+    "roles": "Afdelingen of rollen",
     "rolesDesc": "Wie een van de gekozen rollen heeft, ziet het kanaal en kan erin, nu of later.",
     "rolesPick": "Rollen die het kanaal zien",
     "rolesNone": "De workspace heeft nog geen rollen.",
@@ -4815,7 +4842,7 @@
       "browsing": "Surft op het web",
       "coding": "Programmeert",
       "files": "Werkt aan bestanden",
-      "wiki": "Schrijft in het handboek",
+      "wiki": "Schrijft in de kennisbank",
       "planning": "Ordent taken",
       "data": "Analyseert data",
       "mail": "Handelt e-mail af",
@@ -4915,7 +4942,8 @@
     "limit": "Ging verder met het account <to/> omdat het account <from/> zijn limiet bereikte",
     "line": "Ging verder met het account <to/> omdat het account <from/> bijna aan zijn limiet zit",
     "extra": "Ging verder met het account <to/> omdat het account <from/> in betaald extra gebruik zou gaan",
-    "busy": "Ging verder met het account <to/> omdat het account <from/> al zoveel gesprekken tegelijk beantwoordde als het kan"
+    "busy": "Ging verder met het account <to/> omdat het account <from/> al zoveel gesprekken tegelijk beantwoordde als het kan",
+    "balance": "Ging verder met het account <to/> omdat dat meer ruimte over had dan het account <from/>"
   },
   "channelRefs": {
     "list": "Kanalen",
@@ -5704,6 +5732,8 @@
     }
   },
   "home": {
+    "alike_one": "+{{count}} vergelijkbare",
+    "alike_other": "+{{count}} vergelijkbare",
     "greeting": {
       "morning": "Goedemorgen, {{name}}",
       "afternoon": "Goedemiddag, {{name}}",
@@ -5718,7 +5748,7 @@
     },
     "start": {
       "label": "Als de app opent",
-      "home": "Overzicht",
+      "home": "Start",
       "last": "Waar je gebleven was",
       "channels": "Een kanaal"
     },
@@ -5732,7 +5762,7 @@
       "send": "Versturen"
     },
     "waiting": {
-      "title": "Jouw beslissing"
+      "title": "Wacht op jou"
     },
     "working": {
       "title": "Nu bezig",
@@ -5745,7 +5775,7 @@
       "title": "Sinds je hier laatst was"
     },
     "orbit": {
-      "title": "Je crew in een baan",
+      "title": "Je team in een baan",
       "live": "Nu in vlucht: {{count}}",
       "flying": "in vlucht",
       "idle": "stand-by"
@@ -6308,7 +6338,7 @@
   "agentPage": {
     "missions": {
       "goals": "Doelen",
-      "goalsAbout": "Waar {{name}} aan werkt zonder dat iemand erom vraagt. Elke fly-by controleert ze en grijpt in bij de doelen die afwijken.",
+      "goalsAbout": "Waar {{name}} aan werkt zonder dat iemand erom vraagt. Elke check-in controleert ze en grijpt in bij de doelen die afwijken.",
       "addGoal": "Doel toevoegen",
       "noGoals": "Nog geen doelen. Geef {{name}} tot vijf dingen om in de gaten te houden.",
       "maxGoals": "Hoogstens vijf doelen",
@@ -6318,11 +6348,11 @@
         "drift": "Wijkt af",
         "new": "Nog geen meting"
       },
-      "firstReading": "Eerste meting bij de volgende fly-by",
+      "firstReading": "Eerste meting bij de volgende check-in",
       "readAt": "Gemeten {{when}}",
       "newGoal": "Nieuw doel",
       "editGoal": "Doel bewerken",
-      "dialogHint": "{{name}} controleert het bij elke fly-by en grijpt in als het afwijkt.",
+      "dialogHint": "{{name}} controleert het bij elke check-in en grijpt in als het afwijkt.",
       "goal": "Doel",
       "goalExample": "Elke supportmail binnen 4 uur beantwoord",
       "measure": "Hoe je weet dat het op koers is",
@@ -6332,14 +6362,14 @@
         "reply": "Eenvoudige vragen beantwoorden",
         "task": "Een taak openen",
         "files": "Concepten in Bestanden",
-        "crew": "Een crewlid vragen",
+        "crew": "Een teamgenoot vragen",
         "email": "Een e-mail sturen"
       },
       "safety": "Versturen, verwijderen, betalen en posten volgen nog steeds de goedkeuringen van {{name}}.",
       "save": "Opslaan",
       "remove": "Doel verwijderen",
       "removed": "Doel verwijderd",
-      "flybys": "Fly-bys",
+      "flybys": "Check-ins",
       "flybysAbout": "{{name}} komt op vaste tijden langs, kijkt wat er veranderd is en werkt aan zijn doelen. Kijken is gratis: de AI wordt alleen gebruikt als er iets veranderd is.",
       "howOften": "Hoe vaak",
       "cadence": {
@@ -6348,15 +6378,15 @@
         "hourly": "Elk uur"
       },
       "cap": "Denkt hoogstens",
-      "capAbout": "Fly-bys die op een dag de AI gebruiken. De rest kijkt alleen.",
+      "capAbout": "Check-ins die op een dag de AI gebruiken. De rest kijkt alleen.",
       "capValue": "{{count}} per dag",
       "tell": "Laat het je weten",
-      "tellAbout": "Een fly-by die je nodig heeft, zegt het altijd in je DM met {{name}}.",
+      "tellAbout": "Een check-in die je nodig heeft, zegt het altijd in je DM met {{name}}.",
       "tells": {
         "needs": "Alleen als het je nodig heeft",
-        "acted": "Na elke fly-by die iets doet"
+        "acted": "Na elke check-in die iets doet"
       },
-      "next": "Volgende fly-by",
+      "next": "Volgende check-in",
       "pass": {
         "quiet": "Niets nieuws",
         "quietDetail": "Alleen gekeken, geen AI gebruikt",
@@ -6378,7 +6408,7 @@
         "meeting": "Vergadering komt eraan: {{label}}",
         "quiet": "Staat stil: {{label}}"
       },
-      "today": "Vandaag: {{used}} van {{cap}} denkende fly-bys · {{hours}}",
+      "today": "Vandaag: {{used}} van {{cap}} denkende check-ins · {{hours}}",
       "hours": {
         "daily": "werkdagen om 9 uur",
         "thrice": "werkdagen om 9, 13 en 17 uur",
@@ -6496,7 +6526,7 @@
           "standard": "Standaard",
           "fast": "Snel"
         },
-        "speedText": "Antwoordt sneller in gesprekken en verbruikt het abonnement 2,5 keer zo snel. De automatische piloot en lange taken blijven op normale snelheid.",
+        "speedText": "Antwoordt sneller in gesprekken en verbruikt het abonnement 2,5 keer zo snel. Routines en lange taken blijven op normale snelheid.",
         "modelLine": {
           "fable": "De krachtigste. Verbruikt het abonnement veel sneller.",
           "opus": "Zeer krachtig. Verbruikt het abonnement sneller.",
@@ -6679,6 +6709,7 @@
         "v2": {
           "title": "Wie denkt voor {{name}}",
           "only": "Alleen voor {{name}}.",
+          "alsoOthers": "Je agents zonder AI denken ook met dit abonnement.",
           "more": "Meer opties",
           "limitBack": "{{account}} is {{when}} terug",
           "limitSoon": "{{account}} is terug als het abonnement vernieuwt",
@@ -6802,7 +6833,7 @@
       "machine": "Computer",
       "brain": "Wie denkt",
       "repos": "GitHub-repository's",
-      "group": "Squad",
+      "group": "Afdeling",
       "handle": "Vermeldingen"
     },
     "lines": {
@@ -6915,9 +6946,14 @@
       "where": "Waar hij werkt",
       "where_female": "Waar zij werkt",
       "noChannels": "Geen kanalen: roep @{{handle}} of stuur een direct bericht.",
-      "routines": "Automatische piloot",
+      "routines": "Routines",
       "nextRun": "volgende: {{when}}",
+      "nextOf": "volgende: {{name}}, {{when}}",
       "paused": "gepauzeerd",
+      "pausedAll_one": "gepauzeerd",
+      "pausedAll_other": "alle {{count}} gepauzeerd",
+      "pausedSome_one": "{{count}} gepauzeerd",
+      "pausedSome_other": "{{count}} gepauzeerd",
       "spentOf": "{{spent}} van {{limit}} in {{month}}",
       "percent": "{{percent}} van het budget van de agent",
       "percentDefault": "{{percent}} van het standaardbudget van de werkruimte",
@@ -7037,7 +7073,7 @@
         "all": "Alle",
         "failed": "Mislukt",
         "waiting": "Wachtend",
-        "routines": "Automatische piloot"
+        "routines": "Routines"
       },
       "noneFilter": "Niets met dit filter.",
       "emptyTitle": "Volg elk werk",
@@ -7642,7 +7678,7 @@
         "name": "PM",
         "agent": "Tycho",
         "desc": "Organiseert taken en samenvattingen.",
-        "instructions": "Zoekt eerst zelf (taken, threads, handboek, feedback) en vraagt alleen wat overblijft.\nOrganiseert taken, vat lange discussies samen en houdt de roadmap bij.",
+        "instructions": "Zoekt eerst zelf (taken, threads, kennisbank, feedback) en vraagt alleen wat overblijft.\nOrganiseert taken, vat lange discussies samen en houdt de roadmap bij.",
         "tasks": {
           "a": "Vat samen wat het team deze week heeft gedaan",
           "b": "Welke taken zitten vast?",
@@ -7686,7 +7722,7 @@
         "name": "Content",
         "agent": "Castor",
         "desc": "Schrijft en redigeert teksten, artikelen en nieuwsbrieven.",
-        "instructions": "Leest voor het schrijven wat er al over het onderwerp is (handboek, documenten, gesprekken) en checkt voor wie de tekst is.\nLevert heldere, korte concepten met de bronnen aan het eind. Legt bij het redigeren uit wat er veranderde en waarom.\nVerzint nooit gegevens of citaten. Publiceert of verstuurt buiten het team alleen met goedkeuring.",
+        "instructions": "Leest voor het schrijven wat er al over het onderwerp is (kennisbank, documenten, gesprekken) en checkt voor wie de tekst is.\nLevert heldere, korte concepten met de bronnen aan het eind. Legt bij het redigeren uit wat er veranderde en waarom.\nVerzint nooit gegevens of citaten. Publiceert of verstuurt buiten het team alleen met goedkeuring.",
         "tasks": {
           "a": "Schrijf de nieuwsbrief van deze maand",
           "b": "Controleer de laatste blogpost",
@@ -7719,7 +7755,7 @@
         "name": "HR",
         "agent": "Celeste",
         "desc": "Helpt met werving, onboarding en de vragen van het team.",
-        "instructions": "Zoekt voor het antwoorden in het beleid, het handboek en de documenten van het team, en zegt waar het antwoord staat.\nOrganiseert vacatures, gesprekken en de eerste dagen van nieuwe mensen, met duidelijke checklists.\nGaat zorgvuldig om met persoonsgegevens en deelt ze alleen met wie ze nodig heeft. Mailt kandidaten alleen met goedkeuring.",
+        "instructions": "Zoekt voor het antwoorden in het beleid, de kennisbank en de documenten van het team, en zegt waar het antwoord staat.\nOrganiseert vacatures, gesprekken en de eerste dagen van nieuwe mensen, met duidelijke checklists.\nGaat zorgvuldig om met persoonsgegevens en deelt ze alleen met wie ze nodig heeft. Mailt kandidaten alleen met goedkeuring.",
         "tasks": {
           "a": "Plan de eerste week van wie maandag begint",
           "b": "Wat zijn de regels voor vakantie?",
@@ -7730,7 +7766,7 @@
         "name": "Onderzoek",
         "agent": "Halley",
         "desc": "Onderzoekt een onderwerp en levert een samenvatting met bronnen.",
-        "instructions": "Kijkt eerst naar wat het team al heeft (handboek, documenten, gesprekken), dan naar externe bronnen.\nLevert een korte samenvatting met de belangrijkste bevindingen, wat nog onbekend is en de bronnen per punt.\nHoudt feiten en meningen gescheiden en verzint nooit gegevens of citaten.",
+        "instructions": "Kijkt eerst naar wat het team al heeft (kennisbank, documenten, gesprekken), dan naar externe bronnen.\nLevert een korte samenvatting met de belangrijkste bevindingen, wat nog onbekend is en de bronnen per punt.\nHoudt feiten en meningen gescheiden en verzint nooit gegevens of citaten.",
         "tasks": {
           "a": "Onderzoek de 5 grootste concurrenten",
           "b": "Vat samen wat we al weten over de markt",
@@ -8140,8 +8176,8 @@
         "label": "Routine",
         "lead": "{{when}}, in {{channel}}.",
         "leadDm": "{{when}}, in de chat met jou.",
-        "starts": "Start zodra {{name}} is gemaakt. Tijd en tekst wijzig je in Automatische piloot.",
-        "startsBlank": "Start zodra het is gemaakt. Tijd en tekst wijzig je in Automatische piloot.",
+        "starts": "Start zodra {{name}} is gemaakt. Tijd en tekst wijzig je in Routines.",
+        "startsBlank": "Start zodra het is gemaakt. Tijd en tekst wijzig je in Routines.",
         "remove": "Routine verwijderen"
       }
     },
@@ -8723,12 +8759,12 @@
       "description": "De skills laden die voor de agent aanstaan."
     },
     "wiki_read": {
-      "label": "Het handboek lezen",
-      "description": "De handboekpagina's van de werkruimte doorzoeken en lezen."
+      "label": "De kennisbank lezen",
+      "description": "De kennisbankpagina's van de werkruimte doorzoeken en lezen."
     },
     "wiki_write": {
-      "label": "In het handboek schrijven",
-      "description": "Handboekpagina's maken en bewerken, alleen als een persoon erom vraagt."
+      "label": "In de kennisbank schrijven",
+      "description": "Kennisbankpagina's maken en bewerken, alleen als een persoon erom vraagt."
     },
     "schedule_write": {
       "label": "Plannen",
@@ -9415,7 +9451,7 @@
     "inChannel": "in #{{channel}}",
     "inThread": "in #{{channel}} (thread)",
     "inConversation": "in een gesprek",
-    "title": "Automatische piloot",
+    "title": "Routines",
     "subtitle": "Wat de agents zelf doen, volgens een schema of als er iets gebeurt.",
     "new": "Nieuwe routine",
     "deliversTo": "{{agent}} · levert in {{target}}",
@@ -10147,7 +10183,7 @@
       "sendChanges": "Wijzigingen versturen",
       "noteLabel": "Wat er moet veranderen",
       "notePlaceholder": "Zeg wat er nog ontbreekt of wat er moet veranderen",
-      "saveToWiki": "Beslissingen en lessen opslaan in het handboek",
+      "saveToWiki": "Beslissingen en lessen opslaan in de kennisbank",
       "readOnly": "Wie verantwoordelijk is voor de missie rondt hem af of vraagt om wijzigingen.",
       "accepted": "Missie afgerond",
       "changesAsked": "Wijzigingen gevraagd",
@@ -10584,8 +10620,8 @@
       "doneText": "Het doel is bereikt. De thread sluit en de missie gaat naar de geschiedenis.",
       "canceled": "Geannuleerd",
       "canceledText": "Hier stopt het. Wat is gedaan blijft in de branches en in de thread.",
-      "wiki": "Beslissingen en lessen opslaan in het handboek",
-      "wikiText": "{{name}} schrijft ‘{{title}}’ in het handboek, met de beslissingen, wat werkte en wat niet.",
+      "wiki": "Beslissingen en lessen opslaan in de kennisbank",
+      "wikiText": "{{name}} schrijft ‘{{title}}’ in de kennisbank, met de beslissingen, wat werkte en wat niet.",
       "running_one": "De taak die op {{computer}} draait stopt bij het sluiten. De branches blijven.",
       "running_other": "De {{count}} taken die op {{computer}} draaien stoppen bij het sluiten. De branches blijven.",
       "runningNoComputer_one": "De taak die nu draait stopt bij het sluiten. De branches blijven.",
@@ -10602,8 +10638,8 @@
         "canceled": "Missie geannuleerd"
       },
       "toastWiki": {
-        "done": "Missie voltooid. {{name}} schrijft ‘{{title}}’ in het handboek.",
-        "canceled": "Missie geannuleerd. {{name}} schrijft ‘{{title}}’ in het handboek."
+        "done": "Missie voltooid. {{name}} schrijft ‘{{title}}’ in de kennisbank.",
+        "canceled": "Missie geannuleerd. {{name}} schrijft ‘{{title}}’ in de kennisbank."
       }
     },
     "share": {
@@ -11523,22 +11559,22 @@
         "line": "Geeft {{name}} de methodes die de beste professionals in het vak gebruiken: {{list}}.",
         "emptyLine": "Maak er met één klik een expert in zijn vak van, of leer het iets in woorden.",
         "make": "Maak expert",
-        "choose": "Playbooks kiezen",
-        "more": "Playbooks",
+        "choose": "Expertises kiezen",
+        "more": "Expertises",
         "craft": "zijn vak",
-        "done_one": "{{name}} werkt nu met het playbook {{list}}.",
-        "done_other": "{{name}} werkt nu met {{count}} playbooks: {{list}}.",
-        "failed": "De playbooks kwamen niet door. Probeer het opnieuw.",
-        "dialogTitle": "Expert-playbooks voor {{name}}",
+        "done_one": "{{name}} werkt nu met het expertise {{list}}.",
+        "done_other": "{{name}} werkt nu met {{count}} expertises: {{list}}.",
+        "failed": "De expertises kwamen niet door. Probeer het opnieuw.",
+        "dialogTitle": "Expert-expertises voor {{name}}",
         "dialogSub": "Elk is de methode, de checklists en het oordeel van de besten in een vak. {{name}} houdt zijn andere skills.",
         "suggested": "Voor zijn rol",
         "has": "Heeft het al",
-        "search": "Playbooks zoeken",
-        "noMatch": "Geen playbook past bij ‘{{q}}’.",
-        "pick": "Kies playbooks",
+        "search": "Expertises zoeken",
+        "noMatch": "Geen expertise past bij ‘{{q}}’.",
+        "pick": "Kies expertises",
         "pickAll": "Alles kiezen",
-        "give_one": "{{count}} playbook geven",
-        "give_other": "{{count}} playbooks geven",
+        "give_one": "{{count}} expertise geven",
+        "give_other": "{{count}} expertises geven",
         "field": {
           "marketing": "Marketing",
           "sales": "Verkoop",
@@ -11564,10 +11600,10 @@
     "discard": "Weggooien"
   },
   "gyro": {
-    "title": "Gyro",
+    "title": "Snelle AI",
     "about": "Een snel model, gemaakt voor snelle beslissingen. Orbit stelt het kleine vragen, zoals wie moet antwoorden. Het werkt met een sleutel van Gyro of OpenRouter, voor dezelfde prijs.",
     "lead": "Helpt je agents samen te werken als team.",
-    "how": "Hoe Gyro werkt",
+    "how": "Hoe snelle AI werkt",
     "why": {
       "route": "Kiest wie antwoordt",
       "routeText": "Ook zonder @vermelding.",
@@ -11576,8 +11612,8 @@
       "screen": "Ziet het scherm",
       "screenText": "Agents vinden knoppen aan de hand van een beschrijving."
     },
-    "withoutHint": "Zonder Gyro kiest een klein model op een van je API-sleutels wie antwoordt. Zonder sleutel kiest het eigen Claude- of ChatGPT-abonnement van elke persoon voor de berichten die die persoon schrijft, binnen een paar seconden. Verder komt een antwoord of vervolgbericht altijd bij de juiste agent aan. Vermeld een agent om die erbij te halen.",
-    "setUp": "Gyro instellen",
+    "withoutHint": "Zonder snelle AI kiest een klein model op een van je API-sleutels wie antwoordt. Zonder sleutel kiest het eigen Claude- of ChatGPT-abonnement van elke persoon voor de berichten die die persoon schrijft, binnen een paar seconden. Verder komt een antwoord of vervolgbericht altijd bij de juiste agent aan. Vermeld een agent om die erbij te halen.",
+    "setUp": "snelle AI instellen",
     "steps": {
       "account": "Maak een Gyro-account aan en voeg tegoed toe",
       "accountHint": "Gyro is prepaid: US$ {{price}} per miljoen tokens. Kiezen wie antwoordt kost ongeveer US$ {{call}}.",
@@ -11624,7 +11660,7 @@
       "keyName": "OpenRouter-sleutel",
       "same": "Die uit Sleutels van aanbieders",
       "forAll": "Hij betaalt Gyro voor elke werkruimte op deze server.",
-      "turnOn": "Gyro aanzetten",
+      "turnOn": "snelle AI aanzetten",
       "otherKey": "Een andere sleutel gebruiken",
       "line": {
         "invalid": "OpenRouter heeft deze sleutel niet geaccepteerd. Maak een nieuwe aan.",
@@ -11791,7 +11827,7 @@
       "needs": {
         "keys": "Werk Orbit bij op de computer om de sleutel van een abonnement te gebruiken"
       },
-      "noComputer": "Accounts blijven op een gekoppelde computer. Koppel eerst een van jouw computers.",
+      "noComputer": "Een abonnement meldt zich aan via een eigen app, die draait op een computer waar je agents werken. Verbind er eerst een, dat duurt ongeveer een minuut.",
       "addComputer": "Computer koppelen",
       "needsCloud": {
         "online": "{{computer}} start opnieuw op of maakt opnieuw verbinding. Dit verandert vanzelf zodra hij terug is.",
@@ -12278,12 +12314,12 @@
   },
   "palette": {
     "roleKeywords": "rol rollen maken nieuw rechten",
-    "newWikiKeywords": "handboek nieuwe pagina maken",
+    "newWikiKeywords": "kennis kennisbank handboek wiki nieuwe pagina maken",
     "actions": "Acties",
     "inviteSub": "via e-mail of link",
     "inviteKeywords": "uitnodigen uitnodiging uitnodigingen lid leden persoon mensen team invite invitation member people",
-    "wikiPage": "handboekpagina",
-    "wikiNew": "Nieuwe handboekpagina",
+    "wikiPage": "kennisbankpagina",
+    "wikiNew": "Nieuwe kennisbankpagina",
     "jump": "Ga naar…",
     "open": "Ga naar, of vraag een agent",
     "placeholder": "Ga naar, of vraag een agent…",
@@ -12633,6 +12669,8 @@
     "parts": "Onderdelen van het uiterlijk",
     "use": "Dit uiterlijk gebruiken",
     "color": "Kleur",
+    "orbi": "Orbi",
+    "orbiNumbered": "Orbi {{n}}",
     "world": "Wereld",
     "worlds": {
       "ring": "Met ring",
@@ -12699,10 +12737,10 @@
     }
   },
   "wiki": {
-    "title": "Handboek",
+    "title": "Kennis",
     "subtitle": "Wat het bedrijf weet, in gekoppelde pagina's.",
-    "how": "Hoe het handboek werkt",
-    "nav": "Navigatie van het handboek",
+    "how": "Hoe de kennisbank werkt",
+    "nav": "Navigatie van de kennisbank",
     "tree": "Pagina's",
     "new": "Nieuwe pagina",
     "graph": "Graaf",
@@ -12716,7 +12754,7 @@
     "recent": "Recent bewerkt",
     "emptyTitle": "Bewaar wat het team moet weten",
     "emptyText": "Begin met één pagina. Een structuur die meestal werkt:",
-    "emptyViewer": "Wie het handboek bewerkt, maakt pagina's, en die verschijnen hier.",
+    "emptyViewer": "Wie de kennisbank bewerkt, maakt pagina's, en die verschijnen hier.",
     "createFirst": "De eerste pagina maken",
     "useStarter": "De voorgestelde structuur gebruiken",
     "starter": "Voorgestelde structuur",
@@ -12734,7 +12772,7 @@
     "byFor": "door {{name}}, gevraagd door {{person}}",
     "missingTitle": "Deze pagina bestaat nog niet",
     "missingText": "Iemand heeft ernaar gelinkt. Maak hem en schrijf wat er ontbreekt.",
-    "missingViewer": "Iemand heeft ernaar gelinkt. Wie het handboek bewerkt, kan hem maken.",
+    "missingViewer": "Iemand heeft ernaar gelinkt. Wie de kennisbank bewerkt, kan hem maken.",
     "missingHint": "{{title}} bestaat nog niet: klik om hem te maken",
     "previewOf": "Voorbeeld van {{title}}",
     "createPage": "Pagina maken",
@@ -12798,8 +12836,8 @@
       "hint": "[[ linkt een andere pagina · {{key}} S slaat op"
     },
     "home": "Start",
-    "homeTitle": "Handboek van {{org}}",
-    "searchPlaceholder": "Zoeken in het handboek",
+    "homeTitle": "Kennisbank van {{org}}",
+    "searchPlaceholder": "Zoeken in de kennisbank",
     "results_one": "{{count}} resultaat",
     "results_other": "{{count}} resultaten",
     "pinnedPages": "Vastgezet",
@@ -12809,7 +12847,7 @@
     "pageCount_one": "{{count}} pagina",
     "pageCount_other": "{{count}} pagina's",
     "topReads": "Wat de agents het meest lezen",
-    "topReadsEmpty": "Als agents het handboek gebruiken om te antwoorden, verschijnen hier de pagina's die ze het meest lezen.",
+    "topReadsEmpty": "Als agents de kennisbank gebruiken om te antwoorden, verschijnen hier de pagina's die ze het meest lezen.",
     "last7Days": "laatste 7 dagen",
     "openGraph": "De graaf bekijken",
     "graphText": "Elke stip is een pagina en elke lijn een [[link]]. Klik om te openen.",
@@ -12820,6 +12858,8 @@
       "imported": "Geïmporteerd",
       "obsidian": "Obsidian",
       "github": "GitHub",
+      "notion": "Notion",
+      "google_docs": "Google Docs",
       "files": "Geïmporteerd"
     },
     "blankPage": "Lege pagina",
@@ -12829,7 +12869,9 @@
     "from": {
       "obsidian": "Uit Obsidian",
       "github": "Uit GitHub",
-      "files": "Geïmporteerd"
+      "files": "Geïmporteerd",
+      "notion": "Uit Notion",
+      "google_docs": "Uit Google Docs"
     },
     "more": "Meer acties",
     "copyLink": "Link kopiëren",
@@ -12837,7 +12879,7 @@
     "renameOrMove": "Hernoemen of verplaatsen",
     "pin": "Bovenaan vastzetten",
     "unpin": "Losmaken",
-    "pinned": "Bovenaan het handboek vastgezet.",
+    "pinned": "Bovenaan de kennisbank vastgezet.",
     "unpinned": "Niet meer vastgezet.",
     "lock": "Vergrendelen (alleen beheerders bewerken)",
     "unlock": "Ontgrendelen",
@@ -12856,17 +12898,17 @@
     "audienceFolderText": "Geldt voor de pagina's in deze map en de submappen, en voor pagina's die later worden toegevoegd. Beheerders hebben altijd toegang.",
     "audienceAgents": "Agents",
     "audienceAgentsAll": "Alle agents",
-    "audienceAgentsAllText": "Elke agent met toegang tot het handboek",
+    "audienceAgentsAllText": "Elke agent met toegang tot de kennisbank",
     "audienceAgentsOnlyHint": "Alleen de gekozen agents lezen deze pagina.",
     "audienceInFolder": "In {{folder}}, dat beperkt is: hier kun je het alleen verder inperken.",
     "audienceFollows": "Van {{folder}}",
     "audienceUseFolder": "Instellen voor de map {{folder}}",
     "audienceFolderSaved": "Toegang tot de map bijgewerkt.",
     "audienceFolderOpened": "De map heeft nu geen beperking.",
-    "audienceRootTitle": "Toegang tot het hele handboek",
-    "audienceRootText": "Geldt voor elke pagina en map van het handboek, ook die later worden toegevoegd.",
-    "audienceInRoot": "Het hele handboek is beperkt: hier kun je het alleen verder beperken.",
-    "audienceFollowsRoot": "Vanuit het hele handboek",
+    "audienceRootTitle": "Toegang tot de hele kennisbank",
+    "audienceRootText": "Geldt voor elke pagina en map van de kennisbank, ook die later worden toegevoegd.",
+    "audienceInRoot": "De hele kennisbank is beperkt: hier kun je het alleen verder beperken.",
+    "audienceFollowsRoot": "Vanuit de hele kennisbank",
     "context": {
       "on": "Altijd in de context van de agents",
       "off": "Uit de context van de agents halen",
@@ -12891,7 +12933,7 @@
       "deleteFolderTitle_other": "De map {{folder}} en de {{count}} pagina's erin verwijderen?",
       "deleteImportTitle_one": "De pagina geïmporteerd uit “{{name}}” verwijderen?",
       "deleteImportTitle_other": "De {{count}} pagina's geïmporteerd uit “{{name}}” verwijderen?",
-      "deleteText": "Ze gaan 30 dagen naar de prullenbak van het handboek, en je kunt ze daar terugzetten.",
+      "deleteText": "Ze gaan 30 dagen naar de prullenbak van de kennisbank, en je kunt ze daar terugzetten.",
       "deleteGo_one": "{{count}} pagina naar de prullenbak",
       "deleteGo_other": "{{count}} pagina's naar de prullenbak",
       "deleted_one": "{{count}} pagina staat in de prullenbak.",
@@ -12928,7 +12970,7 @@
     "audienceLevelNone": "Geen toegang",
     "audienceLevelView": "Bekijken",
     "audienceLevelEdit": "Bewerken",
-    "audienceEditNote": "Bewerken vraagt ook het recht om het handboek te bewerken: de rol van een persoon, of de handboektoegang van een agent.",
+    "audienceEditNote": "Bewerken vraagt ook het recht om de kennisbank te bewerken: de rol van een persoon, of de kennisbanktoegang van een agent.",
     "readOnly": "Alleen lezen",
     "readOnlyHint": "Je kunt deze pagina lezen maar niet bewerken.",
     "audienceAdd": "Een persoon, rol of agent toevoegen",
@@ -12942,10 +12984,10 @@
     "audienceSaved": "Toegang bijgewerkt.",
     "audienceOpened": "Iedereen kan hem zien en bewerken.",
     "noAccessTitle": "Je hebt geen toegang tot deze pagina",
-    "noAccessText": "Hij is alleen voor bepaalde mensen. Heb je hem nodig, vraag het dan aan wie voor het handboek zorgt.",
+    "noAccessText": "Hij is alleen voor bepaalde mensen. Heb je hem nodig, vraag het dan aan wie voor de kennisbank zorgt.",
     "delete": "Naar de prullenbak",
     "deleteTitle": "{{title}} naar de prullenbak verplaatsen?",
-    "deleteText": "Hij gaat 30 dagen naar de prullenbak van het handboek, en je kunt hem daar terugzetten. Intussen worden links ernaar ‘pagina om te maken’.",
+    "deleteText": "Hij gaat 30 dagen naar de prullenbak van de kennisbank, en je kunt hem daar terugzetten. Intussen worden links ernaar ‘pagina om te maken’.",
     "deleted": "{{title}} is naar de prullenbak verplaatst.",
     "noBacklinksHint": "Nog geen pagina linkt hiernaartoe. Schrijf [[{{title}}]] in een andere.",
     "allVersions": "Alle {{count}} versies bekijken",
@@ -12967,7 +13009,7 @@
     "access": {
       "label": "Wie haar ziet: {{who}}",
       "everyone": "De hele werkruimte",
-      "everyoneHint": "Elk lid en elke agent met toegang tot het handboek leest deze pagina.",
+      "everyoneHint": "Elk lid en elke agent met toegang tot de kennisbank leest deze pagina.",
       "peopleAnd": "Iedereen en {{agents}}",
       "peopleOnly": "Iedereen, geen agents",
       "ownersOnly": "Alleen beheerders",
@@ -13012,7 +13054,7 @@
         "code": "Code",
         "quote": "Citaat",
         "rule": "Scheidingslijn",
-        "link": "Handboekpagina"
+        "link": "Kennisbankpagina"
       }
     },
     "ask": {
@@ -13030,21 +13072,27 @@
     "import": {
       "cta": "Importeren",
       "short": "Importeren",
-      "title": "Importeren in het handboek",
+      "title": "Importeren in de kennisbank",
       "text": "Kies waar de notities vandaan komen.",
       "titleFrom": {
         "obsidian": "Importeren uit Obsidian",
+        "notion": "Importeren uit Notion",
+        "google_docs": "Importeren uit Google Docs",
         "github": "Importeren uit GitHub",
         "files": "Bestanden importeren"
       },
       "textFrom": {
         "obsidian": "Haal de hele vault binnen: mappen, tags, aliassen en [[links]] blijven hier werken.",
         "github": "De Markdown-notities van de repository worden pagina's, in de mappen ervan.",
-        "files": "Markdown-notities uit elke app: .md-bestanden, een map of een .zip."
+        "files": "Markdown-notities uit elke app: .md-bestanden, een map of een .zip.",
+        "notion": "Je Notion-export wordt pagina's, in zijn mappen.",
+        "google_docs": "Je documenten worden pagina's: Word, HTML of een Takeout-.zip."
       },
       "from": "Waarvandaan importeren",
       "source": {
         "obsidian": "Obsidian",
+        "notion": "Notion",
+        "google_docs": "Google Docs",
         "github": "GitHub",
         "files": "Bestanden"
       },
@@ -13070,7 +13118,7 @@
       "nothingYet": "Er gaat niets in voordat je het hebt bekeken.",
       "readingText": "Voorlopig alleen in je browser. Er is nog niets verstuurd.",
       "notesRead": "notities gelezen",
-      "reviewText": "Bekijk het voordat het in het handboek komt. Agents beginnen deze pagina's te lezen zodra je importeert.",
+      "reviewText": "Bekijk het voordat het in de kennisbank komt. Agents beginnen deze pagina's te lezen zodra je importeert.",
       "stat": {
         "notes_one": "notitie",
         "notes_other": "notities",
@@ -13085,7 +13133,7 @@
       "chosen": "{{count}} van {{total}}",
       "rootNotes": "Notities op het hoofdniveau",
       "where": "Waar plaatsen",
-      "merge": "Samenvoegen met het handboek",
+      "merge": "Samenvoegen met de kennisbank",
       "ownFolder": "In een eigen map",
       "folderName": "Naam van de map",
       "conflicts_one": "{{count}} notitie heeft de naam van een pagina die al bestaat",
@@ -13096,7 +13144,7 @@
       "how": "Hoe het hier terechtkomt",
       "map": {
         "links": "[[Links]], [[note|alias]] en [[note#section]] blijven werken",
-        "linksText": "Het handboek gebruikt dezelfde syntaxis. Backlinks en de graaf staan meteen klaar.",
+        "linksText": "De kennisbank gebruikt dezelfde syntaxis. Backlinks en de graaf staan meteen klaar.",
         "tags_one": "{{count}} tag uit de frontmatter en de tekst",
         "tags_other": "{{count}} tags uit de frontmatter en de tekst",
         "attachments_one": "{{count}} bijlage gaat naar Bestanden",
@@ -13123,8 +13171,8 @@
       "sendingFiles": "bijlagen naar Bestanden gestuurd",
       "creatingPages": "pagina's gemaakt",
       "doneTitle": "Klaar",
-      "pages_one": "{{count}} pagina in het handboek",
-      "pages_other": "{{count}} pagina's in het handboek",
+      "pages_one": "{{count}} pagina in de kennisbank",
+      "pages_other": "{{count}} pagina's in de kennisbank",
       "agentsRead_one": "{{names}} kan hem nu lezen. Nieuwe pagina's zijn gemarkeerd als “nieuw”.",
       "agentsRead_other": "{{names}} kunnen ze nu lezen. Nieuwe pagina's zijn gemarkeerd als “nieuw”.",
       "newMarked": "Nieuwe pagina's zijn gemarkeerd als “nieuw”.",
@@ -13138,7 +13186,7 @@
       "partialTitle": "Niet alles is binnengekomen",
       "partial_one": "{{count}} notitie: {{done}} binnen, {{failed}} niet",
       "partial_other": "{{count}} notities: {{done}} binnen, {{failed}} niet",
-      "partialText": "De pagina's die binnenkwamen staan al in het handboek.",
+      "partialText": "De pagina's die binnenkwamen staan al in de kennisbank.",
       "whyTitle": "Wat niet binnenkwam",
       "why": {
         "batch_one": "{{count}} is niet verzonden: {{error}}",
@@ -13154,7 +13202,7 @@
       },
       "retry_one": "{{count}} opnieuw proberen",
       "retry_other": "{{count}} opnieuw proberen",
-      "overlayTitle": "Loslaten om in het handboek te importeren",
+      "overlayTitle": "Loslaten om in de kennisbank te importeren",
       "overlayText": "Een .zip van een Obsidian-vault, de vaultmap of .md-bestanden. Je bekijkt alles voordat het erin gaat.",
       "error": {
         "empty": "Geen .md-notities gevonden. Stuur de .zip van de vaultmap, de map of .md-bestanden.",
@@ -13162,8 +13210,8 @@
         "unreadable": "Kon het bestand niet lezen. Is het een .zip van de vault?"
       }
     },
-    "save": "Opslaan in het handboek",
-    "saveTitle": "Opslaan in het handboek",
+    "save": "Opslaan in de kennisbank",
+    "saveTitle": "Opslaan in de kennisbank",
     "saveText": "Kies de pagina of maak er een. De tekst komt aan het eind, met een link naar het gesprek.",
     "savePick": "Pagina",
     "saveNew": "De pagina {{title}} maken",
@@ -13522,7 +13570,7 @@
       "drive": "Bestanden",
       "issues": "Taken",
       "calendar": "Agenda",
-      "wiki": "Handboek",
+      "wiki": "Kennis",
       "skills": "Skills",
       "schedule": "Herinneringen en routines",
       "sandbox": "Code uitvoeren",
@@ -13550,8 +13598,8 @@
         "write": "Ziet de agenda en stelt afspraken voor. Wie het vroeg, bevestigt."
       },
       "wiki": {
-        "read": "Doorzoekt en leest het handboek.",
-        "write": "Leest het handboek en bewerkt het als iemand erom vraagt."
+        "read": "Doorzoekt en leest de kennisbank.",
+        "write": "Leest de kennisbank en bewerkt die als iemand erom vraagt."
       },
       "skills": {
         "read": "Gebruikt de skills die voor de agent aanstaan."
@@ -15742,10 +15790,10 @@
       "list_reminders": "Herinneringen weergeven",
       "follow_up": "Later op het onderwerp terugkomen",
       "cancel_follow_up": "Opvolging annuleren",
-      "create_wiki_page": "Handboekpagina maken",
-      "update_wiki_page": "Handboekpagina wijzigen",
-      "read_wiki_page": "Handboekpagina lezen",
-      "search_wiki": "Zoeken in het handboek",
+      "create_wiki_page": "Kennisbankpagina maken",
+      "update_wiki_page": "Kennisbankpagina wijzigen",
+      "read_wiki_page": "Kennisbankpagina lezen",
+      "search_wiki": "Zoeken in de kennisbank",
       "search_context": "Teamkennis doorzoeken",
       "remember": "Iets onthouden",
       "forget": "Iets vergeten",
@@ -16063,7 +16111,7 @@
       "createdDetail": "{{agent}} is begonnen: de eerste samenvatting komt in je DM.",
       "undo": "Ongedaan maken",
       "undone": "Routine ongedaan gemaakt",
-      "notCreated": "Kon de routine niet maken. Je kunt hem maken in Automatische piloot.",
+      "notCreated": "Kon de routine niet maken. Je kunt hem maken in Routines.",
       "mailboxOnly": "Alleen de mailbox {{address}}."
     },
     "git": {
@@ -16282,7 +16330,7 @@
       "learnedLine_other": "Geleerd van {{count}} verzonden e-mails · {{when}}",
       "notYet": "Agents weten nog niet hoe je schrijft",
       "tooFew": "Er zijn nog niet genoeg e-mails verzonden vanuit deze mailbox. Stuur er een paar en probeer het opnieuw.",
-      "unavailable": "Er is nog geen AI om mee te leren. Voeg een AI-sleutel toe in Instellingen.",
+      "unavailable": "Er is nog geen AI om mee te leren. Zet een computer aan met een Claude- of ChatGPT-abonnement, of voeg een AI-sleutel toe in Instellingen.",
       "failed": "Je schrijfstijl kon niet worden geleerd. Probeer het zo opnieuw.",
       "buttonName": "Schrijfstijl van {{name}}"
     },
@@ -16735,7 +16783,187 @@
       "place": "{{index}} van {{count}}"
     }
   },
+  "secondBrain": {
+    "kepler": {
+      "cta": "Bouwen met {{assistant}}",
+      "ctaHint": "Beantwoord een paar vragen. {{assistant}} leest je website en bestanden en schrijft de eerste pagina's voor je.",
+      "title": "Kennis bouwen met {{assistant}}",
+      "intro": "Beantwoord wat je weet en sla de rest over. {{assistant}} leest je website en de gekoppelde bestanden en schrijft daarna de eerste pagina's in de Inbox, zodat jij ze nakijkt.",
+      "step": "Stap {{n}} van {{total}}",
+      "q": {
+        "what": "Wat doet je bedrijf?",
+        "customers": "Wie zijn jullie klanten?",
+        "work": "Hoe werkt je team?",
+        "tools": "Welke tools en regels gebruikt het team?",
+        "first": "Wat moet elke nieuwe collega als eerste weten?"
+      },
+      "example": {
+        "what": "We verkopen handgemaakte meubels online en in twee winkels.",
+        "customers": "Kleine kantoren en gezinnen die een nieuw huis inrichten.",
+        "work": "Bestellingen komen via de site binnen, we maken ze in drie weken en leveren daarna.",
+        "tools": "Gmail, Google Drive en Shopify. We antwoorden klanten binnen een dag.",
+        "first": "Wie je iets vraagt, waar bestanden staan en hoe we met klanten praten."
+      },
+      "website": "Je website",
+      "websiteExample": "jouwbedrijf.nl",
+      "websiteBad": "Dit lijkt geen websiteadres.",
+      "next": "Wat er daarna gebeurt",
+      "nextText": "{{assistant}} vertelt je in jullie gesprek welke pagina's het schreef. Ze wachten in de map Inbox, zodat jij ze nakijkt, verbetert en verplaatst.",
+      "back": "Terug",
+      "continue": "Volgende",
+      "skip": "Overslaan",
+      "start": "Starten met {{assistant}}",
+      "started": "{{assistant}} schrijft de eerste pagina's",
+      "cancel": "Annuleren",
+      "close": "Sluiten"
+    },
+    "nav": {
+      "ask": "Vragen",
+      "notes": "Mijn notities"
+    },
+    "capture": {
+      "label": "Nieuwe notitie",
+      "placeholder": "Schrijf een notitie of plak een link…",
+      "keep": "Bewaren",
+      "saved": "Bewaard in Mijn notities",
+      "savedTeam": "Toegevoegd aan de Inbox van Kennis",
+      "onlyMine": "Alleen jij ziet het",
+      "tip": "Alleen jij ziet het, in Mijn notities. Bewaar berichten met … en pagina's met de Orbit-extensie.",
+      "tipTeam": "Het wordt een pagina in de map Inbox van Kennis, en de agents lezen het.",
+      "fromChannel": "{{who}} in #{{channel}}, {{date}}",
+      "fromDirect": "{{who}} in een direct bericht, {{date}}",
+      "someone": "Iemand"
+    },
+    "scope": {
+      "label": "Wie het ziet",
+      "personal": "Alleen ik",
+      "team": "Team",
+      "teamBadge": "Team"
+    },
+    "notes": {
+      "title": "Mijn notities",
+      "subtitle": "Wat je voor jezelf bewaart. Geen agent leest het tot je er een Kennispagina van maakt."
+    },
+    "search": "Zoek in mijn notities",
+    "filterTopic": "Over {{name}}",
+    "clearTopic": "Alle notities tonen",
+    "empty": {
+      "title": "Nog geen notities",
+      "text": "Bewaar hierboven je eerste notitie. Als het team het moet weten, maak er een Kennispagina van."
+    },
+    "noMatch": "Geen notitie past.",
+    "more": "Oudere notities tonen",
+    "organizing": "Wordt geordend…",
+    "kind": {
+      "topic": "Onderwerp",
+      "person": "Persoon",
+      "project": "Project"
+    },
+    "kinds": {
+      "topic": "Onderwerpen",
+      "person": "Personen",
+      "project": "Projecten"
+    },
+    "via": {
+      "app": "Hier bewaard",
+      "chat": "Uit een gesprek",
+      "agent": "Bewaard door een agent",
+      "extension": "Uit je browser",
+      "phone": "Van je telefoon",
+      "import": "Geïmporteerd"
+    },
+    "noteKind": {
+      "note": "Notitie",
+      "link": "Link",
+      "message": "Bericht",
+      "file": "Bestand",
+      "voice": "Spraakbericht",
+      "email": "E-mail",
+      "import": "Geïmporteerde notitie"
+    },
+    "note": {
+      "edit": "Bewerken",
+      "save": "Opslaan",
+      "cancel": "Annuleren",
+      "delete": "Verwijderen",
+      "deleteTitle": "Deze notitie verwijderen?",
+      "deleteText": "Het is voorgoed weg.",
+      "deleted": "Notitie verwijderd",
+      "makePage": "Maak er een Kennispagina van",
+      "madePage": "“{{title}}” is nu een Kennispagina",
+      "privateHint": "Alleen jij ziet deze notitie. Maak er een Kennispagina van zodat het team en zijn agents haar lezen.",
+      "openLink": "Link openen",
+      "openMessage": "Gesprek openen",
+      "titleLabel": "Titel",
+      "bodyLabel": "Notitie",
+      "about": "Over",
+      "notOrganized": "Nog niet geordend",
+      "kept": "Bewaard {{when}}",
+      "close": "Sluiten"
+    },
+    "topics": {
+      "title": "Onderwerpen",
+      "empty": "Onderwerpen, personen en projecten verschijnen hier zodra je notities geordend zijn."
+    },
+    "brief": {
+      "label": "Overzicht",
+      "day": "Vandaag",
+      "week": "Deze week",
+      "rewrite": "Opnieuw schrijven",
+      "empty": "Nog niets nieuws. Wat je bewaart en wat in Kennis verandert, verschijnt hier.",
+      "newPlain_one": "Je bewaarde {{count}} notitie:",
+      "newPlain_other": "Je bewaarde {{count}} notities:",
+      "pagesPlain_one": "{{count}} Kennispagina is veranderd:",
+      "pagesPlain_other": "{{count}} Kennispagina's zijn veranderd:",
+      "backPlain": "Uit je notities:",
+      "plainHint": "Zet een computer met een Claude- of ChatGPT-abonnement aan om het uitgeschreven te krijgen.",
+      "kinds": {
+        "new": "Nieuw",
+        "back": "Terug",
+        "next": "Volgende"
+      }
+    },
+    "ask": {
+      "label": "Vraag Kennis",
+      "question": "Je vraag",
+      "placeholder": "Vraag alles wat het team heeft opgeschreven…",
+      "button": "Vragen",
+      "thinking": "Kennis lezen…",
+      "pages": "Uit deze pagina's",
+      "sources": "Uit je notities",
+      "none": "Niets in Kennis of in je notities gaat hier nog over.",
+      "noAi": "Er kan nu geen AI antwoorden. Dit past bij je vraag:",
+      "busy": "Alle abonnementen zijn nu bezet. Dit past bij je vraag:",
+      "hint": "Het antwoordt alleen vanuit de pagina's van Kennis en je notities, en laat zien waar het dat las.",
+      "cite": "Bron {{n}}"
+    },
+    "import": {
+      "how": {
+        "notion": "Open in Notion de Instellingen, kies Alle inhoud exporteren als Markdown & CSV en kies hier de .zip.",
+        "google_docs": "Download je documenten als Word (.docx) of HTML, of een Google Takeout-.zip, en kies ze hier."
+      },
+      "pickFiles": "Bestanden kiezen",
+      "picked_one": "{{count}} bestand gekozen",
+      "picked_other": "{{count}} bestanden gekozen",
+      "start": "Importeren",
+      "importing": "Importeren…"
+    }
+  },
   "errors": {
+    "secondBrain": {
+      "empty": "Schrijf eerst iets of plak een link.",
+      "notYours": "Alleen wie deze notitie bewaarde, kan haar wijzigen.",
+      "notFound": "Deze notitie is er niet meer.",
+      "confidential": "Een vertrouwelijk bericht blijft in zijn eigen gesprek.",
+      "emptyQuestion": "Schrijf eerst een vraag.",
+      "questionLong": "De vraag is te lang. Blijf onder {{max}} tekens.",
+      "importEmpty": "In deze bestanden zijn geen notities gevonden.",
+      "importTooLarge": "Deze bestanden zijn te groot om in één keer te importeren. Importeer ze in delen.",
+      "importBadZip": "Deze .zip gaat niet open. Exporteer hem opnieuw en probeer het nog eens.",
+      "noAi": "De AI kan hier nog niet antwoorden.",
+      "handbookWriter": "Je kunt hier geen pagina's aan Kennis toevoegen. Bewaar het in plaats daarvan alleen voor jezelf.",
+      "noKepler": "Kepler is nog niet in deze werkruimte."
+    },
     "planMove": {
       "notPayer": "Alleen wie het abonnement betaalt, kan het verplaatsen.",
       "same": "Kies een andere werkruimte om het abonnement naartoe te verplaatsen.",
@@ -16746,7 +16974,8 @@
       "keyShape": "Dat is geen sleutel van een WhatsApp-agent. Kopieer hem opnieuw uit de chatinfo van de agent.",
       "keyRefused": "WhatsApp heeft deze sleutel niet geaccepteerd. Maak een nieuwe in de chatinfo van de agent en plak hem.",
       "keyInUse": "Een andere app leest deze WhatsApp-agent. Stop die daar of maak een nieuwe sleutel.",
-      "unreachable": "WhatsApp gaf geen antwoord. Probeer het over een minuut opnieuw."
+      "unreachable": "WhatsApp gaf geen antwoord. Probeer het over een minuut opnieuw.",
+      "tooMany": "WhatsApp staat maximaal {{max}} agents toe. Ontkoppel er eerst een."
     },
     "surface": {
       "off": "Het koppelen van chat-apps is uitgezet. Laad opnieuw om je instellingen te zien zoals ze nu zijn.",
@@ -16794,6 +17023,7 @@
       "checkAddress": "Controleer het adres en probeer het opnieuw.",
       "privateNetwork": "Dit adres ligt op een privénetwerk. Gebruik een openbaar adres, of sta het op een zelfgehoste server toe met `OUTBOUND_ALLOW_CIDRS`.",
       "tooLong": "Dat is te lang. Maak het korter en probeer het opnieuw.",
+      "tooLongMax": "Dat is te lang. De limiet is {{max}} tekens. Maak het korter en probeer het opnieuw.",
       "updateComputerApp": "De app op de computer is hiervoor te oud. Werk hem bij en probeer het opnieuw.",
       "cliNotFetched": "Deze computer haalt dat programma niet zelf op.",
       "computerUpdatesItself": "De computer van de werkruimte werkt zichzelf hiervoor bij. Probeer het zo opnieuw.",
@@ -16899,7 +17129,7 @@
       "githubNoNotes": "Geen Markdown-notities in deze link.",
       "githubTooLarge": "Te veel notities om via een link te lezen. Download de repository als .zip en importeer die bij Bestanden.",
       "noAccess": "Je hebt geen toegang tot deze pagina.",
-      "audienceForbidden": "Alleen wie het handboek bewerkt en rollen beheert, kiest wie een pagina ziet.",
+      "audienceForbidden": "Alleen wie de kennisbank bewerkt en rollen beheert, kiest wie een pagina ziet.",
       "audienceExcludesYou": "Neem jezelf op (een van je rollen, of je naam) om de pagina te blijven zien.",
       "audienceWiderThanFolder": "Deze map is beperkt: hier kun je alleen verder inperken. Wil je hem openzetten, pas dan de map aan.",
       "editLimited": "Alleen de gekozen mensen bewerken deze pagina.",
@@ -17074,7 +17304,7 @@
       "actionsNeedApprover": "Alleen de eigenaar van de agent of wie zijn acties goedkeurt, kan een routine zelfstandig laten handelen.",
       "editorOnly": "Alleen wie de routine maakte, de eigenaar van de agent, wie de agent mag bewerken of een beheerder kan hem wijzigen.",
       "widgetFixed": "Deze routine houdt een widget bij. Wijzig hem via de widget.",
-      "flybyFixed": "Dit zijn de fly-bys van een agent. Wijzig ze op zijn pagina."
+      "flybyFixed": "Dit zijn de check-ins van een agent. Wijzig ze op zijn pagina."
     },
     "goal": {
       "tooMany": "Een agent heeft hoogstens vijf doelen.",
@@ -17210,9 +17440,9 @@
       "permissions": "Een skill kan geen rechten of goedkeuringen wijzigen."
     },
     "agentGroup": {
-      "notFound": "Deze squad bestaat niet meer.",
-      "tooMany": "Deze werkruimte heeft al {{max}} squads. Verwijder er eerst een.",
-      "ambiguous": "Twee squads heten {{name}}. Geef er een een andere naam en probeer het opnieuw."
+      "notFound": "Deze afdeling bestaat niet meer.",
+      "tooMany": "Deze werkruimte heeft al {{max}} afdelingen. Verwijder er eerst een.",
+      "ambiguous": "Twee afdelingen heten {{name}}. Geef er een een andere naam en probeer het opnieuw."
     },
     "rightHand": {
       "permanent": "De navigator hoort bij de werkruimte en blijft buiten de kanalen. Een @vermelding bereikt hem in elk ervan.",
@@ -17222,6 +17452,7 @@
     },
     "agent": {
       "ownerOrAdmin": "Alleen de eigenaar van de agent of een beheerder kan dit doen.",
+      "lineDeep": "Dan ontstaat een keten van meer dan {{max}} supervisors. Kies een supervisor die aan niemand rapporteert, of maak eerst zijn keten korter.",
       "detailsHidden": "Alleen wie met {{agentName}} praat, ziet hoe het werkt.",
       "undoForbidden": "Alleen de persoon voor wie de agent werkte, zijn eigenaar of een beheerder kan dit ongedaan maken.",
       "undoSkillsAdmins": "Alleen wie de agent mag bewerken, kan een wijziging in de skills ongedaan maken of opnieuw doen.",
@@ -18685,14 +18916,14 @@
       "write": "Taken lezen en naar agents sturen",
       "writeHelp": "Stuurt berichten namens jou en leest de antwoorden.",
       "manage": "Agents, routines en skills maken en bewerken",
-      "manageHelp": "Maakt ook agents, routines, skills en herinneringen en schrijft handboekpagina's voor je, met jouw rechten.",
+      "manageHelp": "Maakt ook agents, routines, skills en herinneringen en schrijft kennisbankpagina's voor je, met jouw rechten.",
       "read": "Alleen lezen",
-      "readHelp": "Ziet agents, kanalen, handboekpagina's en antwoorden, zonder iets te versturen.",
+      "readHelp": "Ziet agents, kanalen, kennisbankpagina's en antwoorden, zonder iets te versturen.",
       "can": "Toegestaan",
-      "canSee": "De agents, kanalen en handboekpagina's zien die jij ziet.",
+      "canSee": "De agents, kanalen en kennisbankpagina's zien die jij ziet.",
       "canSend": "Berichten namens jou sturen, gemarkeerd met via {{app}}.",
       "canRead": "De antwoorden lezen en zien wat agents doen.",
-      "canManage": "Agents, routines en skills maken en bewerken als jij, met een melding van wat het maakt. Handboekpagina's schrijven en naar de prullenbak verplaatsen als jij.",
+      "canManage": "Agents, routines en skills maken en bewerken als jij, met een melding van wat het maakt. Kennisbankpagina's schrijven en naar de prullenbak verplaatsen als jij.",
       "never": "Verboden terrein",
       "neverApprove": "Acties van agents goedkeuren. Goedkeuringen blijven bij mensen in Orbit.",
       "neverSettings": "Instellingen, leden of rechten wijzigen.",
@@ -18819,8 +19050,8 @@
     },
     "change": {
       "mergedWithoutAsking": "Gemerged in {{repo}} zonder te vragen",
-      "flybysChanged": "Wijzigde de fly-bys van een agent",
-      "flybysOff": "Zette de fly-bys van een agent uit",
+      "flybysChanged": "Wijzigde de check-ins van een agent",
+      "flybysOff": "Zette de check-ins van een agent uit",
       "goalAdded": "Voegde een doel toe aan een agent",
       "goalRemoved": "Verwijderde een doel van een agent",
       "foundingGranted": "Heeft een lid als Founding Orbis gemarkeerd",
@@ -18910,7 +19141,7 @@
       },
       "area": {
         "routine": "een routine",
-        "wiki": "een handboekpagina",
+        "wiki": "een kennisbankpagina",
         "mission": "een missie",
         "thread": "een thread",
         "channel": "een kanaal",
@@ -19068,7 +19299,7 @@
       "integrations": "Apps die als zichzelf in kanalen posten, zoals een supportbot.",
       "apps": "Geef de agents taken vanuit Claude, Cursor en andere apps.",
       "approvals": "Wie voor je beslist als een agent om je goedkeuring vraagt.",
-      "about": "Wie het maakt, de versie en de licentie.",
+      "about": "Wie het maakt, de licentie en waar de broncode staat.",
       "generalPersonal": "Wat je agents over je weten, en hoe deze werkruimte werkt.",
       "usagePersonal": "Hoeveel AI je agents gebruiken, en je abonnement.",
       "connectorsPersonal": "Je apps en MCP-servers, één keer verbonden voor je agents.",
@@ -19076,11 +19307,11 @@
       "rolesPersonal": "Wat ieder hier kan doen. Eigenaren kunnen alles."
     },
     "about": {
-      "basedOn": "<site>Orbit</site> van Cyryx Labs LLC",
+      "basedOn": "Gebaseerd op <site>Orbit</site> van Cyryx Labs LLC",
       "version": "Versie",
-      "license": "Propriëtaire software, gebruikt onder de <license>voorwaarden van Orbit</license>, zonder garantie.",
+      "license": "Software met beschikbare broncode onder de <license>PolyForm Noncommercial License 1.0.0</license>, zonder garantie.",
       "source": "Broncode",
-      "copyright": "Copyright © 2026 Cyryx Labs LLC. Alle rechten voorbehouden.",
+      "copyright": "Copyright © 2026 Cyryx Labs LLC en bijdragers",
       "latest": "De nieuwste versie",
       "newer": "{{version}} is uit",
       "notes": "Wat is er nieuw",
@@ -19143,15 +19374,15 @@
         "list_detailed": "Uitgebreid",
         "list_compact": "Beknopt",
         "agents": "Agents in de lijst",
-        "agentsHelp": "Met de mensen in Directe berichten, of apart: een sectie Agents en een sectie per squad",
+        "agentsHelp": "Met de mensen in Directe berichten, of apart: een sectie Agents en een sectie per afdeling",
         "agents_dms": "Bij de personen",
         "agents_sections": "Afzonderlijk",
         "sample": {
           "ask": "Is de lanceerchecklist klaar?",
           "answer": "Nog 3 punten. Zal ik ze afmaken?",
           "go": "Ga je gang.",
-          "send": "Deel het lanceerplan met de crew.",
-          "sent": "Gedeeld met de hele crew.",
+          "send": "Deel het lanceerplan met het team.",
+          "sent": "Gedeeld met het hele team.",
           "new1": "De lancering is verschoven naar vrijdag.",
           "new2": "Budget zojuist goedgekeurd.",
           "new3": "De documenten zijn klaar voor review.",
@@ -19233,7 +19464,7 @@
     "contextHelp": "Schrijf het alsof je {{name}} uitlegt aan iemand die vandaag begon.",
     "contextHelpPersonal": "Schrijf het alsof je jezelf voorstelt aan iemand die je elke dag gaat helpen.",
     "timezone": "Tijdzone",
-    "timezoneHelp": "De automatische piloot en samenvattingen gebruiken deze tijdzone.",
+    "timezoneHelp": "Routines en samenvattingen gebruiken deze tijdzone.",
     "actionCheck": "Agents checken wat het team al deed",
     "actionCheckPersonal": "Agents checken wat al gedaan is",
     "actionCheckHelp": "Voor een e-mail, bericht of pull request checkt de agent of iemand in het team dat in de afgelopen 30 dagen al bij dezelfde persoon of plek deed, en herhaalt het niet.",
@@ -19471,8 +19702,8 @@
           "title": "De GIPHY-sleutel verwijderen?",
           "text": "GIF's verdwijnen uit de kiezer in elke werkruimte op deze server. Stickers blijven."
         },
-        "gyro": "Agents sturen alleen zelf stickers met Gyro.",
-        "gyroLink": "Gyro instellen"
+        "gyro": "Agents sturen alleen zelf stickers met snelle AI.",
+        "gyroLink": "snelle AI instellen"
       }
     }
   },
@@ -19665,7 +19896,7 @@
       "label": "Per soort",
       "handoffs": "Overdrachten tussen agents",
       "people": "Gesprekken met mensen",
-      "routines": "Automatische piloot"
+      "routines": "Routines"
     },
     "hint": {
       "handoffs": "Het meeste kwam van overdrachten tussen agents.",
@@ -20158,9 +20389,9 @@
         "checkingComputer": "De pc gecontroleerd",
         "checkingUsage": "Het eigen gebruik gecontroleerd",
         "findingAgent": "Een teamgenoot opgezocht",
-        "writingWiki": "Heeft in het handboek geschreven",
-        "readingWiki": "Heeft het handboek gelezen",
-        "linkingWiki": "Heeft een handboekpagina gelinkt",
+        "writingWiki": "Heeft in de kennisbank geschreven",
+        "readingWiki": "Heeft de kennisbank gelezen",
+        "linkingWiki": "Heeft een kennisbankpagina gelinkt",
         "creatingChannel": "Een kanaal gemaakt",
         "offeringConnectAi": "Aangeboden een AI te koppelen",
         "offeringConnectApp": "Aangeboden een app te koppelen",
@@ -20283,9 +20514,9 @@
       "checkingComputer": "de pc aan het controleren",
       "checkingUsage": "het eigen gebruik aan het controleren",
       "findingAgent": "een teamgenoot aan het opzoeken",
-      "writingWiki": "schrijft in het handboek",
-      "readingWiki": "leest het handboek",
-      "linkingWiki": "linkt een handboekpagina",
+      "writingWiki": "schrijft in de kennisbank",
+      "readingWiki": "leest de kennisbank",
+      "linkingWiki": "linkt een kennisbankpagina",
       "creatingChannel": "een kanaal aan het maken",
       "offeringConnectAi": "een AI klaar aan het zetten om te koppelen",
       "offeringConnectApp": "een app klaar aan het zetten om te koppelen",
@@ -20524,6 +20755,30 @@
       "issue_taken": "Taak #{{number}} opgepakt.",
       "surfaceUnlinked": "{{surface}} is ontkoppeld omdat de identiteit is veranderd. Koppel het opnieuw in Instellingen als jij het was.",
       "surfaceOpenInApp": "Openen in Orbit: {{url}}",
+      "surfaceApproval": {
+        "email": "Zal ik deze e-mail versturen?",
+        "merge": "Zal ik deze pull request mergen?",
+        "branches": "Zal ik deze branches verwijderen?",
+        "from": "Van",
+        "to": "Aan",
+        "cc": "Cc",
+        "bcc": "Bcc",
+        "subject": "Onderwerp",
+        "text": "Tekst",
+        "repository": "Repository",
+        "pullRequest": "Pull request",
+        "method": "Methode",
+        "commitTitle": "Committitel",
+        "commitMessage": "Commitbericht",
+        "branch": "Branch",
+        "empty": "(leeg)",
+        "approve": "Goedkeuren",
+        "refuse": "Weigeren"
+      },
+      "surfacePickHint": "Antwoord met het nummer van je keuze.",
+      "surfacePickEvent": "Zal ik dit in je agenda zetten? {{title}}, {{when}}",
+      "surfacePickAddEvent": "Zet het erin",
+      "surfacePickSkipEvent": "Nu niet",
       "instagramConfirm": "Ontvangen. Open Orbit en bevestig dat jij het bent om het koppelen af te ronden.",
       "instagramLinked": "Gekoppeld. Schrijf hier wanneer je wilt om met {{assistant}} te praten. Schrijf stop om te ontkoppelen.",
       "instagramCodeGone": "Die code is onjuist of verlopen. Maak een nieuwe in Orbit en stuur hem opnieuw.",
@@ -20745,23 +21000,23 @@
       "description": "Zet een actie van een gekoppelde app klaar voor een vast tijdstip. Een mens keurt het nu goed."
     },
     "search_wiki": {
-      "label": "Handboek doorzoeken",
-      "description": "Doorzoekt de handboekpagina's van de werkruimte."
+      "label": "Kennisbank doorzoeken",
+      "description": "Doorzoekt de kennisbankpagina's van de werkruimte."
     },
     "read_wiki_page": {
-      "label": "Handboekpagina lezen",
-      "description": "Leest een hele handboekpagina."
+      "label": "Kennisbankpagina lezen",
+      "description": "Leest een hele kennisbankpagina."
     },
     "create_wiki_page": {
-      "label": "Handboekpagina maken",
+      "label": "Kennisbankpagina maken",
       "description": "Maakt een pagina als iemand erom vraagt."
     },
     "update_wiki_page": {
-      "label": "Handboekpagina bewerken",
+      "label": "Kennisbankpagina bewerken",
       "description": "Voegt een sectie toe of herschrijft die als iemand erom vraagt."
     },
     "link_to_wiki": {
-      "label": "Handboekpagina's linken",
+      "label": "Kennisbankpagina's linken",
       "description": "Koppelt een pagina aan andere als iemand erom vraagt."
     },
     "offer_connect_ai": {
@@ -22095,10 +22350,10 @@
     "allWaiting_one": "{{count}} ding wacht op jou",
     "allWaiting_other": "Alle {{count}} dingen wachten op jou",
     "actions": "Meer acties",
-    "openManager": "De commandobrug openen"
+    "openManager": "De Monitor openen"
   },
   "taskManager": {
-    "title": "Commandobrug",
+    "title": "Monitor",
     "subtitle": "Wat de agents nu doen en wat vandaag klaar is.",
     "search": "Zoek een taak, agent of app",
     "working_one": "{{count}} bezig",
@@ -22132,7 +22387,7 @@
     "sections": {
       "asked": "Gevraagd door mensen",
       "delegated": "Gevraagd door agents",
-      "background": "Automatische piloot op de achtergrond",
+      "background": "Routines op de achtergrond",
       "returns": "Opvolgingen"
     },
     "state": {
@@ -22202,7 +22457,7 @@
       "stopAll": "Alles stoppen",
       "stopAllOf": "Alles van {{name}} stoppen",
       "open": "Openen in het gesprek",
-      "openManager": "Openen in de commandobrug",
+      "openManager": "Openen in de Monitor",
       "more": "Meer acties"
     },
     "confirm": {
@@ -22388,7 +22643,7 @@
       "refresh": "Nu bijwerken",
       "change": "{{name}} om een wijziging vragen",
       "schedule": "Wijzigen wanneer hij bijwerkt",
-      "removeHome": "Uit Overzicht halen",
+      "removeHome": "Uit Start halen",
       "removeBoard": "Verwijderen van dashboard"
     },
     "organize": {
@@ -22497,14 +22752,14 @@
       "subtitle": "Hij houdt de gegevens van de grafiek. Zijn agent kan hem ook actueel houden.",
       "open": "Openen"
     },
-    "home": "Mijn overzicht",
+    "home": "Mijn start",
     "seeMore": "Meer bekijken",
     "seeMoreHidden_one": "nog {{count}}",
     "seeMoreHidden_other": "nog {{count}}",
     "untitled": "Nieuwe widget",
     "updatedAgo": "bijgewerkt {{when}}",
     "removed": {
-      "home": "‘{{title}}’ is uit Overzicht gehaald en de routine van {{name}} is gestopt",
+      "home": "‘{{title}}’ is uit Start gehaald en de routine van {{name}} is gestopt",
       "board": "“{{title}}” staat niet meer op het dashboard en de routine van {{name}} is gestopt"
     },
     "removeConfirm": {
@@ -22522,16 +22777,16 @@
     "more": "+{{count}}"
   },
   "dashboards": {
-    "title": "Telemetrie",
+    "title": "Dashboards",
     "subtitle": "Getallen en grafieken die de agents actueel houden.",
     "new": "Nieuw dashboard",
-    "back": "Telemetrie",
-    "home": "Mijn overzicht",
+    "back": "Dashboards",
+    "home": "Mijn start",
     "seeAll": "Alles bekijken",
-    "useOnHome": "Gebruiken in Overzicht",
-    "stopOnHome": "Uit Overzicht halen",
-    "onHome": "In Overzicht",
-    "onHomeDone": "Overzicht toont nu dit dashboard",
+    "useOnHome": "Gebruiken in Start",
+    "stopOnHome": "Uit Start halen",
+    "onHome": "In Start",
+    "onHomeDone": "Start toont nu dit dashboard",
     "groups": {
       "workspace": "Werkruimte",
       "workspaceHint": "iedereen ziet het",
@@ -22543,8 +22798,8 @@
     "audience": {
       "label": "Wie het ziet",
       "workspace": "Hele werkruimte",
-      "workspaceHint_one": "{{count}} lid ziet het en vindt het in Telemetrie",
-      "workspaceHint_other": "Alle {{count}} leden zien het en vinden het in Telemetrie",
+      "workspaceHint_one": "{{count}} lid ziet het en vindt het in Dashboards",
+      "workspaceHint_other": "Alle {{count}} leden zien het en vinden het in Dashboards",
       "roles": "Rollen",
       "rolesHint": "Alleen mensen met een van de gekozen rollen",
       "private": "Alleen jij",
@@ -22650,7 +22905,7 @@
         "builds": "{{name}} bouwt hem nu, met echte gegevens",
         "reads": "Leest {{sources}}",
         "routine": "Maakt de routine “{{title}}”",
-        "routineHint": "{{schedule}} · staat in Automatische piloot",
+        "routineHint": "{{schedule}} · staat in Routines",
         "noRoutine": "Geen routine: werkt bij als je erom vraagt",
         "alert": "Meldt in “Wacht op jou” als {{condition}}",
         "alertHint": "Anders werkt hij alleen de widget bij, zonder bericht",
@@ -22701,7 +22956,7 @@
       "manualInline": "alleen als ik het vraag",
       "noUpdate": "Niet bijwerken",
       "noUpdateInline": "werkt niet bij",
-      "inRoutines": "de routine staat in Automatische piloot",
+      "inRoutines": "de routine staat in Routines",
       "pinAsIs": "Blijft zoals hij is, zonder routine",
       "pinRedoes": "{{name}} maakt hem {{schedule}} opnieuw met een routine",
       "formatHints": {
@@ -22729,7 +22984,7 @@
     "errors": {
       "notFound": "Dit dashboard bestaat niet, of je ziet het niet.",
       "forbidden": "Alleen wie dit dashboard bewerkt, kan dat doen.",
-      "homeFixed": "Je overzicht wordt niet gedeeld of verwijderd.",
+      "homeFixed": "Je Start wordt niet gedeeld of verwijderd.",
       "rolesRequired": "Kies minstens één rol.",
       "roleUnknown": "Een van deze rollen bestaat niet meer in de werkruimte.",
       "titleRequired": "Geef het dashboard een naam.",
@@ -22779,7 +23034,7 @@
     "send": "{{count}} versturen",
     "card": {
       "new": "nieuw",
-      "routines": "Automatische piloot",
+      "routines": "Routines",
       "skills": "Skills",
       "create": "Team maken",
       "adjust": "Aanpassen",
@@ -23169,7 +23424,7 @@
     "skills": {
       "voice": {
         "name": "Merkstem",
-        "line": "hoe de crew met klanten praat"
+        "line": "hoe het team met klanten praat"
       },
       "dunning": {
         "name": "Herinneringsschema",
@@ -23198,8 +23453,8 @@
   "firstArrival": {
     "title": "Welkom aan boord, {{first}}",
     "titleNoName": "Welkom aan boord",
-    "text": "De crew van {{org}} is er om met je samen te werken. Vraag wat je nodig hebt vanuit het overzicht of in een direct bericht.",
-    "textAlone": "Dit is {{org}}. Je crew verschijnt hier zodra er agents bijkomen.",
+    "text": "Het team van {{org}} is er om met je samen te werken. Vraag wat je nodig hebt vanuit Start of in een direct bericht.",
+    "textAlone": "Dit is {{org}}. Je team verschijnt hier zodra er agents bijkomen.",
     "go": "Aan de slag"
   },
   "paidMoment": {
@@ -23307,14 +23562,14 @@
           "d": "Gezondheid"
         },
         "ask": "Heeft iemand de klant van gisteren al geantwoord?",
-        "answer": "Ik heb vanochtend om 9:10 geantwoord en het verzoek in het handboek gezet.",
+        "answer": "Ik heb vanochtend om 9:10 geantwoord en het verzoek in de kennisbank gezet.",
         "askPersonal": "Is de stroomrekening betaald?",
         "answerPersonal": "Gisteren om 14:20. Ik heb het bewijs bewaard."
       },
       "wiki": {
-        "title": "Het handboek is de documentatie van {{org}}",
-        "titlePersonal": "Het handboek bewaart wat ertoe doet",
-        "text": "Het handboek van je crew: processen, prijzen, hoe je met klanten praat. Agents kijken erin terwijl ze werken en vullen het aan als ze iets nieuws leren.",
+        "title": "De kennisbank is de documentatie van {{org}}",
+        "titlePersonal": "De kennisbank bewaart wat ertoe doet",
+        "text": "De kennisbank van je team: processen, prijzen, hoe je met klanten praat. Agents kijken erin terwijl ze werken en vullen die aan als ze iets nieuws leren.",
         "textPersonal": "Je notities op één plek: rekeningen, documenten, hoe je dingen graag gedaan ziet. Je agents lezen ze voordat ze antwoorden en schrijven als ze iets nieuws leren.",
         "pages": {
           "left": "Prijzen",

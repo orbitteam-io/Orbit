@@ -5,7 +5,8 @@
 # and commit. Run it on the server, by hand or over SSH.
 #   deploy/deploy.sh [SHA [VERSION]]    a commit of main, in full (default: main's tip), and this deploy's
 #                                       version (2026.10.31.4), set in the image as APP_VERSION: the release
-#                                       its error reports are filed under (without it, the server's own)
+#                                       its error reports are filed under (without it, the server's own); the
+#                                       commit goes in as SOURCE_REVISION, the source the About screen links
 #
 # The app restarts in place: requests fail for a few seconds while the new container boots, and up to
 # about 25 s more while agent runs finish (they get 20 s, then resume in the new container). A version
@@ -89,10 +90,9 @@ main() {
   else
     docker build --tag orbit:next .
   fi
-  if [[ -n $version ]]; then
-    # In the image, not in the container's environment: a rollback to it, or a restart by hand, keeps its version.
-    docker build --quiet --tag orbit:next - <<<$'FROM orbit:next\nENV APP_VERSION='"$version" >/dev/null
-  fi
+  # In the image, not in the container's environment: a rollback to it, or a restart by hand, keeps its version and
+  # the commit its "Source code" link opens (SOURCE_REVISION, ADR 0312 §4).
+  docker build --quiet --tag orbit:next - <<<$'FROM orbit:next\nENV SOURCE_REVISION='"$target"${version:+$'\nENV APP_VERSION='"$version"} >/dev/null
   if docker compose config --services | grep -x backup >/dev/null; then
     docker build --quiet --tag orbit-backup:current deploy/backup
   fi

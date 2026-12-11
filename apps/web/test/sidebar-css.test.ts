@@ -214,8 +214,9 @@ test("Personalizar: a tool's line has four columns, its arrows one group 8 apart
 });
 
 test("New agent's empty face is the agents' own: their size token in each mode and on the rail, their radius and gap (ADR 0164)", async () => {
-  // The tokens: an agent has a message's face, in a team's workspace and a personal one alike (ADR 0159); the rail 28.
-  expect(value(".sidebar", "--sidebar-agent-face")).toBe("var(--name-face)");
+  // The tokens: an agent has a step past a message's face (ADR 0280), in a team's workspace and a personal one alike
+  // (ADR 0159); the rail 28.
+  expect(value(".sidebar", "--sidebar-agent-face")).toBe("calc(var(--name-face) + 8px)");
   expect(declarations(css, ".sidebar[data-personal]")).toEqual([]);
   // The agents' faces read the token, the personal workspace's plain list too (no size of its own).
   const agentFace =

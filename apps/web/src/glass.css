@@ -476,6 +476,29 @@ html[data-theme="light"] {
   height: 100%;
   pointer-events: none;
 }
+/*
+ * The words stay clear of the sky's moving lights: behind the mark and the workspace's name (the start) and the
+ * person's menu (the end) the scenes dim to a quarter, so a meteor or a comet never crosses a word at full light.
+ * The command field in the middle has its own glass.
+ */
+:root .shell__top--sky > .shell__sky {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.25) 0,
+    rgba(0, 0, 0, 0.25) 360px,
+    #000 440px,
+    #000 calc(100% - 140px),
+    rgba(0, 0, 0, 0.25) calc(100% - 72px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.25) 0,
+    rgba(0, 0, 0, 0.25) 360px,
+    #000 440px,
+    #000 calc(100% - 140px),
+    rgba(0, 0, 0, 0.25) calc(100% - 72px)
+  );
+}
 /* The narrow screens' bar wears the same sky (ADR 0280). */
 :root .shell__bar--sky {
   position: relative;

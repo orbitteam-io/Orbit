@@ -13,6 +13,8 @@ import {
   listAgentGroups,
   moveAgentToGroup,
   NotFoundError,
+  setReportsTo,
+  setSectorSupervisor,
   updateAgentGroup,
   ValidationError,
 } from "../src";
@@ -126,6 +128,7 @@ describe("agent groups", () => {
         icon: "person",
         leadUserId: null,
         backupUserId: null,
+        supervisorAgentId: null,
       },
     ]);
     const rows = await w.db.select().from(schema.agents).where(eq(schema.agents.orgId, w.org.id));
@@ -217,5 +220,60 @@ describe("agent groups", () => {
       code: "agent_group.too_many",
       params: { max: 50 },
     });
+  });
+
+  test("a squad's supervisor is kept as picked, even when another agent leads more lines; clearing undoes it", async () => {
+    const w = await workspace();
+    const lineOf = async () =>
+      Object.fromEntries(
+        (await w.db.select().from(schema.agents).where(eq(schema.agents.orgId, w.org.id))).map((a) => [
+          a.name,
+          a.reportsToAgentId,
+        ]),
+      );
+    const [group] = await createAgentGroup(w.deps, w.owner.id, w.org.id, {
+      name: "Sales",
+      agentIds: [w.alya.id, w.bianca.id, w.cosmo.id],
+    });
+    // Bianca supervised before; Alya reports to her too. Picking Alya must not close a loop nor fall back to Bianca.
+    await setReportsTo(w.deps, w.owner.id, w.org.id, [
+      { agentId: w.alya.id, reportsToAgentId: w.bianca.id },
+      { agentId: w.cosmo.id, reportsToAgentId: w.bianca.id },
+    ]);
+    const picked = await setSectorSupervisor(w.deps, w.owner.id, w.org.id, group?.id ?? "", w.alya.id);
+    expect(picked.groups[0]?.supervisorAgentId).toBe(w.alya.id);
+    expect(picked.previousSupervisorId).toBeNull();
+    expect(await lineOf()).toMatchObject({ Alya: null, Bianca: w.alya.id, Cosmo: w.alya.id });
+    expect((await listAgentGroups(w.db, w.member.id, w.org.id))[0]?.supervisorAgentId).toBe(w.alya.id);
+    // Cleared: the lines to Alya go, and so does the pick.
+    const cleared = await setSectorSupervisor(w.deps, w.owner.id, w.org.id, group?.id ?? "", null);
+    expect(cleared.groups[0]?.supervisorAgentId).toBeNull();
+    expect(await lineOf()).toMatchObject({ Alya: null, Bianca: null, Cosmo: null });
+    // A member without "Edit agents" picks nothing.
+    await expect(setSectorSupervisor(w.deps, w.member.id, w.org.id, group?.id ?? "", w.alya.id)).rejects.toBeInstanceOf(
+      ForbiddenError,
+    );
+  });
+
+  test("a squad's supervisor too deep in a line is refused in words, and the pick isn't kept", async () => {
+    const w = await workspace();
+    const more = async (name: string) =>
+      createAgent(w.db, w.owner.id, w.org.id, { name, handle: name.toLowerCase() }, { model: "claude-sonnet-5-5" });
+    const dora = await more("Dora");
+    const enzo = await more("Enzo");
+    // Enzo → Dora → Cosmo: three levels already; Alya and Bianca under Enzo would make four.
+    await setReportsTo(w.deps, w.owner.id, w.org.id, [
+      { agentId: dora.id, reportsToAgentId: w.cosmo.id },
+      { agentId: enzo.id, reportsToAgentId: dora.id },
+    ]);
+    const [group] = await createAgentGroup(w.deps, w.owner.id, w.org.id, {
+      name: "Finance",
+      agentIds: [w.alya.id, w.bianca.id],
+    });
+    await expect(setSectorSupervisor(w.deps, w.owner.id, w.org.id, group?.id ?? "", enzo.id)).rejects.toMatchObject({
+      code: "agent.line_deep",
+      params: { max: 3 },
+    });
+    expect((await listAgentGroups(w.db, w.owner.id, w.org.id))[0]?.supervisorAgentId).toBeNull();
   });
 });

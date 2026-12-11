@@ -213,10 +213,11 @@ fn build_app_menu(
     let about = AboutMetadataBuilder::new()
         .name(Some(app.package_info().name.clone()))
         .version(Some(app.package_info().version.to_string()))
-        // Who makes it and under what terms (LICENSE, ADR 0274).
+        // The license's Required Notice and the attribution NOTICE keeps in every copy; never removed.
         .copyright(Some(
-            "Orbit by Cyryx Labs LLC\n\
-             Copyright © 2026 Cyryx Labs LLC. All rights reserved.",
+            "Based on Orbit by Cyryx Labs LLC\n\
+             Copyright © 2026 Cyryx Labs LLC and contributors\n\
+             PolyForm Noncommercial 1.0.0, with no warranty",
         ))
         .build();
 

@@ -13312,7 +13312,8 @@ html[data-menu-overlay] .shell {
  */
 .sidebar {
   --sidebar-rail-face: 28px;
-  --sidebar-agent-face: var(--name-face);
+  /* An agent's face a step past a message's 32px (40px), so each Orbi reads whole in the list (owner 2026-12-09, ADR 0280). */
+  --sidebar-agent-face: calc(var(--name-face) + 8px);
   --sidebar-agent-gap: 12px;
 }
 /* Faces on the rail (an agent at work's inside its orbit). */
@@ -16856,8 +16857,8 @@ html:not([data-pointer]) .store-back:focus-visible {
   min-width: var(--sidebar-w, 320px);
   gap: 0;
   padding: 0;
-  /* One line in Mensagens diretas and Favoritos: a 24px face, 8 from its name, 8 from the plate's edges. */
-  --sidebar-agent-face: 24px;
+  /* One line in Mensagens diretas and Favoritos: a 28px face, 8 from its name, 8 from the plate's edges. */
+  --sidebar-agent-face: 28px;
   --sidebar-agent-gap: var(--space-2);
 }
 .sidebar__col {
@@ -17149,11 +17150,11 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
  * or what an agent is on, and what ends the row. Compact: one line and a 24px face.
  */
 .sidebar[data-list="detailed"] {
-  --sidebar-agent-face: 32px;
+  --sidebar-agent-face: 40px;
   --sidebar-agent-gap: 12px;
 }
 .sidebar[data-list="compact"] {
-  --sidebar-agent-face: 24px;
+  --sidebar-agent-face: 28px;
   --sidebar-agent-gap: var(--space-2);
 }
 .sidebar[data-list="detailed"]:not([data-rail="true"]) .sidebar__item.sidebar__item--lines > .ac-avatar--sm,
@@ -17167,8 +17168,8 @@ html:not([data-pointer]) .sidebar__resize:focus-visible::after {
 }
 .sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-avatar--sm,
 .sidebar[data-list="compact"]:not([data-rail="true"]) .sidebar__item.sidebar__item--line > .ac-orbit > .ac-avatar--sm {
-  width: 24px;
-  height: 24px;
+  width: var(--sidebar-agent-face);
+  height: var(--sidebar-agent-face);
   font-size: 11px;
 }
 .sidebar[data-list] .sidebar__item:is(.sidebar__item--lines, .sidebar__item--line) {
@@ -17479,6 +17480,10 @@ html:not([data-pointer]) .shell__command:focus-visible {
 .home__sky .ac-stars {
   --stars: var(--ink);
   opacity: 0.55;
+}
+/* Its meteors fall on the right, by the orbits, never across the greeting and the line under it on the left. */
+.home__sky .ac-stars__meteors {
+  transform: translateX(440px);
 }
 :root[data-theme="light"] .home__sky .ac-stars {
   --stars: var(--muted);

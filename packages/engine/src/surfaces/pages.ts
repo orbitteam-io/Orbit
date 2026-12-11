@@ -11,6 +11,7 @@ import {
   like,
   lt,
   lte,
+  ne,
   or,
   schema,
   sql,
@@ -258,11 +259,31 @@ export async function setSurfacePin(
   return set !== undefined;
 }
 
-/** The signed-in person sets their PIN in the app (ADR 0226 §3), replacing any. */
+/**
+ * The signed-in person sets their PIN in the app (ADR 0226 §3), replacing any. On a surface where they have a chat for
+ * each agent (WhatsApp's, ADR 0281 addendum of 2026-12-09) it is one PIN: their other chats there take it too.
+ */
 export async function setMySurfacePin(db: Database, userId: string, linkId: string, pin: string): Promise<void> {
   if (!(await setSurfacePin(db, { linkId, userId }, pin))) {
     throw new NotFoundError("This link is gone", "surface.link_gone");
   }
+  const [set] = await db
+    .select({ surface: surfaceLinks.surface })
+    .from(surfaceLinks)
+    .where(eq(surfaceLinks.id, linkId));
+  if (!set) return;
+  const others = await db
+    .select({ id: surfaceLinks.id })
+    .from(surfaceLinks)
+    .where(
+      and(
+        eq(surfaceLinks.userId, userId),
+        eq(surfaceLinks.surface, set.surface),
+        eq(surfaceLinks.status, "active"),
+        ne(surfaceLinks.id, linkId),
+      ),
+    );
+  for (const other of others) await setSurfacePin(db, { linkId: other.id, userId }, pin);
 }
 
 /**

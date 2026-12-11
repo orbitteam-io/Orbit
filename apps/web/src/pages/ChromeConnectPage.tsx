@@ -3,8 +3,8 @@ import { useApi, useMe } from "@cyryx-orbit/client";
 import { Button } from "@cyryx-orbit/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 
 /**
  * Links the person's own browser to a workspace through Orbit's extension (ADR 0277 §2): the extension opened this
@@ -53,7 +53,7 @@ export function ChromeConnectPage() {
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="Orbit" size="lg" />
+          <OrbitHost name="Orbit" size="lg" />
           <div className="auth__bubble" aria-live="polite">
             <h1 className="auth__title">{t("auth.chrome.title")}</h1>
             <p className="auth__lead">{failed ? t("auth.chrome.failed") : t("auth.chrome.lead")}</p>
@@ -106,7 +106,7 @@ export function ChromeConnectedPage() {
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar name="Orbit" size="lg" expression="happy" />
+          <OrbitHost name="Orbit" size="lg" expression="happy" />
           <div className="auth__bubble" aria-live="polite">
             <h1 className="auth__title">{t("auth.chrome.connected")}</h1>
             <p className="auth__lead">{t("auth.chrome.connectedLead")}</p>

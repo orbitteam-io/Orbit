@@ -6,10 +6,10 @@
 
 import { isFeminineName } from "@cyryx-orbit/client/lib/grammar";
 import { plainLine } from "@cyryx-orbit/client/lib/markdown";
-import { AGENT_WORLDS, type AgentWorld } from "@cyryx-orbit/tokens/look";
+import { AGENT_ORBIS, AGENT_WORLDS, type AgentOrbi, type AgentWorld } from "@cyryx-orbit/tokens/look";
 import { type AgentColorName, isHexColor } from "@cyryx-orbit/ui/agent/engine";
 
-export { AGENT_WORLDS, type AgentWorld };
+export { AGENT_ORBIS, AGENT_WORLDS, type AgentOrbi, type AgentWorld };
 
 /** The preset colors; a custom "#rrggbb" ("Personalizar") is a color too. */
 export const AGENT_COLORS = ["sky", "indigo", "violet", "rose", "amber", "green", "teal", "graphite"] as const;
@@ -38,6 +38,10 @@ export interface AgentLook {
   accessory?: AgentAccessory;
   /** Its world (ocean, lava, rings…); without one it draws its color's. */
   world?: AgentWorld;
+  /** The painted Orbi it wears (ADR 0280 addendum of 2026-12-08); without one its world picks the body. */
+  orbi?: AgentOrbi;
+  /** Drawn only, never stored: the right hand, Kepler, the one agent that wears Kepler's painting (ADR 0280). */
+  navigator?: boolean;
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown): T | undefined =>
@@ -48,16 +52,19 @@ export const colorOf = (v: unknown): AgentColor | undefined =>
   pick(AGENT_COLORS, v) ?? (isHexColor(v) ? (v.toLowerCase() as AgentColor) : undefined);
 
 /** The look the engine draws: only known values (the backend's allow-list), else the default agent. */
-export function agentLook(agent: { appearance?: unknown } | null | undefined): AgentLook {
+export function agentLook(agent: { appearance?: unknown; builtin?: string | null } | null | undefined): AgentLook {
   const raw = agent?.appearance;
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const accessory = pick(AGENT_ACCESSORIES, o.accessory);
   const world = pick(AGENT_WORLDS, o.world);
+  const orbi = pick(AGENT_ORBIS, o.orbi);
   return {
     color: colorOf(o.color) ?? "sky",
     eyes: pick(AGENT_EYES, o.eyes) ?? "round",
     ...(accessory && accessory !== "none" ? { accessory } : {}),
     ...(world ? { world } : {}),
+    ...(orbi ? { orbi } : {}),
+    ...(agent?.builtin === "right_hand" ? { navigator: true } : {}),
   };
 }
 

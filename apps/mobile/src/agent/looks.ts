@@ -8,6 +8,10 @@ export interface AgentLookInput {
   accessory?: string;
   /** Its world (`AGENT_WORLDS`); without one it draws its color's. */
   world?: string;
+  /** The painted Orbi it wears; without one its world picks the body. */
+  orbi?: string;
+  /** The right hand, Kepler: the one agent that wears Kepler's painting (ADR 0280). */
+  navigator?: boolean;
   /** Optional: keeps this agent's idle life out of step with the others. */
   id?: string;
 }
@@ -20,7 +24,15 @@ const looks = new Map<string, AgentLookInput>();
 
 export function rememberAgentLooks(list: Iterable<{ id: string } & AgentLookInput>): void {
   for (const a of list)
-    looks.set(a.id, { color: a.color, eyes: a.eyes, accessory: a.accessory, world: a.world, id: a.id });
+    looks.set(a.id, {
+      color: a.color,
+      eyes: a.eyes,
+      accessory: a.accessory,
+      world: a.world,
+      orbi: a.orbi,
+      navigator: a.navigator,
+      id: a.id,
+    });
 }
 
 export const lookOf = (id: string): AgentLookInput | undefined => looks.get(id);

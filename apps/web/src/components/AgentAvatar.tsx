@@ -1,6 +1,6 @@
 import type { Actor } from "@cyryx-orbit/client";
 import { agentStateIn } from "@cyryx-orbit/client";
-import { type AgentFace, agentFaceWord, isOutOfOffice } from "@cyryx-orbit/client/lib/presence";
+import { type AgentFace, agentFaceWord, agentStatusShort, isOutOfOffice } from "@cyryx-orbit/client/lib/presence";
 import { splitAtNames } from "@cyryx-orbit/client/lib/text";
 import {
   type AgentAppearance,
@@ -147,16 +147,23 @@ export function withAgentFaces(text: string, who: { name: string; agentId?: stri
   );
 }
 
-/** A real agent with its live presence badge; out of office, asleep while nothing of its runs. */
+/**
+ * A real agent with its live presence badge; out of office, asleep while nothing of its runs. Hovering it says what it
+ * does now, the presence in words and its line ("Trabalhando · Revisando o PR #12"), unless the caller gives a tip.
+ */
 function PresentAgentAvatar(props: AgentAvatarProps & { agentId: string }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const shown = useAgentPresence(props.agentId);
+  const word = shown ? agentFaceWord(t, shown.presence) : undefined;
+  const doing = shown?.line ? agentStatusShort(t, shown.line, i18n.language)?.text : undefined;
+  const tip = word && doing ? `${word} · ${doing}` : word;
   return (
     <LiveAgentAvatar
       {...props}
       asleep={props.asleep ?? isOutOfOffice(shown?.line)}
       presence={shown?.presence ?? null}
-      presenceLabel={shown ? agentFaceWord(t, shown.presence) : undefined}
+      presenceLabel={tip}
+      title={props.title ?? tip}
     />
   );
 }
@@ -176,12 +183,18 @@ function LiveAgentAvatar({
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const known = dir.anyAgent(agentId);
-  const idle = running ? "thinking" : asleep ? "sleeping" : "idle";
+  // Waiting on you, it looks up and waits; a run this tab hears still wins.
+  const idle = running ? "thinking" : asleep ? "sleeping" : presence === "waiting" ? "waiting" : "idle";
   return (
     <Avatar
       kind="agent"
       state={state ?? (live === "idle" ? idle : live)}
-      appearance={appearance ?? lookOf(known ?? agent)}
+      appearance={
+        // A look given for a real agent (its editor's draft) is still its own: Kepler stays Kepler (ADR 0280).
+        appearance && !appearance.navigator && lookOf(known ?? agent)?.navigator
+          ? { ...appearance, navigator: true }
+          : (appearance ?? lookOf(known ?? agent))
+      }
       initials={dir.agentInitials(agentId)}
       presence={presence}
       moodKey={agentMoodKey(agentId)}

@@ -13,6 +13,7 @@ import {
   NotFoundError,
   openConnectLink,
   pollDeviceToken,
+  setWorkspaceComputers,
   sha256Hex,
   startLinkedDeviceCode,
   ValidationError,
@@ -21,6 +22,7 @@ import { addMember, type Fixture, setup } from "./fixtures";
 
 let f: Fixture;
 afterEach(async () => {
+  setWorkspaceComputers(false);
   const current = f;
   f = undefined as unknown as Fixture;
   await current?.close();
@@ -130,6 +132,72 @@ test("a computer link starts Only the maker; deny refuses the computer; an expir
   expect(await openConnectLink(f.db, old.code)).toBeNull();
   await expect(startLinkedDeviceCode(deps(), old.code, BUILD_BOX, fromAddress)).rejects.toThrow(ValidationError);
   expect(await connectLinkState({ db: f.db }, rigel.id, f.org.id, old.id)).toEqual({ status: "expired" });
+});
+
+test("a computer the person lets in serves their agents that had none, never anyone else's", async () => {
+  f = await setup();
+  const rigel = await addMember(f.db, f.org.id, "member", "rigel");
+  // Deimos is the owner's and has no computer; a second agent of the owner already has one; Rigel's own stays as it is.
+  const [busy] = await f.db
+    .insert(schema.machines)
+    .values({ orgId: f.org.id, name: "Old box", pairedByUserId: f.owner.id })
+    .returning();
+  const [kept] = await f.db
+    .insert(schema.agents)
+    .values({
+      orgId: f.org.id,
+      name: "Kept",
+      handle: "kept",
+      model: "claude-sonnet-5-5",
+      ownerUserId: f.owner.id,
+      machineId: busy?.id,
+    })
+    .returning();
+  const [theirs] = await f.db
+    .insert(schema.agents)
+    .values({ orgId: f.org.id, name: "Theirs", handle: "theirs", model: "claude-sonnet-5-5", ownerUserId: rigel.id })
+    .returning();
+  const link = await createConnectLink({ db: f.db }, PUBLIC_URL, f.owner.id, f.org.id, "computer");
+  await startLinkedDeviceCode(deps(), link.code, BUILD_BOX, fromAddress);
+  const requestId = (await connectLinkState({ db: f.db }, f.owner.id, f.org.id, link.id)).request?.id as string;
+  const { machineId } = await approveDeviceJoin(deps(), f.owner.id, f.org.id, requestId);
+  const machineOf = async (id: string) =>
+    (await f.db.select().from(schema.agents).where(eq(schema.agents.id, id)))[0]?.machineId;
+  expect(await machineOf(f.agent.id)).toBe(machineId);
+  expect(await machineOf(kept?.id as string)).toBe(busy?.id);
+  expect(await machineOf(theirs?.id as string)).toBeNull();
+  const [audit] = await f.db.select().from(schema.auditLog).where(eq(schema.auditLog.action, "machine.connected"));
+  expect(audit?.details).toMatchObject({ agents: [f.agent.id] });
+
+  // Where workspaces have their own computer (Orbit Cloud), a brought one is a target, never an agent's home.
+  setWorkspaceComputers(true);
+  await f.db.update(schema.agents).set({ machineId: null }).where(eq(schema.agents.id, f.agent.id));
+  const again = await createConnectLink({ db: f.db }, PUBLIC_URL, f.owner.id, f.org.id, "computer");
+  await startLinkedDeviceCode(deps(), again.code, { ...BUILD_BOX, hostname: "second-box" }, fromAddress);
+  const againId = (await connectLinkState({ db: f.db }, f.owner.id, f.org.id, again.id)).request?.id as string;
+  await approveDeviceJoin(deps(), f.owner.id, f.org.id, againId);
+  expect(await machineOf(f.agent.id)).toBeNull();
+});
+
+test("once a computer joins, its older asks from other links end: no Let it join is left for it", async () => {
+  f = await setup();
+  const first = await createConnectLink({ db: f.db }, PUBLIC_URL, f.owner.id, f.org.id, "computer");
+  const older = await startLinkedDeviceCode(deps(), first.code, BUILD_BOX, fromAddress);
+  const second = await createConnectLink({ db: f.db }, PUBLIC_URL, f.owner.id, f.org.id, "computer");
+  await startLinkedDeviceCode(deps(), second.code, BUILD_BOX, fromAddress);
+  const other = await createConnectLink({ db: f.db }, PUBLIC_URL, f.owner.id, f.org.id, "computer");
+  await startLinkedDeviceCode(deps(), other.code, { ...BUILD_BOX, hostname: "other-box" }, fromAddress);
+  const requestOf = async (id: string) =>
+    (await connectLinkState({ db: f.db }, f.owner.id, f.org.id, id)).request?.id as string;
+  const otherId = await requestOf(other.id);
+  await approveDeviceJoin(deps(), f.owner.id, f.org.id, await requestOf(second.id));
+  expect(await connectLinkState({ db: f.db }, f.owner.id, f.org.id, first.id)).toEqual({ status: "expired" });
+  expect(await pollDeviceToken(deps(), older.deviceCode)).toEqual({ ok: false, error: "expired_token" });
+  // Another computer's ask stays.
+  expect((await listDevices(f.db, f.org.id, f.owner.id)).requests.map((r) => r.id)).toEqual([otherId]);
+  expect((await joinNotices()).filter((n) => n.doneAt === null).map((n) => n.source)).toMatchObject([
+    { requestId: otherId },
+  ]);
 });
 
 test("a link's info for the desktop app: the workspace and its maker while it waits; nothing once used or expired", async () => {

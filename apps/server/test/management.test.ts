@@ -29,8 +29,8 @@ test("management API: settings, overview, people, invitations, credentials, agen
   await t.drain();
 
   const overview = (await (await api("/overview")).json()) as Record<string, number>;
-  // Deimos and the workspace's right hand, which the sidebar lists under this count too.
-  expect(overview).toMatchObject({ people: 1, agents: 2, approvalsWaitingForMe: 0 });
+  // Deimos alone: the right hand is each person's navigator, not one of the crew, so the bar and Crew say the same.
+  expect(overview).toMatchObject({ people: 1, agents: 1, approvalsWaitingForMe: 0 });
   // A percentage of the budgets (dev has US$ 50), never money.
   expect(overview.budgetUsedPercent).toBe(0);
   expect(overview).not.toHaveProperty("myAgentsSpendUsd");
@@ -181,6 +181,30 @@ test("POST an agent with Create agents alone: her own, never someone else's or n
   const res = await make(user.id);
   expect(res.status).toBe(201);
   expect(await res.json()).toMatchObject({ handle: "vega", ownerUserId: user.id });
+});
+
+test("an agent's look keeps the Orbi picked in the editor, its color, eyes and accessory; a world clears it; never Kepler", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, agentId } = await seedOrg(owner);
+  const api = (path: string, init?: Parameters<typeof owner>[1]) =>
+    owner(`/api/app/organizations/${orgId}${path}`, init);
+  const look = async () =>
+    ((await (await api(`/agents/${agentId}`)).json()) as { appearance: Record<string, unknown> | null }).appearance;
+  const set = (appearance: Record<string, unknown>) =>
+    api(`/agents/${agentId}`, { method: "PATCH", json: { appearance } });
+  // The editor's Orbi row, with a custom color, its eyes and what it wears.
+  expect((await set({ color: "#3a7bd5", eyes: "happy", accessory: "halo", orbi: "orb-12" })).status).toBe(200);
+  expect(await look()).toMatchObject({ color: "#3a7bd5", eyes: "happy", accessory: "halo", orbi: "orb-12" });
+  expect((await set({ color: "rose", eyes: "sleepy", accessory: "armilla", orbi: "nova" })).status).toBe(200);
+  expect(await look()).toMatchObject({ color: "rose", eyes: "sleepy", accessory: "armilla", orbi: "nova" });
+  // Picking a world sends the look without an Orbi: the world picks the body again.
+  expect((await set({ color: "rose", eyes: "sleepy", accessory: "armilla", world: "ring" })).status).toBe(200);
+  const worldLook = await look();
+  expect(worldLook).toMatchObject({ world: "ring" });
+  expect(worldLook?.orbi).toBeUndefined();
+  // Kepler's painting is the navigator's alone.
+  expect((await set({ color: "teal", eyes: "round", accessory: "none", orbi: "kepler" })).status).toBe(400);
 });
 
 test("channel members API: add an agent with autoReply off, turn it on, roster shows it", async () => {

@@ -27,6 +27,14 @@ import { HelpLink } from "@/components/HelpLink";
 import { ErrorState, LoadingCards, LoadingList } from "@/components/Loading";
 import { useOrg } from "@/components/org-context";
 import { WikiGraphView } from "@/components/WikiGraph";
+import {
+  HandbookAskView,
+  HandbookBrief,
+  HandbookCapture,
+  MyNotesView,
+  NoteDialog,
+} from "@/components/wiki/HandbookBrain";
+import { KeplerHandbookButton } from "@/components/wiki/KeplerHandbook";
 import { ObsidianMark } from "@/components/wiki/ObsidianMark";
 import { WikiAudienceDialog } from "@/components/wiki/WikiAudience";
 import { WikiBulkAgentsDialog, WikiBulkDeleteDialog, WikiTrash } from "@/components/wiki/WikiBulk";
@@ -65,20 +73,23 @@ export function starterPages(t: TFunction) {
 const isFresh = (p: WikiPageSummary) =>
   isImportedPage(p.sourceType) && (p.version ?? 1) === 1 && Date.now() - Date.parse(p.updatedAt) < 86_400_000;
 
-type View = "home" | "graph" | "trash";
+/** "ask" and "notes" are the Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09). */
+export type WikiView = "home" | "graph" | "trash" | "ask" | "notes";
+type View = WikiView;
 
 /**
  * The org wiki: pages on the left
  * (pinned, folders, tags, Obsidian import); the home, a page or the graph in
  * the middle. A vault dropped anywhere opens the import.
  */
-export function WikiPage({ slug, newTitle }: { slug?: string; newTitle?: string }) {
+export function WikiPage({ slug, newTitle, initialView }: { slug?: string; newTitle?: string; initialView?: View }) {
   const { t } = useTranslation();
   const { org } = useOrg();
   const navigate = useNavigate();
   const tree = useWikiTree(org.id);
   const pages = tree.data ?? [];
-  const [view, setView] = useState<View>("home");
+  const [view, setView] = useState<View>(initialView ?? "home");
+  const [noteId, setNoteId] = useState<string | null>(null);
   const [writing, setWriting] = useState<{ title: string; folder: string } | null>(null);
   const [importing, setImporting] = useState<{ files?: Promise<VaultFile[]> } | null>(null);
   const [navOpen, setNavOpen] = useState(false);
@@ -141,6 +152,8 @@ export function WikiPage({ slug, newTitle }: { slug?: string; newTitle?: string 
     );
   else if (view === "graph") center = <WikiGraphView onOpen={() => setView("home")} />;
   else if (view === "trash") center = <WikiTrash />;
+  else if (view === "ask") center = <HandbookAskView onOpenNote={setNoteId} />;
+  else if (view === "notes") center = <MyNotesView onOpenNote={setNoteId} />;
   else if (slug) center = <WikiReader key={slug} slug={slug} pages={pages} onCreate={startNew} onTag={setTag} />;
   else if (tree.isLoading) center = <LoadingCards count={4} />;
   else if (pages.length === 0)
@@ -153,6 +166,7 @@ export function WikiPage({ slug, newTitle }: { slug?: string; newTitle?: string 
         onImport={() => setImporting({})}
         onGraph={() => setView("graph")}
         onNav={() => setNavOpen(true)}
+        onOpenNote={setNoteId}
       />
     );
 
@@ -175,6 +189,12 @@ export function WikiPage({ slug, newTitle }: { slug?: string; newTitle?: string 
           setView("graph");
           setWriting(null);
           setNavOpen(false);
+        }}
+        onPick={(next) => {
+          setView(next);
+          setWriting(null);
+          setNavOpen(false);
+          if (slug) void navigate({ to: "/org/$orgId/wiki", params: { orgId: org.id } });
         }}
         onTrash={() => {
           setView("trash");
@@ -205,6 +225,7 @@ export function WikiPage({ slug, newTitle }: { slug?: string; newTitle?: string 
       </div>
       {drop.over && <VaultDropOverlay />}
       {importing && <WikiImportDialog files={importing.files} onClose={() => setImporting(null)} />}
+      <NoteDialog noteId={noteId} onClose={() => setNoteId(null)} />
     </div>
   );
 }
@@ -221,6 +242,7 @@ function WikiNav({
   onTag,
   onHome,
   onGraph,
+  onPick,
   onTrash,
   onNew,
   onImport,
@@ -236,6 +258,7 @@ function WikiNav({
   onTag: (tag: string | null) => void;
   onHome: () => void;
   onGraph: () => void;
+  onPick: (view: "ask" | "notes") => void;
   onTrash: () => void;
   onNew: () => void;
   onImport: () => void;
@@ -470,6 +493,24 @@ function WikiNav({
           <span className="wiki-row__t">{t("wiki.graph")}</span>
           <span className="wiki-row__n ac-num">{pages.length}</span>
         </button>
+        <button
+          type="button"
+          className="wiki-row"
+          aria-current={view === "ask" ? "page" : undefined}
+          onClick={() => onPick("ask")}
+        >
+          <Icon name="sparkle" size={14} />
+          <span className="wiki-row__t">{t("secondBrain.nav.ask")}</span>
+        </button>
+        <button
+          type="button"
+          className="wiki-row"
+          aria-current={view === "notes" ? "page" : undefined}
+          onClick={() => onPick("notes")}
+        >
+          <Icon name="note" size={14} />
+          <span className="wiki-row__t">{t("secondBrain.nav.notes")}</span>
+        </button>
         {writes && (
           <button
             type="button"
@@ -617,6 +658,7 @@ function HomeHead({
           </Button>
           {can(org, "edit_wiki") && !empty && (
             <>
+              <KeplerHandbookButton />
               <Button icon="upload" onClick={onImport}>
                 {t("wiki.import.short")}
               </Button>
@@ -639,12 +681,14 @@ function WikiHome({
   onImport,
   onGraph,
   onNav,
+  onOpenNote,
 }: {
   pages: WikiPageSummary[];
   onNew: () => void;
   onImport: () => void;
   onGraph: () => void;
   onNav: () => void;
+  onOpenNote: (id: string) => void;
 }) {
   const { t, i18n } = useTranslation();
   const { org } = useOrg();
@@ -661,6 +705,10 @@ function WikiHome({
   return (
     <div className="wiki-home">
       <HomeHead onNew={onNew} onImport={onImport} onNav={onNav} />
+      <div className="brain__home">
+        <HandbookCapture />
+        <HandbookBrief onOpenNote={onOpenNote} />
+      </div>
       <div className="ac-groups">
         <section className="wiki-home__sec" aria-label={t("wiki.recent")}>
           <GroupHeading title={t("wiki.recent")} />
@@ -807,6 +855,7 @@ function WikiEmpty({ onNew, onImport, onNav }: { onNew: () => void; onImport: ()
         actions={
           edits && (
             <div className="wiki-empty__acts">
+              <KeplerHandbookButton />
               <Button
                 variant="primary"
                 loading={busy}

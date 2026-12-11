@@ -288,9 +288,15 @@ export function wikiRowCap(base: WikiLevel, row: WikiLevel | undefined): WikiLev
 
 type Imported = Pick<WikiPageSummary, "sourceType" | "sourceName" | "importId">;
 
-const IMPORT_SOURCES: readonly string[] = ["obsidian", "github", "files"] satisfies WikiImportSource[];
+const IMPORT_SOURCES: readonly string[] = [
+  "obsidian",
+  "github",
+  "files",
+  "notion",
+  "google_docs",
+] satisfies WikiImportSource[];
 
-/** Whether a page came from an import (a vault, a GitHub link, Markdown files), by its `sourceType`. */
+/** Whether a page came from an import (a vault, a GitHub link, Markdown files, a Notion or Google Docs export), by its `sourceType`. */
 export const isImportedPage = (sourceType: string | null | undefined): sourceType is WikiImportSource =>
   IMPORT_SOURCES.includes(sourceType ?? "");
 

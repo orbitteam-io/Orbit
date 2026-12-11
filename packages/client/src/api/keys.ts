@@ -316,6 +316,15 @@ export const keys = {
   /** Boards and widgets (ADR 0135): everything below (prefix); `dashboard.*` events refresh it. */
   dashboards: (orgId: string) => ["org", orgId, "dashboards"] as const,
   dashboardList: (orgId: string) => ["org", orgId, "dashboards", "list"] as const,
+  /** The Second Brain (ADR 0310): everything under it is read again on `brain.changed`. */
+  brain: (orgId: string) => ["org", orgId, "brain"] as const,
+  brainNotes: (orgId: string, query: object) => ["org", orgId, "brain", "notes", query] as const,
+  brainNote: (orgId: string, noteId: string) => ["org", orgId, "brain", "note", noteId] as const,
+  brainTopics: (orgId: string) => ["org", orgId, "brain", "topics"] as const,
+  brainTopic: (orgId: string, topicId: string) => ["org", orgId, "brain", "topic", topicId] as const,
+  brainGraph: (orgId: string) => ["org", orgId, "brain", "graph"] as const,
+  brainBrief: (orgId: string, period: string) => ["org", orgId, "brain", "brief", period] as const,
+  brainImports: (orgId: string) => ["org", orgId, "brain", "imports"] as const,
   dashboard: (orgId: string, dashboardId: string) => ["org", orgId, "dashboards", "one", dashboardId] as const,
   /** My home board ("My Home", the Home mural). */
   dashboardHome: (orgId: string) => ["org", orgId, "dashboards", "home"] as const,

@@ -219,6 +219,7 @@ export function liveRoutes(deps: AppDeps) {
             title: z.string().trim().min(1).max(200),
             channelId: z.uuid().nullable().optional(),
             threadId: z.uuid().nullable().optional(),
+            folderId: z.uuid().nullable().optional().openapi({ description: "A Drive folder to put it in." }),
           }),
         ),
       },
@@ -233,6 +234,7 @@ export function liveRoutes(deps: AppDeps) {
         title: input.title,
         channelId: input.channelId ?? null,
         threadId: input.threadId ?? null,
+        folderId: input.folderId ?? null,
       });
       return c.json(await withFacts(userId, orgId, created), 201);
     },

@@ -1,5 +1,6 @@
 import type { AppLocale } from "@cyryx-orbit/i18n/locale";
 import type { PlanModel } from "@cyryx-orbit/providers/plans";
+import type { BrainApi } from "../brain/api";
 import type { CodeApi } from "../code/api";
 import type { DashboardsApi } from "../dashboards/api";
 import type { ChatPrefs } from "../lib/chat-look";
@@ -625,7 +626,8 @@ export interface ApiClient {
      * `whatsapp.key_shape` or `whatsapp.key_refused` (400), `surface.off` (404), `whatsapp.key_in_use`,
      * `whatsapp.unreachable`, `surface.taken` or `surface.no_assistant` (409), `rate_limited` (429).
      */
-    linkWhatsApp(orgId: string, apiKey: string): Promise<WhatsAppLink>;
+    /** `agentId`: who answers in that chat; the right hand when absent (ADR 0281 addendum). */
+    linkWhatsApp(orgId: string, apiKey: string, agentId?: string | null): Promise<WhatsAppLink>;
     /** "Not you? Unlink it" from the "linked" email: no session needed. `surface.undo_gone` (404), `rate_limited` (429). */
     undo(token: string): Promise<{ unlinked: boolean; surface: string; display: string | null }>;
     /**
@@ -895,6 +897,12 @@ export interface ApiClient {
     remove(orgId: string, groupId: string): Promise<AgentGroup[]>;
     /** Into a group at `index` among its agents (the end without one), or out of any (`groupId` null). */
     move(orgId: string, agentId: string, input: { groupId: string | null; index?: number }): Promise<AgentGroup[]>;
+    /** Its supervisor, kept on it: every other agent of it reports to that one (null clears). */
+    setSupervisor(
+      orgId: string,
+      groupId: string,
+      supervisorAgentId: string | null,
+    ): Promise<{ groups: AgentGroup[]; previous: AgentLineChange[]; previousSupervisorId: string | null }>;
   };
   agents: {
     list(orgId: string): Promise<Agent[]>;
@@ -1864,6 +1872,8 @@ export interface ApiClient {
   };
   /** Boards and widgets (ADR 0135). */
   dashboards: DashboardsApi;
+  /** The Second Brain (ADR 0310). */
+  brain: BrainApi;
   /** Spreadsheets, presentations and canvases edited together (ADR 0196), their pictures and Office previews. */
   live: LiveApi;
   /** Code sessions (ADR 0215): a request in its own worktree on an agent's computer, with its conversation. */

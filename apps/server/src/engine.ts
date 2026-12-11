@@ -26,6 +26,7 @@ import {
   CodexBrain,
   type ContextDeps,
   CursorBrain,
+  captureNote,
   composioConnectorsOf,
   connectOverHttp,
   connectorMediaLinks,
@@ -395,6 +396,8 @@ export function buildEngine(o: EngineOptions) {
     errors: o.errors,
     keyWrappers,
   });
+  // Memory learns on a plan sign-in when the summary model has no key (ADR 0120 addendum of 2026-12-09).
+  context.plans = machineHub;
   // Live files (ADR 0196): the documents this process hosts, for people's sockets and for agents' tools, which may run
   // in any process. A change crosses processes through the database and pub/sub, so it names this one (`replicaId`).
   const liveDeps: LiveDeps = {
@@ -497,7 +500,19 @@ export function buildEngine(o: EngineOptions) {
     vault,
   });
   // The person's own Chrome through Orbit's extension (ADR 0277): the tabs they shared, for the requests they typed.
-  const chromeHub = createChromeHub({ db });
+  // A page kept from the person's browser goes to their Second Brain (ADR 0310 §2).
+  const chromeHub = createChromeHub({
+    db,
+    keep: async (who, page) => {
+      await captureNote({ db, pubsub: adapters.pubsub }, who.userId, who.orgId, {
+        via: "extension",
+        kind: "link",
+        url: page.url,
+        title: page.title,
+        body: page.note,
+      });
+    },
+  });
   // The workspace's cap of live background works (ADR 0121 §7).
   setWorkOrgCap(config.AGENT_WORK_MAX_PER_ORG);
   const tools = createToolGateway({

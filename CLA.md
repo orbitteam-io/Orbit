@@ -1,10 +1,13 @@
 # Orbit Contributor License Agreement
 
-Version 2.0
+Version 2.1
+
+Agreements accepted under earlier versions carry over to this one.
 
 Thank you for contributing to Orbit. This agreement is between you and Cyryx Labs LLC
-("Cyryx Labs"), which maintains Orbit. It lets Cyryx Labs distribute your contribution under any terms it
-chooses, proprietary and commercial ones included, while you keep the copyright in your work. It is based on the Apache Software Foundation's Individual Contributor
+("Cyryx Labs"), which maintains Orbit. It lets Cyryx Labs distribute your contribution under the
+project's public license (the PolyForm Noncommercial License) and also under other terms, commercial ones included, while you keep
+the copyright in your work. It is based on the Apache Software Foundation's Individual Contributor
 License Agreement.
 
 You accept it by signing it in writing with Cyryx Labs (contact@orbitteam.io). Once you
@@ -33,8 +36,9 @@ not a Contribution.
 You grant Cyryx Labs, its successors and assigns, and the recipients of software Cyryx Labs distributes, a
 perpetual, worldwide, non-exclusive, no-charge, royalty-free and irrevocable license to reproduce,
 prepare derivative works of, publicly display, publicly perform, distribute and sublicense Your
-Contributions and such derivative works, under any license terms Cyryx Labs chooses, including
-proprietary and commercial licenses.
+Contributions and such derivative works, under any license terms Cyryx Labs chooses, including the
+PolyForm Noncommercial License, open source licenses and proprietary or commercial
+licenses.
 
 ## 3. Patent license
 

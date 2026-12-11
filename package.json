@@ -17,6 +17,7 @@
     "format": "biome check --write .",
     "check:boundaries": "bun scripts/check-boundaries.ts",
     "check:licenses": "bun scripts/check-licenses.ts",
+    "check:cycles": "bun scripts/check-cycles.ts",
     "check:migrations": "bun scripts/check-migrations.ts",
     "check:geometry": "bun scripts/geometry/check.ts",
     "check:shifts": "bun scripts/geometry/shifts.ts",
@@ -62,5 +63,5 @@
     "expo-router@58.0.23": "patches/expo-router@58.0.23.patch"
   },
   "packageManager": "bun@1.4.4",
-  "license": "UNLICENSED"
+  "license": "PolyForm-Noncommercial-1.0.0"
 }

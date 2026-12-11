@@ -46,7 +46,11 @@ export function FlybyRow({ agentId }: { agentId: string }) {
   if (!flyby.data) return null;
   const count = goals.data?.length ?? 0;
   const sub = [
-    flyby.data.on ? t(`agentPage.missions.cadence.${flyby.data.cadence}`) : t("mobile.flybys.off"),
+    flyby.data.on
+      ? t(`agentPage.missions.cadence.${flyby.data.cadence}`)
+      : flyby.data.pausedReason
+        ? pausedLine(t, flyby.data.pausedReason)
+        : t("mobile.flybys.off"),
     t("mobile.flybys.goals", { count }),
   ].join(" · ");
   return (
@@ -55,6 +59,13 @@ export function FlybyRow({ agentId }: { agentId: string }) {
     </GroupedList>
   );
 }
+
+/** A fly-by Orbit paused (a plan at its limit, failures in a row): why it waits, never "Off", a person's word. */
+const pausedLine = (t: TFunction, reason: string) =>
+  t("agentPage.missions.paused", { reason: t(`routines.pausedReason.${reason}`, { defaultValue: "" }) }).replace(
+    /:\s*$/,
+    "",
+  );
 
 const goalSub = (t: TFunction, locale: string, g: AgentGoal) =>
   [
@@ -207,7 +218,9 @@ export function FlybysScreen({ agentId }: { agentId: string }) {
               cap: f.cap,
               hours: t(`agentPage.missions.hours.${f.cadence}`),
             })
-          : t("agentPage.missions.off", { name })}
+          : f.pausedReason
+            ? pausedLine(t, f.pausedReason)
+            : t("agentPage.missions.off", { name })}
       </GroupedFooter>
       {next || f.passes.length > 0 ? (
         <>

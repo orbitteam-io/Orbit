@@ -53,6 +53,8 @@ export interface LiveAgent {
     accessory?: string;
     /** Its world (see AGENT_WORLDS); without it, its color's. */
     world?: string;
+    /** The painted Orbi it wears (ADR 0280 addendum of 2026-12-08). */
+    orbi?: string;
     state: "idle" | "thinking" | "writing" | "waiting" | "sleeping";
     expression?: Pose["expression"];
     seed: number;
@@ -62,6 +64,20 @@ export interface LiveAgent {
     moodKey?: string;
     /** Stands in its tile: its own pixel sky fills the box and the agent stands inside it. */
     framed?: boolean;
+    /** Kepler, the right hand: its own painting, which no other agent wears. */
+    navigator?: boolean;
+  };
+}
+
+/** What a painting reads of a live look: everything that makes the agent its own. */
+function paintedLook(look: ReturnType<LiveAgent["look"]>) {
+  return {
+    color: typeof look.color === "string" ? look.color : undefined,
+    world: look.world,
+    orbi: look.orbi,
+    eyes: typeof look.eyes === "string" ? look.eyes : undefined,
+    accessory: look.accessory,
+    navigator: look.navigator,
   };
 }
 
@@ -339,14 +355,7 @@ function poseFor(agent: LiveAgent, t: number, gazing: boolean, still: boolean): 
   const a = agent.look();
   const m = momentOf(agent, a.state);
   const now = clock() / 1000;
-  const pose = contextPose(
-    m,
-    now - m.at,
-    t,
-    a.seed,
-    still,
-    orbiWayOf(typeof a.color === "string" ? a.color : undefined),
-  );
+  const pose = contextPose(m, now - m.at, t, a.seed, still, orbiWayOf(paintedLook(a)));
   if (a.expression) pose.expression = a.expression;
   if (still || a.state !== "idle") return pose;
   // Just finished: glad for a moment while the sparks fly.
@@ -425,7 +434,7 @@ export function drawLive(agent: LiveAgent, t: number) {
     y,
     s,
     {
-      color: typeof look.color === "string" ? look.color : undefined,
+      ...paintedLook(look),
       pose,
       sleeping: look.state === "sleeping",
       working: look.state === "thinking" || look.state === "writing",
@@ -521,8 +530,9 @@ function drawFramed(
   ctx.clearRect(0, 0, s, s);
   const look = agent.look();
   const color = typeof look.color === "string" ? look.color : undefined;
+  const painted = paintedLook(look);
   const { pose, hop } = livePose(agent, t, still);
-  if (paintedReady(color) || paintedPending(color)) {
+  if (paintedReady(painted) || paintedPending(painted)) {
     // A painted Orbi's tile is a smooth night in its own light (the pixel sky belongs to the drawn planet), and the
     // painting fills it, with no accessory or satellite.
     paintedTile(ctx, s, color);
@@ -530,7 +540,7 @@ function drawFramed(
     const x = (s - inner) / 2;
     const y = (s - inner) / 2;
     drawPainted(ctx, x, y - hop * inner, inner, {
-      color,
+      ...painted,
       pose,
       sleeping: look.state === "sleeping",
       working: look.state === "thinking" || look.state === "writing",
@@ -597,16 +607,16 @@ export type AgentMotion = "full" | "rest" | "still";
 
 /**
  * How an agent moves now. Busy (at work, waiting on someone, making a face, following the gaze, under the pointer):
- * the full rate; at rest or asleep: rest's rate, so it stays alive (breath, glances, blinks). With no input for a
- * while (`idle`) only an agent at work moves: one waiting on someone who isn't there would move for hours. Never with
- * reduced motion, nor with nobody looking.
+ * the full rate; at rest or asleep: rest's rate, so it stays alive (breath, glances, blinks, its faces). With no
+ * input for a while (`idle`) an agent at work keeps the full rate and every other one rest's, so an Orbi on screen is
+ * never frozen (owner 2026-12-08, ADR 0280). Never with reduced motion, nor with nobody looking.
  */
 export function agentMotion(
   state: ReturnType<LiveAgent["look"]>["state"],
   on: { sight: Sight; reduced: boolean; reacting: boolean; gazing: boolean; hovered: boolean },
 ): AgentMotion {
   if (on.reduced) return "still";
-  if (on.sight === "idle") return state === "thinking" || state === "writing" ? "full" : "still";
+  if (on.sight === "idle") return state === "thinking" || state === "writing" ? "full" : "rest";
   if (on.sight !== "present") return "still";
   if ((state !== "idle" && state !== "sleeping") || on.reacting || on.gazing || on.hovered) return "full";
   return "rest";

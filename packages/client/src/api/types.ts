@@ -422,7 +422,7 @@ export interface Instance {
   minApi: number;
   /** The server's own address (`PUBLIC_URL`), the only one its realtime accepts. */
   url: string;
-  /** The server's `SOURCE_URL`: no longer shown since ADR 0274, kept for older apps (absent: an older server). */
+  /** Where to get the server's source code (ADR 0313; absent: an older server). */
   sourceUrl?: string;
   signIn: { email: boolean; google: boolean; github: boolean; apple: boolean };
   signup: "open" | "invite";
@@ -501,12 +501,19 @@ export interface WhatsAppLink {
   lastSeenAt: string | null;
   /** A PIN confirms actions asked from WhatsApp (ADR 0226). */
   pinSet: boolean;
+  /** Who answers in that chat: null for the workspace's right hand, else the agent it was made for (2026-12-09). */
+  agent: { id: string; name: string; handle: string } | null;
 }
 
 /** `GET /me/whatsapp`: `on` false where the server doesn't carry WhatsApp's agents. */
 export interface WhatsAppStatus {
   on: boolean;
+  /** The first of `links`: the right hand's chat when there is one. */
   link: WhatsAppLink | null;
+  /** Every chat of mine, the right hand's first, then each agent's. */
+  links: WhatsAppLink[];
+  /** How many chats WhatsApp allows. */
+  max: number;
 }
 
 /** A code to type on the surface, 10 minutes, once. */
@@ -1320,6 +1327,8 @@ export interface AgentGroup {
   leadUserId?: string | null;
   /** Who covers for the lead. */
   backupUserId?: string | null;
+  /** The supervisor a person picked for it (ADR 0148 addendum of 2026-12-09); null or absent: none kept. */
+  supervisorAgentId?: string | null;
 }
 
 /** What a setor's look and people may change to; null clears a person. */
@@ -1397,6 +1406,8 @@ export interface AgentBrainLine {
   speed?: "fast";
   /** An API brain on Automático: the maker its models come from, whose logo shows beside it. */
   maker?: string;
+  /** The effort it was set to (`low`…`max`, `auto`); absent: its brain's default, or an older server. */
+  effort?: string;
 }
 
 /** `appearance` as stored: the UI only draws known values. */
@@ -3598,7 +3609,7 @@ export interface RunAccountSwitch {
   /** The last one it moved to. */
   to: RunAccount;
   /** Its plan's limit, the pause line (99%) of long work, the paid extra usage `from` would go into, or `from` busy with all the runs it takes at once. */
-  cause: "limit" | "line" | "extra" | "busy";
+  cause: "limit" | "line" | "extra" | "busy" | "balance";
 }
 
 export interface RunStep {
@@ -5138,6 +5149,8 @@ export interface Routine {
   ownActions?: string[];
   /** A coded reason (`RoutinePausedReason`); anything else is shown as a plain pause. */
   pausedReason: string | null;
+  /** The navigator's weekly check (a team card made it): named beside its Team week card. Absent from older servers. */
+  weeklyCheck?: true;
   failuresInRow: number;
   state: RoutineState;
   /** Its run waits for this computer since `since` (state `waiting_computer`). */
@@ -6438,7 +6451,7 @@ export interface WikiImportNote {
 }
 
 /** Where an import's notes came from: an Obsidian vault, a GitHub link, or Markdown files. */
-export type WikiImportSource = "obsidian" | "github" | "files";
+export type WikiImportSource = "obsidian" | "github" | "files" | "notion" | "google_docs";
 
 export interface WikiImportInput {
   source: { type: WikiImportSource; name: string };

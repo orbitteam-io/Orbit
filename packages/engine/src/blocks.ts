@@ -293,6 +293,7 @@ async function replyAsPerson(
   text: string,
   meta: Record<string, unknown>,
   clientId?: string | null,
+  origin?: "surface",
 ): Promise<MessageView> {
   if (!a.channelId) throw new NotFoundError("Not in a conversation");
   const [where] = await deps.db
@@ -302,7 +303,13 @@ async function replyAsPerson(
     .where(and(eq(channels.id, a.channelId), eq(channels.orgId, orgId)));
   // Other agents may be in the channel: the answer goes to the one that asked.
   const body = where?.handle && where.kind !== "dm" ? `@${where.handle} ${text}` : text;
-  return postPersonMessage(deps, userId, orgId, a.channelId, { body, threadId: a.threadId, clientId, meta });
+  return postPersonMessage(deps, userId, orgId, a.channelId, {
+    body,
+    threadId: a.threadId,
+    clientId,
+    meta,
+    ...(origin ? { origin } : {}),
+  });
 }
 
 /**
@@ -409,7 +416,13 @@ export async function answerChoices(
   userId: string,
   orgId: string,
   artifactId: string,
-  input: { picks: number[]; others?: (string | null)[] | null; clientId?: string | null },
+  input: {
+    picks: number[];
+    others?: (string | null)[] | null;
+    clientId?: string | null;
+    /** Picked outside the app (an outside chat, ADR 0187): the reply says where it came from, as typed words do. */
+    from?: { origin: "surface"; meta: Record<string, unknown> };
+  },
 ): Promise<{ choices: ChoicesView; message: MessageView }> {
   const a = await getArtifact(deps, { type: "person", userId }, orgId, artifactId);
   if (a.kind !== "choices" || a.content.kind !== "choices" || !a.channelId)
@@ -441,6 +454,7 @@ export async function answerChoices(
     a,
     choiceReplyText(questions, picks, others),
     {
+      ...input.from?.meta,
       choiceReply: {
         id: a.id,
         title: a.title,
@@ -449,6 +463,7 @@ export async function answerChoices(
       },
     },
     input.clientId,
+    input.from?.origin,
   ).catch(async (error: unknown) => {
     // Not sent: the card stays open for another try.
     await deps.db.delete(choiceAnswers).where(eq(choiceAnswers.artifactId, artifactId));

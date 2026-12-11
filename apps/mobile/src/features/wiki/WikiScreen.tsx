@@ -12,6 +12,7 @@ import {
 } from "@cyryx-orbit/client";
 import { capitalize, relativeTime } from "@cyryx-orbit/client/lib/format";
 import { can } from "@cyryx-orbit/client/lib/permissions";
+import { assistantName } from "@cyryx-orbit/client/lib/right-hand";
 import { titleOfSlug, toggleTask, wikiImportOf } from "@cyryx-orbit/client/lib/wiki";
 import { type DiffLine, diffLines } from "@cyryx-orbit/ui/diff";
 import { useQueryClient } from "@tanstack/react-query";
@@ -368,6 +369,36 @@ export function WikiScreen({ folder = "" }: { folder?: string }) {
         )
       ) : home ? (
         <Animated.View key="home" {...fade}>
+          {/* The Handbook as the team's second brain (ADR 0310, addendum of 2026-12-09): build it with Kepler (who
+              writes it), ask it, and my own notes. */}
+          {writes ? (
+            <ListRow
+              leading={<Tile icon="agent" size={ROW_TILE} />}
+              title={t("secondBrain.kepler.cta", { assistant: assistantName(dir.agents) })}
+              sub={t("secondBrain.kepler.ctaHint", { assistant: assistantName(dir.agents) })}
+              subLines={2}
+              chevron
+              onPress={() => router.push("/wiki-kepler")}
+            />
+          ) : null}
+          <ListRow
+            divider={writes}
+            leading={<Tile icon="sparkle" size={ROW_TILE} />}
+            title={t("secondBrain.ask.label")}
+            sub={t("secondBrain.ask.hint")}
+            subLines={2}
+            chevron
+            onPress={() => router.push({ pathname: "/wiki-brain", params: { tab: "ask" } })}
+          />
+          <ListRow
+            divider
+            leading={<Tile icon="note" size={ROW_TILE} />}
+            title={t("secondBrain.notes.title")}
+            sub={t("secondBrain.notes.subtitle")}
+            subLines={2}
+            chevron
+            onPress={() => router.push({ pathname: "/wiki-brain", params: { tab: "notes" } })}
+          />
           {hasMap && map && sky && star ? (
             <>
               <SectionHeader

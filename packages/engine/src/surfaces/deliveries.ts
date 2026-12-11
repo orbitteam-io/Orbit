@@ -28,8 +28,11 @@ import { getMembership } from "../organizations";
 import { enqueue } from "../outbox";
 import { personLocale } from "../requester";
 import { RIGHT_HAND } from "../right-hand";
-import { keplerFor, postFromKepler } from "../right-hand-proactive";
-import { anySurfaceOn, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
+import { postFromKepler } from "../right-hand-proactive";
+import { surfaceAgentFor } from "./agent";
+import { openAskOf } from "./answers";
+import { chartPictureBytes, chartsFor } from "./charts";
+import { anySurfaceOn, INSTAGRAM_SURFACE, pushedSurface, SURFACE_PUSH_JOB, surfaceOn } from "./config";
 import { activeLinkById, type SurfaceLinkRow } from "./links";
 import { unreadFor } from "./nudge";
 import { confirmPageLink, prunePageLinks } from "./pages";
@@ -122,9 +125,9 @@ export async function surfaceOfRun(
 }
 
 /**
- * Called by the message's `notifications.message` job: a reply of the right hand to a surface turn, in the linked
- * person's DM with it, becomes a delivery (and its fallback job) instead of an in-app notification. False, with
- * nothing written, for anything else.
+ * Called by the message's `notifications.message` job: a reply of the right hand, or of the agent the link names, to a
+ * surface turn, in the linked person's DM with it, becomes a delivery (and its fallback job) instead of an in-app
+ * notification. False, with nothing written, for anything else.
  */
 export async function queueSurfaceDelivery(db: Database, orgId: string, messageId: string): Promise<boolean> {
   if (!anySurfaceOn()) return false;
@@ -135,6 +138,7 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
       channelId: messages.channelId,
       runId: messages.agentRunId,
       meta: messages.meta,
+      agentId: agents.id,
       builtin: agents.builtin,
       channelKind: channels.kind,
     })
@@ -149,7 +153,7 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
         isNull(messages.deletedAt),
       ),
     );
-  if (!message?.runId || message.builtin !== RIGHT_HAND || message.channelKind !== "dm") return false;
+  if (!message?.runId || message.channelKind !== "dm") return false;
   if (quietForPeople(message.meta) || isMediaAfterReply(message.meta)) return false;
   const turn = await surfaceOfRun(db, orgId, message.runId);
   if (!turn) return false;
@@ -166,6 +170,8 @@ export async function queueSurfaceDelivery(db: Database, orgId: string, messageI
   if (!member) return false;
   const link = await activeLinkById(db, turn.linkId);
   if (!link || link.userId !== turn.userId || link.orgId !== orgId) return false;
+  // Only who answers on that link: the right hand, or the agent the link names (ADR 0281 addendum).
+  if (link.agentId ? message.agentId !== link.agentId : message.builtin !== RIGHT_HAND) return false;
   await db.transaction((tx) =>
     insertReply(tx, { orgId, linkId: link.id, surface: link.surface, message, inReplyTo: turn.messageId }),
   );
@@ -359,7 +365,7 @@ async function viewOf(
   const membership = await getMembership(db, link.userId, row.orgId);
   const message = row.messageId ? await messageOf(db, row.orgId, row.messageId, row.messageCreatedAt) : null;
   const gone = row.kind === "reply" && (!message || message.deletedAt);
-  if (!membership || gone || !(await keplerFor(db, row.orgId, link.userId))) {
+  if (!membership || gone || !(await surfaceAgentFor(db, row.orgId, link.userId, link.agentId))) {
     await close(db, [row.id], "dropped");
     return null;
   }
@@ -382,7 +388,9 @@ async function viewOf(
     }
     return { ...base, ...NO_CONTENT, nudge: counts };
   }
-  return message ? { ...base, ...(await contentOf(db, row.orgId, message, link)) } : { ...base, ...NO_CONTENT };
+  return message
+    ? { ...base, ...(await contentOf(deps, row.orgId, message, link, base.locale)) }
+    : { ...base, ...NO_CONTENT };
 }
 
 /**
@@ -444,7 +452,14 @@ type StoredMessage = NonNullable<Awaited<ReturnType<typeof messageOf>>>;
  * approval's card the person decides opens instead a page of its own, where they decide it with their PIN (ADR 0226):
  * minted each time it is listed, so a delivery listed twice carries two links, each good for one browser.
  */
-async function contentOf(db: Database, orgId: string, m: StoredMessage, link: { id: string; userId: string }) {
+async function contentOf(
+  deps: DeliveryDeps,
+  orgId: string,
+  m: StoredMessage,
+  link: { id: string; userId: string; surface: string },
+  locale: string,
+) {
+  const { db } = deps;
   const { artifacts, artifactVersions, agentQuestions } = schema;
   const ids = fileIdsOf(m.meta);
   const attached = ids.length
@@ -464,10 +479,15 @@ async function contentOf(db: Database, orgId: string, m: StoredMessage, link: { 
         )
         .where(and(eq(artifacts.orgId, orgId), inArray(artifacts.id, ids), isNull(artifacts.deletedAt)))
     : [];
-  const files = ids.flatMap((id) => {
-    const a = attached.find((x) => x.id === id && x.kind === "file");
-    return a ? [{ id: a.id, name: a.name ?? a.title, contentType: a.contentType, size: a.size }] : [];
-  });
+  // Charts the apps draw as cards go as pictures where the surface fetches them from us; on Instagram, as lines.
+  const charts = await chartsFor(m.id, m.body, locale, link.surface !== INSTAGRAM_SURFACE.id);
+  const files = [
+    ...ids.flatMap((id) => {
+      const a = attached.find((x) => x.id === id && x.kind === "file");
+      return a ? [{ id: a.id, name: a.name ?? a.title, contentType: a.contentType, size: a.size }] : [];
+    }),
+    ...charts.files,
+  ];
   const media = mediaOf(m.meta);
   const meta = m.meta;
   const cardKind: CardKind | null = meta.questionId
@@ -488,9 +508,22 @@ async function contentOf(db: Database, orgId: string, m: StoredMessage, link: { 
           .from(agentQuestions)
           .where(and(eq(agentQuestions.orgId, orgId), eq(agentQuestions.id, meta.questionId)))
       : [];
+  // What it asks with a few options goes out numbered, answered with a number instead of a card (`answers.ts`).
+  const ask = await openAskOf(deps, orgId, m, link.userId, locale);
+  if (ask) {
+    return {
+      messageId: m.id,
+      text: ask.line ?? charts.text,
+      files,
+      media: null,
+      card: null,
+      choices: ask.options,
+      nudge: null,
+    };
+  }
   return {
     messageId: m.id,
-    text: m.body,
+    text: charts.text,
     files,
     media: media
       ? media.kind === "gif"
@@ -564,7 +597,23 @@ export async function deliveryFile(deps: DeliveryDeps, deliveryId: string, artif
     );
   const row = found?.row;
   const message = row?.messageId ? await messageOf(deps.db, row.orgId, row.messageId, row.messageCreatedAt) : null;
-  if (!found || !row || !message || message.deletedAt || !fileIdsOf(message.meta).includes(artifactId)) throw gone();
+  if (!found || !row || !message || message.deletedAt) throw gone();
+  if (!fileIdsOf(message.meta).includes(artifactId)) {
+    const chart = await chartPictureBytes(
+      message.id,
+      message.body,
+      await personLocale(deps.db, found.userId),
+      artifactId,
+    );
+    if (!chart) throw gone();
+    return {
+      body: chart,
+      contentType: "image/png",
+      size: chart.byteLength,
+      name: "chart.png",
+      audit: { linkId: row.linkId, userId: found.userId, orgId: row.orgId },
+    };
+  }
   try {
     const file = await artifactFile(deps.artifacts, found.userId, row.orgId, artifactId);
     return {
@@ -578,6 +627,23 @@ export async function deliveryFile(deps: DeliveryDeps, deliveryId: string, artif
     if (error instanceof NotFoundError || error instanceof ForbiddenError) throw gone();
     throw error;
   }
+}
+
+/**
+ * The bytes of one file of a reply a surface the server carries sends (`surface.push`): a chart drawn for it, or the
+ * stored file as the linked person reads it.
+ */
+export async function replyFileBytes(
+  deps: DeliveryDeps & { artifacts: ArtifactDeps },
+  view: { orgId: string; messageId: string | null; locale: string },
+  userId: string,
+  fileId: string,
+): Promise<Uint8Array> {
+  const message = view.messageId ? await messageOf(deps.db, view.orgId, view.messageId, null) : null;
+  const chart = message ? await chartPictureBytes(message.id, message.body, view.locale, fileId) : null;
+  if (chart) return chart;
+  const stored = await artifactFile(deps.artifacts, userId, view.orgId, fileId);
+  return new Uint8Array(stored.body);
 }
 
 /** Deliveries after `SURFACE_DELIVERY_KEEP_MS`, bridge call records after 90 days. Returns the rows deleted. */

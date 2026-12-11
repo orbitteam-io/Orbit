@@ -4,9 +4,9 @@ import { Button } from "@cyryx-orbit/ui";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/auth/context";
-import { AgentAvatar } from "@/components/AgentAvatar";
 import { AuthShell } from "@/components/AuthLayout";
 import { OpenAppButton, useBackToApp } from "@/components/BackToApp";
+import { OrbitHost } from "@/components/launch/OrbitHost";
 import { APP_FRONT_LINK, BROWSER_SIGN_IN_PATH } from "@/lib/desktop";
 
 /**
@@ -97,7 +97,7 @@ export function DesktopSignInPage({
     <AuthShell>
       <div className="auth__form">
         <header className="auth__ask">
-          <AgentAvatar
+          <OrbitHost
             name="Orbit"
             size="lg"
             state={state === "opening" || working ? "writing" : undefined}

@@ -2668,6 +2668,27 @@
       "when": 1796688165375,
       "tag": "0385_instagram_token_secret",
       "breakpoints": true
+    },
+    {
+      "idx": 383,
+      "version": "7",
+      "when": 1796783156797,
+      "tag": "0386_surface_link_agent",
+      "breakpoints": true
+    },
+    {
+      "idx": 384,
+      "version": "7",
+      "when": 1796788348854,
+      "tag": "0391_squad_supervisor",
+      "breakpoints": true
+    },
+    {
+      "idx": 385,
+      "version": "7",
+      "when": 1796792280012,
+      "tag": "0400_second_brain",
+      "breakpoints": true
     }
   ]
 }

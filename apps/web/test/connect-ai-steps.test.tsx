@@ -1290,7 +1290,9 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(payWith(dialog, "Com chave de API").getAttribute("aria-checked")).toBe("true");
     await click(payWith(dialog, "Com um plano"));
     expect(aiSelect(dialog).querySelector(".ac-brand--off")).not.toBeNull();
-    expect(dialog.textContent).toContain("As contas ficam num computador conectado. Conecte um seu primeiro.");
+    expect(dialog.textContent).toContain(
+      "Um plano entra pelo próprio app, que roda num computador onde seus agentes trabalham. Conecte um primeiro, leva cerca de um minuto.",
+    );
     await click(within(dialog).getByRole("button", { name: "Conectar um computador" }));
     await settle(4);
     // In place, over the plan's panel, which signs in there once the computer pairs.

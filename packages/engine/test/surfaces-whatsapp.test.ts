@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   createMemoryRateLimiter,
   WhatsAppAgentError,
@@ -17,6 +17,7 @@ import {
   pushWhatsAppDelivery,
   queueSurfaceDelivery,
   SURFACE_PUSH_JOB,
+  setMySurfacePin,
   setSurface,
   setWhatsAppAgents,
   surfaceGate,
@@ -30,6 +31,15 @@ import { addMember, type Fixture, setup } from "./fixtures";
 const { messages, surfaceLinks, whatsappAgentKeys, surfaceDeliveries, outbox, agentRuns } = schema;
 
 const KEY = "wa_agent_key_0123456789abcdefWXYZ";
+/** More of the person's WhatsApp agents: WhatsApp lets them make five. */
+const MORE_KEYS = [
+  "wa_agent_key_1111111111111111AAAA",
+  "wa_agent_key_2222222222222222BBBB",
+  "wa_agent_key_3333333333333333CCCC",
+  "wa_agent_key_4444444444444444DDDD",
+  "wa_agent_key_5555555555555555EEEE",
+];
+const KEYS = new Set([KEY, ...MORE_KEYS]);
 
 /** WhatsApp's agent API as the tests need it: queued polls, recorded sends and statuses. */
 function fakeWhatsApp() {
@@ -41,7 +51,7 @@ function fakeWhatsApp() {
   let sendFails: WhatsAppAgentError | null = null;
   const api: WhatsAppAgents = {
     async updates(key, input) {
-      if (key !== KEY) throw new WhatsAppAgentError("auth", 401, 190);
+      if (!KEYS.has(key)) throw new WhatsAppAgentError("auth", 401, 190);
       if (refuse) throw refuse;
       offsets.push(input.offset);
       const next = polls.shift();
@@ -165,7 +175,7 @@ test("a key WhatsApp refuses, one of the wrong shape, or WhatsApp off: nothing i
   wa.refuseWith(null);
   setWhatsAppAgents(false);
   expect(await codeOf(linkWhatsApp(deps(), f.owner.id, f.org.id, KEY))).toBe("surface.off");
-  expect(await whatsappStatus(f.db, f.owner.id)).toEqual({ on: false, link: null });
+  expect(await whatsappStatus(f.db, f.owner.id)).toEqual({ on: false, link: null, links: [], max: 5 });
   expect(await f.db.select().from(surfaceLinks)).toHaveLength(0);
 });
 
@@ -317,11 +327,11 @@ test("a reply WhatsApp won't take falls back to the app; a send that may have go
   expect(notes.length).toBeGreaterThan(0);
 });
 
-test("a WhatsApp turn refuses and confirms what any surface turn does, naming WhatsApp", async () => {
+test("a WhatsApp turn refuses a card as any surface turn does, naming WhatsApp", async () => {
   const replied = await askAndReply("On it.");
   const ctx = { db: f.db, orgId: f.org.id, runId: replied.agentRunId ?? "" } as never;
   const gate = await surfaceGate(ctx, { name: "show_block", scope: "chat", sensitive: false } as never, {});
-  expect(gate).toEqual({ refuse: expect.stringContaining("from WhatsApp") });
+  expect(gate).toEqual({ refuse: expect.stringContaining("WhatsApp can't show this card") });
 });
 
 test("a reply's text for WhatsApp: its marks, a question's choices numbered, a card's link to the app", () => {
@@ -348,4 +358,121 @@ test("a reply's text for WhatsApp: its marks, a question's choices numbered, a c
       card: { kind: "question", url: "https://app.example.com/m/1" },
     }),
   ).toBe("Which one?\n\n1. Monday\n2. Friday\n\nAbrir no Orbit: https://app.example.com/m/1");
+});
+
+/** Another agent of the workspace that everyone may talk to. */
+async function anotherAgent(handle: string) {
+  const [agent] = await f.db
+    .insert(schema.agents)
+    .values({ orgId: f.org.id, name: handle[0]?.toUpperCase() + handle.slice(1), handle, model: "claude-sonnet-5-5" })
+    .returning();
+  if (!agent) throw new Error("no agent");
+  return agent;
+}
+
+describe("a WhatsApp chat for each agent (ADR 0281 addendum of 2026-12-09)", () => {
+  test("a key pasted for an agent: its chat beside the right hand's, what the person writes goes to that agent's DM", async () => {
+    await linkWhatsApp(deps(), f.owner.id, f.org.id, KEY);
+    const view = await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[0] ?? "", f.agent.id);
+    expect(view.agent).toEqual({ id: f.agent.id, name: f.agent.name, handle: f.agent.handle });
+    const status = await whatsappStatus(f.db, f.owner.id);
+    // The right hand's chat first, as the one `link` the apps read before agents had chats.
+    expect(status.links.map((l) => l.agent?.handle ?? null)).toEqual([null, f.agent.handle]);
+    expect(status.link?.agent).toBeNull();
+    expect(status.max).toBe(5);
+
+    const [row] = await f.db.select().from(whatsappAgentKeys).where(eq(whatsappAgentKeys.linkId, view.id));
+    if (!row) throw new Error("no key");
+    wa.polls.push({ nextOffset: 101, messages: [inbound({ text: "Deimos, the report?" })], contact: null });
+    expect(await pollWhatsAppKey(deps(), row, 0)).toBe(1);
+    const [posted] = await fromWhatsApp();
+    if (!posted) throw new Error("not posted");
+    const [run] = await f.db.select().from(agentRuns).where(eq(agentRuns.triggerMessageId, posted.id));
+    expect(run?.agentId).toBe(f.agent.id);
+    const [member] = await f.db
+      .select()
+      .from(schema.channelMembers)
+      .where(and(eq(schema.channelMembers.channelId, posted.channelId), eq(schema.channelMembers.agentId, f.agent.id)));
+    expect(member).toBeDefined();
+
+    // Its reply goes back to that chat; a reply of the right hand to it would not be that chat's.
+    if (!run) throw new Error("no run");
+    await f.db.update(agentRuns).set({ status: "done" }).where(eq(agentRuns.id, run.id));
+    const replied = await insertMessage(f.db, {
+      orgId: f.org.id,
+      channelId: posted.channelId,
+      author: { type: "agent", agentId: f.agent.id, runId: run.id, hop: 1 },
+      body: "Done, it is in Files.",
+    });
+    expect(await queueSurfaceDelivery(f.db, f.org.id, replied.id)).toBe(true);
+    const [delivery] = await f.db.select().from(surfaceDeliveries);
+    if (!delivery) throw new Error("no delivery");
+    expect(delivery.linkId).toBe(view.id);
+    expect(await pushWhatsAppDelivery(deps(), delivery.id)).toBe("sent");
+    expect(wa.sent).toEqual([{ to: "user:abc123", text: "Done, it is in Files." }]);
+  });
+
+  test("the same agent pasted again replaces its chat, the same key moves to the agent it was pasted for", async () => {
+    await linkWhatsApp(deps(), f.owner.id, f.org.id, KEY);
+    await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[0] ?? "", f.agent.id);
+    await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[1] ?? "", f.agent.id);
+    expect((await whatsappStatus(f.db, f.owner.id)).links.map((l) => l.keyHint)).toEqual(["WXYZ", "BBBB"]);
+    // The right hand's key pasted for the agent: one chat, now the agent's.
+    await linkWhatsApp(deps(), f.owner.id, f.org.id, KEY, f.agent.id);
+    const links = (await whatsappStatus(f.db, f.owner.id)).links;
+    expect(links.map((l) => [l.keyHint, l.agent?.handle ?? null])).toEqual([["WXYZ", f.agent.handle]]);
+    // The right hand's own id names its chat, as no agent does.
+    const kepler = await keplerFor(f.db, f.org.id);
+    const back = await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[2] ?? "", kepler?.id);
+    expect(back.agent).toBeNull();
+  });
+
+  test("five chats at most, as WhatsApp allows; an agent the person can't talk to, or of another workspace, gets none", async () => {
+    await linkWhatsApp(deps(), f.owner.id, f.org.id, KEY);
+    for (const [i, handle] of ["alya", "vega", "cosmo", "nova"].entries()) {
+      const agent = await anotherAgent(handle);
+      await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[i] ?? "", agent.id);
+    }
+    expect((await whatsappStatus(f.db, f.owner.id)).links).toHaveLength(5);
+    const sixth = await anotherAgent("lyra");
+    expect(await codeOf(linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[4] ?? "", sixth.id))).toBe(
+      "whatsapp.too_many",
+    );
+    // Deimos has no chat yet, so it would be a sixth; Alya has one, so pasting for her replaces it.
+    expect(await codeOf(linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[4] ?? "", f.agent.id))).toBe(
+      "whatsapp.too_many",
+    );
+    const alya = (await whatsappStatus(f.db, f.owner.id)).links.find((l) => l.agent?.handle === "alya");
+    expect(await codeOf(linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[4] ?? "", alya?.agent?.id))).toBe("ok");
+
+    const closed = await anotherAgent("orion");
+    await f.db.update(schema.agents).set({ audienceMode: "owner" }).where(eq(schema.agents.id, closed.id));
+    const member = await addMember(f.db, f.org.id, "member");
+    expect(await codeOf(linkWhatsApp(deps(), member.id, f.org.id, KEY, closed.id))).toBe("surface.no_assistant");
+    expect(await codeOf(linkWhatsApp(deps(), member.id, f.org.id, KEY, crypto.randomUUID()))).toBe(
+      "surface.no_assistant",
+    );
+  });
+
+  test("one PIN across the person's WhatsApp chats: set on one, every chat has it, and a new chat takes it", async () => {
+    const kepler = await linkWhatsApp(deps(), f.owner.id, f.org.id, KEY);
+    const deimos = await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[0] ?? "", f.agent.id);
+    await setMySurfacePin(f.db, f.owner.id, kepler.id, "246810");
+    expect((await whatsappStatus(f.db, f.owner.id)).links.map((l) => [l.id, l.pinSet])).toEqual([
+      [kepler.id, true],
+      [deimos.id, true],
+    ]);
+    const alya = await anotherAgent("alya");
+    expect((await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[1] ?? "", alya.id)).pinSet).toBe(true);
+  });
+
+  test("an agent archived after its chat was made stops answering there", async () => {
+    const view = await linkWhatsApp(deps(), f.owner.id, f.org.id, MORE_KEYS[0] ?? "", f.agent.id);
+    await f.db.update(schema.agents).set({ archivedAt: new Date() }).where(eq(schema.agents.id, f.agent.id));
+    const [row] = await f.db.select().from(whatsappAgentKeys).where(eq(whatsappAgentKeys.linkId, view.id));
+    if (!row) throw new Error("no key");
+    wa.polls.push({ nextOffset: 101, messages: [inbound()], contact: null });
+    await pollWhatsAppKey(deps(), row, 0);
+    expect(await fromWhatsApp()).toHaveLength(0);
+  });
 });

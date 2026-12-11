@@ -21,6 +21,7 @@ import { setupsBefore } from "@cyryx-orbit/client/lib/agents-bulk";
 import { type AiChoice, aiChoiceRows, aiChoiceSetup } from "@cyryx-orbit/client/lib/ai-choice";
 import { setupPlanOpens, setupPlanQuestion } from "@cyryx-orbit/client/lib/audience";
 import { brainLine } from "@cyryx-orbit/client/lib/brain";
+import { withEffort } from "@cyryx-orbit/client/lib/brain-advanced";
 import { firstName } from "@cyryx-orbit/client/lib/format";
 import { accountPlan } from "@cyryx-orbit/client/lib/plans";
 import { AUTO, isAuto } from "@cyryx-orbit/client/lib/providers";
@@ -277,7 +278,7 @@ export function AgentSetupScreen({
                     const api = isAuto(a.model)
                       ? t("brain.auto.label")
                       : (models.data?.models.find((m) => m.id === a.model)?.label ?? a.model);
-                    const now = brainLine(t, a.brain, api).text;
+                    const now = withEffort(t, a.brain, brainLine(t, a.brain, api).text, a.model);
                     return (
                       <GroupedRow
                         key={a.id}

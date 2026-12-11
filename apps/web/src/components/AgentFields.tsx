@@ -7,10 +7,11 @@ import { keyLine, keySource, type ModelChoice } from "@cyryx-orbit/client/lib/pr
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
 import {
   AffixInput,
-  AGENT_ACCESSORIES,
   AGENT_COLORS,
   AGENT_EYES,
+  AGENT_ORBIS,
   AGENT_WORLDS,
+  type AgentOrbi,
   Avatar,
   agentGradient,
   Carousel,
@@ -24,6 +25,7 @@ import {
   type IconName,
   isHexColor,
   matchesWords,
+  orbiOwnColor,
   Popover,
   ProviderLogo,
   planetKind,
@@ -257,7 +259,10 @@ function ChoiceRow({
   );
 }
 
-/** Color swatches, eyes and an accessory, each a live symbol. `onPick` gets what changed. */
+/**
+ * Color swatches, the Orbi, its world and its eyes, each a live symbol. `onPick` gets what changed. No accessory: a
+ * painted Orbi wears nothing over its painting (ADR 0280); a look's stored accessory is kept as it is.
+ */
 export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
   const { t } = useTranslation();
   return (
@@ -270,6 +275,12 @@ export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
       </div>
       <div className="newag__look-row">
         <span className="newag__label">
+          {t("look.orbi")} {look.orbi ? <span className="newag__opt-label">{orbiLabel(t, look.orbi)}</span> : null}
+        </span>
+        <OrbiChoices look={look} onPick={onPick} onPreview={onPreview} />
+      </div>
+      <div className="newag__look-row">
+        <span className="newag__label">
           {t("look.world")} <span className="newag__opt-label">{t(`look.worlds.${worldOf(look)}`)}</span>
         </span>
         <WorldChoices look={look} onPick={onPick} onPreview={onPreview} />
@@ -277,12 +288,6 @@ export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
       <div className="newag__look-row">
         <span className="newag__label">{t("look.eyes")}</span>
         <EyesChoices look={look} onPick={onPick} onPreview={onPreview} />
-      </div>
-      <div className="newag__look-row">
-        <span className="newag__label">
-          {t("look.accessory")} <span className="newag__opt-label">{t("newAgent.optional")}</span>
-        </span>
-        <AccessoryChoices look={look} onPick={onPick} onPreview={onPreview} />
       </div>
     </>
   );
@@ -360,18 +365,50 @@ function WorldChoices({ look, onPick, onPreview, carousel }: LookPickProps & { c
           key={w}
           type="button"
           className="newag__opt"
-          aria-pressed={worldOf(look) === w}
-          onClick={() => onPick({ world: w })}
-          {...tryOn(onPreview, { world: w })}
+          aria-pressed={!look.orbi && worldOf(look) === w}
+          onClick={() => onPick({ world: w, orbi: undefined })}
+          {...tryOn(onPreview, { world: w, orbi: undefined })}
         >
           <span className="newag__stage">
             <AgentAvatar
               framed={false}
               name={t(`look.worlds.${w}`)}
-              appearance={{ ...look, world: w, accessory: "none" }}
+              appearance={{ ...look, world: w, orbi: undefined, accessory: "none" }}
             />
           </span>
           {t(`look.worlds.${w}`)}
+        </button>
+      ))}
+    </ChoiceRow>
+  );
+}
+
+/** An Orbi's name on its tile: the crew's own names, the rest by number (ADR 0280, addendum of 2026-12-08). */
+const orbiLabel = (t: TFunction, o: AgentOrbi) =>
+  o.startsWith("orb-") ? t("look.orbiNumbered", { n: Number(o.slice(4)) }) : o[0]?.toUpperCase() + o.slice(1);
+
+/** Every Orbi a person may pick, each painted whole; picking one wears its own colors (ADR 0280). */
+function OrbiChoices({ look, onPick, onPreview }: LookPickProps) {
+  const { t } = useTranslation();
+  return (
+    <ChoiceRow label={t("look.orbi")} carousel>
+      {AGENT_ORBIS.map((o) => (
+        <button
+          key={o}
+          type="button"
+          className="newag__opt"
+          aria-pressed={look.orbi === o}
+          onClick={() => onPick({ orbi: o, color: orbiOwnColor(o) })}
+          {...tryOn(onPreview, { orbi: o, color: orbiOwnColor(o) })}
+        >
+          <span className="newag__stage">
+            <AgentAvatar
+              framed={false}
+              name={orbiLabel(t, o)}
+              appearance={{ ...look, orbi: o, color: orbiOwnColor(o), accessory: "none" }}
+            />
+          </span>
+          {orbiLabel(t, o)}
         </button>
       ))}
     </ChoiceRow>
@@ -405,38 +442,6 @@ function EyesChoices({ look, onPick, onPreview, carousel }: LookPickProps & { ca
   );
 }
 
-function AccessoryChoices({ look, onPick, onPreview, carousel }: LookPickProps & { carousel?: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <ChoiceRow label={t("look.accessory")} carousel={carousel} acc>
-      {AGENT_ACCESSORIES.map((a) => (
-        <button
-          key={a}
-          type="button"
-          className="newag__opt"
-          aria-pressed={look.accessory === a}
-          onClick={() => onPick({ accessory: a })}
-          {...tryOn(onPreview, { accessory: a })}
-        >
-          <span className="newag__stage">
-            {a === "none" ? (
-              <Icon name="block" />
-            ) : (
-              <AgentAvatar
-                size="sm"
-                framed={false}
-                name={t(`look.accessories.${a}`)}
-                appearance={{ ...look, accessory: a }}
-              />
-            )}
-          </span>
-          {t(`look.accessories.${a}`)}
-        </button>
-      ))}
-    </ChoiceRow>
-  );
-}
-
 /**
  * The look right on the agent's settings: the colors, then the eyes and what it
  * wears as one sliding row each, so the section stays short. Each pick shows at once.
@@ -451,16 +456,16 @@ export function LookRows({ look, onChange }: { look: FullLook; onChange: (look: 
         <ColorChoices look={look} onPick={pick} />
       </div>
       <div className="agp-look__row">
+        <span className="newag__label">{t("look.orbi")}</span>
+        <OrbiChoices look={look} onPick={pick} />
+      </div>
+      <div className="agp-look__row">
         <span className="newag__label">{t("look.world")}</span>
         <WorldChoices look={look} onPick={pick} carousel />
       </div>
       <div className="agp-look__row">
         <span className="newag__label">{t("look.eyes")}</span>
         <EyesChoices look={look} onPick={pick} carousel />
-      </div>
-      <div className="agp-look__row">
-        <span className="newag__label">{t("look.onHead")}</span>
-        <AccessoryChoices look={look} onPick={pick} carousel />
       </div>
     </div>
   );

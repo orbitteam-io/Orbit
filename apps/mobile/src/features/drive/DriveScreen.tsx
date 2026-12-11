@@ -155,7 +155,7 @@ function DriveBody({ highlightId = null, folderId = null }: { highlightId?: stri
       icon: LIVE_ICON[kind],
       sf: LIVE_SF[kind],
       label: t(`live.kinds.${kind}`),
-      onPress: () => void maker.make(kind),
+      onPress: () => void maker.make(kind, { folderId }),
     })),
     { icon: "drive", sf: "folder.badge.plus", label: t("drive.newFolder"), onPress: () => arrange.newFolder(folderId) },
     { icon: "share", sf: "square.and.arrow.up", label: t("files.upload"), onPress: uploader.pick },

@@ -1,6 +1,6 @@
 import type { PubSub } from "@cyryx-orbit/adapters";
 import { and, type Database, eq, isNull, schema } from "@cyryx-orbit/db";
-import { AGENT_WORLDS } from "@cyryx-orbit/tokens/look";
+import { AGENT_ORBIS, AGENT_WORLDS, ORBI_HUES } from "@cyryx-orbit/tokens/look";
 import type { Agent } from "./agents";
 import { ownsOrManagesAgent, REACH_COLUMNS } from "./audience";
 import { recordAudit } from "./audit";
@@ -33,6 +33,8 @@ export const AGENT_LOOK = {
   ],
   // The world it is (oceans, lava, rings…); without one it draws its color's (`@cyryx-orbit/tokens/look`).
   worlds: AGENT_WORLDS,
+  // The painted Orbi it wears (ADR 0280 addendum of 2026-12-08); Kepler's is never one.
+  orbis: AGENT_ORBIS,
 } as const;
 
 /** A custom color picked in "Personalizar": "#rrggbb", stored lowercase in the same field as a preset name. */
@@ -43,6 +45,7 @@ export interface AgentAppearance {
   eyes: (typeof AGENT_LOOK.eyes)[number];
   accessory: (typeof AGENT_LOOK.accessories)[number];
   world?: (typeof AGENT_LOOK.worlds)[number];
+  orbi?: (typeof AGENT_LOOK.orbis)[number];
 }
 
 /** A look as it is sent, checked by `validateAppearance`. */
@@ -51,6 +54,7 @@ export interface AppearanceInput {
   eyes?: unknown;
   accessory?: unknown;
   world?: unknown;
+  orbi?: unknown;
 }
 
 export function validateAppearance(input: AppearanceInput): AgentAppearance {
@@ -70,6 +74,7 @@ export function validateAppearance(input: AppearanceInput): AgentAppearance {
     ...(input.world === undefined || input.world === null
       ? {}
       : { world: pick(input.world, AGENT_LOOK.worlds, "world") }),
+    ...(input.orbi === undefined || input.orbi === null ? {} : { orbi: pick(input.orbi, AGENT_LOOK.orbis, "orbi") }),
   };
 }
 
@@ -114,8 +119,8 @@ export async function setAgentAppearance(
   return updated;
 }
 
-/** The colors a fresh look takes (graphite only when every other is worn). */
-const FRESH_COLORS = AGENT_LOOK.colors.filter((c) => c !== "graphite");
+/** The colors a fresh look takes: never teal, the navigator's (ADR 0280), nor graphite. */
+const FRESH_COLORS = AGENT_LOOK.colors.filter((c) => c !== "graphite" && c !== "teal");
 
 const seedHash = (text: string) =>
   [...text].reduce((h, c) => Math.imul(h ^ (c.codePointAt(0) ?? 0), 16777619) >>> 0, 2166136261);
@@ -130,14 +135,60 @@ async function wornLooks(db: Database, orgId: string) {
     .from(agents)
     .where(and(eq(agents.orgId, orgId), isNull(agents.deletedAt), isNull(agents.archivedAt)));
   const worlds = new Set<string>();
+  const orbis = new Set<string>();
   const pairs = new Set<string>();
+  const colors = new Set<string>();
   for (const { appearance } of rows) {
     const color = appearance?.color ?? "sky";
     const world = appearance?.world ?? COLOR_WORLD[color] ?? "ring";
     worlds.add(world);
+    if (appearance?.orbi) orbis.add(appearance.orbi);
+    colors.add(color);
     pairs.add(`${color}|${world}`);
   }
-  return { worlds, pairs };
+  return { worlds, pairs, colors, orbis };
+}
+
+/** Each preset color's hue, to find the painted Orbi nearest it (graphite is grey). */
+const COLOR_HUE: Record<string, number> = {
+  sky: 205,
+  indigo: 232,
+  violet: 272,
+  rose: 340,
+  amber: 38,
+  green: 140,
+  teal: 178,
+  graphite: -1,
+};
+
+const hueOf = (color: string): number => {
+  const named = COLOR_HUE[color];
+  if (named !== undefined) return named;
+  const n = Number.parseInt(color.slice(1), 16);
+  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => v / 255) as [number, number, number];
+  const max = Math.max(r, g, b);
+  const d = max - Math.min(r, g, b);
+  if (max === 0 || d / max < 0.18) return -1;
+  const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
+  return Math.round((h * 60 + 360) % 360);
+};
+
+/**
+ * The painted Orbi a new agent wears (ADR 0280 addendum of 2026-12-08): one nobody in the workspace wears while any is
+ * free, the nearest to its color, so the body and the color it is shown in agree; the seed breaks ties.
+ */
+function orbiFor(color: string, worn: Set<string>, seed: number): (typeof AGENT_ORBIS)[number] {
+  const want = hueOf(color);
+  const free = AGENT_ORBIS.filter((o) => !worn.has(o));
+  const pool = free.length > 0 ? free : [...AGENT_ORBIS];
+  const gap = (o: (typeof AGENT_ORBIS)[number]) => {
+    const h = ORBI_HUES[o] ?? -1;
+    if (want < 0 || h < 0) return want === h ? 0 : 200;
+    const d = Math.abs(h - want);
+    return Math.min(d, 360 - d);
+  };
+  const ranked = pool.map((o, i) => ({ o, g: gap(o) + (((seed >>> (i % 24)) ^ i) % 7) })).sort((a, b) => a.g - b.g);
+  return ranked[0]?.o ?? pool[0] ?? AGENT_ORBIS[0];
 }
 
 /** The world a preset color draws without one of its own (`PLANET_KINDS` in the agent engine). */
@@ -153,9 +204,11 @@ const COLOR_WORLD: Record<string, string> = {
 };
 
 /**
- * A look no agent of the workspace wears yet, so two agents never look alike: the default look on a world none of
- * them is, else a color-and-world pair nobody has; `given` keeps what was chosen (its color, eyes, accessory) and only adds the
- * world. Picked from `seed` (the agent's handle), so the same workspace and name give the same look.
+ * A look no agent of the workspace wears yet, so two agents never look alike: a world none of them is, in a color none
+ * of them wears (the default color first), else a color-and-world pair nobody has; `given` keeps what was chosen (its
+ * color, eyes, accessory) and only adds the world. Picked from `seed` (the agent's handle), so the same workspace and
+ * name give the same look. Never teal, the navigator's (Kepler's), nor the grey graphite (ADR 0280 addendum of
+ * 2026-12-08).
  */
 export async function freshLook(
   db: Database,
@@ -163,12 +216,14 @@ export async function freshLook(
   seed: string,
   given?: AgentAppearance | null,
 ): Promise<AgentAppearance> {
-  const { worlds, pairs } = await wornLooks(db, orgId);
+  const { worlds, pairs, colors: worn, orbis } = await wornLooks(db, orgId);
   const h = seedHash(seed);
   const rotate = <T>(list: readonly T[], by: number) => list.map((_, i) => list[(i + by) % list.length] as T);
-  // The default color first: a new agent changes color only once every world is worn.
+  // The default color first, then a color nobody wears yet, so two new agents never share one while any is free.
   const others = FRESH_COLORS.filter((c) => c !== "sky");
-  const colors: AgentAppearance["color"][] = given ? [given.color] : ["sky", ...rotate(others, h % others.length)];
+  const order: AgentAppearance["color"][] = ["sky", ...rotate(others, h % others.length)];
+  const free = order.filter((c) => !worn.has(c));
+  const colors: AgentAppearance["color"][] = given ? [given.color] : [...free, ...order.filter((c) => worn.has(c))];
   const allWorlds = rotate(AGENT_LOOK.worlds, (h >>> 5) % AGENT_LOOK.worlds.length);
   const unworn = allWorlds.filter((w) => !worlds.has(w));
   let color = colors[0] ?? "sky";
@@ -184,6 +239,7 @@ export async function freshLook(
     }
   return {
     color,
+    orbi: given?.orbi ?? orbiFor(color, orbis, h),
     eyes: given?.eyes ?? "round",
     accessory: given?.accessory ?? "none",
     world: world ?? allWorlds[0] ?? "ring",

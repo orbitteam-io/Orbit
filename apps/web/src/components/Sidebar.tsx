@@ -90,6 +90,7 @@ import {
   type IconName,
   Kbd,
   Menu,
+  MenuCheckboxItem,
   MenuFace,
   MenuHeading,
   MenuItem,
@@ -153,6 +154,7 @@ import { navigateAway } from "@/lib/navigate";
 import { useOpenParam } from "@/lib/open-param";
 import { markOpen } from "@/lib/perf";
 import { ownPlanLines, planNearLimit, planWord } from "@/lib/plan-usage";
+import { setNewShellLook, useNewShellLook } from "@/lib/shell-look";
 import { STORAGE_KEYS, sessionStore, storage, storedStrings } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 import { offersNewWorkspace, type WorkspaceGroup } from "@/lib/workspaces";
@@ -356,6 +358,10 @@ export function Sidebar() {
         data-mark={mark?.kind}
       >
         <Icon name={SIDEBAR_TOOLS[id].icon} />
+        {/* Its name under it in the new look's column (ADR 0311); hidden on the shrunk column. */}
+        <span className="sidebar__tile-label" aria-hidden="true">
+          {name}
+        </span>
         {mark &&
           (mark.kind === "you" ? (
             <CountBadge className="sidebar__tile-count" aria-hidden="true">
@@ -424,6 +430,10 @@ export function Sidebar() {
   const [collapsed, toggleCollapsed] = useSidebarCollapsed();
   const rail = !compact && collapsed;
   const float = tablet && !collapsed;
+  // The new look (ADR 0311), a team's on a desktop's width: the areas as a labelled column beside the conversations,
+  // Kepler pinned on top of them. Shrunk, the column is the same as today's.
+  const newLook = useNewShellLook();
+  const areas = newLook && !personal && !compact && !tablet;
 
   // Each row opens its DM: the agents that talk to me, and any whose DM holds something for me whoever it answers, a
   // teammate's private agent too (unlisted, so from every agent: ADR 0085 addendum of 2026-11-29). The rest stay on
@@ -706,14 +716,17 @@ export function Sidebar() {
   const dmRowOf = (l: (typeof dmRows)[number]) =>
     l.agent ? (
       l.agent === rightHand ? (
-        <RightHandRow
-          key={l.id}
-          agent={l.agent}
-          last={rightHandDm?.lastMessage}
-          unread={rightHandDm?.unread ?? 0}
-          onPrefetch={() => rightHandDm && prefetch(rightHandDm.channelId)}
-          onOpen={() => rightHandDm && markOpen(rightHandDm.channelId)}
-        />
+        // Pinned on top of the conversations in the new look (`KeplerPinned`): the same conversation, once.
+        areas && !rail ? null : (
+          <RightHandRow
+            key={l.id}
+            agent={l.agent}
+            last={rightHandDm?.lastMessage}
+            unread={rightHandDm?.unread ?? 0}
+            onPrefetch={() => rightHandDm && prefetch(rightHandDm.channelId)}
+            onOpen={() => rightHandDm && markOpen(rightHandDm.channelId)}
+          />
+        )
       ) : (
         agentRow(l.agent)
       )
@@ -808,21 +821,33 @@ export function Sidebar() {
     <>
       {/* The tools head the list (Overview, the inbox with what waits on me, then each tool kept in sight and More),
           then the conversations. The shrunk sidebar keeps them in its column instead. */}
-      <div className="sidebar__block" data-section="tools">
-        <div className="sidebar__group sidebar__tools">
-          {!rail && (
-            <Link to="/org/$orgId/home" params={{ orgId }} className="sidebar__item">
-              <Icon name="home" />
-              <span className="sidebar__item-label">{t("shell.home")}</span>
-            </Link>
-          )}
-          {toolRow("waiting")}
-          {!rail && <ToolList items={listed} row={toolRow} />}
-          {!rail && inMore.length > 0 && (
-            <MoreTools items={inMore} row={toolRow} countOf={countOf} onCustomize={() => setCustomizing(true)} />
-          )}
+      {areas && rightHand && (
+        <KeplerPinned
+          agent={rightHand}
+          last={rightHandDm?.lastMessage}
+          unread={rightHandDm?.unread ?? 0}
+          onPrefetch={() => rightHandDm && prefetch(rightHandDm.channelId)}
+          onOpen={() => rightHandDm && markOpen(rightHandDm.channelId)}
+        />
+      )}
+      {/* In the new look the areas' column holds them. */}
+      {!areas && (
+        <div className="sidebar__block" data-section="tools">
+          <div className="sidebar__group sidebar__tools">
+            {!rail && (
+              <Link to="/org/$orgId/home" params={{ orgId }} className="sidebar__item">
+                <Icon name="home" />
+                <span className="sidebar__item-label">{t("shell.home")}</span>
+              </Link>
+            )}
+            {toolRow("waiting")}
+            {!rail && <ToolList items={listed} row={toolRow} />}
+            {!rail && inMore.length > 0 && (
+              <MoreTools items={inMore} row={toolRow} countOf={countOf} onCustomize={() => setCustomizing(true)} />
+            )}
+          </div>
         </div>
-      </div>
+      )}
       {/* Always in sight, empty too, so every team's sidebar has the same parts from its first day. */}
       <div className="sidebar__block" data-section="favorites">
         <SidebarSection
@@ -973,7 +998,7 @@ export function Sidebar() {
           <AccountMenu />
         </div>
       )}
-      {!personal && !rail && (
+      {!personal && !rail && !areas && (
         <div className="sidebar__foot sidebar__foot--tools">
           <AgoraButton className="sidebar__agora" align="end" />
           <SettingsEntry />
@@ -987,14 +1012,15 @@ export function Sidebar() {
     <nav
       className="sidebar"
       aria-label={t("shell.nav")}
-      data-layout={personal || !rail ? undefined : "column"}
+      data-layout={personal || (!rail && !areas) ? undefined : "column"}
+      data-areas={(areas && !rail) || undefined}
       data-list={listStyle}
       data-rail={rail}
       data-float={float || undefined}
       ref={sideRef}
       {...drawer?.navProps}
     >
-      {personal || !rail ? (
+      {personal || (!rail && !areas) ? (
         main
       ) : (
         <>
@@ -1007,20 +1033,29 @@ export function Sidebar() {
             data-tip-side="right"
             onKeyDown={columnKeys}
           >
-            <button
-              type="button"
-              className="sidebar__tile"
-              aria-label={t("palette.jump")}
-              aria-keyshortcuts="Control+K Meta+K"
-              title={`${t("palette.jump")} (${modKey()} K)`}
-              onClick={openPalette}
-            >
-              <Icon name="search" />
-            </button>
-            <hr className="sidebar__col-line" />
+            {/* The new look's search is the top bar's, with Kepler in it. */}
+            {!areas && (
+              <>
+                <button
+                  type="button"
+                  className="sidebar__tile"
+                  aria-label={t("palette.jump")}
+                  aria-keyshortcuts="Control+K Meta+K"
+                  title={`${t("palette.jump")} (${modKey()} K)`}
+                  onClick={openPalette}
+                >
+                  <Icon name="search" />
+                </button>
+                <hr className="sidebar__col-line" />
+              </>
+            )}
             <Link to="/org/$orgId/home" params={{ orgId }} className="sidebar__tile" aria-label={t("shell.home")}>
               <Icon name="home" />
+              <span className="sidebar__tile-label" aria-hidden="true">
+                {t("shell.home")}
+              </span>
             </Link>
+            {areas && toolTile("waiting")}
             <ToolList items={listed} row={toolTile} />
             <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
             {railList}
@@ -1757,6 +1792,9 @@ function MoreTools({
           tile ? (
             <button ref={trigger} type="button" className="sidebar__tile sidebar__more" aria-label={t("shell.more")}>
               <Icon name="more" />
+              <span className="sidebar__tile-label" aria-hidden="true">
+                {t("shell.more")}
+              </span>
             </button>
           ) : (
             <button ref={trigger} type="button" className="sidebar__item sidebar__more" title={t("shell.more")}>
@@ -2026,6 +2064,64 @@ function AgentRow({
         </span>
       )}
     </div>
+  );
+}
+
+/**
+ * Kepler pinned on top of the conversations in the new look (ADR 0311): a glass card, its face with how it is now, its
+ * name and "your navigator", then the last thing said in your conversation, the unread count on its corner. The same
+ * conversation as its row, which it takes the place of.
+ */
+function KeplerPinned({
+  agent: a,
+  unread,
+  last,
+  onPrefetch,
+  onOpen,
+}: {
+  agent: Agent;
+  unread: number;
+  last?: DirectMessage["lastMessage"];
+  onPrefetch: () => void;
+  onOpen: () => void;
+}) {
+  const { t } = useTranslation();
+  const { org } = useOrg();
+  const shown = useAgentPresence(a.id);
+  const label = t("rightHand.label");
+  const lastLine = useLastLine(last);
+  const word = shown ? agentFaceWord(t, shown.presence) : null;
+  return (
+    <Link
+      to="/org/$orgId/dm/agent/$agentId"
+      params={{ orgId: org.id, agentId: a.id }}
+      className="kepler-pin ac-faceline"
+      title={[a.name, label, word].filter(Boolean).join(" · ")}
+      onMouseEnter={onPrefetch}
+      onFocus={onPrefetch}
+      onClick={onOpen}
+      data-unread={unread > 0}
+      data-right-hand=""
+    >
+      <AgentAvatar agentId={a.id} name={a.name} size="md" presence={shown?.presence ?? null} />
+      <span className="kepler-pin__text">
+        <span className="kepler-pin__head ac-captop">
+          <span className="kepler-pin__name">{a.name}</span>
+          <span className="kepler-pin__kind">{label}</span>
+          {unread > 0 && <UnreadCount count={unread} />}
+        </span>
+        <span className="kepler-pin__line">
+          {lastLine ? (
+            <>
+              {lastLine.lead && <span className="sidebar__preview-lead">{`${lastLine.lead}: `}</span>}
+              {lastLine.text}
+            </>
+          ) : (
+            t("shellLook.keplerAsk")
+          )}
+        </span>
+      </span>
+    </Link>
   );
 }
 
@@ -2330,6 +2426,7 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
   // Early-access invitations (ADR 0078 addendum of 2026-12-01): only where this server gives them.
   const memberInvites = (authConfig?.memberInvites ?? 0) > 0;
   const openReferrals = useOpenReferrals();
+  const newLook = useNewShellLook();
   const openSettings = (section?: SettingsSection) =>
     void (section
       ? navigate({ to: "/org/$orgId/settings/$section", params: { orgId: org.id, section } })
@@ -2454,6 +2551,12 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
         <MenuItem icon="settings" onSelect={() => openSettings(personal ? undefined : "account")}>
           {t("shell.settings")}
         </MenuItem>
+        {/* The new look (ADR 0311), a team's only: on and off from here, kept on this device. */}
+        {!personal && (
+          <MenuCheckboxItem icon="sparkle" checked={newLook} onCheckedChange={setNewShellLook}>
+            {t("shellLook.toggle")}
+          </MenuCheckboxItem>
+        )}
         {memberInvites && (
           <MenuItem icon="personAdd" onSelect={openAfter(() => setAccount("invites"))}>
             {t("earlyInvites.open")}

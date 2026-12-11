@@ -28,7 +28,9 @@ export type FromExtension =
   | { t: "hello"; token: string; version: number; browser?: string; tabs: ChromeTab[] }
   | { t: "tabs"; tabs: ChromeTab[] }
   | { t: "answer"; id: string; answers?: ChromeAnswer[]; image?: ChromeImage | null; error?: string }
-  | { t: "ping" };
+  | { t: "ping" }
+  /** "Save to My notes": the person keeps the page they are on in their own notes (ADR 0310 §2). */
+  | { t: "keep"; id: string; url: string; title: string; note?: string };
 
 export interface ChromeImage {
   /** JPEG, base64. */
@@ -40,6 +42,8 @@ export interface ChromeImage {
 
 export type ToExtension =
   | { t: "welcome"; linkId: string }
+  /** The answer to `keep`: kept, or the reason it wasn't. */
+  | { t: "kept"; id: string; ok: boolean; error?: string }
   | {
       t: "batch";
       id: string;

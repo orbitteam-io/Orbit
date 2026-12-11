@@ -72,7 +72,7 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
   test("no groups: an empty state that says what setores are, and a way to create one", async () => {
     await team();
     expect(view().textContent).toContain("Organize o time por área");
-    expect(within(view()).getByRole("button", { name: "Criar esquadrão" })).toBeTruthy();
+    expect(within(view()).getByRole("button", { name: "Criar setor" })).toBeTruthy();
   });
 
   test("each setor is a card; the agents in none are under Sem setor", async () => {
@@ -82,29 +82,29 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
         { id: "00000000-0000-4000-8000-0000000000e2", name: "Lumen | Gestão e Financeiro", agentIds: [] },
       ]),
     );
-    expect(groupTitles()).toEqual(["Integrations", "Lumen | Gestão e Financeiro", "Sem esquadrão"]);
-    expect(group("Sem esquadrão").agents()).toEqual(["Alya"]);
+    expect(groupTitles()).toEqual(["Integrations", "Lumen | Gestão e Financeiro", "Sem setor"]);
+    expect(group("Sem setor").agents()).toEqual(["Alya"]);
     expect(group("Integrations").agents()).toEqual(["Argo"]);
     // An empty setor says where its agents go, to whoever organizes them; one with no lead says so.
     expect(group("Lumen | Gestão e Financeiro").root.textContent).toContain("Arraste agentes para cá");
-    expect(group("Integrations").root.textContent).toContain("Sem responsável. Escolha quem cuida deste esquadrão.");
+    expect(group("Integrations").root.textContent).toContain("Sem responsável. Escolha quem cuida deste setor.");
   });
 
   test("owners and admins create, edit, reorder and delete setores; deleting puts its agents back", async () => {
     const { state } = await team(withGroups());
-    await click(within(view()).getByRole("button", { name: "Novo esquadrão" }));
-    const dialog = screen().getByRole("dialog", { name: "Novo esquadrão" });
+    await click(within(view()).getByRole("button", { name: "Novo setor" }));
+    const dialog = screen().getByRole("dialog", { name: "Novo setor" });
     await type(within(dialog).getByLabelText("Nome"), "  Produto ");
     await click(within(dialog).getByRole("radio", { name: /green/ }));
-    await click(within(dialog).getByRole("button", { name: "Criar esquadrão" }));
+    await click(within(dialog).getByRole("button", { name: "Criar setor" }));
     expect(calls(state, "agentGroups.create")).toEqual([[{ name: "Produto", color: "green", icon: "person" }]]);
-    expect(groupTitles()).toEqual(["Integrations", "Produto", "Sem esquadrão"]);
+    expect(groupTitles()).toEqual(["Integrations", "Produto", "Sem setor"]);
 
     await click(within(await openMenu("Opções de Produto")).getByRole("menuitem", { name: "Mover para cima" }));
-    expect(groupTitles()).toEqual(["Produto", "Integrations", "Sem esquadrão"]);
+    expect(groupTitles()).toEqual(["Produto", "Integrations", "Sem setor"]);
 
     await click(within(await openMenu("Opções de Integrations")).getByRole("menuitem", { name: "Editar" }));
-    const edit = screen().getByRole("dialog", { name: "Editar esquadrão" });
+    const edit = screen().getByRole("dialog", { name: "Editar setor" });
     const name = within(edit).getByLabelText("Nome") as HTMLInputElement;
     expect(name.value).toBe("Integrations");
     await type(name, "APIs");
@@ -114,13 +114,13 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
       { name: "APIs", color: "graphite", icon: "person" },
     ]);
 
-    await click(within(await openMenu("Opções de APIs")).getByRole("menuitem", { name: "Excluir esquadrão" }));
-    const sure = screen().getByRole("dialog", { name: "Excluir o esquadrão APIs?" });
+    await click(within(await openMenu("Opções de APIs")).getByRole("menuitem", { name: "Excluir setor" }));
+    const sure = screen().getByRole("dialog", { name: "Excluir o setor APIs?" });
     expect(sure.textContent).toContain("Os agentes dele voltam para Agentes.");
-    await click(within(sure).getByRole("button", { name: "Excluir esquadrão" }));
+    await click(within(sure).getByRole("button", { name: "Excluir setor" }));
     expect(calls(state, "agentGroups.remove")).toEqual([[INTEGRATIONS]]);
-    expect(groupTitles()).toEqual(["Produto", "Sem esquadrão"]);
-    expect(group("Sem esquadrão").agents()).toEqual(["Alya", "Argo"]);
+    expect(groupTitles()).toEqual(["Produto", "Sem setor"]);
+    expect(group("Sem setor").agents()).toEqual(["Alya", "Argo"]);
   });
 
   test("the lead and the substitute are picked on the card", async () => {
@@ -140,13 +140,13 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
     expect(argo.getAttribute("draggable")).toBe("true");
     const dataTransfer = { setData: () => {}, getData: () => "" };
     await act(async () => fireEvent.dragStart(argo, { dataTransfer }));
-    const none = group("Sem esquadrão").root;
+    const none = group("Sem setor").root;
     await act(async () => fireEvent.dragOver(none, { dataTransfer }));
     expect(none.getAttribute("data-drop")).toBe("true");
     await act(async () => fireEvent.drop(none, { dataTransfer }));
     await settle(3);
     expect(calls(state, "agentGroups.move").at(-1)).toEqual([ARGO_ID, { groupId: null }]);
-    expect(group("Sem esquadrão").agents()).toEqual(["Alya", "Argo"]);
+    expect(group("Sem setor").agents()).toEqual(["Alya", "Argo"]);
     cleanup();
 
     const list = await team(withGroups(), "list");
@@ -157,14 +157,14 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
         .getAllByRole("menuitemradio")
         .map((o) => o.textContent),
       // Then Responde a (ADR 0148 addendum): nobody, or the agents it may report to.
-    ).toEqual(["Sem esquadrão", "Integrations", "Ninguém", "Argo"]);
+    ).toEqual(["Sem setor", "Integrations", "Ninguém", "Argo"]);
     await click(within(menu).getByRole("menuitemradio", { name: "Integrations" }));
     expect(calls(list.state, "agentGroups.move")).toEqual([[ALYA_ID, { groupId: INTEGRATIONS }]]);
     // A new setor made from a row takes that agent.
-    await click(within(await openMenu("Opções de Argo", table)).getByRole("menuitem", { name: "Novo esquadrão…" }));
-    const dialog = screen().getByRole("dialog", { name: "Novo esquadrão" });
+    await click(within(await openMenu("Opções de Argo", table)).getByRole("menuitem", { name: "Novo setor…" }));
+    const dialog = screen().getByRole("dialog", { name: "Novo setor" });
     await type(within(dialog).getByLabelText("Nome"), "Ops");
-    await click(within(dialog).getByRole("button", { name: "Criar esquadrão" }));
+    await click(within(dialog).getByRole("button", { name: "Criar setor" }));
     expect(calls(list.state, "agentGroups.create")).toEqual([
       // A new setor starts in a color no other setor has: Integrations is graphite.
       [{ name: "Ops", agentIds: [ARGO_ID], color: "indigo", icon: "person" }],
@@ -173,9 +173,9 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
 
   test("members read the setores and have nothing to change them", async () => {
     await team(asMember(withGroups()));
-    expect(groupTitles()).toEqual(["Integrations", "Sem esquadrão"]);
+    expect(groupTitles()).toEqual(["Integrations", "Sem setor"]);
     expect(group("Integrations").agents()).toEqual(["Argo"]);
-    expect(within(view()).queryByRole("button", { name: "Novo esquadrão" })).toBeNull();
+    expect(within(view()).queryByRole("button", { name: "Novo setor" })).toBeNull();
     expect(within(view()).queryByRole("button", { name: "Opções de Integrations" })).toBeNull();
     expect(within(view()).queryByRole("combobox")).toBeNull();
     expect(within(view()).getByRole("link", { name: /Argo/ }).getAttribute("draggable")).toBeNull();
@@ -191,7 +191,7 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
     await act(async () => socket.push({ type: "event", scope: "org", event: { type: "agent.groups" } }));
     await settle(3);
     expect(group("Integrations").agents()).toEqual(["Alya", "Argo"]);
-    expect(group("Sem esquadrão").agents()).toEqual([]);
+    expect(group("Sem setor").agents()).toEqual([]);
   });
 });
 
@@ -200,7 +200,7 @@ describe("Organograma › Por setor with no setor", () => {
     state.agentGroups = [];
     localStorage.setItem("orbit.team.view", "chart");
     await go(state, "team");
-    await click(screen().getByRole("radio", { name: "Por esquadrão" }));
+    await click(screen().getByRole("radio", { name: "Por setor" }));
   };
 
   test("says what setores give, and its button creates the first one in place", async () => {
@@ -209,10 +209,10 @@ describe("Organograma › Por setor with no setor", () => {
     const empty = document.querySelector(".team-chart .ac-empty--page") as HTMLElement;
     expect(empty.textContent).toContain("Organize o time por área");
     expect(empty.querySelector(".ac-sticker")).not.toBeNull();
-    await click(within(empty).getByRole("button", { name: "Criar esquadrão" }));
-    const dialog = screen().getByRole("dialog", { name: "Novo esquadrão" });
+    await click(within(empty).getByRole("button", { name: "Criar setor" }));
+    const dialog = screen().getByRole("dialog", { name: "Novo setor" });
     await type(within(dialog).getByLabelText("Nome"), "Vendas");
-    await click(within(dialog).getByRole("button", { name: "Criar esquadrão" }));
+    await click(within(dialog).getByRole("button", { name: "Criar setor" }));
     expect(calls(state, "agentGroups.create")).toEqual([[{ name: "Vendas", color: "indigo", icon: "person" }]]);
     expect(screen().queryByRole("dialog")).toBeNull();
     expect(document.querySelector(".team-chart .ac-empty")).toBeNull();
@@ -223,7 +223,7 @@ describe("Organograma › Por setor with no setor", () => {
     const state = asMember();
     await bySector(state);
     const empty = document.querySelector(".team-chart .ac-empty--page") as HTMLElement;
-    expect(empty.textContent).toContain("Quem gerencia os agentes cria os esquadrões");
+    expect(empty.textContent).toContain("Quem gerencia os agentes cria os setores");
     expect(within(empty).queryByRole("button")).toBeNull();
   });
 });
@@ -231,25 +231,25 @@ describe("Organograma › Por setor with no setor", () => {
 describe("the Group field on the agent's page", () => {
   test("owners and admins pick it in Configurações and it saves with the page", async () => {
     const { state } = await go(withGroups(), `agents/${ALYA_ID}?tab=settings&sec=identity`);
-    const field = screen().getByRole("combobox", { name: "Esquadrão" });
-    expect(field.textContent).toBe("Sem esquadrão");
+    const field = screen().getByRole("combobox", { name: "Setor" });
+    expect(field.textContent).toBe("Sem setor");
     field.focus();
     await act(async () => fireEvent.keyDown(field, { key: "Enter" }));
     await click(screen().getByRole("option", { name: "Integrations" }));
     const bar = screen().getByRole("region", { name: "Alterações não salvas" });
-    expect(bar.textContent).toContain("Esquadrão");
+    expect(bar.textContent).toContain("Setor");
     await click(within(bar).getByRole("button", { name: /^Salvar/ }));
     await settle(4);
     expect(calls(state, "agentGroups.move")).toEqual([[ALYA_ID, { groupId: INTEGRATIONS }]]);
-    expect(screen().getByRole("combobox", { name: "Esquadrão" }).textContent).toBe("Integrations");
+    expect(screen().getByRole("combobox", { name: "Setor" }).textContent).toBe("Integrations");
   });
 
   test("with no groups there is no field; a member reads the agent's group", async () => {
     await go(seedState(), `agents/${ALYA_ID}?tab=settings&sec=identity`);
-    expect(screen().queryByRole("combobox", { name: "Esquadrão" })).toBeNull();
+    expect(screen().queryByRole("combobox", { name: "Setor" })).toBeNull();
     cleanup();
     await go(asMember(withGroups()), `agents/${ARGO_ID}?tab=settings&sec=identity`);
-    expect(screen().queryByRole("combobox", { name: "Esquadrão" })).toBeNull();
+    expect(screen().queryByRole("combobox", { name: "Setor" })).toBeNull();
     expect(document.querySelector(".agp-id")?.textContent).toContain("Integrations");
   });
 });

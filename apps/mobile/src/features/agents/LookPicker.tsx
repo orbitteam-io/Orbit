@@ -1,3 +1,4 @@
+import { orbiOwnColor } from "@cyryx-orbit/tokens/look";
 import { gradientOf, isHexColor, planetKind } from "@cyryx-orbit/ui/agent/engine";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -6,7 +7,14 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgentAvatar, GroupedHeader, GroupedList, GroupedRow, Icon, PressScale, useTheme } from "@/ui";
 import { router } from "@/ui/navigation";
-import { AGENT_ACCESSORIES, AGENT_COLORS, AGENT_EYES, AGENT_WORLDS } from "../shared/logic";
+import {
+  AGENT_ACCESSORIES,
+  AGENT_COLORS,
+  AGENT_EYES,
+  AGENT_ORBIS,
+  AGENT_WORLDS,
+  type AgentOrbi,
+} from "../shared/logic";
 import { goBack, PushedHeader, tapHaptic } from "../shared/parts";
 import { ColorSheet } from "./ColorSheet";
 import { type FullLook, shuffleLook } from "./edit";
@@ -14,7 +22,7 @@ import { chooseLook, closeLookPart, type LookPart, openLookPart, useLookPart } f
 
 /**
  * An agent's look on a grouped list, for "Create agent" and "Edit agent" on the grouped gray: the colors in one row,
- * the chosen one checked inside, then "World", "Eyes" and "Accessory" showing what it wears, each opening its choices on a
+ * the chosen one checked inside, then "Orbi", "World", "Eyes" and "Accessory" showing what it wears, each opening its choices on a
  * screen of their own (`LookPartScreen`), and "Shuffle".
  */
 export function LookList({ look, onChange }: { look: FullLook; onChange: (next: FullLook) => void }) {
@@ -40,6 +48,12 @@ export function LookList({ look, onChange }: { look: FullLook; onChange: (next: 
       <GroupedList>
         <Swatches look={look} onPick={(next) => set({ color: next })} onCustom={color.open} />
         <GroupedRow
+          label={t("look.orbi")}
+          value={look.orbi ? orbiLabel(t, look.orbi) : undefined}
+          chevron
+          onPress={() => openPart("orbi")}
+        />
+        <GroupedRow
           label={t("look.world")}
           value={t(`look.worlds.${worldOf(look)}`)}
           chevron
@@ -50,12 +64,6 @@ export function LookList({ look, onChange }: { look: FullLook; onChange: (next: 
           value={t(`look.eyesNames.${look.eyes}`)}
           chevron
           onPress={() => openPart("eyes")}
-        />
-        <GroupedRow
-          label={t("look.accessory")}
-          value={t(`look.accessories.${look.accessory}`)}
-          chevron
-          onPress={() => openPart("accessory")}
         />
         <GroupedRow
           icon="sparkle"
@@ -173,34 +181,47 @@ export function LookPartScreen() {
     look: FullLook,
     part: LookPart["part"],
   ): { key: string; label: string; drawn: FullLook; wear: FullLook }[] =>
-    part === "world"
-      ? AGENT_WORLDS.map((world) => ({
-          key: world,
-          label: t(`look.worlds.${world}`),
-          drawn: { ...look, world },
-          wear: { ...look, world },
+    part === "orbi"
+      ? AGENT_ORBIS.map((orbi) => ({
+          key: orbi,
+          label: orbiLabel(t, orbi),
+          drawn: { ...look, orbi, color: orbiOwnColor(orbi), accessory: "none" },
+          wear: { ...look, orbi, color: orbiOwnColor(orbi) },
         }))
-      : part === "eyes"
-        ? AGENT_EYES.map((eyes) => ({
-            key: eyes,
-            label: t(`look.eyesNames.${eyes}`),
-            drawn: { ...look, eyes, accessory: "none" },
-            wear: { ...look, eyes },
+      : part === "world"
+        ? AGENT_WORLDS.map((world) => ({
+            key: world,
+            label: t(`look.worlds.${world}`),
+            drawn: { ...look, world, orbi: undefined },
+            wear: { ...look, world, orbi: undefined },
           }))
-        : AGENT_ACCESSORIES.map((accessory) => ({
-            key: accessory,
-            label: t(`look.accessories.${accessory}`),
-            drawn: { ...look, accessory },
-            wear: { ...look, accessory },
-          }));
+        : part === "eyes"
+          ? AGENT_EYES.map((eyes) => ({
+              key: eyes,
+              label: t(`look.eyesNames.${eyes}`),
+              drawn: { ...look, eyes, accessory: "none" },
+              wear: { ...look, eyes },
+            }))
+          : AGENT_ACCESSORIES.map((accessory) => ({
+              key: accessory,
+              label: t(`look.accessories.${accessory}`),
+              drawn: { ...look, accessory },
+              wear: { ...look, accessory },
+            }));
   const value = !pick
     ? null
-    : pick.part === "world"
-      ? worldOf(pick.look)
-      : pick.part === "eyes"
-        ? pick.look.eyes
-        : pick.look.accessory;
-  const title = { world: t("look.world"), eyes: t("look.eyes"), accessory: t("look.accessory") }[pick?.part ?? "eyes"];
+    : pick.part === "orbi"
+      ? (pick.look.orbi ?? null)
+      : pick.part === "world"
+        ? pick.look.orbi
+          ? null
+          : worldOf(pick.look)
+        : pick.part === "eyes"
+          ? pick.look.eyes
+          : pick.look.accessory;
+  const title = { orbi: t("look.orbi"), world: t("look.world"), eyes: t("look.eyes"), accessory: t("look.accessory") }[
+    pick?.part ?? "eyes"
+  ];
   return (
     <View style={[styles.screen, { backgroundColor: c.grouped }]}>
       <PushedHeader title={title} solid={false} grouped />
@@ -227,6 +248,12 @@ export function LookPartScreen() {
     </View>
   );
 }
+
+/** An Orbi's name on its row: the crew's own names, the rest by number, as the web shows it. */
+const orbiLabel = (t: (key: string, o?: Record<string, unknown>) => string, o: AgentOrbi) =>
+  o.startsWith("orb-")
+    ? t("look.orbiNumbered", { n: Number(o.slice(4)) })
+    : `${o[0]?.toUpperCase() ?? ""}${o.slice(1)}`;
 
 /** The world it wears: its own, else the one its color gives (an agent made before worlds), as the web shows it. */
 const worldOf = (look: FullLook) => look.world ?? planetKind(look.color);

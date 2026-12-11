@@ -76,7 +76,7 @@
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
-  "license": "UNLICENSED",
+  "license": "PolyForm-Noncommercial-1.0.0",
   "dependencies": {
     "@cyryx-orbit/i18n": "workspace:*",
     "@cyryx-orbit/tokens": "workspace:*",

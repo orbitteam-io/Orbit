@@ -34,6 +34,9 @@ let socket: WebSocket | null = null;
 let ping: ReturnType<typeof setInterval> | null = null;
 let retry: ReturnType<typeof setTimeout> | null = null;
 let retries = 0;
+/** Pages sent to My notes in the Handbook, waiting for the server's answer. */
+const keeps = new Map<string, (answer: { ok: boolean; error?: string }) => void>();
+const KEEP_MS = 15_000;
 /** One batch at a time per tab: a plan's commands never interleave with another's. */
 const queues = new Map<number, Promise<unknown>>();
 
@@ -139,6 +142,10 @@ async function onFrame(frame: ToExtension) {
       return;
     case "capture":
       await inTab(frame.id, frame.tabId, "", async (tabId) => ({ image: await driver.capture(tabId) }));
+      return;
+    case "kept":
+      keeps.get(frame.id)?.({ ok: frame.ok, error: frame.error });
+      keeps.delete(frame.id);
       return;
     case "bye":
       await patchLive({ problem: frame.reason });
@@ -283,8 +290,32 @@ chrome.runtime.onMessage.addListener((message, _sender, reply) => {
   return true;
 });
 
-async function handle(ask: PanelAsk): Promise<PanelState | { error: string }> {
+/** Sends a page to My notes in the Handbook and waits for the server to keep it. */
+async function keepPage(page: {
+  url: string;
+  title: string;
+  note?: string;
+}): Promise<{ kept: true } | { error: string }> {
+  if (socket?.readyState !== WebSocket.OPEN) return { error: t("keepOffline") };
+  const id = crypto.randomUUID();
+  const answer = await new Promise<{ ok: boolean; error?: string }>((resolve) => {
+    const timer = setTimeout(() => {
+      keeps.delete(id);
+      resolve({ ok: false, error: "timeout" });
+    }, KEEP_MS);
+    keeps.set(id, (a) => {
+      clearTimeout(timer);
+      resolve(a);
+    });
+    send({ t: "keep", id, url: page.url, title: page.title, note: page.note });
+  });
+  return answer.ok ? { kept: true } : { error: t("keepFailed") };
+}
+
+async function handle(ask: PanelAsk): Promise<PanelState | { error: string } | { kept: true }> {
   switch (ask.t) {
+    case "keep":
+      return keepPage(ask);
     case "connect": {
       const linked = await readLinked();
       await chrome.tabs.create({ url: `${linked.server}/chrome/connect`, active: true });

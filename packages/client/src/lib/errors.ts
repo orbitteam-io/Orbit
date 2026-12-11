@@ -5,7 +5,7 @@ import { widgetWaitOf, widgetWaitText } from "../dashboards/lib";
 import { refusalText } from "./audience";
 import { billingHoldOf } from "./billing";
 import { MAX_UPLOAD_MB } from "./files";
-import { joinNames, lowerFirst } from "./format";
+import { formatInt, joinNames, lowerFirst } from "./format";
 import { agentGrammar } from "./grammar";
 import { limitRefusalText } from "./limits";
 import { providerOf } from "./providers";
@@ -59,6 +59,7 @@ const KNOWN = {
   "whatsapp.key_refused": "errors.whatsapp.keyRefused",
   "whatsapp.key_in_use": "errors.whatsapp.keyInUse",
   "whatsapp.unreachable": "errors.whatsapp.unreachable",
+  "whatsapp.too_many": "errors.whatsapp.tooMany",
   // A new-password link an owner can't make (ADR 0158).
   "password_link.email": "errors.passwordLink.email",
   "password_link.server_owner": "errors.passwordLink.serverOwner",
@@ -82,6 +83,8 @@ const KNOWN = {
   "agent.right_hand_permanent": "errors.rightHand.permanent",
   "agent.right_hand_computer": "errors.rightHand.computer",
   "agent.not_owner": "errors.agent.ownerOrAdmin",
+  // A squad's supervisor that reports to someone already can make a line past `MAX_LINE_DEPTH` (`setReportsTo`).
+  "agent.line_deep": "errors.agent.lineDeep",
   "usage_queue.cancel_forbidden": "errors.agent.ownerOrAdmin",
   "agent.details_hidden": "errors.agent.detailsHidden",
   // Who answers for an agent (ADR 0085, addendum of 2026-11-21): a person or a role, never both.
@@ -294,6 +297,22 @@ const KNOWN = {
   "run.continue_extra_off": "errors.routine.continueExtraOff",
   "routine.continue_extra_used_up": "errors.routine.continueExtraUsedUp",
   "run.continue_extra_used_up": "errors.routine.continueExtraUsedUp",
+  // The Second Brain (ADR 0310).
+  "brain.empty": "errors.secondBrain.empty",
+  "brain.not_yours": "errors.secondBrain.notYours",
+  "brain.note_not_found": "errors.secondBrain.notFound",
+  "brain.topic_not_found": "errors.secondBrain.notFound",
+  "brain.confidential": "errors.secondBrain.confidential",
+  "brain.empty_question": "errors.secondBrain.emptyQuestion",
+  "brain.question_long": "errors.secondBrain.questionLong",
+  "brain.import_empty": "errors.secondBrain.importEmpty",
+  "brain.import_too_large": "errors.secondBrain.importTooLarge",
+  "brain.import_bad_zip": "errors.secondBrain.importBadZip",
+  "brain.import_source": "errors.secondBrain.importEmpty",
+  "brain.import_not_found": "errors.secondBrain.notFound",
+  "brain.no_ai": "errors.secondBrain.noAi",
+  "brain.handbook_writer": "errors.secondBrain.handbookWriter",
+  "brain.no_kepler": "errors.secondBrain.noKepler",
   "wiki.no_access": "errors.wiki.noAccess",
   "wiki.audience_forbidden": "errors.wiki.audienceForbidden",
   "wiki.audience_excludes_you": "errors.wiki.audienceExcludesYou",
@@ -1018,6 +1037,9 @@ export function knownErrorText(t: TFunction, error: unknown, locale = "en"): str
   if (key) return t(key, { max: MAX_UPLOAD_MB, ...error.params });
   // The server's validator refused a field: its English is for developers, never shown in any language.
   const issue = error.code === "invalid_request" ? error.params?.issue : undefined;
+  // A text past its field's limit says the limit (`issueParams` sends it), so the person knows how much to cut.
+  if (issue === "too_long" && typeof error.params?.max === "number")
+    return t("errors.said.tooLongMax", { max: formatInt(locale, error.params.max) });
   if (typeof issue === "string")
     return t(
       Object.hasOwn(FIELD_ISSUES, issue) ? FIELD_ISSUES[issue as keyof typeof FIELD_ISSUES] : "errors.said.input",

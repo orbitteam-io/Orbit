@@ -67,3 +67,26 @@ For WhatsApp's agents no service is needed: the key is the person's own, and the
 - A stolen database alone reveals no key; the key wrapper opens them. A leaked key lets its holder read and write that
   one chat, as WhatsApp's own design does; the person revokes it in WhatsApp and pastes a new one.
 - X and Instagram offer no such personal agent: they need an account of ours that people message, decided apart.
+
+## Addendum of 2026-12-09: a chat for each agent
+
+WhatsApp lets a person add up to five agents, each its own chat with its own key. Every chat answered as the right hand
+until now; a person can now give each chat one of their agents.
+
+1. **The link names who answers.** `surface_links.agent_id` (migration 0386) is null for the right hand, as every link
+   was, or one agent of the workspace; an agent deleted takes its link. One right hand link per account and surface
+   stays (`surface_links_one_per_account`, now only where `agent_id` is null), and one link per account, surface and
+   agent besides (`surface_links_one_per_agent`). The bridge and Instagram never set it.
+2. **Who may be named.** `surfaceAgentFor` in `packages/engine/src/surfaces/agent.ts`: the right hand through
+   `keplerFor`, otherwise an agent of the workspace that is not archived, not a built-in and that this person may talk
+   to (`canTalkTo`). Asked again for every message that arrives (`postFromSurface` posts in the person's DM with that
+   agent) and every reply that goes out (`viewOf` in `deliveries.ts`), so an agent whose audience no longer takes the
+   person stops answering there. Only that agent's replies to a turn on that link become its deliveries.
+3. **Linking.** `POST …/whatsapp` takes an optional `agentId` (the right hand's own id reads as none). The pasted key
+   replaces the account's chat for the same agent and this key's chat for another agent; a sixth chat is
+   `whatsapp.too_many` (`WHATSAPP_MAX_AGENTS`, WhatsApp's own limit). `GET /me/whatsapp` adds `links` (the right
+   hand's first) and `max`; `link` stays the first of them, so an older app reads what it read before.
+4. **One PIN.** The person keeps one PIN on WhatsApp (ADR 0226): setting it on one chat sets every chat of theirs there
+   (`setMySurfacePin`), and a new chat takes it.
+5. **Apps.** Under the WhatsApp row, a row per agent's chat with its face, and Add an agent, which picks who answers
+   (web `AgentPickerDialog`, phone the pushed agent picker) before the same three steps, named for that agent.

@@ -149,3 +149,44 @@ What a surface may send first, and a confirmation for sensitive acts, are later 
 - Replies read on a surface are not pushed or put in the inbox, unless the service couldn't send them within 5 minutes.
 - Up to a second of extra delay per reply while the service polls, and one indexed query a second.
 - Every new string ships in every ready language in the same change.
+
+## Addendum 2026-12-10: picking an option by its number
+
+A chat app has no card to tap, so an agent's question with a few options reached the person as a numbered list, a
+link into the app beside it, and their "2" reached the agent as the word "2". The person had to open the app, or the
+agent had to guess, to finish something a tap settles in the app.
+
+The decision:
+
+1. **What counts as a pick** (`surfaces/answers.ts`, `openAskOf`): an `ask_user` question with choices, still open, for
+   this person or anyone; a choice card of one question nobody answered (`ask_choices`); a poll of one pick each, still
+   open, that the person hasn't voted in (`start_poll`); an event proposal the person asked for that still waits
+   (`propose_event`, with two options: add it, not now). Each with 2 to 10 options (`SURFACE_PICK_MIN`,
+   `SURFACE_PICK_MAX`). Nothing new is stored.
+2. **How it goes out.** The delivery lists the options in `choices` with no card: the service numbers them, and the
+   server's own surfaces add one line in the person's language saying a number answers. An event proposal's words are
+   its title with its day and time in the person's zone, since its stored body is the server's English line.
+   Anything else keeps its card and its link into the app, as before.
+3. **How it comes back.** A message that is only a number (`pickedNumber`: "2", "2.", "2)"), with no file, voice,
+   quote or forward, is read against the newest of the link's last 10 replies of the past day
+   (`SURFACE_PICK_WINDOW_MS`) that still asks, sent or still on its way. A number in its range is the person's pick,
+   answered as the link's account by the app's own call with its checks (`answerQuestion`, `answerChoices`, `votePoll`,
+   `confirmCalendarProposal`, `dismissCalendarProposal`); a choice card's reply carries the link's `via` and the
+   `surface` origin, so the run it starts answers on the surface. A number past the list, or one when nothing asks, is
+   the person's words, as before, and typed words still answer a question in their own words. The same message sent
+   again is taken once (`surface:pick:` per message for a day); a pick that lost to another answer changes nothing.
+   The bridge answers `posted` with the reply's id, or none when the pick has no message of its own, and `duplicate`
+   for those: its contract is unchanged.
+4. **What a surface turn may ask.** `ask_choices` of one question and `start_poll` of one pick each are no longer
+   refused there. A card of several questions or a poll of several picks is (`several_picks`), and the model reads
+   that the person answers with one number, so it asks one question at a time.
+
+## Addendum 2026-12-10: charts as pictures
+
+A ```chart block is drawn by the apps; a chat app showed its JSON. A reply's charts now go as pictures beside its
+words (`surfaces/charts.ts`): the first `SURFACE_CHARTS_MAX` (3) that read as charts are drawn by the server as the
+dark chart card (bars, lines, a ring with its shares, or one big number), rasterized with the brand fonts, and listed
+as more files under an id derived from the message and the block's place, so the contract is unchanged and the file
+route serves them as it serves stored files. The block's place in the text keeps the chart's title in bold. A chart
+past those, one this process can't draw, and every chart on Instagram (whose pictures Meta fetches from stored files
+only) is written as its title and one line per point instead. A block that isn't a chart stays as written.

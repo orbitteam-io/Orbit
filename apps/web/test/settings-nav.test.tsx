@@ -141,26 +141,29 @@ describe("finding the settings", () => {
     expect(org.parentElement?.className).toBe("ac-pagehead__meta");
   });
 
-  test("Sobre o Orbit: for a member too, with who makes it, the version and its license", async () => {
+  test("Sobre o Orbit: for a member too, with the license's attribution, the version and the source", async () => {
     const state = seedState();
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     state.instance = { version: "2026.11.06.1", sourceUrl: "https://git.example.com/fork" };
     await go("settings/about", state);
     expect(screen().getAllByRole("heading", { level: 2, name: "Sobre o Orbit" }).length).toBeGreaterThan(0);
     const site = screen().getByRole("link", { name: "Orbit" });
-    expect(site.closest("h2")?.textContent).toBe("Orbit da Cyryx Labs LLC");
+    expect(site.closest("h2")?.textContent).toBe("Baseado no Orbit da Cyryx Labs LLC");
     expect(site.getAttribute("href")).toBe("https://orbitteam.io");
     expect(screen().getByText("2026.11.06.1")).toBeTruthy();
-    expect(screen().getByRole("link", { name: "termos do Orbit" }).getAttribute("href")).toBe(
-      "https://orbitteam.io/terms/",
+    expect(screen().getByRole("link", { name: "PolyForm Noncommercial License 1.0.0" }).getAttribute("href")).toBe(
+      "https://polyformproject.org/licenses/noncommercial/1.0.0",
     );
-    // The source's address is no longer shown (ADR 0274).
-    expect(screen().queryByRole("link", { name: /git\.example\.com\/fork/ })).toBeNull();
-    expect(screen().getByText("Copyright © 2026 Cyryx Labs LLC. Todos os direitos reservados.")).toBeTruthy();
+    expect(
+      screen()
+        .getByRole("link", { name: /git\.example\.com\/fork/ })
+        .getAttribute("href"),
+    ).toBe("https://git.example.com/fork");
+    expect(screen().getByText("Copyright © 2026 Cyryx Labs LLC e colaboradores")).toBeTruthy();
   });
 
   test("a newer server release: who configures the workspace gets its upgrade and one notice, a member neither", async () => {
-    const release = { version: "0.1.19", url: "https://github.com/CyryxLabs/Orbit/releases/tag/v0.1.19" };
+    const release = { version: "0.1.19", url: "https://github.com/orbitteam-io/Orbit/releases/tag/v0.1.19" };
     const state = seedState({ authConfig: { cloud: false } });
     state.instance = { version: "0.1.18" };
     state.serverRelease = release;
@@ -169,7 +172,7 @@ describe("finding the settings", () => {
     expect(screen().getByRole("link", { name: "Saiu a 0.1.19" }).getAttribute("href")).toBe(release.url);
     const commands = [...document.querySelectorAll(".about-update .machine-command code")].map((c) => c.textContent);
     expect(commands).toEqual([
-      "curl -fsSLO https://raw.githubusercontent.com/CyryxLabs/Orbit/v0.1.19/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+      "curl -fsSLO https://raw.githubusercontent.com/orbitteam-io/Orbit/v0.1.19/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
       "~/.orbit/app/0.1.19/bin/orbit-server service install --data ~/.orbit",
     ]);
     expect(screen().getByText("Saiu o Orbit 0.1.19 para este servidor")).toBeTruthy();
@@ -189,7 +192,7 @@ describe("finding the settings", () => {
 
   test("Sobre o Orbit only on a self-hosted server: Orbit Cloud lists it nowhere, its link opens Sua conta", async () => {
     const nav = () => within(screen().getByRole("navigation", { name: "Seções das configurações" }));
-    const license = () => screen().queryByRole("link", { name: "termos do Orbit" });
+    const license = () => screen().queryByRole("link", { name: "PolyForm Noncommercial License 1.0.0" });
     const inPalette = async () => {
       await act(async () => fireEvent.keyDown(window, { key: "k", metaKey: true }));
       await type(screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" }), "sobre");

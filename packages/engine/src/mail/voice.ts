@@ -2,7 +2,8 @@ import type { MailMessage, MailProvider } from "@cyryx-orbit/adapters";
 import { and, eq, inArray, isNull, like, schema } from "@cyryx-orbit/db";
 import { recordAudit } from "../audit";
 import { looksLikeSecret } from "../context/items";
-import { type ContextDeps, resolveSummaryModel } from "../context/summaries";
+import { MemoryPlanBusyError, memoryComplete, NoMemoryModelError } from "../context/plan-memory";
+import type { ContextDeps } from "../context/summaries";
 import { NotFoundError, ValidationError } from "../errors";
 import { requirePermission } from "../organizations";
 import { untrustedBlock } from "../untrusted";
@@ -166,7 +167,7 @@ async function sentSamples(provider: MailProvider, sentFolder: string | null, ow
  * model for it; 422 `mail.voice_too_few` with fewer than `VOICE_MIN_SAMPLES` emails of their own.
  */
 export async function learnMailVoice(
-  deps: MailDeps & { context: Pick<ContextDeps, "db" | "gateway" | "summaryModel" | "cheapModels"> | null | undefined },
+  deps: MailDeps & { context: ContextDeps | null | undefined },
   actorId: string,
   orgId: string,
   accountId: string,
@@ -189,14 +190,19 @@ export async function learnMailVoice(
       needed: VOICE_MIN_SAMPLES,
     });
   const emails = samples.map((s, i) => `--- email ${i + 1} ---\n${s}`).join("\n\n");
-  const result = await context.gateway.complete({
+  // On the summary model's key, else on a plan (ADR 0120 addendum of 2026-12-09).
+  const result = await memoryComplete(context, {
     orgId,
-    kind: "summary",
-    model: await resolveSummaryModel(context, orgId),
     system: VOICE_SYSTEM,
-    messages: [{ role: "user", content: untrustedBlock("sent emails", emails, 45_000) }],
+    messages: [{ role: "user", content: untrustedBlock("sent emails", emails, 30_000) }],
     maxTokens: 1200,
     effort: "low",
+  }).catch((error: unknown) => {
+    if (error instanceof NoMemoryModelError)
+      throw new ValidationError("No model to learn with on this server", "mail.voice_unavailable");
+    if (error instanceof MemoryPlanBusyError)
+      throw new ValidationError("Couldn't describe how these emails are written", "mail.voice_failed");
+    throw error;
   });
   const text = cleanVoice(result.text);
   if (!text) throw new ValidationError("Couldn't describe how these emails are written", "mail.voice_failed");

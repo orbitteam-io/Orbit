@@ -263,3 +263,7 @@ input {
   flex-wrap: wrap;
   font-size: 13px;
 }
+.kept {
+  color: var(--ok);
+  font-weight: 600;
+}

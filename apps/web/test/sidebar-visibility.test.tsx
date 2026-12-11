@@ -76,7 +76,7 @@ describe("what a member's sidebar lists", () => {
     expect(alya.querySelector(".ac-icon")).toBeNull();
     expect(sections()).not.toContain("Integrations");
     // The team's directory stays a click away.
-    expect(within(nav()).getByRole("link", { name: "Tripulação" })).toBeTruthy();
+    expect(within(nav()).getByRole("link", { name: "Equipe" })).toBeTruthy();
     cleanup();
     const unread = acme("member");
     const dm = unread.dms.find((d) => d.with.id === ALYA_ID);
@@ -194,7 +194,7 @@ describe("Equipe, one of the tools", () => {
   const team = () =>
     (nav().querySelector('[data-section="tools"] a[href$="/team"]') ??
       within(within(nav()).getByRole("toolbar", { name: "Ferramentas" })).getByRole("link", {
-        name: "Tripulação",
+        name: "Equipe",
       })) as HTMLElement;
 
   test("among the tools, marked while the page is open", async () => {

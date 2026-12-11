@@ -627,15 +627,15 @@ export function useWhatsApp() {
     queryKey: keys.whatsapp,
     queryFn: () => api.surfaces.whatsapp(),
     enabled: on,
-    refetchInterval: (q) => (q.state.data?.link?.waitingFirstMessage ? 5_000 : false),
+    refetchInterval: (q) => (q.state.data?.links?.some((l) => l.waitingFirstMessage) ? 5_000 : false),
   });
 }
 
 /** Links the pasted key in `orgId`. Unlinking and the PIN are the surface links' (`useRemoveSurfaceLink`, `useSetSurfacePin`). */
 export function useLinkWhatsApp() {
   const api = useApi();
-  return useSurfaceLinkMutation((input: { orgId: string; apiKey: string }) =>
-    api.surfaces.linkWhatsApp(input.orgId, input.apiKey),
+  return useSurfaceLinkMutation((input: { orgId: string; apiKey: string; agentId?: string | null }) =>
+    api.surfaces.linkWhatsApp(input.orgId, input.apiKey, input.agentId),
   );
 }
 
@@ -1944,6 +1944,39 @@ export function useSetAgentLines(orgId: string) {
         edit<Team>(keys.team(orgId), (team) => ({ ...team, agents: team.agents.map(moved) })),
       ];
     }),
+    onSettled: () => {
+      void qc.invalidateQueries({ queryKey: keys.team(orgId) });
+      void qc.invalidateQueries({ queryKey: keys.agents(orgId) });
+      void qc.invalidateQueries({ queryKey: ["org", orgId, "agent"] });
+    },
+  });
+}
+
+/**
+ * A squad's Supervisor (ADR 0148 addendum of 2026-12-09): the pick is kept on the squad and its agents report to it in
+ * one call. Shows at once; resolves with the lines and the supervisor as they were, for Undo.
+ */
+export function useSetSquadSupervisor(orgId: string) {
+  const api = useApi();
+  const qc = useQueryClient();
+  const key = keys.agentGroups(orgId);
+  return useMutation({
+    mutationFn: (input: { groupId: string; supervisorAgentId: string | null }) =>
+      api.agentGroups.setSupervisor(orgId, input.groupId, input.supervisorAgentId),
+    onMutate: async (input) => {
+      await qc.cancelQueries({ queryKey: key });
+      const before = qc.getQueryData<AgentGroup[]>(key);
+      if (before)
+        qc.setQueryData(
+          key,
+          before.map((g) => (g.id === input.groupId ? { ...g, supervisorAgentId: input.supervisorAgentId } : g)),
+        );
+      return { before };
+    },
+    onError: (_e, _input, context) => {
+      if (context?.before) qc.setQueryData(key, context.before);
+    },
+    onSuccess: ({ groups }) => qc.setQueryData(key, groups),
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: keys.team(orgId) });
       void qc.invalidateQueries({ queryKey: keys.agents(orgId) });
@@ -6682,9 +6715,13 @@ export function useIssueProjectAction(orgId: string) {
 export const routinesQuery = (api: ApiClient, orgId: string) =>
   queryOptions({ queryKey: keys.routines(orgId), queryFn: () => api.routines.list(orgId) });
 
-export const useRoutines = (orgId: string) => {
+export const useRoutines = (orgId: string, enabled = true) => {
   const api = useApi();
-  return useQuery({ ...routinesQuery(api, orgId), refetchInterval: (q) => usagePauseRefetchMs(q.state.data) });
+  return useQuery({
+    ...routinesQuery(api, orgId),
+    enabled,
+    refetchInterval: (q) => usagePauseRefetchMs(q.state.data),
+  });
 };
 
 export const useRoutineRuns = (orgId: string, id: string | null) => {

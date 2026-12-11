@@ -32,6 +32,7 @@ import {
   useReducedMotion,
   useRouteSheetScrollable,
   useTheme,
+  useToast,
 } from "@/ui";
 import { router } from "@/ui/navigation";
 import { chatHref } from "../links/logic";
@@ -53,6 +54,9 @@ const THUMB = 64;
 const THUMBS = 4;
 /** How long the agent's face takes to catch what was sent before its conversation opens. */
 const CATCH_MS = 280;
+/** The share sheet's own target for My notes in the Handbook (ADR 0310 addendum of 2026-12-09), beside the agents. */
+const BRAIN_TARGET = "brain";
+
 /** Shared, nothing arrived from the system after this long: say there's nothing to send. */
 const WAIT_MS = 3000;
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
@@ -76,6 +80,7 @@ export function ShareScreen() {
   const creates = makesAgents(useOrg().org);
   const qc = useQueryClient();
   const failed = useErrorToast();
+  const toast = useToast();
   const dir = useDirectory();
   const list = useConversations();
   const shared = useShared();
@@ -106,6 +111,8 @@ export function ShareScreen() {
   }));
 
   const picked = agents.find((a) => a.id === to) ?? null;
+  // "Keep in My notes" (ADR 0310): words and links shared from another app become a note only this person sees.
+  const toBrain = to === BRAIN_TARGET;
   // Picked among the share sheet's suggestions (ADR 0213): that agent, chosen already, unless the person chose another.
   const suggested = shared?.to?.orgId === orgId ? shared.to.agentId : null;
   useEffect(() => {
@@ -125,7 +132,28 @@ export function ShareScreen() {
     clearShare();
     goBack();
   };
+  const keep = async () => {
+    if (!shared || sending) return;
+    Keyboard.dismiss();
+    setSending(true);
+    try {
+      await api.brain.capture(orgId, {
+        body: [line.trim(), shared.text?.trim() ?? ""].filter(Boolean).join("\n\n"),
+        via: "phone",
+      });
+      void qc.invalidateQueries({ queryKey: keys.brain(orgId) });
+      if (left.current) return;
+      haptics.success();
+      toast({ title: t("secondBrain.capture.saved"), icon: "check" });
+      clearShare();
+      goBack();
+    } catch (e) {
+      setSending(false);
+      failed(e);
+    }
+  };
   const send = async () => {
+    if (toBrain) return keep();
     if (!shared || !picked || sending) return;
     Keyboard.dismiss();
     setSending(true);
@@ -153,8 +181,12 @@ export function ShareScreen() {
   // list's last rows clear of it. It presses the latest `send` (the footer is drawn from the options it was set with).
   const sendNow = useRef(send);
   sendNow.current = send;
-  const label = picked ? t("mobile.share.send", { name: picked.name }) : t("mobile.share.pick");
-  const ready = picked !== null && !sending;
+  const label = toBrain
+    ? t("mobile.share.keepBrain")
+    : picked
+      ? t("mobile.share.send", { name: picked.name })
+      : t("mobile.share.pick");
+  const ready = (picked !== null || toBrain) && !sending;
   const hasShare = shared !== null;
   useEffect(() => {
     navigation.setOptions({
@@ -232,6 +264,21 @@ export function ShareScreen() {
                   minHeight={44}
                   editable={!sending}
                 />
+                {shared.text?.trim() ? (
+                  <GroupedList>
+                    <GroupedRow
+                      icon="sparkle"
+                      label={t("mobile.share.toBrain")}
+                      sub={t("mobile.share.toBrainSub")}
+                      checked={toBrain}
+                      disabled={sending}
+                      onPress={() => {
+                        haptics.selection();
+                        setTo(BRAIN_TARGET);
+                      }}
+                    />
+                  </GroupedList>
+                ) : null}
                 {agents.length > 0 ? (
                   <>
                     <GroupedHeader>{t("mobile.share.to")}</GroupedHeader>

@@ -2,6 +2,7 @@ import {
   AGENT_ACCESSORIES,
   AGENT_COLORS,
   AGENT_EYES,
+  AGENT_ORBIS,
   AGENT_WORLDS,
   type AgentAppearance,
   type AgentColor,
@@ -13,13 +14,16 @@ export {
   AGENT_ACCESSORIES,
   AGENT_COLORS,
   AGENT_EYES,
+  AGENT_ORBIS,
   type AgentAccessory,
   type AgentAppearance,
   type AgentColor,
   type AgentEyes,
+  type AgentOrbi,
   type AgentWorld,
   type FullLook,
   normalizeAppearance,
+  orbiOwnColor,
 } from "@cyryx-orbit/tokens/look";
 
 /** A random look ("Aleatório"), different from `current` when possible. */
@@ -30,10 +34,17 @@ export function randomAppearance(current: AgentAppearance = {}, rand: () => numb
     eyes: one(AGENT_EYES),
     accessory: one(AGENT_ACCESSORIES),
     world: one(AGENT_WORLDS),
+    orbi: one(AGENT_ORBIS),
   });
   for (let i = 0; i < 5; i++) {
     const next = draw();
-    if (next.world !== current.world || next.color !== current.color || next.eyes !== current.eyes) return next;
+    if (
+      next.orbi !== current.orbi ||
+      next.world !== current.world ||
+      next.color !== current.color ||
+      next.eyes !== current.eyes
+    )
+      return next;
   }
   return draw();
 }

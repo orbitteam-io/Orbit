@@ -8,14 +8,15 @@ import { surfaceWordsMeta } from "../message-origin";
 import { fileIdsOf, MAX_MESSAGE_ATTACHMENTS, postPersonMessage, sentWithClientId } from "../messages";
 import { getMembership } from "../organizations";
 import { personLocale } from "../requester";
-import { keplerFor } from "../right-hand-proactive";
 import { acceptVoiceClip, type VoiceDeps } from "../voice";
+import { surfaceAgentFor } from "./agent";
+import { pickFromSurface } from "./answers";
 import { surfaceAllowedFor, surfaceNamed, surfaceOn } from "./config";
 import { activeLink, takeSurfaceCap } from "./links";
 
 /**
  * A linked sender's message from the outside chat surface (ADR 0187), posted as that person in their DM with the
- * workspace's right hand, so its run starts as for any DM message.
+ * workspace's right hand, or with the agent the link names, so its run starts as for any DM message.
  */
 
 const { voiceClips, surfaceLinks, users } = schema;
@@ -116,8 +117,9 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
     if (clip) return answer(clip.messageId || clip.status === "dropped" ? "duplicate" : "queued", clip.messageId);
   }
 
-  const kepler = await keplerFor(db, orgId, userId);
-  if (!kepler)
+  // The right hand, or the agent the link names (a WhatsApp chat made for one agent, ADR 0281 addendum).
+  const answerer = await surfaceAgentFor(db, orgId, userId, link.agentId);
+  if (!answerer)
     throw new ConflictError("The assistant of this workspace can't talk to this person", "surface.no_assistant");
   if (input.files.length > MAX_MESSAGE_ATTACHMENTS) {
     throw new ValidationError(`At most ${MAX_MESSAGE_ATTACHMENTS} files per message`, "message.too_many_attachments");
@@ -126,7 +128,30 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
   await takeLimit(deps.rateLimiter, `surface:post-day:${userId}`, PER_DAY, "day");
   await takeSurfaceCap({ db, rateLimiter: deps.rateLimiter, warn: deps.warn }, "posts");
 
-  const dm = await openPersonAgentDm(db, orgId, userId, kepler.id);
+  const via = {
+    kind: "surface",
+    surface: surface.id,
+    linkId: link.id,
+    ...(input.forwarded ? { forwarded: true } : {}),
+  };
+  // A reply that is only a number picks an option of what was just asked here (ADR 0187 addendum of 2026-12-10).
+  if (!input.files.length && !input.voice && !input.forwarded && !input.replyTo) {
+    const picked = await pickFromSurface(deps, {
+      orgId,
+      link,
+      text: input.text,
+      locale: await personLocale(db, userId),
+      clientId,
+      surface: surface.id,
+      meta: { via, ...surfaceWordsMeta(via) },
+    });
+    if (picked) {
+      await db.update(surfaceLinks).set({ lastSeenAt: new Date() }).where(eq(surfaceLinks.id, link.id));
+      return picked.kind === "late" ? answer("duplicate", null) : answer("posted", picked.messageId);
+    }
+  }
+
+  const dm = await openPersonAgentDm(db, orgId, userId, answerer.id);
   const actor = { type: "person" as const, userId };
   const attachments: string[] = [];
   for (const file of input.files) {
@@ -139,12 +164,6 @@ export async function postFromSurface(deps: SurfaceInboundDeps, input: SurfacePo
     });
     attachments.push(stored.id);
   }
-  const via = {
-    kind: "surface",
-    surface: surface.id,
-    linkId: link.id,
-    ...(input.forwarded ? { forwarded: true } : {}),
-  };
   // Files this call stored that no message will show: a refused post, or a resend that lost the race to the first.
   const discard = (keep: string[] = []) =>
     Promise.all(

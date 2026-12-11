@@ -11,8 +11,8 @@
     "or": "ou"
   },
   "flybys": {
-    "title": "Objectifs et fly-bys",
-    "off": "Fly-bys désactivés",
+    "title": "Objectifs et passages",
+    "off": "Passages désactivés",
     "goals_one": "{{count}} objectif",
     "goals_many": "{{count}} objectifs",
     "goals_other": "{{count}} objectifs",
