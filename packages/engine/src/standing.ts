@@ -378,6 +378,12 @@ export async function setOrgStanding(
 export const TEAM_HELLO_JOB = "team.hello";
 
 /**
+ * Makes the standard team once a workspace's onboarding ends (`addStandardCrew` in team-templates, ADR 0314):
+ * `{ userId }`, the owner who ended it. Kept here so the onboarding queues it without importing the team's code.
+ */
+export const STANDARD_CREW_JOB = "crew.standard";
+
+/**
  * Looks whether a workspace's first deliveries can fire now (`fireFirstDeliveries` in first-delivery.ts, ADR 0264
  * addendum). Kept here beside the hello so lifting a billing hold queues it without importing the onboarding.
  */

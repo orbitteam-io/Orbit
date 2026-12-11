@@ -848,3 +848,56 @@ html:not([data-pointer]) .team-star__link:focus-visible {
     box-shadow: 0 0 36px 2px color-mix(in oklab, var(--tone) 26%, transparent);
   }
 }
+
+/* The standard team's offer (ADR 0314): its faces in a row, the words, then the two actions under them. */
+.team-crew {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.team-crew__faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.team-crew__text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 72ch;
+}
+.team-crew__text h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+.team-crew__text p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .team-crew__face {
+    animation: team-crew-rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+  .team-crew__face:nth-child(2) {
+    animation-delay: 40ms;
+  }
+  .team-crew__face:nth-child(3) {
+    animation-delay: 80ms;
+  }
+  .team-crew__face:nth-child(4) {
+    animation-delay: 120ms;
+  }
+  .team-crew__face:nth-child(5) {
+    animation-delay: 160ms;
+  }
+  .team-crew__face:nth-child(6) {
+    animation-delay: 200ms;
+  }
+}
+@keyframes team-crew-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}

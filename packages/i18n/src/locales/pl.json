@@ -3046,6 +3046,13 @@
     "restoreAction_female": "Przywróć agentkę {{name}}",
     "restored": "{{name}} wrócił do zespołu.",
     "restored_female": "{{name}} wróciła do zespołu.",
+    "crewOffer": {
+      "title": "Poznaj zespół standardowy",
+      "body": "Eksperci obok Keplera, po jednym na obszar: {{names}}. Każdy pracuje jak najlepsi w swojej dziedzinie i pyta, zanim coś zrobi. Twoi agenci zostają bez zmian.",
+      "add": "Dodaj zespół standardowy",
+      "dismiss": "Nie teraz",
+      "added": "Zespół standardowy już jest. Przywitaj się w czacie z Keplerem."
+    },
     "emptyTitle": "Zbuduj swój zespół agentów",
     "empty": "Każdy agent ma swoją rolę i pracuje razem z ludźmi, na tych samych kanałach.",
     "emptyViewerTitle": "Tu pojawi się twój zespół agentów",
@@ -24579,6 +24586,52 @@
   "teamTemplates": {
     "lead": "Zespół dla {{org}}, każdy agent na własnym kanale. Możesz go dostosować przed utworzeniem.",
     "leadPersonal": "Twoi agenci, każdy rozmawia z tobą na własnym czacie. Możesz ich dostosować przed utworzeniem.",
+    "crew": {
+      "name": "Zespół standardowy",
+      "sub": "Sześciu ekspertów, po jednym na obszar",
+      "desc": "Inżynieria, finanse, badania, produkt, marketing i wsparcie: każdy agent pracuje jak najlepsi w swojej dziedzinie i pyta, zanim coś zrobi.",
+      "lead": "Sześciu ekspertów dla {{org}}, po jednym na obszar, obok Keplera. Każdy odpowiada we własnym czacie.",
+      "leadPersonal": "Sześciu ekspertów dla ciebie, po jednym na obszar, obok Keplera. Każdy odpowiada we własnym czacie.",
+      "approvals": "Czytanie, szukanie informacji i pisanie szkiców nie wymaga zgody. To, co wychodzi poza workspace, kosztuje pieniądze albo jest nieodwracalne, czeka na twoje tak.",
+      "agents": {
+        "argo": {
+          "role": "Inżynieria",
+          "line": "Tworzy i naprawia oprogramowanie, przegląda kod i dba o działanie systemów.",
+          "task": "Przejrzyj naszą konfigurację i wskaż trzy ryzyka techniczne, które mam rozwiązać najpierw.",
+          "hello": "Cześć, {{first}}! Tu Argo. Kod, systemy i wszystko, co techniczne: wołaj mnie."
+        },
+        "vega": {
+          "role": "Finanse",
+          "line": "Gotówka, marże, prognozy i windykacja, wyjaśnione prostymi słowami.",
+          "task": "Pomóż mi zobaczyć, ile pieniędzy mamy na najbliższe trzy miesiące.",
+          "hello": "Cześć, {{first}}! Jestem Vega. Będę pilnować liczb razem z tobą."
+        },
+        "lyra": {
+          "role": "Badania",
+          "line": "Bada rynki, konkurencję i klientów, ze źródłami i datami.",
+          "task": "Zbadaj naszych trzech głównych konkurentów: co oferują, komu i za ile.",
+          "hello": "Cześć, {{first}}! Jestem Lyra. Pytaj mnie o wszystko, czego musisz się dowiedzieć."
+        },
+        "orion": {
+          "role": "Produkt",
+          "line": "Na podstawie dowodów decyduje, co budować i dlaczego, i zamienia to w plan.",
+          "task": "Pomóż mi wybrać najważniejszą rzecz do poprawienia w naszym produkcie w tym miesiącu.",
+          "hello": "Cześć, {{first}}! Tu Orion. Zdecydujmy razem, co warto zbudować."
+        },
+        "nova": {
+          "role": "Marketing",
+          "line": "Pozycjonowanie, treści i kampanie, które przyciągają klientów, jako szkice do twojej akceptacji.",
+          "task": "Napisz trzy pomysły na posty, które wyjaśnią nowemu klientowi, czym się zajmujemy.",
+          "hello": "Cześć, {{first}}! Jestem Nova! Posty, kampanie i to, jak rozmawiamy z klientami."
+        },
+        "cosmo": {
+          "role": "Wsparcie",
+          "line": "Odpowiada klientom szybko i życzliwie, a powtarzające się pytania zamienia w artykuły pomocy.",
+          "task": "Napisz uprzejme odpowiedzi na pięć pytań, które klienci zadają najczęściej.",
+          "hello": "Cześć, {{first}}! Tu Cosmo. Pomogę ci zadbać o każdego klienta."
+        }
+      }
+    },
     "life": {
       "name": "Porządek w życiu",
       "sub": "Kalendarz, przypomnienia i rachunki",

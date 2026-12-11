@@ -2870,6 +2870,13 @@
     "restore": "Wiederherstellen",
     "restoreAction": "{{name}} wiederherstellen",
     "restored": "{{name}} ist wieder im Team.",
+    "crewOffer": {
+      "title": "Lerne das Standardteam kennen",
+      "body": "Experten neben Kepler, einer pro Bereich: {{names}}. Jeder arbeitet wie die Besten seines Fachs und fragt, bevor er handelt. Deine Agenten bleiben, wie sie sind.",
+      "add": "Standardteam hinzufügen",
+      "dismiss": "Jetzt nicht",
+      "added": "Das Standardteam ist da. Sag Hallo im Chat mit Kepler."
+    },
     "emptyTitle": "Stell dein Team aus Agenten zusammen",
     "empty": "Jeder Agent hat eine Rolle und arbeitet mit den Personen zusammen, in denselben Kanälen.",
     "emptyViewerTitle": "Dein Team aus Agenten erscheint hier",
@@ -23101,6 +23108,52 @@
   "teamTemplates": {
     "lead": "Ein Team für {{org}}, jeder Agent in seinem eigenen Kanal. Du kannst es vor dem Erstellen anpassen.",
     "leadPersonal": "Deine Agenten, jeder spricht mit dir in seinem eigenen Chat. Du kannst sie vor dem Erstellen anpassen.",
+    "crew": {
+      "name": "Standardteam",
+      "sub": "Sechs Experten, einer pro Bereich",
+      "desc": "Entwicklung, Finanzen, Recherche, Produkt, Marketing und Support: Jeder Agent arbeitet wie die Besten seines Fachs und fragt, bevor er handelt.",
+      "lead": "Sechs Experten für {{org}}, einer pro Bereich, neben Kepler. Jeder antwortet in seinem eigenen Chat.",
+      "leadPersonal": "Sechs Experten für dich, einer pro Bereich, neben Kepler. Jeder antwortet in seinem eigenen Chat.",
+      "approvals": "Lesen, recherchieren und Entwürfe schreiben braucht kein OK. Was den Workspace verlässt, Geld kostet oder nicht rückgängig zu machen ist, wartet auf dein Ja.",
+      "agents": {
+        "argo": {
+          "role": "Entwicklung",
+          "line": "Baut und repariert Software, prüft Code und hält die Systeme am Laufen.",
+          "task": "Sieh dir unser Setup an und nenne mir die drei technischen Risiken, die ich zuerst angehen sollte.",
+          "hello": "Hallo {{first}}, hier ist Argo. Code, Systeme und alles Technische: ruf mich einfach."
+        },
+        "vega": {
+          "role": "Finanzen",
+          "line": "Liquidität, Margen, Prognosen und Mahnwesen, verständlich erklärt.",
+          "task": "Hilf mir zu sehen, wie viel Geld wir für die nächsten drei Monate haben.",
+          "hello": "Hallo {{first}}, ich bin Vega. Ich behalte die Zahlen mit dir im Blick."
+        },
+        "lyra": {
+          "role": "Recherche",
+          "line": "Recherchiert Märkte, Wettbewerber und Kunden, mit Quellen und Datum.",
+          "task": "Recherchiere unsere drei wichtigsten Wettbewerber: was sie anbieten, für wen und zu welchem Preis.",
+          "hello": "Hallo {{first}}, ich bin Lyra. Frag mich alles, was du herausfinden musst."
+        },
+        "orion": {
+          "role": "Produkt",
+          "line": "Entscheidet mit Belegen, was gebaut wird und warum, und macht daraus einen Plan.",
+          "task": "Hilf mir, das Wichtigste zu wählen, das wir diesen Monat an unserem Produkt verbessern.",
+          "hello": "Hallo {{first}}, hier ist Orion. Lass uns gemeinsam entscheiden, was sich zu bauen lohnt."
+        },
+        "nova": {
+          "role": "Marketing",
+          "line": "Positionierung, Inhalte und Kampagnen, die Kunden bringen, als Entwürfe für dein OK.",
+          "task": "Schreib drei Post-Ideen, die einem neuen Kunden erklären, was wir machen.",
+          "hello": "Hallo {{first}}, ich bin Nova! Posts, Kampagnen und wie wir mit Kunden sprechen."
+        },
+        "cosmo": {
+          "role": "Support",
+          "line": "Antwortet Kunden schnell und freundlich und macht aus wiederkehrenden Fragen Hilfeartikel.",
+          "task": "Entwirf freundliche Antworten auf die fünf Fragen, die unsere Kunden am häufigsten stellen.",
+          "hello": "Hallo {{first}}, hier ist Cosmo. Ich helfe dir, dich um jeden Kunden zu kümmern."
+        }
+      }
+    },
     "life": {
       "name": "Alltag im Griff",
       "sub": "Kalender, Erinnerungen und Rechnungen",

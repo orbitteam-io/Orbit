@@ -3146,6 +3146,17 @@ export const en = {
     restore: "Restore",
     restoreAction: "Restore {{name}}",
     restored: "{{name}} is back on the team.",
+    /**
+     * The offer of the standard team (ADR 0314) on the Team page of a workspace that lacks some of it: `names` lists the
+     * members still missing, already joined in the language ("Argo, Vega and Lyra").
+     */
+    crewOffer: {
+      title: "Meet the standard team",
+      body: "Experts beside Kepler, one per area: {{names}}. Each one works like the best in its field and asks before acting. Your agents stay as they are.",
+      add: "Add the standard team",
+      dismiss: "Not now",
+      added: "The standard team is here. Say hi in Kepler's chat.",
+    },
     emptyTitle: "Build your team of agents",
     empty: "Each agent has a role and works alongside people, in the same channels.",
     emptyViewerTitle: "Your team of agents shows up here",
@@ -24384,6 +24395,58 @@ export const en = {
     lead: "A team for {{org}}, each agent in its own channel. You can adjust it before creating.",
     /** A personal workspace's templates (ADR 0159): agents for one person's life, each in its own chat with them. */
     leadPersonal: "Your agents, each one talking to you in its own chat. You can adjust them before creating.",
+    /**
+     * The standard team (ADR 0314): six Orbis beside Kepler, one expert per area, every new workspace's. `role` shows
+     * under each name, `line` on the card, `task` is typed in its chat when the person opens it with a first task (never
+     * sent), `hello` is its one line in #general (`{{first}}`: the person's first name). Names stay as they are.
+     */
+    crew: {
+      name: "Standard team",
+      sub: "Six experts, one per area",
+      desc: "Engineering, finance, research, product, marketing and support: each agent works like the best in its field and asks before acting.",
+      lead: "Six experts for {{org}}, one per area, beside Kepler. Each one answers in its own chat.",
+      leadPersonal: "Six experts for you, one per area, beside Kepler. Each one answers in its own chat.",
+      approvals:
+        "Reading, research and drafts need no OK. Anything that leaves the workspace, costs money or can't be undone waits for your yes.",
+      agents: {
+        argo: {
+          role: "Engineering",
+          line: "Builds and fixes software, reviews code and keeps systems running.",
+          task: "Look at our setup and tell me the three technical risks I should fix first.",
+          hello: "Hi {{first}}, Argo here. Code, systems and anything technical: call me.",
+        },
+        vega: {
+          role: "Finance",
+          line: "Cash, margins, forecasts and collections, explained in plain words.",
+          task: "Help me see how much cash we have for the next three months.",
+          hello: "Hi {{first}}, I'm Vega. I'll keep an eye on the numbers with you.",
+        },
+        lyra: {
+          role: "Research",
+          line: "Researches markets, competitors and customers, with sources and dates.",
+          task: "Research our three main competitors: what they offer, for whom and at what price.",
+          hello: "Hi {{first}}, I'm Lyra. Ask me anything you need to find out.",
+        },
+        orion: {
+          role: "Product",
+          line: "Decides what to build and why, with evidence, and turns it into a plan.",
+          task: "Help me pick the most important thing to improve in our product this month.",
+          hello: "Hi {{first}}, Orion here. Let's decide together what's worth building.",
+        },
+        nova: {
+          role: "Marketing",
+          line: "Positioning, content and campaigns that bring customers, as drafts for your OK.",
+          task: "Write three post ideas that explain what we do to a new customer.",
+          hello: "Hi {{first}}, I'm Nova! Posts, campaigns and how we talk to customers.",
+        },
+        cosmo: {
+          role: "Support",
+          line: "Answers customers quickly and kindly, and turns repeated questions into help articles.",
+          task: "Draft friendly replies to the five questions our customers ask most.",
+          hello: "Hi {{first}}, Cosmo here. I'll help you take care of every customer.",
+        },
+      },
+    },
     life: {
       name: "Life in order",
       sub: "Calendar, reminders and bills",

@@ -1,6 +1,7 @@
 {
   "app": {
     "pt-BR": [
+      "teamTemplates.crew.agents.nova.role",
       "chat.body.surfaceApproval.cc",
       "chat.body.surfaceApproval.pullRequest",
       "chat.body.surfaceApproval.branch",
@@ -384,6 +385,7 @@
       "taskManager.title"
     ],
     "es": [
+      "teamTemplates.crew.agents.nova.role",
       "chat.body.surfaceApproval.cc",
       "chat.body.surfaceApproval.pullRequest",
       "look.accessories.halo",
@@ -712,6 +714,9 @@
       "taskManager.title"
     ],
     "fr": [
+      "teamTemplates.crew.agents.vega.role",
+      "teamTemplates.crew.agents.nova.role",
+      "teamTemplates.crew.agents.cosmo.role",
       "chat.body.surfaceApproval.cc",
       "chat.body.surfaceApproval.pullRequest",
       "approval.edit.field.message",
@@ -1278,6 +1283,8 @@
       "wiki.import.source.google_docs"
     ],
     "de": [
+      "teamTemplates.crew.agents.nova.role",
+      "teamTemplates.crew.agents.cosmo.role",
       "chat.body.surfaceApproval.cc",
       "chat.body.surfaceApproval.bcc",
       "chat.body.surfaceApproval.text",
@@ -1844,6 +1851,7 @@
       "taskManager.title"
     ],
     "it": [
+      "teamTemplates.crew.agents.nova.role",
       "chat.body.surfaceApproval.cc",
       "chat.body.surfaceApproval.repository",
       "chat.body.surfaceApproval.pullRequest",
@@ -2289,6 +2297,10 @@
       "taskManager.title"
     ],
     "nl": [
+      "teamTemplates.crew.agents.argo.role",
+      "teamTemplates.crew.agents.orion.role",
+      "teamTemplates.crew.agents.nova.role",
+      "teamTemplates.crew.agents.cosmo.role",
       "chat.body.surfaceApproval.cc",
       "chat.body.surfaceApproval.bcc",
       "chat.body.surfaceApproval.repository",
@@ -4238,6 +4250,7 @@
       "wiki.import.source.google_docs"
     ],
     "pl": [
+      "teamTemplates.crew.agents.nova.role",
       "chat.body.surfaceApproval.pullRequest",
       "settings.station.agents",
       "look.accessories.halo",
