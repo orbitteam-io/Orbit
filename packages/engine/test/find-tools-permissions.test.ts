@@ -313,7 +313,7 @@ const connectorDeps = (): ConnectorDeps => ({
 const TO_GET =
   "Connectors you don't have yet. If the person wants one, offer it with offer_connect_app (a card that opens the app's own connect dialog) or say how to get it, never that it doesn't exist.";
 const SENTRY = "- Sentry: Sentry errors, issues and releases.";
-const CONNECT_SENTRY = `${SENTRY} Not connected in this workspace: an admin connects it in Settings › Connectors and MCPs › Browse connectors › Sentry (in Portuguese, Configurações › Conectores e MCPs › Ver conectores › Sentry).`;
+const CONNECT_SENTRY = `${SENTRY} Not connected in this workspace: an admin connects it in Settings › Connectors and MCPs › Browse connectors › Sentry.`;
 
 test("a search for an app the workspace hasn't connected says it exists and how an admin connects it, after any other match", async () => {
   f = await setup({ artifactTools: true, catalog: { oauthApps: {} } });
@@ -366,7 +366,7 @@ test("an app connected in the workspace but not given to the agent says an admin
   await f.db.delete(schema.agentScopes).where(eq(schema.agentScopes.connectionId, sentry.id));
   const text = await findTools(ctx, "sentry");
   expect(text).toEndWith(
-    `\n\n${TO_GET}\n${SENTRY} Connected in this workspace but not given to you: an admin gives you access on your page, in Tools and access (in Portuguese, Ferramentas e acesso).`,
+    `\n\n${TO_GET}\n${SENTRY} Connected in this workspace but not given to you: an admin gives you access on your page, in Tools and access.`,
   );
   // The catalog's name only, never the connection's own label or key.
   const toGet = text.slice(text.indexOf(TO_GET));
@@ -399,7 +399,7 @@ test("an app this installation can't connect says whoever runs it turns it on; o
     `No other tool matches "gmail". Try other words (Issues).\n\n${TO_GET}\n- Gmail: Read, organize and answer Gmail email. Not available on this installation: whoever runs the installation has to turn it on first.`,
   );
   expect(await findTools(ctx, "icloud")).toEndWith(
-    "\n- iCloud: iCloud email, custom domains included. Not connected in this workspace: an admin connects it in Settings › Connectors and MCPs › Browse connectors › iCloud (in Portuguese, Configurações › Conectores e MCPs › Ver conectores › iCloud).",
+    "\n- iCloud: iCloud email, custom domains included. Not connected in this workspace: an admin connects it in Settings › Connectors and MCPs › Browse connectors › iCloud.",
   );
   expect(await findTools(ctx, "send an e-mail")).toContain(
     "\n- Email: A mailbox: Gmail, Outlook, iCloud or another provider. Not connected in this workspace: an admin connects it in Settings › Connectors and MCPs › Browse connectors › Email",
@@ -410,7 +410,7 @@ test("an app whose maker hasn't approved Orbit says so, and how an admin connect
   f = await setup({ issueTools: true, catalog: { oauthApps: {} } });
   const ctx = await nothingLoaded();
   expect(await findTools(ctx, "figma")).toEndWith(
-    `\n\n${TO_GET}\n- Figma: Figma designs, components and variables. Not open to Orbit yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connectors and MCPs › Add MCP (in Portuguese, Configurações › Conectores e MCPs › Adicionar MCP).`,
+    `\n\n${TO_GET}\n- Figma: Figma designs, components and variables. Not open to Orbit yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connectors and MCPs › Connect by address.`,
   );
 });
 
@@ -428,7 +428,7 @@ test("a mailbox that needs reconnecting says an admin reconnects it, never to co
   });
   const ctx = await nothingLoaded();
   const RECONNECT =
-    "Connected in this workspace but needs reconnecting: an admin clicks Reconnect on its row in Settings › Connectors and MCPs (in Portuguese, Configurações › Conectores e MCPs › Reconectar).";
+    "Connected in this workspace but needs reconnecting: an admin opens it in Settings › Connectors and MCPs and clicks Reconnect on its page.";
   const text = await findTools(ctx, "icloud");
   expect(text).toEndWith(`\n- iCloud: iCloud email, custom domains included. ${RECONNECT}`);
   for (const detail of ["ana@icloud.example.com", "Caixa da Ana"]) expect(text).not.toContain(detail);

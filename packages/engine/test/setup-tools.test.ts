@@ -300,7 +300,8 @@ test("offer_connect_app: a mailbox or a database says where it's connected; a se
   if (!soon || !off || !waits) throw new Error("no soon, unavailable or waiting entry");
   const told = (await run({ app: waits.label, why: "x" })).content;
   expect(told).toContain(`Sign-ins this server offers › ${waits.label} › Turn on`);
-  expect(told).toContain(`Logins que este servidor oferece › ${waits.label} › Ligar`);
+  // English only: the person's own words come with their notes (`uiGlossLine`), never a second language here.
+  expect(told).not.toContain("Logins que este servidor oferece");
   expect(told).not.toContain("isn't available on this installation");
   expect((await run({ app: soon.label, why: "x" })).content).toContain("doesn't let Orbit connect in one click");
   // A service through Composio while its key is missing: where the owner adds it (ADR 0271 addendum).

@@ -661,7 +661,7 @@ describe("lanes", () => {
     const prompt = (inDm: boolean, lanes?: KeplerLane[]) =>
       rightHandPrompt({ db: f.db }, { orgId: f.org.id, agent: kepler, personId: f.owner.id, inDm, lanes });
     const dm = await prompt(true);
-    expect(dm).toContain("'Resumo do dia'");
+    expect(dm).toContain('"Daily summary"');
     expect(dm).toContain("set_team_week");
     expect(dm).not.toContain("# Fake");
     expect(await prompt(false)).toContain("set_team_week");

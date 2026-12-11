@@ -62,6 +62,7 @@ import { SET_TEAM_WEEK_TOOL } from "./team-week";
 import { OFFER_CONNECT_APP_TOOL } from "./tools/connector-first";
 import { APPROVAL_TTL_MS } from "./tools/gateway";
 import type { ToolContext, ToolDefinition, ToolOutput, ToolSource } from "./tools/types";
+import { uiPath } from "./ui-words";
 import {
   actNow,
   changesThisRun,
@@ -1048,7 +1049,7 @@ export function createSetupToolSource(deps: {
               : null;
           if (listed && !listed.available && viaBrowser === false && turnOnAdvice(listed.id)) {
             return {
-              content: `${listed.label}: ${turnOnAdvice(listed.label)} Tell the person exactly where, and that you post the card to connect it as soon as it is on. It can also be used through the browser once the workspace has a connected computer (Settings › Devices, in Portuguese Configurações › Dispositivos).`,
+              content: `${listed.label}: ${turnOnAdvice(listed.label)} Tell the person exactly where, and that you post the card to connect it as soon as it is on. It can also be used through the browser once the workspace has a connected computer (${uiPath(["settings", "devicesSection"], "en")}).`,
               isError: true,
             };
           }

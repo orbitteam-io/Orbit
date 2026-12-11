@@ -58,6 +58,7 @@ import { billingHold } from "./standing";
 import { APPROVAL_TTL_MS } from "./tools/gateway";
 import type { JsonSchema } from "./tools/json-schema";
 import type { ToolContext, ToolDefinition, ToolOutput } from "./tools/types";
+import { uiQuote } from "./ui-words";
 import { WEEKLY_CHECK_PROMPT, WEEKLY_CHECK_PROMPT_PERSONAL } from "./weekly-check";
 import { isPersonalWorkspace } from "./workspace-mode";
 
@@ -1217,8 +1218,8 @@ export function teamTools(deps: {
           const made = `${where}${params.newChannels.length ? ` (new: ${params.newChannels.map((c) => `#${c}`).join(", ")})` : ""}, ${routines} routines, ${params.skills.length} skills.`;
           // A personal workspace's card is "Create the agents", for their own agents (ADR 0159).
           const content = (await isPersonalWorkspace(ctx.db, ctx.orgId))
-            ? `Posted the card of their agents: ${made} Nothing exists until a person creates them from the card: you'll be told. Say in one short line that it is ready to review.`
-            : `Posted the team card: ${made} Nothing exists until a person clicks 'Criar o time': you'll be told. Say in one short line that it is ready to review.`;
+            ? `Posted the card of their agents: ${made} Nothing exists until a person clicks ${uiQuote("createAgents", locale)} on it: you'll be told. Say in one short line that it is ready to review.`
+            : `Posted the team card: ${made} Nothing exists until a person clicks ${uiQuote("createTeam", locale)} on it: you'll be told. Say in one short line that it is ready to review.`;
           return { content, data: { actionCard: { messageId: message.id } } };
         } catch (error) {
           return failed(error);

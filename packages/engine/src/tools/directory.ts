@@ -3,6 +3,7 @@ import { turnOnAdvice } from "../connectors/server-apps";
 import { cutText } from "../format";
 import { oneLine } from "../mail/text";
 import { PASS_TOOL } from "../reply-policy";
+import { uiPath, uiWord } from "../ui-words";
 import type { JsonSchema } from "./json-schema";
 import type { ToolDefinition } from "./types";
 
@@ -668,18 +669,18 @@ export function compactSchema(schema: JsonSchema) {
   return text.length > SCHEMA_CHARS ? `${cutText(text, SCHEMA_CHARS)}…` : text;
 }
 
-/** How a person gets a connector the agent lacks, in the app's words (and the Portuguese the app shows). */
+/** How a person gets a connector the agent lacks, in the app's English words (`uiGlossLine` gives the person's own). */
 export const HOW_TO_GET: Record<MissingConnector["state"], (label: string) => string> = {
   not_connected: (label) =>
-    `Not connected in this workspace: an admin connects it in Settings › Connectors and MCPs › Browse connectors › ${label} (in Portuguese, Configurações › Conectores e MCPs › Ver conectores › ${label}).`,
+    `Not connected in this workspace: an admin connects it in ${uiPath(["settings", "connectorsSection", "browseConnectors", { text: label }], "en")}.`,
   not_given: () =>
-    "Connected in this workspace but not given to you: an admin gives you access on your page, in Tools and access (in Portuguese, Ferramentas e acesso).",
+    `Connected in this workspace but not given to you: an admin gives you access on your page, in ${uiWord("toolsAndAccess", "en")}.`,
   unavailable: (label) =>
     turnOnAdvice(label) ?? "Not available on this installation: whoever runs the installation has to turn it on first.",
   soon: () =>
-    "Not open to Orbit yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in Settings › Connectors and MCPs › Add MCP (in Portuguese, Configurações › Conectores e MCPs › Adicionar MCP).",
+    `Not open to Orbit yet: it only lets apps it approved connect in one click. If it gives an API key, an admin connects it with that by its address, in ${uiPath(["settings", "connectorsSection", "connectByAddress"], "en")}.`,
   needs_reconnect: () =>
-    "Connected in this workspace but needs reconnecting: an admin clicks Reconnect on its row in Settings › Connectors and MCPs (in Portuguese, Configurações › Conectores e MCPs › Reconectar).",
+    `Connected in this workspace but needs reconnecting: an admin opens it in ${uiPath(["settings", "connectorsSection"], "en")} and clicks ${uiWord("reconnect", "en")} on its page.`,
 };
 
 /** The connectors the agent lacks that the query names (every word of a label or of an id), with how to get each. */
