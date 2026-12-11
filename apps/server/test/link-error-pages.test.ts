@@ -78,10 +78,14 @@ describe("a link opened in a browser that the API refuses: our page, same status
       text: "Ele pode ter sido apagado ou estar só numa conversa em que você não está. Peça a quem enviou para compartilhar com você pelo botão Compartilhar do arquivo.",
       action: ["/", "Abrir o Orbit"],
     });
-    // The product's look: the logo and the sky of the sign-in pages.
+    // The product's look: the official logo over the launch stage of the sign-in pages, its crew at the foot.
     expect(html).toContain('class="logo"');
-    expect(html).toContain('class="sky"');
-    expect(html).toContain("prefers-color-scheme:dark");
+    expect(html).toContain('src="data:image/webp;base64,');
+    expect(html).toContain('class="stage"');
+    expect(html).toContain("/launch/orbit-dawn.webp");
+    expect(html).toContain('src="/stage/kepler-rest.webp"');
+    expect(html).toContain("prefers-reduced-motion:no-preference");
+    expect(res.headers.get("content-security-policy")).toContain("img-src 'self' data:");
   });
 
   test("a deleted file and an out-of-reach one give the same page", async () => {
