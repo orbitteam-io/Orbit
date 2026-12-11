@@ -273,7 +273,8 @@
  * edge fading down its sides, and a faint blue bloom where the planet's light reaches it.
  */
 .ls .onbx,
-.ls .ls-glass {
+.ls .ls-glass,
+.ls .center__card .ac-card {
   border: 1px solid transparent;
   background:
     linear-gradient(180deg, var(--ls-glass-hi), transparent 36%) padding-box,
