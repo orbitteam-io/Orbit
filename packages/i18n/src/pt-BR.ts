@@ -9237,6 +9237,9 @@ export const ptBR = {
     notFoundTitle: "Página não encontrada",
     notFoundText: "O endereço não existe ou mudou.",
     goHome: "Voltar ao início",
+    openHome: "Ir para o Início",
+    notFoundWorkspaceText:
+      "Este endereço não leva a nenhuma página deste workspace. O link pode ser antigo ou ter um erro de digitação.",
     noOrgTitle: "Você não faz parte deste workspace",
     noOrgText: "Peça um convite a alguém de lá.",
     noOrgBack: "Voltar aos seus workspaces",

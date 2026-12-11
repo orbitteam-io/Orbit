@@ -8236,6 +8236,8 @@
     "notFoundTitle": "페이지를 찾을 수 없어요",
     "notFoundText": "주소가 없거나 바뀌었어요.",
     "goHome": "처음으로 돌아가기",
+    "openHome": "홈으로 가기",
+    "notFoundWorkspaceText": "이 주소는 이 워크스페이스의 어떤 페이지로도 연결되지 않아요. 오래된 링크이거나 오타일 수 있어요.",
     "noOrgTitle": "이 워크스페이스의 멤버가 아니에요",
     "noOrgText": "그곳에 있는 사람에게 초대를 요청하세요.",
     "noOrgBack": "내 워크스페이스로 돌아가기",

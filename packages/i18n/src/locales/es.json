@@ -8852,6 +8852,8 @@
     "notFoundTitle": "Página no encontrada",
     "notFoundText": "La dirección no existe o cambió.",
     "goHome": "Volver al inicio",
+    "openHome": "Ir al inicio",
+    "notFoundWorkspaceText": "Esta dirección no lleva a ninguna página de este espacio de trabajo. Puede que el enlace sea antiguo o tenga un error.",
     "noOrgTitle": "No formas parte de este espacio de trabajo",
     "noOrgText": "Pide una invitación a alguien de ahí.",
     "noOrgBack": "Volver a tus espacios de trabajo",
