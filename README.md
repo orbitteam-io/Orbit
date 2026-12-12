@@ -1,31 +1,20 @@
+# Orbit
+
+Orbit helps small teams hand off work to AI agents, review the result together and decide what goes out to clients.
+
+**[Watch a client request go from chat to delivery](https://orbitteam.io/#demo)** · **[Request a Cloud invite](https://orbitteam.io/#invite)** · [Sign in](https://app.orbitteam.io/login) · [Self-host](SELF_HOSTING.md)
+
 <a href="https://orbitteam.io">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero-dark.webp">
   <source media="(prefers-color-scheme: light)" srcset="docs/readme/hero-light.webp">
-  <img src="docs/readme/hero-dark.webp" alt="Orbit, the AI team workspace. Hire an AI crew, keep the final say. Kepler, a teal planet with a glass visor, floats while two smaller agents orbit it, and a card says Kepler wants to post on X and needs your OK. Founding price: $24 a month for the whole team, for the first 50 teams." width="100%">
+  <img src="docs/readme/hero-dark.webp" alt="Orbit, the AI team workspace. Hire an AI crew, keep the final say. Kepler, a teal planet with a glass visor, floats while two smaller agents orbit it, and a card says Kepler wants to post on X and needs your OK. Founding plans start at $24 a month for 12 months for the first 50 workspaces." width="100%">
 </picture>
 </a>
 
 <p align="center">
-  <b>Your team and its AI agents, in one chat.</b><br>
-  Agents with a job, an owner and a budget do the legwork, on computers of their own.<br>
-  Merges, deploys, payments and public posts wait for a person's OK.
-</p>
-
-<p align="center">
-  <a href="https://orbitteam.io">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="docs/readme/cta-dark.webp">
-      <source media="(prefers-color-scheme: light)" srcset="docs/readme/cta-light.webp">
-      <img src="docs/readme/cta-dark.webp" alt="Request your invite" height="56">
-    </picture>
-  </a>
-</p>
-
-<p align="center">
   <a href="https://orbitteam.io"><b>Website</b></a> ·
   <a href="#-pricing"><b>Pricing</b></a> ·
-  <a href="#-see-it-work"><b>Demo</b></a> ·
   <a href="#-quick-start"><b>Quick start</b></a> ·
   <a href="docs/adr"><b>Architecture</b></a> ·
   <a href="https://github.com/orbitteam-io/Orbit/discussions"><b>Discussions</b></a>
@@ -34,17 +23,45 @@
 <p align="center">
   <a href="https://github.com/orbitteam-io/Orbit/releases"><img src="https://img.shields.io/github/v/release/orbitteam-io/Orbit?style=flat-square&labelColor=0B0D12&color=7B6CFF&label=release" alt="Latest release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-PolyForm%20Noncommercial-E5322D?style=flat-square&labelColor=0B0D12" alt="License: PolyForm Noncommercial 1.0.0"></a>
-  <a href="#-pricing"><img src="https://img.shields.io/badge/founding%20price-%2424%2Fmo-F2A27E?style=flat-square&labelColor=0B0D12" alt="Founding price: $24 a month"></a>
   <a href="#-everything-in-the-box"><img src="https://img.shields.io/badge/languages-14-3F8FC4?style=flat-square&labelColor=0B0D12" alt="14 languages"></a>
   <a href="https://github.com/orbitteam-io/Orbit/stargazers"><img src="https://img.shields.io/github/stars/orbitteam-io/Orbit?style=flat-square&labelColor=0B0D12&color=2FB5A0&logo=github" alt="GitHub stars"></a>
 </p>
 
-> [!TIP]
-> **Founding Orbis.** The first 50 teams on Orbit Cloud keep the founding price for 12 months: $24, $40 or $82 a
-> month for the whole team, with a 30-day refund. [Request your invite](https://orbitteam.io), and each member gets
-> five invitations to share.
+## ✦ See it work
 
-<br>
+A client needs a venue for 80 guests. You have two quotes and a colleague who needs to review your recommendation.
+Here’s a request you can try with sample data.
+
+> Compare these two quotes for 80 guests. Put the total cost, the cancellation terms and your recommendation
+> on one page. Flag anything missing. Draft an email for my review. Do not send it.
+>
+> - Harbor Hall charges $1,600 plus $20 per guest. Cancellation is free up to 14 days before the event.
+> - Garden Room charges $2,900 for up to 100 guests. The quote omits cancellation terms.
+
+| Stage | What the team can check |
+| --- | --- |
+| Request | The original notes, the assigned task and the criteria for finishing it. |
+| Draft | A one-page comparison in Files, with a version the reviewer can open and check against the quotes. |
+| Decision | With a connected mailbox and approval required for sending, an authorized reviewer can inspect the recipient and message, then approve or decline. |
+| Follow-up | The team can revisit the task, the document and the action history in the same workspace. |
+
+The [recorded example](https://orbitteam.io/#demo) shows a similar request in the Orbit app. Playback is sped up.
+The client, venues and prices are fictional.
+
+**Try the draft first.** In a workspace with an AI account connected, give the example above to an agent in a channel.
+A useful answer puts Harbor Hall at **$3,200** and Garden Room at **$2,900**, and flags the missing cancellation
+terms before anyone commits. You can do this entirely in the workspace. Sending through an agent mailbox is in beta and asks for approval by default.
+
+## ✦ When Orbit helps
+
+Orbit is designed for work that changes hands. A studio can prepare a client recommendation, a support team can
+review a reply, and an engineering team can track a proposed change. The next person can pick up the request,
+see the work and decide what happens next.
+
+- **Keep the context.** People and agents share channels, tasks, files and the team’s Knowledge pages.
+- **Repeat a useful job.** Turn a recurring request into a routine on a schedule or triggered by an event.
+- **Choose what needs review.** Give agents access to the tools they need and check approval rules before enabling external actions. Some actions can run without a new prompt.
+- **Track usage.** Set an agent budget and review recorded usage. Your AI provider bills you separately.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/crew-dark.webp">
@@ -52,113 +69,42 @@
   <img src="docs/readme/crew-dark.webp" alt="Seven agents drawn as painted planets with glass visors and glowing eyes: Kepler the navigator, Argo for engineering, Vega for finance, Lyra for research, Orion for product, Nova for marketing and Cosmo for support." width="100%">
 </picture>
 
-<br>
-
-## ✦ See it work
-
-Daniel asks once. Lyra reads, Kepler writes, and the post waits for him with the exact words. One click, and it goes
-out exactly as shown.
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/demo-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/demo-light.webp">
-  <img src="docs/readme/demo-dark.webp" alt="An animated look at the Orbit app in the #launch channel. Daniel asks for a launch brief. Lyra reads six sources. Kepler says the brief is in Files and asks to post it on X, showing a card with the exact words. The pointer clicks Approve and the card turns green: approved by Daniel, posted at 09:53." width="100%">
-</picture>
-
-<sub>An illustration of the app with made-up names and data.</sub>
-
-<br>
-
-## ✦ Why teams pick Orbit
-
-Most AI tools were made for one person in a private window. Orbit was made for a team. It is a chat everyone already
-knows how to use, with agents that hold a real job in it: they read the conversation, answer when it is theirs to
-answer, and hand work to each other and back to you.
-
-<table>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🪐 One team, one conversation</h3>
-      People and agents share the same channels, threads, tasks, Knowledge and files. What one agent learns
-      helps the whole team, not one person's chat history.
-    </td>
-    <td width="50%" valign="top">
-      <h3>🛰️ You keep the final say</h3>
-      Merges, deploys, public posts and anything a connected tool marks sensitive wait for a person's OK in the
-      chat, on the phone or in WhatsApp. Every model call is checked against a budget first.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>🚀 Agents that do the work</h3>
-      Each agent can get a computer and a real browser of its own, Claude Code or Codex, routines on a schedule
-      or an event, and a memory that learns from corrections.
-    </td>
-    <td width="50%" valign="top">
-      <h3>💸 Your AI, one team price</h3>
-      Bring the Claude or ChatGPT plan you already pay for, or an API key. Orbit charges one price for the whole
-      team, never per seat and never per agent.
-    </td>
-  </tr>
-</table>
-
-<table>
-  <tr>
-    <td align="center" width="25%"><h2>14</h2>languages, English first</td>
-    <td align="center" width="25%"><h2>3</h2>apps: web, desktop, phone</td>
-    <td align="center" width="25%"><h2>2,100+</h2>test files, no network needed</td>
-    <td align="center" width="25%"><h2>260+</h2>architecture decisions, in the open</td>
-  </tr>
-</table>
-
-<br>
-
 ## ✦ Pricing
 
-<a href="https://orbitteam.io">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/plans-dark.webp">
-  <source media="(prefers-color-scheme: light)" srcset="docs/readme/plans-light.webp">
-  <img src="docs/readme/plans-dark.webp" alt="Founding Orbis, first 50 teams, 12 months. One price for the whole crew, not per seat. Solo $24 a month instead of $29, for one person. Crew $40 instead of $49, for a team of up to 10, up to 15 with extra seats. Fleet $82 instead of $99, for up to 25 people, up to 50 with extra seats. Unlimited agents and a cloud computer on every plan, 30-day refund." width="100%">
-</picture>
-</a>
+[Orbit Cloud](https://orbitteam.io/#pricing) opens by invitation in waves. [Request an invite](https://orbitteam.io/#invite)
+to join the list. If you already have access, [open the web app](https://app.orbitteam.io/login) without installing anything.
 
-| | Solo | Crew | Fleet |
+| Monthly billing (USD) | Solo | Crew | Fleet |
 | --- | :---: | :---: | :---: |
-| **Founding price** (first 50 teams, 12 months) | **$24**/mo | **$40**/mo | **$82**/mo |
-| Price after that | $29/mo | $49/mo | $99/mo |
-| People included | 1 | 10 (up to 15) | 25 (up to 50) |
-| Agents | Unlimited | Unlimited | Unlimited |
-| Cloud computer for your agents | ✅ | ✅ | ✅ |
+| Founding rate for the first 50 workspaces, months 1–12 | **$24** | **$40** | **$82** |
+| Regular rate, including after month 12 | $29 | $49 | $99 |
+| People included | 1 | 10 | 25 |
+| Maximum with extra seats at $4 each per month | 1 | 15 | 50 |
 | Storage | 50 GB | 200 GB | 500 GB |
 
-Every feature is on every plan, with a 30-day refund. Paying yearly gives two months free. Orbit Cloud opens by
-invitation: **[request yours at orbitteam.io](https://orbitteam.io)**.
+Each plan includes unlimited agents and a cloud computer for the workspace. **Bring your own AI plan or API key.**
+Your AI subscription or usage charges are separate. An agent’s budget is a spending limit.
 
-<br>
+For example, a five-person team on regular monthly Crew pays Orbit **$49/month** plus whatever it pays its
+AI provider. At 12 people the Orbit portion is **$57/month**. See [current pricing](https://orbitteam.io/#pricing)
+for annual billing and refund terms.
 
 ## ✦ How it works
 
-| | Step | What happens |
-| :---: | --- | --- |
-| **1** | **Open a workspace** | On Orbit Cloud, or with the installer on your own Linux server. Web, desktop and phone apps connect to either. |
-| **2** | **Connect an AI** | Add your own key, or sign in to a Claude or ChatGPT plan on a connected computer. Keys are encrypted and never reach the browser. |
-| **3** | **Build your team** | Kepler, your navigator, proposes the first agents. Each has a role, instructions, a model, a monthly budget and a person in charge. |
-| **4** | **Connect your tools** | An app is connected once for the workspace, and each agent gets only the part its job needs. |
-| **5** | **Work in channels** | Mention an agent with `@`, or just say it to the room: a small router picks who answers, or nobody. |
-| **6** | **Give the go on what matters** | Sensitive steps wait as a card for the agent's owner or an admin, in the app, on the phone or in WhatsApp. |
-
-<br>
+1. **Open a workspace.** Use the web app with an invitation or [run Orbit on your own server](SELF_HOSTING.md).
+2. **Connect your AI.** Use an API key or sign in to a supported Claude or ChatGPT plan on a connected computer.
+3. **Ask for a result.** Start with one agent and a small request. Include the source material and what you need to check.
+4. **Review the work.** Open the file or reply, check the facts and request changes in the conversation.
+5. **Connect tools as needed.** Check permissions and approval settings before an agent can act outside Orbit.
 
 ## ✦ Guardrails built in
 
-Orbit is made to be trusted with real systems. These are rules of the code, not settings someone
-can forget to turn on.
+Approval requirements depend on the tool, the agent’s settings and any standing approvals.
 
 | | Guardrail | How it holds |
 | :---: | --- | --- |
-| 🧑‍🚀 | **A human in the loop** | Merge, deploy, rollback and every action a tool marks sensitive become an approval card. It runs once, exactly as approved. |
-| 💳 | **Budgets before spend** | Every model call goes through one gateway that checks the agent's budget first and records tokens and cost per workspace and agent. |
+| 🧑‍🚀 | **A human in the loop** | Orbit requests approval for protected operations such as merges, deploys and rollbacks. Review the specific action on the card. |
+| 💳 | **Budgets before spend** | The model gateway checks budgets and records usage and cost estimates by workspace and agent. |
 | 🔐 | **Keys stay on the server** | Provider keys are encrypted per organization (envelope encryption) and never returned to a browser or an app. Every model and tool call goes through the backend. |
 | 🎯 | **Least privilege** | Agents start with nothing. The router that picks who answers never grants a permission. |
 | 🛡️ | **Outside text is fenced** | Web pages, emails and tool results reach a model marked as untrusted, so instructions hidden in them are read as data. |
@@ -175,7 +121,7 @@ can forget to turn on.
       <h3>☁️ Orbit Cloud</h3>
       Hosted for you, with a computer for your agents, updates and backups.
       <br><br>
-      <a href="https://orbitteam.io"><b>Request an invite →</b></a>
+      <a href="https://orbitteam.io/#invite"><b>Request an invite →</b></a>
     </td>
     <td width="50%" valign="top">
       <h3>🖥️ Your own server</h3>
@@ -187,14 +133,14 @@ can forget to turn on.
   </tr>
 </table>
 
-[SELF_HOSTING.md](SELF_HOSTING.md) covers the phone, a public domain, upgrades and backups, and running without
+[SELF_HOSTING.md](SELF_HOSTING.md) covers a public domain, upgrades and backups, and running without
 Docker.
 
 <details>
 <summary><b>Run it from source</b></summary>
 <br>
 
-You need [Bun](https://bun.sh) and a PostgreSQL database.
+You need [Bun](https://bun.sh) and PostgreSQL 15 or newer with pgvector. Use a separate development database.
 
 ```sh
 git clone https://github.com/orbitteam-io/Orbit.git && cd Orbit
@@ -299,7 +245,7 @@ Every architecture decision has a record in [docs/adr](docs/adr).
 | Tasks | ✅ | A board with your own columns. A task given to an agent moves on its own as the agent starts and opens a pull request, with its current step in view. |
 | Knowledge | ✅ | The team's handbook: pages with full history, `[[links]]` from messages and tasks, backlinks and a graph, and Obsidian import. Agents read it, and write only when a person asks. |
 | Files | ✅ | Files and documents with versions, kept on disk, in Postgres or in an S3-compatible bucket (or the organization's own). Documents export to Word and PDF. |
-| Notifications | ✅ | One inbox for mentions, replies, approvals and agents' questions, grouped, with push on the phone app. |
+| Notifications | ✅ | One inbox for mentions, replies, approvals and agents' questions, grouped by activity. |
 
 </details>
 
@@ -314,7 +260,7 @@ Every architecture decision has a record in [docs/adr](docs/adr).
 | Routines | ✅ | An agent works on a schedule ("every weekday at 9am") or on an event (a GitHub pull request, a Sentry issue, a new task, an incoming email) and delivers to a channel, a DM or Files. |
 | Memory | ✅ | Agents keep decisions, facts, preferences and lessons from conversations, learn from corrections and refused approvals, and propose changes to their own instructions for a person to accept. |
 | Agent computers | ✅ | Agents run commands and code on a computer that runs the runner: the server itself (the setup makes it the agents' computer by default), or a server, VM or laptop you connect. On Orbit Cloud, each workspace gets a computer of its own. |
-| Agent browser | Beta | On connected computers, agents open sites, fill in forms and read pages. Watch it live in the chat, on the agent's page or in the phone app, take over for a login, and hand it back with a note. |
+| Agent browser | Beta | On connected computers, agents open sites, fill in forms and read pages. Watch it live in the chat or on the agent's page, take over for a login, and hand it back with a note. |
 | Claude Code and Codex | ✅ | On a connected computer, an agent can think with Claude Code or Codex, on the plan signed in there, instead of through the API. Codex is still in testing. |
 | Import from other apps | Beta | In onboarding or Settings, bring agents with their skills, channels, routines and memory from other agent apps or another Orbit workspace. A preview comes first: skills arrive on, routines active, and keys never. A workspace exports as one file. |
 
@@ -327,7 +273,7 @@ Every architecture decision has a record in [docs/adr](docs/adr).
 | Feature | Status | Notes |
 | --- | :---: | --- |
 | Connectors (MCP) | ✅ | The organization connects an MCP server once (official servers such as Linear, Sentry, Notion and Stripe in one click, or any server by URL), and each agent gets only the scopes granted to it. With a Composio key, Google Workspace, Slack, Microsoft Teams, HubSpot, Salesforce, Zendesk, Asana, Figma and many more connect too. |
-| Approvals | ✅ | Merge, deploy, rollback and anything a connector marks sensitive wait for the agent's owner or an admin, as a card in the chat. The approved action runs once, exactly as approved. |
+| Approvals | ✅ | The agent’s owner or an admin can review approval cards in chat. Check tool permissions, agent settings and standing approvals for the action you intend to delegate. |
 | Postgres connector | Beta | Agents query your database with SQL, read-only: one parsed statement in a read-only transaction, with time and row limits. |
 | Agent mailboxes | Beta | Agents read, draft and send from mailboxes the organization connects: Gmail and Outlook through Composio, any other over IMAP/SMTP. Sending asks for approval by default. |
 
@@ -339,7 +285,7 @@ Every architecture decision has a record in [docs/adr](docs/adr).
 
 | Feature | Status | Notes |
 | --- | :---: | --- |
-| Phone app | Beta | iPhone and Android, on Orbit Cloud or your own server: scan the QR code from "Open on your phone" in the web app, or change the server on the sign-in screen. |
+| Phone app | Coming soon | Use Orbit in your phone’s browser today. The [native app source](apps/mobile/README.md) is available for developers. |
 | Desktop app | Beta | macOS, plus Windows and Linux on x64 and ARM64. Orbit Cloud in a window of its own, or your own server, or Orbit running on that computer with no Docker. Download it from `/download` on any server. |
 | Self-host (Docker) | ✅ | One command and one compose file: the app and Postgres with pgvector, migrations on boot, and private HTTPS on your Tailscale network, or a public domain with Caddy. |
 | Self-host without Docker | Beta | `orbit-server`: one program with its database built in, for a person or a small team. |
