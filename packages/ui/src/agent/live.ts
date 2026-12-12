@@ -30,6 +30,7 @@ import {
   SATELLITE_COLORS,
   sleepPose,
 } from "./engine.js";
+import { drawOrbitBody } from "./orbit-body";
 import {
   drawOrbi,
   drawPainted,
@@ -55,6 +56,7 @@ export interface LiveAgent {
     world?: string;
     /** The painted Orbi it wears (ADR 0280 addendum of 2026-12-08). */
     orbi?: string;
+    orbitName?: string;
     state: "idle" | "thinking" | "writing" | "waiting" | "sleeping";
     expression?: Pose["expression"];
     seed: number;
@@ -425,6 +427,25 @@ export function drawLive(agent: LiveAgent, t: number) {
   const hop = (lift + doneHop(e) - bob) * s;
   const x = R.left * s;
   const y = R.top * s - hop;
+  if (
+    look.orbitName !== undefined &&
+    drawOrbitBody(
+      ctx,
+      x,
+      y,
+      s,
+      {
+        ...paintedLook(look),
+        key: look.moodKey,
+        name: look.orbitName,
+        pose,
+        sleeping: look.state === "sleeping",
+        working: look.state === "thinking" || look.state === "writing",
+      },
+      still ? 0 : t,
+    )
+  )
+    return;
   const aura = size >= AURA_MIN_SIZE;
   // A painted Orbi is the painting alone (ADR 0280): the drawn planet's halo, satellite, accessory, zz, twinkles and
   // sparks belong to the planet, drawn only where no painting can come.
@@ -532,6 +553,25 @@ function drawFramed(
   const color = typeof look.color === "string" ? look.color : undefined;
   const painted = paintedLook(look);
   const { pose, hop } = livePose(agent, t, still);
+  if (
+    look.orbitName !== undefined &&
+    drawOrbitBody(
+      ctx,
+      s * 0.05,
+      (0.05 - hop) * s,
+      s * 0.9,
+      {
+        ...painted,
+        key: look.moodKey,
+        name: look.orbitName,
+        pose,
+        sleeping: look.state === "sleeping",
+        working: look.state === "thinking" || look.state === "writing",
+      },
+      still ? 0 : t,
+    )
+  )
+    return;
   if (paintedReady(painted) || paintedPending(painted)) {
     // A painted Orbi's tile is a smooth night in its own light (the pixel sky belongs to the drawn planet), and the
     // painting fills it, with no accessory or satellite.

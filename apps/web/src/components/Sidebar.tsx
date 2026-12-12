@@ -131,6 +131,7 @@ import { flushSync } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useNewAgent } from "@/components/new-agent/new-agent-context";
+import { OrbitPalette } from "@/components/OrbitPalette";
 import { useArrived } from "@/hooks/useArrived";
 import { useDirectory } from "@/hooks/useDirectory";
 import { useEverTrue } from "@/hooks/useEverTrue";
@@ -2584,6 +2585,7 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
             {t("shellLook.toggle")}
           </MenuCheckboxItem>
         )}
+        {!personal && newLook && <OrbitPalette menu />}
         {memberInvites && (
           <MenuItem icon="personAdd" onSelect={openAfter(() => setAccount("invites"))}>
             {t("earlyInvites.open")}

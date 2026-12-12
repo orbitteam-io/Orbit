@@ -1,0 +1,207 @@
+/* Only the volunteer workspace has both data-shell and the team top bar.
+ * Leave custom conversation wallpapers, high contrast and focus mode alone. */
+.orbit-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #339ef7;
+  box-shadow:
+    inset 0 1px 2px #ffffff80,
+    0 0 0 1px var(--line);
+}
+.orbit-swatch[data-tone="green"] {
+  background: #10bd89;
+}
+.orbit-swatch[data-tone="violet"] {
+  background: #a268ed;
+}
+
+:root[data-shell="v2"][data-orbit-palette] {
+  --orbit-light: #68caff;
+  --orbit-ink: #0e5a99;
+  --orbit-night: #0d203e;
+  --orbit-trim: #448ee8;
+  --orbit-scenery:
+    linear-gradient(90deg, #071325 4%, #071325dc 23%, #07132518 66%, #071325c9 100%), url("/email/horizon-v1.jpg");
+}
+:root[data-shell="v2"][data-orbit-palette="green"] {
+  --orbit-light: #68efca;
+  --orbit-ink: #026148;
+  --orbit-night: #0a2924;
+  --orbit-trim: #22b489;
+  --orbit-scenery:
+    radial-gradient(ellipse at 57% -28%, #3bbf8f66, transparent 58%), linear-gradient(118deg, #091715, #103f32, #0a1d1b);
+}
+:root[data-shell="v2"][data-orbit-palette="violet"] {
+  --orbit-light: #d4a1ff;
+  --orbit-ink: #7234ad;
+  --orbit-night: #261635;
+  --orbit-trim: #ad68f4;
+  --orbit-scenery:
+    radial-gradient(ellipse at 68% 125%, #db91ef7a, transparent 48%),
+    radial-gradient(ellipse at 45% -45%, #8437e683, transparent 55%),
+    linear-gradient(125deg, #351744, #1e132f 69%, #251436);
+}
+
+@media (forced-colors: none) {
+  :root[data-shell="v2"][data-orbit-palette]:not([data-focus]) .shell__top[data-look="v2"] {
+    --orbit-bar: color-mix(in srgb, var(--orbit-trim) 14%, transparent);
+    background: linear-gradient(120deg, transparent, var(--orbit-bar) 64%, transparent), var(--surface);
+    box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--orbit-trim) 23%, var(--line));
+  }
+  :root[data-shell="v2"][data-orbit-palette] .shell__top[data-look="v2"] > .shell__sky {
+    opacity: 0.48;
+  }
+  :root[data-shell="v2"][data-orbit-palette] .shell__top[data-look="v2"] .shell__command {
+    box-shadow:
+      inset 0 1px 0 color-mix(in srgb, var(--orbit-light) 22%, transparent),
+      0 0 0 1px var(--line);
+  }
+  :root[data-shell="v2"][data-orbit-palette]:not([data-focus]) .shell[data-orbit-workspace] {
+    --orbit-highlight: var(--orbit-ink);
+    --orbit-border: color-mix(in srgb, var(--orbit-trim) 38%, var(--line));
+    --orbit-wash: color-mix(in srgb, var(--orbit-trim) 11%, transparent);
+    --orbit-pane: var(--raised);
+    --orbit-sheen: linear-gradient(170deg, var(--orbit-wash), transparent 55%);
+    --orbit-elevation: 0 12px 24px -13px rgb(0 0 0 / 22%);
+    & .sidebar {
+      background: radial-gradient(ellipse at 92% 0%, var(--orbit-wash), transparent 45%), var(--surface);
+      border-inline-end-color: var(--orbit-border);
+    }
+    & .sidebar :is(.sidebar__tile, .sidebar__item, .kepler-pin)[data-status="active"]:not(:focus-visible) {
+      color: var(--ink);
+      background: linear-gradient(120deg, color-mix(in srgb, var(--orbit-trim) 22%, transparent), var(--orbit-wash));
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--orbit-light) 36%, transparent),
+        inset 0 0 0 1px var(--orbit-border);
+    }
+    & .shell__pages {
+      background:
+        radial-gradient(ellipse at 96% 0%, var(--orbit-wash), transparent 50%), var(--lg-pane, var(--surface));
+    }
+    & .channel__header:has(> .channel__line > .channel__head-text) {
+      background: var(--orbit-sheen), var(--surface);
+      box-shadow: inset 0 -1px 0 var(--orbit-border);
+    }
+    & .ac-avatar--agent:not(.ac-avatar--framed) > .ac-avatar__canvas {
+      filter: drop-shadow(0 2px 2px rgb(0 0 0 / 15%));
+    }
+    & .channel__composer .ac-composer:not(:focus-within),
+    & .kepler-brief {
+      background: var(--orbit-sheen), var(--orbit-pane);
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--orbit-light) 16%, transparent),
+        0 0 0 1px var(--orbit-border),
+        var(--orbit-elevation);
+    }
+    & .rq[data-ask-kind="approval"][data-ask-mine]:not(.rq--ended, .rq--muted) {
+      background:
+        linear-gradient(158deg, color-mix(in srgb, var(--orbit-trim) 15%, transparent), transparent 75%),
+        var(--orbit-pane);
+      border-radius: 16px;
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--orbit-light) 42%, transparent),
+        0 0 0 1px var(--orbit-border),
+        var(--orbit-elevation);
+    }
+    & .rq[data-ask-mine] .rq__more {
+      color: var(--orbit-highlight);
+    }
+    & .rq[data-ask-mine] .ac-btn--primary[data-approve]:enabled:not(:focus-visible, :active) {
+      color: #0b1622;
+      background: linear-gradient(170deg, color-mix(in srgb, var(--orbit-light) 45%, white), var(--orbit-light));
+      box-shadow:
+        inset 0 1px 1px #ffffff80,
+        0 3px 10px var(--orbit-wash);
+    }
+    & .rq[data-ask-mine] .ac-btn--primary[data-approve]:enabled:hover {
+      filter: brightness(1.07);
+    }
+  }
+
+  :root[data-theme="dark"][data-shell="v2"][data-orbit-palette]:not([data-focus]) .shell[data-orbit-workspace] {
+    --orbit-highlight: var(--orbit-light);
+    --orbit-pane: color-mix(in srgb, var(--orbit-night) 59%, #1e2430);
+    --orbit-elevation: 0 15px 29px -14px #0009;
+    & .sidebar {
+      background: linear-gradient(
+        160deg,
+        var(--orbit-night),
+        #090d15 58%,
+        color-mix(in srgb, var(--orbit-night) 58%, #090d15)
+      );
+    }
+    & .shell__pages {
+      background: radial-gradient(ellipse at 68% -20%, var(--orbit-night), transparent 76%), #0e121b;
+    }
+    & .channel__header:has(> .channel__line > .channel__head-text) {
+      background-color: var(--orbit-night);
+      background-image: var(--orbit-scenery);
+      background-position: center;
+      background-size: cover;
+      color: #f5f8ff;
+    }
+    & .channel__head-text .channel__topic,
+    & .channel__head-text .channel__title-hash {
+      color: #d3deef;
+    }
+    & .channel__header:has(.channel__head-text) .channel__acts {
+      background: rgb(6 13 27 / 66%);
+      border-radius: var(--radius-lg);
+    }
+  }
+}
+
+/* The same actual toolbar, draggable tools, keyboard bindings and navigation.
+   Keep the original rail for collapsed, tablet or short windows. */
+@media (forced-colors: none) and (min-width: 1100px) and (min-height: 740px) {
+  :root[data-shell="v2"][data-orbit-palette]:not([data-focus])
+    .shell[data-orbit-workspace]
+    .sidebar[data-layout="column"][data-areas]:not([data-float]) {
+    flex-direction: column;
+    width: var(--sidebar-w, 272px);
+    min-width: var(--sidebar-w, 272px);
+    flex-basis: var(--sidebar-w, 272px);
+    & .sidebar__col {
+      box-sizing: border-box;
+      width: 100%;
+      display: flex;
+      flex-flow: row wrap;
+      align-content: flex-start;
+      justify-content: flex-start;
+      gap: 2px;
+      padding: 12px 12px 6px;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+      max-height: 48%;
+      scrollbar-width: thin;
+    }
+    & .sidebar__col > .sidebar__tile:not(.sidebar__settings) {
+      box-sizing: border-box;
+      width: 100%;
+      justify-content: flex-start;
+      flex-direction: row;
+      gap: 12px;
+      height: 36px;
+      padding-inline: 12px;
+    }
+    & .sidebar__col > .sidebar__settings {
+      width: 36px;
+      height: 36px;
+    }
+    & .sidebar__tile-label {
+      font-size: 14px;
+      max-width: calc(100% - 68px);
+      line-height: 20px;
+    }
+    & .sidebar__tile > .sidebar__tile-count {
+      top: 50%;
+      transform: translateY(-50%);
+    }
+    & .sidebar__main {
+      min-height: 0;
+      flex: 1 1 0;
+    }
+  }
+}

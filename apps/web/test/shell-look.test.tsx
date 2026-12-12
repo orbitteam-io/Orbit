@@ -4,12 +4,13 @@ import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { setNewShellLook } from "../src/lib/shell-look";
+import { orbitPaletteOf, setNewShellLook, setOrbitPalette } from "../src/lib/shell-look";
 import { createFakeApi, ENG_ID, KEPLER_ID, ORG_ID, seedState, withRightHand } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 afterEach(() => {
   cleanup();
+  setOrbitPalette("sky");
   setNewShellLook(false);
   localStorage.clear();
 });
@@ -108,5 +109,82 @@ describe("the new look (ADR 0311)", () => {
     expect(brief.querySelector(".kepler-brief__name")?.textContent).toContain("Kepler");
     expect(within(brief).getByRole("region", { name: /Peça|Pedir|agente/i })).toBeTruthy();
     expect(within(brief).getByRole("combobox").textContent).toContain("Kepler");
+  });
+});
+
+describe("Orbit preview isolation", () => {
+  test("the account selector is opt-in, local and reversible", async () => {
+    expect(orbitPaletteOf(null)).toBe("sky");
+    expect(orbitPaletteOf("unknown")).toBe("sky");
+    await go(`/org/${ORG_ID}/settings/account`);
+    const group = () => screen().queryByRole("radiogroup", { name: /^Orbit / });
+    const root = document.documentElement.dataset;
+    expect(group()).toBeNull();
+    setOrbitPalette("green");
+    expect(root.orbitPalette).toBeUndefined();
+    expect(localStorage.getItem("orbit.shell.palette")).toBeNull();
+    await act(async () => setNewShellLook(true));
+    await settle(3);
+    expect(root.orbitPalette).toBe("sky");
+    const options = within(group() as HTMLElement).getAllByRole("radio");
+    expect(options).toHaveLength(3);
+    expect(options[0]?.getAttribute("aria-checked")).toBe("true");
+    await act(async () => fireEvent.click(options[1] as HTMLElement));
+    expect(root.orbitPalette).toBe("green");
+    expect(localStorage.getItem("orbit.shell.palette")).toBe("green");
+    await act(async () => setNewShellLook(false));
+    expect(group()).toBeNull();
+    expect(root.orbitPalette).toBeUndefined();
+    await act(async () => setNewShellLook(true));
+    expect(root.orbitPalette).toBe("green");
+  });
+
+  test("a personal workspace ignores an enabled team preview", async () => {
+    setNewShellLook(true);
+    setOrbitPalette("violet");
+    const state = seedState();
+    const org = state.me?.organizations[0];
+    if (!org) throw new Error("Missing organization fixture");
+    org.mode = "personal";
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await settle(8);
+    expect(document.querySelector(".shell")).toBeTruthy();
+    expect(document.querySelector(".shell[data-orbit-workspace]")).toBeNull();
+    expect(document.querySelector(".shell__top[data-look=v2]")).toBeNull();
+    expect(nav().hasAttribute("data-areas")).toBe(false);
+  });
+
+  test("both unsent messages and their editors survive palette changes and switching back", async () => {
+    const { state, router } = await go(`/org/${ORG_ID}/c/${ENG_ID}?thread=m-1`);
+    const channel = () => screen().getByRole("combobox", { name: "Mensagem para #eng" }) as HTMLTextAreaElement;
+    const thread = () => screen().getByRole("combobox", { name: "Responder na thread" }) as HTMLTextAreaElement;
+    const header = document.querySelector(".channel__header") as HTMLElement;
+    const actions = [...header.querySelectorAll(".channel__acts > *")];
+    expect(actions.length).toBeGreaterThan(0);
+    const main = channel();
+    const reply = thread();
+    const href = router.state.location.href;
+    await act(async () => {
+      fireEvent.change(main, { target: { value: "draft in eng" } });
+      fireEvent.change(reply, { target: { value: "thread draft" } });
+    });
+    for (const choice of [true, "green", "violet", "sky", false] as const) {
+      await act(async () => (typeof choice === "boolean" ? setNewShellLook(choice) : setOrbitPalette(choice)));
+      await settle(2);
+      expect(Boolean(document.querySelector(".shell[data-orbit-workspace]"))).toBe(choice !== false);
+      expect(header === document.querySelector(".channel__header")).toBe(true);
+      expect(header.querySelectorAll(".ac-avatar")).toHaveLength(0);
+      const current = [...header.querySelectorAll(".channel__acts > *")];
+      expect(current.length).toBe(actions.length);
+      expect(current.every((element, i) => element === actions[i])).toBe(true);
+      expect(channel() === main).toBe(true);
+      expect(thread() === reply).toBe(true);
+      expect(main.value).toBe("draft in eng");
+      expect(reply.value).toBe("thread draft");
+      expect(router.state.location.href).toBe(href);
+    }
+    expect(state.calls.some((c) => c.method === "chat.post")).toBe(false);
+    expect(document.documentElement.dataset.orbitPalette).toBeUndefined();
+    expect(nav().querySelector('[data-section="tools"]')).not.toBeNull();
   });
 });
