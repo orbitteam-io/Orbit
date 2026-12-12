@@ -5,3 +5,4 @@ sdkconfig.old
 *.bin
 *.elf
 *.map
+main/orbis_data.h

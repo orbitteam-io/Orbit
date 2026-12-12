@@ -113,7 +113,7 @@ function createCharms(deps: AppDeps) {
         eyes: a.appearance?.eyes,
         accessory: a.appearance?.accessory,
         world: a.appearance?.world,
-        orbi: a.appearance?.orbi ?? null,
+        orbi: a.builtin === "right_hand" ? "kepler" : (a.appearance?.orbi ?? null),
       }));
     if (!agents.length) return "no_agents";
     // Consume exactly once after all awaits, before disclosing the first agent.

@@ -8,3 +8,5 @@ Orbit by Cyryx Labs LLC. The repository license and required notice apply to ori
 - LVGL, the integrated QR code generator, Montserrat, Font Awesome 5 and cJSON retain their own terms. The firmware archive carries their notices.
 
 The Python programs depend on esptool, pyserial and websockets installed separately. The optional local test invokes an existing FFmpeg installation. Neither these executables nor any credentials or flash backups are distributed in the firmware archive.
+
+The Orbis paintings and LED renderer are Orbit assets. The build step uses the separately installed @napi-rs/canvas package to render the compact display data. Its native code is not linked into the firmware.

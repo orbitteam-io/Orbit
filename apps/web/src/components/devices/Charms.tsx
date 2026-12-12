@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import "./charms.css";
 
-type Agent = { id: string; name: string; color: string };
+type Agent = { id: string; name: string; color: string; orbi?: string | null };
 type State = "idle" | "connecting" | "ready" | "listening" | "waiting" | "speaking";
 function pcm24(b: AudioBuffer) {
   const samples = b.getChannelData(0);
@@ -327,6 +327,7 @@ export function Charms({ orgId }: { orgId: string }) {
                     kind="agent"
                     size="xl"
                     appearance={normalizeAppearance(agent)}
+                    navigator={agent.orbi === "kepler"}
                     running={state === "waiting"}
                   />
                 ) : (

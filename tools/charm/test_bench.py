@@ -46,11 +46,14 @@ try:
         code=json.loads(s.recv(4))["code"]
         print(code,file=proc.stdin,flush=True)
         agent=None
+        crew=set()
         while True:
             item=json.loads(s.recv(6))
             if item["type"]=="ready":
                 break
             agent=item["id"]
+            crew.add(item["orbi"])
+        assert crew.issuperset({"kepler", "argo", "vega", "lyra", "orion", "nova", "cosmo"}),crew
         s.send(json.dumps({"type":"begin","codec":"opus","agent":agent}))
         for p in packets:
             s.send(decode(encode(p)))

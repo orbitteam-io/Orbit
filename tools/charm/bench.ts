@@ -1,6 +1,7 @@
 /** Temporary loopback bench. No production sign-in, transcription, inference or external speech service. */
 
 import { schema } from "@cyryx-orbit/db";
+import { STANDARD_CREW } from "@cyryx-orbit/tokens/crew";
 import type { SocketData } from "../../apps/server/src/realtime/ws";
 import { browser, createTestServer, seedOrg, signUp } from "../../apps/server/test/harness";
 
@@ -56,7 +57,18 @@ const server = await createTestServer({
 });
 const local = browser(server);
 await signUp(local, "bench@example.com");
-const { orgId } = await seedOrg(local);
+const { orgId, agentId, credentialId } = await seedOrg(local);
+const roster = `/api/app/organizations/${orgId}/agents`;
+// Only the loopback test workspace. Reuse the published crew and its exact appearance settings.
+for (const [i, member] of STANDARD_CREW.entries()) {
+  const appearance = member.look;
+  const identity = { name: member.name, handle: member.key, appearance };
+  const res =
+    i === 0
+      ? await local(`${roster}/${agentId}`, { method: "PATCH", json: identity })
+      : await local(roster, { json: { ...identity, credentialId, model: "claude-sonnet-5-5", monthlyBudgetUsd: 50 } });
+  if (!res.ok) throw new Error(`Failed to seed the local crew: ${res.status} ${member.key}`);
+}
 const endpoint = `/api/app/organizations/${orgId}/charms`;
 const socketPath = "/api/charm/v1/socket";
 const app = Bun.serve<SocketData>({

@@ -80,11 +80,32 @@ def decode(line):
     return data if line[:1] == b"B" else data.decode()
 
 
-async def relay(dev, url):
+def status(dev):
+    """Read test results only. No control command, audio capture or network connection."""
+    until = time.monotonic() + 90
+    seen = set()
+    while time.monotonic() < until:
+        raw = dev.readline(200).strip()
+        if not raw.startswith(b"ORBIT-CHARM-183 "):
+            continue
+        tag = raw.split()[1:2]
+        if tag == [b"TEST"]:
+            print(raw.decode("ascii", errors="replace"), flush=True)
+            return
+        if raw not in seen and tag and tag[0] in {b"AUDIO_OK", b"AUDIO_ERROR", b"ORBIS_57", b"SETUP"}:
+            seen.add(raw)
+            print(raw.decode("ascii"), flush=True)
+    raise TimeoutError("No local test result. Tap Testar audio on the setup screen.")
+
+
+async def relay(dev, url, *, local_pair=None):
+    if local_pair is not None and url != "ws://127.0.0.1:37383/api/charm/v1/socket":
+        raise ValueError("Local echo only")
     async with connect(check_url(url), max_size=32768, open_timeout=10, compression=None) as socket:
         write_config(dev, {"transport": "usb"})
         await asyncio.to_thread(wait_for, dev, b"ORBIT-CHARM-183 USB")
-        print("USB connected. Pair in Orbit > Devices > Orbit Charm. Ctrl+C ends the session.", flush=True)
+        print("USB local echo. No cloud agent. Ctrl+C to quit." if local_pair else
+              "USB connected. Pair in Orbit > Devices > Orbit Charm. Ctrl+C ends the session.", flush=True)
         lock = asyncio.Lock()
 
         async def receive():
@@ -96,6 +117,8 @@ async def relay(dev, url):
                         print("Orbit", tag, flush=True)
                 async with lock:
                     await asyncio.to_thread(dev.write, encode(msg))
+                if local_pair is not None and isinstance(msg, str) and tag == "pair":
+                    local_pair(json.loads(msg)["code"])
 
         async def send():
             pending = bytearray()
@@ -127,9 +150,13 @@ def main():
     p.add_argument("--port", required=True)
     group = p.add_mutually_exclusive_group(required=True)
     group.add_argument("--wifi", action="store_true")
+    group.add_argument("--status", action="store_true", help="Show on-board audio test metrics only")
     group.add_argument("--server", type=check_url)
     opts = p.parse_args()
     with open_board(opts.port) as dev:
+        if opts.status:
+            status(dev)
+            return
         wait_for(dev, b"ORBIT-CHARM-183 SETUP")
         if opts.wifi:
             provision(dev)
