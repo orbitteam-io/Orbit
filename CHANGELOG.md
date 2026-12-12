@@ -7,6 +7,10 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ## Unreleased
 
+### Changed
+
+- The README walks through a client request and explains Cloud invitations, AI costs, extra seats and mobile availability.
+
 ## 1.0.0 (2026-12-11)
 
 The first public version: Orbit's source opens to read, study and try under the PolyForm Noncommercial
