@@ -2,6 +2,7 @@ import { useApi, useMe } from "@cyryx-orbit/client";
 import { membershipIn, settingUp } from "@cyryx-orbit/client/lib/guards";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { useToolLabelSource } from "@cyryx-orbit/client/lib/tool-labels";
+import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
 import { MorphRoom } from "@cyryx-orbit/ui";
 import { createFileRoute, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
@@ -50,6 +51,7 @@ import { inDesktopApp } from "@/lib/desktop";
 import { preloadDialogs } from "@/lib/lazy-dialog";
 import { prefetchShell } from "@/lib/prefetch";
 import { notePlace } from "@/lib/return-to";
+import { useNewShellLook } from "@/lib/shell-look";
 import { rememberPlace, showWorkspace } from "@/lib/start";
 import { STORAGE_KEYS, storage } from "@/lib/storage";
 import { useWorkspaceAccent } from "@/lib/theme";
@@ -78,6 +80,7 @@ export const Route = createFileRoute("/org/$orgId")({
 });
 
 function OrgLayout() {
+  const preview = useNewShellLook();
   const loaded = Route.useRouteContext();
   const { orgId } = Route.useParams();
   // The cached person, so a new logo or workspace name shows at once, not at the next navigation.
@@ -168,7 +171,10 @@ function OrgLayout() {
                     {/* One new agent's dialog for every way in (ADR 0164): the sidebar, the pages and the menus. */}
                     <NewAgentProvider>
                       {!focused && <ShellTop />}
-                      <div className="shell">
+                      <div
+                        className="shell"
+                        data-orbit-workspace={(preview && !focused && !isPersonal(membership)) || undefined}
+                      >
                         <CommandMenu />
                         <KeplerCursor />
                         <LeaveChannelDialog />
