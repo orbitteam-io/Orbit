@@ -43760,6 +43760,63 @@
   "machines.access.agentPlaceholder": {
     "value": "<agent>"
   },
+  "devices.charm.code": {
+    "value": "Six letters"
+  },
+  "devices.charm.name": {
+    "value": "Device name"
+  },
+  "devices.charm.pair": {
+    "value": "Connect"
+  },
+  "devices.charm.find": {
+    "value": "Find"
+  },
+  "devices.charm.remove": {
+    "value": "Disconnect"
+  },
+  "devices.charm.virtual": {
+    "value": "Virtual Charm"
+  },
+  "devices.charm.hold": {
+    "value": "Hold to talk"
+  },
+  "devices.charm.listen": {
+    "value": "Listening…"
+  },
+  "devices.charm.wait": {
+    "value": "Waiting for reply…"
+  },
+  "devices.charm.invalid": {
+    "value": "Check the code or request a new one."
+  },
+  "devices.charm.none": {
+    "value": "No agents available."
+  },
+  "devices.charm.limit": {
+    "value": "Limit reached. Try again later."
+  },
+  "devices.charm.off": {
+    "value": "Check your voice settings and plan."
+  },
+  "devices.charm.retry": {
+    "value": "No speech detected. Hold and try again."
+  },
+  "devices.charm.open": {
+    "value": "Check the DM in Orbit."
+  },
+  "devices.charm.failed": {
+    "value": "Check your connection and microphone."
+  },
+  "devices.charm.notice": {
+    "value": "A connected Charm can send voice messages as you for up to 8 hours. Only connect a device you trust."
+  },
+  "devices.charm.stop": {
+    "value": "Stop"
+  },
+  "devices.charm.muted": {
+    "value": "Text only"
+  },
   "devices.permission.title": {
     "value": "Waiting for {{permission}} on {{computer}}"
   },

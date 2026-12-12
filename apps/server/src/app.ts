@@ -44,6 +44,7 @@ import { browserRoutes } from "./routes/app/browser";
 import { browserProfileRoutes } from "./routes/app/browser-profiles";
 import { calendarRoutes } from "./routes/app/calendar";
 import { channelRoutes } from "./routes/app/channels";
+import { charmRoutes } from "./routes/app/charms";
 import { chatRoutes } from "./routes/app/chat";
 import { chromeRoutes } from "./routes/app/chrome";
 import { codeSessionRoutes } from "./routes/app/code-sessions";
@@ -298,6 +299,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", speechKeyRoutes(deps));
     api.route("/app", voiceRoutes(deps));
     api.route("/app", readAloudRoutes(deps));
+    api.route("/app", charmRoutes(deps));
     api.route("/app", flybyRoutes(deps));
     api.route("/app", brainRoutes(deps));
     api.route("/app", surfaceRoutes(deps));

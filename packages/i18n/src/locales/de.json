@@ -17849,6 +17849,27 @@
     }
   },
   "devices": {
+    "charm": {
+      "code": "Sechs Buchstaben",
+      "name": "Gerätename",
+      "pair": "Verbinden",
+      "find": "Suchen",
+      "remove": "Trennen",
+      "virtual": "Virtueller Charm",
+      "hold": "Zum Sprechen halten",
+      "listen": "Hört zu…",
+      "wait": "Warte auf Antwort…",
+      "invalid": "Code prüfen oder neuen anfordern.",
+      "none": "Keine Agenten verfügbar.",
+      "limit": "Limit erreicht. Später erneut versuchen.",
+      "off": "Tarif und Spracheinstellungen prüfen.",
+      "retry": "Keine Stimme erkannt. Halten und erneut sprechen.",
+      "open": "Direktnachricht in Orbit prüfen.",
+      "failed": "Verbindung und Mikrofon prüfen.",
+      "notice": "Der Charm kann 8 Stunden lang in deinem Namen Sprachnachrichten senden. Verbinde nur vertrauenswürdige Geräte.",
+      "stop": "Stopp",
+      "muted": "Nur Text"
+    },
     "permission": {
       "title": "Wartet auf {{permission}} auf {{computer}}",
       "next": "Erlaube es dort in der Orbit-App.",

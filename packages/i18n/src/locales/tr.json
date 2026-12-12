@@ -17769,6 +17769,27 @@
     }
   },
   "devices": {
+    "charm": {
+      "code": "Altı harf",
+      "name": "Cihaz adı",
+      "pair": "Bağlan",
+      "find": "Bul",
+      "remove": "Bağlantıyı kes",
+      "virtual": "Sanal Charm",
+      "hold": "Konuşmak için basılı tut",
+      "listen": "Dinliyor…",
+      "wait": "Yanıt bekleniyor…",
+      "invalid": "Kodu kontrol et veya yenisini iste.",
+      "none": "Kullanılabilir ajan yok.",
+      "limit": "Limite ulaşıldı. Sonra tekrar dene.",
+      "off": "Planını ve ses ayarlarını kontrol et.",
+      "retry": "Ses algılanmadı. Basılı tutup tekrar dene.",
+      "open": "Orbit’te özel mesajı kontrol et.",
+      "failed": "Bağlantıyı ve mikrofonu kontrol et.",
+      "notice": "Charm en fazla 8 saat boyunca adına sesli mesaj gönderebilir. Yalnızca güvendiğin cihazları bağla.",
+      "stop": "Durdur",
+      "muted": "Yalnızca metin"
+    },
     "permission": {
       "title": "{{computer}} üzerinde {{permission}} izni bekleniyor",
       "next": "O bilgisayardaki Orbit uygulamasında izin verin.",

@@ -18602,6 +18602,27 @@ export const en = {
   },
   /** Bring your own devices: Settings › Devices, a device's page, the connect flows, the chat's waiting card, notices. */
   devices: {
+    charm: {
+      code: "Six letters",
+      name: "Device name",
+      pair: "Connect",
+      find: "Find",
+      remove: "Disconnect",
+      virtual: "Virtual Charm",
+      hold: "Hold to talk",
+      listen: "Listening…",
+      wait: "Waiting for reply…",
+      invalid: "Check the code or request a new one.",
+      none: "No agents available.",
+      limit: "Limit reached. Try again later.",
+      off: "Check your voice settings and plan.",
+      retry: "No speech detected. Hold and try again.",
+      open: "Check the DM in Orbit.",
+      failed: "Check your connection and microphone.",
+      notice: "A connected Charm can send voice messages as you for up to 8 hours. Only connect a device you trust.",
+      stop: "Stop",
+      muted: "Text only",
+    },
     permission: {
       title: "Waiting for {{permission}} on {{computer}}",
       next: "Allow it in the Orbit app there.",

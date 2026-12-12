@@ -99,6 +99,25 @@ async function open(
 }
 
 describe("Settings › Devices", () => {
+  test("Orbit Charm sends the six letters and the active workspace", async () => {
+    const { api } = await open(`/org/${ORG_ID}/settings/devices`);
+    let request: unknown;
+    api.devices.pairCharm = async (org, input) => {
+      request = { org, ...input };
+      return { charms: [] };
+    };
+    await click(screen().getByRole("button", { name: /Orbit Charm/ }));
+    const input = screen().getByLabelText("Six letters");
+    const panel = within(input.closest("form") as HTMLElement);
+    const pair = panel.getByRole("button", { name: "Connect" }) as HTMLButtonElement;
+    expect(pair.disabled).toBe(true);
+    await act(async () => fireEvent.change(input, { target: { value: "abc-def" } }));
+    await settle(3);
+    expect(pair.disabled).toBe(false);
+    await click(pair);
+    expect(request).toEqual({ org: ORG_ID, code: "ABCDEF", language: "en", name: "Orbit Charm" });
+  });
+
   test("old Computers links land on Devices, and so does the desktop app's ?open=devices", async () => {
     const { router } = await open(`/org/${ORG_ID}/settings/computers`);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings/devices`);

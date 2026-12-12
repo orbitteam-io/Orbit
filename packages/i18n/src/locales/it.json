@@ -18458,6 +18458,27 @@
     }
   },
   "devices": {
+    "charm": {
+      "code": "Sei lettere",
+      "name": "Nome dispositivo",
+      "pair": "Connetti",
+      "find": "Trova",
+      "remove": "Disconnetti",
+      "virtual": "Charm virtuale",
+      "hold": "Tieni premuto per parlare",
+      "listen": "In ascolto…",
+      "wait": "In attesa…",
+      "invalid": "Verifica il codice o richiedine un altro.",
+      "none": "Nessun agente disponibile.",
+      "limit": "Limite raggiunto. Riprova più tardi.",
+      "off": "Controlla il piano e le impostazioni vocali.",
+      "retry": "Voce non rilevata. Tieni premuto e riprova.",
+      "open": "Controlla il messaggio diretto in Orbit.",
+      "failed": "Controlla la connessione e il microfono.",
+      "notice": "Il Charm può inviare messaggi vocali a tuo nome per 8 ore. Connetti solo dispositivi affidabili.",
+      "stop": "Ferma",
+      "muted": "Solo testo"
+    },
     "permission": {
       "title": "In attesa di {{permission}} su {{computer}}",
       "next": "Consentilo nell’app Orbit su quel computer.",

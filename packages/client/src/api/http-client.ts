@@ -1481,6 +1481,9 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         }),
     },
     devices: {
+      charms: (orgId) => request(`${org(orgId)}/charms`),
+      pairCharm: (orgId, input) => request(`${org(orgId)}/charms`, { json: input }),
+      controlCharm: (orgId, id, action) => request(`${org(orgId)}/charms/${enc(id)}`, { json: { action } }),
       list: (orgId) => request<DevicesList>(`${org(orgId)}/devices`),
       updateComputer: (orgId, machineId, input) =>
         request<ComputerDevice>(`${org(orgId)}/devices/computers/${enc(machineId)}`, { method: "PATCH", json: input }),

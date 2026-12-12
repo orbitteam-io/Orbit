@@ -1,0 +1,5 @@
+menu "Orbit Charm"
+config ORBIT_CHARM_URL
+    string "Orbit WebSocket (wss only)"
+    default "wss://app.orbitteam.io/api/charm/v1/socket"
+endmenu

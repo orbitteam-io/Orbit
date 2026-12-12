@@ -17268,6 +17268,27 @@
     }
   },
   "devices": {
+    "charm": {
+      "code": "六位字母",
+      "name": "设备名称",
+      "pair": "连接",
+      "find": "查找",
+      "remove": "断开连接",
+      "virtual": "虚拟 Charm",
+      "hold": "按住说话",
+      "listen": "正在听…",
+      "wait": "等待回复…",
+      "invalid": "请检查代码或申请新代码。",
+      "none": "没有可用的智能体。",
+      "limit": "已达上限，请稍后重试。",
+      "off": "请检查套餐和语音设置。",
+      "retry": "未检测到语音，请按住重试。",
+      "open": "请在 Orbit 中查看私信。",
+      "failed": "请检查连接和麦克风。",
+      "notice": "Charm 最多可以在 8 小时内以你的名义发送语音消息。请仅连接可信设备。",
+      "stop": "停止",
+      "muted": "仅文字"
+    },
     "permission": {
       "title": "正在等待 {{computer}} 上的“{{permission}}”权限",
       "next": "请在那台电脑上的 Orbit 应用中允许。",

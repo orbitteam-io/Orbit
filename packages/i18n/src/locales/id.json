@@ -17259,6 +17259,27 @@
     }
   },
   "devices": {
+    "charm": {
+      "code": "Enam huruf",
+      "name": "Nama perangkat",
+      "pair": "Hubungkan",
+      "find": "Cari",
+      "remove": "Putuskan",
+      "virtual": "Charm virtual",
+      "hold": "Tahan untuk bicara",
+      "listen": "Mendengarkan…",
+      "wait": "Menunggu balasan…",
+      "invalid": "Periksa kode atau minta kode baru.",
+      "none": "Tidak ada agen tersedia.",
+      "limit": "Batas tercapai. Coba lagi nanti.",
+      "off": "Periksa paket dan pengaturan suara.",
+      "retry": "Suara tidak terdeteksi. Tahan dan coba lagi.",
+      "open": "Periksa pesan langsung di Orbit.",
+      "failed": "Periksa koneksi dan mikrofon.",
+      "notice": "Charm dapat mengirim pesan suara atas nama Anda hingga 8 jam. Hanya hubungkan perangkat tepercaya.",
+      "stop": "Berhenti",
+      "muted": "Teks saja"
+    },
     "permission": {
       "title": "Menunggu {{permission}} di {{computer}}",
       "next": "Izinkan di aplikasi Orbit di komputer itu.",

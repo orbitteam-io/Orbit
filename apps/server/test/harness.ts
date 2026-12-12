@@ -46,6 +46,7 @@ import { type AppleTokenRevoker, createAuth } from "../src/auth";
 import { buildEngine } from "../src/engine";
 import { createHumanCheck } from "../src/http/human-check";
 import { createLogger } from "../src/logger";
+import { charmsFor } from "../src/realtime/charm";
 import { createChromeSockets } from "../src/realtime/chrome";
 import { createLiveSockets } from "../src/realtime/live";
 import { createMachineSockets } from "../src/realtime/machines";
@@ -294,6 +295,7 @@ export async function createTestServer(
     log,
     ...adapters,
     machines: createMachineSockets(engine.machineHub),
+    charm: charmsFor(services),
     chrome: createChromeSockets(engine.chromeHub),
     browserLive: engine.browserLive,
     streams: createStreamSockets({ db, auth, config, broker: engine.streams }),
