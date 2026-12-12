@@ -59,6 +59,7 @@ import { ChatLookSettings } from "@/components/ChatLookSettings";
 import { DeleteWorkspaceDialog, DeletionLine, ResetWorkspaceDialog } from "@/components/DeleteWorkspace";
 import { PrefRow } from "@/components/NoticePrefs";
 import { OpenOnPhoneDialog } from "@/components/OpenOnPhone";
+import { OrbitPalette } from "@/components/OrbitPalette";
 import { useOrg } from "@/components/org-context";
 import { MyFace } from "@/components/ProfilePhoto";
 import { ZoneSelect } from "@/components/ZoneSelect";
@@ -333,6 +334,7 @@ export function AccountSection() {
               }
             />
           )}
+          {!personal && newLook && <OrbitPalette />}
           {inDesktopApp() && (
             <PrefRow
               id="account-look"
