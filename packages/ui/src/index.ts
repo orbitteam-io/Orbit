@@ -112,6 +112,7 @@ export {
   type AvatarKind,
   type AvatarProps,
   AvatarStack,
+  OrbitBodies,
 } from "./components/Avatar";
 export {
   BRAIN_ICONS,

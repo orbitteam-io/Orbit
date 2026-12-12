@@ -641,7 +641,7 @@ function ledFaceOf(own: string, eyes: string | undefined): LedFace {
  * How the look's eyes rest when no reaction holds them (round as painted): wide a little larger, dots a little
  * smaller, sleepy half shut, happy with the glad cheek. A reaction's own face from the sheet always wins.
  */
-function restingEyes(l: Lids, eyes: string | undefined, pose: Pose): Lids {
+export function restingEyes(l: Lids, eyes: string | undefined, pose: Pose): Lids {
   if (!eyes || eyes === "round" || l.face || pose.blink) return l;
   switch (eyes) {
     case "wide":

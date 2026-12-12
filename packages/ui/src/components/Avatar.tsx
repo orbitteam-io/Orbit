@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode, useLayoutEffect, useRef } from "react";
+import { createContext, type HTMLAttributes, type ReactNode, useContext, useLayoutEffect, useRef } from "react";
 import type { Expression } from "../agent/engine.js";
 import { addLiveAgent, drawLive, type LiveAgent, wakeLiveAgents } from "../agent/live";
 import { cx } from "../cx";
@@ -7,6 +7,9 @@ import { canDrawPortraits, PersonPortrait } from "../person/PersonPortrait";
 import { starOfUrl as recipeOfUrl } from "../person/star.js";
 import { type AgentAppearance, appearanceStyle } from "./AgentLook";
 import { type BadgePresence, PresenceBadge } from "./PresenceBadge";
+
+/** Opt in only inside the preview workspace. Keep portals and external surfaces independent. */
+export const OrbitBodies = createContext(false);
 
 export type AvatarKind = "person" | "agent";
 
@@ -94,6 +97,7 @@ function AgentBody({
   framed: boolean;
   navigator?: boolean;
 }) {
+  const orbitName = useContext(OrbitBodies) ? name : undefined;
   const canvas = useRef<HTMLCanvasElement>(null);
   const look = useRef<ReturnType<LiveAgent["look"]>>({ state, seed: 0 });
   look.current = {
@@ -106,6 +110,7 @@ function AgentBody({
     state,
     expression,
     seed: seedOf(name),
+    orbitName,
     reactionKey,
     moodKey,
     framed,
@@ -131,7 +136,7 @@ function AgentBody({
     if (!live.current) return;
     drawLive(live.current, typeof performance === "object" ? performance.now() / 1000 : 0);
     wakeLiveAgents();
-  }, [color, eyes, accessory, world, orbi, nav, state, expression, framed]);
+  }, [color, eyes, accessory, world, orbi, nav, state, expression, framed, orbitName, moodKey]);
   return <canvas className="ac-avatar__canvas" ref={canvas} />;
 }
 
