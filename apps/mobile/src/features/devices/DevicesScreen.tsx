@@ -19,6 +19,7 @@ import { Gap, SettingsPage } from "../settings/parts";
 import { LoadFailed } from "../shared/FirstUse";
 import { firstUseCopy } from "../shared/first-use";
 import { Loaded } from "../shared/parts";
+import { CharmSection } from "./CharmSection";
 import { ProxySection } from "./ProxySection";
 import { DevicePortrait, JoinRequestCard, StatusLine } from "./parts";
 import { useDeviceMutation, useDevices } from "./queries";
@@ -110,6 +111,7 @@ export function DevicesScreen() {
             onPress={() => openThisPhone()}
           />
         </GroupedList>
+        {pairs && <CharmSection key={orgId} orgId={orgId} />}
         <HostComputerOff />
         <AgentComputers />
         {admin && list.data ? (

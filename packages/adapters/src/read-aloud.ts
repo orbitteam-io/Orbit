@@ -14,6 +14,8 @@ export interface ReadAloudVoice {
   readonly model: string;
   /** Whether a voice of this server speaks the language: the apps offer the button only then. */
   speaks(language: string): boolean;
+  /** Optional 24 kHz signed little-endian mono stream for a Charm. */
+  streamPcm?(input: ReadAloudInput, signal: AbortSignal): Promise<ReadableStream<Uint8Array>>;
   /** MP3 bytes of the words. */
   speak(input: ReadAloudInput): Promise<Uint8Array>;
 }
@@ -67,33 +69,48 @@ export function createReadAloudVoice(options: {
   const kokoro = model.toLowerCase().startsWith("kokoro");
   const http = options.fetch ?? fetch;
   const voiceOf = (language: string) => (kokoro ? KOKORO_VOICES[baseLanguage(language)] : OPENAI_VOICE);
+  async function request({ text, language }: ReadAloudInput, format: "mp3" | "pcm", signal?: AbortSignal) {
+    const voice = voiceOf(language);
+    if (!voice) throw new ReadAloudError(422, `no voice for ${language}`);
+    const res = await http(`${base}/audio/speech`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        ...(options.apiKey ? { authorization: `Bearer ${options.apiKey}` } : {}),
+      },
+      body: JSON.stringify({
+        model,
+        input: text.slice(0, READ_ALOUD_MAX_CHARS),
+        voice,
+        response_format: format,
+        ...(format === "pcm" ? { stream: true } : {}),
+        // Kokoro reads the language from its voice's first letter; giving it keeps numbers and names right.
+        ...(kokoro ? { lang_code: voice[0] } : {}),
+      }),
+      signal: signal
+        ? AbortSignal.any([signal, AbortSignal.timeout(options.timeoutMs ?? 120_000)])
+        : AbortSignal.timeout(options.timeoutMs ?? 120_000),
+    });
+    if (!res.ok) {
+      const detail = (await res.text().catch(() => "")).slice(0, 200);
+      throw new ReadAloudError(res.status, `the voice server answered ${res.status}: ${detail}`);
+    }
+    return res;
+  }
   return {
     model,
     speaks: (language) => Boolean(voiceOf(language)),
-    async speak({ text, language }) {
-      const voice = voiceOf(language);
-      if (!voice) throw new ReadAloudError(422, `no voice for ${language}`);
-      const res = await http(`${base}/audio/speech`, {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          ...(options.apiKey ? { authorization: `Bearer ${options.apiKey}` } : {}),
-        },
-        body: JSON.stringify({
-          model,
-          input: text.slice(0, READ_ALOUD_MAX_CHARS),
-          voice,
-          response_format: "mp3",
-          // Kokoro reads the language from its voice's first letter; giving it keeps numbers and names right.
-          ...(kokoro ? { lang_code: voice[0] } : {}),
-        }),
-        signal: AbortSignal.timeout(options.timeoutMs ?? 120_000),
-      });
-      if (!res.ok) {
-        const detail = (await res.text().catch(() => "")).slice(0, 200);
-        throw new ReadAloudError(res.status, `the voice server answered ${res.status}: ${detail}`);
-      }
-      return new Uint8Array(await res.arrayBuffer());
+    async streamPcm(input, signal) {
+      const res = await request(input, "pcm", signal);
+      if (
+        !res.body ||
+        !/^(audio\/(pcm|x-pcm|L16|raw)|application\/octet-stream)(;|$)/i.test(res.headers.get("content-type") ?? "")
+      )
+        throw new ReadAloudError(502, "Expected PCM audio");
+      return res.body;
+    },
+    async speak(input) {
+      return new Uint8Array(await (await request(input, "mp3")).arrayBuffer());
     },
   };
 }

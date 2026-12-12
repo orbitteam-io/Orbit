@@ -1,0 +1,198 @@
+.oc-settings {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  margin-block: 12px 20px;
+  color: var(--ink);
+}
+.oc-heading {
+  font: inherit;
+  font-weight: 650;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 16px 20px;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  color: inherit;
+}
+.oc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  align-items: center;
+  gap: 24px;
+  padding: 0 20px 24px;
+}
+.oc-grid > div:first-child p {
+  color: var(--ink2);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.oc-grid form {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+}
+.oc-grid label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 550;
+}
+.oc-grid input {
+  border: 1px solid var(--line2);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  min-width: 0;
+}
+.oc-grid label:nth-child(2) input {
+  letter-spacing: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+.oc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+.oc-row strong {
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+.oc-shell {
+  justify-self: center;
+  max-width: 100%;
+  border-radius: 42px;
+  padding: 10px;
+  background: linear-gradient(145deg, #757989, #171820 28%, #303444 75%, #858695);
+  box-shadow:
+    0 14px 32px #070a142b,
+    inset 1px 1px 2px #ffffff70;
+}
+.oc-screen {
+  width: 240px;
+  max-width: 100%;
+  height: 284px;
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  text-align: center;
+  padding: 16px 14px 14px;
+  gap: 4px;
+  background: radial-gradient(ellipse 85% 58% at 50% 32%, #192d54, #090e1d 68%, #060912);
+  border-radius: 33px;
+  color: #f4f6ff;
+  box-shadow: 0 0 0 2px #070a0f;
+}
+.oc-brand {
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: #c0cce4;
+  font-weight: 650;
+}
+.oc-brand span {
+  color: #95dfff;
+}
+.oc-sky {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  flex: 1;
+  touch-action: pan-y;
+  overflow: hidden;
+}
+.oc-sky p {
+  align-self: stretch;
+  margin: 0;
+  width: 100%;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: left;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  user-select: text;
+  min-height: 0;
+}
+.oc-sky:has(p) {
+  grid-template-rows: minmax(0, 1fr);
+}
+.oc-planet {
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 34% 18%, #edfcff, #7fb6fd 12%, #5357cc 37%, #120e30 67%, #386593 97%);
+  box-shadow:
+    0 0 36px #7baaff44,
+    inset 0 1px 4px #d1f6ff;
+  position: relative;
+}
+.oc-planet::after {
+  content: "";
+  position: absolute;
+  inset: 36% -32%;
+  border: 2px solid #bcdfff;
+  border-top-color: #a4cdff30;
+  transform: rotate(-22deg);
+  border-radius: 50%;
+  box-shadow: 0 4px 10px #98ddff35;
+}
+.oc-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.oc-select strong {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 16px;
+}
+.oc-select button {
+  font-size: 22px;
+  background: none;
+  color: inherit;
+  min-width: 34px;
+  border: 0;
+  cursor: pointer;
+}
+.oc-select button:disabled {
+  opacity: 0.3;
+}
+.oc-screen [role="status"] {
+  font-size: 12px;
+  line-height: 1.2;
+  color: #c0cce4;
+  min-height: 14px;
+}
+.oc-mic {
+  touch-action: none;
+  user-select: none;
+  min-height: 42px;
+  border: 1px solid #c4e3ff5c;
+  border-radius: 22px;
+  background: linear-gradient(160deg, #647ef76b, #4563d71c);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.oc-screen[data-phase="listening"] .oc-mic {
+  background: #93524f;
+}
+.oc-mic:focus-visible,
+.oc-heading:focus-visible,
+.oc-select button:focus-visible {
+  outline: 2px solid #63b7ff;
+  outline-offset: 1px;
+}

@@ -63,6 +63,7 @@ import {
   parseFrameSocketMessage,
   type ViewerPacer,
 } from "./browser";
+import type { CharmData, CharmSockets } from "./charm";
 import type { ChromeSocketData, ChromeSockets } from "./chrome";
 import type { LiveSocketData, LiveSockets } from "./live";
 import type { MachineSocketData, MachineSockets } from "./machines";
@@ -115,6 +116,7 @@ export interface RealtimeDeps {
   machines?: MachineSockets;
   /** Orbit's browser extension (`/api/chrome/v1/socket`, ADR 0277): the tabs a person shared from their own browser. */
   chrome?: ChromeSockets;
+  charm?: CharmSockets;
   /** The agent browser's live view (ADR 0040, `browser.*` frames); absent = not offered. */
   browserLive?: BrowserLive;
   /** Agents' desktops and terminals (ADR 0058): people's stream sockets and the runners' data sockets. */
@@ -191,6 +193,7 @@ export type SocketData =
   | BrowserSocketData
   | MachineSocketData
   | ChromeSocketData
+  | CharmData
   | StreamSocketData
   | FrameSocketData
   | LiveSocketData;
@@ -199,6 +202,7 @@ type BrowserSocket = Bun.ServerWebSocket<BrowserSocketData>;
 type MachineSocket = Bun.ServerWebSocket<MachineSocketData>;
 type StreamSocket = Bun.ServerWebSocket<StreamSocketData>;
 const isMachine = (ws: Bun.ServerWebSocket<SocketData>): ws is MachineSocket => ws.data.kind === "machine";
+const isCharm = (ws: Bun.ServerWebSocket<SocketData>): ws is Bun.ServerWebSocket<CharmData> => ws.data.kind === "charm";
 const isChrome = (ws: Bun.ServerWebSocket<SocketData>): ws is Bun.ServerWebSocket<ChromeSocketData> =>
   ws.data.kind === "chrome";
 const isFrames = (ws: Bun.ServerWebSocket<SocketData>): ws is Bun.ServerWebSocket<FrameSocketData> =>
@@ -858,6 +862,10 @@ export function createRealtime(deps: RealtimeDeps) {
       const path = new URL(req.url).pathname;
       if (path === realtime.path) return realtime.upgrade(req, server);
       if (path === BROWSER_FRAMES_PATH && deps.browserLive) return upgradeFrames(req, server);
+      if (deps.charm && path === deps.charm.path) {
+        if (deps.overloaded?.()) return busyResponse();
+        return deps.charm.upgrade(req, server as unknown as Bun.Server<CharmData>);
+      }
       if (deps.chrome && path === deps.chrome.path) {
         return deps.chrome.upgrade(req, server as unknown as Bun.Server<ChromeSocketData>);
       }
@@ -919,6 +927,7 @@ export function createRealtime(deps: RealtimeDeps) {
       async open(socket: Bun.ServerWebSocket<SocketData>) {
         if (isFrames(socket)) return frameSocket.open(socket);
         if (isMachine(socket)) return deps.machines?.open(socket);
+        if (isCharm(socket)) return deps.charm?.open(socket);
         if (isChrome(socket)) return deps.chrome?.open(socket);
         if (isStream(socket)) return deps.streams?.open(socket);
         if (isLive(socket)) return deps.live?.open(socket);
@@ -1018,6 +1027,7 @@ export function createRealtime(deps: RealtimeDeps) {
       async message(socket: Bun.ServerWebSocket<SocketData>, raw: string | Buffer): Promise<void> {
         if (isFrames(socket)) return frameSocket.message(socket, raw);
         if (isMachine(socket)) return deps.machines?.message(socket, raw);
+        if (isCharm(socket)) return deps.charm?.message(socket, raw);
         if (isChrome(socket)) return deps.chrome?.message(socket, raw);
         if (isStream(socket)) return deps.streams?.message(socket, raw);
         if (isLive(socket)) return deps.live?.message(socket, raw);
@@ -1130,6 +1140,7 @@ export function createRealtime(deps: RealtimeDeps) {
       async close(socket: Bun.ServerWebSocket<SocketData>, code: number, reason?: string) {
         if (isFrames(socket)) return frameSocket.close(socket);
         if (isMachine(socket)) return deps.machines?.close(socket, code, reason);
+        if (isCharm(socket)) return deps.charm?.close(socket);
         if (isChrome(socket)) return deps.chrome?.close(socket);
         if (isStream(socket)) return deps.streams?.close(socket, code);
         if (isLive(socket)) return deps.live?.close(socket);

@@ -127,6 +127,7 @@ import { createLogger, type Logger } from "./logger";
 import { OPERATOR_API_PREFIX, serveOperatorApi } from "./operator/app";
 import { watchProcessHealth } from "./process-health";
 import { apnsKeyGaps, directPushSenders, phonePushMode, relayServeSender } from "./push-senders";
+import { charmsFor } from "./realtime/charm";
 import { createChromeSockets } from "./realtime/chrome";
 import { createLiveSockets } from "./realtime/live";
 import { createMachineSockets } from "./realtime/machines";
@@ -800,6 +801,7 @@ async function boot(
     log,
     ...adapters,
     machines: createMachineSockets(engine.machineHub),
+    charm: charmsFor(services),
     chrome: createChromeSockets(engine.chromeHub),
     browserLive: engine.browserLive,
     overloaded,

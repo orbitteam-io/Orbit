@@ -101,6 +101,9 @@ export function createFakeDevices(
     throw new ApiError(404, "device.not_found", "Not found");
   };
   const client: ApiClient["devices"] = {
+    charms: async () => ({ charms: [] }),
+    pairCharm: async () => ({ charms: [] }),
+    controlCharm: async () => ({ charms: [] }),
     list: async (orgId) => {
       record("devices.list", orgId);
       return clone({ ...current(), devicesHelp: help });

@@ -17914,6 +17914,27 @@
     }
   },
   "devices": {
+    "charm": {
+      "code": "Zes letters",
+      "name": "Apparaatnaam",
+      "pair": "Verbinden",
+      "find": "Zoeken",
+      "remove": "Verbinding verbreken",
+      "virtual": "Virtuele Charm",
+      "hold": "Ingedrukt houden om te praten",
+      "listen": "Luistert…",
+      "wait": "Wachten op antwoord…",
+      "invalid": "Controleer de code of vraag een nieuwe aan.",
+      "none": "Geen agenten beschikbaar.",
+      "limit": "Limiet bereikt. Probeer het later opnieuw.",
+      "off": "Controleer je abonnement en spraakinstellingen.",
+      "retry": "Geen stem gedetecteerd. Houd ingedrukt en probeer opnieuw.",
+      "open": "Bekijk het privébericht in Orbit.",
+      "failed": "Controleer de verbinding en de microfoon.",
+      "notice": "De Charm kan 8 uur lang namens jou spraakberichten sturen. Verbind alleen vertrouwde apparaten.",
+      "stop": "Stoppen",
+      "muted": "Alleen tekst"
+    },
     "permission": {
       "title": "Wacht op {{permission}} op {{computer}}",
       "next": "Sta het toe in de Orbit-app op die computer.",

@@ -1402,6 +1402,16 @@ export interface ApiClient {
   };
   /** Bring your own devices: computers people connect and the phones they reach, as agents' targets. */
   devices: {
+    charms(orgId: string): Promise<{ charms: { id: string; name: string; expires: number }[] }>;
+    pairCharm(
+      orgId: string,
+      input: { code: string; name: string; language: string },
+    ): Promise<{ charms: { id: string; name: string; expires: number }[] }>;
+    controlCharm(
+      orgId: string,
+      id: string,
+      action: "ring" | "remove",
+    ): Promise<{ charms: { id: string; name: string; expires: number }[] }>;
     list(orgId: string): Promise<DevicesList>;
     updateComputer(orgId: string, machineId: string, input: ComputerDeviceInput): Promise<ComputerDevice>;
     /** Admins: people's computers may help when the workspace's is full or away, or none may. */
