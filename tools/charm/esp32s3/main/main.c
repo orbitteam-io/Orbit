@@ -136,7 +136,7 @@ static bool init_audio(void) {
     esp_codec_dev_sample_info_t fs = {.bits_per_sample = 16, .channel = 2, .sample_rate = RATE};
     if (!mic || !speaker || esp_codec_dev_open(speaker, &fs) != 0 || esp_codec_dev_open(mic, &fs) != 0)
         return false;
-    if (esp_codec_dev_set_out_vol(speaker, 48) != 0 || esp_codec_dev_set_in_gain(mic, 24) != 0)
+    if (esp_codec_dev_set_out_vol(speaker, 75) != 0 || esp_codec_dev_set_in_gain(mic, 30) != 0)
         return false;
     esp_opus_enc_config_t options = ESP_OPUS_ENC_CONFIG_DEFAULT();
     options.sample_rate = RATE;
@@ -167,28 +167,83 @@ static bool capture(void) {
         return wire_send(2, packet, len);
     return esp_websocket_client_send_bin(ws, (const char *)packet, len, pdMS_TO_TICKS(500)) == len;
 }
+static char sound_report[140];
+static unsigned sound_tests;
+static int chime(void) {
+    // Two soft tones to check the speaker independently of the microphone.
+    static const int16_t cycle[16] = {0, 2296, 4243, 5543, 6000, 5543, 4243, 2296,
+                                    0, -2296, -4243, -5543, -6000, -5543, -4243, -2296};
+    for (int n = 0; n < 26; n++) {
+        for (int j = 0; j < SAMPLES; j++)
+            mono[j] = n < 3 || n >= 21 ? 0 : cycle[(n < 12 ? j / 2 : j) % 16];
+        pcm_stereo(mono, output, SAMPLES);
+        int rc = esp_codec_dev_write(speaker, output, sizeof mono * 2);
+        if (rc)
+            return rc;
+    }
+    return 0;
+}
+
 static void sound_test(void) {
     if (!audio_ok) {
         set_mode(SETUP, "Falha no audio. Reinicie.");
         return;
     }
-    int16_t *buf = heap_caps_malloc(RATE * 4, MALLOC_CAP_SPIRAM);
+    enum { FRAMES = RATE * 3 };
+    int16_t *buf = heap_caps_malloc(FRAMES * 4, MALLOC_CAP_SPIRAM);
     if (!buf) {
         set_mode(SETUP, "Sem memoria. Reinicie.");
         return;
     }
-    set_mode(TESTING, "Fale por 1 segundo");
+    set_mode(TESTING, "Som de teste");
+    int tone_rc = chime();
+    int peak[2] = {0};
     int rc = 0;
-    for (int i = 0; i < RATE && !rc; i += SAMPLES)
+    // Discard old DMA blocks and the chime before testing the microphones.
+    for (int j = 0; j < 20 && !rc; j++)
+        rc = esp_codec_dev_read(mic, input, sizeof input);
+    int64_t start = now_ms();
+    for (int i = 0; i < FRAMES && !rc; i += SAMPLES) {
+        if (i % RATE == 0)
+            set_mode(TESTING, i == 0 ? "Fale agora: 3 s" : i == RATE ? "Fale agora: 2 s" : "Fale agora: 1 s");
         rc = esp_codec_dev_read(mic, buf + 2 * i, sizeof input);
-    if (rc == 0) {
-        set_mode(TESTING, "Reproduzindo");
-        for (int i = 0; i < RATE && !rc; i += SAMPLES)
-            rc = esp_codec_dev_write(speaker, buf + 2 * i, sizeof input);
+        if (rc)
+            break;
+        for (int j = 2 * i; j < 2 * (i + SAMPLES); j++) {
+            int value = abs((int)buf[j]);
+            if (value > peak[j % 2])
+                peak[j % 2] = value;
+        }
     }
-    memset(buf, 0, RATE * 4);
+    int duration = (int)(now_ms() - start);
+    const int use = peak[1] > peak[0];
+    int gain = peak[use] > 0 ? 15000 / peak[use] : 1;
+    if (gain < 1)
+        gain = 1;
+    if (gain > 12)
+        gain = 12;
+    int play_rc = 0;
+    if (!rc) {
+        set_mode(TESTING, "Reproduzindo sua voz");
+        for (int i = 0; i < FRAMES && !play_rc; i += SAMPLES) {
+            for (int j = 0; j < SAMPLES; j++)
+                mono[j] = (int16_t)(gain * buf[(i + j) * 2 + use]);
+            pcm_stereo(mono, output, SAMPLES);
+            play_rc = esp_codec_dev_write(speaker, output, sizeof mono * 2);
+        }
+        memset(output, 0, sizeof output);
+        if (!play_rc)
+            play_rc = esp_codec_dev_write(speaker, output, sizeof output);
+    }
+    memset(mono, 0, sizeof mono);
+    memset(input, 0, sizeof input);
+    memset(buf, 0, FRAMES * 4);
     free(buf);
-    set_mode(SETUP, rc ? "Falha no audio. Reinicie." : "Conecte ao Orbit via USB");
+    snprintf(sound_report, sizeof sound_report,
+             "ORBIT-CHARM-183 TEST %u TONE=%d MIC=%d PLAY=%d MS=%d PEAK=%d,%d GAIN=%d",
+             ++sound_tests, tone_rc, rc, play_rc, duration, peak[0], peak[1], gain);
+    set_mode(SETUP, rc || play_rc || tone_rc ? "Falha no audio. Reinicie." :
+             peak[use] < 100 ? "Mic baixo. Fale mais perto" : "Teste concluido");
 }
 static void ring(void) {
     if (charm.mode == SPEAK || charm.mode == RECORD || !audio_ok)
@@ -226,6 +281,7 @@ static void handle_message(Message *m) {
             memcpy(a->id, id, 37);
             snprintf(a->name, sizeof a->name, "%s", value(obj, "name"));
             a->tint = color_for(value(obj, "color"));
+            choose_art(a, value(obj, "orbi"), value(obj, "world"), value(obj, "color"), value(obj, "eyes"));
         }
     } else if (!strcmp(kind, "ready") && charm.mode == PAIR && charm.count) {
         memset(charm.code, 0, sizeof charm.code);
@@ -272,6 +328,10 @@ static void finish_take(void) {
     }
 }
 static void handle_action(Action a) {
+    if (charm.mode == SETUP && (a == NEXT || a == BACK)) {
+        preview_step(a == NEXT ? 1 : -1);
+        return;
+    }
     if (charm.mode == SETUP && a == PRESS) {
         sound_test();
         return;
@@ -319,6 +379,9 @@ static void configure_wifi(void) {
     int64_t next = 0;
     while (true) {
         if (now_ms() > next) {
+            wire_line("ORBIT-CHARM-183 ORBIS_57");
+            if (sound_report[0])
+                wire_line(sound_report);
             wire_line(audio_ok ? "ORBIT-CHARM-183 AUDIO_OK" : "ORBIT-CHARM-183 AUDIO_ERROR");
             wire_line("ORBIT-CHARM-183 SETUP");
             next = now_ms() + 1500;

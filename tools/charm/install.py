@@ -30,9 +30,16 @@ def main():
     manifest = json.loads((ROOT / "manifest.json").read_text())
     if digest(IMAGE) != manifest["sha256"] or IMAGE.stat().st_size != manifest["bytes"]:
         raise SystemExit("Image hash or length mismatch.")
-    def tool(*params):
+    def tool(*params, hold=False):
+        # Resets between read, verify and write may run the old app and change NVS/OTA metadata.
+        current = next((p for p in list_ports.comports() if p.device.casefold() == args.port.casefold()), None)
+        if not current or not entry.serial_number or current.serial_number != entry.serial_number or (
+            current.vid, current.pid
+        ) != (entry.vid, entry.pid):
+            raise SystemExit("USB device changed. Stopped without further writes.")
         result = subprocess.run([sys.executable, "-m", "esptool", "--chip", "esp32s3", "--port", args.port,
-                                 "--baud", "921600", *map(str, params)], capture_output=True, text=True)
+                                 "--baud", "921600", "--after", "no-reset" if hold else "hard-reset",
+                                 *map(str, params)], capture_output=True, text=True)
         if result.returncode:
             raise SystemExit("esptool stopped. Check the port and cable. " + result.stderr[-300:])
         return result.stdout.lower()
@@ -47,10 +54,10 @@ def main():
     if backup.exists():
         raise SystemExit("Backup already exists.")
     print("Backing up the whole board. Keep the cable connected.", flush=True)
-    tool("read-flash", "0", "0x1000000", backup)
+    tool("read-flash", "0", "0x1000000", backup, hold=True)
     if backup.stat().st_size != SIZE:
         raise SystemExit("Incomplete backup.")
-    tool("verify-flash", "0", backup)
+    tool("verify-flash", "0", backup, hold=args.install)
     sha = digest(backup)
     backup.with_suffix(".sha256").write_text(sha + "\n", encoding="ascii")
     print("Verified backup:", backup)
@@ -58,11 +65,11 @@ def main():
         return
     print("This replaces the existing firmware and settings. Check the exact Waveshare model and leave USB connected.")
     if input("Type WAVESHARE-183 to continue: ").strip() != "WAVESHARE-183":
-        raise SystemExit("Stopped without writing.")
+        raise SystemExit("Stopped without writing. Press RESET to resume.")
     if digest(backup) != sha or digest(IMAGE) != manifest["sha256"]:
         raise SystemExit("A file changed.")
-    tool("verify-flash", "0", backup)
-    tool("write-flash", "0", IMAGE)
+    tool("verify-flash", "0", backup, hold=True)
+    tool("write-flash", "0", IMAGE, hold=True)
     tool("verify-flash", "0", IMAGE)
     print("Image verified. Check the screen. No cloud connection has been tested.")
 
