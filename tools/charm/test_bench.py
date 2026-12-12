@@ -17,7 +17,7 @@ for bad in ["ws://example.com/api/charm/v1/socket","wss://user:pass@example.com/
         sys.exit("Unsafe address accepted")
 
 raw = subprocess.check_output([
-    "ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=440:sample_rate=24000:duration=1",
+    "ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=440:sample_rate=16000:duration=1",
     "-ac","1","-c:a","libopus","-b:a","20k","-application","voip","-frame_duration","20","-f","ogg","pipe:1"
 ])
 pos=0

@@ -1,6 +1,7 @@
 #include "esp32s3/main/protocol.h"
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
 int main(void) {
     Charm s = {0};
     assert(!event(&s, PRESS) && !s.held);
@@ -25,6 +26,19 @@ int main(void) {
     pcm_stereo(mono, out, 3);
     assert(mono[0] == 32767 && mono[1] == -32768 && mono[2] == 450);
     assert(out[1] == 32767 && out[2] == -32768 && out[5] == 450);
+    Playback a = {0}, b = {0};
+    int16_t voice[960], whole[1280], split[1280];
+    assert(SAMPLES == 320 && RATE == 16000);
+    for (size_t j = 0; j < 960; j++)
+        voice[j] = j < 450 ? 30000 : (j % 2 ? 30000 : -30000);
+    assert(playback_24_to_16(&a, voice, whole, 960) == 640);
+    size_t n = 0;
+    for (size_t j = 0; j < 960; j++)
+        n += playback_24_to_16(&b, voice + j, split + 2 * n, 1);
+    assert(n == 640 && !memcmp(whole, split, sizeof whole));
+    assert(whole[100] == 30000 && whole[101] == 30000);
+    for (size_t j = 800; j < 1280; j++)
+        assert(whole[j] < 200 && whole[j] > -200);
     puts("Orbit Charm core: controls, identity, colors and audio passed");
     return 0;
 }

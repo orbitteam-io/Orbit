@@ -24,6 +24,7 @@ test("recordings have bounded, consistent 24kHz WAV and Ogg Opus containers", ()
   const bytes = oggOpus(Array(50).fill(packet), 77);
   expect(bytes.toString("ascii", 0, 4)).toBe("OggS");
   expect(bytes.includes(Buffer.from("OpusHead"))).toBe(true);
+  expect(bytes.readUInt32LE(bytes.indexOf("OpusHead") + 12)).toBe(16000);
   const last = bytes.lastIndexOf("OggS");
   expect(bytes.readBigUInt64LE(last + 6)).toBe(48000n);
   expect(bytes[last + 5]).toBe(4);

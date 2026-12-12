@@ -14,10 +14,10 @@ A connection expires in eight hours at most. A lost connection, API restart or f
 
 ## Voice path
 
-1. A begin frame contains one allowed agent UUID and a codec. The server caps each recording at 30 seconds. The board streams one 20 ms mono Opus packet per frame. The virtual device posts raw signed 24 kHz mono samples on release. A cancellation before finish discards the take.
+1. A begin frame contains one allowed agent UUID and a codec. The server caps each recording at 30 seconds. The board streams one 20 ms mono Opus packet from the 16 kHz microphone per frame. The virtual device posts raw signed 24 kHz mono samples on release. A cancellation before finish discards the take.
 2. The server wraps Opus in Ogg or PCM in WAV and submits it through `openDm` and `acceptVoiceClip`. The current transcription job and usage limits apply. The existing workers receive an immediate wake-up.
 3. The server follows only that clip's message ID and its agent run in the same workspace and channel. A run awaiting input or approval, a missing correlation or a timeout directs the person to the app. No fallback reads the latest DM.
-4. The device receives the speakable version of the authorized reply, then 24 kHz mono signed little-endian PCM in blocks of up to 1,920 bytes. The text and audio share Orbit's read-aloud limit. No streaming provider or unsupported language means text only. The ordinary MP3 endpoint is unchanged.
+4. The device receives the speakable version of the authorized reply, then 24 kHz mono signed little-endian PCM in blocks of up to 1,920 bytes. The physical device low-pass filters and converts 24 kHz to the 16 kHz stereo I2S bus. The text and audio share Orbit's read-aloud limit. No streaming provider or unsupported language means text only. The ordinary MP3 endpoint is unchanged.
 
 ## Before wider availability
 
