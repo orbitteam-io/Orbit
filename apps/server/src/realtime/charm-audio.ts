@@ -52,7 +52,7 @@ export function oggOpus(packets: Buffer[], serial = crypto.getRandomValues(new U
   header[8] = 1;
   header[9] = 1;
   header.writeUInt16LE(312, 10);
-  header.writeUInt32LE(RATE, 12);
+  header.writeUInt32LE(16_000, 12); // Original microphone rate. Ogg granules remain at 48 kHz.
   const tags = Buffer.alloc(21);
   tags.write("OpusTags");
   tags.writeUInt32LE(5, 8);

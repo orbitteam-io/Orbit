@@ -33,6 +33,8 @@ static atomic_bool lost, lost_touch;
 static bool audio_ok, usb;
 static int64_t capture_start;
 static int frame_count;
+static Playback playback;
+_Static_assert(4 * SAMPLES >= 2 * 640, "Room for 40 ms stereo at 16 kHz");
 static int16_t input[2 * SAMPLES], mono[SAMPLES], output[4 * SAMPLES];
 static uint8_t packet[1276];
 static char *partial;
@@ -130,6 +132,7 @@ static bool send_json(const char *p) {
 static bool init_audio(void) {
     speaker = bsp_audio_codec_speaker_init();
     mic = bsp_audio_codec_microphone_init();
+    // Both codecs support 16 kHz at the BSP's default MCLK ratio of 256.
     esp_codec_dev_sample_info_t fs = {.bits_per_sample = 16, .channel = 2, .sample_rate = RATE};
     if (!mic || !speaker || esp_codec_dev_open(speaker, &fs) != 0 || esp_codec_dev_open(mic, &fs) != 0)
         return false;
@@ -175,10 +178,13 @@ static void sound_test(void) {
         return;
     }
     set_mode(TESTING, "Fale por 1 segundo");
-    int rc = esp_codec_dev_read(mic, buf, RATE * 4);
+    int rc = 0;
+    for (int i = 0; i < RATE && !rc; i += SAMPLES)
+        rc = esp_codec_dev_read(mic, buf + 2 * i, sizeof input);
     if (rc == 0) {
         set_mode(TESTING, "Reproduzindo");
-        rc = esp_codec_dev_write(speaker, buf, RATE * 4);
+        for (int i = 0; i < RATE && !rc; i += SAMPLES)
+            rc = esp_codec_dev_write(speaker, buf + 2 * i, sizeof input);
     }
     memset(buf, 0, RATE * 4);
     free(buf);
@@ -197,8 +203,8 @@ static void handle_message(Message *m) {
     if (m->op == 2) {
         if (charm.mode != SPEAK || !audio_ok)
             return;
-        pcm_stereo((const int16_t *)m->data, output, (size_t)m->n / 2);
-        if (esp_codec_dev_write(speaker, output, 2 * m->n) != 0)
+        size_t frames = playback_24_to_16(&playback, (const int16_t *)m->data, output, (size_t)m->n / 2);
+        if (frames && esp_codec_dev_write(speaker, output, (int)frames * 4) != 0)
             audio_ok = false;
         deadline = now_ms() + 45000;
         return;
@@ -226,6 +232,7 @@ static void handle_message(Message *m) {
         set_mode(READY, audio_ok ? "Deslize para trocar" : "Falha no audio. Reinicie.");
     } else if (!strcmp(kind, "reply") && charm.mode == WAIT) {
         snprintf(charm.text, sizeof charm.text, "%s", value(obj, "text"));
+        memset(&playback, 0, sizeof playback);
         deadline = now_ms() + 125000;
         set_mode(SPEAK, "Resposta");
     } else if (!strcmp(kind, "done") && charm.mode == SPEAK) {
