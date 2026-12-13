@@ -17769,6 +17769,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Görevleri bilgisayarınızda çalıştırın",
+      "localHint": "Yerel görevler için bilgisayarınızı uyanık ve çevrimiçi tutun. İzinleri siz seçersiniz.",
+      "pair": "Bilgisayar bağla",
+      "title": "Chrome için Orbit · İsteğe bağlı",
+      "hint": "Uzantıyı açın, {{workspace}} çalışma alanına bağlanın ve yalnızca ajanların kullanmasını istediğiniz sekmeleri paylaşın.",
+      "linked": "Tarayıcı bağlandı",
+      "linkedHint": "Orbit panelinden ajanın kullanmasını istediğiniz sekmeyi paylaşın.",
+      "mobile": "Chrome uzantısını eklemek için bilgisayarda Orbit’i açıp Ayarlar → Cihazlar bölümüne gidin.",
+      "add": "Chrome’a ekle",
+      "store": "Uzantıyı görüntüle",
+      "manage": "Tarayıcıları yönet"
+    },
     "charm": {
       "code": "Altı harf",
       "name": "Cihaz adı",
@@ -23365,8 +23378,8 @@
         "sayNoName": "Merhaba, ben {{name}}, ajanların İK'sıyım."
       },
       "computer": {
-        "title": "Her ajanın kendine ait bir bilgisayarı olur",
-        "text": "Orada kendi başlarına web'de gezinir, uygulama kullanır ve kod çalıştırırlar. İstediğiniz zaman canlı izleyin ya da kumandayı devralın.",
+        "title": "Ajanlarınız nerede çalışır?",
+        "text": "Ajanlar bağlı bir bilgisayarda kod çalıştırabilir ve uygulamaları kullanabilir. Yerel görevler için bilgisayar uyanık ve çevrimiçi olmalıdır.",
         "tab": "Görevler",
         "rows": {
           "a": {

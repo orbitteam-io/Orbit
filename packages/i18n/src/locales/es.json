@@ -18359,6 +18359,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Ejecuta tareas en tu computadora",
+      "localHint": "Mantenla activa y conectada para las tareas locales. Tú eliges qué permitir.",
+      "pair": "Conectar una computadora",
+      "title": "Orbit para Chrome · Opcional",
+      "hint": "Abre la extensión, conéctala a {{workspace}} y comparte solo las pestañas que quieras que usen tus agentes.",
+      "linked": "Navegador vinculado",
+      "linkedHint": "En el panel de Orbit, elige Compartir esta pestaña cuando quieras que un agente la use.",
+      "mobile": "Desde una computadora, abre Orbit y ve a Configuración → Dispositivos para añadir la extensión de Chrome.",
+      "add": "Añadir a Chrome",
+      "store": "Ver extensión",
+      "manage": "Gestionar navegadores"
+    },
     "charm": {
       "code": "Seis letras",
       "name": "Nombre del dispositivo",
@@ -24102,8 +24115,8 @@
         "sayNoName": "Hola, soy {{name}}, Recursos Humanos de los agentes."
       },
       "computer": {
-        "title": "Cada agente tiene su propia computadora",
-        "text": "Ahí navegan, usan apps y ejecutan código por su cuenta. Míralo en vivo o toma los controles cuando quieras.",
+        "title": "Dónde trabajan tus agentes",
+        "text": "Los agentes pueden ejecutar código y usar aplicaciones en una computadora conectada. Para las tareas locales, debe estar activa y en línea.",
         "tab": "Tareas",
         "rows": {
           "a": {

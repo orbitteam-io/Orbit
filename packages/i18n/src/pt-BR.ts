@@ -18480,6 +18480,19 @@ export const ptBR = {
     },
   },
   devices: {
+    browser: {
+      localTitle: "Executar tarefas no seu computador",
+      localHint: "Mantenha o computador ligado e conectado para tarefas locais. Você escolhe o que permitir.",
+      pair: "Conectar um computador",
+      title: "Orbit para Chrome · Opcional",
+      hint: "Abra a extensão, conecte ao workspace {{workspace}} e compartilhe só as abas que os agentes podem usar.",
+      linked: "Navegador vinculado",
+      linkedHint: "No painel do Orbit, clique em Compartilhar esta aba quando quiser que um agente a use.",
+      mobile: "No computador, abra o Orbit e acesse Configurações → Dispositivos para adicionar a extensão do Chrome.",
+      add: "Adicionar ao Chrome",
+      store: "Ver extensão",
+      manage: "Gerenciar navegadores",
+    },
     charm: {
       code: "Seis letras",
       name: "Nome do aparelho",
@@ -24525,8 +24538,8 @@ export const ptBR = {
         sayNoName_female: "Oi, eu sou a {{name}}, o RH dos agentes.",
       },
       computer: {
-        title: "Cada agente ganha um computador próprio",
-        text: "Lá eles navegam, usam apps e rodam código por conta própria. Acompanhe ao vivo ou assuma os controles quando quiser.",
+        title: "Onde seus agentes trabalham",
+        text: "Os agentes podem executar código e usar aplicativos em um computador conectado. Para tarefas locais, mantenha o computador ligado, online e sem entrar em suspensão.",
         tab: "Tarefas",
         rows: {
           a: { name: "Responder um cliente", when: "ontem", state: "atrasada" },

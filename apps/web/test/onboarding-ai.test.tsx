@@ -384,6 +384,35 @@ describe("each card opens Connect for the whole team on its own steps (ADR 0162)
     expect(within(dialog).queryByRole("combobox", { name: "Agentes que usam este plano" })).toBeNull();
   });
 
+  test("an active workspace with no assigned computer can pair locally without selecting a plan or AI", async () => {
+    const state = ownTeam();
+    state.authConfig = { billingUrl: "https://billing.example.com" };
+    const org = state.me?.organizations[0];
+    if (org) org.onboarding = { step: "computer", generalChannelId: GENERAL_ID };
+    const api = createFakeApi(state);
+    const brain = api.agents.brain;
+    api.agents.brain = async (...args) => ({ ...(await brain(...args)), computer: null });
+    const { router } = await renderApp("/onboarding", { api });
+    await settle(16);
+    expect(heading()).toBe(CONNECT);
+    await click(within(body()).getByRole("button", { name: "Conectar um computador" }), 10);
+    expect(screen().getByRole("dialog").textContent).toContain("Computadores");
+    expect(router.state.location.pathname).toBe("/onboarding");
+    expect(calls(state, "orgs.saveOnboarding")).toHaveLength(0);
+    expect(calls(state, "billing.link")).toHaveLength(0);
+  });
+
+  test("do not suggest a replacement while a managed computer is being prepared", async () => {
+    const api = createFakeApi(ownTeam());
+    const brain = api.agents.brain;
+    api.agents.brain = async (...args) => ({ ...(await brain(...args)), computer: null });
+    fakeMachinesOf.get(api)?.setSetup({ mode: "external", state: "preparing" });
+    await renderApp("/onboarding", { api });
+    await settle(16);
+    expect(heading()).toBe(CONNECT);
+    expect(within(body()).queryByRole("button", { name: "Conectar um computador" })).toBeNull();
+  });
+
   test("with no computer, a plan's panel connects one right here, never leaving for Computers, which the onboarding would send back here", async () => {
     const state = ownTeam();
     const api = createFakeApi(state);

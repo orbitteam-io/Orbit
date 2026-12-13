@@ -18458,6 +18458,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Esegui attività sul tuo computer",
+      "localHint": "Per il lavoro locale, tieni il computer attivo e online. Scegli tu cosa consentire.",
+      "pair": "Collega un computer",
+      "title": "Orbit per Chrome · Facoltativo",
+      "hint": "Apri l’estensione, collegala a {{workspace}} e condividi solo le schede che vuoi far usare agli agenti.",
+      "linked": "Browser collegato",
+      "linkedHint": "Nel pannello di Orbit condividi la scheda che vuoi far usare a un agente.",
+      "mobile": "Dal computer apri Orbit e vai in Impostazioni → Dispositivi per aggiungere l’estensione Chrome.",
+      "add": "Aggiungi a Chrome",
+      "store": "Vedi estensione",
+      "manage": "Gestisci browser"
+    },
     "charm": {
       "code": "Sei lettere",
       "name": "Nome dispositivo",
@@ -24269,8 +24282,8 @@
         "sayNoName": "Ciao, sono {{name}}, l'HR degli agenti."
       },
       "computer": {
-        "title": "Ogni agente ha un computer tutto suo",
-        "text": "Lì navigano, usano app ed eseguono codice da soli. Guarda in diretta o prendi i comandi quando vuoi.",
+        "title": "Dove lavorano i tuoi agenti",
+        "text": "Gli agenti possono eseguire codice e usare app su un computer collegato. Per le attività locali, deve restare attivo e online.",
         "tab": "Attività",
         "rows": {
           "a": {

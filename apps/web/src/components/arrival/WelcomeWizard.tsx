@@ -17,6 +17,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { useConnectAi } from "@/components/connect-ai-context";
+import { ChromeOffer } from "@/components/devices/ChromeOffer";
 import { useFirstRun } from "@/components/FirstRun";
 import { useInviteDialog } from "@/components/invite/InviteDialog";
 import { useOrg } from "@/components/org-context";
@@ -151,6 +152,7 @@ export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }
           </span>
           <p className="wiz__title">{title}</p>
           {text && <p className="wiz__text">{text}</p>}
+          {step === "computer" && <ChromeOffer welcome />}
           {last && (
             <>
               {board.ready && (board.rows.length > 0 || delivery) && <Board rows={board.rows} delivery={delivery} />}

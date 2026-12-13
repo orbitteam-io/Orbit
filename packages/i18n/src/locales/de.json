@@ -17849,6 +17849,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Aufgaben auf deinem Computer ausführen",
+      "localHint": "Für lokale Aufgaben muss dein Computer wach und online bleiben. Du entscheidest, was erlaubt ist.",
+      "pair": "Computer verbinden",
+      "title": "Orbit für Chrome · Optional",
+      "hint": "Öffne die Erweiterung, verbinde sie mit {{workspace}} und gib nur die Tabs frei, die deine Agenten nutzen dürfen.",
+      "linked": "Browser verknüpft",
+      "linkedHint": "Gib im Orbit-Bereich den Tab frei, den ein Agent nutzen soll.",
+      "mobile": "Öffne am Computer in Orbit Einstellungen → Geräte, um die Chrome-Erweiterung hinzuzufügen.",
+      "add": "Zu Chrome hinzufügen",
+      "store": "Erweiterung ansehen",
+      "manage": "Browser verwalten"
+    },
     "charm": {
       "code": "Sechs Buchstaben",
       "name": "Gerätename",
@@ -23451,8 +23464,8 @@
         "sayNoName": "Hallo, ich bin {{name}}, die HR der Agenten."
       },
       "computer": {
-        "title": "Jeder Agent bekommt einen eigenen Computer",
-        "text": "Dort surfen sie, nutzen Apps und führen Code aus, ganz allein. Schau live zu oder übernimm die Steuerung, wann du willst.",
+        "title": "Wo deine Agenten arbeiten",
+        "text": "Agenten können auf einem verbundenen Computer Code ausführen und Apps nutzen. Für lokale Aufgaben muss er wach und online bleiben.",
         "tab": "Aufgaben",
         "rows": {
           "a": {

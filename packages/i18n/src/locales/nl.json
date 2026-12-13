@@ -17914,6 +17914,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Taken op je computer uitvoeren",
+      "localHint": "Houd je computer actief en online voor lokale taken. Jij bepaalt wat je toestaat.",
+      "pair": "Computer verbinden",
+      "title": "Orbit voor Chrome · Optioneel",
+      "hint": "Open de extensie, verbind deze met {{workspace}} en deel alleen de tabbladen die je agenten mogen gebruiken.",
+      "linked": "Browser gekoppeld",
+      "linkedHint": "Deel in het Orbit-paneel het tabblad dat de agent mag gebruiken.",
+      "mobile": "Open Orbit op een computer en ga naar Instellingen → Apparaten om de Chrome-extensie toe te voegen.",
+      "add": "Toevoegen aan Chrome",
+      "store": "Extensie bekijken",
+      "manage": "Browsers beheren"
+    },
     "charm": {
       "code": "Zes letters",
       "name": "Apparaatnaam",
@@ -23630,8 +23643,8 @@
         "sayNoName": "Hoi, ik ben {{name}}, de HR van de agents."
       },
       "computer": {
-        "title": "Elke agent krijgt een eigen computer",
-        "text": "Daar surfen ze, gebruiken apps en draaien code, helemaal zelf. Kijk live mee of neem de besturing over wanneer je wilt.",
+        "title": "Waar je agenten werken",
+        "text": "Agenten kunnen code uitvoeren en apps gebruiken op een verbonden computer. Voor lokale taken moet deze actief en online blijven.",
         "tab": "Taken",
         "rows": {
           "a": {

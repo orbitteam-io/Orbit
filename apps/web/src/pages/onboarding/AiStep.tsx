@@ -1,13 +1,17 @@
 import { type Agent, type Me, type OrgSummary, useComputerSetup } from "@cyryx-orbit/client";
+import { standingActive } from "@cyryx-orbit/client/lib/billing";
+import { isHandheld } from "@cyryx-orbit/client/lib/machines";
 import { type AiChoice, gateDims, planOffSystem } from "@cyryx-orbit/client/lib/no-ai";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
+import { Button } from "@cyryx-orbit/ui";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { usePlanGates } from "@/components/ai/ConnectAiSteps";
 import { ConnectChoices } from "@/components/arrival/ConnectChoices";
 import { ConnectAiProvider, type ConnectAiRequest, useConnectAi } from "@/components/connect-ai-context";
 import { OrgProvider, useOrg } from "@/components/org-context";
+import "@/components/devices/browser-offer.css";
 
 /*
  * The onboarding's Connect an AI step (ADR 0162, amended by ADR 0264's addendum of 2026-11-27), right after the plan:
@@ -74,13 +78,35 @@ export function AiStep({
   // dialog reads it; the right hand alone reads its own.
   const reader = agents.find((a) => !isRightHand(a)) ?? agents[0];
   const gates = usePlanGates(orgId, reader?.id, GATES_POLL_MS);
-  useComputerSetup(orgId, true, GATES_POLL_MS);
+  const setup = useComputerSetup(orgId, true, GATES_POLL_MS);
+  // Keep the existing provider choices and pairing consent. Never replace an assigned computer.
+  const offerComputer =
+    setup.data?.mode === "pair" &&
+    gates.view !== undefined &&
+    !gates.view?.computer &&
+    standingActive(org.standing) &&
+    !org.deletion &&
+    can(org, "pair_computers") &&
+    !isHandheld(navigator.userAgent);
   return (
-    <ConnectChoices
-      mayAddKey={can(org, "manage_credentials")}
-      dims={(c) => reader !== undefined && gateDims(gates.gateOf(c))}
-      offSystem={(c) => (reader !== undefined ? planOffSystem(t, gates.gateOf(c)) : null)}
-      onPick={(choice) => connect?.open({ ...connectRequest(choice, ids), ...(onConnected ? { onConnected } : {}) })}
-    />
+    <>
+      {offerComputer && connect?.pairComputer && (
+        <div className="orbit-setup-option">
+          <div className="orbit-setup-option__copy">
+            <strong>{t("devices.browser.localTitle")}</strong>
+            <span>{t("devices.browser.localHint")}</span>
+          </div>
+          <Button size="sm" icon="computer" onClick={connect.pairComputer}>
+            {t("devices.browser.pair")}
+          </Button>
+        </div>
+      )}
+      <ConnectChoices
+        mayAddKey={can(org, "manage_credentials")}
+        dims={(c) => reader !== undefined && gateDims(gates.gateOf(c))}
+        offSystem={(c) => (reader !== undefined ? planOffSystem(t, gates.gateOf(c)) : null)}
+        onPick={(choice) => connect?.open({ ...connectRequest(choice, ids), ...(onConnected ? { onConnected } : {}) })}
+      />
+    </>
   );
 }

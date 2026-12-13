@@ -17259,6 +17259,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Jalankan tugas di komputer Anda",
+      "localHint": "Pastikan komputer tetap aktif dan online untuk tugas lokal. Anda yang menentukan izinnya.",
+      "pair": "Hubungkan komputer",
+      "title": "Orbit untuk Chrome · Opsional",
+      "hint": "Buka ekstensi, hubungkan ke {{workspace}}, lalu bagikan hanya tab yang boleh digunakan agen.",
+      "linked": "Browser terhubung",
+      "linkedHint": "Di panel Orbit, bagikan tab yang boleh digunakan agen.",
+      "mobile": "Buka Orbit di komputer lalu masuk ke Pengaturan → Perangkat untuk menambahkan ekstensi Chrome.",
+      "add": "Tambahkan ke Chrome",
+      "store": "Lihat ekstensi",
+      "manage": "Kelola browser"
+    },
     "charm": {
       "code": "Enam huruf",
       "name": "Nama perangkat",
@@ -22802,8 +22815,8 @@
         "sayNoName": "Hai, aku {{name}}, HRD para agen."
       },
       "computer": {
-        "title": "Setiap agen punya komputernya sendiri",
-        "text": "Di sana mereka menjelajah, memakai aplikasi, dan menjalankan kode sendiri. Tonton langsung atau ambil alih kendali kapan saja.",
+        "title": "Tempat agen Anda bekerja",
+        "text": "Agen dapat menjalankan kode dan menggunakan aplikasi di komputer yang terhubung. Untuk tugas lokal, komputer harus tetap aktif dan online.",
         "tab": "Tugas",
         "rows": {
           "a": {

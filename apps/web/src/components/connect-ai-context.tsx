@@ -79,6 +79,8 @@ export type AnswerState = "pending" | "answering" | "still_missing";
 
 export interface ConnectAi {
   open(request: ConnectAiRequest): void;
+  /** Open the existing device chooser without starting a provider sign-in. */
+  pairComputer?(): void;
   /** "Responder agora" (`from`: the no-AI card or the person's message). */
   answer(from: string): Promise<void>;
   answered: Record<string, AnswerState>;
@@ -156,9 +158,12 @@ export function ConnectAiProvider({
     },
     [api, org.id, toast, t],
   );
-  const value = useMemo(() => ({ open, answer, answered }), [open, answer, answered]);
   // A computer connected from a plan's panel, over this dialog: once it pairs, the panel signs the plan in there.
   const [pairing, setPairing] = useState(false);
+  const value = useMemo(
+    () => ({ open, answer, answered, pairComputer: () => setPairing(true) }),
+    [open, answer, answered],
+  );
   return (
     <ConnectAiContext.Provider value={value}>
       {children}

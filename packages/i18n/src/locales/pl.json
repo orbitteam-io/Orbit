@@ -19045,6 +19045,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Uruchamiaj zadania na swoim komputerze",
+      "localHint": "Do zadań lokalnych komputer musi być aktywny i połączony z internetem. Ty wybierasz uprawnienia.",
+      "pair": "Połącz komputer",
+      "title": "Orbit dla Chrome · Opcjonalnie",
+      "hint": "Otwórz rozszerzenie, połącz je z obszarem {{workspace}} i udostępnij tylko te karty, których mają używać agenci.",
+      "linked": "Połączono przeglądarkę",
+      "linkedHint": "W panelu Orbit udostępnij kartę, której ma użyć agent.",
+      "mobile": "Na komputerze otwórz Orbit i przejdź do Ustawienia → Urządzenia, aby dodać rozszerzenie Chrome.",
+      "add": "Dodaj do Chrome",
+      "store": "Zobacz rozszerzenie",
+      "manage": "Zarządzaj przeglądarkami"
+    },
     "charm": {
       "code": "Sześć liter",
       "name": "Nazwa urządzenia",
@@ -24933,8 +24946,8 @@
         "sayNoName": "Cześć, tu {{name}}, HR agentów."
       },
       "computer": {
-        "title": "Każdy agent dostaje własny komputer",
-        "text": "Tam przeglądają strony, używają aplikacji i uruchamiają kod samodzielnie. Oglądaj na żywo albo przejmij stery, kiedy chcesz.",
+        "title": "Gdzie pracują agenci",
+        "text": "Agenci mogą uruchamiać kod i używać aplikacji na połączonym komputerze. Do zadań lokalnych musi on być aktywny i mieć dostęp do internetu.",
         "tab": "Zadania",
         "rows": {
           "a": {
