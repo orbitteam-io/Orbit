@@ -5,7 +5,7 @@ setupDom();
 
 import type { ChromeLink } from "@cyryx-orbit/client";
 import { act, cleanup, fireEvent } from "@testing-library/react";
-import { createFakeApi, seedState } from "./fake-api";
+import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
 /** Linking the person's own browser through Orbit's extension (ADR 0277 §2). */
@@ -59,5 +59,79 @@ describe("the connect page", () => {
     await settle(2);
     expect(removed).toEqual(["l1"]);
     expect(screen().queryByText(/Brave on macOS/)).toBeNull();
+  });
+});
+
+describe("the optional Chrome Web Store offer", () => {
+  afterEach(() => localStorage.clear());
+
+  test("welcome offers the verified listing, fits the existing tour and never makes a link", async () => {
+    const { api, made } = apiWithLinks([]);
+    await renderApp(`/org/${ORG_ID}?arrival=1`, { api });
+    await settle(12);
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Próximo/ })));
+    await settle(8);
+    const store = screen().getByRole("link", { name: "Adicionar ao Chrome" });
+    expect(store.getAttribute("href")).toBe(
+      "https://chromewebstore.google.com/detail/orbit-for-your-browser/hhdlkfpjjcaohfbahcghdihbdibghioo",
+    );
+    expect(store.getAttribute("rel")).toContain("noreferrer");
+    expect(store.getAttribute("target")).toBe("_blank");
+    expect(screen().getByText(/Abra a extensão/).textContent).toContain("Acme");
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Próximo/ })));
+    await settle(4);
+    expect(screen().queryByText("Adicionar ao Chrome")).toBeNull();
+    expect(made).toEqual([]);
+  });
+
+  test("a linked browser can be managed without connecting again", async () => {
+    const { api, made } = apiWithLinks([
+      { id: "browser", name: "Chrome", connected: true, createdAt: "", lastSeenAt: null },
+    ]);
+    await renderApp(`/org/${ORG_ID}/settings/devices`, { api });
+    await settle(12);
+    expect(screen().getByRole("link", { name: "Gerenciar navegadores" }).getAttribute("href")).toBe("/chrome/connect");
+    expect(screen().queryByText("Adicionar ao Chrome")).toBeNull();
+    expect(made).toEqual([]);
+  });
+
+  test("on a phone the offer explains where to install it instead of opening a desktop store", async () => {
+    Object.defineProperty(navigator, "userAgent", { configurable: true, value: "Android" });
+    try {
+      const { api, made } = apiWithLinks([]);
+      await renderApp(`/org/${ORG_ID}/settings/devices`, { api });
+      await settle(10);
+      expect(screen().getByText(/No computador, abra o Orbit/)).toBeTruthy();
+      expect(screen().queryByRole("link", { name: "Adicionar ao Chrome" })).toBeNull();
+      expect(made).toEqual([]);
+    } finally {
+      Reflect.deleteProperty(navigator, "userAgent");
+    }
+  });
+
+  test("do not offer a linked browser a second time in the tour", async () => {
+    const { api, made } = apiWithLinks([
+      { id: "existing", name: "Chrome", connected: true, createdAt: "", lastSeenAt: null },
+    ]);
+    await renderApp(`/org/${ORG_ID}?arrival=1`, { api });
+    await settle(12);
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Próximo/ })));
+    await settle(8);
+    expect(screen().getByRole("dialog", { name: "Onde seus agentes trabalham" })).toBeTruthy();
+    expect(screen().queryByText("Adicionar ao Chrome")).toBeNull();
+    expect(screen().queryByText("Gerenciar navegadores")).toBeNull();
+    expect(made).toEqual([]);
+  });
+
+  test("a failed status read does not prevent installing or using device settings", async () => {
+    const { api, made } = apiWithLinks([]);
+    if (api.chromeLinks)
+      api.chromeLinks.list = async () => {
+        throw new Error("offline");
+      };
+    await renderApp(`/org/${ORG_ID}/settings/devices`, { api });
+    await settle(10);
+    expect(screen().getByRole("link", { name: "Adicionar ao Chrome" })).toBeTruthy();
+    expect(made).toEqual([]);
   });
 });

@@ -48,6 +48,7 @@ import { useComputerEdition, WorkspaceComputerCard } from "@/components/Workspac
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
 import { Charms } from "./Charms";
+import { ChromeOffer } from "./ChromeOffer";
 import { ConnectDialog, type ConnectStart } from "./ConnectDialog";
 import { JoinRequestDialog, RemoveDeviceDialog, RenameDeviceDialog } from "./dialogs";
 import { DevicePortrait, OwnerLine, ownerOf, StatusPill, WhoLine } from "./parts";
@@ -98,6 +99,7 @@ export function DevicesSection({ start }: { start?: ConnectStart | null }) {
     <>
       {/* While the workspace computer is on its way, its setup card says where it is. */}
       {view && view.phase !== "ready" && <WorkspaceComputerCard view={view} />}
+      <ChromeOffer />
       {canConnect && <Charms key={org.id} orgId={org.id} />}
       <Toolbar
         label={t("devices.filter.label")}

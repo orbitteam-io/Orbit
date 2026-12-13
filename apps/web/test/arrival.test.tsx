@@ -71,7 +71,7 @@ describe("the welcome wizard, right after the onboarding", () => {
     }
     expect(titles).toEqual([
       WELCOME,
-      "Cada agente ganha um computador próprio",
+      "Onde seus agentes trabalham",
       "Cada assunto no seu canal",
       "A base de conhecimento é a documentação da Acme",
       "Eles lembram do que importa",
@@ -270,7 +270,7 @@ describe("the welcome wizard, right after the onboarding", () => {
 
   test("no box between an agent in a picture and the picture's edge clips it: its cap reaches past its face", async () => {
     // The pictures' rules that clip what overflows them, by the classes their selectors' last compound names.
-    const css = await Bun.file(new URL("../src/components/arrival/welcome-art.css", import.meta.url).pathname).text();
+    const css = await Bun.file(join(import.meta.dir, "../src/components/arrival/welcome-art.css")).text();
     const last = (selector: string) => selector.match(/[^\s>+~]+\s*$/)?.[0] ?? "";
     const clipping = new Set(
       [...css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/([^{}]+)\{([^{}]*)\}/g)]

@@ -18438,6 +18438,19 @@
     }
   },
   "devices": {
+    "browser": {
+      "localTitle": "Exécuter des tâches sur votre ordinateur",
+      "localHint": "Pour les tâches locales, gardez votre ordinateur actif et en ligne. Vous gérez les autorisations.",
+      "pair": "Connecter un ordinateur",
+      "title": "Orbit pour Chrome · Facultatif",
+      "hint": "Ouvrez l’extension, connectez-la à {{workspace}} et partagez uniquement les onglets que vos agents peuvent utiliser.",
+      "linked": "Navigateur associé",
+      "linkedHint": "Dans le panneau Orbit, choisissez de partager l’onglet que votre agent peut utiliser.",
+      "mobile": "Sur ordinateur, ouvrez Orbit et accédez à Paramètres → Appareils pour ajouter l’extension Chrome.",
+      "add": "Ajouter à Chrome",
+      "store": "Voir l’extension",
+      "manage": "Gérer les navigateurs"
+    },
     "charm": {
       "code": "Six lettres",
       "name": "Nom de l’appareil",
@@ -24258,8 +24271,8 @@
         "sayNoName": "Bonjour, je suis {{name}}, les RH des agents."
       },
       "computer": {
-        "title": "Chaque agent a son propre ordinateur",
-        "text": "Là, ils naviguent, utilisent des apps et exécutent du code tout seuls. Suivez en direct ou prenez les commandes quand vous voulez.",
+        "title": "Où travaillent vos agents",
+        "text": "Vos agents peuvent exécuter du code et utiliser des applications sur un ordinateur connecté. Pour les tâches locales, il doit rester actif et en ligne.",
         "tab": "Tâches",
         "rows": {
           "a": {

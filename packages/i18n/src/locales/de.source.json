@@ -43760,6 +43760,39 @@
   "machines.access.agentPlaceholder": {
     "value": "<agent>"
   },
+  "devices.browser.localTitle": {
+    "value": "Run tasks on your computer"
+  },
+  "devices.browser.localHint": {
+    "value": "Keep it awake and online for local work. You choose what to allow."
+  },
+  "devices.browser.pair": {
+    "value": "Connect a computer"
+  },
+  "devices.browser.title": {
+    "value": "Orbit for Chrome · Optional"
+  },
+  "devices.browser.hint": {
+    "value": "Open the extension, connect to {{workspace}} and share only the tabs you want agents to use."
+  },
+  "devices.browser.linked": {
+    "value": "Browser linked"
+  },
+  "devices.browser.linkedHint": {
+    "value": "In the Orbit panel, select Share this tab when you want an agent to use it."
+  },
+  "devices.browser.mobile": {
+    "value": "Open Orbit on a computer and go to Settings → Devices to add the Chrome extension."
+  },
+  "devices.browser.add": {
+    "value": "Add to Chrome"
+  },
+  "devices.browser.store": {
+    "value": "View extension"
+  },
+  "devices.browser.manage": {
+    "value": "Manage browsers"
+  },
   "devices.charm.code": {
     "value": "Six letters"
   },
@@ -57172,10 +57205,10 @@
     "value": "Hi, I'm {{name}}, HR for the agents."
   },
   "arrival.welcome.computer.title": {
-    "value": "Each agent gets a computer of its own"
+    "value": "Where your agents work"
   },
   "arrival.welcome.computer.text": {
-    "value": "There they browse, use apps and run code by themselves. Tune in live or take the controls whenever you like."
+    "value": "Agents can run code and use apps on a connected computer. Local tasks need that computer awake and online."
   },
   "arrival.welcome.computer.tab": {
     "value": "Tasks"

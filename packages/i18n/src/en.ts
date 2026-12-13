@@ -18602,6 +18602,19 @@ export const en = {
   },
   /** Bring your own devices: Settings › Devices, a device's page, the connect flows, the chat's waiting card, notices. */
   devices: {
+    browser: {
+      localTitle: "Run tasks on your computer",
+      localHint: "Keep it awake and online for local work. You choose what to allow.",
+      pair: "Connect a computer",
+      title: "Orbit for Chrome · Optional",
+      hint: "Open the extension, connect to {{workspace}} and share only the tabs you want agents to use.",
+      linked: "Browser linked",
+      linkedHint: "In the Orbit panel, select Share this tab when you want an agent to use it.",
+      mobile: "Open Orbit on a computer and go to Settings → Devices to add the Chrome extension.",
+      add: "Add to Chrome",
+      store: "View extension",
+      manage: "Manage browsers",
+    },
     charm: {
       code: "Six letters",
       name: "Device name",
@@ -24781,8 +24794,8 @@ export const en = {
         sayNoName: "Hi, I'm {{name}}, HR for the agents.",
       },
       computer: {
-        title: "Each agent gets a computer of its own",
-        text: "There they browse, use apps and run code by themselves. Tune in live or take the controls whenever you like.",
+        title: "Where your agents work",
+        text: "Agents can run code and use apps on a connected computer. Local tasks need that computer awake and online.",
         /**
          * The picture: the agent's tasks on its screen, its cursor finding the late one. Sample words. The screen's
          * title is the agent's role; `tab` when it has none.

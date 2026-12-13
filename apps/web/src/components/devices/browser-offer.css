@@ -1,0 +1,48 @@
+.orbit-setup-option {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+  padding: 16px 18px;
+  margin-block: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  color: var(--ink);
+  background: color-mix(in srgb, var(--ink) 3%, transparent);
+}
+.orbit-setup-option__copy {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 230px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: start;
+}
+.orbit-setup-option__copy strong {
+  font-weight: 600;
+}
+.orbit-setup-option__copy > span {
+  font-size: 13px;
+  color: var(--ink2);
+}
+.orbit-setup-option__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.orbit-setup-option__actions:empty {
+  display: none;
+}
+.wiz__body .orbit-setup-option {
+  margin-bottom: 0;
+}
+.onbx__body .orbit-setup-option {
+  margin-top: 0;
+}
+@media (max-width: 480px) {
+  .orbit-setup-option {
+    padding: 12px;
+  }
+}
