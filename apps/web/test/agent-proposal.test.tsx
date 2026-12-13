@@ -5,6 +5,7 @@ setupDom();
 
 import type { AgentDraft, AgentInput, AgentProposalCard, MailAccount, Message } from "@cyryx-orbit/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { setNewShellLook } from "@/lib/shell-look";
 import { ARGO_ID, createFakeApi, ENG_ID, fakeMailOf, GENERAL_ID, meWithRole, NOW, ORG_ID, seedState } from "./fake-api";
 import { typeIn } from "./new-agent-flow";
 import { renderApp, screen, settle } from "./render";
@@ -27,6 +28,7 @@ afterEach(() => {
   media?.mockRestore();
   media = null;
   cleanup();
+  setNewShellLook(false);
   sessionStorage.clear();
 });
 
@@ -409,6 +411,27 @@ describe("Review: the new agent's card filled in with the proposal", () => {
     return { ...rendered, dialog: screen().getByRole("dialog", { name: title }) };
   };
   const side = (dialog: HTMLElement) => within(dialog).getByRole("region", { name: "A proposta" });
+
+  test("the team's optional gallery edits a new agent without creating it before confirmation", async () => {
+    setNewShellLook(true);
+    const state = seedState();
+    state.messages.push(proposal("p-1"));
+    const { dialog } = await review(state);
+    const form = within(dialog);
+    await click(form.getByRole("button", { name: "Aparência" }), 4);
+    await click(form.getByRole("radio", { name: "Cosmic" }), 3);
+    const choice = dialog.querySelector<HTMLElement>('[data-orbi="orb-13"]');
+    if (!choice) throw new Error("missing Cosmic choice");
+    await click(choice, 3);
+    expect(choice.getAttribute("aria-pressed")).toBe("true");
+    await click(form.getByRole("button", { name: "Pronto" }), 2);
+    expect(state.calls.some((c) => c.method === "agents.create")).toBe(false);
+    await click(form.getByRole("button", { name: "Criar Nyx" }), 12);
+    expect(state.calls.find((c) => c.method === "agents.create")?.args[1]).toMatchObject({
+      proposal: "p-1",
+      appearance: { orbi: "orb-13" },
+    });
+  });
 
   test("what is changed shows beside the card with Undo; creating sends the card with the proposal", async () => {
     // No key and no plan: nothing to think with yet, so its chat asks for an AI after.

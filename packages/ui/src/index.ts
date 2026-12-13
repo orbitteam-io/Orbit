@@ -57,6 +57,14 @@ export {
   reactionPose,
   setGaze,
 } from "./agent/live";
+export {
+  activeOrbis,
+  collectionMembers,
+  type OrbitCollection,
+  orbitCollection,
+  orbitCollections,
+  visibleOrbi,
+} from "./agent/orbit-collection";
 export { addLiveSticker, liveStickerCount } from "./agent/sticker-live";
 export {
   drawSticker,

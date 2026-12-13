@@ -1,4 +1,5 @@
 /** The opt-in workspace's bodies. No change to the saved look or the live animation clock. */
+import { drawCollection } from "./collection-art";
 import { bodyFrame } from "./engine.js";
 import { drawLedEyes, type LedShape } from "./led-eyes";
 import { eyeLids, type PaintedOptions, restingEyes } from "./painted";
@@ -37,7 +38,7 @@ function signature(name?: string) {
 
 export function orbitBody(o: Look): Body {
   if (o.navigator) return { color: crew.kepler[0], shape: "saturn", seed: 0 };
-  const selected = signature(o.orbi);
+  const selected = o.orbi === "kepler" ? undefined : signature(o.orbi);
   const named = signature(o.name);
   // A stored catalog body stays an option in the editor. Reserve the ring for the navigator.
   const model = named && named !== crew.kepler ? named : !o.key ? selected : undefined;
@@ -123,6 +124,7 @@ function renderBody(body: Body, px: number) {
 
 export function drawOrbitBody(ctx: CanvasRenderingContext2D, x: number, y: number, s: number, o: Look, t: number) {
   if (typeof Path2D === "undefined" || typeof document === "undefined" || !ctx.roundRect) return false;
+  if (drawCollection(ctx, x, y, s, o, t)) return true;
   const body = orbitBody(o);
   const sprite = renderBody(body, Math.min(256, Math.max(64, Math.ceil(s / 16) * 16)));
   if (!sprite) return false;

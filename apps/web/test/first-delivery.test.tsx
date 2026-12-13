@@ -7,6 +7,7 @@ import type { Message } from "@cyryx-orbit/client";
 import { FIRST_AREAS } from "@cyryx-orbit/client/lib/first-areas";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { deliveryMessage } from "@/lib/first-delivery";
+import { setNewShellLook } from "@/lib/shell-look";
 import { ALYA_ID, createFakeApi, type FakeState, ORG_ID, seedState, withRightHand } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -19,6 +20,7 @@ import { renderApp, screen, settle } from "./render";
 
 afterEach(() => {
   cleanup();
+  setNewShellLook(false);
   localStorage.clear();
 });
 
@@ -110,6 +112,16 @@ describe("the first delivery on the welcome wizard's last step (ADR 0264)", () =
     await press(/^Ver a entrega/, 10);
     expect(screen().queryByRole("dialog")).toBeNull();
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${IDA}`);
+  });
+
+  test("preview: a reply about missing access is not evidence of completion", async () => {
+    setNewShellLook(true);
+    await land(after(true, "Acesso ao CRM pendente"));
+    expect(row()?.getAttribute("data-state")).toBe("replied");
+    expect(row()?.textContent).toContain("Acesso ao CRM pendente");
+    expect(row()?.textContent).toContain("respondeu");
+    expect(row()?.textContent).not.toContain("está pronta");
+    expect(within(wizard()).getByRole("button", { name: /^Ir para a conversa/ })).toBeTruthy();
   });
 
   test("not fired yet (no plan or no AI): no row, and the wizard ends on its own button", async () => {
