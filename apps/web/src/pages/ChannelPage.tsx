@@ -2415,6 +2415,7 @@ function ChannelView({
     const about = file?.about ?? null;
     const prepared = about && file?.prepareAbout ? file.prepareAbout(about) : null;
     file?.dropAbout();
+    const dictated = spoken.beginDraft(text);
     const go = (selection: LiveSelection | null) => {
       if (file && selection) {
         meta.liveRef = { artifactId: file.artifactId, kind: file.kind, title: file.title, selection };
@@ -2422,7 +2423,15 @@ function ChannelView({
       // From the thread panel or page: the reply makes it a "Responder" thread (out of the channel's timeline).
       if (thread && chrome?.openThread) meta[OPEN_THREAD] = true;
       // "Parar e mandar" (⌘↵): the agent drops the step it is on and reads this now.
-      send(text, thread ? thread.id : null, meta, opts?.interrupt ? { steer: "now" } : undefined);
+      if (dictated) {
+        post.mutate({
+          body: text,
+          threadId: null,
+          meta,
+          clientId: dictated,
+          ...(opts?.interrupt ? { steer: "now" } : {}),
+        });
+      } else send(text, thread ? thread.id : null, meta, opts?.interrupt ? { steer: "now" } : undefined);
     };
     if (prepared) void prepared.then(go, () => go(about));
     else go(about);
@@ -2452,6 +2461,12 @@ function ChannelView({
   const voiceOn = micShown(voiceSettings.data);
   const voiceSetup = useVoiceSetup(voiceSettings.data);
   const spoken = useSpokenTurns({
+    onReview: jumpTo,
+    onDraft: (text) => {
+      const next = draft.get().trim() ? joinDrafts(draft.get(), text) : text;
+      setDraft(next);
+      return next.trim();
+    },
     orgId: org.id,
     channelId: channel.id,
     personId: me.user.id,

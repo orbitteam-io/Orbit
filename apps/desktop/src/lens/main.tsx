@@ -1,0 +1,134 @@
+import { LensPanel } from "@cyryx-orbit/ui/lens";
+import "@cyryx-orbit/ui/lens.css";
+import { invoke } from "@tauri-apps/api/core";
+import { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { pickFrame } from "./capture";
+import "./native.css";
+
+type Scope = { server: string; org: string; account: string; workspace: string };
+type Context = { selected: Scope | null; shortcut: string; conflict: boolean };
+const locale = navigator.language;
+const pt = locale.startsWith("pt");
+const close = () => void invoke("lens_close");
+document.documentElement.lang = locale;
+function NativeLens() {
+  const [context, setContext] = useState<Context>();
+  const [shortcut, setShortcut] = useState("");
+  const [conflict, setConflict] = useState(false);
+  const [changing, setChanging] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    let reading = false;
+    let prior = "";
+    async function sync() {
+      if (reading) return;
+      reading = true;
+      try {
+        const next = await invoke<Context>("lens_context");
+        if (!alive) return;
+        const key = JSON.stringify(next.selected);
+        // Always destroy a stale draft. Require a fresh invocation in the new workspace.
+        if (prior && key !== prior) {
+          setContext(undefined);
+          close();
+          return;
+        }
+        if (!prior) {
+          setContext(next);
+          setConflict(next.conflict);
+          setShortcut(next.shortcut);
+          prior = key;
+        }
+      } catch {
+        if (alive) {
+          setContext(undefined);
+          close();
+        }
+      } finally {
+        reading = false;
+      }
+    }
+    void sync();
+    const timer = setInterval(sync, 1000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, []);
+  const current = context?.selected;
+  if (!context) return null;
+  const t = (en: string, br: string) => (pt ? br : en);
+  return (
+    <LensPanel
+      locale={locale}
+      onClose={close}
+      connection={{
+        origin: current
+          ? [current.workspace, current.account, current.server].join(" · ")
+          : t("Open an Orbit workspace to ask an Orbi.", "Abra um workspace do Orbit para perguntar ao Orbi."),
+        capture: pickFrame,
+        async request(signal, body) {
+          if (!current || signal.aborted) throw new Error();
+          const { server, org, account } = current;
+          const response = await invoke<{ status: number; body: string }>("lens_request", {
+            server,
+            org,
+            account,
+            body: body ?? null,
+          });
+          if (signal.aborted || response.status !== 200) throw new Error();
+          const answer = JSON.parse(response.body);
+          if (!body && answer.account !== account) throw new Error();
+          return answer;
+        },
+      }}
+    >
+      <details className="lens-shortcut" open={conflict || undefined}>
+        <summary>
+          {t("Global shortcut", "Atalho global")} · {shortcut || t("Off", "Desativado")}
+        </summary>
+        <select
+          aria-label={t("Global shortcut", "Atalho global")}
+          disabled={changing}
+          value={shortcut}
+          onChange={async (e) => {
+            const value = e.currentTarget.value;
+            setChanging(true);
+            try {
+              await invoke("lens_shortcut", { value });
+              setShortcut(value);
+              setConflict(false);
+            } catch {
+              setConflict(true);
+            } finally {
+              setChanging(false);
+            }
+          }}
+        >
+          <option value="">{t("Off", "Desativado")}</option>
+          {["Alt+Shift+L", "Alt+Shift+O", "Control+Shift+Space", "Control+Alt+L"].map((key) => (
+            <option key={key}>{key}</option>
+          ))}
+        </select>
+        {conflict && (
+          <p role="alert">
+            {t(
+              "Shortcut unavailable. Try another combination or use the Orbit menu.",
+              "Atalho indisponível. Escolha outra combinação ou use o menu do Orbit.",
+            )}
+          </p>
+        )}
+      </details>
+      {!navigator.mediaDevices?.getDisplayMedia && (
+        <p role="status">
+          {t(
+            "This webview has no screen picker. You can crop a local image or review text.",
+            "Esta janela não oferece captura de tela. Recorte uma imagem local ou analise texto.",
+          )}
+        </p>
+      )}
+    </LensPanel>
+  );
+}
+createRoot(document.getElementById("lens")!).render(<NativeLens />);

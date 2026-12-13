@@ -35,7 +35,7 @@ export function OrbiCopyCard() {
   );
 }
 
-type LinkState = { published: boolean; expiresAt: string | null; url?: string };
+type LinkState = { published: boolean; expiresAt: string | null; url?: string; processEnabled?: boolean };
 type Step = "loading" | "failed" | "edit" | "ready" | "confirm" | "revoked";
 
 // This is a separate draft. Neither the one-time address nor the edited text goes into the shared cache.
@@ -46,6 +46,14 @@ function OrbiCopyDialog({ onClose }: { onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const words = copyLabels(i18n.language);
   const reviewId = useId();
+  const pt = i18n.language.startsWith("pt");
+  const [include, setInclude] = useState(false);
+  const [extra, setExtra] = useState({ skill: "", example: "", routine: "" });
+  const extraFields = [
+    ["skill", pt ? "Passos da habilidade" : "Skill instructions", 4000],
+    ["example", pt ? "Exemplo sintético" : "Synthetic example", 1000],
+    ["routine", pt ? "Instruções da rotina" : "Routine instructions", 1000],
+  ] as const;
   const [link, setLink] = useState<LinkState>({ published: false, expiresAt: null });
   const [step, setStep] = useState<Step>("loading");
   const [busy, setBusy] = useState(false);
@@ -87,7 +95,18 @@ function OrbiCopyDialog({ onClose }: { onClose: () => void }) {
   const nameError = copyFieldError("name", fields.name, words);
   const roleError = copyFieldError("role", fields.role, words);
   const instructionsError = copyFieldError("instructions", fields.instructions, words);
-  const valid = !!fields.name.trim() && !!fields.instructions.trim() && !nameError && !roleError && !instructionsError;
+  const sendProcess = !!link.processEnabled && include;
+  const valid =
+    (!sendProcess ||
+      extraFields.every(
+        ([field, , max]) =>
+          !!extra[field].trim() && extra[field].length <= max && !copyFieldError("instructions", extra[field], words),
+      )) &&
+    !!fields.name.trim() &&
+    !!fields.instructions.trim() &&
+    !nameError &&
+    !roleError &&
+    !instructionsError;
   const publish = async () => {
     if (busy || step !== "edit" || !valid || !reviewed || failure) return;
     setBusy(true);
@@ -97,6 +116,7 @@ function OrbiCopyDialog({ onClose }: { onClose: () => void }) {
         role: fields.role.trim(),
         instructions: fields.instructions.trim(),
         reviewed: true,
+        ...(sendProcess ? { process: { version: 1, ...extra } } : {}),
       });
       setLink({ published: true, expiresAt: result.expiresAt, url: result.url });
       setStep("ready");
@@ -184,7 +204,13 @@ function OrbiCopyDialog({ onClose }: { onClose: () => void }) {
               <Icon name="shield" size={18} />
               <div>
                 <p>{words.privacy}</p>
-                <p className="small muted">{words.excluded}</p>
+                <p className="small muted">
+                  {sendProcess
+                    ? pt
+                      ? "Apenas os textos abaixo são incluídos. Não use dados reais. A habilidade e o exemplo ficarão visíveis à equipe de destino."
+                      : "Only the text below is included. Use fictional data. The destination team can read the skill and example."
+                    : words.excluded}
+                </p>
               </div>
             </div>
             <div className="orbi-copy__fields">
@@ -233,6 +259,46 @@ function OrbiCopyDialog({ onClose }: { onClose: () => void }) {
                 {words.load}
               </Button>
             )}
+            {link.processEnabled && (
+              <>
+                <label className="orbi-copy__check">
+                  <input
+                    type="checkbox"
+                    checked={include}
+                    disabled={busy}
+                    onChange={(e) => {
+                      setInclude(e.target.checked);
+                      setReviewed(false);
+                    }}
+                  />
+                  {pt ? "Incluir habilidade, exemplo e rotina pausada" : "Include skill, example and paused routine"}
+                </label>
+                {include && (
+                  <>
+                    {extraFields.map(([key, label, max]) => (
+                      <Field key={key} label={label} error={copyFieldError("instructions", extra[key], words)}>
+                        <Textarea
+                          rows={3}
+                          required
+                          disabled={busy}
+                          value={extra[key]}
+                          maxLength={max}
+                          onChange={(e) => {
+                            setExtra({ ...extra, [key]: e.target.value });
+                            setReviewed(false);
+                          }}
+                        />
+                      </Field>
+                    ))}
+                    <small>
+                      {pt
+                        ? "A rotina será criada pausada, às sextas às 10h UTC."
+                        : "The Friday 10:00 UTC routine starts paused."}
+                    </small>
+                  </>
+                )}
+              </>
+            )}
             <div className="orbi-copy__check">
               <Checkbox
                 id={reviewId}
@@ -240,7 +306,13 @@ function OrbiCopyDialog({ onClose }: { onClose: () => void }) {
                 disabled={busy || !valid || !!failure}
                 onCheckedChange={setReviewed}
               />
-              <label htmlFor={reviewId}>{words.reviewed}</label>
+              <label htmlFor={reviewId}>
+                {sendProcess
+                  ? pt
+                    ? "Revisei todos os campos e autorizo a publicação."
+                    : "I reviewed all fields and authorize publication."
+                  : words.reviewed}
+              </label>
             </div>
           </>
         )}

@@ -8043,6 +8043,27 @@ html:not([data-pointer]) .ac-composer__send:focus-visible {
   align-items: center;
   font-size: var(--text-sm);
 }
+.ac-composer__voice-input {
+  max-width: min(100%, 14rem);
+  min-height: var(--control-h-sm);
+  background: var(--raised);
+  color: inherit;
+  font: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding-inline: var(--space-2);
+  text-overflow: ellipsis;
+}
+.ac-composer__voice-caption {
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  line-height: 1.45;
+  max-height: 5.8em;
+  overflow: auto;
+  padding-inline-start: var(--space-2);
+  border-inline-start: 2px solid var(--ink);
+}
 .ac-composer[data-voice="rec"] {
   box-shadow:
     var(--e2),

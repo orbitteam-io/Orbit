@@ -20,6 +20,7 @@ export type KeyPurpose =
   | "provider-credentials-kek"
   | "git-proxy"
   | "invite-links"
+  | "orbi-copy-review"
   | "invitations"
   | "invitation-mail"
   | "routine-hooks"

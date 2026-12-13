@@ -1,4 +1,4 @@
-import { foreignKey, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { foreignKey, jsonb, pgTable, text, timestamp, uuid } from "drizzle-orm/pg-core";
 import { agents } from "./agents";
 import { users } from "./auth";
 
@@ -16,6 +16,7 @@ export const orbiCopies = pgTable(
     name: text().notNull(),
     role: text().notNull(),
     instructions: text().notNull(),
+    process: jsonb(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),
   },
   (t) => [foreignKey({ columns: [t.orgId, t.agentId], foreignColumns: [agents.orgId, agents.id] }).onDelete("cascade")],

@@ -24,6 +24,7 @@ import {
   drainOutbox,
   listMembers,
   listPushDevices,
+  liveActivityStateOf,
   markChannelRead,
   markNotificationRead,
   noticeCategoryOf,
@@ -513,6 +514,40 @@ describe("push delivery", () => {
     expect(push.sent).toHaveLength(2);
     expect(push.sent[1]?.title).toBe(renderPush("pt-BR", { kind: "agent_question", waiting: true, still: 3 }).title);
     expect(push.sent[1]?.title).toContain("3");
+  });
+
+  test("a private delivery approval never places the file, actor or audience on a phone lock screen", async () => {
+    f = await setup();
+    const { bianca, push, drain } = await withPhone();
+    await registerPushDevice(f.db, bianca.id, { token: FCM_BIANCA, platform: "android", locale: "en" });
+    const [approval] = await f.db
+      .insert(schema.approvals)
+      .values({
+        orgId: f.org.id,
+        agentId: f.agent.id,
+        channelId: f.general.id,
+        threadRootId: crypto.randomUUID(),
+        toolUseId: "toolu_sensitive",
+        tool: "send_email",
+        scope: "gmail:send",
+        params: {},
+        actionHash: "hash",
+        title: "Send confidential.pdf to agency@example.test",
+        detail: "Private brief",
+        origin: { kind: "routine", routineId: crypto.randomUUID(), routineName: "Acquisition plan" },
+        expiresAt: new Date(Date.now() + 3600_000),
+      })
+      .returning();
+    if (!approval) throw new Error("no approval");
+    await notifyApproval(deps(), approval, [bianca.id]);
+    const activity = await liveActivityStateOf(f.db, bianca.id);
+    expect(JSON.stringify(activity)).not.toMatch(/confidential|agency@|Private brief|Acquisition plan/);
+    await drain();
+    expect(push.sent).toHaveLength(2);
+    for (const alert of push.sent) {
+      expect(alert.data.approvalId).toBe(approval.id);
+      expect(JSON.stringify(alert)).not.toMatch(/confidential|agency@|Private brief|Acquisition plan|Deimos/);
+    }
   });
 
   test("an approval a routine asked: its why and origin in the inbox, the routine's name in the push", async () => {

@@ -1,0 +1,200 @@
+.orbit-meetings {
+  color: var(--ink);
+  display: grid;
+  gap: 14px;
+  font-size: 14px;
+  line-height: 1.48;
+  min-width: 0;
+  container-type: inline-size;
+}
+.orbit-meetings :is(h2, h3, p, fieldset) {
+  margin: 0;
+}
+.orbit-meetings h2 {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.orbit-meetings h3 {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.orbit-meetings :is(p, small) {
+  color: var(--ink-muted);
+}
+.orbit-meetings small {
+  font-size: 12px;
+  line-height: 1.5;
+}
+.orbit-meetings .om-head,
+.orbit-meetings .om-line {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.orbit-meetings .om-head {
+  justify-content: space-between;
+}
+.orbit-meetings .om-shell {
+  display: grid;
+  grid-template-columns: minmax(155px, 0.38fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.orbit-meetings :is(aside, .om-list, .om-card, fieldset, .om-grid, .om-import, .om-rehearsal) {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+.orbit-meetings .om-list {
+  max-height: 62vh;
+  overflow-y: auto;
+  gap: 6px;
+}
+.orbit-meetings .om-list button {
+  display: grid;
+  gap: 3px;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.orbit-meetings .om-list strong {
+  display: block;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  max-width: 100%;
+}
+.orbit-meetings .om-card {
+  padding: clamp(15px, 3cqw, 24px);
+  background: var(--surface-raised);
+  border: 1px solid var(--line2);
+  border-radius: 18px;
+  box-shadow: var(--e1);
+}
+.orbit-meetings .om-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.orbit-meetings fieldset {
+  padding: 0;
+  border: none;
+}
+.orbit-meetings label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+  min-width: 0;
+}
+.orbit-meetings .om-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-weight: 400;
+}
+.orbit-meetings :is(button, input, select, textarea) {
+  font: inherit;
+  min-width: 0;
+  border: 1px solid var(--line2);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--ink);
+  background: var(--surface);
+  min-height: 42px;
+}
+.orbit-meetings :is(input, select, textarea) {
+  font-weight: 400;
+  width: 100%;
+}
+.orbit-meetings textarea {
+  resize: vertical;
+}
+.orbit-meetings input[type="checkbox"] {
+  accent-color: var(--agent);
+  width: 17px;
+  min-width: 17px;
+  height: 17px;
+  min-height: 17px;
+  margin: 2px 0;
+}
+.orbit-meetings input[type="file"] {
+  font-size: 13px;
+}
+.orbit-meetings button {
+  font-weight: 550;
+  cursor: pointer;
+}
+.orbit-meetings button:hover {
+  border-color: var(--agent);
+}
+.orbit-meetings button[aria-pressed="true"] {
+  background: var(--agent-soft);
+  border-color: var(--agent);
+  color: var(--agent);
+}
+.orbit-meetings button.om-primary {
+  background: var(--agent);
+  color: var(--on-agent);
+  justify-self: start;
+}
+.orbit-meetings button:disabled {
+  opacity: 0.57;
+  cursor: default;
+}
+.orbit-meetings :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 2px;
+}
+.orbit-meetings .om-import,
+.orbit-meetings .om-rehearsal {
+  background: var(--sunken);
+  border-radius: 14px;
+  padding: 14px;
+  gap: 8px;
+}
+.orbit-meetings .om-rehearsal {
+  background: var(--warn-soft);
+}
+.orbit-meetings .om-danger,
+.orbit-meetings [role="alert"] {
+  color: var(--danger);
+}
+.orbit-meetings output {
+  font-size: 13px;
+  color: var(--agent);
+}
+.orbit-meetings output:empty {
+  display: none;
+}
+.orbit-meetings .om-copy p {
+  white-space: pre-wrap;
+  margin-top: 8px;
+}
+@container (max-width: 670px) {
+  .orbit-meetings .om-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .orbit-meetings .om-list {
+    max-height: 142px;
+  }
+}
+@container (max-width: 430px) {
+  .orbit-meetings .om-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.orbit-meetings details.om-import {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.orbit-meetings details.om-import summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.orbit-meetings details.om-import p {
+  margin-top: 8px;
+}
+.orbit-meetings details.om-import ul {
+  margin: 8px 0 0;
+  padding-inline-start: 20px;
+}

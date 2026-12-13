@@ -378,7 +378,13 @@ export async function createAgent(
   },
   defaults: { model: string },
   /** `via`: the agent whose card it was created from (the audit's "via"). */
-  options: { remember?: boolean; via?: string; pubsub?: PubSub } = {},
+  options: {
+    remember?: boolean;
+    via?: string;
+    pubsub?: PubSub;
+    /** A reviewed copy starts with no app, device, default skill, or tool grants. */
+    restrictedCopy?: boolean;
+  } = {},
 ): Promise<Agent> {
   const membership = await requirePermission(db, actorId, orgId, "create_agents");
   const { autonomy, audienceMode, audience, editors, appearance, setup, approvalsLevel, playbooks, ...fields } = input;
@@ -432,11 +438,11 @@ export async function createAgent(
   // starts with the model and effort picked per run (written here, so agents made before Automático keep theirs).
   const brainAuto = isAutoModel(values.model) ? { brainModel: AUTO_MODEL, brainEffort: AUTO_MODEL } : {};
   // One still being prepared gives itself to the agents with none when it is ready.
-  const home = await workspaceHomeId(db, orgId);
+  const home = options.restrictedCopy ? null : await workspaceHomeId(db, orgId);
   // A personal workspace's agent starts with broad access (ADR 0159 §3a): every app connected there and its
   // calendar. Only from someone who may give access, so a family member's own agent starts as a team's does.
   // Sensitive tools still ask a person on every call; mail, databases and the computer keep their own switches.
-  const broad = personal && can(membership, "manage_agents");
+  const broad = !options.restrictedCopy && personal && can(membership, "manage_agents");
   // A look nobody here wears yet (a world of its own), so no two agents of a workspace look alike; one chosen keeps
   // its parts and gets a world when it has none.
   const look =
@@ -503,7 +509,7 @@ export async function createAgent(
         tx,
         orgId,
         made.id,
-        DEFAULT_AGENT_SCOPES.map((scope) => ({ connectionId: null, scope })),
+        (options.restrictedCopy ? [] : DEFAULT_AGENT_SCOPES).map((scope) => ({ connectionId: null, scope })),
       );
       if (broad) {
         const apps = await tx
@@ -528,7 +534,7 @@ export async function createAgent(
         );
       }
       // Its owner's personal connections go on for it, as for their other agents (ADR 0099 addendum).
-      if (made.ownerUserId) {
+      if (!options.restrictedCopy && made.ownerUserId) {
         const own = await tx
           .select({ id: connectorConnections.id })
           .from(connectorConnections)
@@ -559,7 +565,7 @@ export async function createAgent(
             isNull(schema.skills.deletedAt),
           ),
         );
-      if (defaults.length > 0) {
+      if (!options.restrictedCopy && defaults.length > 0) {
         await tx
           .insert(schema.agentSkills)
           .values(defaults.map((s) => ({ orgId, agentId: made.id, skillId: s.id, enabled: true })))
@@ -581,7 +587,7 @@ export async function createAgent(
     throw error;
   }
   caches.agents.delete(`${orgId}:team`);
-  agent = await moveOwnLearned(db, actorId, agent, options.pubsub);
+  if (!options.restrictedCopy) agent = await moveOwnLearned(db, actorId, agent, options.pubsub);
   await publishAgentsChanged(options.pubsub, orgId);
   return agent;
 }

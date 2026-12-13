@@ -144,6 +144,7 @@ pub fn on_event(app: &AppHandle, id: &str) {
             let _ = crate::app_layer::show(app, route);
         }
         "open" => crate::open_app(app),
+        "lens" => crate::lens::show(app),
         // The tray's line for the server here (Windows and Linux).
         "hereStart" => crate::local_server::start_by_hand(app),
         "hereStop" => {
@@ -237,7 +238,11 @@ fn build_app_menu(
         .item(&sep()?)
         .item(&own("quit", Some("CmdOrCtrl+Q"))?)
         .build()?;
-    let file = SubmenuBuilder::new(app, l("file"))
+    let mut file = SubmenuBuilder::new(app, l("file"));
+    if crate::lens::enabled() {
+        file = file.item(&MenuItemBuilder::with_id("app:lens", "Orbit Lens").build(app)?);
+    }
+    let file = file
         .item(&site("newChannel")?)
         .item(&site("newAgent")?)
         .item(&sep()?)

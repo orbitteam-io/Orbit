@@ -22,6 +22,7 @@ mod dock;
 mod graphics;
 mod health;
 mod host_sync;
+mod lens;
 mod local_server;
 mod main_window;
 mod menus;
@@ -764,6 +765,7 @@ pub fn run() {
         .manage(Runners::default())
         .manage(PopoverClock(Mutex::new(None)))
         .manage(servers::Servers::default())
+        .manage(lens::ShortcutState::default())
         .manage(local_server::LocalServer::default())
         .manage(host_sync::HostSync::default())
         .manage(deep_link::PendingLink::default())
@@ -781,6 +783,10 @@ pub fn run() {
         .manage(UpdateDownload::default())
         // Each command is marked as it starts: a main thread that stops answering is logged with it (health.rs).
         .invoke_handler(health::marked(tauri::generate_handler![
+            lens::lens_context,
+            lens::lens_request,
+            lens::lens_shortcut,
+            lens::lens_close,
             runners_list,
             runner_send,
             runner_add,
@@ -929,6 +935,7 @@ pub fn run() {
             app_icon::show(&handle);
             // A start at login: on a Mac out of the Dock, in the menu bar.
             background::settle(&handle, None);
+            lens::setup(&handle);
             bench::setup_done(&handle);
             Ok(())
         });
@@ -1005,6 +1012,8 @@ fn on_window_event(window: &tauri::Window, event: &WindowEvent) {
             main_window::keep_lights(window.app_handle());
         }
         WindowEvent::CloseRequested { api, .. } => {
+            // A Lens preview must die with its window, including on a system close.
+            if window.label() == lens::LABEL { return; }
             // The windows are made once and only hidden; quitting goes through "Quit". The main window goes to the
             // background (background.rs).
             api.prevent_close();

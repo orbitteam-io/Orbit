@@ -69,10 +69,16 @@ import { integrationAppRoutes } from "./routes/app/integration-apps";
 import { inviteRoutes } from "./routes/app/invites";
 import { issueRoutes } from "./routes/app/issues";
 import { knowledgeRoutes } from "./routes/app/knowledge";
+import { lensRoutes } from "./routes/app/lens";
 import { liveRoutes } from "./routes/app/live";
 import { machineAccountRoutes } from "./routes/app/machine-accounts";
 import { mailRoutes } from "./routes/app/mail";
 import { managementRoutes } from "./routes/app/management";
+import { diningRoutes } from "./routes/app/master-dining";
+import { pilotEnabled } from "./routes/app/master-flags";
+import { meetingChannelRoutes, meetingRoutes } from "./routes/app/master-meetings";
+import { reportRoutes } from "./routes/app/master-reports";
+import { teamRoutes } from "./routes/app/master-team";
 import { memoryRoutes } from "./routes/app/memory";
 import { missionRoutes } from "./routes/app/missions";
 import { notificationRoutes } from "./routes/app/notifications";
@@ -280,6 +286,15 @@ export function createApp(options: AppOptions) {
     api.route("/app", skillRoutes(deps));
     api.route("/app", agentImportRoutes(deps));
     api.route("/app", orbiCopyRoutes(deps));
+    if (pilotEnabled(deps.config, "lens")) api.route("/app", lensRoutes(deps));
+    if (pilotEnabled(deps.config, "dining")) api.route("/app", diningRoutes(deps));
+    if (pilotEnabled(deps.config, "meetings")) {
+      api.route("/app", meetingRoutes(deps));
+      if (deps.config.ORBIT_LOCAL_PROFILE !== "private" && pilotEnabled(deps.config, "ingest"))
+        api.route("/orbit-channel", meetingChannelRoutes(deps));
+    }
+    if (pilotEnabled(deps.config, "reports")) api.route("/app", reportRoutes(deps));
+    if (pilotEnabled(deps.config, "team")) api.route("/app", teamRoutes(deps));
     api.route("/app", sandboxRoutes(deps));
     api.route("/app", machineAppRoutes(deps));
     api.route("/app", deviceWaitRoutes(deps));

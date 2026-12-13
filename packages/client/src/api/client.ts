@@ -441,6 +441,21 @@ export interface OpenedWorkspace {
   me?: Me;
 }
 
+export type ReviewedProcess = { version: 1; skill: string; example: string; routine: string };
+export type CopySnapshot = {
+  name: string;
+  role: string;
+  instructions: string;
+  ref: string;
+  expiresAt: string;
+  process?: ReviewedProcess;
+};
+export type CopyReceipt = { state: "ready" | "created" | "existing"; proof?: string; agentId?: string };
+export type CopyInstall = {
+  source: { ref: string; token: string } | { template: string };
+  decision: { type: "preview" } | { type: "install"; reviewed: true; proof: string };
+};
+
 export interface ApiClient {
   system: {
     health(): Promise<Health>;
@@ -1111,16 +1126,18 @@ export interface ApiClient {
   };
   /** Revocable snapshots, independent of the workspace migration export. */
   orbiCopies: {
-    get(orgId: string, agentId: string): Promise<{ published: boolean; expiresAt: string | null }>;
+    get(
+      orgId: string,
+      agentId: string,
+    ): Promise<{ published: boolean; expiresAt: string | null; processEnabled?: boolean }>;
     publish(
       orgId: string,
       agentId: string,
-      input: { name: string; role: string; instructions: string; reviewed: true },
+      input: { name: string; role: string; instructions: string; reviewed: true; process?: ReviewedProcess },
     ): Promise<{ url: string; expiresAt: string }>;
     revoke(orgId: string, agentId: string): Promise<{ revoked: boolean }>;
-    preview(
-      token: string,
-    ): Promise<{ name: string; role: string; instructions: string; ref: string; expiresAt: string }>;
+    preview(token: string): Promise<CopySnapshot>;
+    install(orgId: string, input: CopyInstall): Promise<CopyReceipt>;
   };
   /** Bringing agents and what's around them from another app or another Orbit (ADR 0055); admins. */
   imports: {

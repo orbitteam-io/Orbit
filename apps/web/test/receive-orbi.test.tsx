@@ -3,6 +3,7 @@ import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 
 setupDom();
 
+import type { CopyInstall, CopyReceipt, CopySnapshot } from "@cyryx-orbit/client";
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
@@ -21,14 +22,22 @@ const click = async (e: HTMLElement) => {
   await act(async () => fireEvent.click(e));
   await settle(3);
 };
-const open = async (guest = false, path = link) => {
+const open = async (guest = false, path = link, snapshot: CopySnapshot = copy) => {
   const state = seedState();
   if (guest) state.me = null;
   const api = createFakeApi(state);
-  const preview = mock(async (_token: string) => copy);
+  const preview = mock(async (_token: string) => snapshot);
   api.orbiCopies.preview = preview;
-  const apply = mock(api.imports.apply);
-  api.imports.apply = apply;
+  const apply = mock(
+    async (_org: string, input: CopyInstall): Promise<CopyReceipt> =>
+      input.decision.type === "preview"
+        ? { state: "ready", proof: "one-review" }
+        : { state: "created", agentId: "one-agent" },
+  );
+  api.orbiCopies.install = apply;
+  api.imports.apply = async () => {
+    throw new Error("The generic importer cannot verify a link");
+  };
   await renderApp(path, { api });
   await settle(6);
   return { state, preview, apply };
@@ -49,34 +58,17 @@ test("anonymous recipients can inspect only text and never trigger an import", a
   expect(apply).not.toHaveBeenCalled();
 });
 test("the chosen workspace receives only one agent after dry run and explicit confirmation", async () => {
-  const { state, apply } = await open();
-  const count = state.agents.length;
+  const { apply } = await open();
   expect(apply).not.toHaveBeenCalled();
   await check();
   expect(apply).toHaveBeenCalledTimes(1);
-  const first = apply.mock.calls[0];
-  if (!first) throw new Error("Missing import preview");
-  const [org, input] = first;
-  expect(org).toBe(ORG_ID);
-  expect(input.dryRun).toBe(true);
-  expect(input.bundle.agents).toEqual([
-    {
-      name: copy.name,
-      handle: "orbi-55f67843",
-      key: "orbi",
-      role: copy.role,
-      instructions: copy.instructions,
-      model: null,
-      appearance: {},
-      skills: [],
-    },
-  ]);
-  expect(JSON.stringify(input.bundle)).not.toContain(token);
-  expect(state.agents.length).toBe(count);
+  expect(apply.mock.calls[0]).toEqual([ORG_ID, { source: { ref: copy.ref, token }, decision: { type: "preview" } }]);
   await click(screen().getByRole("button", { name: "Criar um Orbi" }));
   expect(apply).toHaveBeenCalledTimes(2);
-  expect(apply.mock.calls[1]?.[1].dryRun).toBe(false);
-  expect(state.agents.length).toBe(count + 1);
+  expect(apply.mock.calls[1]).toEqual([
+    ORG_ID,
+    { source: { ref: copy.ref, token }, decision: { type: "install", reviewed: true, proof: "one-review" } },
+  ]);
   expect(screen().getByRole("link", { name: "Ver meu Orbi" }).getAttribute("href")).toContain(ORG_ID);
 });
 test("a revoked link is rechecked before creating the copy", async () => {
@@ -89,7 +81,7 @@ test("a revoked link is rechecked before creating the copy", async () => {
 });
 test("an existing import is never presented as a new agent", async () => {
   const { apply } = await open();
-  apply.mockResolvedValueOnce({ items: [{ action: "update", kind: "agent", key: "orbi", label: "Existing" }] });
+  apply.mockResolvedValueOnce({ state: "existing" });
   await check();
   expect(screen().getByRole("alert").textContent).toContain("Já existe");
   expect(screen().queryByRole("button", { name: "Criar um Orbi" })).toBeNull();
@@ -99,5 +91,18 @@ test("invalid fragments never go to the server", async () => {
   const { preview, apply } = await open(false, "/orbi-copy#bad");
   expect(screen().getByRole("alert").textContent).toContain("Link indisponível");
   expect(preview).not.toHaveBeenCalled();
+  expect(apply).not.toHaveBeenCalled();
+});
+
+test("the complete public workflow stays visible before installation, without a migration bypass", async () => {
+  const { apply } = await open(false, link, {
+    ...copy,
+    process: { version: 1, skill: "Check every total", example: "Two fictional orders", routine: "Prepare draft" },
+  });
+  expect(screen().getByText("Check every total")).toBeTruthy();
+  expect(screen().getByText("Two fictional orders")).toBeTruthy();
+  expect(screen().getByText("Prepare draft")).toBeTruthy();
+  expect(screen().getByText(/Rotina pausada/)).toBeTruthy();
+  expect(screen().queryByRole("button", { name: "Baixar cópia JSON" })).toBeNull();
   expect(apply).not.toHaveBeenCalled();
 });

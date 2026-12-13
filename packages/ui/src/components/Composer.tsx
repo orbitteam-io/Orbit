@@ -129,6 +129,20 @@ export interface ComposerVoice {
     start: string;
     status: string;
     end: string;
+    input?: {
+      label: string;
+      inputs: { id: string; label: string }[];
+      chosen: string;
+      select: (id: string) => void;
+    };
+    caption?: string;
+    dictate?: {
+      label: string;
+      run: () => void;
+      discard?: { label: string; run: () => void };
+    };
+    onInterrupt?: () => void;
+    onCapture?: (track: MediaStreamTrack) => () => void;
     action?: { label: string; run: () => void };
     toggle: () => void;
   };
@@ -696,6 +710,9 @@ export function Composer({
   const rec = useVoiceRecorder(
     voice && {
       ...voice,
+      inputId: voice.spoken?.active ? voice.spoken.input?.chosen : undefined,
+      onCapture: voice.spoken?.active ? voice.spoken.onCapture : undefined,
+      onInterrupt: voice.spoken?.active ? voice.spoken.onInterrupt : undefined,
       allowed: async () => {
         recordingFor.current = scope;
         return voice.allowed ? voice.allowed() : true;
@@ -1274,7 +1291,37 @@ export function Composer({
             <div className="ac-composer__attachments">
               {voice?.spoken?.active && (
                 <div className="ac-actline ac-composer__voice-ask">
-                  <span aria-live="polite">{voice.spoken.status}</span>
+                  <span aria-live="polite">
+                    {rec.phase === "paused"
+                      ? voice.labels.keysPaused
+                      : recording
+                        ? voice.labels.recording
+                        : voice.spoken.status}
+                  </span>
+                  {voice.spoken.input && !voice.spoken.dictate?.discard && rec.phase === "idle" && (
+                    <select
+                      className="ac-composer__voice-input"
+                      aria-label={voice.spoken.input.label}
+                      value={voice.spoken.input.chosen}
+                      onChange={(e) => voice.spoken?.input?.select(e.target.value)}
+                    >
+                      {voice.spoken.input.inputs.map(({ id, label }) => (
+                        <option key={id} value={id}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  {voice.spoken.dictate && rec.phase === "idle" && (
+                    <Button variant="ghost" size="sm" onClick={voice.spoken.dictate.run}>
+                      {voice.spoken.dictate.label}
+                    </Button>
+                  )}
+                  {voice.spoken.dictate?.discard && (
+                    <Button variant="ghost" size="sm" onClick={voice.spoken.dictate.discard.run}>
+                      {voice.spoken.dictate.discard.label}
+                    </Button>
+                  )}
                   {voice.spoken.action && (
                     <Button variant="ghost" size="sm" onClick={voice.spoken.action.run}>
                       {voice.spoken.action.label}
@@ -1283,6 +1330,11 @@ export function Composer({
                   <Button variant="ghost" size="sm" onClick={voice.spoken.toggle}>
                     {voice.spoken.end}
                   </Button>
+                  {voice.spoken.caption && (
+                    <span dir="auto" className="ac-composer__voice-caption">
+                      {voice.spoken.caption}
+                    </span>
+                  )}
                 </div>
               )}
               {voice && recording && take(voice)}
@@ -1369,7 +1421,7 @@ export function Composer({
                   onClick={voice.spoken.toggle}
                 />
               )}
-              {hasMic && (
+              {hasMic && !voice?.spoken?.dictate?.discard && (
                 <Button
                   variant="ghost"
                   iconOnly

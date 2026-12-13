@@ -322,7 +322,12 @@ async function asksOf(db: Database, userId: string, orgId: string, orgName: stri
       threadId: typeof source.threadId === "string" ? source.threadId : null,
       messageId: typeof source.messageId === "string" ? source.messageId : null,
       since: r.createdAt.getTime(),
-      step: { kind: "ask", text: clean(latest.text), title: clean(latest.title) },
+      // A Live Activity is visible while locked. Only a question's safe preview is
+      // displayed here. Approval details and names of secrets stay in the authenticated app.
+      step:
+        r.kind === "agent_question"
+          ? { kind: "ask", text: clean(latest.text), title: clean(latest.title) }
+          : { kind: "ask", text: null, title: null },
     });
   }
   return out;
@@ -387,7 +392,8 @@ export function liveActivityFace(widgetsDir: string, agentId: string): string | 
   // The trailing slashes off by hand: a regular expression on the app's input could be made to run slow.
   let end = dir.length;
   while (end > 1 && dir.charCodeAt(end - 1) === 47) end--;
-  return pathToFileURL(`${dir.slice(0, end)}/faces/${agentId}.png`).href;
+  // The path belongs to the iPhone even when the workspace runs on Windows.
+  return pathToFileURL(`${dir.slice(0, end)}/faces/${agentId}.png`, { windows: false }).href;
 }
 
 /** Where a tap on the activity goes: the app's own link to the conversation (ADR 0210 §5). */

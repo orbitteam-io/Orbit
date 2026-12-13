@@ -97,18 +97,51 @@ class Recording {
     recordings++;
   }
 
-  static async open() {
+  static async open(inputId?: string) {
     const stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+      audio: {
+        echoCancellation: true,
+        noiseSuppression: true,
+        autoGainControl: true,
+        ...(inputId ? { deviceId: { exact: inputId } } : {}),
+      },
     });
-    const ac = new AudioContext();
-    await ac.resume().catch(() => undefined);
-    const analyser = ac.createAnalyser();
-    analyser.fftSize = 1024;
-    ac.createMediaStreamSource(stream).connect(analyser);
-    const mimeType = bestType();
-    const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
-    return new Recording(stream, ac, analyser, recorder);
+    let ac: AudioContext | undefined;
+    try {
+      ac = new AudioContext();
+      void ac.resume().catch(() => undefined);
+      const analyser = ac.createAnalyser();
+      analyser.fftSize = 1024;
+      ac.createMediaStreamSource(stream).connect(analyser);
+      const mimeType = bestType();
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      return new Recording(stream, ac, analyser, recorder);
+    } catch (error) {
+      for (const track of stream.getTracks()) track.stop();
+      void ac?.close().catch(() => undefined);
+      throw error;
+    }
+  }
+
+  private closeCaptions?: () => void;
+  private onCapture?: VoiceRecorderOptions["onCapture"];
+  private inputEnded?: () => void;
+
+  watchInput(onCapture: VoiceRecorderOptions["onCapture"], onLost: () => void) {
+    this.onCapture = onCapture;
+    this.inputEnded = onLost;
+    for (const track of this.stream.getTracks()) track.addEventListener?.("ended", onLost);
+    this.startCaptions();
+  }
+
+  private startCaptions() {
+    const track = this.stream.getAudioTracks?.()[0];
+    if (track && this.onCapture) this.closeCaptions = this.onCapture(track);
+  }
+
+  private stopCaptions() {
+    this.closeCaptions?.();
+    this.closeCaptions = undefined;
   }
 
   /** Whether the level meter ran: the browser may keep an audio context suspended without saying so. */
@@ -136,6 +169,7 @@ class Recording {
 
   pause() {
     if (this.paused) return;
+    this.stopCaptions();
     this.pausedAt = performance.now();
     this.paused = true;
     this.pos = 0;
@@ -152,6 +186,7 @@ class Recording {
     this.pausedMs += performance.now() - this.pausedAt;
     this.paused = false;
     if (this.recorder.state === "paused") this.recorder.resume();
+    this.startCaptions();
   }
 
   hush() {
@@ -225,15 +260,20 @@ class Recording {
 
   async finish(): Promise<VoiceTake> {
     this.hush();
+    this.stopCaptions();
     const durationMs = this.elapsed();
     const contentType = this.recorder.mimeType.split(";")[0] || "audio/mp4";
-    if (this.recorder.state !== "inactive") {
-      await new Promise<void>((done) => {
-        this.recorder.onstop = () => done();
-        this.recorder.stop();
-      });
+    try {
+      if (this.recorder.state !== "inactive") {
+        await new Promise<void>((done, fail) => {
+          this.recorder.onstop = () => done();
+          this.recorder.onerror = () => fail(new Error("Recording failed"));
+          this.recorder.stop();
+        });
+      }
+    } finally {
+      this.release();
     }
-    this.release();
     return {
       blob: new Blob(this.chunks, { type: contentType }),
       contentType,
@@ -244,21 +284,34 @@ class Recording {
 
   cancel() {
     this.hush();
-    if (this.recorder.state !== "inactive") this.recorder.stop();
-    this.release();
+    try {
+      if (this.recorder.state !== "inactive") this.recorder.stop();
+    } catch {
+      // An unplugged device may already have stopped the recorder.
+    } finally {
+      this.release();
+    }
   }
 
   private released = false;
 
   private release() {
-    if (!this.released) recordings--;
+    if (this.released) return;
+    recordings--;
     this.released = true;
-    for (const track of this.stream.getTracks()) track.stop();
+    this.stopCaptions();
+    for (const track of this.stream.getTracks()) {
+      if (this.inputEnded) track.removeEventListener?.("ended", this.inputEnded);
+      track.stop();
+    }
     void this.ac.close().catch(() => undefined);
   }
 }
 
 export interface VoiceRecorderOptions {
+  inputId?: string;
+  onCapture?: (track: MediaStreamTrack) => () => void;
+  onInterrupt?: () => void;
   /**
    * Asked before the microphone opens: false stops there (the app says why). `"tap"`: the app asked the person first
    * (a dialog), so a press held meanwhile records hands free instead of ending with its release.
@@ -280,6 +333,8 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
   const [seconds, setSeconds] = useState(0);
   const current = useRef<Recording | null>(null);
   const opening = useRef(false);
+  const finishing = useRef(false);
+  const dropPress = useRef<(() => void) | null>(null);
   const released = useRef(false);
   /** Dropped while the microphone was still opening (another conversation, the composer gone): nothing to keep. */
   const dropped = useRef(false);
@@ -300,18 +355,26 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
     if (!rec) return;
     current.current = null;
     const silent = silentTake(rec.levels, rec.measured());
-    const take = await rec.finish();
-    idle();
-    if (take.durationMs < MIN_MS) latest.current?.onNotice("tooShort");
-    else if (silent) latest.current?.onNotice("silent");
-    else latest.current?.onTake(take);
+    finishing.current = true;
+    try {
+      const take = await rec.finish().catch(() => null);
+      if (dropped.current) return;
+      if (!take) latest.current?.onNotice("failed");
+      else if (take.durationMs < MIN_MS) latest.current?.onNotice("tooShort");
+      else if (silent) latest.current?.onNotice("silent");
+      else latest.current?.onTake(take);
+    } finally {
+      finishing.current = false;
+      idle();
+    }
   }, [idle]);
 
   const discard = useCallback(
     (say: boolean) => {
+      dropPress.current?.();
       const rec = current.current;
       if (!rec) {
-        if (opening.current) dropped.current = true;
+        if (opening.current || finishing.current) dropped.current = true;
         return;
       }
       rec.cancel();
@@ -324,7 +387,7 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
   const start = useCallback(
     async (pressHeld: boolean) => {
       let holding = pressHeld;
-      if (current.current || opening.current) return;
+      if (current.current || opening.current || finishing.current) return;
       opening.current = true;
       released.current = false;
       dropped.current = false;
@@ -342,7 +405,7 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
           setHold(false);
         }
         stopVoicePlayback();
-        const rec = await Recording.open();
+        const rec = await Recording.open(latest.current?.inputId);
         // Let go, or dropped, while the browser asked for the microphone: nothing to record, and no mic left on.
         if (dropped.current || (holding && released.current)) {
           rec.cancel();
@@ -350,14 +413,20 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
           return;
         }
         current.current = rec;
+        rec.watchInput(latest.current?.onCapture, () => {
+          if (current.current !== rec) return;
+          discard(false);
+          latest.current?.onNotice("noMic");
+        });
         setPhase("rec");
       } catch (error) {
+        current.current?.cancel();
         idle();
         const name = error instanceof Error ? error.name : "";
         latest.current?.onNotice(
           name === "NotAllowedError" || name === "SecurityError"
             ? "blocked"
-            : name === "NotFoundError"
+            : name === "NotFoundError" || name === "OverconstrainedError"
               ? "noMic"
               : "failed",
         );
@@ -365,7 +434,7 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
         opening.current = false;
       }
     },
-    [idle],
+    [discard, idle],
   );
 
   const togglePause = useCallback(() => {
@@ -455,6 +524,7 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
 
   useEffect(
     () => () => {
+      dropPress.current?.();
       dropped.current = true;
       current.current?.cancel();
       current.current = null;
@@ -489,30 +559,34 @@ export function useVoiceRecorder(options: VoiceRecorderOptions | undefined, wave
   const micProps = useMemo(
     () => ({
       onPointerDown: (e: React.PointerEvent) => {
-        if (e.button !== 0 || current.current || opening.current) return;
+        if (e.button !== 0 || current.current || opening.current || finishing.current || dropPress.current) return;
+        latest.current?.onInterrupt?.();
         let holding = false;
         pressTimer.current = setTimeout(() => {
           holding = true;
           void start(true);
         }, HOLD_MS);
-        const up = () => {
+        const detach = () => {
           window.removeEventListener("pointerup", up);
           window.removeEventListener("pointercancel", cancel);
           if (pressTimer.current) clearTimeout(pressTimer.current);
+          dropPress.current = null;
+        };
+        const up = () => {
+          detach();
           lastUp.current = performance.now();
           if (!holding) void start(false);
           else if (current.current) void send();
           else released.current = true;
         };
         const cancel = () => {
-          window.removeEventListener("pointerup", up);
-          window.removeEventListener("pointercancel", cancel);
-          if (pressTimer.current) clearTimeout(pressTimer.current);
+          detach();
           if (holding) {
             released.current = true;
             discard(false);
           }
         };
+        dropPress.current = detach;
         window.addEventListener("pointerup", up);
         window.addEventListener("pointercancel", cancel);
       },

@@ -120,6 +120,9 @@ fn menu(app: &AppHandle) -> tauri::Result<tauri::menu::Menu<tauri::Wry>> {
         menu.append(&PredefinedMenuItem::separator(app)?)?;
     }
     menu.append(&item("open", "trayOpen")?)?;
+    if crate::lens::enabled() {
+        menu.append(&item("lens", "Orbit Lens")?)?;
+    }
     menu.append(&crate::menus::servers_menu(app, &l)?)?;
     // Agents work here (Linux): pause them for the whole computer, or resume.
     if agents_work_here(app) {

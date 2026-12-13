@@ -1,0 +1,228 @@
+.ot-board,
+.ot-board .ot-field,
+.ot-board .ot-flow {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+.ot-board {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  padding-bottom: 40px;
+}
+.ot-board * {
+  min-width: 0;
+  box-sizing: border-box;
+}
+.ot-board fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.ot-board .ot-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.ot-board > .ot-row {
+  justify-content: space-between;
+}
+.ot-board .ot-columns,
+.ot-board .ot-identity {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.ot-board .ot-identity {
+  align-items: center;
+}
+.ot-board .ot-identity .ot-flow {
+  gap: 4px;
+}
+.ot-board .ot-panel {
+  border: 1px solid var(--line);
+  background: var(--surface-raised);
+  border-radius: var(--radius-item, 14px);
+  padding: clamp(14px, 2vw, 22px);
+}
+.ot-board article article,
+.ot-board details article {
+  border-top: 1px solid var(--line);
+  margin-block: 14px 0;
+  padding-top: 14px;
+}
+.ot-board :is(h2, h3, p, ul, dl, dd) {
+  margin: 0;
+}
+.ot-board h2 {
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+.ot-board h3 {
+  font-size: clamp(18px, 2vw, 25px);
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+.ot-board :is(small, dt) {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+.ot-board dt {
+  margin-bottom: 4px;
+}
+.ot-board :is(button, select, input, textarea) {
+  font: inherit;
+  color: inherit;
+  appearance: auto;
+  border: 1px solid var(--line-strong, var(--line));
+  border-radius: 9px;
+  background: var(--sunken);
+  max-width: 100%;
+  min-height: 42px;
+  padding: 9px 12px;
+}
+.ot-board :is(select, input, textarea) {
+  width: 100%;
+}
+.ot-board textarea {
+  resize: vertical;
+  min-height: 72px;
+}
+.ot-board :is(button, summary) {
+  cursor: pointer;
+  font-weight: 560;
+}
+.ot-board summary {
+  line-height: 28px;
+}
+.ot-board a {
+  color: var(--ink);
+  text-underline-offset: 4px;
+}
+.ot-board button {
+  width: fit-content;
+  line-height: 1.4;
+}
+.ot-board button:hover,
+.ot-board button[aria-pressed="true"] {
+  border-color: var(--agent);
+  background: color-mix(in srgb, var(--agent) 10%, var(--sunken));
+}
+.ot-board button.ot-primary {
+  background: var(--ink);
+  color: var(--surface-raised);
+  border-color: transparent;
+}
+.ot-board button.ot-primary:hover {
+  opacity: 0.9;
+}
+.ot-board button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.ot-board :focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 3px;
+}
+.ot-board label {
+  display: grid;
+  gap: 5px;
+  font-weight: 550;
+}
+.ot-board label :is(select, input, textarea) {
+  font-weight: 400;
+}
+.ot-board label.ot-check {
+  display: flex;
+  align-items: center;
+  font-weight: 450;
+  gap: 10px;
+}
+.ot-board .ot-check input {
+  min-height: 22px;
+  width: 22px;
+  flex-shrink: 0;
+  accent-color: var(--agent);
+}
+.ot-board form,
+.ot-board details[open] > * + *,
+.ot-board article button {
+  margin-top: 10px;
+}
+.ot-board pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  border-radius: 9px;
+  background: var(--sunken);
+  padding: 14px;
+  font: inherit;
+  margin: 0;
+}
+.ot-board [role="alert"] {
+  padding: 12px 16px;
+  border-left: 3px solid #d77342;
+  background: color-mix(in srgb, #d77342 10%, transparent);
+}
+.ot-board aside {
+  border-left: 3px solid var(--agent);
+  background: color-mix(in srgb, var(--agent) 7%, transparent);
+  padding: 16px;
+}
+.ot-board table {
+  width: 100%;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+.ot-board table :is(td, th) {
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  padding: 6px;
+}
+.ot-board table td:last-child {
+  text-align: right;
+}
+.ot-board .ot-bar {
+  display: block;
+  min-height: 9px;
+  border-radius: 4px;
+  background: var(--agent);
+}
+.ot-board .ot-slides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 10px;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.ot-board .ot-slides li {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.ot-board .ot-slides pre {
+  padding: 8px 0;
+  background: transparent;
+}
+.ot-board .ot-art svg {
+  max-width: 100%;
+  width: 100%;
+  max-height: 420px;
+}
+.ot-board .ot-art .ot-columns {
+  margin-top: 16px;
+}
+@media (max-width: 600px) {
+  .ot-board :is(button, select, input, textarea) {
+    min-height: 44px;
+  }
+  .ot-board :is(select, input, textarea) {
+    font-size: 16px;
+  }
+}

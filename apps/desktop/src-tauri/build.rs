@@ -1,6 +1,10 @@
 // The app's own commands are listed here so Tauri generates an `allow-<command>` permission for each;
 // every window then gets only the ones it needs (capabilities/*.json).
 const COMMANDS: &[&str] = &[
+    "lens_context",
+    "lens_request",
+    "lens_shortcut",
+    "lens_close",
     "runners_list",
     "runner_send",
     "runner_add",
