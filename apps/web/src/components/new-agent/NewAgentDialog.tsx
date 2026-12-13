@@ -44,7 +44,6 @@ import {
   pixelBurst,
   playAgentReaction,
   prefersReducedMotion,
-  randomAppearance,
   setGaze,
   spriteTone,
   useScrollEdges,
@@ -68,7 +67,7 @@ import { useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
 import { useConnectedById } from "@/components/AccessLevels";
 import { AgentAvatar } from "@/components/AgentAvatar";
-import { LookPicker } from "@/components/AgentFields";
+import { LookPicker, useRandomAppearance } from "@/components/AgentFields";
 import { AiChoicePicker } from "@/components/ai/AiChoice";
 import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
 import { ConnectorIcon } from "@/components/ConnectorIcon";
@@ -230,6 +229,7 @@ export function NewAgentDialog({
   onClose: () => void;
   onCreated: (flight: Flight | null) => void;
 }) {
+  const randomAppearance = useRandomAppearance();
   const { t, i18n } = useTranslation();
   const tt = t as unknown as (key: string, o?: Record<string, unknown>) => string;
   const { org, me } = useOrg();

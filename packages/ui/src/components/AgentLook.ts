@@ -27,14 +27,18 @@ export {
 } from "@cyryx-orbit/tokens/look";
 
 /** A random look ("Aleatório"), different from `current` when possible. */
-export function randomAppearance(current: AgentAppearance = {}, rand: () => number = Math.random): AgentAppearance {
+export function randomAppearance(
+  current: AgentAppearance = {},
+  rand: () => number = Math.random,
+  pool: readonly (typeof AGENT_ORBIS)[number][] = AGENT_ORBIS,
+): AgentAppearance {
   const one = <T>(list: readonly T[]) => list[Math.floor(rand() * list.length)] as T;
   const draw = () => ({
     color: one(AGENT_COLORS),
     eyes: one(AGENT_EYES),
     accessory: one(AGENT_ACCESSORIES),
     world: one(AGENT_WORLDS),
-    orbi: one(AGENT_ORBIS),
+    orbi: one(pool.length ? pool : AGENT_ORBIS),
   });
   for (let i = 0; i < 5; i++) {
     const next = draw();

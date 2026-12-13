@@ -72,7 +72,6 @@ import {
   overLimit,
   ProviderLogo,
   prefersReducedMotion,
-  randomAppearance,
   Segmented,
   SettingNote,
   SettingRow,
@@ -100,6 +99,7 @@ import {
   OwnerValue,
   type PlanChoice,
   usd,
+  useRandomAppearance,
 } from "@/components/AgentFields";
 import { usePlanHold } from "@/components/ai/plan-hold";
 import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
@@ -255,6 +255,7 @@ export function NewAgentPage({
 }
 
 function NewAgentFlow({ channelId = null }: { channelId?: string | null }) {
+  const randomAppearance = useRandomAppearance();
   const { t, i18n } = useTranslation();
   const locale = i18n.language;
   const { org, me } = useOrg();

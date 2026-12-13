@@ -13,6 +13,7 @@ import {
   AGENT_WORLDS,
   type AgentOrbi,
   Avatar,
+  activeOrbis,
   agentGradient,
   Carousel,
   ChosenValue,
@@ -25,20 +26,24 @@ import {
   type IconName,
   isHexColor,
   matchesWords,
+  OrbitBodies,
   orbiOwnColor,
   Popover,
   ProviderLogo,
   planetKind,
   RoleMark,
+  randomAppearance,
   SearchSelect,
   Select,
   type SelectOption,
+  visibleOrbi,
 } from "@cyryx-orbit/ui";
 import type { TFunction } from "i18next";
 import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  useContext,
   useEffect,
   useId,
   useLayoutEffect,
@@ -48,6 +53,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { OrbiCollection } from "@/components/OrbiCollection";
 import { useOrg } from "@/components/org-context";
 import { QUICK_BUDGETS, ROLE_IDS, ROLE_PRESETS, readBudget } from "@/lib/new-agent";
 
@@ -264,6 +270,7 @@ function ChoiceRow({
  * painted Orbi wears nothing over its painting (ADR 0280); a look's stored accessory is kept as it is.
  */
 export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
+  const preview = useContext(OrbitBodies);
   const { t } = useTranslation();
   return (
     <>
@@ -275,7 +282,10 @@ export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
       </div>
       <div className="newag__look-row">
         <span className="newag__label">
-          {t("look.orbi")} {look.orbi ? <span className="newag__opt-label">{orbiLabel(t, look.orbi)}</span> : null}
+          {t("look.orbi")}{" "}
+          {look.orbi ? (
+            <span className="newag__opt-label">{orbiLabel(t, preview ? visibleOrbi(look.orbi) : look.orbi)}</span>
+          ) : null}
         </span>
         <OrbiChoices look={look} onPick={onPick} onPreview={onPreview} />
       </div>
@@ -390,6 +400,9 @@ const orbiLabel = (t: TFunction, o: AgentOrbi) =>
 /** Every Orbi a person may pick, each painted whole; picking one wears its own colors (ADR 0280). */
 function OrbiChoices({ look, onPick, onPreview }: LookPickProps) {
   const { t } = useTranslation();
+  const preview = useContext(OrbitBodies);
+  if (preview)
+    return <OrbiCollection look={look} onPick={onPick} onPreview={onPreview} labelOf={(id) => orbiLabel(t, id)} />;
   return (
     <ChoiceRow label={t("look.orbi")} carousel>
       {AGENT_ORBIS.map((o) => (
@@ -1015,4 +1028,11 @@ export function RoleTag({
       </div>
     </span>
   );
+}
+
+const randomCatalogLook = (current: Parameters<typeof randomAppearance>[0]) =>
+  randomAppearance(current, Math.random, activeOrbis);
+
+export function useRandomAppearance() {
+  return useContext(OrbitBodies) ? randomCatalogLook : randomAppearance;
 }

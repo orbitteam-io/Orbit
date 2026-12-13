@@ -327,9 +327,9 @@ export function paintedLoaded() {
 }
 
 /** The sprites of one Orbi, loading them the first time; null until all three are in (or where there is no Image). */
-export function paintedSprites(name: OrbiName, size: PaintedSize = "s"): Sprites | null {
-  if (loader) return loader(name, size) || null;
-  const key = `${name}-${size}`;
+export function paintedSprites(name: OrbiName, size: PaintedSize = "s", celestial = false): Sprites | null {
+  if (loader) return celestial ? null : loader(name, size) || null;
+  const key = `${celestial ? "celestial/" : ""}${name}-${size}`;
   const have = cache.get(key);
   if (have !== undefined) return have?.ready ? have.sprites : null;
   if (typeof Image !== "function") {
@@ -342,7 +342,7 @@ export function paintedSprites(name: OrbiName, size: PaintedSize = "s"): Sprites
     img.src = url;
     return img;
   };
-  const body = make(paintedUrl(name, size));
+  const body = make(celestial ? `${base}${key}.webp` : paintedUrl(name, size));
   // The body alone: the eyes are drawn as light over its visor.
   const sprites: Sprites = { body };
   const entry = { ready: false, sprites };

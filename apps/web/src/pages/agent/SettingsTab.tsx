@@ -26,7 +26,6 @@ import {
   Icon,
   type IconName,
   Meter,
-  randomAppearance,
   Select,
   SettingNote,
 } from "@cyryx-orbit/ui";
@@ -44,6 +43,7 @@ import {
   OwnerValue,
   RoleTag,
   usd,
+  useRandomAppearance,
 } from "@/components/AgentFields";
 import { AgentSecretsList } from "@/components/AgentSecrets";
 import { LoadingLine } from "@/components/Loading";
@@ -230,6 +230,7 @@ export function SettingsTab({
   onDelete: () => void;
   part?: "all" | "basic" | "advanced";
 }) {
+  const randomAppearance = useRandomAppearance();
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const edition = useComputerEdition(org.id);

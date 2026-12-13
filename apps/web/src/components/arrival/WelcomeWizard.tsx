@@ -9,11 +9,11 @@ import { isRightHand, rightHandOf } from "@cyryx-orbit/client/lib/right-hand";
 import { connectorName } from "@cyryx-orbit/client/lib/scopes";
 import { firstRunRowState } from "@cyryx-orbit/client/lib/setup-checklist";
 import { isPersonal, modeKey } from "@cyryx-orbit/client/lib/workspace-mode";
-import { Button, Dialog, Icon, Spinner } from "@cyryx-orbit/ui";
+import { Button, Dialog, Icon, OrbitBodies, Spinner } from "@cyryx-orbit/ui";
 import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
-import { type ReactNode, useEffect, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { type ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { Trans, useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { useConnectAi } from "@/components/connect-ai-context";
@@ -23,6 +23,7 @@ import { useOrg } from "@/components/org-context";
 import { useFirstRunPowers } from "@/components/Standing";
 import { useAgentThinks } from "@/hooks/useAgentThinks";
 import { useDirectory } from "@/hooks/useDirectory";
+import { TYPED_VALUES } from "@/i18n";
 import { welcomeSeenKey } from "@/lib/arrival";
 import { type FirstDelivery, useFirstDelivery } from "@/lib/first-delivery";
 import { usePaidPlan } from "@/lib/paid-return";
@@ -62,6 +63,7 @@ export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }
     then();
   });
   const delivery = useFirstDelivery();
+  const preview = useContext(OrbitBodies);
   const navigate = useNavigate();
   // Once it is on screen, never again for this person here: a reload or the same address asks for nothing.
   useEffect(() => {
@@ -193,7 +195,7 @@ export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }
               ? t("arrival.welcome.next")
               : delivery
                 ? t(
-                    delivery.state === "done"
+                    delivery.state === "done" && !preview
                       ? "arrival.welcome.ready.delivery.see"
                       : "arrival.welcome.ready.delivery.open",
                   )
@@ -384,21 +386,32 @@ function aiName(t: TFunction, agent: Agent, mark: string | null | undefined): st
 function Board({ rows, delivery }: { rows: BoardRow[]; delivery: FirstDelivery | null }) {
   const { t } = useTranslation();
   const who = delivery ? agentGrammar(delivery.agent.name) : null;
+  // A reply can report a blocker. Keep its summary and open the DM without claiming success.
+  const responded = useContext(OrbitBodies) && delivery?.state === "done";
   return (
     <ul className="wiz-board">
       {delivery && who && (
         // The first delivery, first: its agent's face (live: writing while it works), what it is, then a quiet line.
-        <li className="wiz-board__delivery" data-state={delivery.state}>
+        <li className="wiz-board__delivery" data-state={responded ? "replied" : delivery.state}>
           <span className="wiz-board__face">
             <AgentAvatar agentId={delivery.agent.id} name={delivery.agent.name} size="xs" />
           </span>
           <span className="wiz-board__text">
             <span>
-              {t(
-                delivery.state === "done"
-                  ? "arrival.welcome.ready.delivery.done"
-                  : "arrival.welcome.ready.delivery.working",
-                who,
+              {responded ? (
+                <Trans
+                  i18nKey="notifications.what.answered"
+                  values={{ name: delivery.agent.name }}
+                  components={{ b: <b /> }}
+                  {...TYPED_VALUES}
+                />
+              ) : (
+                t(
+                  delivery.state === "done"
+                    ? "arrival.welcome.ready.delivery.done"
+                    : "arrival.welcome.ready.delivery.working",
+                  who,
+                )
               )}
             </span>
             <span className="wiz-board__sub">
