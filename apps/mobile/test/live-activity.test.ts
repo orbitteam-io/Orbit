@@ -7,6 +7,13 @@ import { facePath, liveActivityTargetOf } from "../src/features/live-activity/pr
 const src = (file: string) => readFileSync(join(import.meta.dir, "..", file), "utf8");
 
 describe("the agents' Live Activity (ADR 0210)", () => {
+  test("a live activity can target only one workspace and a valid thread or message", () => {
+    const url = "orbit://island?org=team&channel=brief";
+    for (const extra of ["org=other", "%6frg=other", "thread=wrong%2Fpath", "message=a%26org%3Dother", "thread=%ZZ"]) {
+      expect(liveActivityLinkHref(`${url}&${extra}`, "team")).toBeNull();
+    }
+  });
+
   test("a tap opens the conversation it shows, straight away in the workspace on screen, else through /link", () => {
     const url = "orbit://island?org=o1&channel=c1&thread=t1&message=m1";
     expect(liveActivityTargetOf(url)).toEqual({ orgId: "o1", channelId: "c1", threadId: "t1", messageId: "m1" });

@@ -19,7 +19,7 @@ import type {
   VaultKeysImportResult,
   VaultOverview,
 } from "../vault/types";
-import type { HttpApi, OpenedWorkspace } from "./client";
+import type { CopyReceipt, CopySnapshot, HttpApi, OpenedWorkspace } from "./client";
 import { ApiError, createFileRequester, createRequester, enc, type TransportOptions } from "./http";
 import type {
   AccountDeletionPlan,
@@ -1205,11 +1205,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         request<{ url: string; expiresAt: string }>(`${org(orgId)}/agents/${enc(id)}/copy-link`, { json: input }),
       revoke: (orgId, id) =>
         request<{ revoked: boolean }>(`${org(orgId)}/agents/${enc(id)}/copy-link`, { method: "DELETE" }),
-      preview: (token) =>
-        request<{ name: string; role: string; instructions: string; ref: string; expiresAt: string }>(
-          "/api/app/orbi-copy/preview",
-          { json: { token } },
-        ),
+      install: (orgId, input) => request<CopyReceipt>(`${org(orgId)}/orbi-copy/install`, { json: input }),
+      preview: (token) => request<CopySnapshot>("/api/app/orbi-copy/preview", { json: { token } }),
     },
     imports: {
       apply: (orgId, input) => request<ImportPlan>(`${org(orgId)}/imports`, { json: input }),

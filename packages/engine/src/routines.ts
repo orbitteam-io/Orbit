@@ -74,6 +74,7 @@ import { resolveRoutinePaused } from "./notification-producers";
 import { can, getMembership, requirePermission } from "./organizations";
 import { PermanentJobError } from "./outbox";
 import { maySql } from "./permissions";
+import { retiredProcess } from "./reviewed-processes";
 import { isRightHand } from "./right-hand";
 import {
   type RoutineAccess,
@@ -2467,6 +2468,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
   if (!creator || !membership) return paused("creator_left");
   const agent = await getAgent(db, routine.orgId, routine.agentId);
   if (!agent || agent.archivedAt) return paused("agent_archived");
+  if (await retiredProcess(db, routine.orgId, routine.agentId)) return skip("template_retired");
   // Its creator can no longer talk to the agent.
   if (!canTalkTo(agent, creator, speakerOf(membership))) return paused("audience");
   const once = routine.triggerType === "once";

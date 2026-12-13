@@ -1,4 +1,17 @@
 {
+  "lensCapture": { "message": "Lens · Review selected text" },
+  "lensReading": { "message": "Reading the selection…" },
+  "lensReview": { "message": "Check and edit the selected text" },
+  "lensHint": {
+    "message": "This stays in the panel. Allow import only if the destination above is correct. You will review it again before asking an Orbi."
+  },
+  "lensReady": {
+    "message": "Keep the panel open. In Orbit Lens, choose an Orbi and select Import from Chrome within 60 seconds."
+  },
+  "lensRelease": { "message": "Allow one import into Orbit Lens" },
+  "lensFailed": {
+    "message": "Select up to 8,000 characters of page text on the active shared tab. Form fields are excluded."
+  },
   "teach": {
     "message": "Teach a task"
   },

@@ -1,4 +1,4 @@
-import { type ApiClient, type MigrationBundle, useApi, useMe } from "@cyryx-orbit/client";
+import { type ApiClient, type MigrationBundle, useApi, useAuthConfig, useMe } from "@cyryx-orbit/client";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { Button } from "@cyryx-orbit/ui";
 import { useRouterState } from "@tanstack/react-router";
@@ -57,7 +57,7 @@ const words = (pt: boolean) =>
         existing: "Já existe uma cópia ou o conteúdo precisa de ajuste. Nada foi alterado.",
         problem: "Não foi possível confirmar a importação. Confira os Orbis no destino antes de repetir.",
         ready:
-          "Será criado um Orbi com as configurações padrão. Conversas, arquivos, rotinas e conexões do autor ficam de fora.",
+          "Será criado um Orbi privado, sem computador nem permissões de ferramentas. Confira as conexões de IA deste workspace antes de usá-lo.",
         expires: "Link válido até",
         again: "Verificando…",
       }
@@ -83,7 +83,7 @@ const words = (pt: boolean) =>
         existing: "A copy exists or the content needs edits. No changes were made.",
         problem: "Couldn’t confirm the import. Check the destination before trying again.",
         ready:
-          "One Orbi will be created with the defaults. The author’s chats, files, routines and connections stay behind.",
+          "One private Orbi will be created without a computer or tool grants. Review your workspace AI settings before use.",
         expires: "Link valid until",
         again: "Checking…",
       };
@@ -98,9 +98,11 @@ export function ReceiveOrbi() {
 }
 function Preview({ token }: { token: string }) {
   const api = useApi();
+  const config = useAuthConfig().data;
   const me = useMe().data;
   const { i18n } = useTranslation();
-  const msg = words(i18n.language.startsWith("pt"));
+  const pt = i18n.language.startsWith("pt");
+  const msg = words(pt);
   const destinations = me?.organizations.filter((o) => can(o, "create_agents")) ?? [];
   const [org, setOrg] = useState("");
   const [copy, setCopy] = useState<Copy | null>(null);
@@ -108,6 +110,7 @@ function Preview({ token }: { token: string }) {
   const [step, setStep] = useState<"load" | "read" | "gone" | "busy" | "ready" | "existing" | "problem" | "done">(
     "load",
   );
+  const [proof, setProof] = useState<string>();
   const [target, setTarget] = useState("");
   useEffect(() => {
     if (!/^[\w-]{43}$/.test(token)) {
@@ -147,7 +150,8 @@ function Preview({ token }: { token: string }) {
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(url), 30000);
   };
-  const selected = destinations.find((o) => o.id === org);
+  const allowed = destinations.filter((o) => !copy.process || can(o, "manage_agents"));
+  const selected = allowed.find((o) => o.id === org);
   const apply = async () => {
     if (!selected || !checked || !["read", "ready"].includes(step)) return;
     const dryRun = step !== "ready";
@@ -159,27 +163,24 @@ function Preview({ token }: { token: string }) {
         setStep("gone");
         return;
       }
-      const { items } = await api.imports.apply(org, { bundle, dryRun });
-      const [item] = items;
-      if (
-        items.length !== 1 ||
-        item?.kind !== "agent" ||
-        item.key !== "orbi" ||
-        item.action !== "create" ||
-        item.trimmed?.length
-      ) {
-        setStep(dryRun ? "existing" : "problem");
+      const result = await api.orbiCopies.install(org, {
+        source: { ref: copy.ref, token },
+        decision: dryRun ? { type: "preview" } : { type: "install", reviewed: true, proof: proof ?? "" },
+      });
+      if (result.state === "existing") {
+        setStep("existing");
         return;
       }
-      if (dryRun) {
+      if (dryRun && result.state === "ready" && result.proof) {
+        setProof(result.proof);
         setStep("ready");
         return;
       }
-      if (!item.targetId) {
+      if (dryRun || result.state !== "created" || !result.agentId) {
         setStep("problem");
         return;
       }
-      setTarget(item.targetId);
+      setTarget(result.agentId);
       setStep("done");
     } catch {
       setStep("problem");
@@ -200,6 +201,21 @@ function Preview({ token }: { token: string }) {
           {msg.expires} {new Date(copy.expiresAt).toLocaleDateString(i18n.language)}
         </small>
       </div>
+      {copy.process && (
+        <section>
+          <strong>{pt ? "Habilidade da equipe · v1" : "Team skill · v1"}</strong>
+          <p>{copy.process.skill}</p>
+          <strong>{pt ? "Exemplo sintético" : "Synthetic example"}</strong>
+          <p>{copy.process.example}</p>
+          <strong>{pt ? "Rotina pausada · sexta às 10h UTC" : "Paused routine · Friday at 10:00 UTC"}</strong>
+          <p>{copy.process.routine}</p>
+          <small>
+            {pt
+              ? "Os membros deste workspace poderão ler a habilidade e o exemplo."
+              : "Workspace members will be able to read this skill and example."}
+          </small>
+        </section>
+      )}
       {step === "done" ? (
         <>
           <p role="status">{msg.done}</p>
@@ -225,9 +241,32 @@ function Preview({ token }: { token: string }) {
               <a target="_blank" rel="noreferrer" href="/login">
                 {msg.sign}
               </a>
+              {config?.signupOpen ? (
+                <a target="_blank" rel="noreferrer" href="/signup">
+                  {pt ? "Criar conta" : "Create account"}
+                </a>
+              ) : (
+                config && (
+                  <>
+                    <small>
+                      {pt
+                        ? "Este link não concede acesso. Peça um convite de equipe para entrar no workspace de um colega. Para abrir seu próprio workspace, solicite acesso antecipado."
+                        : "This link does not grant access. Ask a teammate to invite you to their workspace. To start your own workspace, request early access."}
+                    </small>
+                    {config.supportEmail && (
+                      <a href={`mailto:${config.supportEmail}?subject=Orbit%20access`} rel="noreferrer">
+                        {pt ? "Pedir acesso" : "Request access"}
+                      </a>
+                    )}
+                  </>
+                )
+              )}
               <small>{msg.refresh}</small>
+              <Button variant="link" onClick={() => window.location.reload()}>
+                {pt ? "Reabrir prévia após entrar" : "Return to preview after signing in"}
+              </Button>
             </>
-          ) : destinations.length === 0 ? (
+          ) : allowed.length === 0 ? (
             <p>{msg.noAccess}</p>
           ) : (
             <>
@@ -242,7 +281,7 @@ function Preview({ token }: { token: string }) {
                   }}
                 >
                   <option value="">{msg.choose}</option>
-                  {destinations.map((o) => (
+                  {allowed.map((o) => (
                     <option value={o.id} key={o.id}>
                       {o.name}
                     </option>
@@ -260,9 +299,11 @@ function Preview({ token }: { token: string }) {
               </Button>
             </>
           )}
-          <Button variant="link" onClick={download} disabled={!checked || busy}>
-            {msg.download}
-          </Button>
+          {!copy.process && (
+            <Button variant="link" onClick={download} disabled={!checked || busy}>
+              {msg.download}
+            </Button>
+          )}
         </>
       )}
     </section>

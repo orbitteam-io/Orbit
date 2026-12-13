@@ -1,9 +1,10 @@
 import { type Message, newClientId, useAuthConfig } from "@cyryx-orbit/client";
 import { listenable, readAloudLanguage, readAloudUrl } from "@cyryx-orbit/client/lib/read-aloud";
-import { voiceOf } from "@cyryx-orbit/client/lib/voice";
+import { voiceOf, voiceParts } from "@cyryx-orbit/client/lib/voice";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { listen, stopListening } from "@/lib/read-aloud";
-import { useLive } from "@/realtime/context";
+import { useConnectionStatus, useLive } from "@/realtime/context";
+import { useDictation, useSpokenInput } from "./spoken-input";
 
 const labels = {
   pt: {
@@ -16,6 +17,17 @@ const labels = {
     end: "Encerrar voz",
     stop: "Parar leitura",
     retry: "Ouvir resposta",
+    offline: "Reconectando. O áudio não será repetido automaticamente.",
+    resumed: "Conexão recuperada. Toque para ouvir a resposta.",
+    review: "Confira a ação, os arquivos e os destinatários na conversa.",
+    show: "Ver pedido de aprovação",
+    dictate: "Ditar neste dispositivo",
+    listening: "Ditado local em andamento. Esc para descartar.",
+    finish: "Parar ditado",
+    check: "Confira o texto antes de enviar. O áudio não será anexado.",
+    draft: "Usar no rascunho",
+    discard: "Descartar",
+    unheard: "Não foi possível transcrever neste dispositivo.",
   },
   en: {
     start: "Read replies to my voice messages aloud",
@@ -27,6 +39,17 @@ const labels = {
     end: "End voice mode",
     stop: "Stop reading",
     retry: "Play reply",
+    offline: "Reconnecting. Audio will not replay automatically.",
+    resumed: "Reconnected. Press play to hear the reply.",
+    review: "Check the action, files and recipients in the chat.",
+    show: "View approval request",
+    dictate: "Dictate on this device",
+    listening: "Listening on this device. Press Esc to discard.",
+    finish: "Stop dictation",
+    check: "Review the text before sending. Audio stays on this device.",
+    draft: "Use in draft",
+    discard: "Discard",
+    unheard: "Couldn't transcribe on this device.",
   },
 };
 
@@ -61,23 +84,42 @@ interface Conversation {
   agentId?: string;
   language: string;
   messages?: Message[];
+  onReview: (messageId: string) => void;
+  onDraft: (text: string) => string;
 }
 
 interface Session {
   scope: string;
-  phase: "ready" | "waiting" | "playing" | "failed" | "expired";
+  phase: "ready" | "waiting" | "playing" | "failed" | "expired" | "review" | "resumed";
   clientId?: string;
   retryId?: string;
+  interrupted?: boolean;
+  approvalMessage?: string;
+  draft?: string;
+  textOnly?: boolean;
 }
 
-/** One deliberate recording per turn. Never read history, a typed exchange or an unsolicited DM aloud. */
-export function useSpokenTurns({ orgId, channelId, personId, agentId, language, messages }: Conversation) {
+/** Follow only an explicit voice note or its reviewed local dictation, never chat history or unsolicited replies. */
+export function useSpokenTurns({
+  orgId,
+  channelId,
+  personId,
+  agentId,
+  language,
+  messages,
+  onReview,
+  onDraft,
+}: Conversation) {
   const words = language.startsWith("pt") ? labels.pt : labels.en;
   const server = readAloudLanguage(language, useAuthConfig().data?.readAloud);
   const device = useDeviceVoice(agentId && !server ? language : null);
   const scope = agentId && (server || device) ? `${orgId}:${channelId}:${personId}:${agentId}:${language}` : null;
   const [session, setSession] = useState<Session | null>(null);
   const active = session?.scope === scope;
+  const { input, caption, onCapture } = useSpokenInput(active ? scope : null, language);
+  const dictation = useDictation(active ? scope : null, language, input?.chosen);
+  const connection = useConnectionStatus();
+  const disconnected = connection === "closed" || connection === "reconnecting";
   const stale = session !== null && !active;
   const pending = active && session?.phase === "waiting" ? session.clientId : undefined;
   const playback = useRef<(() => void) | null>(null);
@@ -89,6 +131,18 @@ export function useSpokenTurns({ orgId, channelId, personId, agentId, language, 
     silence();
     setSession(null);
   }, [silence]);
+
+  // Leave transport retries to the existing idempotent outbox. A newly connected speaker
+  // may be in a different room. Resuming playback is always a fresh human gesture.
+  useLayoutEffect(() => {
+    if (!active || !disconnected) return;
+    if (session?.phase === "playing") {
+      silence();
+      setSession({ ...session, phase: "resumed" });
+    } else if (session?.phase === "waiting" && !session.interrupted) {
+      setSession({ ...session, interrupted: true });
+    }
+  }, [active, disconnected, session, silence]);
 
   useLayoutEffect(() => {
     if (!active) {
@@ -126,7 +180,7 @@ export function useSpokenTurns({ orgId, channelId, personId, agentId, language, 
           return failed ? { scope, phase: "failed", clientId, retryId: reply.id } : { scope, phase: "ready" };
         });
       };
-      setSession({ scope, phase: "playing", clientId });
+      setSession({ scope, phase: "playing", clientId, retryId: reply.id });
       try {
         if (server) {
           playback.current = listen(
@@ -166,7 +220,7 @@ export function useSpokenTurns({ orgId, channelId, personId, agentId, language, 
           m.channelId === channelId &&
           m.author.type === "person" &&
           m.author.id === personId &&
-          voiceOf(m.meta),
+          (session?.textOnly || voiceOf(m.meta)),
       )
     : undefined;
   const receipt = useLive((s) => (source ? s.receipts[source.id] : undefined));
@@ -174,14 +228,30 @@ export function useSpokenTurns({ orgId, channelId, personId, agentId, language, 
     if (!source || !agentId || !scope || !pending) return;
     const phase = receipt?.agents.find(([id]) => id === agentId)?.[1];
     const saved = source.receipts?.handled.find((h) => h.agentId === agentId);
+    const runId = receipt?.runOf?.[agentId] ?? saved?.runId;
+    const approval =
+      runId &&
+      messages?.findLast(
+        (m) =>
+          m.channelId === channelId &&
+          !m.threadId &&
+          !m.local &&
+          m.agentRunId === runId &&
+          m.author.type === "agent" &&
+          m.author.id === agentId &&
+          typeof m.meta?.approvalId === "string",
+      );
+    if (approval) {
+      setSession({ scope, phase: "review", approvalMessage: approval.id });
+      return;
+    }
     if (
-      (phase && ["failed", "passed", "canceled", "no_ai", "waiting", "asking"].includes(phase)) ||
+      (phase && ["failed", "passed", "canceled", "no_ai", "asking"].includes(phase)) ||
       (!phase && (saved?.passed || saved?.status === "failed" || saved?.status === "canceled"))
     ) {
       setSession({ scope, phase: "ready" });
       return;
     }
-    const runId = receipt?.runOf?.[agentId] ?? saved?.runId;
     if (!runId || (phase ? phase !== "handled" : saved?.status !== "done")) return;
     const reply = messages?.findLast(
       (m) =>
@@ -196,29 +266,81 @@ export function useSpokenTurns({ orgId, channelId, personId, agentId, language, 
         !m.meta?.usageWait &&
         !m.meta?.brainUnavailable,
     );
-    if (reply) play(reply, pending);
-  }, [agentId, channelId, messages, pending, play, receipt, scope, source]);
+    if (!reply || disconnected) return;
+    if (session?.interrupted) setSession({ scope, phase: "resumed", clientId: pending, retryId: reply.id });
+    else play(reply, pending);
+  }, [agentId, channelId, messages, pending, play, receipt, scope, source, disconnected, session?.interrupted]);
 
   const reset = () => {
     silence();
+    dictation.clear();
+    if (active) stopListening();
     if (active && scope) setSession({ scope, phase: "ready" });
   };
   // Autoplay may need a user gesture. A retry re-reads the same message without re-sending the recording.
-  const retry = session?.retryId ? messages?.find((m) => m.id === session.retryId && listenable(m)) : undefined;
+  const retry =
+    active && session?.retryId
+      ? messages?.find(
+          (m) =>
+            m.id === session.retryId &&
+            m.channelId === channelId &&
+            !m.threadId &&
+            m.author.id === agentId &&
+            !m.meta?.approvalId &&
+            listenable(m),
+        )
+      : undefined;
   const retryClient = session?.clientId;
+  const reviewId = active ? session?.approvalMessage : undefined;
+  const transcript = source ? voiceParts(source).words : undefined;
+  const listening = dictation.status === "listening";
+  const reviewing = dictation.status === "review";
+  const dictationAction = () => {
+    if (listening) dictation.finish();
+    else if (reviewing && scope) {
+      const draft = onDraft(dictation.text);
+      dictation.clear();
+      setSession({ scope, phase: "ready", draft });
+    } else {
+      reset();
+      void dictation.start();
+    }
+  };
+  const status = listening
+    ? words.listening
+    : reviewing
+      ? words.check
+      : dictation.status === "failed"
+        ? words.unheard
+        : disconnected
+          ? words.offline
+          : words[session?.phase ?? "ready"];
   return {
     controls: scope
       ? {
           active,
           start: words.start,
-          status: words[session?.phase ?? "ready"],
+          status,
+          dictate: dictation.available
+            ? {
+                label: listening ? words.finish : reviewing ? words.draft : words.dictate,
+                run: dictationAction,
+                discard: listening || reviewing ? { label: words.discard, run: dictation.clear } : undefined,
+              }
+            : undefined,
+          input,
+          caption: active ? dictation.text || caption || transcript || retry?.body || undefined : undefined,
+          onCapture,
+          onInterrupt: reset,
           end: words.end,
           action:
             session?.phase === "playing"
               ? { label: words.stop, run: reset }
-              : retry && retryClient
-                ? { label: words.retry, run: () => play(retry, retryClient) }
-                : undefined,
+              : reviewId
+                ? { label: words.show, run: () => onReview(reviewId) }
+                : !disconnected && retry && retryClient
+                  ? { label: words.retry, run: () => play(retry, retryClient) }
+                  : undefined,
           toggle: () => {
             if (!active) setSession({ scope, phase: "ready" });
             else end();
@@ -226,10 +348,23 @@ export function useSpokenTurns({ orgId, channelId, personId, agentId, language, 
         }
       : undefined,
     reset,
+    beginDraft: (text: string) => {
+      if (
+        !active ||
+        !scope ||
+        !session?.draft ||
+        session.draft !== text.trim() ||
+        document.visibilityState === "hidden"
+      )
+        return;
+      const clientId = newClientId();
+      setSession({ scope, phase: "waiting", clientId, interrupted: disconnected, textOnly: true });
+      return clientId;
+    },
     begin: () => {
       if (!active || !scope || document.visibilityState === "hidden") return;
       const clientId = newClientId();
-      setSession({ scope, phase: "waiting", clientId });
+      setSession({ scope, phase: "waiting", clientId, interrupted: disconnected });
       return clientId;
     },
     refused: (id: string) => setSession((s) => (s?.clientId === id ? { scope: s.scope, phase: "ready" } : s)),

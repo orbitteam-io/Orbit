@@ -615,6 +615,8 @@ export async function saveSkill(
   orgId: string,
   input: ParsedSkill & {
     source: "upload" | "url" | "manual";
+    /** A reviewed installation must never update a local skill, even one created after the preview. */
+    createOnly?: boolean;
     sourceUrl?: string | null;
     sourceVia?: SkillVia | null;
     /** Its link was read folder by folder (`skills.sourceByFolder`). */
@@ -631,13 +633,15 @@ export async function saveSkill(
   if (owner && owner !== actorId) throw new ForbiddenError("Only its person changes a personal skill");
   await requirePermission(deps.db, actorId, orgId, owner ? "read" : "manage_agents");
   validateSkill(input);
-  const files = await planFiles(deps, orgId, input.files ?? []);
+  // Text-only skills do not use a blob store. Resolving one here can deadlock embedded DB transactions.
+  const files = input.files?.length ? await planFiles(deps, orgId, input.files) : null;
   const [existing] = await deps.db
     .select()
     .from(skills)
     .where(and(eq(skills.orgId, orgId), eq(skills.slug, input.name), skillsOf(owner)));
   let row: SkillRow;
   if (existing) {
+    if (input.createOnly) throw new ValidationError("A local skill already uses that name");
     // Same name: a new version of that skill. A deleted one comes back with its agents' assignments, except from a link
     // (a pick of one too): it may hold anything under that name, so it comes back on for none of its old agents.
     const [updated] = await deps.db
@@ -709,8 +713,8 @@ export async function saveSkill(
           .onConflictDoNothing();
     }
   }
-  await storeFiles(deps, row, row.version, files);
-  if (row.describedHash !== describedHashOf(row)) await queueSkillDescribe(deps.db, orgId, row.id);
+  if (files) await storeFiles(deps, row, row.version, files);
+  if (!input.createOnly && row.describedHash !== describedHashOf(row)) await queueSkillDescribe(deps.db, orgId, row.id);
   await recordAudit(deps.db, {
     orgId,
     actor: { type: "person", id: actorId },

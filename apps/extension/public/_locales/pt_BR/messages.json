@@ -1,4 +1,17 @@
 {
+  "lensCapture": { "message": "Lens · Revisar texto selecionado" },
+  "lensReading": { "message": "Lendo a seleção…" },
+  "lensReview": { "message": "Confira e edite o texto selecionado" },
+  "lensHint": {
+    "message": "O trecho fica neste painel. Autorize a importação apenas se o destino acima estiver correto. Você ainda poderá revisar antes de perguntar ao Orbi."
+  },
+  "lensReady": {
+    "message": "Mantenha o painel aberto. No Orbit Lens, escolha um Orbi e clique em Importar do Chrome em até 60 segundos."
+  },
+  "lensRelease": { "message": "Permitir uma importação no Orbit Lens" },
+  "lensFailed": {
+    "message": "Selecione até 8.000 caracteres na aba compartilhada atual. Campos de formulário não são aceitos."
+  },
   "teach": {
     "message": "Ensinar uma tarefa"
   },

@@ -3644,6 +3644,9 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
             ],
     },
     orbiCopies: {
+      install: async () => {
+        throw new Error("Review unavailable");
+      },
       get: async () => ({ published: false, expiresAt: null }),
       publish: async () => {
         throw new Error("Copy publication unavailable");

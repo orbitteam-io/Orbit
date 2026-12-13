@@ -61,6 +61,7 @@ import { getOrMake } from "./format";
 import { maySql, type RolePermission } from "./permissions";
 import { addPersonSpend, assertPersonUnderLimit, personSpendAdded } from "./person-usage";
 import { assertCanWork, standingRefusal } from "./standing";
+import { type ReleaseStretch, reserveStretch } from "./stretch-budget";
 import { maskValues, redactCredentials } from "./tool-detail";
 import { budgetPercent, monthStartUtc, budgetPeriodOf as periodOf, withEffectiveBudget } from "./usage";
 
@@ -76,6 +77,7 @@ const {
 } = schema;
 
 export interface ModelGatewayDeps {
+  taskLimitNanoUsd?: number;
   db: Database;
   /** Current wrapper first, then legacy ones (rotation). */
   keyWrappers: KeyWrapper[];
@@ -588,6 +590,31 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     };
   }
 
+  // Task limits cover all run-associated model calls, including structured router decisions.
+  // Unscoped requests keep their existing path and incur no extra database queries.
+  async function reserveTaskModel(call: GatewayCall | OrgCall, request: ModelRequest, longCache = false) {
+    if (deps.taskLimitNanoUsd === undefined || !call.runId) return;
+    const schemaChars = request.outputSchema ? JSON.stringify(request.outputSchema).length : 0;
+    const tokens = Math.ceil((promptChars(request) + (request.notes?.text.length ?? 0) + schemaChars) / 3);
+    return reserveStretch(
+      db,
+      deps.taskLimitNanoUsd,
+      call,
+      maxCostNanoUsd(request.model, tokens, request.maxTokens, longCache),
+    );
+  }
+  async function recordAndRelease<T>(
+    release: ReleaseStretch | undefined,
+    write: (tx: Executor) => Promise<T>,
+  ): Promise<T> {
+    if (!release) return write(db);
+    return db.transaction(async (tx) => {
+      const result = await write(tx);
+      await release(tx);
+      return result;
+    });
+  }
+
   async function recordUsage(
     tx: Executor,
     input: {
@@ -804,20 +831,23 @@ export function createModelGateway(deps: ModelGatewayDeps) {
    * added to (no transaction round trips; a remote database costs one round
    * trip here).
    */
-  async function settleCall(input: {
-    agent: Agent;
-    reservation: Pick<typeof budgetReservations.$inferSelect, "id" | "agentId" | "periodStart"> | null;
-    runId?: string | null;
-    personId?: string | null;
-    credentialId: string | null;
-    provider: string;
-    model: string;
-    usage: ModelUsage;
-    reportedCost?: number;
-    /** `image`: pictures (ADR 0197), recorded at the image model asked for; absent: a model call (`agent`). */
-    kind?: "agent" | "image";
-    requestedModel?: string;
-  }) {
+  async function settleCall(
+    input: {
+      agent: Agent;
+      reservation: Pick<typeof budgetReservations.$inferSelect, "id" | "agentId" | "periodStart"> | null;
+      runId?: string | null;
+      personId?: string | null;
+      credentialId: string | null;
+      provider: string;
+      model: string;
+      usage: ModelUsage;
+      reportedCost?: number;
+      /** `image`: pictures (ADR 0197), recorded at the image model asked for; absent: a model call (`agent`). */
+      kind?: "agent" | "image";
+      requestedModel?: string;
+    },
+    releaseTask?: ReleaseStretch,
+  ) {
     const { agent, usage } = input;
     const kind = input.kind ?? "agent";
     const pricedModel = isKnownModel(input.model) ? input.model : agent.model;
@@ -828,7 +858,8 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     const period = input.reservation?.periodStart ?? periodOf(now());
     const at = now().toISOString();
     const rows = rowsOf<{ spent: string | number; person_spent: string | number | null }>(
-      await db.execute(sql`with d as (
+      await recordAndRelease(releaseTask, (tx) =>
+        tx.execute(sql`with d as (
           delete from ${budgetReservations} where id = ${input.reservation?.id ?? null}::uuid returning amount_nano_usd
         ), u as (
           insert into ${usageRecords} (id, org_id, agent_id, kind, run_id, credential_id, provider, model, requested_model,
@@ -864,6 +895,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         )
         select (select spent_nano_usd from p) as spent, (select count(*) from u) as inserted,
           (select spent_nano_usd from m) as person_spent`),
+      ),
     );
     const personSpent = rows[0]?.person_spent;
     return {
@@ -1034,6 +1066,12 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         throw error;
       });
       request.maxTokens = maxTokens;
+      // Keep the original monthly reservation in force. Release it if the task ceiling refuses
+      // the call before dispatch. A crash after dispatch never frees the task's money blindly.
+      const releaseTask = await reserveTaskModel(call, request, longCache).catch(async (error: unknown) => {
+        if (reservation) await db.transaction((tx) => settle(tx, reservation, 0, agent));
+        throw error;
+      });
 
       let result: ModelResult;
       try {
@@ -1073,23 +1111,27 @@ export function createModelGateway(deps: ModelGatewayDeps) {
             actual = record.cost;
           }
           await settle(tx, reservation, actual, agent);
+          if (usage) await releaseTask?.(tx);
         });
         if (personId && usage)
           await addPersonSpend(db, { orgId: agent.orgId, personId, amountNanoUsd: actual, at: now() });
         throw masked(error, label(providerId), key);
       }
 
-      const { record, spent, personSpent } = await settleCall({
-        agent,
-        reservation,
-        runId: call.runId,
-        personId,
-        credentialId: key.credentialId,
-        provider: providerId,
-        model: result.model,
-        usage: result.usage,
-        reportedCost: result.costNanoUsd,
-      });
+      const { record, spent, personSpent } = await settleCall(
+        {
+          agent,
+          reservation,
+          runId: call.runId,
+          personId,
+          credentialId: key.credentialId,
+          provider: providerId,
+          model: result.model,
+          usage: result.usage,
+          reportedCost: result.costNanoUsd,
+        },
+        releaseTask,
+      );
       await checkThresholds(agent, spent, record.cost);
       if (personId && personSpent !== null)
         await personSpendAdded(
@@ -1162,6 +1204,13 @@ export function createModelGateway(deps: ModelGatewayDeps) {
           })
         : { reservation: null };
 
+      const releaseImage =
+        deps.taskLimitNanoUsd === undefined || !call.runId
+          ? undefined
+          : await reserveStretch(db, deps.taskLimitNanoUsd, call, worst).catch(async (error: unknown) => {
+              if (reservation) await db.transaction((tx) => settle(tx, reservation, 0));
+              throw error;
+            });
       let result: ImageResult;
       try {
         result = await provider.generateImage(
@@ -1192,19 +1241,22 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       };
       let usageRecordId: string;
       if (agent) {
-        const { record, spent, personSpent } = await settleCall({
-          agent,
-          reservation,
-          runId: call.runId,
-          personId,
-          credentialId: key.credentialId,
-          provider: info.provider,
-          model,
-          requestedModel: model,
-          usage,
-          reportedCost: cost,
-          kind: "image",
-        });
+        const { record, spent, personSpent } = await settleCall(
+          {
+            agent,
+            reservation,
+            runId: call.runId,
+            personId,
+            credentialId: key.credentialId,
+            provider: info.provider,
+            model,
+            requestedModel: model,
+            usage,
+            reportedCost: cost,
+            kind: "image",
+          },
+          releaseImage,
+        );
         usageRecordId = record.id;
         await checkThresholds(agent, spent, record.cost);
         if (personId && personSpent !== null)
@@ -1478,6 +1530,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         provider: providerId,
         requestedModel: call.model,
       };
+      const releaseTask = await reserveTaskModel(call, request);
       let result: ModelResult;
       try {
         result = await streamWithinCap(
@@ -1488,16 +1541,21 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         );
       } catch (error) {
         const usage = error instanceof ProviderError ? await partialUsage(error, provider, request, key) : null;
-        if (usage) await recordUsage(db, { ...base, model: call.model, usage, partial: true });
+        if (usage)
+          await recordAndRelease(releaseTask, (tx) =>
+            recordUsage(tx, { ...base, model: call.model, usage, partial: true }),
+          );
         throw masked(error, label(providerId), key);
       }
-      const record = await recordUsage(db, {
-        ...base,
-        model: result.model,
-        usage: result.usage,
-        reportedCost: result.costNanoUsd,
-        partial: false,
-      });
+      const record = await recordAndRelease(releaseTask, (tx) =>
+        recordUsage(tx, {
+          ...base,
+          model: result.model,
+          usage: result.usage,
+          reportedCost: result.costNanoUsd,
+          partial: false,
+        }),
+      );
       return { ...result, usageRecordId: record.id, costNanoUsd: record.cost, maxTokens: request.maxTokens };
     },
   };

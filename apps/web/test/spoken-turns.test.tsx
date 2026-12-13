@@ -102,10 +102,172 @@ async function open(server = true, blockAutoplay = false) {
     });
     await settle(4);
   };
-  return { record, send, reply, state, played, paused, router: r.router };
+  return { record, send, reply, state, played, paused, router: r.router, socket, sockets: r.sockets };
 }
 
 describe("spoken turns in an agent DM", () => {
+  test("on-device dictation is live, interruptible, and drafts text without uploading audio", async () => {
+    const { state } = await open();
+    let result: ((value: unknown) => void) | undefined;
+    let released = 0;
+    const track = Object.assign(new EventTarget(), {
+      readyState: "live",
+      stop: () => {
+        released++;
+      },
+    });
+    install(
+      window,
+      "SpeechRecognition",
+      class {
+        static available = async () => "available";
+        processLocally = false;
+        onresult?: (value: unknown) => void;
+        start(t: unknown) {
+          if (t === track && this.processLocally) result = this.onresult;
+        }
+        abort() {}
+      },
+    );
+    install(navigator.mediaDevices, "getUserMedia", async () => ({
+      getTracks: () => [track],
+      getAudioTracks: () => [track],
+    }));
+    await click(start);
+    await settle(2);
+    await click("Ditar neste dispositivo");
+    await act(async () => result?.({ results: [[{ transcript: "Preparar apresentação" }]] }));
+    expect(document.querySelector(".ac-composer__voice-caption")?.textContent).toBe("Preparar apresentação");
+    await click("Parar ditado");
+    expect(released).toBe(1);
+    const composer = document.querySelector(".ac-composer textarea") as HTMLTextAreaElement;
+    expect(composer.value).toBe("");
+    await click("Usar no rascunho");
+    expect(composer.value).toBe("Preparar apresentação");
+    expect(state.calls.some((c) => c.method === "chat.post" || c.method === "voice.send")).toBe(false);
+    await act(async () => fireEvent.keyDown(composer, { key: "Enter" }));
+    await settle(4);
+    expect(state.calls.filter((c) => c.method === "chat.post")).toHaveLength(1);
+    expect(state.calls.some((c) => c.method === "voice.send")).toBe(false);
+    await click("Ditar neste dispositivo");
+    await act(async () => fireEvent.keyDown(window, { key: "Escape" }));
+    expect(released).toBe(2);
+    expect(document.querySelector(".ac-composer__voice-caption")).toBeNull();
+  });
+
+  test("a missing language pack never falls back to a cloud recognizer or installs anything", async () => {
+    const { record } = await open();
+    let attempts = 0;
+    install(
+      window,
+      "SpeechRecognition",
+      class {
+        static available = async () => "downloadable";
+        static install = () => {
+          attempts++;
+        };
+        processLocally = false;
+        start() {
+          attempts++;
+        }
+      },
+    );
+    const track = Object.assign(new EventTarget(), { readyState: "live", stop() {} });
+    install(navigator.mediaDevices, "getUserMedia", async () => ({
+      getTracks: () => [track],
+      getAudioTracks: () => [track],
+    }));
+    await click(start);
+    await record();
+    expect(screen().queryByRole("button", { name: "Ditar neste dispositivo" })).toBeNull();
+    expect(attempts).toBe(0);
+    await click("Encerrar voz");
+  });
+  test("a tap interrupts speech instantly, before the next take asks permission", async () => {
+    const { played, paused, send, reply, state } = await open();
+    await click(start);
+    await send();
+    expect(document.querySelector(".ac-composer__voice-caption")?.textContent).toBe("Minha pergunta");
+    await reply("right");
+    expect(document.querySelector(".ac-composer__voice-caption")?.textContent).toBe("Resposta right");
+    await act(async () => fireEvent.pointerDown(button("Gravar áudio"), { button: 0 }));
+    expect(paused).toEqual(played);
+    await act(async () => fireEvent.pointerCancel(window));
+    expect(state.calls.filter((c) => c.method === "voice.send")).toHaveLength(1);
+  });
+
+  test("a network loss during playback never re-posts the take or replays on reconnect", async () => {
+    const { played, paused, send, reply, state, socket, sockets } = await open();
+    await click(start);
+    await send();
+    await reply("right");
+    await act(async () => socket.drop());
+    expect(paused).toEqual(played);
+    for (let i = 0; i < 50 && sockets.last() === socket; i++) await act(() => Bun.sleep(50));
+    expect(sockets.last()).not.toBe(socket);
+    await act(async () => sockets.last().open());
+    await settle(4);
+    expect(played).toHaveLength(1);
+    expect(state.calls.filter((c) => c.method === "voice.send")).toHaveLength(1);
+    await click("Encerrar voz");
+  });
+
+  test("a voice approval stays visual and never triggers a decision or another upload", async () => {
+    const { played, send, reply, state } = await open();
+    await click(start);
+    await send();
+    await reply("approval", "answer", { approvalId: "ap-merge" });
+    expect(button("Ver pedido de aprovação")).toBeTruthy();
+    expect(played).toEqual([]);
+    expect(state.calls.some((c) => c.method.startsWith("approvals.decide"))).toBe(false);
+    expect(state.calls.filter((c) => c.method === "voice.send")).toHaveLength(1);
+  });
+
+  test("a selected device is exact, captions only use its live track and unplug cancels the take", async () => {
+    const { state, record } = await open();
+    const track = Object.assign(new EventTarget(), { readyState: "live", stop() {} });
+    let input: MediaStreamConstraints | undefined;
+    let recognizer: Local | undefined;
+    let from: unknown;
+    let aborted = 0;
+    class Local {
+      static available = async () => "available";
+      processLocally = false;
+      onresult?: (event: unknown) => void;
+      start(t: unknown) {
+        if (this.processLocally) from = t;
+        recognizer = this;
+      }
+      abort() {
+        aborted++;
+      }
+    }
+    install(window, "SpeechRecognition", Local);
+    install(navigator.mediaDevices, "enumerateDevices", async () => [
+      { kind: "audioinput", deviceId: "headset", label: "USB" },
+      { kind: "videoinput", deviceId: "camera", label: "Camera" },
+    ]);
+    install(navigator.mediaDevices, "getUserMedia", async (c: MediaStreamConstraints) => {
+      input = c;
+      return { getTracks: () => [track], getAudioTracks: () => [track] };
+    });
+    await click(start);
+    await settle(2);
+    expect(input).toBeUndefined();
+    await act(async () =>
+      fireEvent.change(screen().getByRole("combobox", { name: "Microfone" }), { target: { value: "headset" } }),
+    );
+    await record();
+    expect(input?.audio).toMatchObject({ deviceId: { exact: "headset" }, echoCancellation: true });
+    expect(from).toBe(track);
+    await act(async () => recognizer?.onresult?.({ results: [[{ transcript: "teste local" }]] }));
+    expect(document.querySelector(".ac-composer__voice-caption")?.textContent).toBe("teste local");
+    await act(async () => track.dispatchEvent(new Event("ended")));
+    expect(aborted).toBe(1);
+    expect(document.querySelector(".ac-composer__voice")).toBeNull();
+    expect(document.querySelector(".ac-composer__voice-caption")).toBeNull();
+    expect(state.calls.some((c) => c.method === "voice.send")).toBe(false);
+  });
   test("only the selected agent's actual reply to the sent recording plays, once, and the user can stop it", async () => {
     const { played, paused, send, reply } = await open();
     await click(start);

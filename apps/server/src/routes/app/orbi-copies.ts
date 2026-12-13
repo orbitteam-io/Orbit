@@ -1,9 +1,11 @@
-import { and, eq, gt, isNull, schema } from "@cyryx-orbit/db";
+import { and, type Database, eq, gt, isNull, schema } from "@cyryx-orbit/db";
 import {
   ForbiddenError,
+  hasLearnedSection,
   holdsSecret,
   managesAgent,
   NotFoundError,
+  publishAgentsChanged,
   randomToken,
   recordAudit,
   requireAgentDetails,
@@ -14,6 +16,9 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
+import { pilotEnabled } from "./master-flags";
+import { addReviewInbox } from "./review-inbox";
+import { catalogue, installReviewed, Process, Receipt, ReviewInput, type Snapshot } from "./reviewed-processes";
 
 const { agents, orbiCopies: copies, organizations } = schema;
 const path = "/organizations/{orgId}/agents/{agentId}/copy-link";
@@ -51,9 +56,10 @@ function risky(value: string, multiline = false) {
 export function orbiCopyRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);
-  const manage = async (userId: string, orgId: string, agentId: string) => {
-    const membership = await requirePermission(db, userId, orgId, "administrator");
-    const agent = await requireAgentDetails(db, userId, orgId, agentId);
+  const growth = () => pilotEnabled(config, "growth");
+  const manage = async (userId: string, orgId: string, agentId: string, executor = db) => {
+    const membership = await requirePermission(executor, userId, orgId, "administrator");
+    const agent = await requireAgentDetails(executor, userId, orgId, agentId);
     if (!managesAgent(agent, userId, membership)) throw new ForbiddenError();
     if (agent.builtin || agent.archivedAt || agent.deletedAt) throw noLink();
   };
@@ -66,7 +72,16 @@ export function orbiCopyRoutes(deps: AppDeps) {
       security,
       summary: "Check a reviewed Orbi link without recovering its secret",
       request: { params },
-      responses: { 200: json(z.object({ published: z.boolean(), expiresAt: z.string().nullable() })), ...errors },
+      responses: {
+        200: json(
+          z.object({
+            published: z.boolean(),
+            expiresAt: z.string().nullable(),
+            processEnabled: z.boolean().optional(),
+          }),
+        ),
+        ...errors,
+      },
     }),
     async (c) => {
       const { orgId, agentId } = c.req.valid("param");
@@ -76,7 +91,14 @@ export function orbiCopyRoutes(deps: AppDeps) {
         .from(copies)
         .where(and(eq(copies.orgId, orgId), eq(copies.agentId, agentId), gt(copies.expiresAt, new Date())));
       c.header("Cache-Control", "no-store");
-      return c.json({ published: !!row, expiresAt: row?.expiresAt.toISOString() ?? null }, 200);
+      return c.json(
+        {
+          published: !!row,
+          expiresAt: row?.expiresAt.toISOString() ?? null,
+          ...(growth() ? { processEnabled: true } : {}),
+        },
+        200,
+      );
     },
   );
   app.openapi(
@@ -86,7 +108,10 @@ export function orbiCopyRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "Replace the reviewed Orbi snapshot and invalidate the old link",
-      request: { params, body: body(fields.extend({ reviewed: z.literal(true) }).strict()) },
+      request: {
+        params,
+        body: body(fields.extend({ reviewed: z.literal(true), process: Process.optional() }).strict()),
+      },
       responses: { 200: json(z.object({ url: z.string(), expiresAt: z.string() })), ...limited, ...errors },
     }),
     async (c) => {
@@ -97,8 +122,15 @@ export function orbiCopyRoutes(deps: AppDeps) {
         !(await deps.adapters.rateLimiter.consume(`copy-publish:${userId}`, { limit: 30, windowMs: 3600_000 })).allowed
       )
         return apiError(c, 429, "rate_limited", "Try again later");
-      const { name, role, instructions } = c.req.valid("json");
-      if (risky(name) || risky(role) || risky(instructions, true))
+      const { name, role, instructions, process } = c.req.valid("json");
+      if (process && !growth()) throw noLink();
+      if (
+        risky(name) ||
+        risky(role) ||
+        risky(instructions, true) ||
+        hasLearnedSection(instructions) ||
+        (process && [process.skill, process.example, process.routine].some((v) => risky(v, true)))
+      )
         return apiError(
           c,
           400,
@@ -111,6 +143,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
         name,
         role,
         instructions,
+        process: process ?? null,
         createdBy: userId,
         tokenHash: sha256(token),
         ref: crypto.randomUUID(),
@@ -180,7 +213,11 @@ export function orbiCopyRoutes(deps: AppDeps) {
       tags,
       summary: "Read only the shared text with a valid link",
       request: { body: body(z.object({ token: z.string().regex(/^[\w-]{43}$/) }).strict()) },
-      responses: { 200: json(fields.extend({ ref: z.uuid(), expiresAt: z.string() })), ...limited, ...errors },
+      responses: {
+        200: json(fields.extend({ ref: z.uuid(), expiresAt: z.string(), process: Process.optional() })),
+        ...limited,
+        ...errors,
+      },
     }),
     async (c) => {
       c.header("Cache-Control", "no-store");
@@ -211,8 +248,149 @@ export function orbiCopyRoutes(deps: AppDeps) {
         if (err instanceof ForbiddenError || err instanceof NotFoundError) throw noLink();
         throw err;
       }
-      return c.json({ name, role, instructions, ref, expiresAt: expiresAt.toISOString() }, 200);
+      if (row.copy.process && !growth()) throw noLink();
+      return c.json(
+        {
+          name,
+          role,
+          instructions,
+          ref,
+          expiresAt: expiresAt.toISOString(),
+          ...(row.copy.process ? { process: Process.parse(row.copy.process) } : {}),
+        },
+        200,
+      );
     },
   );
+  const installPath = "/organizations/{orgId}/orbi-copy/install";
+  const cataloguePath = "/organizations/{orgId}/master/growth";
+  app.use("/organizations/:orgId/orbi-copy/install", requireSession(deps.auth));
+  app.use("/organizations/:orgId/master/growth", requireSession(deps.auth));
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: cataloguePath,
+      tags,
+      security,
+      summary: "Closed catalogue of reviewed processes",
+      request: { params: OrgParams },
+      responses: {
+        200: json(z.object({ templates: z.array(fields.extend({ ref: z.string(), process: Process.optional() })) })),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      if (!growth()) throw noLink();
+      const { orgId } = c.req.valid("param");
+      await requirePermission(db, c.get("user").id, orgId, "read");
+      c.header("Cache-Control", "no-store");
+      return c.json({ templates: catalogue() }, 200);
+    },
+  );
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: cataloguePath,
+      tags,
+      security,
+      summary: "Flag a catalogue revision for workspace review",
+      request: {
+        params: OrgParams,
+        body: body(
+          z.object({ template: z.string().max(64), reason: z.enum(["safety", "accuracy", "other"]) }).strict(),
+        ),
+      },
+      responses: { 200: json(z.object({ reported: z.boolean() })), ...limited, ...errors },
+    }),
+    async (c) => {
+      if (!growth()) throw noLink();
+      const { orgId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      await requirePermission(db, userId, orgId, "read");
+      const { template, reason } = c.req.valid("json");
+      if (!catalogue().some((t) => t.ref === template)) throw noLink();
+      if (
+        !(await deps.adapters.rateLimiter.consume(`copy-report:${userId}`, { limit: 10, windowMs: 3600_000 })).allowed
+      )
+        return apiError(c, 429, "rate_limited", "Try again later");
+      await recordAudit(db, {
+        orgId,
+        actor: { type: "person", id: userId },
+        action: "agent.template_reported",
+        target: { type: "template", id: null },
+        details: { template, reason },
+      });
+      return c.json({ reported: true }, 200);
+    },
+  );
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: installPath,
+      tags,
+      security,
+      summary: "Review or install one immutable copy in this workspace",
+      request: { params: OrgParams, body: body(ReviewInput) },
+      responses: { 200: json(Receipt), ...limited, ...errors },
+    }),
+    async (c) => {
+      c.header("Cache-Control", "no-store");
+      const { orgId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const { source, decision } = c.req.valid("json");
+      if (!(await deps.adapters.rateLimiter.consume(`copy-install:${userId}`, { limit: 60, windowMs: 60_000 })).allowed)
+        return apiError(c, 429, "rate_limited", "Try again later");
+      await requirePermission(db, userId, orgId, "create_agents");
+      const receipt = await db.transaction(async (raw) => {
+        const tx: Database = raw;
+        let snapshot: Snapshot;
+        if ("template" in source) {
+          if (!growth()) throw noLink();
+          const template = catalogue().find((t) => t.ref === source.template);
+          if (!template) throw noLink();
+          snapshot = template;
+        } else {
+          // Lock the source snapshot through creation. Rotating or deleting a link cannot race the final write.
+          const [row] = await tx
+            .select({ copy: copies })
+            .from(copies)
+            .innerJoin(agents, and(eq(copies.orgId, agents.orgId), eq(copies.agentId, agents.id)))
+            .innerJoin(organizations, eq(copies.orgId, organizations.id))
+            .where(
+              and(
+                eq(copies.tokenHash, sha256(source.token)),
+                eq(copies.ref, source.ref),
+                gt(copies.expiresAt, new Date()),
+                eq(organizations.standing, "active"),
+                isNull(organizations.deletionDueAt),
+                available(),
+              ),
+            )
+            .for("share", { of: copies });
+          if (!row || (row.copy.process && !growth())) throw noLink();
+          const { name, role, instructions, ref, createdBy, agentId, orgId: author, process, expiresAt } = row.copy;
+          try {
+            await manage(createdBy, author, agentId, tx);
+          } catch (error) {
+            if (error instanceof ForbiddenError || error instanceof NotFoundError) throw noLink();
+            throw error;
+          }
+          if (hasLearnedSection(instructions) || expiresAt.getTime() <= Date.now()) throw noLink();
+          snapshot = {
+            name,
+            role,
+            instructions,
+            ref,
+            expiresAt: expiresAt.getTime(),
+            ...(process ? { process: Process.parse(process) } : {}),
+          };
+        }
+        return installReviewed(deps, tx, userId, orgId, snapshot, decision);
+      });
+      if (receipt.state === "created") await publishAgentsChanged(deps.adapters.pubsub, orgId);
+      return c.json(receipt, 200);
+    },
+  );
+  addReviewInbox(app, deps);
   return app;
 }

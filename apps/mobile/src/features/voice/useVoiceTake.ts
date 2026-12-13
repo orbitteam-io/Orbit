@@ -8,6 +8,7 @@ import {
   AudioModule,
   type AudioRecorder,
   getRecordingPermissionsAsync,
+  type RecordingInput,
   type RecordingOptions,
   RecordingPresets,
   requestRecordingPermissionsAsync,
@@ -22,6 +23,7 @@ import { paysHere } from "@/lib/store";
 import { allowFeedbackWhileRecording } from "@/lib/voice-session";
 import { useOrgMaybe } from "@/providers/org";
 import { haptics, useToast } from "@/ui";
+import { mayRecord, prepareInput } from "./input";
 import { levelOf, peaksOf, START_SOUND_MS, secondsLeft, takeBack } from "./logic";
 import { joinM4a } from "./m4a";
 import { flushVoice, queueVoice, type VoiceRefusal, type VoiceSend } from "./outbox";
@@ -145,6 +147,11 @@ export function useVoiceTake(target: VoiceTarget) {
   // conversation opens: making one sets up the audio session, and it held every conversation's first render (and so
   // its push) for a tenth of a second to seconds. Released with the composer.
   const recorderRef = useRef<AudioRecorder | null>(null);
+  const [inputs, setInputs] = useState<RecordingInput[]>([]);
+  const [inputId, selectInput] = useState("");
+  const scope = JSON.stringify([target.orgId, target.channelId, target.threadId, target.authorId]);
+  const activeScope = useRef(scope);
+  const takeScope = useRef<string | null>(null);
   const recorderNow = useCallback((): AudioRecorder => {
     if (!recorderRef.current) recorderRef.current = new AudioModule.AudioRecorder(nativeRecording(RECORDING));
     return recorderRef.current;
@@ -242,6 +249,9 @@ export function useVoiceTake(target: VoiceTarget) {
   /** Back to nothing recorded; the app's own sounds get the audio session back (what plays after waits for it). */
   const reset = useCallback(() => {
     stopTimer();
+    takeScope.current = null;
+    setInputs([]);
+    selectInput("");
     warned.current = false;
     warming.current = null;
     levels.current = [];
@@ -381,6 +391,8 @@ export function useVoiceTake(target: VoiceTarget) {
   );
   const send = useCallback(
     async (typed = ""): Promise<boolean> => {
+      if (scope !== activeScope.current || scope !== takeScope.current || AppState.currentState !== "active")
+        return false;
       if (ending.current) return false;
       ending.current = true;
       try {
@@ -389,7 +401,7 @@ export function useVoiceTake(target: VoiceTarget) {
         ending.current = false;
       }
     },
-    [sendTake],
+    [sendTake, scope],
   );
 
   /**
@@ -403,6 +415,7 @@ export function useVoiceTake(target: VoiceTarget) {
       const from = phaseRef.current;
       // Already going (thrown away or sent): a second tap on the trash meanwhile does nothing.
       if (from === "discarding" || from === "sending") return;
+      takeScope.current = null;
       stopPlayback();
       released.current = true;
       const folds = notice && (from === "hold" || from === "locked" || from === "paused");
@@ -454,17 +467,25 @@ export function useVoiceTake(target: VoiceTarget) {
   /** Records from now: `ready` when the recorder got ready while the finger was down (`warm`). */
   const record = useCallback(
     async (ready = false) => {
+      const allowed = () =>
+        scope === takeScope.current &&
+        mayRecord(scope, activeScope.current, AppState.currentState === "active", phaseRef.current);
+      if (!allowed()) return;
       if (!ready) {
         await voiceAudio(true);
         await recorderNow().prepareToRecordAsync();
       }
+      if (!allowed()) return;
+      const available = await prepareInput(recorderNow(), inputId);
+      if (!allowed()) return;
+      setInputs(available);
       // Again after the recorder set the session up itself: the take's haptics reach the hand.
       allowFeedbackWhileRecording();
       recorderNow().record();
       progress.value = 1;
       timer.current = setInterval(tick, TICK_MS);
     },
-    [progress, recorderNow, tick],
+    [progress, recorderNow, tick, scope, inputId],
   );
 
   /**
@@ -495,6 +516,7 @@ export function useVoiceTake(target: VoiceTarget) {
 
   /** The hold reached its time. A first use only asks: the next hold records. */
   const start = useCallback(async () => {
+    if (AppState.currentState !== "active" || activeScope.current !== scope) return;
     if (phaseRef.current !== "idle" || starting.current) return;
     if (targetRef.current.ask?.()) return;
     if (targetRef.current.allowed === false) {
@@ -503,6 +525,7 @@ export function useVoiceTake(target: VoiceTarget) {
       return;
     }
     starting.current = true;
+    takeScope.current = scope;
     released.current = false;
     const warmed = warming.current;
     warming.current = null;
@@ -510,6 +533,7 @@ export function useVoiceTake(target: VoiceTarget) {
       // Known allowed: the haptic and the field land with the hold, no wait on the system.
       if (granted.current !== true) {
         const known = await getRecordingPermissionsAsync();
+        if (scope !== activeScope.current || AppState.currentState !== "active") return;
         granted.current = known.granted;
         if (!known.granted) {
           const asked = known.canAskAgain ? await requestRecordingPermissionsAsync() : known;
@@ -533,14 +557,14 @@ export function useVoiceTake(target: VoiceTarget) {
       await record(ready);
       // Deleted while the recorder was starting (`cancel` found nothing to stop yet): it stops here, not never.
       if (phaseRef.current === "idle") return void (await cancel(false));
-      if (released.current) await send();
+      if (released.current && phaseRef.current === "hold" && AppState.currentState === "active") await send();
     } catch {
       toast({ title: t("voice.notSent"), icon: "x" });
       void reset();
     } finally {
       starting.current = false;
     }
-  }, [cancel, record, reset, sayRefusal, send, setPhase, t, toast]);
+  }, [cancel, record, reset, sayRefusal, scope, send, setPhase, t, toast]);
 
   /** The finger came up: a hold sends; a lock already took over. */
   const release = useCallback(() => {
@@ -563,8 +587,14 @@ export function useVoiceTake(target: VoiceTarget) {
     setListening(false);
     setWave(wavePaths(levels.current, width.current, LIVE_WAVE, true));
     setPhase("locked");
-    await record().catch(() => setPhase("paused"));
-  }, [setWave, record, setPhase]);
+    await record().catch(() => {
+      setPhase("paused");
+      toast({
+        title: i18n.language.startsWith("pt") ? "Escolha um microfone disponível." : "Choose an available microphone.",
+        icon: "mic",
+      });
+    });
+  }, [setWave, record, setPhase, toast, i18n.language]);
 
   const listen = useCallback(async () => {
     if (phaseRef.current !== "paused") return;
@@ -622,14 +652,25 @@ export function useVoiceTake(target: VoiceTarget) {
   // Sent to the background mid-recording: the recording waits, paused.
   useEffect(() => {
     const sub = AppState.addEventListener("change", (state) => {
-      if (state === "background") void pause(true);
+      if (state !== "active") void pause(true);
     });
     return () => sub.remove();
   }, [pause]);
 
+  // The composer may be reused by the navigation stack for another DM.
+  useEffect(() => {
+    if (
+      activeScope.current !== scope &&
+      (phaseRef.current === "hold" || phaseRef.current === "locked" || phaseRef.current === "paused")
+    )
+      void cancel(false);
+    activeScope.current = scope;
+  }, [cancel, scope]);
+
   // Leaving the conversation: a recording nobody finished is kept nowhere.
   useEffect(
     () => () => {
+      activeScope.current = "";
       stopTimer();
       if (phaseRef.current !== "idle" || warming.current) {
         void recorderRef.current?.stop().catch(() => undefined);
@@ -651,6 +692,9 @@ export function useVoiceTake(target: VoiceTarget) {
 
   return {
     phase,
+    inputs,
+    inputId,
+    selectInput,
     foldFrom,
     nope,
     seconds,

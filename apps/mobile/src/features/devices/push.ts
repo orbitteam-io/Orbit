@@ -28,7 +28,11 @@ export function registerDeviceActions(t: TFunction) {
         actions.map(([identifier, key]) => ({
           identifier,
           buttonTitle: t(key),
-          options: { opensAppToForeground: true, isDestructive: identifier === "deny" || identifier === "no" },
+          options: {
+            opensAppToForeground: true,
+            isAuthenticationRequired: true,
+            isDestructive: identifier === "deny" || identifier === "no",
+          },
         })),
       ),
     ),

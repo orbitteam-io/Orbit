@@ -515,7 +515,16 @@ export async function deliverPush(
       ...(d.platform === "ios"
         ? { apns: { ...(d.appId ? { topic: d.appId } : {}), ...(d.apnsSandbox ? { sandbox: true } : {}) } }
         : {}),
-      ...renderPush(pushLocale(d.locale), text),
+      // Approval titles may include recipients, file names and production resources.
+      // Mobile banners can appear on a locked device. Keep high-risk details in the app.
+      ...renderPush(
+        pushLocale(d.locale),
+        highRisk
+          ? { kind: "approval", waiting: row.waiting, highRisk: true }
+          : row.kind === "approval"
+            ? { ...text, title: null, label: undefined }
+            : text,
+      ),
       data,
       priority: row.waiting ? "high" : "default",
       // A device's notice has buttons on the lock screen (Stop; Allow once, Always, No), by its kind.

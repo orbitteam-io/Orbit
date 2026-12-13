@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { outOfOrderEntries, unsafeStatements } from "./check-migrations";
+import { deploymentRisks, outOfOrderEntries, unsafeStatements } from "./check-migrations";
 
 const read = (path: string) => readFileSync(join(import.meta.dir, "..", path), "utf8");
 
@@ -36,6 +36,16 @@ test("migrations from before the check: the ones that dropped would have been ca
     "13: drops",
   ]);
   expect(unsafeStatements(read("packages/db/migrations/0119_agent_audit.sql"))).toEqual([]);
+});
+
+test("only the original transactional 0386 index replacement is recognized", () => {
+  const file = "packages/db/migrations/0386_surface_link_agent.sql";
+  const sql = read(file);
+  expect(unsafeStatements(sql)).toEqual(["1: drops"]);
+  expect(deploymentRisks(file, sql)).toEqual([]);
+  expect(deploymentRisks("0403.sql", sql)).toEqual(["1: drops"]);
+  expect(deploymentRisks(file, sql.replace("CREATE UNIQUE INDEX", "CREATE INDEX"))).toContain("1: drops");
+  expect(deploymentRisks(file, sql + "\nDROP TABLE example;")).toHaveLength(2);
 });
 
 test("journal entries must be newer than the one before them, as drizzle skips an older one after a newer was applied", () => {

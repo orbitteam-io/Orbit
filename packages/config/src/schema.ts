@@ -257,6 +257,28 @@ export const envVars = {
       "Apply pending database migrations when the server starts. Disable only if you run migrations as a separate deployment step.",
     section: "Database",
   },
+  ORBIT_LOCAL_PROFILE: {
+    schema: z.enum(["private", "hybrid", "cloud"]).optional(),
+    section: "Server",
+    description:
+      "Profile reported by the local launcher. In private mode the Lens model gateway and external channel intake are blocked. This switch alone does not install the local stack or provide network isolation.",
+  },
+  ORBIT_PILOT_FEATURES: {
+    schema: commaList(
+      (s) => ["lens", "dining", "dining-write", "meetings", "ingest", "team", "send", "growth", "reports"].includes(s),
+      "unknown Orbit pilot feature",
+    ).optional(),
+    section: "Server",
+    description:
+      "Opt-in pilot modules, separated by commas. Empty disables the pilot. Enable lens, dining (simulation only), meetings, team, growth or reports independently. Writes to the dining simulator also require dining-write, internal deliveries require send and signed channel intake requires ingest. Restart after changes. No effect on sign-up, plans or billing.",
+  },
+  ORBIT_CHANNEL_INSTALLATIONS: {
+    schema: z.string().max(65536).optional(),
+    section: "Security",
+    secret: true,
+    description:
+      "Operator-managed JSON for signed inbound channel installations. Leave unset to refuse all channel intake. Only used with the meetings and ingest pilot features enabled. Keep signing keys private.",
+  },
   ORBIT_SECRET: {
     schema: z.string().min(32, "must be at least 32 characters. Generate one with `openssl rand -base64 48`"),
     description:
@@ -407,6 +429,12 @@ export const envVars = {
     description:
       "SHA-256 fingerprints of the Android app's signing certificates (`AA:BB:…`), comma-separated: Google Play's app signing key (Play Console › Test and release › App integrity › App signing), and the upload key's for builds installed outside Play.",
     section: "Sign-in",
+  },
+  ORBIT_TASK_BUDGET_CENTS: {
+    schema: z.coerce.number().int().min(0).max(10000000).optional(),
+    section: "Agents",
+    description:
+      "Optional per-task ceiling in US cents across model and image calls by all agents in a run stretch. A zero ceiling blocks those calls. Calls outside a run, computer subscriptions and third-party service fees are outside this ceiling. Estimated reservations without an outcome remain held for review.",
   },
   AGENT_DEFAULT_MODEL: {
     schema: modelId.default("claude-sonnet-5-5"),

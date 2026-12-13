@@ -329,6 +329,7 @@ import {
   stripSentinel,
 } from "./reply-policy";
 import { routineCreatorOf, wikiPersonOf } from "./requester";
+import { retiredProcess } from "./reviewed-processes";
 import {
   isRightHand,
   RIGHT_HAND_AUTO,
@@ -1978,6 +1979,7 @@ async function executeRunInner(
     prof.slowSources.push({ source, ms });
     deps.onTiming?.("tool_source_ms", ms, { source, runId: run.id, orgId: run.orgId });
   };
+  if (await retiredProcess(db, run.orgId, run.agentId)) return fail("template_retired");
   // Independent reads together: the trigger, the tools it may use, and whether a new run's agent can think.
   const [triggerRows, granted, ai] = await Promise.all([
     !needsContext

@@ -1,0 +1,53 @@
+import { LensPanel } from "@cyryx-orbit/ui/lens";
+import "@cyryx-orbit/ui/lens.css";
+import { useOrg } from "@/components/org-context";
+
+const localId = String(import.meta.env.VITE_ORBIT_EXTENSION_ID ?? "");
+const extension = import.meta.env.DEV && /^[a-p]{32}$/.test(localId) ? localId : "hhdlkfpjjcaohfbahcghdihbdibghioo";
+type Runtime = { sendMessage(id: string, message: unknown): Promise<unknown> };
+
+export function Lens({
+  orgId,
+  locale,
+  onDining,
+}: {
+  orgId: string;
+  locale: string;
+  onDining?: (request: string) => void;
+}) {
+  const { me } = useOrg();
+  const runtime = (window as Window & { chrome?: { runtime?: Runtime } }).chrome?.runtime;
+  const path = "/api/app/organizations/" + encodeURIComponent(orgId) + "/lens";
+  return (
+    <LensPanel
+      key={orgId + "/" + me.user.id}
+      locale={locale}
+      onDining={onDining}
+      connection={{
+        origin: location.origin,
+        async request(signal, body) {
+          const res = await fetch(path, {
+            method: body ? "POST" : "GET",
+            cache: "no-store",
+            redirect: "error",
+            signal,
+            headers: body ? { "Content-Type": "application/json" } : {},
+            body,
+          });
+          if (!res.ok) throw new Error();
+          return res.json();
+        },
+        chrome: runtime?.sendMessage
+          ? async (links) => {
+              const result = (await runtime.sendMessage(extension, { t: "orbit.lens.take", orgId, links })) as {
+                text?: unknown;
+              };
+              if (typeof result?.text !== "string" || !result.text.trim() || result.text.length > 8000)
+                throw new Error();
+              return result.text;
+            }
+          : undefined,
+      }}
+    />
+  );
+}

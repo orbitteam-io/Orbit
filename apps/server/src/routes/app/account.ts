@@ -130,6 +130,7 @@ import {
   requireSession,
   security,
 } from "./context";
+import { enabledSurfaces } from "./master-flags";
 import { readAloudLanguages, readAloudVoiceOf } from "./read-aloud";
 import { AccentColor, Invitation, Member, Organization, Role } from "./schemas";
 
@@ -458,6 +459,7 @@ export function accountRoutes(deps: AppDeps) {
               description:
                 "Languages whose agents' replies the server reads aloud (READ_ALOUD_URL, ADR 0273): a message shows Listen when the app's language is one of them. Empty: off.",
             }),
+            pilotSurfaces: z.array(z.string()).optional(),
             memberInvites: z.number().int().min(0).openapi({
               description:
                 "Early-access invitations each person may send from the app (EARLY_ACCESS_MEMBER_INVITES, ADR 0078 addendum of 2026-12-01): `GET /api/app/account/invites` says how many are left. 0: none, also on a server that sends no email.",
@@ -541,6 +543,7 @@ export function accountRoutes(deps: AppDeps) {
           billingUrl: config.BILLING_URL ?? null,
           referralsUrl: config.REFERRALS_URL ?? null,
           readAloud: readAloudLanguages(readAloudVoiceOf(deps)),
+          ...(enabledSurfaces(config).length ? { pilotSurfaces: enabledSurfaces(config) } : {}),
           memberInvites: deps.adapters.email.delivers ? config.EARLY_ACCESS_MEMBER_INVITES : 0,
           cloud: isOrbitCloud(config.PUBLIC_URL),
           turnstileSiteKey: look ? null : (deps.adapters.humanCheck?.siteKey ?? null),

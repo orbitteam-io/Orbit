@@ -56,8 +56,15 @@ export function liveActivityTargetOf(url: string): LiveActivityTarget | null {
     const at = pair.indexOf("=");
     if (at <= 0) continue;
     try {
-      query[decodeURIComponent(pair.slice(0, at))] = decodeURIComponent(pair.slice(at + 1));
-    } catch {}
+      const key = decodeURIComponent(pair.slice(0, at));
+      if (!["org", "channel", "thread", "message"].includes(key)) continue;
+      if (Object.hasOwn(query, key)) return null;
+      const value = decodeURIComponent(pair.slice(at + 1));
+      if (!/^[A-Za-z0-9_-]{1,80}$/.test(value)) return null;
+      query[key] = value;
+    } catch {
+      return null;
+    }
   }
   const orgId = query.org;
   const channelId = query.channel;

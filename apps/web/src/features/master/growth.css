@@ -1,0 +1,148 @@
+.orbit-growth {
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.5;
+  min-width: 0;
+  container-type: inline-size;
+}
+.orbit-growth :is(h2, h3, p) {
+  margin: 0;
+}
+.orbit-growth h2 {
+  font-size: 22px;
+  letter-spacing: -0.035em;
+}
+.orbit-growth h3 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+}
+.orbit-growth :is(p, small) {
+  color: var(--ink-muted);
+}
+.orbit-growth :is(.og-pick, .og-review, .og-example) {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.orbit-growth .og-columns {
+  display: grid;
+  grid-template-columns: minmax(175px, 0.45fr) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+.orbit-growth .og-review {
+  padding: clamp(14px, 3cqw, 24px);
+  border-radius: 18px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line2);
+  box-shadow: var(--e1);
+  gap: 18px;
+}
+.orbit-growth button {
+  min-height: 40px;
+  border: 1px solid var(--line2);
+  background: var(--surface);
+  color: inherit;
+  cursor: pointer;
+  border-radius: 11px;
+  padding: 9px 14px;
+  font: inherit;
+  font-weight: 550;
+}
+.orbit-growth .og-pick button {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.orbit-growth .og-pick span {
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.orbit-growth button:is(:hover, [aria-pressed="true"]) {
+  border-color: currentColor;
+}
+.orbit-growth button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.orbit-growth button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.orbit-growth button.og-primary {
+  color: var(--surface);
+  background: var(--ink);
+}
+.orbit-growth .og-example {
+  padding: 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.orbit-growth .og-example button {
+  justify-self: start;
+}
+.orbit-growth aside {
+  font-size: 13px;
+  padding: 12px;
+}
+.orbit-growth aside p {
+  margin-top: 6px;
+}
+.orbit-growth :is(label, footer) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.orbit-growth label input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.orbit-growth footer {
+  flex-wrap: wrap;
+}
+.orbit-growth footer button {
+  font-size: 12px;
+  min-height: 34px;
+  padding: 5px 10px;
+}
+.orbit-growth a {
+  color: inherit;
+  text-decoration: underline;
+}
+.orbit-growth :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+@container (max-width: 590px) {
+  .orbit-growth .og-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .orbit-growth .og-pick {
+    gap: 6px;
+  }
+  .orbit-growth aside {
+    padding: 6px 0;
+  }
+}
+.orbit-growth .og-inbox {
+  margin-top: 16px;
+}
+.orbit-growth .og-inbox summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.orbit-growth .og-inbox input:not([type="checkbox"]) {
+  width: 100px;
+  height: 36px;
+  font: inherit;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--line2);
+  border-radius: 9px;
+  padding: 5px;
+}

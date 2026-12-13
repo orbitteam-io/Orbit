@@ -1,3 +1,4 @@
+import { lensPanel } from "./lens-panel";
 import { el, t } from "./panel-dom";
 import type { PanelAsk, PanelState } from "./state";
 import { lessonPanel } from "./teach-panel";
@@ -6,6 +7,7 @@ import { lessonPanel } from "./teach-panel";
 
 const app = document.getElementById("app") as HTMLElement;
 const lesson = lessonPanel();
+const lens = lensPanel();
 
 let state: PanelState | null = null;
 let current: chrome.tabs.Tab | null = null;
@@ -115,6 +117,7 @@ function render() {
 
   if (!linked.token) {
     lesson.reset();
+    lens.reset();
     parts.push(
       el(
         "div",
@@ -188,6 +191,7 @@ function render() {
     );
   }
   parts.push(card);
+  parts.push(lens.update(linked, on && web && sharedHere ? tabId : undefined, on));
   parts.push(lesson.update(linked.linkId, on && web && sharedHere ? tabId : undefined));
 
   // Every shared tab.

@@ -763,7 +763,8 @@ pub(crate) fn session_request(
     if cookie.is_empty() {
         return Err("signed_out".into());
     }
-    let agent = ureq::AgentBuilder::new().timeout(TIMEOUT).redirects(0).build();
+    let timeout = if method == "POST" && path.ends_with("/lens") { Duration::from_secs(90) } else { TIMEOUT };
+    let agent = ureq::AgentBuilder::new().timeout(timeout).redirects(0).build();
     let request = agent
         .request(method, url.as_str())
         .set("Cookie", &cookie)

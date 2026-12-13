@@ -11,6 +11,7 @@ import { hrefForPush, notificationWebPath, pushAsNotification } from "@/features
 import { openWebPath } from "@/features/links/open-web";
 import { openWorkspace } from "@/features/server";
 import { pushOpens } from "@/lib/org-choice";
+import { canOpenProtectedPush, protectedPush } from "@/lib/protected-push";
 import {
   configureForegroundPush,
   ensureAndroidChannel,
@@ -131,10 +132,21 @@ export function PushProvider({ children }: { children: ReactNode }) {
   // A tapped notification opens its screen (after switching to its organization).
   useEffect(() => {
     if (!ready) return;
-    const open = (response: Notifications.NotificationResponse | null) => {
+    let alive = true;
+    let sequence = 0;
+    let waitingForUnlock: Notifications.NotificationResponse | null = null;
+    const open = async (response: Notifications.NotificationResponse | null) => {
       if (!response) return;
       const id = response.notification.request.identifier;
       if (opened.has(id)) return;
+      const data = readPushData(response.notification.request.content.data);
+      const sensitive = protectedPush(data);
+      const ticket = ++sequence;
+      waitingForUnlock = null;
+      if (sensitive && AppState.currentState !== "active") {
+        waitingForUnlock = response;
+        return;
+      }
       opened.add(id);
       // The system keeps the last tapped notification and hands it over again on every later launch: it is cleared
       // once taken, so opening the app by its icon doesn't land on that notification's screen again.
@@ -143,7 +155,6 @@ export function PushProvider({ children }: { children: ReactNode }) {
       } catch {
         // Nothing kept to clear.
       }
-      const data = readPushData(response.notification.request.content.data);
       // From another server this phone is signed in to: the app moves there first, then opens it (ADR 0154). One
       // from a server it left opens nothing.
       // And as the account it is for, where this phone has several on that server (ADR 0183).
@@ -159,6 +170,25 @@ export function PushProvider({ children }: { children: ReactNode }) {
         return;
       }
       const orgId = data.orgId;
+      const current = placeKey();
+      const stillHere = () =>
+        alive && ticket === sequence && current === placeKey() && (!sensitive || AppState.currentState === "active");
+      if (sensitive) {
+        const signedIn = qc.getQueryData<Me | null>(keys.me);
+        if (!signedIn?.organizations.some((org) => org.id === orgId)) return;
+        if (
+          !(await canOpenProtectedPush(
+            data,
+            async () => {
+              const fresh = await api.account.me();
+              return fresh && fresh.user.id === signedIn.user.id ? fresh : null;
+            },
+            stillHere,
+          )) ||
+          !stillHere()
+        )
+          return;
+      }
       if (orgId && !pushOpens(qc.getQueryData<Me | null>(keys.me)?.organizations ?? [], orgId)) return;
       if (orgId) setOrgRef.current?.(orgId);
       // A button pressed on the notification (Stop, Let it join…): done first, then its screen opens as a tap would.
@@ -179,21 +209,32 @@ export function PushProvider({ children }: { children: ReactNode }) {
         const href = hrefForPush(data, status);
         // No screen of its own in the app (the workspace's billing hold): its page on the web, in the in-app browser.
         const web = href || !orgId ? null : notificationWebPath(pushAsNotification(data), orgId);
-        setTimeout(() => (web ? openWebPath(web) : router.push(href ?? "/activity")), 0);
+        setTimeout(() => {
+          if (!stillHere()) return;
+          if (web) openWebPath(web);
+          else router.push(href ?? "/activity");
+        }, 0);
       });
     };
     if (afterSwitch) {
       const waiting = afterSwitch;
       afterSwitch = null;
-      open(waiting);
+      void open(waiting);
     }
     try {
-      open(Notifications.getLastNotificationResponse());
+      void open(Notifications.getLastNotificationResponse());
     } catch {
       // No launch notification.
     }
     const sub = Notifications.addNotificationResponseReceivedListener(open);
-    return () => sub.remove();
+    const unlock = AppState.addEventListener("change", (state) => {
+      if (state === "active" && waitingForUnlock) void open(waitingForUnlock);
+    });
+    return () => {
+      alive = false;
+      unlock.remove();
+      sub.remove();
+    };
   }, [ready, api, qc]);
 
   const value = useMemo<PushApi>(() => {

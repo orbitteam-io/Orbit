@@ -26,6 +26,9 @@ declare namespace chrome {
     function sendMessage(message: unknown): Promise<unknown>;
     const onMessage: Event<(message: unknown, sender: unknown, reply: (r: unknown) => void) => boolean | undefined>;
     const onInstalled: Event<() => void>;
+    const onMessageExternal: Event<
+      (message: unknown, sender: { url?: string }, reply: (r: unknown) => void) => boolean | undefined
+    >;
     const onStartup: Event<() => void>;
     function getPlatformInfo(): Promise<{ os: string }>;
   }

@@ -1,0 +1,119 @@
+import { useAuthConfig } from "@cyryx-orbit/client";
+import { can } from "@cyryx-orbit/client/lib/permissions";
+import { Link } from "@tanstack/react-router";
+import { lazy, Suspense, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useOrg } from "@/components/org-context";
+import "./pilot.css";
+
+const Lens = lazy(() => import("./Lens").then((m) => ({ default: m.Lens })));
+const Dining = lazy(() => import("./Dining").then((m) => ({ default: m.Dining })));
+const Team = lazy(() => import("./Team").then((m) => ({ default: m.Team })));
+const Meetings = lazy(() => import("./Meetings").then((m) => ({ default: m.Meetings })));
+const Growth = lazy(() => import("./Growth").then((m) => ({ default: m.Growth })));
+const Reports = lazy(() => import("./Reports").then((m) => ({ default: m.Reports })));
+
+const names = {
+  lens: ["Lens", "Lens"],
+  dining: ["Dining simulator", "Simulador de reservas"],
+  team: ["Team", "Equipe"],
+  meetings: ["Meetings", "Reuniões"],
+  growth: ["Templates", "Modelos"],
+  reports: ["Usage", "Uso"],
+};
+type Section = keyof typeof names;
+const sections = Object.keys(names) as Section[];
+
+export function PilotPage() {
+  const { org, me } = useOrg();
+  const { i18n } = useTranslation();
+  const config = useAuthConfig();
+  const visible = sections.filter(
+    (k) => config.data?.pilotSurfaces?.includes(k) && (k !== "reports" || can(org, "view_usage")),
+  );
+  return (
+    <Pilot
+      key={JSON.stringify([org.id, me.user.id, visible])}
+      orgId={org.id}
+      orgName={org.name}
+      locale={i18n.language}
+      visible={visible}
+      pending={config.isPending}
+    />
+  );
+}
+
+/** Changing workspace, person, enabled modules or page disposes all inputs. No selections in URL or storage. */
+function Pilot({
+  orgId,
+  orgName,
+  locale,
+  visible,
+  pending,
+}: {
+  orgId: string;
+  orgName: string;
+  locale: string;
+  visible: Section[];
+  pending: boolean;
+}) {
+  const pt = locale.startsWith("pt");
+  const [active, setActive] = useState(visible[0]);
+  const [request, setRequest] = useState<string>();
+  const props = { orgId, locale };
+  const loading = <p role="status">{pt ? "Carregando…" : "Loading…"}</p>;
+  const select = (section: Section, text?: string) => {
+    if (!visible.includes(section)) return;
+    setRequest(text);
+    setActive(section);
+  };
+  return (
+    <div className="page page--list orbit-pilot">
+      <header className="orbit-pilot__title">
+        <div>
+          <Link to="/org/$orgId/home" params={{ orgId }}>
+            {orgName}
+          </Link>
+          <h1>Orbit Labs</h1>
+        </div>
+        <span>{pt ? "Piloto" : "Pilot"}</span>
+      </header>
+      {pending ? (
+        loading
+      ) : !active ? (
+        <p>{pt ? "Nenhum recurso piloto disponível nesta conta." : "No pilot features available on this account."}</p>
+      ) : (
+        <>
+          <nav aria-label={pt ? "Recursos do piloto" : "Pilot features"} className="orbit-pilot__nav">
+            {visible.map((id) => (
+              <button
+                key={id}
+                type="button"
+                aria-current={active === id ? "page" : undefined}
+                onClick={() => {
+                  if (id !== active) select(id);
+                }}
+              >
+                {names[id][pt ? 1 : 0]}
+              </button>
+            ))}
+          </nav>
+          <div className="orbit-pilot__body" key={active}>
+            <Suspense fallback={loading}>
+              {active === "lens" && (
+                <Lens {...props} onDining={visible.includes("dining") ? (text) => select("dining", text) : undefined} />
+              )}
+              {active === "dining" && (
+                <Dining {...props} initialRequest={request} teamEnabled={visible.includes("team")} />
+              )}
+              {active === "team" && <Team {...props} />}
+              {active === "meetings" && <Meetings {...props} />}
+              {active === "growth" && <Growth {...props} />}
+              {active === "reports" && <Reports {...props} />}
+            </Suspense>
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

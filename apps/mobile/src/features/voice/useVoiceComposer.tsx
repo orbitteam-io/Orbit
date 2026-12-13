@@ -150,7 +150,7 @@ export function useVoiceComposer(
   },
 ): ComposerVoice | null {
   const { enabled, agentId = null, ...rest } = input;
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const c = useColors();
   const { scheme, reducedMotion } = useTheme();
   const toast = useToast();
@@ -487,6 +487,29 @@ export function useVoiceComposer(
         </Text>
       </Animated.View>
     </Animated.View>
+  ) : paused && (take.inputs.length > 1 || take.inputId) ? (
+    <View style={[styles.line, { flexWrap: "wrap" }]}>
+      {[
+        { uid: "", name: i18n.language.startsWith("pt") ? "Microfone padrão" : "Default microphone" },
+        ...take.inputs,
+      ].map((input) => (
+        <PressScale
+          key={input.uid}
+          onPress={() => take.selectInput(input.uid)}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: take.inputId === input.uid }}
+          accessibilityLabel={input.name}
+          style={[
+            styles.capsule,
+            { minHeight: TOUCH, maxWidth: "100%", backgroundColor: take.inputId === input.uid ? c.ink : c.raised },
+          ]}
+        >
+          <Text variant="footnote" numberOfLines={1} style={{ color: take.inputId === input.uid ? c.bg : c.ink }}>
+            {input.name}
+          </Text>
+        </PressScale>
+      ))}
+    </View>
   ) : null;
 
   return {

@@ -109,6 +109,61 @@ const key = (on: Element, init: KeyboardEventInit) => {
 };
 
 describe("a take is a row above the text", () => {
+  test("a recorder that fails while finishing releases the device and never sends a partial file", async () => {
+    const { notices, takes } = setup();
+    let closed = false;
+    const stream = {
+      getTracks: () => [
+        {
+          stop() {
+            closed = true;
+          },
+        },
+      ],
+    };
+    navigator.mediaDevices.getUserMedia = async () => stream as unknown as MediaStream;
+    MediaRecorder.prototype.stop = () => {
+      throw new Error("Audio route lost");
+    };
+    await record();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: LABELS.send })));
+    expect(notices).toEqual(["failed"]);
+    expect(takes).toEqual([]);
+    expect(closed).toBe(true);
+    expect(take()).toBeNull();
+  });
+
+  test("a press released after changing workspaces cannot open a microphone", async () => {
+    restore = fakeMicrophone();
+    let allowed = 0;
+    const box = (scope: string) => (
+      <Composer
+        value=""
+        onChange={() => {}}
+        onSend={() => {}}
+        label="Mensagem"
+        sendLabel="Enviar"
+        voice={{
+          scope,
+          labels: LABELS,
+          onNotice: () => {},
+          onTake: () => {},
+          allowed: async () => {
+            allowed++;
+            return true;
+          },
+        }}
+      />
+    );
+    const { rerender } = render(box("first"));
+    await act(async () => fireEvent.pointerDown(screen.getByRole("button", { name: LABELS.record }), { button: 0 }));
+    rerender(box("second"));
+    await act(async () => fireEvent.pointerUp(window));
+    await wait(390);
+    expect(allowed).toBe(0);
+    expect(take()).toBeNull();
+  });
+
   test("switching conversations while the browser finishes the recording never sends it to the new DM", async () => {
     restore = fakeMicrophone();
     const sent: string[] = [];

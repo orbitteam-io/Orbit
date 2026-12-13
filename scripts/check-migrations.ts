@@ -8,6 +8,7 @@
  *   -- deploy-safe: nothing reads "delayed_at" since the release before this one
  *   ALTER TABLE "machine_provisioning" DROP COLUMN "delayed_at";
  */
+import { createHash } from "node:crypto";
 import { basename } from "node:path";
 import { Glob } from "bun";
 
@@ -74,6 +75,24 @@ export function outOfOrderEntries(entries: { tag: string; when: number }[]): str
   return entries.filter((e, i) => i > 0 && e.when <= (entries[i - 1] as { when: number }).when).map((e) => e.tag);
 }
 
+/**
+ * 0386 replaces the account index atomically, retaining uniqueness for all legacy links
+ * (agent_id IS NULL) and adding separate uniqueness for each agent. Historical SQL cannot
+ * be edited without invalidating the database ledger. Only its exact reviewed bytes and
+ * the original statement are recognized. See packages/db/test/pilot-upgrade.test.ts.
+ */
+export function deploymentRisks(file: string, sql: string) {
+  const risks = unsafeStatements(sql);
+  if (
+    basename(file) === "0386_surface_link_agent.sql" &&
+    createHash("sha256").update(sql).digest("hex") ===
+      "2d072fb11b7e2cacde7b00b0685a3e7eb8d1ed4d870c8e82a2455bfe77df3595"
+  ) {
+    return risks.filter((r) => r !== "1: drops");
+  }
+  return risks;
+}
+
 if (import.meta.main) {
   const journal = await Bun.file("packages/db/migrations/meta/_journal.json").json();
   const late = outOfOrderEntries(journal.entries);
@@ -86,7 +105,7 @@ if (import.meta.main) {
   const problems: string[] = [];
   for (const file of [...new Glob("packages/db/migrations/*.sql").scanSync()].sort()) {
     if (Number.parseInt(basename(file), 10) <= CHECKED_AFTER || SHIPPED_UNMARKED.has(basename(file))) continue;
-    for (const hit of unsafeStatements(await Bun.file(file).text())) problems.push(`${file}:${hit}`);
+    for (const hit of deploymentRisks(file, await Bun.file(file).text())) problems.push(`${file}:${hit}`);
   }
   if (problems.length > 0) {
     console.error(

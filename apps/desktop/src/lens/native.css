@@ -1,0 +1,25 @@
+:root {
+  color-scheme: light dark;
+  font:
+    15px / 1.45 system-ui,
+    sans-serif;
+}
+body {
+  margin: 0;
+  padding: 16px;
+  background: #f8f9fc;
+  color: #162038;
+}
+@media (prefers-color-scheme: dark) {
+  body {
+    background: #111520;
+    color: #e6ebff;
+  }
+}
+.lens-shortcut {
+  font-size: 0.91em;
+  margin: 12px 0;
+}
+.lens-shortcut summary {
+  cursor: pointer;
+}

@@ -319,6 +319,8 @@ export interface AuthConfig {
    * (`account.invites`); 0 or absent: none.
    */
   memberInvites?: number;
+  /** Visible pilot pages only. Private installation details and write flags never leave the server. */
+  pilotSurfaces?: string[];
   /** One of Orbit's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
   cloud?: boolean;
   /** The bot check's site key (Cloudflare Turnstile, ADR 0075); null or absent: no check, nothing from Cloudflare. */

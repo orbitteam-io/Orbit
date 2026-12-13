@@ -334,6 +334,9 @@ export function agentImportRoutes(deps: AppDeps) {
     async (c) => {
       const blobs = deps.extras?.artifacts?.blobs;
       if (!blobs) throw new Error("storage is not configured on this server");
+      // The reviewed installer owns this provenance namespace. A migration file cannot replace one of its items.
+      if (c.req.valid("json").bundle.source.app === "orbit.reviewed")
+        throw new ValidationError("Use the reviewed copy installer");
       const plan = await applyImport(
         {
           db: deps.db,

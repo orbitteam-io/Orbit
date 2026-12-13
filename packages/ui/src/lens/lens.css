@@ -1,0 +1,149 @@
+.orbit-lens-panel {
+  --ol-line: color-mix(in srgb, currentColor 16%, transparent);
+  --ol-tint: color-mix(in srgb, currentColor 5%, transparent);
+  font: inherit;
+  line-height: 1.45;
+  text-align: left;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  width: 100%;
+  max-width: 780px;
+  margin-inline: auto;
+}
+.orbit-lens-panel *,
+.orbit-lens-panel *::before {
+  box-sizing: border-box;
+}
+.orbit-lens-panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.orbit-lens-panel p {
+  font-size: 0.92em;
+  margin: 0.7em 0;
+  color: inherit;
+  opacity: 0.87;
+}
+.orbit-lens-panel [role="alert"] {
+  border-inline-start: 3px solid #ef965b;
+  padding-inline-start: 12px;
+}
+.orbit-lens-panel .ol-chip {
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--ol-tint);
+  font-size: 0.8em;
+}
+.orbit-lens-panel .ol-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 6px 0;
+}
+.orbit-lens-panel :is(button, .ol-pick, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--ol-line);
+  border-radius: 9px;
+  padding: 8px 11px;
+  background: transparent;
+  max-width: 100%;
+}
+.orbit-lens-panel :is(button, .ol-pick) {
+  cursor: pointer;
+  font-size: 0.92em;
+  width: auto;
+  min-height: 36px;
+  position: relative;
+}
+.orbit-lens-panel :is(button, .ol-pick):hover:not(:disabled) {
+  background: var(--ol-tint);
+}
+.orbit-lens-panel :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.orbit-lens-panel .ol-pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  cursor: pointer;
+}
+.orbit-lens-panel :focus-visible,
+.orbit-lens-panel .ol-pick:focus-within {
+  outline: 2px solid #7c91ff;
+  outline-offset: 2px;
+}
+.orbit-lens-panel select,
+.orbit-lens-panel textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  margin: 8px 0;
+}
+.orbit-lens-panel select option {
+  background: Canvas;
+  color: CanvasText;
+}
+.orbit-lens-panel .ol-end {
+  margin-inline-start: auto;
+}
+.orbit-lens-panel :is(.ol-item, .ol-dest, .ol-answer) {
+  border: 1px solid var(--ol-line);
+  padding: 10px 12px;
+  border-radius: 14px;
+  margin: 12px 0;
+}
+.orbit-lens-panel .ol-dest {
+  background: var(--ol-tint);
+}
+.orbit-lens-panel .ol-dest small {
+  display: block;
+}
+.orbit-lens-panel .ol-item img {
+  width: auto;
+  max-width: 100%;
+  display: block;
+}
+.orbit-lens-panel .ol-answer {
+  white-space: pre-wrap;
+}
+.orbit-lens-panel button.ol-send,
+.orbit-lens-panel button.ol-send:hover:not(:disabled) {
+  width: 100%;
+  background: #354dd9;
+  color: white;
+  font-weight: 600;
+  min-height: 43px;
+}
+.orbit-lens-panel .ol-bounds {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+.orbit-lens-panel .ol-bounds input {
+  width: 100%;
+  padding: 5px;
+}
+.orbit-lens-panel .ol-frame {
+  position: relative;
+  overflow: hidden;
+}
+.orbit-lens-panel .ol-frame canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+}
+.orbit-lens-panel .ol-frame span {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px solid #6aa2ff;
+  box-shadow: 0 0 0 100vmax #0007;
+}
