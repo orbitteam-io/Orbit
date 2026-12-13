@@ -1198,6 +1198,19 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         return res ? res.usage : null;
       },
     },
+    orbiCopies: {
+      get: (orgId, id) =>
+        request<{ published: boolean; expiresAt: string | null }>(`${org(orgId)}/agents/${enc(id)}/copy-link`),
+      publish: (orgId, id, input) =>
+        request<{ url: string; expiresAt: string }>(`${org(orgId)}/agents/${enc(id)}/copy-link`, { json: input }),
+      revoke: (orgId, id) =>
+        request<{ revoked: boolean }>(`${org(orgId)}/agents/${enc(id)}/copy-link`, { method: "DELETE" }),
+      preview: (token) =>
+        request<{ name: string; role: string; instructions: string; ref: string; expiresAt: string }>(
+          "/api/app/orbi-copy/preview",
+          { json: { token } },
+        ),
+    },
     imports: {
       apply: (orgId, input) => request<ImportPlan>(`${org(orgId)}/imports`, { json: input }),
       sources: async (orgId) => (await request<{ sources: ImportedSource[] }>(`${org(orgId)}/imports`)).sources,

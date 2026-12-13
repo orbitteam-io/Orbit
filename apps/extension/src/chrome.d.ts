@@ -10,6 +10,16 @@ declare namespace chrome {
   }
 
   export namespace runtime {
+    interface Port {
+      name: string;
+      sender?: { url?: string };
+      postMessage(message: unknown): void;
+      disconnect(): void;
+      onMessage: Event<(message: unknown) => void>;
+      onDisconnect: Event<() => void>;
+    }
+    function connect(options: { name: string }): Port;
+    const onConnect: Event<(port: Port) => void>;
     const id: string;
     function getManifest(): { version: string; name: string };
     function getURL(path: string): string;

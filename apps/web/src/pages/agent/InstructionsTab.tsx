@@ -1,4 +1,6 @@
 import { FIELD_LIMITS } from "@cyryx-orbit/client/lib/field-limits";
+import { can as hasPermission } from "@cyryx-orbit/client/lib/permissions";
+import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
 import { modeKey } from "@cyryx-orbit/client/lib/workspace-mode";
 import { Button, Card, diffLines, Textarea } from "@cyryx-orbit/ui";
 import { useRef, useState } from "react";
@@ -10,6 +12,7 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { Markdown } from "@/lib/markdown";
 import { CardHead, useAgentEdit } from "./context";
+import { OrbiCopyCard } from "./OrbiCopyCard";
 import { ReadOnlyNote } from "./pieces";
 
 /** Instruções: the text, edited in place (admins); what changed, as a diff; tips to add a line. */
@@ -17,7 +20,7 @@ export function InstructionsTab() {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
-  const { agent, g, draft, saved, set, can, changeOf } = useAgentEdit();
+  const { agent, viewer, g, draft, saved, set, can, changeOf } = useAgentEdit();
   const [showDiff, setShowDiff] = useState(false);
   const area = useRef<HTMLTextAreaElement>(null);
   const limit = useTextLimit(FIELD_LIMITS.instructions);
@@ -89,6 +92,9 @@ export function InstructionsTab() {
           </Card>
         </div>
         <div className="agp-col">
+          {viewer === "admin" && hasPermission(org, "administrator") && !isRightHand(agent) && !agent.former && (
+            <OrbiCopyCard key={`${org.id}:${agent.id}`} />
+          )}
           {editable && (
             <Card as="section" className="agp-card" aria-labelledby="in-add">
               <CardHead id="in-add" icon="plus" title={t("agentPage.instructions.add")} />

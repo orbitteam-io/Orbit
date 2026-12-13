@@ -1,4 +1,79 @@
 {
+  "teach": {
+    "message": "Teach a task"
+  },
+  "teachTask": {
+    "message": "Task to teach"
+  },
+  "teachExample": {
+    "message": "Prepare the weekly report"
+  },
+  "teachConsent": {
+    "message": "Record only the types of controls you click on this page for up to 10 minutes or 40 steps. No labels, text, keystrokes or video. The draft stays in this panel. Agent actions pause, but Orbit still receives the shared tab’s title and URL. Changing tabs or pages ends recording."
+  },
+  "teachBegin": {
+    "message": "Start recording steps"
+  },
+  "teachStarting": {
+    "message": "Waiting for the tab"
+  },
+  "teachActive": {
+    "message": "Recording steps"
+  },
+  "teachWaiting": {
+    "message": "Click a button, link or menu on the shared page."
+  },
+  "teachStop": {
+    "message": "Stop and review"
+  },
+  "teachDiscard": {
+    "message": "Discard"
+  },
+  "teachReview": {
+    "message": "Recording ended"
+  },
+  "teachReviewHelp": {
+    "message": "Replace every […] with instructions or remove the step. Add anything missed. Leave out private data. Import SKILL.md in Orbit to review and test before using it."
+  },
+  "teachEmpty": {
+    "message": "Enter the steps manually. No supported clicks were recorded."
+  },
+  "teachSteps": {
+    "message": "Steps"
+  },
+  "teachFailed": {
+    "message": "Could not start. Check that this tab is shared and active, then try again."
+  },
+  "teachCopy": {
+    "message": "Copy"
+  },
+  "teachCopied": {
+    "message": "Skill copied."
+  },
+  "teachCopyFailed": {
+    "message": "Could not copy. Download the file instead."
+  },
+  "teachSafety": {
+    "message": "Confirm the target and ask about missing details. Obtain explicit approval before submitting a form, changing records, sending a message or making a purchase."
+  },
+  "teach_button": {
+    "message": "Click the button"
+  },
+  "teach_link": {
+    "message": "Open the link"
+  },
+  "teach_menu": {
+    "message": "Open the menu"
+  },
+  "teach_option": {
+    "message": "Choose the option"
+  },
+  "teach_toggle": {
+    "message": "Check the setting"
+  },
+  "teach_tab": {
+    "message": "Select the tab"
+  },
   "name": {
     "message": "Orbit for your browser"
   },

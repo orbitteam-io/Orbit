@@ -123,6 +123,15 @@ export interface ComposerWorking {
 export interface ComposerVoice {
   /** Where this recording would go: when it changes, one under way is dropped. */
   scope: string;
+  /** Optional spoken replies. Enabling them never opens the microphone. */
+  spoken?: {
+    active: boolean;
+    start: string;
+    status: string;
+    end: string;
+    action?: { label: string; run: () => void };
+    toggle: () => void;
+  };
   /**
    * Asked before the microphone opens: false stops there (the app says why). `"tap"`: the app asked the person first
    * (a dialog), so a press held meanwhile records hands free instead of ending with its release.
@@ -682,13 +691,34 @@ export function Composer({
   // Esc with text in the box: the take's row asks before deleting the audio.
   const [asking, setAsking] = useState(false);
   const keyOwner = useRef<(e: globalThis.KeyboardEvent) => boolean>(() => false);
-  const rec = useVoiceRecorder(voice && { ...voice, onKey: (e) => keyOwner.current(e) }, wave);
+  const scope = voice?.spoken?.active ? `spoken:${voice.scope}` : voice?.scope;
+  const recordingFor = useRef<string | undefined>(undefined);
+  const rec = useVoiceRecorder(
+    voice && {
+      ...voice,
+      allowed: async () => {
+        recordingFor.current = scope;
+        return voice.allowed ? voice.allowed() : true;
+      },
+      onTake: (take) => {
+        // MediaRecorder.stop delivers the blob asynchronously. Never send it to a newly opened conversation.
+        if (recordingFor.current === scope) voice.onTake(take);
+      },
+      onKey: (e) => keyOwner.current(e),
+    },
+    wave,
+  );
   const recording = rec.active;
   if (asking && !recording) setAsking(false);
   const { discard } = rec;
-  const scope = voice?.scope;
   // biome-ignore lint/correctness/useExhaustiveDependencies: `scope` is why it runs
-  useEffect(() => () => discard(false), [scope, discard]);
+  useLayoutEffect(
+    () => () => {
+      recordingFor.current = undefined;
+      discard(false);
+    },
+    [scope, discard],
+  );
   const box = useRef<HTMLDivElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const bar = useRef<HTMLDivElement>(null);
@@ -1240,8 +1270,21 @@ export function Composer({
         >
           {header && <div className="ac-composer__header">{header}</div>}
           {pills && <div className="ac-composer__pills">{pills}</div>}
-          {(attachments || (voice && recording)) && (
+          {(attachments || (voice && recording) || voice?.spoken?.active) && (
             <div className="ac-composer__attachments">
+              {voice?.spoken?.active && (
+                <div className="ac-actline ac-composer__voice-ask">
+                  <span aria-live="polite">{voice.spoken.status}</span>
+                  {voice.spoken.action && (
+                    <Button variant="ghost" size="sm" onClick={voice.spoken.action.run}>
+                      {voice.spoken.action.label}
+                    </Button>
+                  )}
+                  <Button variant="ghost" size="sm" onClick={voice.spoken.toggle}>
+                    {voice.spoken.end}
+                  </Button>
+                </div>
+              )}
               {voice && recording && take(voice)}
               {attachments}
             </div>
@@ -1315,6 +1358,17 @@ export function Composer({
               )}
             </div>
             <div className="ac-composer__tools">
+              {hasMic && !recording && voice?.spoken && !voice.spoken.active && (
+                <Button
+                  variant="ghost"
+                  iconOnly
+                  size="sm"
+                  icon="volume"
+                  aria-label={voice.spoken.start}
+                  title={voice.spoken.start}
+                  onClick={voice.spoken.toggle}
+                />
+              )}
               {hasMic && (
                 <Button
                   variant="ghost"

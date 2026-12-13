@@ -163,6 +163,7 @@ import { ErrorState, LoadingCards, LoadingList } from "@/components/Loading";
 import { SwitchComputerDialog } from "@/components/MachineOutages";
 import { CommandBlock } from "@/components/machine-bits";
 import { useOrg } from "@/components/org-context";
+import { RoutinePreflight } from "@/components/RoutinePreflight";
 import { RoutineReachWarnings } from "@/components/RoutineReachWarnings";
 import { RoutineTemplateSelect } from "@/components/RoutineTemplates";
 import { useComputerEdition, useNamesComputers } from "@/components/WorkspaceComputer";
@@ -1743,6 +1744,12 @@ function RoutinePrompt({ routine: r, onSaved }: { routine: Routine; onSaved: () 
         <LimitLine id={`routine-prompt-${r.id}-limit`} value={draft} limit={limit} />
         <p className="issue-new__hint small muted">{t("issues.edit.hint")}</p>
         <RoutineReachWarnings prompt={draft} agentId={r.agentId} creatorUserId={r.createdByUserId} />
+        <RoutinePreflight
+          inline
+          agentId={r.agentId}
+          accountId={r.trigger.type === "email" ? r.trigger.accountId : undefined}
+          connectionId={r.trigger.type === "connector" ? r.trigger.connectionId : undefined}
+        />
       </>
     );
   return (
@@ -3147,6 +3154,14 @@ function RoutineDialog({
                   creatorUserId={routine?.createdByUserId}
                 />
               </>
+            )}
+            {open && agentId && part !== "where" && (
+              <RoutinePreflight
+                agentId={agentId}
+                accountId={kind === "email" ? email.accountId : undefined}
+                connectionId={kind === "connector" ? connector.connectionId : undefined}
+                inbox={kind === "schedule" && template?.prompt === prompt.trim() && "mailbox" in template.template}
+              />
             )}
           </DialogBody>
         </Locked>

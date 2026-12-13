@@ -20,6 +20,7 @@ import { Route as DownloadRouteImport } from './routes/download'
 import { Route as EmailUndoRouteImport } from './routes/email-undo'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
+import { Route as OrbiCopyRouteImport } from './routes/orbi-copy'
 import { Route as OwnerRouteImport } from './routes/owner'
 import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as PrivacyRouteImport } from './routes/privacy'
@@ -138,6 +139,11 @@ const LoginRoute = LoginRouteImport.update({
 const OnboardingRoute = OnboardingRouteImport.update({
   id: '/onboarding',
   path: '/onboarding',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OrbiCopyRoute = OrbiCopyRouteImport.update({
+  id: '/orbi-copy',
+  path: '/orbi-copy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OwnerRoute = OwnerRouteImport.update({
@@ -482,6 +488,7 @@ export interface FileRoutesByFullPath {
   '/email-undo': typeof EmailUndoRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/orbi-copy': typeof OrbiCopyRoute
   '/owner': typeof OwnerRoute
   '/privacidade': typeof PrivacidadeRoute
   '/privacy': typeof PrivacyRoute
@@ -559,6 +566,7 @@ export interface FileRoutesByTo {
   '/email-undo': typeof EmailUndoRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/orbi-copy': typeof OrbiCopyRoute
   '/owner': typeof OwnerRoute
   '/privacidade': typeof PrivacidadeRoute
   '/privacy': typeof PrivacyRoute
@@ -636,6 +644,7 @@ export interface FileRoutesById {
   '/email-undo': typeof EmailUndoRoute
   '/login': typeof LoginRoute
   '/onboarding': typeof OnboardingRoute
+  '/orbi-copy': typeof OrbiCopyRoute
   '/owner': typeof OwnerRoute
   '/privacidade': typeof PrivacidadeRoute
   '/privacy': typeof PrivacyRoute
@@ -715,6 +724,7 @@ export interface FileRouteTypes {
     | '/email-undo'
     | '/login'
     | '/onboarding'
+    | '/orbi-copy'
     | '/owner'
     | '/privacidade'
     | '/privacy'
@@ -792,6 +802,7 @@ export interface FileRouteTypes {
     | '/email-undo'
     | '/login'
     | '/onboarding'
+    | '/orbi-copy'
     | '/owner'
     | '/privacidade'
     | '/privacy'
@@ -868,6 +879,7 @@ export interface FileRouteTypes {
     | '/email-undo'
     | '/login'
     | '/onboarding'
+    | '/orbi-copy'
     | '/owner'
     | '/privacidade'
     | '/privacy'
@@ -946,6 +958,7 @@ export interface RootRouteChildren {
   EmailUndoRoute: typeof EmailUndoRoute
   LoginRoute: typeof LoginRoute
   OnboardingRoute: typeof OnboardingRoute
+  OrbiCopyRoute: typeof OrbiCopyRoute
   OwnerRoute: typeof OwnerRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -1045,6 +1058,13 @@ declare module '@tanstack/react-router' {
       path: '/onboarding'
       fullPath: '/onboarding'
       preLoaderRoute: typeof OnboardingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/orbi-copy': {
+      id: '/orbi-copy'
+      path: '/orbi-copy'
+      fullPath: '/orbi-copy'
+      preLoaderRoute: typeof OrbiCopyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/owner': {
@@ -1612,6 +1632,7 @@ const rootRouteChildren: RootRouteChildren = {
   EmailUndoRoute: EmailUndoRoute,
   LoginRoute: LoginRoute,
   OnboardingRoute: OnboardingRoute,
+  OrbiCopyRoute: OrbiCopyRoute,
   OwnerRoute: OwnerRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   PrivacyRoute: PrivacyRoute,

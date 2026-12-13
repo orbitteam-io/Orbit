@@ -1,3 +1,4 @@
+import type { McpGuide } from "@cyryx-orbit/adapters/mcp-guides";
 import type {
   ConnectOutcome,
   ConnectorDef,
@@ -106,6 +107,7 @@ import { ConnectorIcon } from "@/components/ConnectorIcon";
 import { offerTaken, RoutineOfferRow, useRoutineOffer, useStartRoutine } from "@/components/ConnectRoutine";
 import { FlowTitle } from "@/components/FlowTitle";
 import { LoadingList, useStepText } from "@/components/Loading";
+import { McpServerGuide } from "@/components/McpServerGuide";
 import { CommandBlock } from "@/components/machine-bits";
 import { ForWhom, type OwnerTab } from "@/components/OwnerScope";
 import { useOrg } from "@/components/org-context";
@@ -307,6 +309,7 @@ function ConnectStep({
   const installApp = useInstallGitHubApp(org.id);
   const [how, setHow] = useState<"app" | "account">("app");
   const [url, setUrl] = useState(initialUrl ?? "");
+  const [setupGuide, setSetupGuide] = useState<McpGuide>();
   const [label, setLabel] = useState("");
   const [apiKey, setApiKey] = useState("");
   /** A git host at an address of one's own (a company's GitLab, a git server): asked for with the key. */
@@ -329,6 +332,20 @@ function ConnectStep({
   // A server by address (any, or a vendor's official one) or our catalog connector.
   const byAddress = fixed !== null || def === null || def.kind === "remote_mcp";
   const askUrl = fixed === null && def === null;
+  const chooseGuide = (next?: McpGuide, address = next?.url ?? "") => {
+    // A change of server must never forward credentials or probe the new provider automatically.
+    setSetupGuide(next);
+    setOwnOpen(false);
+    setKeyOpen(false);
+    setApiKey("");
+    setHeadersOpen(false);
+    setHeaderRows([BLANK_HEADER]);
+    setRefused(null);
+    setNeedsKey(null);
+    setTouched(null);
+    setUrl(address);
+    if (!label.trim() || label === setupGuide?.label) setLabel(next?.label ?? "");
+  };
   const viaComposio = item ? item.viaComposio : def?.via === "composio";
   const canOAuth = byAddress || Boolean(def?.oauthConfigured && def.auth.includes("oauth"));
   // A one-click server the catalog lists without a key (Intercom on the Cloud) offers none, unless it answers that it
@@ -338,8 +355,9 @@ function ConnectStep({
     fixed === null
       ? def
       : (catalog.data?.connectors.find((c) => c.kind === "remote_mcp" && sameServer(c.serverUrl, fixed)) ?? null);
-  const canKey = !viaComposio && (listed === null || listed.auth.includes("api_key") || needsKey !== null);
-  const canHeaders = byAddress && !viaComposio && (listed === null || savedHeaders.length > 0);
+  const canKey =
+    !setupGuide && !viaComposio && (listed === null || listed.auth.includes("api_key") || needsKey !== null);
+  const canHeaders = !setupGuide && byAddress && !viaComposio && (listed === null || savedHeaders.length > 0);
   // The workspace's own OAuth app, for a server that lets in only apps it approved: who manages connectors sets it.
   const ownOffered = admin && byAddress && !viaComposio;
   const headers = canHeaders ? headersToSend(headerRows, dropSaved) : undefined;
@@ -403,7 +421,7 @@ function ConnectStep({
     else if (result.status === "needs_key") {
       setNeedsKey(result);
       // Refused for want of approval, an admin's own app is the way in; anyone else gets the key.
-      if (result.reason === "not_approved" && ownOffered) setOwnOpen(true);
+      if (setupGuide || (result.reason === "not_approved" && ownOffered)) setOwnOpen(ownOffered);
       else setKeyOpen(true);
       // "Check their values": the headers it sent are in sight.
       if (sendsHeaders) setHeadersOpen(true);
@@ -588,11 +606,14 @@ function ConnectStep({
           ) : (
             <p className="muted cflow__text">{t("connectFlow.customText")}</p>
           )}
+          {askUrl && <McpServerGuide guide={setupGuide} onChoose={chooseGuide} admin={admin} />}
+          {setupGuide && !admin && needsKey && <Alert tone="neutral">{t("connectFlow.ownClient.askAdmin")}</Alert>}
           {askUrl && (
             <Field label={t("connectors.serverUrl")} id="cflow-url" example={t("connectFlow.urlHelp")} error={urlError}>
               <Input
                 value={url}
                 onChange={(e) => {
+                  if (setupGuide) return chooseGuide(undefined, e.target.value);
                   setUrl(e.target.value);
                   setNeedsKey(null);
                 }}
@@ -696,6 +717,7 @@ function ConnectStep({
               )}
               {ownOpen && ownReady && (
                 <OwnClient
+                  key={serverUrl}
                   own={own}
                   guide={guide}
                   alert={notApproved ? needsKeyAlert : null}

@@ -1,0 +1,79 @@
+.receive-orbi {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 14px;
+  line-height: 1.48;
+  color: var(--ls-ink);
+  overflow-wrap: anywhere;
+}
+.receive-orbi header small {
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-size: 11px;
+  font-weight: 650;
+}
+.receive-orbi h1 {
+  font-size: 24px;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+  margin: 6px 0;
+}
+.receive-orbi p {
+  margin: 0;
+  color: var(--ls-ink-2);
+}
+.receive-orbi small {
+  color: var(--ls-ink-2);
+}
+.receive-orbi textarea,
+.receive-orbi select {
+  box-sizing: border-box;
+  padding: 12px;
+  max-width: 100%;
+  background: rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--ls-glass-edge);
+  border-radius: 12px;
+  color: inherit;
+  font: inherit;
+  margin: 6px 0;
+}
+.receive-orbi textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  white-space: pre-wrap;
+  max-height: min(26vh, 220px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.receive-orbi select {
+  width: 100%;
+  display: block;
+  color-scheme: dark;
+}
+.receive-orbi select option {
+  background: #111827;
+  color: white;
+}
+.receive-orbi__review {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  cursor: pointer;
+}
+.receive-orbi__review input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+}
+.receive-orbi a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.receive-orbi :focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

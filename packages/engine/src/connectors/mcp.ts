@@ -2,7 +2,6 @@ import { type ComposioClient, composioFile, FileTooLargeError } from "@cyryx-orb
 import { and, eq, schema } from "@cyryx-orbit/db";
 import type { ToolImage } from "@cyryx-orbit/providers";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
-import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type { FetchLike, Transport } from "@modelcontextprotocol/sdk/shared/transport.js";
 import type { jsonSchemaValidator } from "@modelcontextprotocol/sdk/validation/types.js";
 import { ARTIFACT_LIMITS, type ArtifactDeps, createFileArtifact, fileBytesOf, fileReach } from "../artifacts";
@@ -52,6 +51,7 @@ import { auditLabel, personalTool, usableConnections } from "./personal";
 import { applyToolPins } from "./pins";
 import { type ComposioWay, composioAction, presetForServer } from "./presets";
 import type { McpServerInfo } from "./server-icon";
+import { mcpHttpTransport } from "./work-iq";
 
 /** A tool as an MCP server lists it. */
 export interface McpTool {
@@ -239,9 +239,10 @@ export const connectOverHttp: McpConnect = async (connection, headers) => {
       }
       throw error;
     });
+  const HttpTransport = mcpHttpTransport(connection.serverUrl);
   const session = await masked(
     mcpSessionOver(
-      new StreamableHTTPClientTransport(new URL(connection.serverUrl), {
+      new HttpTransport(new URL(connection.serverUrl), {
         requestInit: { headers },
         fetch: tolerantMcpFetch(outboundFetch({ ownRedirects: true })),
       }),

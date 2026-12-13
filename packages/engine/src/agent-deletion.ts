@@ -90,6 +90,7 @@ export async function eraseAgent(deps: AgentDeletionDeps, actorId: string, orgId
   const now = new Date();
   const { released, dms } = await db.transaction(async (tx) => {
     const released = await releaseAgentLogin(tx, orgId, agentId);
+    await tx.delete(schema.orbiCopies).where(eq(schema.orbiCopies.agentId, agentId));
     // Only its name, role and look stay: every other setting goes back to its default.
     const [gone] = await tx
       .update(agents)

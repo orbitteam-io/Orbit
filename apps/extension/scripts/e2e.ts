@@ -96,6 +96,8 @@ try {
     const tabs = await chrome.tabs.query({});
     return tabs.find((t) => t.url?.endsWith("/compose"))?.id;
   })) as number;
+  await panel.getByText("Share this tab").waitFor();
+  check(!(await panel.locator(".lesson").isVisible()), "teaching is hidden on an unshared tab");
   await panel.evaluate((id) => chrome.runtime.sendMessage({ t: "share", tabId: id }), tabId);
   const tabs = await next("tabs");
   check(
@@ -107,6 +109,51 @@ try {
     sock?.send(JSON.stringify({ t: "batch", id: "b1", tabId: String(tabId), commands, agent: "Nova" }));
     return next("answer");
   };
+  // Drive the panel without focusing its ordinary test tab, like a side panel next to the shared tab.
+  const lesson = panel.locator(".lesson");
+  const press = (name: string) =>
+    lesson.getByRole("button", { name, exact: true }).evaluate((button: HTMLElement) => button.click());
+  await press("Teach a task");
+  check(await lesson.getByText("Start recording steps").isDisabled(), "requires a goal and an explicit start");
+  await lesson.locator("input").fill("Prepare a post");
+  await press("Start recording steps");
+  await lesson.getByText(/Recording steps.*0\/40/).waitFor();
+  const blocked = await ask([{ command: "snapshot", args: [], timeoutSeconds: 10 }]);
+  check(typeof blocked.error === "string", "agents cannot act in the tab while teaching");
+  sock?.send(JSON.stringify({ t: "capture", id: "during-lesson", tabId: String(tabId) }));
+  check(typeof (await next("answer")).error === "string", "capture is paused while teaching");
+  await tab.locator("[contenteditable]").fill("Private text");
+  await tab.locator("#post").evaluate((button: HTMLElement) => button.click());
+  await tab.locator("#post").click();
+  await lesson.getByText(/Recording steps.*1\/40/).waitFor();
+  await press("Stop and review");
+  const steps = lesson.locator("textarea");
+  await steps.waitFor();
+  check((await steps.inputValue()) === "1. Click the button […]", "only the control type from a real click is kept");
+  const download = lesson.getByRole("button", { name: /SKILL\.md/ });
+  check(await download.isDisabled(), "unfinished drafts cannot be downloaded");
+  await steps.fill("1. Review the content with the author.");
+  const file = panel.waitForEvent("download");
+  await download.evaluate((button: HTMLElement) => button.click());
+  const draft = await (await file).path();
+  const text = await Bun.file(draft).text();
+  check(
+    text.includes("name: lesson-prepare-a-post") &&
+      text.includes("Review the content") &&
+      !text.includes("Private text"),
+    "the reviewed SKILL.md contains only user-supplied text and the safety reminder",
+  );
+  await press("Discard");
+  check((await lesson.locator("textarea").count()) === 0, "discard clears the draft");
+  await press("Teach a task");
+  await lesson.locator("input").fill("Another task");
+  await press("Start recording steps");
+  await lesson.getByText(/Recording steps.*0\/40/).waitFor();
+  await tab.reload();
+  await steps.waitFor();
+  await tab.locator("#post").click();
+  check((await steps.inputValue()) === "", "recording ends on navigation and does not follow to the next page");
+  await press("Discard");
   const look = (await ask([{ command: "snapshot", args: [], timeoutSeconds: 10 }])) as {
     answers: { ok: boolean; data: { snapshot: string; refs: Record<string, { role: string; name: string }> } }[];
   };

@@ -261,6 +261,21 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
 }
+.sk-file-picker,
+.sk-test-share {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.sk-file-picker > small,
+.sk-test-share > small {
+  flex: 1 1 200px;
+}
+.sk-test-share > .ac-field {
+  flex: 1 1 100%;
+  min-width: 0;
+}
 .sk-teach__pair .ac-select,
 .sk-who,
 .sk-who .ac-select__trigger {
@@ -415,9 +430,10 @@ html:not([data-pointer]) .sk-row__link:focus-visible::after {
 /* A box as tall as the title's first line, in its size, rising with it (`.ac-captop`): the buttons centred on it. */
 .sk-one__acts {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
-  height: 34px;
+  min-height: 34px;
   font-size: 28px;
   line-height: 34px;
 }

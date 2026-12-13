@@ -3245,11 +3245,13 @@ export function useSendVoice(
       language: string | null;
       meta?: Record<string, unknown>;
       text?: string;
+      /** A spoken turn follows this exact recording as the server echoes it back. */
+      clientId?: string;
     }): Promise<boolean> => {
       const { blob, durationMs, peaks, threadId, replyTo, language, meta } = input;
       const text = input.text?.trim() ?? "";
       const attachments = artifactRefs(meta).map((r) => r.id);
-      const clientId = newClientId();
+      const clientId = input.clientId ?? newClientId();
       voiceLocal.set(clientId, URL.createObjectURL(blob));
       const local: Message = {
         id: `local-${clientId}`,
