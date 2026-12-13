@@ -48,6 +48,36 @@ const menu = async (name: string, item: string) => {
 };
 
 describe("Rotinas: editar, duplicar, apagar", () => {
+  test("a background warning before saving does not block creation or a schedule edit", async () => {
+    const state = seedState();
+    state.aiStatus = {
+      any: true,
+      agents: state.agents.map((a) => ({ agentId: a.id, state: "ready", background: "waiting" })),
+    };
+    const api = createFakeApi(state);
+    await renderApp(`/org/${ORG_ID}/routines`, { api });
+    await settle(8);
+    await click(screen().getByRole("button", { name: "Nova rotina" }));
+    await settle(4);
+    const form = within(screen().getByRole("dialog", { name: "Nova rotina" }));
+    expect(form.getByText(/computador do agente está offline/)).toBeTruthy();
+    await type(form.getByLabelText("O que fazer"), "Confira os pedidos.");
+    await type(form.getByLabelText("Nome (opcional)"), "Pedidos recentes");
+    await click(form.getByRole("button", { name: "Criar rotina" }));
+    await settle(10);
+    expect((await api.routines.list(ORG_ID)).some((r) => r.name === "Pedidos recentes")).toBe(true);
+    await menu("Pedidos recentes", "Editar");
+    const page = screen().getByRole("dialog", { name: "Pedidos recentes" });
+    await quando(page);
+    const edit = within(screen().getByRole("dialog", { name: "Quando" }));
+    expect(edit.getByText(/computador do agente está offline/)).toBeTruthy();
+    await type(edit.getByLabelText("Frequência"), "dias úteis às 8h30");
+    await settle(4);
+    await click(edit.getByRole("button", { name: "Salvar" }));
+    await settle(6);
+    expect(state.calls.some((c) => c.method === "routines.update")).toBe(true);
+  });
+
   test("Faz sozinha: taking an action away from the routine's page undoes Sempre nesta rotina", async () => {
     const { state } = await open();
     await menu("Resumo da semana", "Editar");

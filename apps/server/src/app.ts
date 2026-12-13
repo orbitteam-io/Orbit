@@ -76,6 +76,7 @@ import { managementRoutes } from "./routes/app/management";
 import { memoryRoutes } from "./routes/app/memory";
 import { missionRoutes } from "./routes/app/missions";
 import { notificationRoutes } from "./routes/app/notifications";
+import { orbiCopyRoutes } from "./routes/app/orbi-copies";
 import { personUsageRoutes } from "./routes/app/person-usage";
 import { planUsageRoutes } from "./routes/app/plan-usage";
 import { problemReportRoutes } from "./routes/app/problem-reports";
@@ -278,6 +279,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", calendarRoutes(deps));
     api.route("/app", skillRoutes(deps));
     api.route("/app", agentImportRoutes(deps));
+    api.route("/app", orbiCopyRoutes(deps));
     api.route("/app", sandboxRoutes(deps));
     api.route("/app", machineAppRoutes(deps));
     api.route("/app", deviceWaitRoutes(deps));

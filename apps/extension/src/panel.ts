@@ -1,9 +1,11 @@
+import { el, t } from "./panel-dom";
 import type { PanelAsk, PanelState } from "./state";
+import { lessonPanel } from "./teach-panel";
 
 /** The side panel (ADR 0277 §3): connect this browser, share the current tab, see what agents do and stop them. */
 
 const app = document.getElementById("app") as HTMLElement;
-const t = (name: string, sub?: string | string[]) => chrome.i18n.getMessage(name, sub) || name;
+const lesson = lessonPanel();
 
 let state: PanelState | null = null;
 let current: chrome.tabs.Tab | null = null;
@@ -42,16 +44,6 @@ async function refreshTab() {
   const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
   current = tab ?? null;
   render();
-}
-
-function el<K extends keyof HTMLElementTagNameMap>(
-  tag: K,
-  props: Partial<HTMLElementTagNameMap[K]> & { className?: string } = {},
-  ...kids: (Node | string | null)[]
-): HTMLElementTagNameMap[K] {
-  const node = Object.assign(document.createElement(tag), props);
-  for (const k of kids) if (k !== null) node.append(k);
-  return node;
 }
 
 const hostOf = (url: string) => {
@@ -122,6 +114,7 @@ function render() {
   const parts: (Node | null)[] = [];
 
   if (!linked.token) {
+    lesson.reset();
     parts.push(
       el(
         "div",
@@ -195,6 +188,7 @@ function render() {
     );
   }
   parts.push(card);
+  parts.push(lesson.update(linked.linkId, on && web && sharedHere ? tabId : undefined));
 
   // Every shared tab.
   const shared = Object.entries(live.shared);

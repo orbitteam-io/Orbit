@@ -19,6 +19,7 @@ import {
   serverOf,
   writeLinked,
 } from "./state";
+import { openLesson, stopAllTeaching, stopTeaching, teaching } from "./teach-worker";
 
 /**
  * The extension's worker (ADR 0277): links this browser to a person in an Orbit workspace, keeps one socket to the
@@ -39,6 +40,7 @@ const keeps = new Map<string, (answer: { ok: boolean; error?: string }) => void>
 const KEEP_MS = 15_000;
 /** One batch at a time per tab: a plan's commands never interleave with another's. */
 const queues = new Map<number, Promise<unknown>>();
+chrome.runtime.onConnect.addListener((port) => openLesson(port, queues));
 
 function send(frame: FromExtension) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(frame));
@@ -65,6 +67,7 @@ function socketUrl(server: string) {
 }
 
 function stopSocket() {
+  stopAllTeaching();
   if (ping) clearInterval(ping);
   if (retry) clearTimeout(retry);
   ping = null;
@@ -109,6 +112,7 @@ async function connect() {
 }
 
 async function closed(code: number) {
+  stopAllTeaching();
   if (code === CHROME_CLOSE.unlinked || code === CHROME_CLOSE.closed) {
     // The link was removed in Orbit, or the workspace closed: this browser connects again only from the panel.
     const linked = await readLinked();
@@ -168,6 +172,10 @@ async function inTab(
     send({ t: "answer", id, error: "That tab isn't shared any more" });
     return;
   }
+  if (teaching(tabId)) {
+    send({ t: "answer", id, error: "The person is demonstrating a task in that tab. Wait for them to finish." });
+    return;
+  }
   const before = queues.get(tabId) ?? Promise.resolve();
   const turn = before.then(async () => {
     if (agent) {
@@ -217,6 +225,7 @@ async function groupTab(tab: chrome.tabs.Tab) {
 }
 
 async function unshare(tabId: number, tell = true) {
+  stopTeaching(tabId);
   const live = await readLive();
   const shared = { ...live.shared };
   delete shared[String(tabId)];
@@ -258,6 +267,7 @@ async function redeem(server: string, code: string) {
 
 // Pairing: the server's page carries a one-time code in its address once the person chose a workspace.
 chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
+  if (change.url || change.status === "loading") stopTeaching(tabId);
   void (async () => {
     const live = await readLive();
     const key = String(tabId);
@@ -275,6 +285,7 @@ chrome.tabs.onUpdated.addListener((tabId, change, tab) => {
 });
 
 chrome.tabs.onRemoved.addListener((tabId) => {
+  stopTeaching(tabId);
   void readLive().then((live) => (live.shared[String(tabId)] ? unshare(tabId) : undefined));
 });
 

@@ -3643,6 +3643,16 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
               },
             ],
     },
+    orbiCopies: {
+      get: async () => ({ published: false, expiresAt: null }),
+      publish: async () => {
+        throw new Error("Copy publication unavailable");
+      },
+      revoke: async () => ({ revoked: false }),
+      preview: async () => {
+        throw new Error("Copy unavailable");
+      },
+    },
     // Like the backend on an empty workspace: every picked item is new; a taken handle gets the next free one.
     imports: {
       apply: async (orgId, input) => {

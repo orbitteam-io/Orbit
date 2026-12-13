@@ -267,3 +267,52 @@ input {
   color: var(--ok);
   font-weight: 600;
 }
+.lesson[hidden],
+.lesson p:empty {
+  display: none;
+}
+.lesson label {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.lesson input,
+.lesson textarea {
+  font-weight: 400;
+}
+.lesson textarea {
+  min-width: 0;
+  width: 100%;
+  resize: vertical;
+  padding: 10px;
+  border-radius: 12px;
+  background: var(--sunken);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-family: inherit;
+  font-size: inherit;
+  line-height: 1.5;
+}
+.lesson textarea:focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 2px;
+}
+.lesson button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.lesson button {
+  min-height: 40px;
+  height: auto;
+  padding-block: 5px;
+}
+.lesson .row {
+  flex-wrap: wrap;
+}
+.lesson .primary {
+  flex: 1 1 auto;
+  width: auto;
+}
+.lesson [role="status"] {
+  overflow-wrap: anywhere;
+}

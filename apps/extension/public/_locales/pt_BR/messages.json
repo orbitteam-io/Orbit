@@ -1,4 +1,79 @@
 {
+  "teach": {
+    "message": "Ensinar uma tarefa"
+  },
+  "teachTask": {
+    "message": "Tarefa a ensinar"
+  },
+  "teachExample": {
+    "message": "Preparar o relatório semanal"
+  },
+  "teachConsent": {
+    "message": "Registre só os tipos de controles clicados nesta página por até 10 minutos ou 40 etapas. Sem nomes, textos, teclas ou vídeo. O rascunho fica neste painel. Os agentes pausam, mas o Orbit continua recebendo o título e o endereço da aba compartilhada. Trocar de aba ou página encerra a gravação."
+  },
+  "teachBegin": {
+    "message": "Iniciar gravação das etapas"
+  },
+  "teachStarting": {
+    "message": "Aguardando a aba"
+  },
+  "teachActive": {
+    "message": "Gravando etapas"
+  },
+  "teachWaiting": {
+    "message": "Clique em um botão, link ou menu da página compartilhada."
+  },
+  "teachStop": {
+    "message": "Parar e revisar"
+  },
+  "teachDiscard": {
+    "message": "Descartar"
+  },
+  "teachReview": {
+    "message": "Gravação encerrada"
+  },
+  "teachReviewHelp": {
+    "message": "Substitua cada […] por instruções ou remova a etapa. Complete o que faltar. Evite dados privados. Importe SKILL.md no Orbit para revisar e testar antes de usar."
+  },
+  "teachEmpty": {
+    "message": "Descreva as etapas manualmente. Nenhum clique compatível foi registrado."
+  },
+  "teachSteps": {
+    "message": "Etapas"
+  },
+  "teachFailed": {
+    "message": "Não foi possível iniciar. Confira se esta aba está compartilhada e ativa e tente novamente."
+  },
+  "teachCopy": {
+    "message": "Copiar"
+  },
+  "teachCopied": {
+    "message": "Habilidade copiada."
+  },
+  "teachCopyFailed": {
+    "message": "Não foi possível copiar. Baixe o arquivo."
+  },
+  "teachSafety": {
+    "message": "Confirme o destino e esclareça o que faltar. Peça aprovação explícita antes de enviar formulários ou mensagens, alterar registros ou fazer compras."
+  },
+  "teach_button": {
+    "message": "Clicar no botão"
+  },
+  "teach_link": {
+    "message": "Abrir o link"
+  },
+  "teach_menu": {
+    "message": "Abrir o menu"
+  },
+  "teach_option": {
+    "message": "Escolher a opção"
+  },
+  "teach_toggle": {
+    "message": "Conferir a configuração"
+  },
+  "teach_tab": {
+    "message": "Selecionar a aba"
+  },
   "name": {
     "message": "Orbit para o seu navegador"
   },

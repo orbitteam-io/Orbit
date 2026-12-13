@@ -9,6 +9,7 @@ import {
   inArray,
   isNotNull,
   isNull,
+  lte,
   or,
   rowsOf,
   schema,
@@ -927,6 +928,11 @@ function forgetAgentCaches(orgId: string, agentId: string) {
   caches.channelMembers.deletePrefix(`${orgId}:`);
 }
 
+/** The reader checks the deadline immediately. The worker also erases the expired text at rest. */
+export async function pruneOrbiCopies(db: Executor, now = new Date()) {
+  await db.delete(schema.orbiCopies).where(lte(schema.orbiCopies.expiresAt, now));
+}
+
 export async function archiveAgent(
   db: Database,
   actorId: string,
@@ -938,11 +944,16 @@ export async function archiveAgent(
 ) {
   if (!checked) await requireAgentManager(db, actorId, orgId, agentId);
   await refuseRightHand(db, orgId, agentId, "archived");
-  const [gone] = await db
-    .update(agents)
-    .set({ archivedAt: new Date() })
-    .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.archivedAt)))
-    .returning({ name: agents.name, handle: agents.handle });
+  const gone = await db.transaction(async (tx) => {
+    const [row] = await tx
+      .update(agents)
+      .set({ archivedAt: new Date() })
+      .where(and(eq(agents.id, agentId), eq(agents.orgId, orgId), isNull(agents.archivedAt)))
+      .returning({ name: agents.name, handle: agents.handle });
+    // Restoring an agent must never republish a previously distributed link.
+    if (row) await tx.delete(schema.orbiCopies).where(eq(schema.orbiCopies.agentId, agentId));
+    return row;
+  });
   if (gone) {
     await recordAudit(db, {
       orgId,

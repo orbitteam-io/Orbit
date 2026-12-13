@@ -5,8 +5,8 @@ import { useSyncExternalStore } from "react";
  * first. The audio streams from the server as it speaks.
  */
 
-let audio: HTMLAudioElement | null = null;
 let playing: string | null = null;
+let cancel: (() => void) | null = null;
 const listeners = new Set<() => void>();
 const say = () => {
   for (const listener of listeners) listener();
@@ -20,38 +20,35 @@ const subscribe = (listener: () => void) => {
 
 /** Stops what is being read, if anything. */
 export function stopListening() {
-  if (!audio) return;
-  audio.pause();
-  audio.removeAttribute("src");
-  audio = null;
-  playing = null;
-  say();
+  cancel?.();
 }
 
 /** Reads message `id` from `url`; `onError` when it didn't load or play. */
-export function listen(id: string, url: string, onError: () => void) {
+export function listen(id: string, url: string, onError: () => void, onEnd?: () => void) {
   stopListening();
   const now = new Audio(url);
-  audio = now;
   playing = id;
-  const end = () => {
-    if (audio !== now) return;
-    audio = null;
+  const end = (failed = false) => {
+    if (cancel !== stop) return;
+    cancel = null;
     playing = null;
+    if (failed) onError();
+    else onEnd?.();
     say();
   };
-  now.addEventListener("ended", end);
-  now.addEventListener("error", () => {
-    if (audio !== now) return;
+  const stop = () => {
+    if (cancel !== stop) return;
     end();
-    onError();
-  });
-  now.play().catch(() => {
-    if (audio !== now) return;
-    end();
-    onError();
-  });
+    now.pause();
+    now.removeAttribute("src");
+  };
+  cancel = stop;
+  now.addEventListener("ended", () => end());
+  now.addEventListener("error", () => end(true));
+  now.play().catch(() => end(true));
   say();
+  // Closing a spoken turn must not interrupt a later, manually selected message.
+  return stop;
 }
 
 /** The message being read now, or null. */

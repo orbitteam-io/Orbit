@@ -1,0 +1,36 @@
+.orbi-copy__status,
+.orbi-copy__notice,
+.orbi-copy__check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  line-height: 1.45;
+}
+.orbi-copy__notice > .ac-icon,
+.orbi-copy__check > .ac-check {
+  flex: none;
+  margin-top: 2px;
+}
+.orbi-copy__check label {
+  cursor: pointer;
+}
+.orbi-copy__notice p + p {
+  margin-top: 4px;
+}
+.orbi-copy__status {
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.orbi-copy__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr));
+  gap: var(--form-gap);
+  align-items: start;
+}
+.orbi-copy__fields .ac-field {
+  min-width: 0;
+}

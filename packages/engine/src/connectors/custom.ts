@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import type { BlobStore, PubSub } from "@cyryx-orbit/adapters";
+import { mcpGuide } from "@cyryx-orbit/adapters/mcp-guides";
 import { and, asc, type Database, type Executor, eq, inArray, isNull, like, schema, sql } from "@cyryx-orbit/db";
 import { releaseUnasked } from "../approvals";
 import { recordAudit } from "../audit";
@@ -981,6 +982,10 @@ export async function connectCustomServer(
   }
   if (apiKey) return stored("api_key", { apiKey, ...(headers ? { headers } : {}) });
   const probe = await probeMcpServer(deps, serverUrl, secretHeaders({ headers }, serverUrl));
+  // Some enterprise servers expose discovery before sign-in. Never save that as a working
+  // account when the documented OAuth flow failed. Explicit credentials remain a separate path.
+  const requireOAuth = !headers && Boolean(mcpGuide(serverUrl));
+  if (requireOAuth && probe.kind !== "oauth") throw discoveryFailed(serverUrl);
   // Headers a person typed are a secret of theirs, as a key is.
   if (probe.kind === "open") return headers ? stored("api_key", { headers }) : stored("none", null);
   if (probe.kind === "needs_key") return { status: "needs_key" };
@@ -1002,7 +1007,7 @@ export async function connectCustomServer(
     connectionId: input.connectionId,
     personal,
   });
-  if (!probe.optional) return started;
+  if (!probe.optional || requireOAuth) return started;
   // It also lets in without a sign-in: one it can't start connects it as it answered.
   const signIn = await started.catch((error) => {
     if (error instanceof ValidationError) return null;

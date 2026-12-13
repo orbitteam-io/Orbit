@@ -53,6 +53,7 @@ import {
   pruneJoinRequests,
   pruneMessageClientIds,
   pruneOperatorEvents,
+  pruneOrbiCopies,
   pruneRoutineHookCalls,
   pruneSurfaceRows,
   purgeApps,
@@ -460,6 +461,7 @@ export function startWorkers(deps: WorkerDeps) {
     // Requests to join answered or run out 90 days ago go; notices with nothing left waiting close (ADR 0068).
     const requests = await pruneJoinRequests({ db, pubsub: deps.pubsub });
     if (requests > 0) log.info("pruned join requests", { pruned: requests });
+    await pruneOrbiCopies(db);
   });
 
   every("deletions", WORKER_INTERVALS_MS.deletions, async () => {

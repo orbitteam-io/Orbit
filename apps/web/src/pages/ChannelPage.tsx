@@ -273,6 +273,7 @@ import {
   sameSlots,
   waitingLast,
 } from "@/chat/run-slots";
+import { useSpokenTurns } from "@/chat/spoken-turns";
 import { dividerIsFar, earlierKey, firstNewKey, landedKey, pillParts, unseenOf } from "@/chat/unseen";
 import { ActionCard } from "@/components/ActionCard";
 import { AskAdminButton } from "@/components/AdminAsk";
@@ -2450,11 +2451,24 @@ function ChannelView({
   const voiceSettings = useSettings(org.id);
   const voiceOn = micShown(voiceSettings.data);
   const voiceSetup = useVoiceSetup(voiceSettings.data);
+  const spoken = useSpokenTurns({
+    orgId: org.id,
+    channelId: channel.id,
+    personId: me.user.id,
+    agentId:
+      voiceOn && voiceSettings.data?.voiceAvailable && canAttach && !missionReply && !thread
+        ? chrome?.dmAgentId
+        : undefined,
+    messages: channelMessages.data,
+    language: i18n.language,
+  });
   const voice: ComposerVoice | undefined =
     voiceOn && !chrome?.locked && !missionReply
       ? {
-          scope: `${channel.id}:${thread?.id ?? ""}`,
+          scope: `${org.id}:${me.user.id}:${channel.id}:${thread?.id ?? ""}`,
+          spoken: spoken.controls,
           allowed: async () => {
+            spoken.reset();
             const asked = await voiceSetup.ask();
             if (!asked) return false;
             const { allowed, reason } = await api.voice
@@ -2477,7 +2491,9 @@ function ChannelView({
             else if (text) setDraft("");
             const sentFiles = files.filter((f) => f.status === "done" && f.ref);
             const uploading = setInterval(() => sendTyping(undefined, "voice", true), 1000);
+            const clientId = spoken.begin();
             void sendVoice({
+              clientId,
               blob,
               durationMs,
               peaks,
@@ -2490,6 +2506,7 @@ function ChannelView({
               .then((went) => {
                 // Refused: what was typed and attached comes back to the box (thumbnails as icons: theirs are freed).
                 if (went) return;
+                if (clientId) spoken.refused(clientId);
                 if (text) setDraft((now) => joinDrafts(text, now));
                 if (sentFiles.length > 0)
                   setFiles((now) => [...sentFiles.map((f) => ({ ...f, preview: undefined })), ...now]);

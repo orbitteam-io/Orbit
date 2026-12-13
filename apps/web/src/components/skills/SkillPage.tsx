@@ -58,6 +58,7 @@ import { Markdown } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";
 import { SkillFaces, SkillMark, skillLine, skillTitle } from "./common";
 import { SkillProposalCard, SkillSaveBar, type SkillText, SkillTextEditor } from "./SkillEditor";
+import { TrySkill } from "./TrySkill";
 import "./skills.css";
 
 /** How many files its "Also uses" names before "and N more". */
@@ -417,6 +418,7 @@ export function SkillPage({ id }: { id: string }) {
             <SkillAbout s={s} title={title} />
           </div>
           <div className="sk-one__acts ac-captop">
+            <TrySkill key={s.id} skill={s} agents={dir.agents} disabled={dirty} />
             {(manages || can(org, "manage_agents")) && (
               <Button onClick={() => setWho(agentIds)}>{t("skills.one.teachOther")}</Button>
             )}

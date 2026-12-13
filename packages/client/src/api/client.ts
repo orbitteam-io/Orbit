@@ -1109,6 +1109,19 @@ export interface ApiClient {
     /** This month's usage per agent; `null` without the `view_usage` permission. */
     usage(orgId: string): Promise<AgentUsage[] | null>;
   };
+  /** Revocable snapshots, independent of the workspace migration export. */
+  orbiCopies: {
+    get(orgId: string, agentId: string): Promise<{ published: boolean; expiresAt: string | null }>;
+    publish(
+      orgId: string,
+      agentId: string,
+      input: { name: string; role: string; instructions: string; reviewed: true },
+    ): Promise<{ url: string; expiresAt: string }>;
+    revoke(orgId: string, agentId: string): Promise<{ revoked: boolean }>;
+    preview(
+      token: string,
+    ): Promise<{ name: string; role: string; instructions: string; ref: string; expiresAt: string }>;
+  };
   /** Bringing agents and what's around them from another app or another Orbit (ADR 0055); admins. */
   imports: {
     /** The plan of a bundle (`dryRun`), or the picked items applied: either way every item with its action. */

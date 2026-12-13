@@ -4,6 +4,7 @@ import { ValidationError } from "../errors";
 import { oneLine } from "../mail/text";
 import { assertPublicHttpsUrl, outboundFetch, type ResolveHost } from "../net-guard";
 import type { ConnectorDeps } from "./connections";
+import { isWorkIq, WORK_IQ_VERSION } from "./work-iq";
 
 const { oauthClients, connectorConnections } = schema;
 
@@ -96,18 +97,28 @@ export async function probeMcpServer(
   headers: Record<string, string> = {},
 ): Promise<ServerProbe> {
   await assertPublicHttpsUrl(serverUrl, deps.resolveHost);
+  const workIq = isWorkIq(serverUrl);
   let res: Response;
   try {
     res = await http(deps)(serverUrl, {
       method: "POST",
       redirect: "error",
       signal: waitMs(),
-      headers: { ...headers, "content-type": "application/json", accept: "application/json, text/event-stream" },
+      headers: {
+        ...headers,
+        "content-type": "application/json",
+        accept: "application/json, text/event-stream",
+        ...(workIq ? { "mcp-protocol-version": WORK_IQ_VERSION } : {}),
+      },
       body: JSON.stringify({
         jsonrpc: "2.0",
         id: 1,
         method: "initialize",
-        params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "Orbit", version: "1" } },
+        params: {
+          protocolVersion: workIq ? WORK_IQ_VERSION : "2025-06-18",
+          capabilities: {},
+          clientInfo: { name: "Orbit", version: "1" },
+        },
       }),
     });
   } catch {

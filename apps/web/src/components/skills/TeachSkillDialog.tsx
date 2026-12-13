@@ -32,6 +32,8 @@ import { useTextLimit } from "@/hooks/useTextLimit";
 import { Markdown } from "@/lib/markdown";
 import { useToast } from "@/lib/toast";
 import { SkillMark } from "./common";
+import { SkillFilePicker, SkillFileReview } from "./SkillFileReview";
+import type { SkillFile } from "./skill-file";
 import "./skills.css";
 
 /**
@@ -74,6 +76,8 @@ export function TeachSkillDialog({
   const [who, setWho] = useState<string[]>(agentIds);
   const [personal, setPersonal] = useState(personalOnly);
   const [draft, setDraft] = useState<SkillDraft | null>(null);
+  const [file, setFile] = useState<SkillFile | null>(null);
+  const [reading, setReading] = useState(false);
   const [change, setChange] = useState("");
   const [error, setError] = useState<string | null>(null);
   // The server's own limit, shown as it nears and named past it, before a refusal could only say "too long".
@@ -89,6 +93,9 @@ export function TeachSkillDialog({
     setWho(agentIds);
     setPersonal(personalOnly);
     setDraft(null);
+    setFile(null);
+    setReading(false);
+    save.reset();
     setChange("");
     setError(null);
     setNoAi(false);
@@ -96,7 +103,8 @@ export function TeachSkillDialog({
 
   const nameOf = (id: string) => dir.agentById.get(id)?.name ?? t("channel.unknownAgent");
   const whoNames = joinNames(who.map(nameOf), t);
-  const busy = write.isPending || save.isPending;
+  const busy = write.isPending || save.isPending || reading;
+  const incomplete = file && (!file.title.trim() || !file.description.trim() || !file.body.trim());
   const fail = (e: unknown) => {
     setError(errorText(t, e as Error, i18n.language));
     setNoAi((e as { code?: unknown } | null)?.code === "skill.draft_no_ai");
@@ -121,17 +129,18 @@ export function TeachSkillDialog({
     );
   };
   const saveIt = () => {
-    if (!draft) return;
+    const chosen = draft ?? (file && { ...file, apps: [] });
+    if (!chosen || busy || incomplete) return;
     setError(null);
-    const { apps: _apps, ...skill } = draft;
+    const { apps: _apps, ...ready } = chosen;
     save.mutate(
-      { ...skill, agentIds: who, ...(personal ? { personal } : {}) },
+      { ...ready, agentIds: who, ...(personal ? { personal } : {}) },
       {
         onSuccess: (saved) => {
           toast.show(
             who.length > 0
-              ? t("skills.teach.saved", { skill: draft.title, agents: whoNames, count: who.length })
-              : t("skills.teach.savedNobody", { skill: draft.title }),
+              ? t("skills.teach.saved", { skill: ready.title, agents: whoNames, count: who.length })
+              : t("skills.teach.savedNobody", { skill: ready.title }),
             "success",
           );
           onOpenChange(false);
@@ -232,26 +241,43 @@ export function TeachSkillDialog({
       title={t("skills.page.teachNew")}
       closeLabel={t("common.close")}
       width={560}
-      unsaved={words.trim().length > 0 && !save.isSuccess}
+      unsaved={(words.trim().length > 0 || Boolean(file)) && !save.isSuccess}
     >
       <Locked when={busy}>
         <DialogBody className="sk-teach">
           {!draft ? (
             <>
-              <Field
-                label={personal ? t("skills.teach.askMine") : t("skills.teach.ask")}
-                id="sk-teach-words"
-                example={t("skills.teach.help", agentGrammar(writer))}
-              >
-                <Textarea
-                  rows={6}
-                  autoGrow
-                  value={words}
-                  limit={wordsLimit}
-                  onChange={(e) => setWords(e.target.value)}
-                  placeholder={t("skills.teach.placeholder")}
-                />
-              </Field>
+              {file ? (
+                <SkillFileReview file={file} onChange={setFile} />
+              ) : (
+                <>
+                  <Field
+                    label={personal ? t("skills.teach.askMine") : t("skills.teach.ask")}
+                    id="sk-teach-words"
+                    example={t("skills.teach.help", agentGrammar(writer))}
+                  >
+                    <Textarea
+                      rows={6}
+                      autoGrow
+                      value={words}
+                      limit={wordsLimit}
+                      onChange={(e) => setWords(e.target.value)}
+                      placeholder={t("skills.teach.placeholder")}
+                    />
+                  </Field>
+                  <SkillFilePicker
+                    reading={reading}
+                    setReading={setReading}
+                    onRead={(imported) => {
+                      setError(null);
+                      setNoAi(false);
+                      // Browser demonstrations may contain private data. Default to personal where available.
+                      setPersonal(split || personalOnly);
+                      setFile(imported);
+                    }}
+                  />
+                </>
+              )}
               <div className="sk-teach__pair">
                 <Field label={t("skills.teach.who")} group>
                   {whoPicker}
@@ -333,7 +359,7 @@ export function TeachSkillDialog({
       </Locked>
       <DialogFooter
         note={
-          !draft && (onFromLink || onFromZip) ? (
+          !draft && !file && (onFromLink || onFromZip) ? (
             // The icon and the question as one line; the ways in after it, out of that line.
             <span className="sk-teach__other">
               <span className="ac-iconline">
@@ -356,12 +382,20 @@ export function TeachSkillDialog({
         }
         busyNote={write.isPending ? t("skills.teach.writing", agentGrammar(writer)) : undefined}
       >
-        {draft ? (
+        {draft || file ? (
           <>
-            <Button variant="ghost" disabled={busy} onClick={() => setDraft(null)}>
+            <Button
+              variant="ghost"
+              disabled={busy}
+              onClick={() => {
+                setError(null);
+                setDraft(null);
+                setFile(null);
+              }}
+            >
               {t("common.back")}
             </Button>
-            <Button variant="primary" disabled={busy} loading={save.isPending} onClick={saveIt}>
+            <Button variant="primary" disabled={busy || Boolean(incomplete)} loading={save.isPending} onClick={saveIt}>
               {who.length > 0 ? t("skills.teach.saveFor", { agents: whoNames }) : t("skills.teach.save")}
             </Button>
           </>

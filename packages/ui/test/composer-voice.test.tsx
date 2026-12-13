@@ -109,6 +109,33 @@ const key = (on: Element, init: KeyboardEventInit) => {
 };
 
 describe("a take is a row above the text", () => {
+  test("switching conversations while the browser finishes the recording never sends it to the new DM", async () => {
+    restore = fakeMicrophone();
+    const sent: string[] = [];
+    const box = (scope: string) => (
+      <Composer
+        value=""
+        onChange={() => {}}
+        onSend={() => {}}
+        label="Mensagem"
+        sendLabel="Enviar"
+        voice={{ scope, labels: LABELS, onNotice: () => {}, onTake: () => sent.push(scope) }}
+      />
+    );
+    const { rerender } = render(box("first"));
+    let finish = () => {};
+    const stop = MediaRecorder.prototype.stop;
+    MediaRecorder.prototype.stop = function () {
+      finish = () => stop.call(this);
+    };
+    await record();
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: LABELS.send })));
+    rerender(box("second"));
+    await act(async () => finish());
+    expect(sent).toEqual([]);
+    expect(take()).toBeNull();
+  });
+
   test("in the files' strip, with the field, attach and emoji still there, and delete at the row's end", async () => {
     setup("", {
       attachments: <ComposerFile name="tela.png" status="done" removeLabel="Remover tela.png" onRemove={() => {}} />,
@@ -128,7 +155,7 @@ describe("a take is a row above the text", () => {
   });
 
   test("the css hides neither the field, nor the tools, nor the pills while there is a take", async () => {
-    const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url)).text();
     expect(css).not.toContain(".ac-composer[data-voice] textarea");
     expect(css).not.toContain(".ac-composer[data-voice] .ac-composer__pills");
     expect(css).not.toContain(".ac-composer[data-voice] .ac-composer__tools");

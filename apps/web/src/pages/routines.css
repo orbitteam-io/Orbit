@@ -714,6 +714,19 @@ html:not([data-pointer]) .routine-row__title:focus-visible {
   color: var(--muted);
 }
 
+.routine-preflight {
+  display: grid;
+  gap: 8px;
+}
+.routine-preflight .routine-note > svg {
+  color: var(--attention);
+  flex-shrink: 0;
+}
+.routine-preflight .routine-note > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
 /* ── "Nova rotina": templates ───────────────────────────────────────────── */
 /* A row runs to three lines: its mark starts with the first. */
 .ac-tz__option:has(.routine-template__text) > :is(.ac-menu__leading, .ac-menu__label) {

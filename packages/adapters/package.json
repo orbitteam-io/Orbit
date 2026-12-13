@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./machine-protocol": "./src/machine-protocol.ts",
+    "./mcp-guides": "./src/mcp-guides.ts",
     "./runner-control": "./src/runner-control.ts",
     "./proxy-dial": "./src/proxy-dial.ts",
     "./command-policy": "./src/command-policy.ts",
