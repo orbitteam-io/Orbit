@@ -2,6 +2,7 @@
 
 import html
 import json
+import math
 import os
 from pathlib import Path
 import sys
@@ -105,6 +106,35 @@ def point_anchor(item, trail, end):
     if trail:
         return trail
     return QRect(end.x() - 4, end.y() - 4, 8, 34)
+
+
+def semantic_box(screen, point, snapshot):
+    """Map a bounded Windows UIA element rectangle into screenshot-local points."""
+    geometry = screen.geometry()
+    ratio = float(screen.devicePixelRatio())
+    local = point - geometry.topLeft()
+    # Qt uses a desktop origin plus scaled monitor-local coordinates on Windows.
+    physical = local * ratio + geometry.topLeft()
+    bounds = native.element_bounds(physical.x(), physical.y(), timeout=0.12)
+    if not bounds:
+        return None
+    left, top, width, height = bounds
+    x = (left - geometry.x()) / ratio
+    y = (top - geometry.y()) / ratio
+    right = x + width / ratio
+    bottom = y + height / ratio
+    box = QRect(
+        math.floor(x),
+        math.floor(y),
+        math.ceil(right) - math.floor(x),
+        math.ceil(bottom) - math.floor(y),
+    ).intersected(snapshot.bounds)
+    if min(box.width(), box.height()) < 6 or not box.contains(local):
+        return None
+    # A desktop/root element is not a useful semantic target; retain visual detection.
+    if box.width() * box.height() >= snapshot.bounds.width() * snapshot.bounds.height() * 0.9:
+        return None
+    return box
 
 
 # Port of OpenMausBot PointerCore/HoldMachine.swift to Qt polling (Apache-2.0).
@@ -280,7 +310,7 @@ class PointDaemon(QObject):
             box = swept.adjusted(-10, -10, 10, 10).intersected(snapshot.bounds)
             single = not self.gesture.motion_latched
             if single:
-                box = snapshot.point(local[-1])
+                box = semantic_box(screen, end, snapshot) or snapshot.point(local[-1])
             anchor = point_anchor(box if single else None, None if single else swept, local[-1])
             crop, encoded = snapshot.crop(box)
             ratio = screen.devicePixelRatio()
@@ -1089,6 +1119,9 @@ def point_pipe_smoke():
 
 
 def main():
+    if len(sys.argv) == 3 and sys.argv[1] == "--transcribe":
+        from speech import transcribe
+        return transcribe(sys.argv[2])
     if "--point-pipe-test" in sys.argv:
         return point_pipe_smoke()
     if "--self-test" in sys.argv:

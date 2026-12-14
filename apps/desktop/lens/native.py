@@ -2,7 +2,10 @@
 
 import ctypes as c
 import os
+import queue
 import sys
+import threading
+import uuid
 from PySide6.QtCore import QAbstractNativeEventFilter, QTimer, QObject, Signal
 from PySide6.QtWidgets import QApplication
 
@@ -119,6 +122,98 @@ def point_state():
             return "invalid"
         return "held" if control and option else "partial" if control or option else "off"
     return "unsupported"
+
+
+class _GUID(c.Structure):
+    _fields_ = [
+        ("data1", c.c_uint32),
+        ("data2", c.c_uint16),
+        ("data3", c.c_uint16),
+        ("data4", c.c_ubyte * 8),
+    ]
+
+
+def _guid(value):
+    return _GUID.from_buffer_copy(uuid.UUID(value).bytes_le)
+
+
+def _uia_call(pointer, index, result, arguments, *values):
+    table = c.cast(pointer, c.POINTER(c.POINTER(c.c_void_p))).contents
+    method = c.WINFUNCTYPE(result, c.c_void_p, *arguments)(table[index])
+    return method(pointer, *values)
+
+
+def _release(pointer):
+    if pointer:
+        _uia_call(pointer, 2, c.c_ulong, (),)
+
+
+def _uia_bounds(x, y):
+    """Read only CurrentBoundingRectangle; no names, text or values."""
+    from ctypes.wintypes import POINT, RECT
+
+    ole32 = c.OleDLL("ole32")
+    automation, element = c.c_void_p(), c.c_void_p()
+    initialized = ole32.CoInitializeEx(None, 2)
+    uninitialize = initialized in (0, 1)
+    if initialized < 0 and initialized != -2147417850:  # RPC_E_CHANGED_MODE is usable.
+        return None
+    try:
+        clsid = _guid("ff48dba4-60ef-4201-aa87-54103eef594e")
+        iid = _guid("30cbe57d-d9d0-452a-ab13-7ac5ac4825ee")
+        if ole32.CoCreateInstance(c.byref(clsid), None, 1, c.byref(iid), c.byref(automation)) < 0:
+            return None
+        if _uia_call(
+            automation,
+            7,  # IUIAutomation::ElementFromPoint
+            c.c_long,
+            (POINT, c.POINTER(c.c_void_p)),
+            POINT(round(x), round(y)),
+            c.byref(element),
+        ) < 0 or not element.value:
+            return None
+        bounds = RECT()
+        if _uia_call(
+            element,
+            43,  # IUIAutomationElement::CurrentBoundingRectangle
+            c.c_long,
+            (c.POINTER(RECT),),
+            c.byref(bounds),
+        ) < 0:
+            return None
+        width, height = bounds.right - bounds.left, bounds.bottom - bounds.top
+        if width < 1 or height < 1:
+            return None
+        return bounds.left, bounds.top, width, height
+    finally:
+        _release(element)
+        _release(automation)
+        if uninitialize:
+            ole32.CoUninitialize()
+
+
+_UIA = threading.Lock()
+
+
+def element_bounds(x, y, timeout=0.12):
+    """Return a point's UIA rectangle within a strict caller-visible deadline."""
+    if sys.platform != "win32" or not _UIA.acquire(blocking=False):
+        return None
+    answer = queue.Queue(maxsize=1)
+
+    def read():
+        try:
+            answer.put(_uia_bounds(x, y))
+        except Exception:
+            answer.put(None)
+        finally:
+            _UIA.release()
+
+    threading.Thread(target=read, daemon=True).start()
+    try:
+        return answer.get(timeout=max(0, min(float(timeout), 0.12)))
+    except queue.Empty:
+        return None
 
 
 def source_app(x, y):

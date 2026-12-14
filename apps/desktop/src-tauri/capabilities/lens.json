@@ -6,6 +6,7 @@
   "permissions": [
     "allow-lens-context",
     "allow-lens-region",
+    "allow-lens-transcribe",
     "allow-lens-fit",
     "allow-lens-request",
     "allow-lens-shortcut",

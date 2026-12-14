@@ -12,6 +12,7 @@ export interface LensConnection {
   preferenceScope?: readonly [string, string, string];
   request: (signal: AbortSignal, body?: string, delta?: (text: string) => void) => Promise<unknown>;
   capture?: () => Promise<HTMLCanvasElement>;
+  transcribe?: (language: string, audio: string) => Promise<string>;
   selectRegion?: () => Promise<string | { png: string; source?: string } | null>;
   chrome?: (links: string[]) => Promise<string>;
 }
@@ -120,6 +121,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
       : null,
     locale,
     undefined,
+    connection.transcribe,
   );
   const listening = voice.status === "listening";
   const latest = history.at(-1);
@@ -1040,6 +1042,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                                 ? t("Finish dictation", "Concluir ditado")
                                 : t("Dictate on device", "Ditar no dispositivo")
                             }
+                            disabled={voice.status === "processing"}
                             aria-pressed={listening}
                             onClick={() => {
                               if (valid()) {
@@ -1080,12 +1083,15 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                               {t("Use text", "Usar texto")}
                             </button>
                           )}
-                          {(voice.status === "review" || listening) && (
+                          {(voice.status === "review" || voice.status === "processing" || listening) && (
                             <button type="button" onClick={voice.clear}>
                               {t("Discard", "Descartar")}
                             </button>
                           )}
                         </div>
+                        {voice.status === "processing" && (
+                          <p role="status">{t("Transcribing on device…", "Transcrevendo no dispositivo…")}</p>
+                        )}
                         {voice.text && <p dir="auto">{voice.text}</p>}
                         {voice.status === "failed" && (
                           <p role="alert">
