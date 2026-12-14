@@ -13,11 +13,13 @@ export function Lens({
   orgId,
   locale,
   onDining,
+  onBrief,
   desktopExport,
 }: {
   orgId: string;
   locale: string;
   desktopExport?: boolean;
+  onBrief?: (text: string) => void;
   onDining?: (request: string) => void;
 }) {
   const { me } = useOrg();
@@ -27,10 +29,12 @@ export function Lens({
     <LensPanel
       key={orgId + "/" + me.user.id}
       locale={locale}
+      onBrief={onBrief}
       onDining={onDining}
       onExport={desktopExport ? (orbi, text) => save("Orbit.orbi", handoff(orbi, text), "application/json") : undefined}
       connection={{
         origin: location.origin,
+        preferenceScope: [location.origin, orgId, me.user.id],
         capture:
           typeof navigator.mediaDevices?.getDisplayMedia === "function" && window.isSecureContext
             ? () => pickFrame()

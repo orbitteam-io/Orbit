@@ -491,3 +491,34 @@
     animation: none;
   }
 }
+.orb-shell .orb-actions {
+  flex-wrap: wrap;
+}
+.orb-shell .orb-actions > small {
+  flex: 1;
+  min-width: 110px;
+}
+.orb-shell .orb-actions button[type="button"] {
+  background: var(--o-sub);
+  color: var(--ink);
+  font-size: 13px;
+}
+.orb-shell .orb-actions button[type="submit"] {
+  margin-left: auto;
+}
+.orb-nav {
+  max-height: 90dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+}
+.orb-nav button {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .orb-nav {
+    min-width: 0;
+  }
+  .orb-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

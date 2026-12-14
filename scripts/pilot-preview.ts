@@ -40,7 +40,13 @@ const server = await createTestServer({
 });
 const owner = browser(server, origin);
 await signUp(owner, "pilot@example.com");
-const { orgId, agentId, channelId } = await seedOrg(owner);
+const { orgId, agentId, channelId, credentialId } = await seedOrg(owner);
+for (const name of ["Atlas", "Nova"]) {
+  const result = await owner("/api/app/organizations/" + orgId + "/agents", {
+    json: { name, handle: name.toLowerCase(), credentialId, model: "claude-sonnet-5-5", monthlyBudgetUsd: 50 },
+  });
+  if (!result.ok) throw new Error("Pilot team setup failed");
+}
 await seedChannelPilot(server, owner, orgId, agentId);
 await seedMonitorPilot(server, owner, orgId);
 const account = (await (await owner("/api/app/me")).json()) as { user: { id: string } };
@@ -116,6 +122,7 @@ const read = new Set([
     "lens",
     "master/dining/bookings",
     "master/team",
+    "master/rounds",
     "master/meetings",
     "master/reports",
     "master/growth",
@@ -130,6 +137,7 @@ const write = new Set(
     "master/meetings",
     "master/meetings/inbox",
     "master/team",
+    "master/rounds",
     "master/growth",
     "master/commerce",
     "master/governance",
@@ -197,7 +205,12 @@ async function servePilot(request: Request) {
   headers.delete("authorization");
   headers.delete("x-orbit-client");
   const result = await server.app.fetch(new Request(request, { headers }));
-  if (result.status === 201 && request.method === "POST" && pathname.endsWith("/desk")) await server.drain();
+  if (
+    result.status === 201 &&
+    request.method === "POST" &&
+    (pathname.endsWith("/desk") || pathname.endsWith("/rounds"))
+  )
+    await server.drain();
   const response = new Response(result.body, { status: result.status, headers: result.headers });
   response.headers.delete("set-cookie");
   response.headers.set("cache-control", "no-store");
@@ -279,6 +292,30 @@ if (process.argv.includes("--check")) {
     if (!sendTask.ok || !workView.ok || !work.messages.some((m) => !m.mine) || work.run?.status !== "done")
       throw new Error("Missing agent response");
     console.log("OK checked DM, task run and assistant reply (fixture model)");
+    const directory = await servePilot(new Request(origin + api + "master/team", { headers: session }));
+    const orbis = ((await directory.json()) as { agents: { id: string }[] }).agents;
+    const endpoint = origin + api + "master/rounds";
+    const id = crypto.randomUUID();
+    const job = {
+      id,
+      tasks: orbis.slice(0, 3).map((a, i) => ({ agentId: a.id, text: "Prepare launch task " + (i + 1) })),
+    };
+    const roundStart = await servePilot(
+      new Request(endpoint, {
+        method: "POST",
+        headers: { ...session, origin, "content-type": "application/json" },
+        body: JSON.stringify(job),
+      }),
+    );
+    const check = await servePilot(new Request(endpoint + "?id=" + id, { headers: session }));
+    const combined = (await check.json()) as { tasks?: { status: string; body?: string }[] };
+    if (
+      roundStart.status !== 201 ||
+      combined.tasks?.length !== 3 ||
+      combined.tasks.some((x) => x.status !== "done" || !x.body)
+    )
+      throw new Error("No team delivery " + roundStart.status + " " + check.status);
+    console.log("OK three separate private tasks and combined results (fixture model)");
     const monitor = origin + api + "master/monitor";
     const signals = await servePilot(new Request(monitor, { headers: session }));
     const sample = (await signals.json()) as { events: { provider: string }[] };

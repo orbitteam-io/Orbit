@@ -15,6 +15,7 @@ import { pilotRequest } from "./request";
 import "./dining.css";
 
 type DiningProps = {
+  onBrief?: (text: string) => void;
   assistantSearch?: boolean;
   orgId: string;
   locale: string;
@@ -124,7 +125,7 @@ export function Dining(props: DiningProps) {
   return <DiningSession key={props.orgId} {...props} />;
 }
 
-function DiningSession({ assistantSearch, orgId, locale, initialRequest, teamEnabled = false }: DiningProps) {
+function DiningSession({ onBrief, assistantSearch, orgId, locale, initialRequest, teamEnabled = false }: DiningProps) {
   const pt = locale.toLowerCase().startsWith("pt");
   const t = (en: string, br: string) => (pt ? br : en);
   const [query, setQuery] = useState(() => dinnerFromText(initialRequest ?? ""));
@@ -640,7 +641,7 @@ function DiningSession({ assistantSearch, orgId, locale, initialRequest, teamEna
                   )}
                 </div>
                 {teamEnabled && item.state === "confirmed" && !pending && !review && !changes && (
-                  <DiningFollowUp key={item.version} orgId={orgId} pt={pt} busy={blocked} />
+                  <DiningFollowUp onBrief={onBrief} key={item.version} orgId={orgId} pt={pt} busy={blocked} />
                 )}
               </article>
             );

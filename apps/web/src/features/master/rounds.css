@@ -1,0 +1,157 @@
+.or-round {
+  min-width: 0;
+}
+.or-round .orb-top {
+  flex-wrap: wrap;
+}
+.or-round-body {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px 5px 18px;
+  overflow: auto;
+  max-height: 72dvh;
+  scrollbar-width: thin;
+}
+.or-round-body > p,
+.or-round time,
+.or-round summary,
+.or-round .or-step {
+  color: var(--muted);
+  font-size: 13px;
+}
+.or-round label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+}
+.or-round select,
+.or-round textarea {
+  font: inherit;
+  font-size: 14px;
+  line-height: 1.55;
+  font-weight: 400;
+  max-width: 100%;
+  min-width: 0;
+  background: var(--o-sub);
+  border: 1px solid var(--o-edge);
+  color: var(--ink);
+  padding: 10px 14px;
+  border-radius: 14px;
+  resize: vertical;
+}
+.or-round select {
+  font-size: 13px;
+  max-width: min(100%, 240px);
+  padding: 8px 10px;
+}
+.or-round option {
+  background: var(--o-paper);
+}
+.or-round label small {
+  font-weight: 400;
+}
+.or-line,
+.or-people,
+.or-piece b {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.or-people button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--agent) 9%, var(--o-paper));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--agent) 35%, transparent);
+}
+.or-line {
+  justify-content: space-between;
+}
+.or-line span:not(.orb-face) {
+  font-size: 13px;
+}
+.or-round .or-go,
+.or-round .or-go:enabled:hover {
+  justify-self: start;
+  background: var(--ink);
+  color: var(--o-paper);
+  padding: 11px 18px;
+}
+.or-round .or-go:enabled:hover {
+  opacity: 0.86;
+}
+.or-round .or-piece {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 17px 19px;
+  border: 1px solid var(--o-edge);
+  border-radius: 18px;
+  box-shadow: 0 4px 18px #080f2010;
+}
+.or-piece p {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.or-piece details p {
+  padding: 9px 13px;
+  border-radius: 12px;
+  background: var(--o-sub);
+  margin: 9px 0;
+}
+.or-piece summary {
+  cursor: pointer;
+}
+.or-piece a {
+  font-size: 13px;
+  color: var(--agent);
+  justify-self: start;
+}
+.or-piece .or-ok {
+  color: color-mix(in srgb, #10ac79 64%, var(--ink));
+  font-weight: 580;
+}
+.or-progress {
+  display: flex;
+  gap: 6px;
+}
+.or-progress i {
+  height: 4px;
+  border-radius: 6px;
+  flex: 1;
+  background: var(--o-edge);
+}
+.or-progress i[data-ready="true"] {
+  background: linear-gradient(95deg, #6674ee, #18bd98);
+}
+.or-final {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--agent) 6%, var(--o-paper)), var(--o-paper));
+}
+.or-step {
+  padding: 2px 8px;
+  border-left: 1px solid var(--o-edge);
+}
+.or-round .orb-link {
+  justify-self: start;
+}
+@media (max-width: 760px) {
+  .or-round-body {
+    max-height: none;
+  }
+  .or-round textarea {
+    font-size: 16px;
+  }
+  .or-round .or-piece {
+    padding: 12px;
+  }
+  .or-people button {
+    font-size: 13px;
+  }
+}
+.or-round .or-stop {
+  color: color-mix(in srgb, #f34755 73%, var(--ink));
+  background: color-mix(in srgb, #da304a 10%, transparent);
+  font-weight: 600;
+}

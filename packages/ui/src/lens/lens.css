@@ -172,3 +172,31 @@
   opacity: 0.8;
   font-variant-numeric: tabular-nums;
 }
+.orbit-lens-panel .ol-diff {
+  border: 1px solid var(--ol-line);
+  border-radius: 15px;
+  padding: 16px;
+  margin-block: 14px;
+}
+.orbit-lens-panel .ol-diff > div {
+  overflow: auto;
+  max-height: 280px;
+}
+.orbit-lens-panel .ol-diff table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.orbit-lens-panel .ol-diff :is(td, th) {
+  padding: 10px;
+  border-bottom: 1px solid var(--ol-line);
+  overflow-wrap: anywhere;
+}
+.orbit-lens-panel .ol-diff td b {
+  background: var(--ol-tint);
+  padding: 2px 5px;
+  border-radius: 6px;
+}

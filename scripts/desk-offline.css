@@ -108,3 +108,10 @@ body {
     height: 44dvh;
   }
 }
+.desk-lens {
+  background: var(--pane);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(14px, 4vw, 46px);
+  min-height: 540px;
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dining } from "./Dining";
 import { handoff, save } from "./desk-export";
+import { Rounds } from "./Rounds";
 import { pilotRequest } from "./request";
 import "./desk.css";
 
@@ -24,8 +25,16 @@ export type Feed = {
   };
 };
 type Task = { body: string; requestId: string };
-type Props = { orgId: string; locale: string; dining: boolean; onLens?: () => void; demo?: boolean };
-type Mode = "work" | "dining" | "computer";
+type Props = {
+  orgId: string;
+  locale: string;
+  dining: boolean;
+  onLens?: () => void;
+  initialBrief?: string;
+  initialMeal?: string;
+  demo?: boolean;
+};
+type Mode = "round" | "work" | "dining" | "computer";
 function Planet({ index, live = false }: { index: number; live?: boolean }) {
   return (
     <span className={"orb-face orb-tone-" + (index % 4) + (live ? " orb-awake" : "")} aria-hidden="true">
@@ -42,7 +51,20 @@ export function Desk(props: Props) {
   const [error, fail] = useState(false);
   const [reload, load] = useState(0);
   const [index, pick] = useState(0);
-  const [mode, change] = useState<Mode>("work");
+  const [mode, change] = useState<Mode>(props.initialMeal ? "dining" : props.initialBrief ? "round" : "work");
+  const [brief, edit] = useState(props.initialMeal ?? props.initialBrief ?? "");
+  const [draft, prepare] = useState<{ agentId: string; text: string }>();
+  function collaborate(text: string) {
+    edit(text);
+    change("round");
+  }
+  function finalize(id: string, text: string) {
+    const ix = agents?.findIndex((a) => a.id === id) ?? -1;
+    if (ix < 0) return;
+    pick(ix);
+    prepare({ agentId: id, text });
+    change("work");
+  }
   // biome-ignore lint/correctness/useExhaustiveDependencies: manual recovery retries the directory
   useEffect(() => {
     const abort = new AbortController();
@@ -71,6 +93,7 @@ export function Desk(props: Props) {
             type="button"
             aria-pressed={index === i && mode === "work"}
             onClick={() => {
+              prepare(undefined);
               pick(i);
               change("work");
             }}
@@ -79,8 +102,57 @@ export function Desk(props: Props) {
             <b>{a.name}</b>
           </button>
         ))}
+        {agents && agents.length > 1 && (
+          <button
+            type="button"
+            aria-pressed={mode === "round"}
+            onClick={() => {
+              if (mode !== "round") collaborate("");
+            }}
+          >
+            <svg
+              aria-hidden="true"
+              width="24"
+              height="24"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.65"
+            >
+              <circle cx="9" cy="8" r="3.5" />
+              <path d="M2.5 20v-1a6.5 5 0 0 1 13 0v1M15 5a3.5 3.5 0 0 1 0 7M17 14a5.5 5 0 0 1 4.5 5v1" />
+            </svg>
+            {t("Work together", "Trabalho em equipe")}
+          </button>
+        )}
+        {props.onLens && (
+          <button type="button" onClick={props.onLens}>
+            <svg
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.65"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
+              <circle cx="12" cy="12" r="4" />
+            </svg>
+            Orbit Lens
+          </button>
+        )}
         {dining && (
-          <button type="button" aria-pressed={mode === "dining"} onClick={() => change("dining")}>
+          <button
+            type="button"
+            aria-pressed={mode === "dining"}
+            onClick={() => {
+              if (mode !== "dining") {
+                edit("");
+                change("dining");
+              }
+            }}
+          >
             <span className="orb-icon" aria-hidden="true">
               ◷
             </span>
@@ -109,7 +181,7 @@ export function Desk(props: Props) {
         </button>
       </aside>
       {mode === "dining" ? (
-        <DiningDesk {...props} />
+        <DiningDesk {...props} onBrief={collaborate} initialBrief={brief} />
       ) : !agent ? (
         <div className="orb-center">
           {error ? (
@@ -122,8 +194,21 @@ export function Desk(props: Props) {
             t("Loading…", "Carregando…")
           )}
         </div>
+      ) : mode === "round" && agents && agents.length > 1 ? (
+        <Rounds {...props} primary={agent.id} agents={agents} seed={brief} onDraft={finalize} />
       ) : (
         <Conversation
+          initialText={draft?.agentId === agent.id ? draft.text : mode === "round" ? brief : ""}
+          onConsumed={() => prepare(undefined)}
+          collaborate={agents && agents.length > 1 ? collaborate : undefined}
+          toDining={
+            dining
+              ? (text) => {
+                  edit(text);
+                  change("dining");
+                }
+              : undefined
+          }
           {...props}
           key={agent.id}
           index={index}
@@ -135,12 +220,13 @@ export function Desk(props: Props) {
     </section>
   );
 }
-function DiningDesk({ locale, orgId, demo }: Props) {
+function DiningDesk({ locale, orgId, demo, initialBrief, onBrief }: Props & { onBrief: (text: string) => void }) {
   const pt = locale.startsWith("pt");
   const [query, setQuery] = useState(
-    pt
-      ? "Jantar para seis pessoas na sexta às 19h em São Francisco"
-      : "Dinner for six people in San Francisco on Friday at 7 pm",
+    initialBrief ||
+      (pt
+        ? "Jantar para seis pessoas na sexta às 19h em São Francisco"
+        : "Dinner for six people in San Francisco on Friday at 7 pm"),
   );
   const [sent, setSent] = useState("");
   return (
@@ -175,13 +261,24 @@ function DiningDesk({ locale, orgId, demo }: Props) {
           <button type="button" className="orb-link" onClick={() => setSent("")}>
             {pt ? "Editar busca" : "Edit search"}
           </button>
-          <Dining initialRequest={sent} orgId={orgId} locale={locale} assistantSearch teamEnabled={!demo} />
+          <Dining
+            onBrief={onBrief}
+            initialRequest={sent}
+            orgId={orgId}
+            locale={locale}
+            assistantSearch
+            teamEnabled={!demo}
+          />
         </>
       )}
     </div>
   );
 }
 function Conversation({
+  initialText,
+  onConsumed,
+  collaborate,
+  toDining,
   agent,
   index,
   orgId,
@@ -190,11 +287,20 @@ function Conversation({
   onComputer,
   onLens,
   demo,
-}: Props & { agent: Agent; index: number; computer: boolean; onComputer: (on: boolean) => void }) {
+}: Props & {
+  initialText: string;
+  onConsumed: () => void;
+  collaborate?: (text: string) => void;
+  toDining?: (text: string) => void;
+  agent: Agent;
+  index: number;
+  computer: boolean;
+  onComputer: (on: boolean) => void;
+}) {
   const pt = locale.startsWith("pt");
   const t = (en: string, br: string) => (pt ? br : en);
   const [feed, setFeed] = useState<Feed>();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialText);
   const [busy, setBusy] = useState(false);
   const [retry, remember] = useState<Task>();
   const [sent, mark] = useState<string>();
@@ -278,6 +384,7 @@ function Conversation({
     notify("");
     try {
       const x = await pilotRequest<{ id: string; notice: boolean }>(orgId, path, task);
+      onConsumed();
       mark(x.id);
       pick(undefined);
       remember(undefined);
@@ -388,6 +495,11 @@ function Conversation({
                 <span>
                   {demo ? agent.role : t("Response", "Resposta")} · {m.body.length} {t("characters", "caracteres")}
                 </span>
+                {collaborate && (
+                  <button type="button" disabled={failed || m.body.length > 8000} onClick={() => collaborate(m.body)}>
+                    {t("Delegate", "Delegar")}
+                  </button>
+                )}
                 <button type="button" onClick={() => save("Orbit.md", m.body, "text/markdown")}>
                   {t("Download", "Baixar")} ↓
                 </button>
@@ -466,7 +578,19 @@ function Conversation({
             }
           }}
         />
-        <div>
+        <div className="orb-actions">
+          {collaborate && (
+            <button type="button" disabled={!feed || failed || busy || !!retry} onClick={() => collaborate(query)}>
+              {t("Assign team", "Delegar à equipe")}
+            </button>
+          )}
+          {toDining &&
+            query.trim().length <= 1500 &&
+            /\b(?:jantar|mesa|restaurante|restaurant|dinner|reservar|almo[cç]o|lunch|booking)\b/i.test(query) && (
+              <button type="button" disabled={!feed || failed || busy || !!retry} onClick={() => toDining(query)}>
+                {t("Check tables · simulation", "Ver mesas · simulação")}
+              </button>
+            )}
           <small>
             {demo
               ? "Nesta aba · sem envio"

@@ -64,6 +64,7 @@ function NativeLens() {
       locale={locale}
       onClose={close}
       connection={{
+        preferenceScope: current ? [current.server, current.org, current.account] : undefined,
         origin: current
           ? [current.workspace, current.account, current.server].join(" · ")
           : t("Open an Orbit workspace to ask an Orbi.", "Abra um workspace do Orbit para perguntar ao Orbi."),

@@ -3,19 +3,30 @@ import { pilotRequest } from "./request";
 
 type Text = (en: string, pt: string) => string;
 type HandOff = {
+  onBrief?: (text: string) => void;
   orgId: string;
   agentId: string;
   agent: string;
   words: Text;
   busy: boolean;
-  origin?: "meeting" | "dining";
+  origin?: "meeting" | "dining" | "team";
+  documentText?: string;
 };
 type Fields = { objective: string; next: string; due: string; content: string };
 const blank: Fields = { objective: "", next: "", due: "", content: "" };
 
 // The caller supplies no meeting text, title, link, audience list or transcript fingerprint.
 // Only a separate, explicitly reviewed brief goes through the team's own write gate.
-export function MeetingBrief({ orgId, agentId, agent, words: t, busy, origin = "meeting" }: HandOff) {
+export function MeetingBrief({
+  onBrief,
+  documentText,
+  orgId,
+  agentId,
+  agent,
+  words: t,
+  busy,
+  origin = "meeting",
+}: HandOff) {
   const [state, setState] = useState<"closed" | "editing" | "checking" | "review" | "created" | "saving">("closed");
   const [draft, setDraft] = useState(blank);
   const [error, setError] = useState("");
@@ -29,8 +40,17 @@ export function MeetingBrief({ orgId, agentId, agent, words: t, busy, origin = "
     );
   if (state === "closed")
     return (
-      <button type="button" disabled={busy} onClick={() => setState("editing")}>
-        {t("Prepare a separate team brief", "Preparar um briefing separado para a equipe")}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => {
+          if (documentText) setDraft({ ...blank, content: documentText });
+          setState("editing");
+        }}
+      >
+        {origin === "team"
+          ? t("Prepare versioned team document", "Preparar documento com histórico")
+          : t("Prepare a separate team brief", "Preparar um briefing separado para a equipe")}
       </button>
     );
   const labels = {
@@ -40,9 +60,11 @@ export function MeetingBrief({ orgId, agentId, agent, words: t, busy, origin = "
     due: t("Due date", "Prazo"),
   };
   const source =
-    origin === "dining"
-      ? t("Reviewed simulated dinner brief", "Briefing revisado de jantar simulado")
-      : t("Reviewed meeting brief", "Briefing de reunião revisado");
+    origin === "team"
+      ? t("Reviewed Orbi contributions", "Contribuições revisadas dos Orbis")
+      : origin === "dining"
+        ? t("Reviewed simulated dinner brief", "Briefing revisado de jantar simulado")
+        : t("Reviewed meeting brief", "Briefing de reunião revisado");
   const keys = ["objective", "content", "next", "due"] as const;
   async function review(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -165,6 +187,22 @@ export function MeetingBrief({ orgId, agentId, agent, words: t, busy, origin = "
             ) : null,
           )}
           <div className="om-line">
+            {onBrief && (
+              <button
+                type="button"
+                disabled={busy || state === "saving" || keys.map((k) => draft[k]).join("\n").length > 7750}
+                onClick={() =>
+                  onBrief(
+                    keys
+                      .filter((k) => draft[k])
+                      .map((k) => labels[k] + " — " + draft[k])
+                      .join("\n"),
+                  )
+                }
+              >
+                {t("Review with Orbis", "Revisar com os Orbis")}
+              </button>
+            )}
             <button
               type="button"
               disabled={busy || state === "saving"}

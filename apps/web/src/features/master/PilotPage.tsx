@@ -77,6 +77,7 @@ function Pilot({
     setRequest(text);
     setActive(section);
   };
+  const onBrief = visible.includes("desk") ? (text: string) => select("desk", text) : undefined;
   return (
     <div className="page page--list orbit-pilot">
       <header className="orbit-pilot__title">
@@ -113,22 +114,24 @@ function Pilot({
               {active === "desk" && (
                 <Desk
                   {...props}
+                  initialBrief={request}
                   dining={visible.includes("dining")}
                   onLens={visible.includes("lens") ? () => select("lens") : undefined}
                 />
               )}
               {active === "lens" && (
                 <Lens
+                  onBrief={onBrief}
                   desktopExport={visible.includes("desk")}
                   {...props}
                   onDining={visible.includes("dining") ? (text) => select("dining", text) : undefined}
                 />
               )}
               {active === "dining" && (
-                <Dining {...props} initialRequest={request} teamEnabled={visible.includes("team")} />
+                <Dining onBrief={onBrief} {...props} initialRequest={request} teamEnabled={visible.includes("team")} />
               )}
               {active === "team" && <Team {...props} />}
-              {active === "meetings" && <Meetings {...props} />}
+              {active === "meetings" && <Meetings {...props} onBrief={onBrief} />}
               {active === "growth" && <Growth {...props} />}
               {active === "commerce" && <Commerce {...props} />}
               {active === "reports" && <Reports {...props} />}
