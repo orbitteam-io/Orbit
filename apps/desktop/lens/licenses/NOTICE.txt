@@ -1,4 +1,9 @@
-Orbit Lens preview
+Orbit Lens
+
+Offline dictation uses Whisper small (multilingual, Q5_1) through whisper.cpp
+and pywhispercpp. Model source https://huggingface.co/ggerganov/whisper.cpp
+License texts are included in the accompanying Whisper license files.
+
 This build uses unmodified, dynamically loaded Qt 6, PySide6 and Shiboken from
 The Qt Company Ltd and contributors, distributed under GNU LGPL version 3.
 The accompanying LGPL and GPL texts describe your rights. You may replace the

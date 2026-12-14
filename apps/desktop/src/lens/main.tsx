@@ -11,6 +11,7 @@ type Context = { selected: Scope | null; shortcut: string; conflict: boolean; di
 type Region = string | { png: string; source?: string };
 const locale = navigator.language;
 const pt = locale.startsWith("pt");
+const transcribe = (language: string, audio: string) => invoke<string>("lens_transcribe", { language, audio });
 const close = () => void invoke("lens_close");
 document.documentElement.lang = locale;
 function NativeLens() {
@@ -91,6 +92,7 @@ function NativeLens() {
           ? [current.workspace, current.account, current.server].join(" · ")
           : t("Open an Orbit workspace to ask an Orbi.", "Abra um workspace do Orbit para perguntar ao Orbi."),
         capture: typeof navigator.mediaDevices?.getDisplayMedia === "function" ? pickFrame : undefined,
+        transcribe: current && context.direct && /^(pt|en)(-|$)/i.test(locale) ? transcribe : undefined,
         selectRegion: current && context.direct ? () => invoke<Region | null>("lens_region") : undefined,
         async request(signal, body) {
           if (!current || signal.aborted) throw new Error();

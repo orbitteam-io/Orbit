@@ -14,10 +14,27 @@ def run(*args):
     subprocess.run(args, check=True)
 
 
+def prepare_speech():
+    import hashlib
+    import shutil
+    import urllib.request
+    from speech import MODEL
+    path = root / "build" / MODEL
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if not path.is_file():
+        url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/" + MODEL
+        with urllib.request.urlopen(url, timeout=180) as src, path.open("wb") as dest:
+            shutil.copyfileobj(src, dest)
+    with path.open("rb") as f:
+        if hashlib.file_digest(f, "sha256").hexdigest() != "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb":
+            raise RuntimeError("Unexpected speech model checksum")
+    return path
+
+
 def build():
     run(sys.executable, "-m", "unittest")
     run(sys.executable, "orbit_lens.py", "--self-test")
-    opts = []
+    opts = ["--add-data", str(prepare_speech()) + ":speech"]
     if sys.platform == "win32":
         opts.append("--windowed")
     elif sys.platform == "darwin":
@@ -48,8 +65,6 @@ def build():
         "PyQt6",
         "--exclude-module",
         "PySide2",
-        "--exclude-module",
-        "numpy",
         "--exclude-module",
         "PIL",
         "--exclude-module",

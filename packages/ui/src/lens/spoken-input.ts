@@ -143,11 +143,33 @@ export function useSpokenInput(scope: string | null, language: string) {
   };
 }
 
+type Transcribe = (language: string, audio: string) => Promise<string>;
+
+// Decode in memory at the local recognizer's sample rate. No audio file or network request.
+async function recordedSpeech(parts: Blob[], language: string, transcribe: Transcribe) {
+  const context = new OfflineAudioContext(1, 1, 16000);
+  const clip = await context.decodeAudioData(await new Blob(parts).arrayBuffer());
+  const samples = clip.getChannelData(0).subarray(0, 60 * 16000);
+  const pcm = new DataView(new ArrayBuffer(samples.length * 2));
+  for (const [i, sample] of samples.entries())
+    pcm.setInt16(i * 2, Math.round(Math.max(-1, Math.min(1, sample)) * 32767), true);
+  let raw = "";
+  const bytes = new Uint8Array(pcm.buffer);
+  for (let i = 0; i < bytes.length; i += 8192) raw += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return transcribe(language.split("-")[0] ?? language, btoa(raw));
+}
+
 /** A local text turn. Speech never dispatches an action. Only the reviewed text can be sent. */
-export function useDictation(scope: string | null, language: string, deviceId: string | undefined) {
+export function useDictation(
+  scope: string | null,
+  language: string,
+  deviceId: string | undefined,
+  transcribe?: Transcribe,
+) {
   const [available, setAvailable] = useState(false);
   const [text, setText] = useState("");
-  const [status, setStatus] = useState<"idle" | "listening" | "review" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "listening" | "processing" | "review" | "failed">("idle");
+  const endRecording = useRef<(() => void) | null>(null);
   const release = useRef<(() => void) | null>(null);
   const clear = useCallback(() => {
     release.current?.();
@@ -158,7 +180,10 @@ export function useDictation(scope: string | null, language: string, deviceId: s
     let valid = true;
     clear();
     setAvailable(false);
-    const available = scope && recognizer()?.available;
+    const native =
+      !!scope && !!transcribe && typeof MediaRecorder !== "undefined" && typeof OfflineAudioContext !== "undefined";
+    if (native) setAvailable(true);
+    const available = scope && !native && recognizer()?.available;
     if (available) {
       const check = async () => {
         const result = await recognizer()?.available?.({ langs: [spokenLanguage(language)], processLocally: true });
@@ -170,7 +195,7 @@ export function useDictation(scope: string | null, language: string, deviceId: s
       valid = false;
       release.current?.();
     };
-  }, [scope, language, clear]);
+  }, [scope, language, clear, transcribe]);
 
   const start = async () => {
     if (!scope || !available || release.current || document.visibilityState === "hidden") return;
@@ -180,6 +205,7 @@ export function useDictation(scope: string | null, language: string, deviceId: s
     const close = () => {
       if (release.current !== close) return;
       release.current = null;
+      endRecording.current = null;
       window.clearTimeout(timer);
       stopRecognition?.();
       for (const track of mic?.getTracks() ?? []) track.stop();
@@ -188,6 +214,7 @@ export function useDictation(scope: string | null, language: string, deviceId: s
     };
     const stop = () => {
       if (release.current !== close) return;
+      if (endRecording.current) return endRecording.current();
       close();
       setStatus(transcript.trim() ? "review" : "failed");
     };
@@ -221,6 +248,44 @@ export function useDictation(scope: string | null, language: string, deviceId: s
       const track = mic.getAudioTracks()[0];
       if (!track) return stop();
       track.addEventListener("ended", stop, { once: true });
+      if (transcribe) {
+        const recorder = new MediaRecorder(mic);
+        const parts: Blob[] = [];
+        let ending = false;
+        stopRecognition = () => {
+          recorder.ondataavailable = null;
+          recorder.onstop = null;
+          if (recorder.state !== "inactive") recorder.stop();
+          parts.length = 0;
+        };
+        recorder.ondataavailable = (ev) => {
+          if (ev.data.size) parts.push(ev.data);
+        };
+        recorder.onstop = async () => {
+          if (release.current !== close) return;
+          ending = true;
+          for (const t of mic?.getTracks() ?? []) t.stop();
+          setStatus("processing");
+          try {
+            transcript = (await recordedSpeech(parts, language, transcribe)).trim().slice(0, 2000);
+          } catch {
+            transcript = "";
+          }
+          if (release.current !== close) return;
+          close();
+          setText(transcript);
+          setStatus(transcript ? "review" : "failed");
+        };
+        recorder.start();
+        endRecording.current = () => {
+          if (ending) return;
+          ending = true;
+          setStatus("processing");
+          if (recorder.state !== "inactive") recorder.stop();
+          for (const t of mic?.getTracks() ?? []) t.stop();
+        };
+        return;
+      }
       stopRecognition = localCaptions(
         track,
         language,
@@ -235,6 +300,7 @@ export function useDictation(scope: string | null, language: string, deviceId: s
     }
   };
   const finish = () => {
+    if (endRecording.current) return endRecording.current();
     release.current?.();
     setStatus(text.trim() ? "review" : "idle");
   };

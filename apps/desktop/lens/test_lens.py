@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtNetwork import QNetworkReply
 import assistant_api
 import native
-from orbit_lens import HoldGesture, Panel, PointDaemon, Snapshot, anchor, capture_consent, point_anchor, point_pipe_smoke, smoke
+from orbit_lens import HoldGesture, Panel, PointDaemon, Snapshot, anchor, capture_consent, point_anchor, point_pipe_smoke, semantic_box, smoke
 
 app = QApplication.instance() or QApplication([])
 
@@ -102,6 +102,7 @@ class TestPointProtocol(unittest.TestCase):
             patch("orbit_lens.PointBadge"),
             patch("orbit_lens.capture_consent", return_value=True),
             patch("native.permission", return_value=True),
+            patch("native.element_bounds", return_value=None),
             patch("native.point_state", side_effect=["held", "off"]),
             patch("native.source_app", return_value="Calendar") as source,
             patch("native.emit_selection") as emit,
@@ -165,6 +166,25 @@ class TestPointProtocol(unittest.TestCase):
         point.assert_not_called()
         permission.assert_not_called()
         self.assertIn(b'"event":"selection"', emit.call_args.args[0])
+
+    def test_semantic_bounds_are_scaled_into_screen_local_points(self):
+        screen = Mock()
+        screen.geometry.return_value = QRect(100, 50, 800, 600)
+        screen.devicePixelRatio.return_value = 1.5
+        snapshot = Mock(bounds=QRect(0, 0, 800, 600))
+        with patch("native.element_bounds", return_value=(175, 125, 300, 90)) as bounds:
+            box = semantic_box(screen, QPoint(200, 120), snapshot)
+        bounds.assert_called_once_with(250, 155, timeout=0.12)
+        self.assertEqual(box, QRect(50, 50, 200, 60))
+
+    def test_semantic_bounds_reject_stale_tiny_or_offscreen_elements(self):
+        screen = Mock()
+        screen.geometry.return_value = QRect(0, 0, 800, 600)
+        screen.devicePixelRatio.return_value = 1.0
+        snapshot = Mock(bounds=QRect(0, 0, 800, 600))
+        for result in (None, (5000, 5000, 20, 20), (10, 10, 2, 2)):
+            with patch("native.element_bounds", return_value=result):
+                self.assertIsNone(semantic_box(screen, QPoint(100, 100), snapshot))
 
 
 def grid(scale=1):

@@ -281,7 +281,7 @@ describe("each window may call every app command its code calls", () => {
     });
   }
 
-  test("the isolated Lens entrypoint has exactly its own six local commands", () => {
+  test("the isolated Lens entrypoint has exactly its own seven local commands", () => {
     const code = [...new Glob("lens/**/*.{ts,tsx}").scanSync(SRC)].map((file) => read(join(SRC, file))).join("\n");
     const calls = [...code.matchAll(/\binvoke(?:<[^>]*>)?\("(\w+)"/g)].map((m) => m[1] ?? "");
     expect(calls.length).toEqual(code.match(/\binvoke(?:<[^>]*>)?\(/g)?.length ?? 0);
@@ -293,6 +293,7 @@ describe("each window may call every app command its code calls", () => {
       "lens_region",
       "lens_request",
       "lens_shortcut",
+      "lens_transcribe",
     ]);
     expect([...allowedIn("lens")].sort()).toEqual(commands.map(permission).sort());
     const cap = capabilities.filter((c) => c.webviews?.includes("lens"));

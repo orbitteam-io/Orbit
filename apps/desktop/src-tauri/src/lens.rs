@@ -517,6 +517,36 @@ pub async fn lens_region(app: AppHandle, webview: tauri::Webview) -> Result<Opti
     Ok(result.map_err(|_| "selector")??.map(|r| serde_json::Value::String(r.png)))
 }
 
+// Only the bundled local page can supply a recording. Neither audio nor a file path reaches the server.
+#[tauri::command]
+pub async fn lens_transcribe(
+    app: AppHandle, webview: tauri::Webview, language: String, audio: String,
+) -> Result<String, String> {
+    use base64::Engine;
+    local(&webview)?;
+    let scope = active(&app).ok_or("workspace")?;
+    let exe = selector(&app).ok_or("unsupported")?;
+    if !matches!(language.as_str(), "pt" | "en") || audio.len() > 2_560_000 {
+        return Err("recording".into());
+    }
+    let samples = base64::engine::general_purpose::STANDARD.decode(audio).map_err(|_| "recording")?;
+    if samples.is_empty() || samples.len() % 2 != 0 { return Err("recording".into()); }
+    let text = tauri::async_runtime::spawn_blocking(move || -> Result<String, String> {
+        let mut child = Command::new(exe).args(["--transcribe", &language])
+            .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null())
+            .spawn().map_err(|_| "speech")?;
+        let sent = child.stdin.take().ok_or("speech")?.write_all(&samples);
+        let output = child.wait_with_output().map_err(|_| "speech")?;
+        if sent.is_err() || !output.status.success() || output.stdout.len() > 24576 {
+            return Err("speech".into());
+        }
+        let reply: serde_json::Value = serde_json::from_slice(&output.stdout).map_err(|_| "speech")?;
+        Ok(reply["text"].as_str().ok_or("speech")?.chars().take(2000).collect())
+    }).await.map_err(|_| "speech")??;
+    if !active(&app).is_some_and(|now| same_scope(&scope, &now)) { return Err("workspace".into()); }
+    Ok(text)
+}
+
 #[tauri::command]
 pub async fn lens_request(
     app: AppHandle,

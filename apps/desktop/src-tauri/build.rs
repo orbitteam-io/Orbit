@@ -3,6 +3,7 @@
 const COMMANDS: &[&str] = &[
     "lens_context",
     "lens_region",
+    "lens_transcribe",
     "lens_fit",
     "lens_request",
     "lens_shortcut",
