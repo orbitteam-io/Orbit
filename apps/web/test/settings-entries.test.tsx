@@ -22,14 +22,14 @@ const nav = () => screen().getByRole("navigation", { name: "Seções das configu
 const rows = () => [...nav().querySelectorAll(".settings__link")].map((l) => l.lastChild?.textContent);
 const marked = () => nav().querySelector('[aria-current="page"]')?.lastChild?.textContent;
 /** The entry's own tab strip (IA e uso has tabs of its own inside, which are not sections). */
-const STRIP = '.settings__body [role="tablist"]:not([aria-label="IA e uso"])';
+const STRIP = '.settings__body [role="tablist"]:not([aria-label="Provedores de IA"])';
 const tabs = () => [...document.querySelectorAll(`${STRIP} [role="tab"]`)].map((t) => t.textContent);
 const chosen = () => document.querySelector(`${STRIP} [role="tab"][aria-selected="true"]`)?.textContent;
 
 describe("the list", () => {
   test("a self-hosted team's: six entries with no group names, then Advanced, closed, with Devices under it", async () => {
     await go("settings", seedState({ authConfig: { cloud: false } }));
-    expect(rows()).toEqual(["Sua conta", "Workspace", "Pessoas", "Cargos", "IA e uso", "Conectores", "Avançado"]);
+    expect(rows()).toEqual(["Sua conta", "Workspace", "Pessoas", "Cargos", "Provedores de IA", "Conectores", "Avançado"]);
     expect(marked()).toBe("Workspace");
     const advanced = within(nav()).getByRole("button", { name: "Avançado" });
     expect(advanced.getAttribute("aria-expanded")).toBe("false");
@@ -50,7 +50,7 @@ describe("the list", () => {
       "Workspace",
       "Pessoas",
       "Cargos",
-      "IA e uso",
+      "Provedores de IA",
       "Conectores",
       "Dispositivos",
       "Avançado",
@@ -63,8 +63,8 @@ describe("the list", () => {
     const state = seedState({ authConfig: { cloud: true } });
     if (state.me?.organizations[0]) state.me.organizations[0].role = "member";
     await go("settings/connectors", state);
-    expect(rows()).toEqual(["Sua conta", "Pessoas", "IA e uso", "Conectores", "Dispositivos"]);
-    expect(tabs()).toEqual(["Conectores e MCPs", "Cofre"]);
+    expect(rows()).toEqual(["Sua conta", "Pessoas", "Provedores de IA", "Conectores", "Dispositivos"]);
+    expect(tabs()).toEqual(["Apps e conectores", "Cofre"]);
   });
 
   test("the tile grid is gone from Geral", async () => {
@@ -86,8 +86,8 @@ describe("every old address opens its new home", () => {
     ["members", "Pessoas", "Membros"],
     ["invites", "Pessoas", "Convites"],
     ["roles", "Cargos", undefined],
-    ["usage", "IA e uso", undefined],
-    ["connectors", "Conectores", "Conectores e MCPs"],
+    ["usage", "Provedores de IA", undefined],
+    ["connectors", "Conectores", "Apps e conectores"],
     ["vault", "Conectores", "Cofre"],
     ["access", "Conectores", "Agentes e acesso"],
     ["devices", "Dispositivos", undefined],
@@ -127,8 +127,8 @@ describe("every old address opens its new home", () => {
     try {
       await go("settings/billing", state);
       // The entry marked is the page shown: IA e uso's, its Plano e cobrança brought into view.
-      expect(marked()).toBe("IA e uso");
-      expect(screen().getByRole("heading", { level: 2, name: "IA e uso" })).toBeTruthy();
+      expect(marked()).toBe("Provedores de IA");
+      expect(screen().getByRole("heading", { level: 2, name: "Provedores de IA" })).toBeTruthy();
       // The part, around its own card of the same name.
       const part = screen().getAllByRole("region", { name: "Plano e cobrança" })[0] as HTMLElement;
       await settle(4);

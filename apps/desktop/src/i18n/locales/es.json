@@ -264,6 +264,9 @@
     "addNewLink": "Crear uno",
     "companyFlow": "Servidor de tu empresa",
     "welcome": {
+      "opening": "Abriendo el inicio de sesión…",
+      "openFailed": "No se pudo abrir el inicio de sesión. Comprueba tu conexión o elige otro método.",
+      "openSlow": "Está tardando más de lo normal. Cuando termine este intento podrás elegir otro método.",
       "title": "Te damos la bienvenida a Orbit",
       "lead": "Tu equipo de agentes de IA, trabajando contigo en el chat.",
       "google": "Continuar con Google",

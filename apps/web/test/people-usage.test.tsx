@@ -319,7 +319,7 @@ describe("IA e uso › Pessoas", () => {
     cleanup();
     await renderApp(`/org/${ORG_ID}/settings/usage`, { api: createFakeApi(personal(false)) });
     await settle(5);
-    expect(screen().getByRole("tablist", { name: "IA e uso" })).toBeTruthy();
+    expect(screen().getByRole("tablist", { name: "Provedores de IA" })).toBeTruthy();
     expect(screen().getByRole("tab", { name: "Pessoas" })).toBeTruthy();
   });
 });

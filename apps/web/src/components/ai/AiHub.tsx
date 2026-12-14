@@ -103,6 +103,12 @@ const makerOf = (t: TFunction, a: Pick<MachineAccount, "kind" | "provider">) =>
 /** The state at a line's end: signed out, only its owner's, else its window closest to the limit. */
 function AccountState({ a, meter }: { a: AiHubAccount; meter: boolean }) {
   const { t, i18n } = useTranslation();
+  if (a.statusKnown === false && a.status !== "active")
+    return (
+      <span className="aa-state">
+        {i18n.language.startsWith("pt") ? "Conexão não confirmada" : "Connection unverified"}
+      </span>
+    );
   if (a.status !== "active")
     return (
       <span className="aa-state" data-level="almost">
@@ -117,7 +123,13 @@ function AccountState({ a, meter }: { a: AiHubAccount; meter: boolean }) {
     );
   const text = planMeterText(t, i18n.language);
   const line = a.usage ? planLine(a.usage, text) : null;
-  if (!line) return null;
+  if (!line)
+    return (
+      <span className="ox-connected">
+        <Icon name="check" size={14} />
+        {i18n.language.startsWith("pt") ? "Conectado" : "Connected"}
+      </span>
+    );
   const limited = line.state === "limited";
   if (!line.top || !meter)
     return line.top || limited ? (
@@ -361,6 +373,12 @@ function AccountDialog({ logins, onClose }: { logins: readonly AiHubAccount[]; o
     >
       <Locked when={save.isPending}>
         <div className="ac-dialog__body">
+          {a.status === "active" && (
+            <div className="ox-message ox-connected" role="status">
+              <Icon name="check" size={16} />
+              {i18n.language.startsWith("pt") ? "Conexão ativa" : "Connection active"}
+            </div>
+          )}
           <AccountNotes logins={logins} />
           <SettingsSection title={t("aiHub.detail.limits")}>
             {a.usage ? (

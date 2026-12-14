@@ -39,6 +39,54 @@
   /* Before the sky's first frame: its own blue. */
   background: #2468dc;
 }
+/* Use the same horizon as web onboarding, bundled locally even for an offline first run. */
+.dk-first__sky::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgb(3 7 17 / 0.24), transparent 52%, rgb(3 8 23 / 0.5)),
+    url("../../../../web/public/launch/orbit-dawn.webp") center / cover no-repeat;
+  opacity: 0.91;
+}
+.dk-first .dk-first__card {
+  background: radial-gradient(ellipse at 12% 0, rgb(116 167 255 / 0.12), transparent 50%), rgb(248 250 255 / 0.96);
+  border: 1px solid rgb(255 255 255 / 0.55);
+  box-shadow:
+    0 26px 90px -16px rgb(0 6 25 / 0.6),
+    inset 0 1px 0 rgb(255 255 255 / 0.25);
+  backdrop-filter: blur(24px) saturate(125%);
+}
+[data-theme="dark"] .dk-first .dk-first__card {
+  background: radial-gradient(ellipse at 16% 0, rgb(78 137 226 / 0.17), transparent 55%), rgb(10 15 31 / 0.94);
+  border-color: rgb(186 211 255 / 0.23);
+  box-shadow:
+    0 26px 90px -16px rgb(0 3 12 / 0.75),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.dk-welcome[data-step="welcome"] .dk-welcome__signin .dk-welcome__provider {
+  background: rgb(255 255 255 / 0.7);
+  border: 1px solid rgb(31 62 128 / 0.15);
+  border-radius: 14px;
+}
+[data-theme="dark"] .dk-welcome[data-step="welcome"] .dk-welcome__signin .dk-welcome__provider {
+  background: rgb(172 198 255 / 0.08);
+  border-color: rgb(190 212 255 / 0.15);
+}
+.dk-welcome[data-step="welcome"] .dk-welcome__signin .dk-welcome__provider:not(:disabled):hover {
+  border-color: #78a8ef;
+  background: rgb(103 160 255 / 0.2);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dk-welcome .dk-first__sky::after {
+    animation: dk-sunrise 1.25s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+@keyframes dk-sunrise {
+  from {
+    transform: scale(1.045);
+  }
+}
 /* Under the title bar to the window's foot; a card taller than the window scrolls from its top. */
 .dk-first__stage {
   position: relative;
@@ -564,5 +612,90 @@ label.dk-first__pick {
   .dk-first__fields,
   .dk-first__phone {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dk-track {
+  display: flex;
+  gap: 5px;
+  margin: 0 0 14px;
+}
+.dk-track i {
+  flex: 1;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.dk-track [data-stage="done"] {
+  background: var(--ink);
+}
+.dk-track [data-stage="current"] {
+  background: linear-gradient(90deg, #5285eb, #6bb7ee);
+}
+.dk-access {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 12px 0 0;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--plate);
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.dk-access span {
+  flex: 1 1 192px;
+}
+.dk-access[data-error] {
+  border-inline-start: 3px solid #cf8733;
+}
+@media (max-height: 820px) {
+  .dk-welcome .dk-first__stage {
+    padding-block-end: 12px;
+  }
+  .dk-welcome .dk-first__card {
+    padding-block: 16px;
+  }
+  .dk-welcome .dk-first__art {
+    margin-bottom: 8px;
+  }
+  .dk-welcome .dk-welcome__signin {
+    margin-top: 14px;
+  }
+  .dk-welcome .dk-welcome__or {
+    margin-top: 16px;
+  }
+  .dk-welcome .dk-first__foot {
+    margin-top: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dk-track [data-stage="current"] {
+    transform-origin: left;
+    animation: dk-advance 280ms ease-out;
+  }
+  .dk-track:dir(rtl) [data-stage="current"] {
+    transform-origin: right;
+  }
+  .dk-access {
+    animation: dk-first-in 180ms ease-out both;
+  }
+  .dk-welcome .dk-welcome__provider {
+    transition:
+      transform 160ms ease-out,
+      background-color 160ms ease-out;
+  }
+  .dk-welcome .dk-welcome__provider:active:not(:disabled) {
+    transform: scale(0.988);
+  }
+}
+@keyframes dk-advance {
+  from {
+    transform: scaleX(0.15);
+  }
+  to {
+    transform: scaleX(1);
   }
 }

@@ -121,13 +121,29 @@ export function CrewOrbit({
 }
 
 /** Three numbers under the band, each with a ring that fills as it grows (full at `full`). */
-export function HomeGauges({ items }: { items: { key: string; label: string; count: number; full: number }[] }) {
+export function HomeGauges({
+  items,
+  orgId,
+  waitingOnly,
+}: {
+  orgId: string;
+  waitingOnly: boolean;
+  items: { key: string; label: string; count: number; full: number }[];
+}) {
   return (
     <div className="home-gauges">
       {items.map((g) => {
         const share = g.count <= 0 ? 0 : Math.min(1, g.count / Math.max(1, g.full));
         return (
-          <div key={g.key} className="home-gauge" data-kind={g.key}>
+          <Link
+            key={g.key}
+            className="home-gauge"
+            data-kind={g.key}
+            data-active={g.count > 0 || undefined}
+            to={g.key === "working" ? "/org/$orgId/task-manager" : "/org/$orgId/notifications"}
+            params={{ orgId }}
+            search={g.key === "waiting" && waitingOnly ? { filter: "waiting" as const } : {}}
+          >
             <svg className="home-gauge__ring" viewBox="0 0 56 56" aria-hidden="true">
               <circle className="home-gauge__track" cx="28" cy="28" r="24" />
               <circle
@@ -143,7 +159,7 @@ export function HomeGauges({ items }: { items: { key: string; label: string; cou
               <b>{g.count}</b>
               <span>{g.label}</span>
             </span>
-          </div>
+          </Link>
         );
       })}
     </div>

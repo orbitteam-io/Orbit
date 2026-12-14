@@ -38,6 +38,7 @@ import { ComputerShareSwitch } from "./ShareSwitch";
 export type ConnectStep = "choose" | "this" | "server" | "computer" | "link" | "android" | "iphone";
 /** Which flow the dialog opens on, and the computer a phone flow starts with. */
 export interface ConnectStart {
+  allowChooser?: boolean;
   step: ConnectStep;
   hostId?: string | null;
 }
@@ -60,7 +61,9 @@ export function ConnectDialog({
   start,
   onClose,
   pageLinks = true,
+  onAuthorized,
 }: {
+  onAuthorized?: (id: string, name?: string) => void;
   start: ConnectStart | null;
   onClose: () => void;
   /** False while the workspace is being set up: no link to a computer's page (`DevicePageLinks`). */
@@ -74,7 +77,7 @@ export function ConnectDialog({
   useEffect(() => {
     if (start) setStep(start.step);
   }, [start]);
-  const fromChooser = start?.step === "choose";
+  const fromChooser = start?.step === "choose" || start?.allowChooser;
   const back = fromChooser ? () => setStep("choose") : undefined;
   const flowProps = { onClose, onBack: back, setTitle };
   const toLine = (shell?: "unix" | "windows") => {
@@ -99,6 +102,7 @@ export function ConnectDialog({
               key={step}
               kind="computer"
               viaApp
+              onAuthorized={onAuthorized}
               onLine={toLine}
               onServer={() => setStep("server")}
               {...flowProps}
@@ -369,6 +373,7 @@ function LinkFlow({
   kind,
   shell,
   viaApp = false,
+  onAuthorized,
   onLine,
   onServer,
   onClose,
@@ -378,6 +383,7 @@ function LinkFlow({
   kind: "server" | "computer";
   shell?: "unix" | "windows";
   viaApp?: boolean;
+  onAuthorized?: (id: string, name?: string) => void;
   onLine?: (shell?: "unix" | "windows") => void;
   onServer?: () => void;
 }) {
@@ -392,6 +398,14 @@ function LinkFlow({
   const [joined, setJoined] = useState<{ machineId: string; name: string; request: DeviceJoinRequest } | null>(null);
   const phase = joined ? "joined" : link.data ? linkPhase(state.data, link.data.expiresAt, now) : "waiting";
   const request = state.data?.request;
+  // A different tab may approve this very link. Never infer approval from an unrelated device going online.
+  const approvedId = phase === "joined" && !joined && !state.isError ? state.data?.machineId : undefined;
+  const handedOff = useRef(false);
+  useEffect(() => {
+    if (!approvedId || !onAuthorized || handedOff.current) return;
+    handedOff.current = true;
+    onAuthorized(approvedId, request?.name);
+  }, [approvedId, onAuthorized, request?.name]);
   useEffect(() => {
     if (joined) setTitle(t("devices.link.joinedTitle", { name: joined.name }));
     else if (phase === "asking" && request) setTitle(t("devices.request.title", { name: request.name, org: org.name }));
@@ -400,12 +414,34 @@ function LinkFlow({
   }, [joined, phase, request, kind, viaApp, org.name, setTitle, t]);
 
   if (joined) return <Joined joined={joined} server={kind === "server"} onClose={onClose} />;
+  if (phase === "joined")
+    return (
+      <>
+        <DialogBody>
+          <p role="status" className="ac-iconline">
+            <Icon name="check" />
+            {t("install.kepler.linkDone")}
+          </p>
+          {approvedId && kind === "computer" && !onAuthorized && <ComputerShareSwitch machineId={approvedId} />}
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="primary" onClick={onClose}>
+            {t("devices.done")}
+          </Button>
+        </DialogFooter>
+      </>
+    );
   if (phase === "asking" && request)
     return (
       <JoinRequestForm
         request={request}
         kind={kind}
-        onJoined={(machineId, name) => setJoined({ machineId, name, request })}
+        onJoined={(machineId, name) => {
+          if (!onAuthorized) return setJoined({ machineId, name, request });
+          if (handedOff.current) return;
+          handedOff.current = true;
+          onAuthorized(machineId, name);
+        }}
         onDenied={() => void link.refetch()}
       />
     );
@@ -416,7 +452,12 @@ function LinkFlow({
         {link.isError ? (
           <p className="setup-progress setup-progress--line ac-iconline" role="alert">
             <Icon name="alert" size={14} />
-            <span>{t(viaApp ? "devices.thisApp.failed" : "devices.link.failed")}</span>
+            <span>
+              {t(viaApp ? "devices.thisApp.failed" : "devices.link.failed")}{" "}
+              <button type="button" className="ac-link" disabled={link.isFetching} onClick={() => void link.refetch()}>
+                {t("install.quick.retry")}
+              </button>
+            </span>
           </p>
         ) : viaApp ? (
           <OpenInApp
@@ -473,7 +514,23 @@ function LinkFlow({
             </li>
           </ol>
         )}
-        {link.data && phase === "waiting" && (
+        {link.data && phase === "waiting" && state.isError && (
+          <p className="setup-progress setup-progress--line ac-iconline" role="alert">
+            <Icon name="alert" size={14} />
+            <span>
+              {t("install.kepler.linkFailed")}{" "}
+              <button
+                type="button"
+                className="ac-link"
+                disabled={state.isFetching}
+                onClick={() => void state.refetch()}
+              >
+                {t("install.kepler.refresh")}
+              </button>
+            </span>
+          </p>
+        )}
+        {link.data && phase === "waiting" && !state.isError && (
           <p className="setup-progress setup-progress--line ac-iconline" role="status">
             <PixelSpinner size={14} />
             <span>
@@ -561,7 +618,7 @@ function OpenInApp({
       </div>
       <section className="dv-app dv-app--get" aria-labelledby="dv-app-get">
         <GroupHeading level={3} id="dv-app-get" title={t("devices.thisApp.noApp")} />
-        <DownloadWithGuide onLine={onLine} />
+        <DownloadWithGuide pair onLine={onLine} />
         <p className="small muted">{t("devices.thisApp.afterInstall")}</p>
         <p className="small muted">
           <button type="button" className="ac-link" onClick={() => onLine?.()}>

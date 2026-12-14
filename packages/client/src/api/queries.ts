@@ -2674,9 +2674,9 @@ export function useSendDm(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ body, ...target }: DmTarget & { body: string }) => {
+    mutationFn: async ({ body, clientId, ...target }: DmTarget & { body: string; clientId?: string }) => {
       const { channelId } = await api.dms.open(orgId, target);
-      return api.chat.post(orgId, channelId, { body, clientId: newClientId() });
+      return api.chat.post(orgId, channelId, { body, clientId: clientId ?? newClientId() });
     },
     onSuccess: (message) => {
       cacheMessage(qc, orgId, message);

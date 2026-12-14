@@ -276,6 +276,9 @@ export const desktopEn = {
     companyFlow: "Your company's server",
     /** The first screen (ADR 0265 §2): sign in first, the other ways under it, a server found on top. */
     welcome: {
+      opening: "Opening sign-in…",
+      openFailed: "Sign-in could not open. Check your connection or try another method.",
+      openSlow: "Still opening sign-in. You can use another method when this attempt finishes.",
       title: "Welcome to Orbit",
       lead: "Your team of AI agents, working with you in the chat.",
       google: "Continue with Google",

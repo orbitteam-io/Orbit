@@ -59,7 +59,7 @@ export function AccountMenu({
   /** The menu's name ("Mais ações"). */
   label: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const api = useApi();
   const qc = useQueryClient();
@@ -73,7 +73,13 @@ export function AccountMenu({
   if (!account || !a) return null;
   const names = (list: string[]) => joinNames(list, t);
   const refetch = () => {
-    for (const key of [keys.aiAccounts(org.id), keys.planUsage(org.id), keys.agents(org.id)])
+    for (const key of [
+      keys.aiAccounts(org.id),
+      keys.brainMachines(org.id),
+      keys.newAgentSetup(org.id),
+      keys.planUsage(org.id),
+      keys.agents(org.id),
+    ])
       void qc.invalidateQueries({ queryKey: key });
   };
   const computer = computerNameOf(t, org.name, a.computer, isPersonal(org));
@@ -110,7 +116,13 @@ export function AccountMenu({
         )}
         {again && (
           <MenuItem icon="key" onSelect={() => setOpen("again")}>
-            {plan ? t("aiAccounts.page.newKey") : t("aiAccounts.page.signInAgain")}
+            {plan
+              ? t("aiAccounts.page.newKey")
+              : account.logins.some((x) => x.status === "active" && x.statusKnown !== false)
+                ? i18n.language.startsWith("pt")
+                  ? "Reconectar outro acesso"
+                  : "Reconnect another login"
+                : t("aiAccounts.page.signInAgain")}
           </MenuItem>
         )}
         {all && (
@@ -158,6 +170,21 @@ export function AccountMenu({
           onDone={() => {
             setOpen(null);
             refetch();
+            const login = againLogin(account);
+            void ai.refetch().then((result) => {
+              const active =
+                !result.isError && result.data?.accounts.some((x) => x.id === login?.id && x.status === "active");
+              const pt = i18n.language.startsWith("pt");
+              toast.show(
+                active
+                  ? pt
+                    ? "Provedor reconectado"
+                    : "Provider reconnected"
+                  : pt
+                    ? "Conexão ainda não confirmada. Confira o provedor."
+                    : "Connection not confirmed yet. Check the provider.",
+              );
+            });
           }}
         />
       )}

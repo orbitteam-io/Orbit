@@ -304,7 +304,7 @@ export function useWhen() {
 
 /** Rotinas: scheduled and event-driven agent tasks. */
 export function RoutinesPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const routines = useRoutines(org.id);
@@ -357,6 +357,14 @@ export function RoutinesPage() {
     setOpenTab("runs");
     setOpenId(id);
   };
+  const relevant = [...live, ...paused];
+  const lastFailure = relevant
+    .filter((r) => r.lastRun?.status === "failed" || r.lastRun?.status === "missed")
+    .sort((a, b) => Date.parse(b.lastRun?.at ?? "") - Date.parse(a.lastRun?.at ?? ""))[0];
+  const nextRun = live
+    .filter((r) => r.active && r.nextRunAt && Date.parse(r.nextRunAt) > now.getTime())
+    .sort((a, b) => Date.parse(a.nextRunAt ?? "") - Date.parse(b.nextRunAt ?? ""))[0];
+  const pt = i18n.language.startsWith("pt");
   const filtered = agents.length > 0 || query.length > 0 || status !== "all";
   // "N" opens "New routine" (not while typing), for who may make one.
   useEffect(() => {
@@ -431,6 +439,29 @@ export function RoutinesPage() {
         )}
         {list.length > 0 && (
           <>
+            {!org.deletion && (lastFailure || nextRun) && (
+              <div className="orb-routine-actions">
+                {lastFailure && (
+                  <button type="button" data-warning onClick={() => openRuns(lastFailure.id)}>
+                    <Icon name="alert" size={16} />
+                    <span>
+                      {pt ? "Revisar execução" : "Review run"} · <strong>{lastFailure.name}</strong>
+                    </span>
+                    <Icon name="chevronRight" size={16} />
+                  </button>
+                )}
+                {nextRun?.nextRunAt && (
+                  <button type="button" onClick={() => toggleOpen(nextRun.id)} aria-expanded={nextRun.id === openId}>
+                    <Icon name="clock" size={16} />
+                    <span>
+                      {pt ? "Próxima" : "Up next"} · <strong>{nextRun.name}</strong> ·{" "}
+                      {upcomingAt(t, i18n.language, nextRun.nextRunAt, now)}
+                    </span>
+                    <Icon name="chevronRight" size={16} />
+                  </button>
+                )}
+              </div>
+            )}
             <RoutineHorizon
               routines={list}
               now={now}

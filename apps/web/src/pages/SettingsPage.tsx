@@ -98,6 +98,7 @@ import { BillingMeters } from "@/components/Limits";
 import { ErrorState, LoadingCards, LoadingLine, LoadingList } from "@/components/Loading";
 import { MediaSettingsSection } from "@/components/MediaSettings";
 import { NoticePrefsSection } from "@/components/NoticePrefs";
+import { matchesOrbit, OrbitFind } from "@/components/OrbitFind";
 import { useOrg } from "@/components/org-context";
 import { UsageTabs } from "@/components/PeopleUsage";
 import { ApiCard, PlanUsageCards } from "@/components/PlanUsage";
@@ -181,8 +182,9 @@ function Settings({
   /** Conectores: the service whose page is open. */
   service?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
+  const [term, find] = useState("");
   const server = useAuthConfig().data;
   const visible = SETTINGS_SECTIONS.filter((s) => s.allowed(org, server));
   // A section a link names that this person can't open: their first one, their account, saying why. Opening the
@@ -226,6 +228,11 @@ function Settings({
   const entryName = (id: SettingsSection) =>
     [...nav.main, ...nav.advanced].find((e) => e.id === id)?.label ?? sectionName(id);
   const navigate = useNavigate();
+  const pt = i18n.language.startsWith("pt");
+  const searchLabel = pt ? "Buscar configuração" : "Find a setting";
+  const matches = visible.filter((s) =>
+    matchesOrbit([sectionName(s.id), entryName(settingsNavEntry(s.id, open, short))], term),
+  );
   const link = (s: SettingsNavItem) => (
     <li key={s.id}>
       <Link
@@ -337,6 +344,26 @@ function Settings({
             )
           }
         />
+        <div className="orb-settings-find">
+          <OrbitFind label={searchLabel} value={term} change={find} resetLabel={pt ? "Limpar busca" : "Clear search"} />
+          {term.trim() && (
+            <div className="orb-settings-results">
+              {matches.length === 0 && (
+                <p role="status">{pt ? "Nenhuma configuração encontrada." : "No matching settings."}</p>
+              )}
+              {matches.map((s) => (
+                <Link
+                  key={s.id}
+                  to="/org/$orgId/settings/$section"
+                  params={{ orgId: org.id, section: s.id }}
+                  onClick={() => find("")}
+                >
+                  {sectionName(s.id)}
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
         <div className="settings__groups" ref={strip}>
           <div className="settings__group">
             <ul>{nav.main.map(link)}</ul>

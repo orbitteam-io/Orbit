@@ -249,6 +249,7 @@ export function RunHere({
   const flow = hereSteps(ask, step === "net" || needsPrivateNetwork(place, system ?? tailnet));
   const at: HereStep = step === "owner" && !ask ? "where" : step;
   // "Run on this Mac · 1 of 3"; a single step has no count.
+  const progress = { current: flow.indexOf(at) + 1, total: flow.length };
   const stepLabel = (s: HereStep) =>
     flow.length > 1
       ? t("desktop.first.run.step", { n: flow.indexOf(s) + 1, total: flow.length })
@@ -389,6 +390,7 @@ export function RunHere({
     return (
       <Flow
         screen="owner"
+        progress={progress}
         step={stepLabel("owner")}
         title={t("desktop.first.run.ownerTitle")}
         lead={
@@ -469,6 +471,7 @@ export function RunHere({
     return (
       <Flow
         screen="where"
+        progress={progress}
         step={stepLabel("where")}
         title={t("desktop.first.run.whereTitle")}
         // One that ran here before: where its data still is, as the one sentence.
@@ -520,6 +523,7 @@ export function RunHere({
   return (
     <Flow
       screen="net"
+      progress={settled ? undefined : progress}
       step={settled ? t("desktop.first.run.flow") : stepLabel("net")}
       title={t("desktop.first.run.netTitle")}
       lead={t("desktop.first.run.netLead")}

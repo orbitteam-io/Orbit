@@ -159,6 +159,9 @@ describe("a personal workspace's sidebar", () => {
     expect(last.textContent).toBe("Novo agente");
     await click(last);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
+    expect(within(dialog).queryAllByRole("option")).toHaveLength(0);
+    expect(within(dialog).getByRole("button", { name: /Criar do zero/ })).toBeTruthy();
+    await click(within(dialog).getByRole("button", { name: /Usar um modelo/ }));
     // From scratch first, then the personal starters; Celeste picked, introducing herself on her card.
     const options = within(dialog).getAllByRole("option");
     expect(options[0]?.textContent).toContain("Do zero");
@@ -220,6 +223,7 @@ describe("a personal workspace's sidebar", () => {
     const agents = nav().querySelector('.sidebar__block[data-section="agents"]') as HTMLElement;
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
+    await click(within(dialog).getByRole("button", { name: /Usar um modelo/ }));
     const handle = () => dialog.querySelector(".nac__handle")?.textContent;
     const shown = handle();
     expect(shown).toContain("No chat: @celeste");
@@ -239,6 +243,7 @@ describe("a personal workspace's sidebar", () => {
     const agents = nav().querySelector('.sidebar__block[data-section="agents"]') as HTMLElement;
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
+    await click(within(dialog).getByRole("button", { name: /Usar um modelo/ }));
     expect(within(dialog).getByRole("region", { name: "Como a Celeste trabalha" })).toBeTruthy();
     const how = within(dialog).getByRole("textbox", { name: "Instruções" }) as HTMLTextAreaElement;
     await act(async () => fireEvent.change(how, { target: { value: "Só lembra, nunca marca." } }));
@@ -259,6 +264,7 @@ describe("a personal workspace's sidebar", () => {
     const agents = nav().querySelector('.sidebar__block[data-section="agents"]') as HTMLElement;
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
+    await click(within(dialog).getByRole("button", { name: /Usar um modelo/ }));
     await click(within(dialog).getByRole("option", { name: /Gaia/ }));
     // Taken off the card, GitHub is one click away again.
     await click(within(dialog).getByRole("button", { name: /GitHub/ }));
@@ -291,6 +297,7 @@ describe("a personal workspace's sidebar", () => {
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     // Step 1, the list: no card and no Create; the import stays at the footer's start.
     let dialog = screen().getByRole("dialog", { name: "Novo agente" });
+    await click(within(dialog).getByRole("button", { name: /Usar um modelo/ }));
     expect(within(dialog).getAllByRole("option")[0]?.textContent).toContain("Do zero");
     expect(within(dialog).queryByRole("textbox", { name: "Nome" })).toBeNull();
     expect(within(dialog).queryByRole("button", { name: /Criar/ })).toBeNull();
@@ -378,7 +385,7 @@ describe("a personal workspace's sidebar", () => {
     const agents = nav().querySelector('.sidebar__block[data-section="agents"]') as HTMLElement;
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
-    await click(within(dialog).getByRole("option", { name: /Do zero/ }));
+    await click(within(dialog).getByRole("button", { name: /Criar do zero/ }));
     const create = within(dialog).getByRole("button", { name: /Criar agente/ }) as HTMLButtonElement;
     expect(create.disabled).toBe(true);
     const what = within(dialog).getByRole("textbox", { name: "O que faz" });
@@ -403,7 +410,7 @@ describe("a personal workspace's sidebar", () => {
     const agents = nav().querySelector('.sidebar__block[data-section="agents"]') as HTMLElement;
     await click([...agents.querySelectorAll(".sidebar__item")].at(-1) as HTMLElement);
     const dialog = screen().getByRole("dialog", { name: "Novo agente" });
-    await click(within(dialog).getByRole("option", { name: /Do zero/ }));
+    await click(within(dialog).getByRole("button", { name: /Criar do zero/ }));
     const nameInput = within(dialog).getByRole("textbox", { name: "Nome" });
     nameInput.focus();
     expect(document.activeElement).toBe(nameInput);

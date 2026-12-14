@@ -6,15 +6,9 @@
 }
 body {
   margin: 0;
-  padding: 16px;
-  background: #f8f9fc;
-  color: #162038;
-}
-@media (prefers-color-scheme: dark) {
-  body {
-    background: #111520;
-    color: #e6ebff;
-  }
+  background: radial-gradient(ellipse at top left, #688bff18, transparent 58%), Canvas;
+  color: CanvasText;
+  padding: 14px 18px;
 }
 .lens-shortcut {
   font-size: 0.91em;
@@ -22,4 +16,246 @@ body {
 }
 .lens-shortcut summary {
   cursor: pointer;
+}
+
+.orbit-lens-panel > .ol-row:first-child > strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 1.08em;
+  letter-spacing: -0.025em;
+}
+.orbit-lens-panel > .ol-row:first-child > strong::before {
+  content: "";
+  width: 32px;
+  height: 32px;
+  background: url("./orbit.png") center / contain no-repeat;
+}
+.orbit-lens-panel[data-quick] .ol-item img {
+  max-height: 118px;
+  margin: auto;
+  border-radius: 6px;
+}
+.orbit-lens-panel[data-quick] :is(.ol-dest, .ol-item) {
+  padding: 6px 10px;
+  margin-block: 8px;
+}
+.orbit-lens-panel[data-quick] .ol-dest strong {
+  font-size: 0.8em;
+  font-weight: 500;
+}
+.orbit-lens-panel[data-quick] .ol-row button {
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 0.85em;
+}
+.orbit-lens-panel[data-quick] .ol-send {
+  background: linear-gradient(108deg, #344dc9, #553ec1);
+  border: 0;
+  border-radius: 14px;
+}
+.orbit-lens-panel[data-quick] textarea {
+  padding: 12px;
+  border-radius: 13px;
+  background: var(--ol-tint);
+}
+.orbit-lens-panel[data-quick] fieldset > p {
+  font-size: 0.8em;
+}
+.orbit-lens-panel[data-quick] .ol-answer {
+  border-inline-start: 3px solid #8295ff;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-lens-panel[data-quick] :is(.ol-answer, .ol-item) {
+    animation: lens-arrive 0.16s ease-out;
+  }
+}
+@keyframes lens-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Point mode keeps the destination and consent text visible. Expand for the complete editor. */
+body:has([data-point]) {
+  margin: 0;
+  padding: 10px 14px;
+}
+.orbit-lens-panel[data-point] > .ol-row:first-child {
+  margin: 0 0 6px;
+}
+.orbit-lens-panel[data-point] > .ol-row:first-child .ol-chip,
+.orbit-lens-panel[data-point] .lens-shortcut:not([data-conflict]) {
+  display: none;
+}
+.orbit-lens-panel[data-point] fieldset {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 42px;
+  align-items: center;
+  gap: 6px;
+}
+.orbit-lens-panel[data-point] fieldset > * {
+  grid-column: 1 / -1;
+}
+.orbit-lens-panel[data-point] fieldset > .ol-dest {
+  grid-column: 2 / -1;
+  background: transparent;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border: none;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+}
+.orbit-lens-panel[data-point] .ol-dest strong {
+  overflow-wrap: anywhere;
+  font-size: 0.76em;
+}
+.orbit-lens-panel[data-point] .ol-dest select {
+  font-size: 0.86em;
+  padding: 4px 8px;
+}
+.orbit-lens-panel[data-point] fieldset > .ol-question {
+  grid-column: 1 / 3;
+  resize: vertical;
+  margin: 0;
+  min-height: 44px;
+  max-height: 132px;
+  line-height: 1.3;
+}
+.orbit-lens-panel[data-point] fieldset > .ol-notice {
+  margin: 0;
+  font-size: 0.74em;
+  order: 2;
+}
+.orbit-lens-panel[data-point] fieldset > .ol-submit {
+  grid-column: 3;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  font-size: 0;
+  padding: 0;
+}
+.orbit-lens-panel[data-point] .ol-submit::before {
+  content: "↑";
+  font-size: 22px;
+  line-height: 1;
+}
+.orbit-lens-panel[data-point] .ol-answer {
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+.orbit-lens-panel[data-point] .ol-answer > strong,
+.orbit-lens-panel[data-point] .ol-answer > p {
+  width: fit-content;
+  max-width: 91%;
+  padding: 9px 13px;
+  border-radius: 18px;
+  display: block;
+  white-space: pre-wrap;
+}
+.orbit-lens-panel[data-point] .ol-answer > strong {
+  margin-inline-start: auto;
+  font-weight: 500;
+  color: white;
+  background: linear-gradient(103deg, #3555cc, #6140bf);
+}
+.orbit-lens-panel[data-point] .ol-answer > p {
+  opacity: 1;
+  background: var(--ol-tint);
+}
+
+.orbit-lens-panel[data-point] > .ol-row button {
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  font-size: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ol-tint);
+  padding: 0;
+}
+.orbit-lens-panel[data-point] > .ol-row button::before {
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 500;
+}
+.orbit-lens-panel .ol-add::before {
+  content: "+";
+}
+.orbit-lens-panel .ol-options::before {
+  content: "···";
+}
+.orbit-lens-panel .ol-close::before {
+  content: "×";
+}
+.orbit-lens-panel[data-point] fieldset > .ol-thumb {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  height: 48px;
+  width: 84px;
+  background: var(--ol-tint);
+}
+.ol-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.ol-thumb svg {
+  width: 12px;
+  height: 12px;
+  box-sizing: content-box;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  padding: 3px;
+  background: Canvas;
+  border-radius: 7px 0 0;
+}
+.orbit-lens-panel[data-point] .ol-dest select {
+  min-height: 30px;
+  margin: 0;
+}
+.orbit-lens-panel[data-point] .ol-dest strong {
+  font-weight: 400;
+  opacity: 0.8;
+}
+.orbit-lens-panel[data-point] .ol-question {
+  font-size: 0.98rem;
+}
+.orbit-lens-panel[data-point] fieldset > .ol-start,
+.orbit-lens-panel[data-point] fieldset > .ol-edit {
+  border-radius: 18px;
+  font-size: 0.82em;
+  min-height: 32px;
+  padding: 6px 10px;
+}
+.orbit-lens-panel[data-point] fieldset > .ol-start {
+  background: var(--ol-tint);
+}
+.orbit-lens-panel[data-point] .ol-answer {
+  margin: 4px 0;
+}
+@media (min-width: 395px) {
+  .orbit-lens-panel[data-point] fieldset:has(.ol-start) > .ol-edit {
+    grid-column: 3;
+    justify-self: end;
+    width: max-content;
+    max-width: 140px;
+  }
+  .orbit-lens-panel[data-point] fieldset > .ol-start {
+    grid-column: 1 / 3;
+    justify-self: start;
+    max-width: calc(100% - 95px);
+  }
 }

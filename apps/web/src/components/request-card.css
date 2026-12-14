@@ -1194,3 +1194,21 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
   flex: 0 1 auto;
   white-space: normal;
 }
+
+/* Only live decisions addressed to this viewer get a highlighted action area. */
+.rq[data-ask-mine][data-ask-id]:not(.rq--muted) .rq__foot.ac-tailrow {
+  background: linear-gradient(100deg, color-mix(in srgb, #799dff 10%, transparent), transparent);
+  border-top-color: color-mix(in srgb, #799dff 24%, var(--line));
+  border-radius: 0 0 16px 4px;
+}
+.rq[data-ask-mine][data-ask-id] .rq__foot .ac-btn {
+  min-height: 36px;
+}
+@media (pointer: coarse) {
+  .rq[data-ask-mine][data-ask-id] .rq__foot .ac-btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rq[data-ask-mine][data-ask-id] .rq__foot .ac-btn:enabled:active {
+    transform: scale(.985);
+  }
+}

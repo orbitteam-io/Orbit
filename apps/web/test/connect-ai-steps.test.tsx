@@ -225,7 +225,7 @@ const drawnAs = (svg: Element | null | undefined, name: keyof typeof icons) =>
   svg?.querySelector("path")?.getAttribute("d") === icons[name].find(([tag]) => tag === "path")?.[1].d;
 /** A stylesheet's text, its comments left out. */
 const stylesheet = async (path: string) =>
-  (await Bun.file(new URL(path, import.meta.url).pathname).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+  (await Bun.file(new URL(path, import.meta.url)).text()).replace(/\/\*[\s\S]*?\*\//g, "");
 /** The body of the first rule whose selector is `selector`, at any indent (inside a media query too). */
 const ruleOf = (css: string, selector: string) =>
   css.split(new RegExp(`\\n *${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`))[1]?.split("}")[0] ?? "";
@@ -2390,7 +2390,7 @@ describe("All agents: one plan for the team, a login per agent", () => {
     const panel = within(dialog).getByRole("region", { name: "Seu plano do ChatGPT" });
     expect(panel.textContent).toContain("Você já tem walt@acme.com aqui. Entre de novo nela, ou use outra conta.");
     expect(within(panel).queryByRole("button", { name: "Entrar com ChatGPT" })).toBeNull();
-    const again = within(panel).getByRole("button", { name: "Entrar de novo" });
+    const again = within(panel).getByRole("button", { name: "Reconectar" });
     expect(again.className).toContain("primary");
     await click(again);
     await withPopup(() => click(within(panel).getByRole("button", { name: "Entrar com ChatGPT" })));

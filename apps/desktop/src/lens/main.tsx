@@ -7,7 +7,7 @@ import { pickFrame } from "./capture";
 import "./native.css";
 
 type Scope = { server: string; org: string; account: string; workspace: string };
-type Context = { selected: Scope | null; shortcut: string; conflict: boolean };
+type Context = { selected: Scope | null; shortcut: string; conflict: boolean; direct: boolean };
 const locale = navigator.language;
 const pt = locale.startsWith("pt");
 const close = () => void invoke("lens_close");
@@ -56,6 +56,25 @@ function NativeLens() {
       clearInterval(timer);
     };
   }, []);
+  useEffect(() => {
+    if (!context?.direct || !context.selected) return;
+    const root = document.getElementById("lens");
+    if (!root) return;
+    let last = 0;
+    const observer = new ResizeObserver(() => {
+      const point = root.querySelector("[data-point]");
+      const height = point
+        ? Math.max(176, Math.min(660, Math.ceil(document.body.getBoundingClientRect().height) + 2))
+        : 580;
+      if (height === last) return;
+      last = height;
+      void invoke("lens_fit", { height }).catch(() => {
+        last = 0;
+      });
+    });
+    observer.observe(root);
+    return () => observer.disconnect();
+  }, [context]);
   const current = context?.selected;
   if (!context) return null;
   const t = (en: string, br: string) => (pt ? br : en);
@@ -68,7 +87,8 @@ function NativeLens() {
         origin: current
           ? [current.workspace, current.account, current.server].join(" · ")
           : t("Open an Orbit workspace to ask an Orbi.", "Abra um workspace do Orbit para perguntar ao Orbi."),
-        capture: pickFrame,
+        capture: typeof navigator.mediaDevices?.getDisplayMedia === "function" ? pickFrame : undefined,
+        selectRegion: current && context.direct ? () => invoke<string | null>("lens_region") : undefined,
         async request(signal, body) {
           if (!current || signal.aborted) throw new Error();
           const { server, org, account } = current;
@@ -85,7 +105,7 @@ function NativeLens() {
         },
       }}
     >
-      <details className="lens-shortcut" open={conflict || undefined}>
+      <details className="lens-shortcut" data-conflict={conflict || undefined} open={conflict || undefined}>
         <summary>
           {t("Global shortcut", "Atalho global")} · {shortcut || t("Off", "Desativado")}
         </summary>
@@ -108,7 +128,13 @@ function NativeLens() {
           }}
         >
           <option value="">{t("Off", "Desativado")}</option>
-          {["Alt+Shift+L", "Alt+Shift+O", "Control+Shift+Space", "Control+Alt+L"].map((key) => (
+          {[
+            "Alt+Shift+L",
+            "Alt+Shift+O",
+            "Control+Shift+Space",
+            "Control+Alt+L",
+            ...(navigator.platform.startsWith("Mac") ? ["Alt+Space"] : []),
+          ].map((key) => (
             <option key={key}>{key}</option>
           ))}
         </select>
@@ -121,7 +147,7 @@ function NativeLens() {
           </p>
         )}
       </details>
-      {!navigator.mediaDevices?.getDisplayMedia && (
+      {!context.direct && !navigator.mediaDevices?.getDisplayMedia && (
         <p role="status">
           {t(
             "This webview has no screen picker. You can crop a local image or review text.",

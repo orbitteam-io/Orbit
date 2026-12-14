@@ -192,22 +192,6 @@
   margin-top: 0;
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .wiz__body {
-    animation: wiz-fade 0.4s ease-out both;
-  }
-}
-@keyframes wiz-fade {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
 /*
  * The tour's own backdrop (WelcomeWizard's `scrimClassName`), never another dialog's: the page blurred under the sky's
  * tone, and a quiet pixel dither of the sky over it, rising from the bottom as the sky's horizon does (2px pixels,
@@ -256,4 +240,161 @@
   .ac-dialog__scrim.wiz-scrim[data-state="open"] {
     animation: ac-fade-in 0.48s var(--out);
   }
+}
+
+.wiz .wiz__acts {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  width: 100%;
+}
+.wiz .wiz__acts > .ac-btn--ghost:first-child {
+  margin-inline-end: auto;
+}
+@media (max-width: 520px) {
+  .wiz .wiz__foot {
+    padding: 12px 16px 16px;
+  }
+  .wiz .wiz__acts > .ac-btn--ghost:first-child {
+    flex: 1 0 100%;
+    min-height: 40px;
+  }
+  .wiz .wiz__acts > .ac-btn--primary {
+    flex: 1;
+    min-width: 0;
+    min-height: 44px;
+  }
+}
+
+.wiz__panel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wiz__dots i {
+    transition:
+      width 0.24s var(--out),
+      background-color 0.18s;
+  }
+  .wiz__panel,
+  .wiz__art {
+    --wiz-distance: 12px;
+    animation: wiz-turn 0.26s var(--out);
+  }
+  .wiz__panel[data-direction="back"],
+  .wiz__art[data-direction="back"] {
+    --wiz-distance: -12px;
+  }
+  .wiz__art {
+    animation-name: wiz-reveal;
+  }
+  .wiz-board li {
+    animation: wiz-reveal 0.25s ease-out backwards;
+  }
+  .wiz-board li:nth-child(2) {
+    animation-delay: 50ms;
+  }
+  .wiz-board li:nth-child(3) {
+    animation-delay: 95ms;
+  }
+  .wiz-board li[data-done] .wiz-board__mark {
+    animation: wiz-check 0.28s ease-out;
+  }
+}
+@keyframes wiz-turn {
+  from {
+    opacity: 0.4;
+    translate: var(--wiz-distance) 0;
+  }
+}
+@keyframes wiz-reveal {
+  from {
+    opacity: 0.48;
+  }
+}
+@keyframes wiz-check {
+  from {
+    scale: 0.7;
+  }
+  65% {
+    scale: 1.1;
+  }
+}
+
+.kg-delivery {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-align: start;
+  color: var(--ink);
+  font: inherit;
+  border: 1px solid var(--orb-hair);
+  background: linear-gradient(115deg, var(--orb-select), transparent);
+  padding: 12px 14px;
+  cursor: pointer;
+  width: 100%;
+  border-radius: 16px;
+  margin-top: 9px;
+}
+.kg-delivery [role="status"] {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.kg-delivery strong {
+  font-weight: 600;
+  font-size: 15px;
+}
+.kg-delivery [role="status"] > span {
+  font-size: 13px;
+  color: var(--orb-key);
+}
+.kg-delivery[data-state="ask"],
+.wiz-board__delivery[data-state="ask"] {
+  box-shadow: inset 3px 0 var(--orb-key);
+}
+.kg-delivery:hover {
+  border-color: var(--orb-key);
+}
+.kg-delivery:focus-visible {
+  outline: 2px solid var(--orb-key);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kg-delivery {
+    animation: wiz-turn 0.25s var(--out);
+    transition:
+      border-color 0.16s,
+      scale 0.16s;
+  }
+  .kg-delivery:active {
+    scale: 0.988;
+  }
+  .kg-delivery > .ac-icon {
+    transition: translate 0.18s;
+  }
+  .kg-delivery:is(:hover, :focus-visible) > .ac-icon {
+    translate: 3px 0;
+  }
+  .kg-delivery[data-state="done"] strong,
+  .wiz-board__delivery:is([data-state="done"], [data-state="replied"]) .wiz-board__face {
+    animation: wiz-check 0.32s ease-out;
+  }
+}
+
+.kg-delivery [role="status"] > .kg-summary {
+  color: var(--ink);
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin-block: 2px;
+}
+.kg-delivery[data-state="check"] {
+  border-inline-start: 3px solid var(--muted);
 }

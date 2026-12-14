@@ -320,6 +320,8 @@ function NewAgentFlow({ channelId = null }: { channelId?: string | null }) {
   const [role, setRole] = useState<RoleId | null>(was ? was.role : null);
   // A personal workspace's starting point (one of its template agents), on top of "custom" (ADR 0159 §3).
   const [starter, setStarter] = useState<PersonalStarter["id"] | null>(was?.starter ?? null);
+  const [browseRoles, setBrowseRoles] = useState(Boolean(starter || (role && role !== "custom")));
+  const isPt = i18n.language.startsWith("pt");
   const [roleText, setRoleText] = useState(was?.roleText ?? "");
   const [name, setName] = useState(was?.name ?? "");
   const [handle, setHandle] = useState(was?.handle ?? "");
@@ -811,7 +813,7 @@ function NewAgentFlow({ channelId = null }: { channelId?: string | null }) {
       if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
         if (tag === "TEXTAREA" && !(e.metaKey || e.ctrlKey)) return;
         // Buttons and links act on their own (Continuar too); so do radios, checkboxes and pickers.
-        if (tag === "BUTTON" || tag === "A") return;
+        if (tag === "BUTTON" || tag === "A" || tag === "SUMMARY") return;
         if (tag === "INPUT" && (target as HTMLInputElement).type === "search") return;
         if (target?.getAttribute("role") && tag !== "INPUT" && tag !== "TEXTAREA") return;
         e.preventDefault();
@@ -831,6 +833,7 @@ function NewAgentFlow({ channelId = null }: { channelId?: string | null }) {
   /* ---------- Changes that also move the preview ---------- */
 
   const pickRole = (id: RoleId) => {
+    setBrowseRoles(id !== "custom");
     // The role it already has: filling it in again would drop what was typed.
     if (id === role && !starter) return;
     setStarter(null);
@@ -1043,96 +1046,112 @@ function NewAgentFlow({ channelId = null }: { channelId?: string | null }) {
                 </Card>
               )}
             </div>
-            {personal && (
-              // One person's agents (ADR 0159 §3): the right hand's personal ones, not a company's roles.
-              <section className="newag__section" aria-labelledby="ag-roles-personal">
-                <div className="newag__sect">
-                  <h2 id="ag-roles-personal">
-                    <Icon name="person" />
-                    {t("newAgent.roleGroups.personal")}
-                  </h2>
-                </div>
-                <div className="newag__roles">
-                  {PERSONAL_STARTERS.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      className="newag__role"
-                      aria-pressed={starter === s.id}
-                      onClick={() => pickStarter(s)}
-                    >
-                      <span className="newag__check" aria-hidden="true">
-                        <Icon name="check" size={14} />
-                      </span>
-                      {/* Its name on top and what it does under it, as an agent shows everywhere: a role in a
-                          sentence ("Agenda e lembretes") is too long for the cards' big title. */}
-                      {roleHead(
-                        <AgentAvatar name={s.name} appearance={s.look} size="lg" className="newag__role-agent" />,
-                        s.name,
-                        t(`teamTemplates.agents.${s.id}.role`),
-                      )}
-                      <span className="newag__role-desc">{t(`teamTemplates.agents.${s.id}.line`)}</span>
-                    </button>
+            <details className="orb-starters" open={browseRoles} onToggle={(e) => setBrowseRoles(e.currentTarget.open)}>
+              <summary>
+                <span aria-hidden="true" className="orb-starters__faces">
+                  {["Argo", "Nova", "Vega"].map((name) => (
+                    <AgentAvatar key={name} name={name} size="sm" />
                   ))}
-                </div>
-              </section>
-            )}
-            {(personal ? [] : ROLE_GROUPS).map((group) => (
-              <section key={group.id} className="newag__section" aria-labelledby={`ag-roles-${group.id}`}>
-                <div className="newag__sect">
-                  <h2 id={`ag-roles-${group.id}`}>
-                    <Icon name={GROUP_ICON[group.id]} />
-                    {t(`newAgent.roleGroups.${group.id}`)}
-                  </h2>
-                </div>
-                <div className="newag__roles">
-                  {group.roles.map((id) => {
-                    const preset = ROLE_PRESETS[id];
-                    const kit = managesAgents
-                      ? connectedList.filter((i) => i.def && (preset.levels[i.def.id] ?? "none") !== "none")
-                      : [];
-                    const room = presetChannels(id, myChannels)
-                      .map((cid) => myChannels.find((c) => c.id === cid)?.name)
-                      .filter(Boolean)[0];
-                    return (
+                </span>
+                <span>
+                  {isPt ? "Usar um modelo" : "Use a template"}
+                  <small>
+                    {isPt ? "Escolha uma função e personalize o agente." : "Pick a role and customize the agent."}
+                  </small>
+                </span>
+                <Icon name="chevronDown" size={16} />
+              </summary>
+              {personal && (
+                // One person's agents (ADR 0159 §3): the right hand's personal ones, not a company's roles.
+                <section className="newag__section" aria-labelledby="ag-roles-personal">
+                  <div className="newag__sect">
+                    <h2 id="ag-roles-personal">
+                      <Icon name="person" />
+                      {t("newAgent.roleGroups.personal")}
+                    </h2>
+                  </div>
+                  <div className="newag__roles">
+                    {PERSONAL_STARTERS.map((s) => (
                       <button
-                        key={id}
+                        key={s.id}
                         type="button"
                         className="newag__role"
-                        aria-pressed={role === id}
-                        onClick={() => pickRole(id)}
+                        aria-pressed={starter === s.id}
+                        onClick={() => pickStarter(s)}
                       >
                         <span className="newag__check" aria-hidden="true">
                           <Icon name="check" size={14} />
                         </span>
+                        {/* Its name on top and what it does under it, as an agent shows everywhere: a role in a
+                          sentence ("Agenda e lembretes") is too long for the cards' big title. */}
                         {roleHead(
-                          <AgentAvatar
-                            name={t(`newAgent.roles.${id}.agent`)}
-                            appearance={preset.look}
-                            size="lg"
-                            className="newag__role-agent"
-                          />,
-                          t(`newAgent.roles.${id}.name`),
-                          t("newAgent.startsAs", { name: t(`newAgent.roles.${id}.agent`) }),
+                          <AgentAvatar name={s.name} appearance={s.look} size="lg" className="newag__role-agent" />,
+                          s.name,
+                          t(`teamTemplates.agents.${s.id}.role`),
                         )}
-                        <span className="newag__role-desc">{t(`newAgent.roles.${id}.desc`)}</span>
-                        {(kit.length > 0 || room) && (
-                          <span className="newag__chips">
-                            {kit.slice(0, 3).map((i) => (
-                              <span key={i.id} className="ac-chip">
-                                <ConnectorIcon def={i.def} image={i.image} label={itemName(t, i)} />
-                                {itemName(t, i)}
-                              </span>
-                            ))}
-                            {room && chip("channel", room)}
-                          </span>
-                        )}
+                        <span className="newag__role-desc">{t(`teamTemplates.agents.${s.id}.line`)}</span>
                       </button>
-                    );
-                  })}
-                </div>
-              </section>
-            ))}
+                    ))}
+                  </div>
+                </section>
+              )}
+              {(personal ? [] : ROLE_GROUPS).map((group) => (
+                <section key={group.id} className="newag__section" aria-labelledby={`ag-roles-${group.id}`}>
+                  <div className="newag__sect">
+                    <h2 id={`ag-roles-${group.id}`}>
+                      <Icon name={GROUP_ICON[group.id]} />
+                      {t(`newAgent.roleGroups.${group.id}`)}
+                    </h2>
+                  </div>
+                  <div className="newag__roles">
+                    {group.roles.map((id) => {
+                      const preset = ROLE_PRESETS[id];
+                      const kit = managesAgents
+                        ? connectedList.filter((i) => i.def && (preset.levels[i.def.id] ?? "none") !== "none")
+                        : [];
+                      const room = presetChannels(id, myChannels)
+                        .map((cid) => myChannels.find((c) => c.id === cid)?.name)
+                        .filter(Boolean)[0];
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          className="newag__role"
+                          aria-pressed={role === id}
+                          onClick={() => pickRole(id)}
+                        >
+                          <span className="newag__check" aria-hidden="true">
+                            <Icon name="check" size={14} />
+                          </span>
+                          {roleHead(
+                            <AgentAvatar
+                              name={t(`newAgent.roles.${id}.agent`)}
+                              appearance={preset.look}
+                              size="lg"
+                              className="newag__role-agent"
+                            />,
+                            t(`newAgent.roles.${id}.name`),
+                            t("newAgent.startsAs", { name: t(`newAgent.roles.${id}.agent`) }),
+                          )}
+                          <span className="newag__role-desc">{t(`newAgent.roles.${id}.desc`)}</span>
+                          {(kit.length > 0 || room) && (
+                            <span className="newag__chips">
+                              {kit.slice(0, 3).map((i) => (
+                                <span key={i.id} className="ac-chip">
+                                  <ConnectorIcon def={i.def} image={i.image} label={itemName(t, i)} />
+                                  {itemName(t, i)}
+                                </span>
+                              ))}
+                              {room && chip("channel", room)}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </section>
+              ))}
+            </details>
           </div>
           {errorLine(errorOf("role"))}
         </>
@@ -1777,7 +1796,7 @@ function NewAgentFlow({ channelId = null }: { channelId?: string | null }) {
   return (
     <div className="onb newag" ref={root}>
       <NewAgentRail index={index} reached={reached} total={total} onGo={goTo} done={false} skipped={skipped} />
-      <div className="newag__work">
+      <div className="newag__work" data-start={(step === "role" && !showPreview && !importing) || undefined}>
         <main className="newag__main">
           <Locked when={create.isPending}>
             <div className="newag__content" key={step}>

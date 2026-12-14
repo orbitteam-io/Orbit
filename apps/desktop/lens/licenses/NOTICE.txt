@@ -1,0 +1,17 @@
+Orbit Lens preview
+This build uses unmodified, dynamically loaded Qt 6, PySide6 and Shiboken from
+The Qt Company Ltd and contributors, distributed under GNU LGPL version 3.
+The accompanying LGPL and GPL texts describe your rights. You may replace the
+shared libraries with compatible versions and debug modifications to them.
+Qt source and notices
+https://download.qt.io/archive/qt/6.11/6.11.1/
+https://code.qt.io/cgit/pyside/pyside-setup.git/?h=v6.11.1
+https://doc.qt.io/qt-6/licenses-used-in-qt.html
+
+Python is distributed by the Python Software Foundation.
+https://docs.python.org/3.13/license.html
+PyInstaller bootloader license and exception
+https://pyinstaller.org/en/stable/license.html
+Linux builds also use python-xlib and dbus-next.
+https://github.com/python-xlib/python-xlib
+https://github.com/altdesktop/python-dbus-next

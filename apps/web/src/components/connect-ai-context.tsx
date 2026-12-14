@@ -80,7 +80,8 @@ export type AnswerState = "pending" | "answering" | "still_missing";
 export interface ConnectAi {
   open(request: ConnectAiRequest): void;
   /** Open the existing device chooser without starting a provider sign-in. */
-  pairComputer?(): void;
+  pairComputer?(local?: boolean): void;
+  authorized?: { id: string; name?: string; orgId: string };
   /** "Responder agora" (`from`: the no-AI card or the person's message). */
   answer(from: string): Promise<void>;
   answered: Record<string, AnswerState>;
@@ -159,10 +160,17 @@ export function ConnectAiProvider({
     [api, org.id, toast, t],
   );
   // A computer connected from a plan's panel, over this dialog: once it pairs, the panel signs the plan in there.
-  const [pairing, setPairing] = useState(false);
+  const [pairing, setPairing] = useState<ConnectStart | null>(null);
+  const [authorized, setAuthorized] = useState<ConnectAi["authorized"]>();
   const value = useMemo(
-    () => ({ open, answer, answered, pairComputer: () => setPairing(true) }),
-    [open, answer, answered],
+    () => ({
+      open,
+      answer,
+      answered,
+      authorized: authorized?.orgId === org.id ? authorized : undefined,
+      pairComputer: (local = false) => setPairing(local ? LOCAL_START : PAIR_START),
+    }),
+    [open, answer, answered, authorized, org.id],
   );
   return (
     <ConnectAiContext.Provider value={value}>
@@ -179,13 +187,28 @@ export function ConnectAiProvider({
               if (request.from) void answer(request.from);
               request.onConnected?.(choice);
             }}
-            onPairComputer={() => setPairing(true)}
+            onPairComputer={() => setPairing(PAIR_START)}
           />
         )}
-        {pairing && <LazyConnectDialog start={PAIR_START} pageLinks={!settingUp} onClose={() => setPairing(false)} />}
+        {pairing && (
+          <LazyConnectDialog
+            start={pairing}
+            pageLinks={!settingUp}
+            onClose={() => setPairing(null)}
+            onAuthorized={
+              settingUp && !request && pairing === LOCAL_START
+                ? (id, name) => {
+                    setAuthorized({ orgId: org.id, id, name });
+                    setPairing(null);
+                  }
+                : undefined
+            }
+          />
+        )}
       </Suspense>
     </ConnectAiContext.Provider>
   );
 }
 
+const LOCAL_START: ConnectStart = { step: "this", allowChooser: true };
 const PAIR_START: ConnectStart = { step: "choose" };

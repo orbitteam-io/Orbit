@@ -419,3 +419,120 @@
 html[data-desktop] .shell .newag {
   --onb-h: calc(100dvh - var(--titlebar-h));
 }
+
+/* Give the setup decision the whole stage until there is something to preview. */
+.newag .newag__work[data-start] {
+  grid-template-columns: minmax(0, 660px);
+  justify-content: center;
+}
+.orb-starters {
+  margin-top: 14px;
+  min-width: 0;
+}
+.orb-starters summary {
+  list-style: none;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 18px;
+  cursor: pointer;
+  min-height: 52px;
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+  border: 1px solid var(--orb-hair);
+  border-radius: 18px;
+}
+.orb-starters summary::-webkit-details-marker {
+  display: none;
+}
+.orb-starters summary small {
+  display: block;
+  color: var(--ink-muted);
+  font-size: 14px;
+  font-weight: 450;
+  letter-spacing: normal;
+  margin-top: 3px;
+}
+.orb-starters summary > .ac-icon {
+  flex: none;
+  margin-inline-start: auto;
+}
+.orb-starters[open] summary > .ac-icon {
+  rotate: 180deg;
+}
+.orb-starters__faces {
+  display: flex;
+  align-items: center;
+  flex: none;
+  padding-inline-start: 6px;
+}
+.orb-starters__faces > * {
+  margin-inline-start: -6px;
+}
+@media (forced-colors: none) {
+  .onb.newag:not(.newag--done) {
+    background: radial-gradient(85% 85% at 73% -6%, var(--orb-select), transparent), var(--orb-quiet);
+  }
+  .newag .newag__rail {
+    background: linear-gradient(157deg, var(--orb-select), transparent 50%), var(--orb-surface);
+    border-color: var(--orb-hair);
+  }
+  .newag .newag__role:not([aria-pressed="true"]),
+  .orb-starters summary,
+  .newag .newag__card {
+    background:
+      linear-gradient(142deg, color-mix(in srgb, var(--orb-accent) 7%, transparent), transparent), var(--orb-surface);
+    box-shadow:
+      inset 0 0 0 1px var(--orb-hair),
+      var(--orb-shine);
+  }
+  .orb-starters summary {
+    border-color: transparent;
+  }
+  .newag .newag__role[aria-pressed="true"],
+  .orb-starters[open] summary {
+    background: linear-gradient(110deg, var(--orb-select), transparent), var(--orb-surface);
+    box-shadow: inset 0 0 0 2px var(--orb-key);
+  }
+  .newag .newag__foot {
+    background: var(--orb-surface);
+    box-shadow:
+      var(--orb-lift),
+      inset 0 0 0 1px var(--orb-hair);
+  }
+  .newag .onb__eyebrow,
+  .newag .newag__blank-icon {
+    color: var(--orb-key);
+  }
+  .newag .newag__role:focus-visible,
+  .orb-starters summary:focus-visible {
+    outline: 2px solid var(--orb-key);
+    outline-offset: 3px;
+  }
+}
+@media (hover: hover) and (forced-colors: none) {
+  .newag .newag__role:not([aria-pressed="true"]):hover,
+  .orb-starters:not([open]) summary:hover {
+    box-shadow:
+      inset 0 0 0 1px var(--orb-key),
+      var(--orb-lift);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orb-starters summary > .ac-icon {
+    transition: rotate var(--orb-motion);
+  }
+  .orb-starters summary {
+    transition: box-shadow var(--orb-motion);
+  }
+}
+@media (max-width: 480px) {
+  .orb-starters summary {
+    padding: 14px;
+    gap: 10px;
+  }
+  .orb-starters__faces > :not(:first-child) {
+    display: none;
+  }
+}

@@ -316,3 +316,127 @@ test("local range comparison checks dimensions, preserves original addresses and
   expect(p.ui.queryByRole("table")).toBeNull();
   expect(p.posts).toEqual([]);
 });
+
+test("Native drag goes straight to a focused question. Only explicit Enter sends reviewed pixels", async () => {
+  const posts: string[] = [];
+  let selections = 0;
+  const ui = render(
+    <LensPanel
+      locale="en"
+      connection={{
+        origin: "Research",
+        async selectRegion() {
+          selections++;
+          return "iVBORw0KGgoAAA";
+        },
+        async request(_, post) {
+          if (post) {
+            posts.push(post);
+            return { answer: "Thursday" };
+          }
+          return {
+            account: "test",
+            org: "org",
+            links: [],
+            agents: [{ name: "Kepler", target: "k", model: "vision", provider: "fake" }],
+          };
+        },
+      }}
+    />,
+  );
+  await waitFor(() => expect(ui.getByText("Send to Kepler")).toBeTruthy());
+  expect(selections).toBe(1);
+  const question = ui.getByLabelText("What would you like to check?");
+  expect(document.activeElement === question).toBe(true);
+  expect(ui.getByAltText("Final preview A").getAttribute("src")).toBe("data:image/png;base64,iVBORw0KGgoAAA");
+  fireEvent.change(question, { target: { value: "When?" } });
+  fireEvent.keyDown(question, { key: "Enter", shiftKey: true });
+  expect(posts.length).toBe(0);
+  fireEvent.keyDown(question, { key: "Enter" });
+  await waitFor(() => expect(ui.getByText("Thursday")).toBeTruthy());
+  expect(posts.map((p) => JSON.parse(p).items)).toEqual([[{ kind: "crop", data: "iVBORw0KGgoAAA" }]]);
+  fireEvent.click(ui.getByText("+ Select area"));
+  await waitFor(() => expect(ui.getByAltText("Final preview B")).toBeTruthy());
+  expect(ui.queryByText("Thursday")).toBeNull();
+  expect(posts.length).toBe(1);
+});
+
+test("Cancelling a fresh native selection closes without loading the workspace", async () => {
+  let calls = 0,
+    closed = false;
+  render(
+    <LensPanel
+      locale="pt-BR"
+      onClose={() => {
+        closed = true;
+      }}
+      connection={{
+        origin: "lab",
+        async selectRegion() {
+          return null;
+        },
+        async request() {
+          calls++;
+        },
+      }}
+    />,
+  );
+  await waitFor(() => expect(closed).toBe(true));
+  expect(calls).toBe(0);
+});
+
+test("Lens opens a draft, forwards only edited text on confirmation, and scopes progress and stop to the same job", async () => {
+  const calls: Record<string, unknown>[] = [];
+  const ui = render(
+    <LensPanel
+      locale="en"
+      connection={{
+        origin: "Test",
+        async selectRegion() {
+          return "iVBORw0KGgoPixels";
+        },
+        async request(_, body) {
+          if (!body)
+            return {
+              org: "Demo",
+              account: "owner",
+              work: true,
+              links: [],
+              agents: [{ target: "agent", name: "Luna", model: "vision", provider: "test" }],
+            };
+          const input = JSON.parse(body);
+          calls.push(input);
+          if (input.mode === "delegate") return { status: "sent" };
+          if (input.mode === "progress") return { status: "running", runId: "run-1" };
+          if (input.mode === "stop") return { status: "canceled", runId: "run-1" };
+          return { answer: "Source details" };
+        },
+      }}
+    />,
+  );
+  await waitFor(() => expect(ui.getByText("Send to Luna")).toBeTruthy());
+  const box = ui.getByLabelText("What would you like to check?");
+  fireEvent.change(box, { target: { value: "Check the timeline" } });
+  fireEvent.keyDown(box, { key: "Enter" });
+  await waitFor(() => expect(ui.getByText("Start a task with Luna")).toBeTruthy());
+  fireEvent.click(ui.getByText("Start a task with Luna"));
+  expect(calls).toHaveLength(1);
+  fireEvent.change(ui.getByLabelText("Context to share"), { target: { value: "Reviewed dates only" } });
+  fireEvent.click(ui.getByText("Start task"));
+  await waitFor(() => expect(ui.getByText("Stop task")).toBeTruthy(), { timeout: 2500 });
+  fireEvent.click(ui.getByText("Stop task"));
+  await waitFor(() => expect(ui.getByText("Stopped")).toBeTruthy());
+  const requestId = calls[1]?.requestId;
+  expect(requestId).toBeTruthy();
+  expect(calls.slice(1)).toEqual([
+    {
+      mode: "delegate",
+      target: "agent",
+      requestId,
+      instruction: "Check the timeline",
+      evidence: "Reviewed dates only",
+    },
+    { mode: "progress", target: "agent", requestId },
+    { mode: "stop", target: "agent", requestId, runId: "run-1" },
+  ]);
+});

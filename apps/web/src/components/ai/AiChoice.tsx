@@ -504,6 +504,9 @@ export function AiChoiceFields({
           )}
         </div>
       )}
+      {showEffort && !autoModel && (!levels.includes("xhigh") || !levels.includes("max")) && (
+        <small className="ox-effort">{t("brain.effortSupport")}</small>
+      )}
     </div>
   );
 }

@@ -260,6 +260,9 @@
     "addNewLink": "Maak er een",
     "companyFlow": "Server van je bedrijf",
     "welcome": {
+      "opening": "Aanmeldscherm openen…",
+      "openFailed": "Het aanmeldscherm kon niet worden geopend. Controleer je verbinding of kies een andere methode.",
+      "openSlow": "Het openen duurt even. Na deze poging kun je een andere methode kiezen.",
       "title": "Welkom bij Orbit",
       "lead": "Je team van AI-agents, dat met je samenwerkt in de chat.",
       "google": "Doorgaan met Google",

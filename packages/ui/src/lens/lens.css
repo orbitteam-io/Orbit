@@ -200,3 +200,66 @@
   padding: 2px 5px;
   border-radius: 6px;
 }
+
+.orbit-lens-panel button.ol-prepare {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  text-align: start;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-block: 6px;
+  border-radius: 14px;
+  background: linear-gradient(115deg, var(--ol-tint), transparent);
+  transition:
+    border-color 0.18s,
+    background-color 0.18s;
+}
+.orbit-lens-panel button.ol-prepare small {
+  display: block;
+  margin-top: 2px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+.orbit-lens-panel button.ol-prepare:is(:hover, :focus-visible) {
+  border-color: currentColor;
+  background-color: var(--ol-tint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbit-lens-panel .ol-work {
+    animation: ol-work-enter 0.2s ease-out;
+  }
+  @keyframes ol-work-enter {
+    from {
+      opacity: 0.35;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+.orbit-lens-panel .ol-work {
+  border: 1px solid var(--ol-line);
+  background: var(--ol-tint);
+  padding: 12px;
+  border-radius: 16px;
+  margin: 10px 0;
+}
+.orbit-lens-panel .ol-work label {
+  display: block;
+  margin: 8px 0;
+}
+.orbit-lens-panel .ol-work .ol-task-answer {
+  white-space: pre-wrap;
+  user-select: text;
+}
+.orbit-lens-panel .ol-voice svg {
+  vertical-align: middle;
+  margin-inline-end: 5px;
+}
+.orbit-lens-panel .ol-voice button[aria-pressed="true"] {
+  border-color: #d65667;
+}

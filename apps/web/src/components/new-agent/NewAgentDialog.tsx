@@ -283,7 +283,10 @@ export function NewAgentDialog({
   });
   const [lookOpen, setLookOpen] = useState(false);
   // Narrow: the list, then the card (back keeps the pick and every card's edits). Back from a provider's page, the card.
-  const steps = useMediaQuery(NEW_AGENT_STEPS_QUERY);
+  const narrow = useMediaQuery(NEW_AGENT_STEPS_QUERY);
+  const pt = i18n.language.startsWith("pt");
+  const [mode, setMode] = useState<"choose" | "blank" | "templates">(review || back ? "templates" : "choose");
+  const steps = narrow || mode === "blank";
   const [step, setStep] = useState<"list" | "card">(back || review ? "card" : "list");
   const onCard = !steps || step === "card";
   const onList = !steps || step === "list";
@@ -515,7 +518,8 @@ export function NewAgentDialog({
 
   const instructionsLimit = useTextLimit(FIELD_LIMITS.instructions);
   const tooLong = overLimit(draft.instructions, instructionsLimit);
-  const ready = name !== "" && handle !== "" && (sel !== "zero" || draft.what.trim() !== "") && !tooLong;
+  const ready =
+    !brain.checking && name !== "" && handle !== "" && (sel !== "zero" || draft.what.trim() !== "") && !tooLong;
   const react = () => playAgentReaction(REACTION, "up");
   const hopFrom = useRef<DOMRect | null>(null);
   // While words are typed into its bubble it looks at them.
@@ -571,10 +575,14 @@ export function NewAgentDialog({
   // From scratch, the words come first (on a narrow screen, once its card is shown).
   // biome-ignore lint/correctness/useExhaustiveDependencies: only when entering or selecting the card, not while editing
   useEffect(() => {
+    if (mode === "blank" && !drafts.zero?.name) {
+      nameInput.current?.focus();
+      return;
+    }
     if (sel === "zero" && !drafts.zero?.what && document.activeElement !== nameInput.current) {
       whatInput.current?.focus();
     }
-  }, [sel, step]);
+  }, [sel, step, mode]);
 
   const setLook = (patch: LookPatch) => {
     update({ look: { ...draft.look, ...patch } });
@@ -610,7 +618,7 @@ export function NewAgentDialog({
   };
 
   const submit = async () => {
-    if (!ready || busy) {
+    if (!ready || busy || mode === "choose") {
       if (!name) nameInput.current?.focus();
       return;
     }
@@ -726,7 +734,7 @@ export function NewAgentDialog({
       list.current?.querySelector<HTMLElement>(`[data-pick="${next}"]`)?.focus();
     } else if (e.key === "Enter" && !e.shiftKey && !target.matches("button")) {
       // In its instructions Enter is a new line; ⌘ or Ctrl with it still creates.
-      if (target === howInput.current && !e.metaKey && !e.ctrlKey) return;
+      if ((target === howInput.current || target === whatInput.current) && !e.metaKey && !e.ctrlKey) return;
       e.preventDefault();
       if (!onCard) setStep("card");
       else if (target === whatInput.current && !name) nameInput.current?.focus();
@@ -914,6 +922,67 @@ export function NewAgentDialog({
         ? t("newAgentCard.create", { name })
         : t("newAgentCard.createBlank");
 
+  if (mode === "choose")
+    return (
+      <Dialog
+        open
+        onOpenChange={(open) => !open && onClose()}
+        title={t("newAgentCard.title")}
+        closeLabel={t("common.close")}
+        width={604}
+      >
+        <DialogBody>
+          <div className="ox-entry">
+            <button
+              type="button"
+              onClick={() => {
+                choose("zero");
+                setStep("card");
+                setMode("blank");
+              }}
+            >
+              <span className="ox-entry-icon">
+                <Icon name="plus" size={20} />
+              </span>
+              <i aria-hidden="true">
+                <b />
+              </i>
+              <strong>{pt ? "Criar do zero" : "Start from scratch"}</strong>
+              <span>
+                {pt ? "Dê um nome e descreva a função do seu agente." : "Name your agent and describe its job."}
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("templates");
+                setStep("list");
+              }}
+            >
+              <span className="ox-entry-icon">
+                <Icon name="grid" size={20} />
+              </span>
+              <i aria-hidden="true">
+                <b />
+              </i>
+              <strong>{pt ? "Usar um modelo" : "Use a template"}</strong>
+              <span>
+                {pt ? "Escolha uma função pronta e ajuste as instruções." : "Pick a role and tailor its instructions."}
+              </span>
+            </button>
+          </div>
+          <button type="button" className="ac-link ox-import" onClick={() => setImporting(true)}>
+            <Icon name="download" size={16} />
+            {t("newAgentCard.import")}
+          </button>
+          {importing && (
+            <Suspense fallback={null}>
+              <ImportAgentsDialog orgId={org.id} standalone onClose={() => setImporting(false)} />
+            </Suspense>
+          )}
+        </DialogBody>
+      </Dialog>
+    );
   return (
     <Dialog
       open
@@ -933,7 +1002,7 @@ export function NewAgentDialog({
             : t("newAgentCard.lead")
       }
       leading={
-        steps && step === "card" && !review ? (
+        !review ? (
           <Button
             ref={backButton}
             variant="ghost"
@@ -944,14 +1013,15 @@ export function NewAgentDialog({
             onClick={() => {
               setLookOpen(false);
               setPreview(null);
+              if (mode === "blank" || !steps || step === "list") setMode("choose");
               setStep("list");
             }}
           />
         ) : undefined
       }
       closeLabel={t("common.close")}
-      width={1000}
-      className="nac"
+      width={mode === "blank" ? 660 : 1000}
+      className="nac ox-create"
       onEscapeKeyDown={(e) => {
         // Esc closes the look first, then the dialog.
         if (lookOpen) {
@@ -1070,7 +1140,14 @@ export function NewAgentDialog({
                           className="nac__name"
                           value={draft.name}
                           maxLength={40}
-                          placeholder={tryName ?? (sel === "zero" ? "…" : t("newAgentCard.namePlaceholder"))}
+                          placeholder={
+                            tryName ??
+                            (sel === "zero"
+                              ? pt
+                                ? "Nome do agente"
+                                : "Agent name"
+                              : t("newAgentCard.namePlaceholder"))
+                          }
                           aria-label={t("newAgentCard.name")}
                           autoComplete="off"
                           spellCheck={false}
@@ -1182,10 +1259,44 @@ export function NewAgentDialog({
                           </button>
                         </span>
                       )}
-                      {brain.hasAi && brain.choice && (
+                      {brain.checking ? (
+                        <div className="ox-message" role="status">
+                          {pt ? "Verificando provedores disponíveis…" : "Checking available providers…"}
+                        </div>
+                      ) : (
+                        !brain.hasAi && (
+                          <div className="ox-message" role="status">
+                            <Icon name="bolt" size={16} />
+                            <span>
+                              {pt
+                                ? "Sem provedor ativo. Conecte um para o agente responder."
+                                : "No active provider. Connect one so this agent can reply."}
+                            </span>
+                            {connectAi && (
+                              <Button size="sm" onClick={() => connectAi.open({ forNewAgent: true })}>
+                                {pt ? "Conectar" : "Connect"}
+                              </Button>
+                            )}
+                          </div>
+                        )
+                      )}
+                      {!brain.checking && brain.hasAi && brain.choice && (
                         <section className="nac__sec" aria-label={t("aiHub.whoThinks")}>
                           <span className="nac__head">
-                            <span className="nac__label">{t("aiHub.whoThinks")}</span>
+                            <span className="nac__label">{pt ? "Provedor de IA" : "AI provider"}</span>
+                            <span className="ox-source">
+                              {aiPick
+                                ? pt
+                                  ? "Escolhido por você"
+                                  : "Your selection"
+                                : brain.inherited
+                                  ? pt
+                                    ? "Última configuração válida"
+                                    : "Last usable setup"
+                                  : pt
+                                    ? "Seleção automática"
+                                    : "Automatic choice"}
+                            </span>
                           </span>
                           <AiChoicePicker
                             orgId={org.id}
@@ -1435,7 +1546,7 @@ export function NewAgentDialog({
                     {t("newAgentCard.import")}
                   </button>
                 )}
-                {!brain.hasAi && connectAi && (
+                {!onCard && !brain.checking && !brain.hasAi && connectAi && (
                   <Button size="sm" icon="bolt" onClick={() => connectAi.open({ forNewAgent: true })}>
                     {t("noAi.banner.orgAction")}
                   </Button>

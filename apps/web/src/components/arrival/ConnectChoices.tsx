@@ -32,7 +32,9 @@ export function ConnectChoices({
   mayAddKey,
   perAgent,
   offSystem,
+  detected,
 }: {
+  detected?: PlanChoice;
   onPick: (choice: AiChoice) => void;
   /** A plan that can't sign in now: its mark dims, and its steps say why. */
   dims: (choice: PlanChoice) => boolean;
@@ -62,17 +64,23 @@ export function ConnectChoices({
       planLabel(t, c),
       off(c) ? t("connectAi.offSystem", { system: off(c) }) : (planTiers(t, c) ?? ""),
       // A plan that can't run there has no logins to count.
-      perAgent?.(c) && !off(c) ? { side: t("connectAi.team.perAgent") } : {},
+      detected === c && !off(c)
+        ? { side: t("install.kepler.detected") }
+        : perAgent?.(c) && !off(c)
+          ? { side: t("connectAi.team.perAgent") }
+          : {},
     );
-  const offOthers = OTHERS.filter((c) => off(c));
+  const primary = detected && detected !== FREE ? [detected, ...FIRST.filter((c) => c !== detected)] : FIRST;
+  const secondary = OTHERS.filter((c) => c !== detected);
+  const offOthers = secondary.filter((c) => off(c));
   const more: OptionLinkItem = {
     value: "others",
-    leading: <ProviderStack ids={OTHERS.slice(0, OTHERS_SHOWN).map(planMark)} />,
+    leading: <ProviderStack ids={secondary.slice(0, OTHERS_SHOWN).map(planMark)} />,
     title: t("arrival.connect.others"),
     description: (
       <>
         {joinNames(
-          OTHERS.map((c) => planLabel(t, c)),
+          secondary.map((c) => planLabel(t, c)),
           t,
         )}
         {offOthers.length > 0 && (
@@ -98,8 +106,8 @@ export function ConnectChoices({
       flat
       className="arrival-opts"
       options={[
-        ...FIRST.map(plan),
-        ...(others ? OTHERS.map(plan) : [more]),
+        ...primary.map(plan),
+        ...(others ? secondary.map(plan) : [more]),
         ...(mayAddKey
           ? [
               {

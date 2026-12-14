@@ -67,7 +67,7 @@ async function access(tx: Database, orgId: string, userId: string, write = false
   return { membership, member };
 }
 
-async function authorized(tx: Database, orgId: string, userId: string, agentId: string, write = false) {
+export async function authorized(tx: Database, orgId: string, userId: string, agentId: string, write = false) {
   const { membership, member } = await access(tx, orgId, userId, write);
   if (member.outside !== null) throw new ForbiddenError();
   const [agent] = await tx

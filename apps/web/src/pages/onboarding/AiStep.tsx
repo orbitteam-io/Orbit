@@ -4,13 +4,19 @@ import { isHandheld } from "@cyryx-orbit/client/lib/machines";
 import { type AiChoice, gateDims, planOffSystem } from "@cyryx-orbit/client/lib/no-ai";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { isRightHand } from "@cyryx-orbit/client/lib/right-hand";
+import { appPairsWith } from "@cyryx-orbit/client/lib/server";
 import { Button } from "@cyryx-orbit/ui";
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { usePlanGates } from "@/components/ai/ConnectAiSteps";
 import { ConnectChoices } from "@/components/arrival/ConnectChoices";
 import { ConnectAiProvider, type ConnectAiRequest, useConnectAi } from "@/components/connect-ai-context";
+import { useDesktopAppPublished } from "@/components/devices/parts";
 import { OrgProvider, useOrg } from "@/components/org-context";
+import { useDesktopHere } from "@/hooks/useDesktopHere";
+import { inDesktopApp } from "@/lib/desktop";
+import { publicOrigin } from "@/lib/public-origin";
+import { detectedPlan, KeplerGuide } from "./KeplerGuide";
 import "@/components/devices/browser-offer.css";
 
 /*
@@ -58,10 +64,18 @@ export function connectRequest(choice: AiChoice, agentIds: readonly string[]): C
 export function AiStep({
   orgId,
   agents,
+  ready = false,
+  verifying = false,
+  statusFailed = false,
+  checkStatus,
   onConnected,
 }: {
   orgId: string;
   agents: readonly Agent[];
+  ready?: boolean;
+  verifying?: boolean;
+  statusFailed?: boolean;
+  checkStatus?: () => void;
   /**
    * What the dialog connected ("Claude"): the photo names it. Not the card picked, since the dialog's Back leads to
    * every other choice.
@@ -80,7 +94,17 @@ export function AiStep({
   const gates = usePlanGates(orgId, reader?.id, GATES_POLL_MS);
   const setup = useComputerSetup(orgId, true, GATES_POLL_MS);
   // Keep the existing provider choices and pairing consent. Never replace an assigned computer.
+  const authorized = connect?.authorized;
+  const here = useDesktopHere();
+  const { retry } = gates;
+  useEffect(() => {
+    if (authorized) retry();
+  }, [authorized, retry]);
+  const detected = ready ? undefined : detectedPlan(gates, reader?.id);
   const offerComputer =
+    !authorized &&
+    !ready &&
+    !!here &&
     setup.data?.mode === "pair" &&
     gates.view !== undefined &&
     !gates.view?.computer &&
@@ -90,23 +114,48 @@ export function AiStep({
     !isHandheld(navigator.userAgent);
   return (
     <>
-      {offerComputer && connect?.pairComputer && (
-        <div className="orbit-setup-option">
-          <div className="orbit-setup-option__copy">
-            <strong>{t("devices.browser.localTitle")}</strong>
-            <span>{t("devices.browser.localHint")}</span>
-          </div>
-          <Button size="sm" icon="computer" onClick={connect.pairComputer}>
-            {t("devices.browser.pair")}
-          </Button>
-        </div>
-      )}
+      <KeplerGuide
+        lead={agents.find(isRightHand)}
+        reader={reader}
+        ready={ready}
+        verifying={verifying && !ready}
+        computer={gates.view?.computer}
+        authorized={authorized}
+        detected={detected}
+        preparing={gates.catching || gates.gateOf("claude").state === "preparing"}
+        failed={gates.failed || statusFailed}
+        retry={() => {
+          retry();
+          checkStatus?.();
+        }}
+      />
+      {offerComputer && connect?.pairComputer && <LocalOption pair={connect.pairComputer} />}
       <ConnectChoices
+        detected={detected}
         mayAddKey={can(org, "manage_credentials")}
         dims={(c) => reader !== undefined && gateDims(gates.gateOf(c))}
         offSystem={(c) => (reader !== undefined ? planOffSystem(t, gates.gateOf(c)) : null)}
         onPick={(choice) => connect?.open({ ...connectRequest(choice, ids), ...(onConnected ? { onConnected } : {}) })}
       />
     </>
+  );
+}
+
+function LocalOption({ pair }: { pair: (local?: boolean) => void }) {
+  const { t } = useTranslation();
+  const here = useDesktopHere();
+  const published = useDesktopAppPublished();
+  const direct = here && !inDesktopApp() && appPairsWith(publicOrigin()) && published.mine;
+  const device = here?.target === "darwin" ? "Mac" : here?.target === "windows" ? "PC" : t("install.quick.computer");
+  return (
+    <div className="orbit-setup-option">
+      <div className="orbit-setup-option__copy">
+        <strong>{t("devices.browser.localTitle")}</strong>
+        <span>{direct ? t("install.quick.directHint") : t("devices.browser.localHint")}</span>
+      </div>
+      <Button size="sm" icon="computer" onClick={() => pair(Boolean(direct))}>
+        {direct ? t("install.quick.direct", { device }) : t("devices.browser.pair")}
+      </Button>
+    </div>
   );
 }

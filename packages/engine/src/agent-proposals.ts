@@ -9,6 +9,7 @@ import {
   isNull,
   like,
   notInArray,
+  or,
   schema,
   sql,
 } from "@cyryx-orbit/db";
@@ -576,7 +577,7 @@ export async function checkAgentDraft(
 }
 
 /**
- * The AI the draft suggests (ADR 0081): the first account of `userId`'s that thinks for no agent (an active
+ * The AI the draft suggests (ADR 0081): a reusable account of `userId`'s or one with no current agent (an active
  * sign-in on a computer still there), else the workspace's model when a new agent on it would have a key, else
  * none. A plan thinks only for its owner's agents (ADR 0059 §3), so an account is suggested only to someone who
  * may create the agent and own it.
@@ -606,7 +607,8 @@ export async function suggestAgentAi(
           eq(machineAccounts.createdBy, userId),
           eq(machineAccounts.status, "active"),
           inArray(machineAccounts.kind, ["claude_code", "codex", "cursor", "opencode", "grok", "antigravity", "devin"]),
-          notInArray(machineAccounts.id, used),
+          // Same capacity rule as agent-setup. Never move another agent's exclusive sign-in.
+          or(eq(machineAccounts.shared, true), notInArray(machineAccounts.id, used)),
         ),
       )
       .orderBy(asc(machineAccounts.createdAt))

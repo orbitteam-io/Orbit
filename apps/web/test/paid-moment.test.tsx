@@ -327,7 +327,8 @@ describe("with the arrival (a workspace that opens right after its onboarding)",
     const welcome = screen().getByRole("dialog", { name: WELCOME });
     expect(screen().getAllByRole("dialog")).toHaveLength(1);
     // Next to its last step (it has no Skip), whose button goes on.
-    for (let n = 1; n < 7; n++) await click(within(welcome).getByRole("button", { name: /^Próximo/ }));
+    for (let n = 1; n < 7; n++)
+      await click(within(welcome).getByRole("button", { name: n === 1 ? "Conhecer o Orbit" : /^Próximo/ }));
     await click(within(screen().getByRole("dialog")).getByRole("button", { name: /^Começar/ }));
     expect(screen().getByRole("dialog", { name: CONNECT })).toBeTruthy();
     expect(screen().getAllByRole("dialog")).toHaveLength(1);

@@ -1,0 +1,812 @@
+/* Orbit. Surfaces inherit workspace accents. Keep semantic colors for live, waiting and destructive actions. */
+:root {
+  --orb-accent: var(--orbit-trim, #89aaff);
+  --orb-surface: #141c30;
+  --orb-quiet: #0e1424;
+  --orb-hair: rgb(190 209 255 / 0.14);
+  --orb-key: #9abaff;
+  --orb-shine: inset 0 1px 0 rgb(255 255 255 / 0.055);
+  --orb-lift: 0 10px 27px -13px rgb(0 4 17 / 0.68);
+  --orb-select: color-mix(in srgb, var(--orb-accent) 14%, transparent);
+  --orb-motion: 180ms cubic-bezier(0.2, 0.74, 0.16, 1);
+}
+[data-theme="light"] {
+  --orb-accent: var(--orbit-trim, #436ce4);
+  --orb-surface: #ffffff;
+  --orb-quiet: #edf2fb;
+  --orb-hair: rgb(43 69 116 / 0.15);
+  --orb-key: #244bb0;
+  --orb-shine: inset 0 1px 0 #fff;
+  --orb-lift: 0 11px 28px -16px rgb(37 66 118 / 0.25);
+}
+.orb-home-intro {
+  display: contents;
+}
+.orb-home-intro:empty {
+  display: none;
+}
+.orb-home-intro > * {
+  min-width: 0;
+}
+@media (min-width: 1050px) {
+  .home .orb-home-intro[data-pair] {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 16px;
+    align-items: stretch;
+  }
+  .orb-home-intro[data-pair] .crew-orbit__band {
+    height: 100%;
+    min-height: 230px;
+  }
+  .orb-home-intro[data-pair] .kepler-brief {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 16px;
+  }
+  .orb-home-intro[data-pair] .crew-orbit__rider .ac-avatar {
+    scale: 0.79;
+  }
+}
+.orb-find,
+.orb-settings-results,
+.orb-team-find,
+.orb-routine-actions {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 10px;
+}
+.orb-find {
+  border: 1px solid var(--orb-hair);
+  border-radius: 12px;
+  min-height: 40px;
+  padding: 0 10px;
+  gap: 8px;
+  background: var(--orb-quiet);
+  color: var(--ink-muted);
+}
+.orb-find:focus-within {
+  border-color: var(--orb-key);
+  box-shadow: 0 0 0 3px var(--orb-select);
+}
+.orb-find input {
+  flex: 1;
+  width: 0;
+  min-width: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  border: none;
+  padding: 8px 0;
+  outline: none;
+}
+.orb-find input::placeholder {
+  color: var(--ink-muted);
+  opacity: 1;
+}
+.orb-find input::-webkit-search-cancel-button {
+  display: none;
+}
+.orb-find button,
+.orb-attention-toggle,
+.orb-retry,
+.orb-team-find > button,
+.orb-no-match button,
+.orb-routine-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 36px;
+  min-width: 32px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+}
+.orb-find button {
+  margin-right: -8px;
+}
+.orb-settings-find {
+  position: relative;
+  flex: none;
+  min-width: 0;
+  margin: 13px 0 16px;
+}
+.orb-settings-results {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 2px;
+  margin-top: 5px;
+  max-height: 32dvh;
+  overflow-y: auto;
+  background: var(--orb-surface);
+  border: 1px solid var(--orb-hair);
+  border-radius: 12px;
+  padding: 4px;
+}
+.orb-settings-results a,
+.orb-settings-results p {
+  margin: 0;
+  padding: 10px 11px;
+  display: block;
+  color: var(--ink);
+  font-size: 14px;
+  line-height: 1.35;
+  border-radius: 8px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.orb-team-find {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.orb-team-find .orb-find {
+  flex: 1 1 248px;
+  max-width: 430px;
+}
+.orb-team-find > span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-muted);
+}
+.orb-team-find > button,
+.orb-no-match button,
+.orb-retry {
+  background: var(--orb-quiet);
+  border: 1px solid var(--orb-hair);
+  padding: 8px 14px;
+}
+.orb-team-find > button[aria-pressed="true"] {
+  background: var(--orb-select);
+  color: var(--orb-key);
+}
+.orb-no-match {
+  padding: 22px 12px;
+  text-align: center;
+  color: var(--ink-muted);
+}
+.orb-routine-actions {
+  margin: 0 0 12px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.orb-routine-actions button {
+  padding: 8px 11px;
+  max-width: 100%;
+  min-width: 0;
+  justify-content: flex-start;
+  color: var(--ink);
+  background: var(--orb-select);
+  text-align: start;
+  border: 1px solid var(--orb-hair);
+}
+.orb-routine-actions svg,
+.orb-find svg {
+  flex: none;
+  color: var(--orb-key);
+}
+.orb-routine-actions button[data-warning] {
+  background: color-mix(in srgb, #e4a43e 13%, transparent);
+}
+.orb-routine-actions button[data-warning] svg {
+  color: color-mix(in srgb, #e4a43e 66%, var(--ink));
+}
+.orb-routine-actions span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.shell .needs {
+  position: relative;
+}
+.shell .needs__head {
+  min-height: 36px;
+  padding-inline-end: 44px;
+}
+.orb-attention-toggle {
+  position: absolute;
+  right: 10px;
+  top: 16px;
+  color: var(--ink-muted);
+  background: var(--lg-card);
+  border: 1px solid var(--orb-hair);
+  min-width: 36px;
+}
+.shell .needs[data-folded] {
+  width: 54px;
+  flex: 0 0 54px;
+  padding: 12px 6px;
+  overflow: hidden;
+}
+.needs[data-folded] .orb-attention-toggle {
+  position: static;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 14px;
+  padding: 12px 4px 16px;
+  border-radius: 16px;
+}
+.orb-num {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-variant-numeric: tabular-nums;
+}
+.orb-num[data-alert] {
+  background: color-mix(in srgb, #efad52 19%, transparent);
+  color: color-mix(in srgb, #e8a039 53%, var(--ink));
+}
+.orb-caption {
+  writing-mode: vertical-rl;
+  letter-spacing: 0.015em;
+  font-size: 12px;
+}
+@media (max-width: 760px) {
+  .settings .orb-settings-find {
+    width: 100%;
+    margin: 6px 0 8px;
+  }
+  .orb-settings-results {
+    max-height: 20dvh;
+  }
+  .orb-find input {
+    font-size: 16px;
+  }
+  .orb-team-find {
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .orb-team-find > .orb-find {
+    flex-basis: 66%;
+  }
+  .orb-team-find > span {
+    white-space: nowrap;
+  }
+  .orb-routine-actions button {
+    flex: 1 1 100%;
+  }
+  .orb-routine-actions button > svg:last-child {
+    margin-left: auto;
+  }
+}
+@media (pointer: coarse) {
+  .orb-find button,
+  .orb-team-find > button,
+  .orb-routine-actions button,
+  .orb-settings-results a,
+  .orb-no-match button,
+  .orb-find {
+    min-height: 44px;
+  }
+  .orb-find button {
+    min-width: 44px;
+  }
+}
+@media (forced-colors: none) {
+  /* Keep controls legible over the sky, even with a bright wallpaper. */
+  .shell .shell__main .ac-pagehead :is(h1, h2),
+  .settings .ac-pagehead :is(h1, h2) {
+    font-weight: 630;
+    letter-spacing: -0.042em;
+    text-wrap: balance;
+  }
+  .shell :is(.settings__link, .sidebar__item)[aria-current="page"] {
+    box-shadow:
+      inset 2px 0 0 var(--orb-key),
+      inset 0 0 0 1px var(--orb-hair);
+    background: var(--orb-select);
+    color: var(--ink);
+  }
+  .shell .sidebar:not([data-rail="true"]) .ox-tools {
+    padding-bottom: 12px;
+  }
+  .shell .needs .home-row {
+    background: linear-gradient(128deg, var(--orb-select), transparent 63%), var(--orb-surface);
+    box-shadow:
+      var(--orb-shine),
+      0 0 0 1px var(--orb-hair);
+    border-radius: 15px;
+  }
+  .shell .needs .home-row__act {
+    color: var(--ink);
+    background: var(--orb-select);
+  }
+  .shell .home .kepler-brief {
+    border-radius: 21px;
+    border: 1px solid var(--orb-hair);
+    background:
+      radial-gradient(120% 110% at 8% 0%, var(--orb-select), transparent 75%),
+      color-mix(in srgb, var(--orb-surface) 85%, transparent);
+    box-shadow: var(--orb-shine);
+  }
+  .shell .home .crew-orbit__band {
+    border-radius: 21px;
+    box-shadow: var(--orb-shine);
+    border: 1px solid var(--orb-hair);
+    background:
+      radial-gradient(ellipse 65% 70% at 50% 113%, #f19e5b99, #96559828 56%, transparent),
+      radial-gradient(90% 110% at 16% -16%, #263c72, transparent 80%), #070c1c;
+  }
+  .shell .home-gauge {
+    color: var(--ink);
+    text-decoration: none;
+    background:
+      linear-gradient(110deg, color-mix(in srgb, var(--orb-accent) 6%, transparent), transparent),
+      color-mix(in srgb, var(--orb-surface) 88%, transparent);
+    box-shadow: var(--orb-shine);
+    border: 1px solid var(--orb-hair);
+    border-radius: 16px;
+  }
+  .shell .home-gauge[data-kind="waiting"][data-active] {
+    background: linear-gradient(120deg, #efad521a, transparent 95%), var(--orb-surface);
+    border-color: color-mix(in srgb, #efad52 34%, var(--orb-hair));
+  }
+  .shell .home-gauge__text b {
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.04em;
+  }
+  .shell .home-gauge__text span {
+    color: var(--ink-muted);
+  }
+  .shell
+    :is(
+      .home .wb-cell,
+      .routines .routines-list,
+      .routines .routines-horizon,
+      .settings__body .settings-rows,
+      .settings__body .ac-card,
+      .db-list .db-card,
+      .home .list-card,
+      .ib-read .rq
+    ) {
+    background:
+      linear-gradient(146deg, color-mix(in srgb, var(--orb-accent) 6%, transparent), transparent 72%),
+      color-mix(in srgb, var(--orb-surface) 94%, transparent);
+    box-shadow:
+      var(--orb-shine),
+      0 0 0 1px var(--orb-hair);
+    border-radius: 16px;
+  }
+  .shell .team-star {
+    isolation: isolate;
+    border: 1px solid var(--orb-hair);
+    border-radius: 20px;
+    background:
+      radial-gradient(
+        ellipse 105% 69% at 50% -4%,
+        color-mix(in srgb, var(--tone, var(--orb-accent)) 23%, transparent),
+        transparent 94%
+      ),
+      var(--orb-surface);
+    box-shadow: var(--orb-shine);
+  }
+  .shell .team-star__face {
+    isolation: isolate;
+    position: relative;
+  }
+  .shell .team-star__face::after {
+    content: "";
+    position: absolute;
+    inset: 26% -15%;
+    transform: rotate(-19deg);
+    border-radius: 50%;
+    border: 1px solid color-mix(in srgb, var(--tone, var(--orb-accent)) 34%, transparent);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .shell .team-star__name {
+    font-size: 18px;
+    letter-spacing: -0.028em;
+  }
+  .shell .team-star[data-busy] {
+    border-color: color-mix(in srgb, var(--tone, var(--orb-key)) 52%, var(--orb-hair));
+  }
+  .shell .team-star__facts {
+    border-top-color: var(--orb-hair);
+  }
+  .shell .issues-col[data-orbit-stage="todo"] {
+    --orb-stage: #9daccf;
+  }
+  .shell .issues-col[data-orbit-stage="in_progress"] {
+    --orb-stage: #749eff;
+  }
+  .shell .issues-col[data-orbit-stage="in_review"] {
+    --orb-stage: #c394ff;
+  }
+  .shell .issues-col[data-orbit-stage="done"] {
+    --orb-stage: #47cca5;
+  }
+  .shell .issues-col[data-orbit-stage="canceled"] {
+    --orb-stage: #a8abba;
+  }
+  .shell .issues-col:not(.is-folded, .is-over) {
+    border: 1px solid var(--orb-hair);
+    border-radius: 16px;
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--orb-stage, var(--orb-accent)) 10%, transparent),
+        transparent 110px
+      ),
+      color-mix(in srgb, var(--orb-quiet) 78%, transparent);
+  }
+  .shell .issues-col__head {
+    color: var(--ink);
+  }
+  .shell .issue-card:not(.is-on, .is-picked) {
+    background:
+      linear-gradient(120deg, color-mix(in srgb, var(--orb-stage, var(--orb-accent)) 6%, transparent), transparent),
+      var(--orb-surface);
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 1px var(--orb-hair),
+      var(--orb-shine);
+  }
+  .shell .issue-card__title {
+    font-weight: 570;
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+  }
+  .shell .issues-col__head [data-count] {
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-muted);
+  }
+  .shell .drive-card {
+    --file-tone: var(--orb-accent);
+    border-radius: 16px;
+    box-shadow: var(--orb-shine);
+    border: 1px solid var(--orb-hair);
+  }
+  .shell .drive-card:is([data-kind="sheet"], [data-kind="spreadsheet"], [data-kind="table"]) {
+    --file-tone: #38be9f;
+  }
+  .shell .drive-card:is([data-kind="slides"], [data-kind="deck"], [data-kind="presentation"]) {
+    --file-tone: #df9749;
+  }
+  .shell .drive-card:is([data-kind="image"], [data-kind="video"]) {
+    --file-tone: #c28aff;
+  }
+  .shell .drive-card:not(.drive-card--selected) {
+    background: var(--orb-surface);
+  }
+  .shell .drive-card .drive-pv {
+    background:
+      radial-gradient(ellipse at 12% -20%, color-mix(in srgb, var(--file-tone) 24%, transparent), transparent 80%),
+      var(--orb-quiet);
+  }
+  .shell .drive-card__kind {
+    border: 1px solid var(--orb-hair);
+    color: var(--ink);
+    background: color-mix(in srgb, var(--file-tone) 8%, var(--orb-surface));
+  }
+  .shell .drive-card__kind svg {
+    color: color-mix(in srgb, var(--file-tone) 65%, var(--ink));
+  }
+  .shell .drive-card__title {
+    letter-spacing: -0.02em;
+    font-weight: 590;
+  }
+  .shell .drive-card--selected {
+    border-color: var(--orb-key);
+    box-shadow: 0 0 0 2px var(--orb-select);
+  }
+  .shell .routine-row--on,
+  .shell .ib-row[aria-current="true"] {
+    background: var(--orb-select);
+  }
+  .shell .settings-row__icon {
+    color: var(--orb-key);
+  }
+  .shell .settings-row__label,
+  .shell .routine-row__title,
+  .shell .ib-row__line {
+    letter-spacing: -0.013em;
+  }
+  .shell :is(.settings-row__status, .routine-row__sub, .drive-card__meta, .ib-row__sub) {
+    color: var(--ink-muted);
+  }
+  .shell .lf-head,
+  .shell .wiki-crumbs {
+    border-color: var(--orb-hair);
+  }
+  .shell .ib-read__in .rq__lead {
+    letter-spacing: -0.022em;
+    text-wrap: pretty;
+  }
+  .shell .orb-settings-results a[aria-current="page"] {
+    background: var(--orb-select);
+  }
+  .shell .orb-find input:focus {
+    box-shadow: none;
+  }
+  .shell
+    :is(
+      .orb-attention-toggle,
+      .orb-find button,
+      .orb-team-find button,
+      .orb-routine-actions button,
+      .orb-settings-results a,
+      .orb-no-match button,
+      .orb-retry,
+      .home-gauge,
+      .team-star__link,
+      .issue-card,
+      .settings__link
+    ):focus-visible {
+    outline: 2px solid var(--orb-key);
+    outline-offset: -3px;
+  }
+}
+@media (hover: hover) and (forced-colors: none) {
+  .shell
+    :is(
+      .orb-find button,
+      .orb-team-find button,
+      .orb-settings-results a,
+      .orb-attention-toggle,
+      .orb-no-match button,
+      .orb-retry,
+      .settings-row:has(button:not(:disabled), a),
+      .routine-row:not(.routine-row--on)
+    ):hover {
+    color: var(--ink);
+    background: var(--orb-select);
+  }
+  .shell
+    :is(
+      .home-gauge,
+      .drive-card:not(.drive-card--selected),
+      .team-star,
+      .issue-card:not(.is-on, .is-picked),
+      .orb-routine-actions button
+    ):hover {
+    border-color: var(--orb-key);
+    box-shadow:
+      var(--orb-shine),
+      0 0 0 1px color-mix(in srgb, var(--orb-key) 46%, transparent),
+      var(--orb-lift);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shell
+    :is(
+      .orb-find,
+      .orb-attention-toggle,
+      .orb-find button,
+      .orb-team-find button,
+      .orb-routine-actions button,
+      .orb-settings-results a,
+      .home-gauge,
+      .team-star,
+      .drive-card,
+      .routine-row,
+      .settings-row,
+      .issue-card
+    ) {
+    transition:
+      background-color var(--orb-motion),
+      border-color var(--orb-motion),
+      box-shadow var(--orb-motion);
+  }
+  .shell .orb-home-intro,
+  .shell .orb-settings-results,
+  .shell .needs:not([data-folded]) .needs__list {
+    animation: orb-appear 0.22s ease-out;
+  }
+  @keyframes orb-appear {
+    from {
+      opacity: 0.62;
+      translate: 0 3px;
+    }
+  }
+  @media (hover: hover) {
+    .shell .team-star__face::after {
+      transition: transform 0.42s ease-out;
+    }
+    .shell .team-star:hover .team-star__face::after {
+      transform: rotate(-9deg);
+    }
+  }
+}
+@media (forced-colors: active) {
+  .orb-find:focus-within {
+    outline: 2px solid Highlight;
+  }
+  .orb-team-find button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+  }
+}
+
+.orb-brief-review {
+  display: inline-flex;
+  gap: 3px;
+  align-items: center;
+  font-weight: 560;
+  line-height: 1.5;
+  min-height: 26px;
+  color: var(--orb-key);
+  text-decoration: none;
+}
+.orb-brief-review:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (forced-colors: none) {
+  .ac-menu:not(.ac-menu--at),
+  .ac-dialog:not([data-fullscreen]) {
+    outline: 1px solid var(--orb-hair);
+    outline-offset: -1px;
+  }
+  /* Details dialogs live in a portal, outside the shell. Preserve the opaque background for dense copy. */
+  :root .ac-details {
+    background:
+      radial-gradient(110% 280px at 8% -6%, color-mix(in srgb, var(--orb-accent) 17%, transparent), transparent 85%),
+      var(--orb-surface);
+    box-shadow:
+      0 0 0 1px var(--orb-hair),
+      var(--orb-shine),
+      var(--lg-float-drop);
+    --card-well: var(--orb-quiet);
+  }
+  .ac-details .ac-details__side {
+    background: color-mix(in srgb, var(--orb-quiet) 72%, transparent);
+    border-color: var(--orb-hair);
+  }
+  .ac-details .ac-details__title {
+    letter-spacing: -0.036em;
+    text-wrap: balance;
+  }
+  .ac-details .ac-details__section-title {
+    color: var(--orb-key);
+    letter-spacing: 0.058em;
+  }
+  .ac-details .ac-details__section {
+    border-color: var(--orb-hair);
+  }
+  .routine-details .routine-week {
+    background: linear-gradient(115deg, var(--orb-select), transparent), var(--orb-quiet);
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--orb-hair);
+  }
+  .routine-details .routine-details__nexts span:first-child {
+    background: var(--orb-select);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--orb-hair);
+  }
+  .ac-details :is(.ac-btn, button[role="tab"]):focus-visible {
+    outline: 2px solid var(--orb-key);
+    outline-offset: -2px;
+  }
+  .ac-dialog .ac-dialog__title {
+    letter-spacing: -0.026em;
+    text-wrap: balance;
+  }
+  .ac-menu [role^="menuitem"]:not([aria-disabled="true"], [data-disabled], [data-danger]):focus-visible {
+    box-shadow: inset 2px 0 var(--orb-key);
+  }
+  :is(.shell, .ac-dialog, .ac-menu) :is(.ac-btn, .ac-acts a, .orb-brief-review):focus-visible {
+    outline: 2px solid var(--orb-key);
+    outline-offset: 2px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.shell, .ac-dialog) .ac-btn--primary:enabled:not([aria-busy="true"]):active,
+  .orb-routine-actions button:active,
+  .orb-team-find button:active {
+    scale: 0.979;
+  }
+}
+@media (hover: hover) and (forced-colors: none) {
+  :is(.shell, .ac-dialog) .ac-btn--primary:enabled:not([aria-busy="true"]):hover {
+    box-shadow:
+      0 0 0 2px var(--orb-select),
+      0 6px 18px -6px var(--orb-accent),
+      var(--orb-shine);
+  }
+}
+@media (pointer: coarse) {
+  .orb-brief-review {
+    min-height: 36px;
+  }
+  .orb-retry,
+  .orb-find button,
+  .orb-no-match button,
+  .orb-team-find button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .orb-find input {
+    font-size: 16px;
+  }
+}
+
+/* Movement follows a choice or a change of state. Keep layout and click targets fixed. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(
+    .onbx__lede,
+    .orbit-setup-option,
+    .ox-squads,
+    .ox-create .nac__form,
+    .ox-folder .sidebar__row,
+    .ox-attention,
+    .ox-answer,
+    .ox-pending
+  ) {
+    animation: orb-introduce 0.21s cubic-bezier(0.18, 0.8, 0.25, 1);
+  }
+  .ox-options input:checked,
+  .ox-connected > .ac-icon {
+    animation: orb-ack 0.28s ease-out;
+  }
+  .ox-entry button .ox-entry-icon,
+  .ox-tools :is(a, button) svg,
+  .onb-start__plate,
+  .onb-start__go,
+  .ox-switch button,
+  .ox-options label span,
+  .sidebar__row[data-agent-row] .sidebar__row-acts,
+  .sidebar__row[data-agent-row] .sidebar__item .ac-avatar {
+    transition:
+      translate var(--orb-motion),
+      scale var(--orb-motion),
+      rotate var(--orb-motion),
+      opacity var(--orb-motion),
+      background-color var(--orb-motion);
+  }
+  .ox-options label:has(:checked) span {
+    translate: 2px 0;
+  }
+  :is(.ox-switch, .ox-squads, .onbx, .wiz__acts, .oq, .ox-create, .orbit-setup-option)
+    :is(button, .ac-btn):not(:disabled):active {
+    scale: 0.975;
+  }
+  @media (hover: hover) {
+    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__plate:first-child {
+      translate: -3px -2px;
+      rotate: -6deg;
+    }
+    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__plate:last-child {
+      translate: 3px -2px;
+      rotate: 6deg;
+    }
+    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__go {
+      translate: 3px 0;
+    }
+    .ox-entry button:is(:hover, :focus-visible) .ox-entry-icon {
+      translate: 0 -2px;
+      rotate: -5deg;
+      scale: 1.06;
+    }
+    .ox-tools :is(a, button):is(:hover, :focus-visible) svg,
+    .sidebar__row[data-agent-row]:hover .sidebar__item .ac-avatar {
+      scale: 1.08;
+    }
+  }
+}
+@keyframes orb-introduce {
+  from {
+    opacity: 0.55;
+    translate: 0 4px;
+  }
+}
+@keyframes orb-ack {
+  from {
+    scale: 0.82;
+  }
+  65% {
+    scale: 1.12;
+  }
+}

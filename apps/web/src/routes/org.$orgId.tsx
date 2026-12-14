@@ -48,6 +48,7 @@ import { ComputerSetupNotice } from "@/components/WorkspaceComputer";
 import { HeaderSearchProvider } from "@/hooks/useWorkspaceSearch";
 import { useServerLocale } from "@/i18n";
 import { inDesktopApp } from "@/lib/desktop";
+import { FirstReplyObserver } from "@/lib/first-delivery";
 import { preloadDialogs } from "@/lib/lazy-dialog";
 import { prefetchShell } from "@/lib/prefetch";
 import { notePlace } from "@/lib/return-to";
@@ -208,6 +209,7 @@ function OrgLayout() {
                                 <PushOpens />
                                 {/* What reaches me while I'm here, at the top of the work area (ADR 0071 §9). */}
                                 {!focused && <NoticeIsland />}
+                                <FirstReplyObserver />
                                 <Arrival />
                                 <FirstArrival />
                                 <FeedbackHost />

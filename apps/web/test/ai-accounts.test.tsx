@@ -187,8 +187,8 @@ describe("IA e uso: the viewer's own accounts", () => {
     await page([{ ...WORK, status: "signed_out" as const, statusKnown: false }]);
     const row = await opened(rows()[0]);
     expect(row.textContent).toContain("O computador não conseguiu confirmar o login desta vez.");
-    expect(row.textContent).not.toContain("Saiu da conta.");
-    expect(await action(row, "Entrar de novo")).toBeTruthy();
+    expect(row.textContent).not.toContain("Conta desconectada.");
+    expect(await action(row, "Reconectar")).toBeTruthy();
   });
 
   test("Sign in again: the account's own email goes to Claude's sign-in unseen; another account coming back is said, with Try again only", async () => {
@@ -200,7 +200,7 @@ describe("IA e uso: the viewer's own accounts", () => {
       signedInAs: "walt@gmail.com",
       duplicate: { label: "Pessoal", account: free },
     });
-    await click(await action(await opened(rows()[0]), "Entrar de novo"));
+    await click(await action(await opened(rows()[0]), "Reconectar"));
     const dialog = screen().getAllByRole("dialog", { name: "Trabalho" }).at(-1) as HTMLElement;
     const realOpen = window.open;
     window.open = (() => ({ closed: false, opener: {}, location: { href: "" }, close: () => {} })) as never;
@@ -227,7 +227,7 @@ describe("IA e uso: the viewer's own accounts", () => {
     api.machines.beginAccountLogin = async () => {
       throw new ApiError(409, "account.method_unsupported", "This computer can't connect Claude this way yet.");
     };
-    await click(await action(await opened(rows()[0]), "Entrar de novo"));
+    await click(await action(await opened(rows()[0]), "Reconectar"));
     const dialog = screen().getAllByRole("dialog", { name: "Trabalho" }).at(-1) as HTMLElement;
     const realOpen = window.open;
     window.open = (() => ({ closed: false, opener: {}, location: { href: "" }, close: () => {} })) as never;

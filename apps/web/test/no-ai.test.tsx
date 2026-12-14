@@ -383,6 +383,7 @@ describe("no AI connected: above the composer", () => {
     await click(within(box).getByRole("button", { name: "Criar um agente com este plano" }), 8);
     expect(dialog("Conectar uma IA")).toBeNull();
     const card = screen().getByRole("dialog", { name: "Novo agente" });
+    await click(within(card).getByRole("button", { name: /Usar um modelo/ }));
     await click(within(card).getByRole("button", { name: /^Criar / }), 8);
     const agentId = state.agents[0]?.id;
     expect(calls(state, "sandbox.setTarget").map((c) => c.args)).toEqual([[ORG_ID, agentId, "machine_1"]]);
@@ -727,7 +728,7 @@ describe("the agent's no-AI card", () => {
     const row = cardRow();
     expect(row.textContent).toContain("Alya não vai responder porque a IA dela saiu da conta.");
     expect(row.textContent).not.toContain("não tem uma IA");
-    await click(within(row).getByRole("button", { name: "Entrar de novo" }), 8);
+    await click(within(row).getByRole("button", { name: "Reconectar" }), 8);
     const plan = dialog("Conectar uma IA para a Alya") as HTMLElement;
     expect(aiSelect(plan).textContent).toBe("Claude");
     const realOpen = window.open;
@@ -750,7 +751,7 @@ describe("the agent's no-AI card", () => {
     const { state, api } = signedOutCard("codex");
     await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
     await settle(5);
-    await click(within(cardRow()).getByRole("button", { name: "Entrar de novo" }), 8);
+    await click(within(cardRow()).getByRole("button", { name: "Reconectar" }), 8);
     const plan = dialog("Conectar uma IA para a Alya") as HTMLElement;
     expect(aiSelect(plan).textContent).toBe("ChatGPT");
     expect(within(plan).queryByRole("button", { name: "Entrar com Claude" })).toBeNull();
@@ -788,7 +789,7 @@ describe("the agent's no-AI card", () => {
       "O Codex está sem login neste computador. Conecte uma conta do ChatGPT na página da Alya.",
     );
     expect(row.textContent).not.toMatch(/saiu da|quando ele voltar/);
-    expect(within(row).queryByRole("button", { name: "Entrar de novo" })).toBeNull();
+    expect(within(row).queryByRole("button", { name: "Reconectar" })).toBeNull();
     await click(within(row).getByRole("button", { name: "Conectar" }), 8);
     const plan = dialog("Conectar uma IA para a Alya") as HTMLElement;
     expect(aiSelect(plan).textContent).toBe("ChatGPT");

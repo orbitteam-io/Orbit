@@ -1,0 +1,193 @@
+/* Keep the horizon clear of the choices. Longer lists still scroll with the document. */
+.ls .onbx:has(.kg-hint) {
+  --ls-glass: rgb(10 13 28 / 0.89);
+  max-height: none;
+}
+.onbx:has(.kg-hint) .ac-dialog__body.onbx__body {
+  overflow-y: visible;
+}
+@media (max-height: 960px), (max-width: 720px) {
+  .onbw:has(.kg-hint) .ls__stage {
+    padding-block: 12px max(16px, env(safe-area-inset-bottom));
+  }
+  .onbx:has(.kg-hint) .onb-pass {
+    height: clamp(96px, 13vh, 122px);
+  }
+  .onbx:has(.kg-hint) .onbx__lede {
+    padding-top: 14px;
+    gap: 4px;
+  }
+  .onbx:has(.kg-hint) .ac-dialog__body.onbx__body {
+    padding-block: 14px 8px;
+  }
+  .onbx:has(.kg-hint) .ac-dialog__foot {
+    padding-block: 10px 16px;
+  }
+}
+/* A single contextual cue, with a bounded orbit while waiting for confirmation. */
+.kg-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  border: 1px solid var(--orb-hair);
+  border-radius: 17px;
+  background: radial-gradient(ellipse at 0% 40%, var(--orb-select), transparent 75%), var(--orb-quiet);
+  color: var(--ink);
+  padding: 12px 14px;
+  margin: 0 0 12px;
+}
+.kg-hint[data-state="ready"],
+.kg-hint[data-state="found"] {
+  background: linear-gradient(110deg, color-mix(in srgb, var(--ok) 9%, transparent), transparent), var(--orb-quiet);
+}
+.kg-hint[data-state="ready"] > .ac-icon {
+  color: var(--ok);
+}
+.kg-face {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+}
+.kg-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--orb-hair);
+}
+.kg-hint[data-state="checking"] .kg-face::before {
+  border-top-color: var(--orb-key);
+  border-right-color: var(--orb-key);
+}
+.kg-copy {
+  min-width: 0;
+  flex: 1 1 165px;
+  display: grid;
+  gap: 3px;
+  line-height: 1.38;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.kg-copy strong {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.kg-copy > span {
+  color: var(--ink-muted);
+}
+.kg-hint button {
+  min-height: 36px;
+  color: var(--orb-key);
+}
+.kg-task,
+.kg-sharing {
+  font-size: 14px;
+  color: var(--ink);
+}
+.kg-sharing {
+  margin-bottom: 14px;
+}
+.kg-task summary,
+.kg-sharing summary {
+  cursor: pointer;
+  color: var(--orb-key);
+  font-weight: 550;
+  line-height: 1.4;
+}
+.kg-task summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding-block: 9px;
+  list-style: none;
+}
+.kg-task summary::-webkit-details-marker {
+  display: none;
+}
+.kg-task summary .ac-icon:last-child {
+  margin-inline-start: auto;
+}
+.kg-task[open] summary .ac-icon:last-child {
+  rotate: 180deg;
+}
+.kg-task p {
+  margin: 0 0 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.kg-sharing summary {
+  padding-block: 6px;
+}
+.kg-apps {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.kg-segments {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  max-width: 92px;
+}
+.kg-segments i {
+  height: 4px;
+  flex: 1;
+  border-radius: 6px;
+  background: var(--line2);
+}
+.kg-segments i[data-on="true"] {
+  background: var(--ok);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kg-hint[data-state="checking"] .kg-face::before {
+    animation: kg-search 1.15s linear 4;
+  }
+  .kg-hint:is([data-state="ready"], [data-state="found"]) .kg-face,
+  .onb-ok > .ac-icon {
+    animation: kg-hello 0.45s ease-out;
+  }
+  .kg-copy > span,
+  .kg-task[open] p,
+  .kg-apps,
+  .onb-ok,
+  .onb-apps > .onb-rows,
+  .onbx .onb-meet {
+    animation: kg-resolve 0.28s ease-out;
+  }
+  .kg-segments i {
+    transition: background-color 0.24s;
+  }
+  .kg-task summary .ac-icon:last-child {
+    transition: rotate 0.18s;
+  }
+}
+@keyframes kg-search {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes kg-hello {
+  0% {
+    scale: 0.88;
+  }
+  55% {
+    scale: 1.06;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes kg-resolve {
+  from {
+    opacity: 0.45;
+    translate: 0 4px;
+  }
+}

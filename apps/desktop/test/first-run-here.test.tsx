@@ -162,6 +162,29 @@ async function toSetup(screen: Screen) {
 }
 
 describe("Sign in first", () => {
+  test("failed sign-in keeps the alternatives and retries the selected provider only", async () => {
+    const attempts: string[] = [];
+    await firstRun(
+      "first",
+      async ({ el, press }) => {
+        await press("Continue with Apple");
+        expect(el.querySelector(".dk-access [role=alert]")?.textContent).toContain("Check your connection");
+        expect(el.querySelectorAll(".dk-welcome__signin button:disabled")).toHaveLength(0);
+        await press(el.querySelector(".dk-access button")?.textContent ?? "Retry");
+        expect(attempts).toEqual(["apple", "apple"]);
+        expect(el.querySelector(".dk-access")).toBeNull();
+      },
+      {
+        host(h) {
+          h.firstRunSignIn = async (method) => {
+            attempts.push(method);
+            if (attempts.length === 1) throw new Error("offline");
+          };
+        },
+      },
+    );
+  });
+
   test("Google, Apple or email in this window, the other ways under it, and the install as the last line", () =>
     firstRun("first", async ({ el, press, title, lead, signIns }) => {
       expect(title()).toBe("Welcome to Orbit");
@@ -378,6 +401,8 @@ describe("Run on this Mac, in three steps", () => {
         expect(el.querySelector(".dk-first__card .dk-first__art .ac-place")?.getAttribute("data-place")).toBe("here");
         // Only on this Mac at first (Tailscale isn't on): two steps until the phone and the team are chosen.
         expect(counter()).toBe("Run on this Mac · 1 of 2");
+        expect(document.querySelectorAll(".dk-track i")).toHaveLength(2);
+        expect(document.querySelector(".dk-track i")?.getAttribute("data-stage")).toBe("current");
         expect(title()).toBe("Who will be the owner?");
         expect(lead()).toBe(
           "You sign in with this email and invite whoever you want later. Everything is kept on this Mac.",
