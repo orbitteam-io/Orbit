@@ -1205,10 +1205,12 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
   min-height: 36px;
 }
 @media (pointer: coarse) {
-  .rq[data-ask-mine][data-ask-id] .rq__foot .ac-btn { min-height: 44px; }
+  .rq[data-ask-mine][data-ask-id] .rq__foot .ac-btn {
+    min-height: 44px;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .rq[data-ask-mine][data-ask-id] .rq__foot .ac-btn:enabled:active {
-    transform: scale(.985);
+    transform: scale(0.985);
   }
 }

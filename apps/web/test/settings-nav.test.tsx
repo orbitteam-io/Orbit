@@ -312,10 +312,7 @@ describe("finding the settings", () => {
 
 describe("the current section in the nav", () => {
   test("is the agent page's current tab, a raised key with its edge, so light shows it as dark does", async () => {
-    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url)).text()).replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
+    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url)).text()).replace(/\/\*[\s\S]*?\*\//g, "");
     const body = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
     const of = (selector: string, prop: string) => new RegExp(`\\s${prop}: ([^;]+);`).exec(body(selector))?.[1];
     const current = '.settings__link[aria-current="page"]';
