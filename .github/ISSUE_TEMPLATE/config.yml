@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Question or idea
-    url: https://github.com/CyryxLabs/Orbit/discussions
+    url: https://github.com/orbitteam-io/Orbit/discussions
     about: Questions, setup help and open-ended ideas belong in Discussions.
   - name: Security vulnerability
-    url: https://github.com/CyryxLabs/Orbit/security/advisories/new
+    url: https://github.com/orbitteam-io/Orbit/security/advisories/new
     about: Report it privately, never in a public issue.

@@ -163,7 +163,7 @@ describe("finding the settings", () => {
   });
 
   test("a newer server release: who configures the workspace gets its upgrade and one notice, a member neither", async () => {
-    const release = { version: "0.1.19", url: "https://github.com/CyryxLabs/Orbit/releases/tag/v0.1.19" };
+    const release = { version: "0.1.19", url: "https://github.com/orbitteam-io/Orbit/releases/tag/v0.1.19" };
     const state = seedState({ authConfig: { cloud: false } });
     state.instance = { version: "0.1.18" };
     state.serverRelease = release;
@@ -172,7 +172,7 @@ describe("finding the settings", () => {
     expect(screen().getByRole("link", { name: "Saiu a 0.1.19" }).getAttribute("href")).toBe(release.url);
     const commands = [...document.querySelectorAll(".about-update .machine-command code")].map((c) => c.textContent);
     expect(commands).toEqual([
-      "curl -fsSLO https://raw.githubusercontent.com/CyryxLabs/Orbit/v0.1.19/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
+      "curl -fsSLO https://raw.githubusercontent.com/orbitteam-io/Orbit/v0.1.19/docker-compose.yml\ndocker compose pull\ndocker compose up -d",
       "~/.orbit/app/0.1.19/bin/orbit-server service install --data ~/.orbit",
     ]);
     expect(screen().getByText("Saiu o Orbit 0.1.19 para este servidor")).toBeTruthy();

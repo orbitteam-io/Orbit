@@ -1,6 +1,6 @@
 # @cyryx-orbit/setup
 
-The self-host setup for [Orbit](https://github.com/CyryxLabs/Orbit), the open-source
+The self-host setup for [Orbit](https://github.com/orbitteam-io/Orbit), the source-available
 workspace for people and AI agents. One command in an empty directory takes you to a running
 instance: by default on your Tailscale network, at `https://orbit.<your-tailnet>.ts.net` with a
 real certificate, no domain and no open port.

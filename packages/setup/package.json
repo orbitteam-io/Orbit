@@ -14,12 +14,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CyryxLabs/Orbit.git",
+    "url": "git+https://github.com/orbitteam-io/Orbit.git",
     "directory": "packages/setup"
   },
   "homepage": "https://orbitteam.io/docs/install-on-a-server",
   "bugs": {
-    "url": "https://github.com/CyryxLabs/Orbit/issues"
+    "url": "https://github.com/orbitteam-io/Orbit/issues"
   },
   "engines": {
     "node": ">=18.3"

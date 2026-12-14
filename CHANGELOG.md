@@ -7,6 +7,15 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ## Unreleased
 
+### Changed
+
+- The README walks through a client request and explains Cloud invitations, AI costs, extra seats and mobile availability.
+
+## 1.0.0 (2026-12-11)
+
+The first public version: Orbit's source opens to read, study and try under the PolyForm Noncommercial
+License, and Orbit Cloud opens by invitation.
+
 ### Added
 
 - The private desktop pilot can review and apply an Orbi’s proposed mouse and keyboard actions in a selected area, with per-task or remembered permission and a stop shortcut (ADR 0316).
@@ -73,6 +82,7 @@ its page under GitHub Releases that repeats its section here. How a version is c
   screen without inner scrolling, and keeps the confetti for when the AI is on.
 - Connecting an agent's AI from its setup card opens the AI dialog in place.
 - Asking for a plan without a computer says why a plan needs one.
+- The README opens with the crew at work, a short animated demo and the founding price.
 - Orbit's source is public under the PolyForm Noncommercial License 1.0.0: free for personal,
   study and nonprofit use, with a commercial license for every business use (ADR 0313, supersedes
   0274 and 0312's license).
