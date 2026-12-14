@@ -130,7 +130,7 @@ import {
   requireSession,
   security,
 } from "./context";
-import { enabledSurfaces } from "./master-flags";
+import { enabledSurfaces, pilotWorkspace } from "./master-flags";
 import { readAloudLanguages, readAloudVoiceOf } from "./read-aloud";
 import { AccentColor, Invitation, Member, Organization, Role } from "./schemas";
 
@@ -326,6 +326,7 @@ export function accountRoutes(deps: AppDeps) {
         return {
           id: m.orgId,
           name: m.orgName,
+          ...(config.ORBIT_PILOT_WORKSPACES !== undefined ? { pilotAllowed: pilotWorkspace(config, m.orgId) } : {}),
           role: m.role,
           permissions: [...m.permissions],
           rank: m.rank,

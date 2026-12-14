@@ -17,12 +17,14 @@ import {
 import { z } from "@hono/zod-openapi";
 import { type AppDeps, createAppRouter, requireSession } from "./context";
 import { pilotEnabled } from "./master-flags";
+import { byteDigest, pptxType, reviewedDeck } from "./master-team-deck";
 import {
   activeLesson,
   advance,
   checkFields,
   command,
   decide,
+  download,
   type Lesson,
   latest,
   reminder,
@@ -82,6 +84,15 @@ async function authorized(tx: Database, orgId: string, userId: string, agentId: 
   };
 }
 
+type Inbox = {
+  id: string;
+  since: string;
+  text: string;
+  digest: string;
+  at: string;
+  fileDigest?: string;
+  fingerprint?: string;
+};
 const basic = { id: members.userId, name: users.name, handle: members.handle, outside: members.outsideOf };
 async function recipientOf(tx: Database, orgId: string, id: string) {
   const [target] = await tx
@@ -128,10 +139,22 @@ export function teamRoutes(deps: AppDeps) {
           .where(and(scope(orgId), like(records.key, "inbox:%"), eq(records.ownerId, userId)))
           .orderBy(desc(records.createdAt))
           .limit(100);
+        const recipient = mine.some(({ data }) => (data as Inbox).fileDigest)
+          ? await recipientOf(tx, orgId, userId)
+          : null;
         const inbox = mine.flatMap(({ data }) => {
-          const d = data as { id: string; since: string; text: string; digest: string; at: string };
+          const d = data as Inbox;
+          if (d.fileDigest && (!recipient || d.fingerprint !== recipient.fingerprint)) return [];
           return d.since === member.since.toISOString() && d.digest === sha256(d.text)
-            ? [{ id: d.id, text: d.text, at: d.at, digest: d.digest }]
+            ? [
+                {
+                  id: d.id,
+                  text: d.text,
+                  at: d.at,
+                  digest: d.digest,
+                  ...(d.fileDigest ? { fileDigest: d.fileDigest } : {}),
+                },
+              ]
             : [];
         });
         const choices =
@@ -149,6 +172,59 @@ export function teamRoutes(deps: AppDeps) {
         return { userId, inbox, agents: choices };
       }),
     );
+  });
+
+  // An inbox copy has no source authorization. Only its named recipient can fetch the exact archived bytes.
+  app.post(root, async (c) => {
+    const orgId = requireId(c.req.param("orgId"));
+    const userId = c.get("user").id;
+    if (!(await deps.adapters.rateLimiter.consume("team:" + userId, { limit: 90, windowMs: 60000 })).allowed)
+      throw new TooManyError("Try again in a minute");
+    const parsed = download.safeParse(await c.req.json().catch(() => null));
+    if (!parsed.success) throw new ValidationError("Choose an approved presentation.");
+    const { id, digest } = parsed.data;
+    const bytes = await deps.db.transaction(async (tx) => {
+      const target = await recipientOf(tx, orgId, userId);
+      const copy = async (key: string) =>
+        (
+          await tx
+            .select({ data: records.data })
+            .from(records)
+            .where(and(item(orgId, key), eq(records.ownerId, userId)))
+            .for("share")
+        )[0]?.data;
+      const receipt = (await copy("inbox:" + id)) as Inbox | undefined;
+      if (
+        !receipt ||
+        receipt.id !== id ||
+        receipt.since !== target.since ||
+        receipt.fingerprint !== target.fingerprint ||
+        receipt.fileDigest !== digest ||
+        receipt.digest !== sha256(receipt.text)
+      )
+        throw new NotFoundError();
+      const binary = (await copy("deck:" + id)) as { base64?: string } | undefined;
+      if (!binary?.base64 || binary.base64.length > 700000) throw new NotFoundError();
+      const archive = Buffer.from(binary.base64, "base64");
+      if (byteDigest(archive) !== digest) throw new NotFoundError();
+      await recordAudit(tx, {
+        orgId,
+        actor: { type: "person", id: userId },
+        action: "team.download",
+        target: { type: "team_delivery", id },
+      });
+      return archive;
+    });
+    return new Response(new Uint8Array(bytes), {
+      headers: {
+        "cache-control": "private, no-store",
+        "content-type": pptxType,
+        "content-disposition": 'attachment; filename="Orbit.pptx"',
+        "content-security-policy": "sandbox",
+        "x-content-type-options": "nosniff",
+        "x-orbit-sha256": digest,
+      },
+    });
   });
 
   app.get(detail, async (c) => {
@@ -307,15 +383,32 @@ export function teamRoutes(deps: AppDeps) {
 
       if (body.op === "review" || body.op === "deliver") {
         if (!rights.deliver) throw new ForbiddenError();
-        if (body.recipient === userId) throw new ValidationError("Select another member.");
-        const clean = sanitize(latest(work));
+        if (body.recipient === userId && !body.format) throw new ValidationError("Select another member.");
         const target = await recipientOf(tx, orgId, body.recipient);
-        if (work.receipts.some((r) => r.to === body.recipient && r.digest === clean.digest))
+        if (body.op === "deliver") {
+          if (!pilotEnabled(deps.config, "send")) throw new ForbiddenError("Delivery is disabled.");
+          if (
+            !pending ||
+            pending.format !== body.format ||
+            pending.expires <= Date.now() ||
+            pending.tokenHash !== sha256(body.token) ||
+            pending.by !== userId ||
+            pending.recipient !== body.recipient ||
+            target.fingerprint !== pending.recipientFingerprint ||
+            body.digest !== pending.digest
+          )
+            throw stale();
+        }
+        // Build from the allowed slide text only and compare the actual file hash again at commitment.
+        const deck = body.format === "pptx" ? await reviewedDeck(latest(work)) : undefined;
+        const clean = deck ? { text: deck.text, digest: deck.digest, omitted: deck.omitted } : sanitize(latest(work));
+        if (work.receipts.some((r) => r.to === body.recipient && r.format === body.format && r.digest === clean.digest))
           throw new ConflictError("This copy was already delivered.");
         if (body.op === "review") {
           const token = crypto.randomUUID();
           const expires = now + 300000;
           work.review = {
+            format: body.format,
             by: userId,
             recipient: body.recipient,
             recipientFingerprint: target.fingerprint,
@@ -324,30 +417,39 @@ export function teamRoutes(deps: AppDeps) {
             expires,
           };
           await update(work, userId);
-          return { id: work.id, version, preview: { ...clean, token, recipient: body.recipient, expires } };
+          return {
+            id: work.id,
+            version,
+            preview: { ...clean, token, recipient: body.recipient, expires, format: body.format },
+          };
         }
-        if (!pilotEnabled(deps.config, "send")) throw new ForbiddenError("Delivery is disabled.");
-        if (
-          !pending ||
-          pending.expires <= Date.now() ||
-          pending.tokenHash !== sha256(body.token) ||
-          pending.by !== userId ||
-          pending.recipient !== body.recipient ||
-          target.fingerprint !== pending.recipientFingerprint ||
-          clean.digest !== pending.digest ||
-          body.digest !== clean.digest
-        )
-          throw stale();
+        if (!pending || pending.expires <= Date.now() || pending.digest !== clean.digest) throw stale();
         const id = crypto.randomUUID();
-        // Independent text copy only. No source, title, notes, credentials or URL is granted.
+        // Keep approved binary bytes separate from normal inbox reads. No links to the internal source.
+        if (deck)
+          await tx.insert(records).values({
+            orgId,
+            area,
+            key: "deck:" + id,
+            ownerId: body.recipient,
+            data: { base64: Buffer.from(deck.bytes).toString("base64") },
+          });
         await tx.insert(records).values({
           orgId,
           area,
           key: `inbox:${id}`,
           ownerId: body.recipient,
-          data: { id, since: target.since, at, text: clean.text, digest: clean.digest },
+          data: {
+            id,
+            since: target.since,
+            at,
+            text: clean.text,
+            digest: sha256(clean.text),
+            ...(deck ? { fileDigest: deck.digest, fingerprint: target.fingerprint } : {}),
+          },
         });
         work.receipts.push({
+          format: body.format,
           id,
           at,
           by: userId,

@@ -147,3 +147,28 @@
   outline: 2px solid #6aa2ff;
   box-shadow: 0 0 0 100vmax #0007;
 }
+
+.orbit-lens-panel .ol-lookup {
+  border: 1px solid var(--ol-line);
+  padding: 12px;
+  border-radius: 14px;
+  margin-block: 12px;
+}
+.orbit-lens-panel .ol-lookup summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.orbit-lens-panel .ol-lookup input[type="search"] {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.orbit-lens-panel .ol-excerpt {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+.orbit-lens-panel .ol-version {
+  display: block;
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}

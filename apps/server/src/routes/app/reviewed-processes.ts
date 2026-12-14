@@ -115,6 +115,7 @@ export async function installReviewed(
   orgId: string,
   snapshot: Snapshot,
   decision: z.infer<typeof ReviewInput>["decision"],
+  policyVersion = 0,
 ): Promise<z.infer<typeof Receipt>> {
   const { importItems, organizations } = schema;
   const { ref, name, role, instructions, process } = snapshot;
@@ -135,7 +136,7 @@ export async function installReviewed(
   );
   const sign = (until: number) =>
     createHmac("sha256", deriveSecret(deps.config.ORBIT_SECRET, "orbi-copy-review"))
-      .update(JSON.stringify([orgId, userId, digest, until]))
+      .update(JSON.stringify([orgId, userId, digest, until, ...(policyVersion ? [policyVersion] : [])]))
       .digest("hex");
   // Serialize every installer in this workspace, regardless of which administrator clicked.
   const [destination] = await tx

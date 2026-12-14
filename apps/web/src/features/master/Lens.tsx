@@ -1,6 +1,7 @@
 import { LensPanel } from "@cyryx-orbit/ui/lens";
 import "@cyryx-orbit/ui/lens.css";
 import { useOrg } from "@/components/org-context";
+import { readLensStream } from "./lens-stream";
 
 const localId = String(import.meta.env.VITE_ORBIT_EXTENSION_ID ?? "");
 const extension = import.meta.env.DEV && /^[a-p]{32}$/.test(localId) ? localId : "hhdlkfpjjcaohfbahcghdihbdibghioo";
@@ -25,16 +26,20 @@ export function Lens({
       onDining={onDining}
       connection={{
         origin: location.origin,
-        async request(signal, body) {
+        async request(signal, body, delta) {
           const res = await fetch(path, {
             method: body ? "POST" : "GET",
             cache: "no-store",
             redirect: "error",
             signal,
-            headers: body ? { "Content-Type": "application/json" } : {},
+            headers: body
+              ? { "Content-Type": "application/json", Accept: delta ? "text/event-stream" : "application/json" }
+              : {},
             body,
           });
           if (!res.ok) throw new Error();
+          if (delta && res.body && res.headers.get("Content-Type")?.startsWith("text/event-stream"))
+            return readLensStream(res.body, signal, delta);
           return res.json();
         },
         chrome: runtime?.sendMessage

@@ -25,6 +25,13 @@ import {
   verifyDining,
   visibleDining,
 } from "./dining-engine";
+import {
+  type DiningProvider,
+  emptySandbox,
+  importSimulation,
+  type SandboxState,
+  sandboxProvider,
+} from "./dining-provider";
 import { pilotEnabled } from "./master-flags";
 
 const path = "/organizations/{orgId}/master/dining";
@@ -178,10 +185,42 @@ export function diningRoutes(deps: AppDeps) {
         ledger: DiningLedger,
         now: number,
         tx: Executor,
+        provider: DiningProvider,
       ) => { event?: string; value: T } | Promise<{ event?: string; value: T }>,
     ) =>
       deps.db.transaction(async (tx) => {
-        if (!(await getMembership(tx, userId, orgId))) throw new ForbiddenError();
+        await requirePermission(tx, userId, orgId, "read");
+        // Lock the synthetic inventory before taking a personal ledger lock. This makes two
+        // people contending for the same table serialize even on separate app processes.
+        const pool = { orgId, area: "dining-provider", key: "sf-v1", ownerId: "orbit-simulator" };
+        const inventoryMatch = and(
+          eq(records.orgId, orgId),
+          eq(records.area, pool.area),
+          eq(records.key, pool.key),
+          eq(records.ownerId, pool.ownerId),
+        );
+        const [created] = await tx
+          .insert(records)
+          .values({ ...pool, data: emptySandbox() })
+          .onConflictDoNothing()
+          .returning({ key: records.key });
+        const [inventory] = await tx.select().from(records).where(inventoryMatch).for("update");
+        if (!inventory) throw new NotFoundError();
+        const providerState = inventory.data as SandboxState;
+        if (created) {
+          const projectedAt = Date.now();
+          const prior = await tx
+            .select({ data: records.data, owner: records.ownerId })
+            .from(records)
+            .where(and(eq(records.orgId, orgId), eq(records.area, key.area)));
+          for (const priorRow of prior)
+            importSimulation(
+              providerState,
+              { orgId, userId: priorRow.owner },
+              priorRow.data as DiningLedger,
+              projectedAt,
+            );
+        }
         await tx
           .insert(records)
           .values({ ...key, data: emptyLedger() })
@@ -194,9 +233,14 @@ export function diningRoutes(deps: AppDeps) {
         if (refusal) throw refusal;
         const enabled = writes(member);
         if (needsWrite && !enabled) throw new ForbiddenError("Dining simulation is read-only", "dining.read_only");
-        const ledger = row.data as DiningLedger;
         const now = Date.now();
-        const { event, value } = await update(ledger, now, tx);
+        const ledger = row.data as DiningLedger;
+        const { event, value } = await update(ledger, now, tx, sandboxProvider(providerState, scope, enabled));
+        if (created || event)
+          await tx
+            .update(records)
+            .set({ version: inventory.version + 1, updatedAt: new Date(now), data: providerState })
+            .where(inventoryMatch);
         if (event) {
           await tx
             .update(records)
@@ -214,8 +258,8 @@ export function diningRoutes(deps: AppDeps) {
       });
     const verify = async (actionId: string) =>
       (
-        await mutate(false, (ledger, now) => {
-          const changed = verifyDining(ledger, actionId, now);
+        await mutate(false, (ledger, now, _tx, provider) => {
+          const changed = verifyDining(ledger, actionId, now, provider);
           return { value: null, event: changed ? ledger.history.at(-1)?.receipt.state : undefined };
         })
       ).state;
@@ -286,8 +330,8 @@ export function diningRoutes(deps: AppDeps) {
         );
         busy = (at) => conflicts.some((e) => Date.parse(e.start) < at + 90 * 60_000 && Date.parse(e.end) > at);
       }
-      const result = await session(orgId, userId).mutate(false, (ledger, now) => ({
-        value: searchDining(ledger, input, now, busy),
+      const result = await session(orgId, userId).mutate(false, (ledger, now, _tx, provider) => ({
+        value: searchDining(ledger, input, now, busy, provider),
         event: "slots_verified",
       }));
       return c.json(result.value, 200);
@@ -306,8 +350,8 @@ export function diningRoutes(deps: AppDeps) {
       const { orgId } = c.req.valid("param");
       const s = session(orgId, c.get("user").id);
       const input = c.req.valid("json");
-      const result = await s.mutate(true, (ledger, now) => ({
-        value: holdDining(ledger, s.scope, input, now),
+      const result = await s.mutate(true, (ledger, now, _tx, provider) => ({
+        value: holdDining(ledger, s.scope, input, now, provider),
         event: "reviewed",
       }));
       return c.json(result.state, 200);
@@ -325,8 +369,8 @@ export function diningRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId } = c.req.valid("param");
       const { actionId } = c.req.valid("json");
-      const result = await session(orgId, c.get("user").id).mutate(false, (ledger) => ({
-        value: releaseDining(ledger, actionId),
+      const result = await session(orgId, c.get("user").id).mutate(false, (ledger, _now, _tx, provider) => ({
+        value: releaseDining(ledger, actionId, provider),
         event: "released",
       }));
       return c.json(result.state, 200);
@@ -345,8 +389,8 @@ export function diningRoutes(deps: AppDeps) {
       const { orgId } = c.req.valid("param");
       const s = session(orgId, c.get("user").id);
       const input = c.req.valid("json");
-      const result = await s.mutate(true, (ledger, now) => {
-        const value = beginDining(ledger, s.scope, input, now);
+      const result = await s.mutate(true, (ledger, now, _tx, provider) => {
+        const value = beginDining(ledger, s.scope, input, now, provider);
         return { value, event: value.submitted ? (value.verify ? "submitted" : "unknown") : undefined };
       });
       return c.json(result.value.verify ? await s.verify(input.actionId) : result.state, 200);

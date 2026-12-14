@@ -1,0 +1,329 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  background: #0c1017;
+  color: #e6ecf4;
+}
+body {
+  font:
+    15px / 1.55 Geist,
+    "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+.demo-frame {
+  --bg: #0c1017;
+  --raised: #171d28;
+  --sunken: #101620;
+  --ink: #f2f5fa;
+  --ink2: #d8dee9;
+  --muted: #a5b3c8;
+  --line: #2b3342;
+  --line2: #394456;
+  --agent: #91d5ff;
+  --agent-soft: #17344a;
+  --ok: #6fe2b0;
+  --orbit-glow: #b698f6;
+  --warn: #ffd38b;
+  --warn-soft: #49361a;
+  --info: #6ca8dd;
+  --on-agent: #0e1520;
+  --e1: 0 4px 18px #0002;
+  --e2: 0 8px 28px #0003;
+  background: radial-gradient(ellipse 70% 430px at 80% 0%, #4c84b622, transparent), var(--bg);
+  min-height: 100vh;
+  color: var(--ink);
+  color-scheme: dark;
+}
+.demo-frame.demo-light {
+  --bg: #f6f8fc;
+  --raised: #fff;
+  --sunken: #f2f5fa;
+  --ink: #101929;
+  --ink2: #283a51;
+  --muted: #4e6075;
+  --line: #e0e6ed;
+  --line2: #c6d1df;
+  --agent: #145791;
+  --agent-soft: #deecfc;
+  --ok: #187356;
+  --warn: #834100;
+  --warn-soft: #fff3db;
+  --orbit-glow: #7650c3;
+  --on-agent: #fff;
+  color-scheme: light;
+}
+.demo-head,
+.demo-content {
+  max-width: 1360px;
+  margin: auto;
+  padding-inline: clamp(15px, 4vw, 64px);
+}
+.demo-head,
+.demo-intro,
+.demo-row,
+.demo-brand,
+.demo-status,
+.demo-switch {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.demo-head,
+.demo-intro {
+  justify-content: space-between;
+}
+.demo-head {
+  padding-block: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.demo-brand {
+  font-size: 21px;
+  font-weight: 650;
+  gap: 5px;
+  letter-spacing: -0.04em;
+}
+.demo-brand span:last-child {
+  color: var(--muted);
+  font-weight: 420;
+}
+.demo-logo {
+  display: block;
+  width: 34px;
+  height: 34px;
+  background: var(--logo) center / contain no-repeat;
+  margin-right: 6px;
+}
+.demo-light .demo-logo {
+  background-color: #151b26;
+  border-radius: 9px;
+}
+.demo-status {
+  font-size: 12px;
+  font-weight: 550;
+  color: var(--ok);
+  gap: 7px;
+}
+.demo-status:before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  background: var(--ok);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 10%, transparent);
+}
+.demo-intro {
+  padding: clamp(26px, 4vw, 54px) 0 26px;
+  align-items: end;
+  gap: 19px;
+}
+.demo-eyebrow {
+  font-size: 11px;
+  color: var(--agent);
+  font-weight: 650;
+  letter-spacing: 0.14em;
+}
+.demo-intro h1 {
+  letter-spacing: -0.055em;
+  font-size: clamp(32px, 4vw, 48px);
+  line-height: 1.1;
+  margin: 9px 0 12px;
+  font-weight: 590;
+}
+.demo-intro p,
+aside p {
+  margin: 0;
+  color: var(--muted);
+}
+.demo-plain,
+.demo-switch button {
+  font-size: 13px;
+  color: var(--ink2);
+  border-radius: 9px;
+  padding: 9px 14px;
+  border: 1px solid var(--line2);
+  background: transparent;
+}
+.demo-switch {
+  background: var(--sunken);
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  gap: 4px;
+}
+.demo-switch button {
+  border-color: transparent;
+  font-weight: 550;
+}
+.demo-switch button[aria-pressed="true"],
+.demo-plain:hover,
+.demo-switch button:hover {
+  border-color: var(--line2);
+  background: var(--raised);
+  color: var(--agent);
+}
+.demo-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, 26%);
+  align-items: start;
+  gap: 20px;
+  padding-bottom: 48px;
+}
+.demo-box {
+  min-width: 0;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: 18px;
+  box-shadow: 0 8px 30px #030c1610;
+}
+.demo-work .orbit-dining {
+  gap: 18px;
+}
+.demo-work .orbit-dining h3 {
+  font-weight: 590;
+  font-size: 23px;
+  line-height: 1.28;
+}
+.demo-work .orbit-dining .od-primary {
+  background: var(--agent);
+  color: var(--on-agent);
+  font-weight: 650;
+  border: 1px solid var(--agent);
+  padding-inline: 18px;
+}
+.demo-work .orbit-dining .od-primary:not(:disabled):hover {
+  color: var(--on-agent);
+  background: color-mix(in srgb, var(--agent) 88%, var(--ink));
+  border-color: var(--agent);
+}
+.demo-work .orbit-dining :is(input:not([type="checkbox"]), select) {
+  background: var(--sunken);
+}
+.demo-work .orbit-dining .od-card {
+  box-shadow: none;
+}
+aside {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  font-size: 13px;
+}
+aside h2 {
+  font-size: 17px;
+  letter-spacing: -0.03em;
+  font-weight: 620;
+  margin: 0;
+}
+.demo-guide ol {
+  padding: 0;
+  list-style: none;
+  margin: 17px 0 0;
+  counter-reset: hint;
+}
+.demo-guide li {
+  counter-increment: hint;
+  padding-inline-start: 34px;
+  position: relative;
+}
+.demo-guide li + li {
+  margin-top: 17px;
+}
+.demo-guide li:before {
+  content: counter(hint);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 24px;
+  height: 24px;
+  text-align: center;
+  line-height: 24px;
+  color: var(--agent);
+  background: var(--agent-soft);
+  font-weight: 580;
+  border-radius: 8px;
+}
+.demo-guide p,
+.demo-events p {
+  margin-top: 6px;
+}
+.demo-count {
+  border: 1px solid var(--line2);
+  padding: 1px 9px;
+  border-radius: 12px;
+  color: var(--muted);
+}
+.demo-event {
+  font-size: 13px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.demo-event small {
+  color: var(--muted);
+}
+.demo-note {
+  padding: 0 7px;
+}
+.demo-note p {
+  margin-bottom: 10px;
+}
+.demo-note .demo-row {
+  margin-top: 8px;
+}
+:focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .demo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  aside {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+  .demo-note {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 620px) {
+  aside {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .demo-head {
+    padding-block: 14px;
+  }
+  .demo-head .demo-row {
+    justify-content: space-between;
+    flex: 1;
+    min-width: min(240px, 100%);
+  }
+  .demo-brand {
+    width: 100%;
+  }
+  .demo-intro {
+    padding-block: 23px;
+  }
+  .demo-logo {
+    width: 28px;
+    height: 28px;
+  }
+}
+
+fieldset.demo-switch {
+  margin: 0;
+  min-width: 0;
+}

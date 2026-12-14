@@ -80,6 +80,7 @@ import {
   wakeSnoozedNotifications,
   workerLive,
 } from "@cyryx-orbit/engine";
+import { CHANNEL_EXPIRY_BATCH, hasChannelExpiryTables, scrubExpiredChannelText } from "./channel-expiry";
 import { isExpectedError } from "./http/errors";
 import type { Logger } from "./logger";
 
@@ -279,6 +280,8 @@ export const WORKER_INTERVALS_MS = {
   apps: 3600_000,
   /** People due a nudge on the outside chat surface (ADR 0234): their delay is in whole hours. */
   surfaceNudges: 15 * 60_000,
+  /** Expired private channel messages and reply drafts, including inactive accounts. */
+  channelExpiry: 15 * 60_000,
   /** Alerts the autonomy brakes held as noise, posted as one digest per agent and conversation (ADR 0131 §5). */
   autonomyDigest: 10 * 60_000,
   /** Widget tests nobody confirmed within a day go, with their routines (ADR 0135 §16). */
@@ -304,6 +307,17 @@ export const WORKER_INTERVALS_MS = {
    */
   firstDeliveries: 15_000,
 };
+
+/** Always run retention independently of intake, feature flags and the current rollout cohort.
+ * The sweep claim and the scrub commit together so a failed batch never consumes a turn. */
+export async function runChannelExpiry(deps: Pick<WorkerDeps, "db" | "role">, now = new Date()) {
+  const { db, role } = deps;
+  if (!(await hasChannelExpiryTables(db)) || !(await sweepsHere(db, role))) return 0;
+  return db.transaction(async (tx) => {
+    if (!(await claimSweep(tx, "channelExpiry", WORKER_INTERVALS_MS.channelExpiry - 60_000, now))) return 0;
+    return scrubExpiredChannelText(tx, { now });
+  });
+}
 
 /**
  * Background jobs inside the server process (docs/adr/0005-postgres-outbox.md):
@@ -438,6 +452,17 @@ export function startWorkers(deps: WorkerDeps) {
       if (!(await sweepsHere(db, deps.role))) return;
       const queued = await queueSurfaceNudges(db);
       if (queued > 0) log.info("queued surface nudges", { queued });
+    },
+    bootDelay,
+  );
+  every(
+    "channelExpiry",
+    WORKER_INTERVALS_MS.channelExpiry,
+    async () => {
+      const scrubbed = await runChannelExpiry(deps);
+      if (scrubbed === CHANNEL_EXPIRY_BATCH)
+        log.warn("channel expiry batch full, check retention backlog", { scrubbed });
+      else if (scrubbed > 0) log.info("expired private channel text erased", { scrubbed });
     },
     bootDelay,
   );

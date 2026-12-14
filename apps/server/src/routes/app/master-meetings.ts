@@ -16,8 +16,9 @@ import {
   ValidationError,
 } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import { scrubExpiredChannelText } from "../../channel-expiry";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
-import { pilotEnabled } from "./master-flags";
+import { pilotEnabled, pilotWorkspace } from "./master-flags";
 import {
   channelArea as area,
   channelInstallations,
@@ -25,6 +26,16 @@ import {
   memberSince,
   type Receipt,
 } from "./master-meeting-channel";
+import {
+  actorLinks,
+  reviewCommand,
+  reviewLinkView,
+  reviewPrivate,
+  reviewResult,
+  reviewSettings,
+  reviewSummary,
+  threadRef,
+} from "./master-meeting-review";
 
 export { meetingChannelRoutes } from "./master-meeting-channel";
 
@@ -88,12 +99,14 @@ const receiptView = z.object({
   threadRef: z.string(),
   at: z.iso.datetime(),
   attachments: z.boolean(),
+  review: reviewSummary.optional(),
 });
 const overview = z.object({
   teamEnabled: z.boolean(),
   agents: z.array(z.object({ id: z.uuid(), name: z.string() })),
   meetings: z.array(rowView),
   inbox: z.array(receiptView),
+  reviewLinks: z.array(reviewLinkView),
 });
 const whereKey = (orgId: string, key: string) =>
   and(eq(records.orgId, orgId), eq(records.area, area), eq(records.key, key));
@@ -258,9 +271,15 @@ async function read(deps: AppDeps, userId: string, orgId: string) {
         ? [{ key: r.key, version: r.version, ...parsed.data }]
         : [];
     });
+    await scrubExpiredChannelText(tx, { owner: { orgId, userId }, batch: 100 });
     const inbox: z.infer<typeof receiptView>[] = [];
+    let reviewLinks: z.infer<typeof reviewLinkView>[] = [];
     const links = channelInstallations(
-      pilotEnabled(deps.config, "ingest") ? deps.config.ORBIT_CHANNEL_INSTALLATIONS : undefined,
+      deps.config.ORBIT_LOCAL_PROFILE !== "private" &&
+        pilotWorkspace(deps.config, orgId) &&
+        pilotEnabled(deps.config, "ingest")
+        ? deps.config.ORBIT_CHANNEL_INSTALLATIONS
+        : undefined,
     ).filter((i) => i.orgId === orgId && visible.has(i.agentId) && i.bindings.some((b) => b.userId === userId));
     if (links.length) {
       const states = await tx
@@ -268,6 +287,11 @@ async function read(deps: AppDeps, userId: string, orgId: string) {
         .from(records)
         .where(and(eq(records.orgId, orgId), eq(records.area, area), inArray(records.key, links.map(installationKey))));
       const active = new Set(states.filter((r) => (r.data as { active: boolean }).active).map((r) => r.key));
+      const disabled = new Set(states.filter((r) => !(r.data as { active: boolean }).active).map((r) => r.key));
+      const candidates = links
+        .filter((i) => !disabled.has(installationKey(i)))
+        .flatMap((i) => actorLinks(i, installationKey(i), userId, since));
+      reviewLinks = await reviewSettings(tx, orgId, userId, candidates);
       const receipts = await tx
         .select()
         .from(records)
@@ -287,12 +311,16 @@ async function read(deps: AppDeps, userId: string, orgId: string) {
         )
           continue;
         const { provider, agentId, direct, at, attachments } = r;
-        const threadRef = sha256(JSON.stringify([r.installation, r.conversation, r.thread])).slice(0, 12);
-        inbox.push({ id: row.key, provider, agentId, direct, at, attachments, threadRef });
+        const grant = reviewLinks.find((x) => x.scope === r.review?.scope && x.version === r.review?.consentVersion);
+        const review =
+          grant?.expiresAt && r.review && r.review.expiresAt === grant.expiresAt
+            ? { scope: grant.scope, expiresAt: grant.expiresAt, status: r.review.status, version: row.version }
+            : undefined;
+        inbox.push({ id: row.key, provider, agentId, direct, at, attachments, threadRef: threadRef(r), review });
       }
       inbox.sort((a, b) => a.at.localeCompare(b.at) || a.id.localeCompare(b.id));
     }
-    return { agents, meetings, inbox, teamEnabled: pilotEnabled(deps.config, "team") };
+    return { agents, meetings, inbox, reviewLinks, teamEnabled: pilotEnabled(deps.config, "team") };
   });
 }
 
@@ -329,5 +357,38 @@ export function meetingRoutes(deps: AppDeps) {
       return c.json(await update(deps, c.get("user").id, c.req.valid("param").orgId, c.req.valid("json")), 200);
     },
   );
+  if (pilotEnabled(deps.config, "ingest") && deps.config.ORBIT_LOCAL_PROFILE !== "private") {
+    app.use("/organizations/:orgId/master/meetings/inbox", requireSession(deps.auth));
+    app.openapi(
+      createRoute({
+        method: "post",
+        path: path + "/inbox",
+        tags,
+        security,
+        summary: "Review private channel text and approve a local draft without sending",
+        request: { params: OrgParams, body: body(reviewCommand) },
+        responses: { 200: json(reviewResult), ...errors },
+      }),
+      async (c) => {
+        c.header("Cache-Control", "no-store");
+        const { orgId } = c.req.valid("param");
+        const userId = c.get("user").id;
+        const input = c.req.valid("json");
+        const result = await reviewPrivate(deps, userId, orgId, input, (since) => {
+          if (
+            deps.config.ORBIT_LOCAL_PROFILE === "private" ||
+            !pilotEnabled(deps.config, "ingest") ||
+            !pilotWorkspace(deps.config, orgId)
+          )
+            return;
+          const links = channelInstallations(deps.config.ORBIT_CHANNEL_INSTALLATIONS).filter((i) => i.orgId === orgId);
+          return links
+            .flatMap((i) => actorLinks(i, installationKey(i), userId, since))
+            .find((l) => l.scope === input.scope);
+        });
+        return c.json(result, 200);
+      },
+    );
+  }
   return app;
 }

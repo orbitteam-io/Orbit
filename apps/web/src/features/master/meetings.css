@@ -166,6 +166,9 @@
 .orbit-meetings output:empty {
   display: none;
 }
+.orbit-meetings .om-import :is(strong, p) {
+  overflow-wrap: anywhere;
+}
 .orbit-meetings .om-copy p {
   white-space: pre-wrap;
   margin-top: 8px;

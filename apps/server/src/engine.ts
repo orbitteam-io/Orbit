@@ -276,6 +276,7 @@ export function buildEngine(o: EngineOptions) {
         : undefined);
   const gateway = createModelGateway({
     db,
+    allowedProviders: config.ORBIT_MODEL_PROVIDERS,
     taskLimitNanoUsd:
       config.ORBIT_TASK_BUDGET_CENTS === undefined ? undefined : config.ORBIT_TASK_BUDGET_CENTS * 10_000_000,
     keyWrappers,

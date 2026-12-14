@@ -74,10 +74,14 @@ import { liveRoutes } from "./routes/app/live";
 import { machineAccountRoutes } from "./routes/app/machine-accounts";
 import { mailRoutes } from "./routes/app/mail";
 import { managementRoutes } from "./routes/app/management";
+import { commerceRoutes } from "./routes/app/master-commerce";
 import { diningRoutes } from "./routes/app/master-dining";
-import { pilotEnabled } from "./routes/app/master-flags";
+import { pilotEnabled, pilotWorkspace } from "./routes/app/master-flags";
+import { governanceRoutes } from "./routes/app/master-governance";
 import { meetingChannelRoutes, meetingRoutes } from "./routes/app/master-meetings";
+import { monitorRoutes, monitorWebhookRoutes } from "./routes/app/master-monitor";
 import { reportRoutes } from "./routes/app/master-reports";
+import { scimRoutes } from "./routes/app/master-scim";
 import { teamRoutes } from "./routes/app/master-team";
 import { memoryRoutes } from "./routes/app/memory";
 import { missionRoutes } from "./routes/app/missions";
@@ -227,6 +231,11 @@ export function createApp(options: AppOptions) {
     registerFeedbackInbox(api, deps);
     api.use("/app/organizations/:orgId/agents/:agentId/:part", agentDetailsGate(deps));
     api.use("/app/organizations/:orgId/*", readOnlyWhileDeleting(deps));
+    for (const pilotPath of ["/app/organizations/:orgId/master/*", "/app/organizations/:orgId/lens"]) {
+      api.use(pilotPath, async (c, next) =>
+        pilotWorkspace(deps.config, c.req.param("orgId") ?? "") ? next() : c.notFound(),
+      );
+    }
     api.route("/app", accountRoutes(deps));
     // A workspace's first screen in one read, each part through its own route on this app (ADR 0268).
     api.route(
@@ -287,12 +296,20 @@ export function createApp(options: AppOptions) {
     api.route("/app", agentImportRoutes(deps));
     api.route("/app", orbiCopyRoutes(deps));
     if (pilotEnabled(deps.config, "lens")) api.route("/app", lensRoutes(deps));
+    if (pilotEnabled(deps.config, "commerce")) api.route("/app", commerceRoutes(deps));
     if (pilotEnabled(deps.config, "dining")) api.route("/app", diningRoutes(deps));
     if (pilotEnabled(deps.config, "meetings")) {
       api.route("/app", meetingRoutes(deps));
       if (deps.config.ORBIT_LOCAL_PROFILE !== "private" && pilotEnabled(deps.config, "ingest"))
         api.route("/orbit-channel", meetingChannelRoutes(deps));
     }
+    if (deps.config.ORBIT_LOCAL_PROFILE !== "private" && pilotEnabled(deps.config, "scim"))
+      api.route("/scim/v2", scimRoutes(deps));
+    if (deps.config.ORBIT_LOCAL_PROFILE !== "private" && pilotEnabled(deps.config, "monitor")) {
+      api.route("/app", monitorRoutes(deps));
+      api.route("/orbit-monitor", monitorWebhookRoutes(deps));
+    }
+    if (pilotEnabled(deps.config, "governance")) api.route("/app", governanceRoutes(deps));
     if (pilotEnabled(deps.config, "reports")) api.route("/app", reportRoutes(deps));
     if (pilotEnabled(deps.config, "team")) api.route("/app", teamRoutes(deps));
     api.route("/app", sandboxRoutes(deps));

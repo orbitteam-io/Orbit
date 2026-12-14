@@ -7,10 +7,12 @@ import { cleanup, fireEvent, waitFor } from "@testing-library/react";
 import { createFakeApi, ORG_ID, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
-test("the actual workspace router opens all six pilot pages and disposes local inputs between tabs", async () => {
+test("the actual workspace router opens all eight pilot pages and disposes local inputs between tabs", async () => {
   const old = globalThis.fetch;
   const state = seedState({
-    authConfig: { pilotSurfaces: ["lens", "dining", "team", "meetings", "growth", "reports"] },
+    authConfig: {
+      pilotSurfaces: ["lens", "dining", "team", "meetings", "growth", "reports", "commerce", "governance"],
+    },
   });
   const api = createFakeApi(state);
   const seen: string[] = [];
@@ -28,6 +30,30 @@ test("the actual workspace router opens all six pilot pages and disposes local i
       matched: 0,
       more: false,
       pending: [],
+    },
+    "master/commerce": {
+      request: null,
+      offers: [],
+      review: null,
+      expiresAt: 0,
+      pending: null,
+      receipts: [],
+      notice: null,
+      version: 0,
+      simulated: true,
+      writes: true,
+    },
+    "master/governance": {
+      at: "2026-12-13T21:00:00Z",
+      providers: null,
+      restricted: false,
+      monitor: false,
+      heldUsd: 0,
+      heldTasks: 0,
+      taskLimitCents: null,
+      events: [],
+      recent: [],
+      templates: [],
     },
     "master/reports": { runs: [], lessons: { approved: 0, proposed: 0, rejected: 0, reverted: 0 }, truncated: false },
   };
@@ -49,6 +75,8 @@ test("the actual workspace router opens all six pilot pages and disposes local i
       ["Equipe", "master/team"],
       ["Reuniões", "master/meetings"],
       ["Modelos", "master/growth"],
+      ["Viagens e compras", "master/commerce"],
+      ["Governança", "master/governance"],
       ["Uso", "master/reports"],
     ] as const) {
       const control = screen().getByRole("navigation", { name: "Recursos do piloto" });

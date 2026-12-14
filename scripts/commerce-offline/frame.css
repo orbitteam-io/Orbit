@@ -1,0 +1,198 @@
+:root {
+  color-scheme: dark;
+  --ink: #f3f6fc;
+  --muted: #bcc6db;
+  --line: #39445b;
+  --sunken: #141d30;
+  --agent: #9cb5ff;
+  --agent-soft: #263659;
+  --warn: #efbf7b;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 15% -10%, #1b315a 0, transparent 45%),
+    radial-gradient(ellipse at 92% 0, #191f43 0, transparent 38%), #0a101c;
+  color: var(--ink);
+  font:
+    15px / 1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+}
+#app {
+  max-width: 1080px;
+  margin: auto;
+  padding: 0 clamp(15px, 4vw, 48px) 45px;
+}
+.topline,
+.brand,
+.offline,
+.footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.topline,
+.footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.topline {
+  padding: 25px 0;
+  min-height: 86px;
+}
+.brand {
+  font-size: 19px;
+  font-weight: 680;
+  letter-spacing: -0.04em;
+}
+.brand > span:last-child {
+  color: #bdcaf1;
+  font-weight: 400;
+}
+.planet {
+  width: 23px;
+  height: 23px;
+  position: relative;
+  border-radius: 50%;
+  background: radial-gradient(circle at 25% 12%, #fff, #a9c4ff 28%, #3156ad 80%);
+  margin: 0 4px 0 5px;
+}
+.planet:after {
+  content: "";
+  position: absolute;
+  inset: 6px -6px;
+  border-radius: 50%;
+  border: 1px solid #e6efff;
+  transform: rotate(-29deg);
+}
+.offline {
+  font-size: 12px;
+  color: #c7f4df;
+}
+.offline:before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #80e9c7;
+}
+main {
+  padding: clamp(15px, 3.5vw, 36px);
+  border: 1px solid #2c3952;
+  background: #101828;
+  border-radius: 21px;
+  box-shadow: 0 18px 65px #050d1e55;
+}
+main .orbit-commerce h3 {
+  font-size: clamp(23px, 4vw, 34px);
+  letter-spacing: -0.045em;
+}
+main .orbit-commerce .oc-panel {
+  border: 0;
+  background: #151f33;
+  padding: clamp(12px, 2.4vw, 24px);
+}
+main .orbit-commerce .oc-note {
+  background: #1e2e49;
+  border-radius: 8px;
+}
+main .orbit-commerce .oc-option {
+  background: #101a2d;
+}
+main .orbit-commerce fieldset.oc-row {
+  gap: 5px;
+}
+main .orbit-commerce .oc-option.oc-before {
+  background: #101828;
+}
+main .orbit-commerce button.oc-primary {
+  background: #bdceff;
+  color: #14254a;
+  border-color: #bdceff;
+  font-size: 14px;
+  padding-inline: 18px;
+}
+main .orbit-commerce button.oc-primary:enabled:hover {
+  color: #112148;
+  background: #d5e1ff;
+}
+main .orbit-commerce button[aria-pressed="true"] {
+  color: #d9e3ff;
+}
+main .orbit-commerce :is(select, input[type="date"]) {
+  background: #101828;
+  color: var(--ink);
+}
+main .orbit-commerce .oc-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr));
+}
+main .orbit-commerce .oc-fields label:last-child {
+  min-width: 0;
+}
+main .orbit-commerce .oc-fields label:last-child select {
+  width: 100%;
+}
+main .orbit-commerce .oc-fields label {
+  min-width: 0;
+}
+main .orbit-commerce .oc-fields select option {
+  background: #101828;
+  color: #fff;
+}
+aside {
+  margin-top: 22px;
+  color: var(--muted);
+  font-size: 13px;
+}
+summary {
+  cursor: pointer;
+  color: #cbd9ff;
+  font-weight: 550;
+}
+ol {
+  line-height: 1.7;
+  padding-left: 19px;
+}
+.footer {
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 15px;
+}
+.footer button {
+  color: #d9e4ff;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: inherit;
+  padding: 9px 13px;
+  cursor: pointer;
+}
+.footer button:hover {
+  background: #24375c;
+}
+summary:focus-visible,
+.footer button:focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 4px;
+}
+@media (max-width: 540px) {
+  .topline {
+    min-height: 68px;
+    padding-block: 16px;
+  }
+  .orbit-commerce .oc-row button {
+    flex-grow: 1;
+  }
+  main .orbit-commerce .oc-title h3 {
+    flex-basis: 100%;
+  }
+  .footer {
+    gap: 14px;
+  }
+}

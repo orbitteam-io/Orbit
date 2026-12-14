@@ -30,6 +30,7 @@ function occasionLabels(pt: boolean): Record<Occasion, string> {
   };
 }
 function Summary({ offer, pt }: { offer: DiningOffer; pt: boolean }) {
+  const localZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
   return (
     <div className="od-summary">
       <h4>{offer.name}</h4>
@@ -37,6 +38,11 @@ function Summary({ offer, pt }: { offer: DiningOffer; pt: boolean }) {
       <b>
         {format(offer.at, offer.zone, pt)} · {offer.party} {pt ? "pessoas" : "guests"}
       </b>
+      {localZone && localZone !== offer.zone && (
+        <small>
+          {pt ? "No seu fuso" : "Your time"} · {format(offer.at, localZone, pt)} · {localZone}
+        </small>
+      )}
       <p>
         {offer.zone} · {occasionLabels(pt)[offer.occasion]}
         {offer.accessible ? (pt ? " · Sem degraus" : " · Step-free") : ""}
@@ -64,6 +70,11 @@ function failureText(error: unknown, pt: boolean) {
       return t(
         "You already have this table. Open your receipt to make changes.",
         "Você já tem esta mesa. Abra o recibo para fazer alterações.",
+      );
+    case "dining.unavailable":
+      return t(
+        "That table is no longer available. Check times again to find another slot.",
+        "Essa mesa não está mais disponível. Consulte novamente para escolher outro horário.",
       );
     case "dining.pending":
       return t("Verify your pending request before making another.", "Confira o pedido pendente antes de fazer outro.");
@@ -371,6 +382,14 @@ function DiningSession({ orgId, locale, initialRequest, teamEnabled = false }: D
                 )}
               </p>
             )}
+            {initialRequest && !changes && (!query.date || !query.time) && (
+              <p className="od-warning" role="status">
+                {t(
+                  "Choose a single date and a time in San Francisco. Multiple options or another time zone need your review.",
+                  "Escolha uma única data e o horário de São Francisco. Confirme quando o pedido indicar várias opções ou outro fuso.",
+                )}
+              </p>
+            )}
             <form
               onSubmit={(event) => {
                 event.preventDefault();
@@ -529,6 +548,19 @@ function DiningSession({ orgId, locale, initialRequest, teamEnabled = false }: D
                 </strong>
                 <Summary offer={item.offer} pt={pt} />
                 <code>{item.code}</code>
+                {item.state === "confirmed" && (
+                  <p>
+                    {inactive
+                      ? t(
+                          "The change and cancellation period has ended.",
+                          "O prazo de alteração e cancelamento terminou.",
+                        )
+                      : t("Change or cancel until ", "Altere ou cancele até ") +
+                        format(item.offer.cancelBefore, item.offer.zone, pt) +
+                        " · " +
+                        item.offer.zone}
+                  </p>
+                )}
                 <p>
                   {t("Verified", "Verificado")} {format(item.verifiedAt, item.offer.zone, pt)} ·{" "}
                   {t("No invitation sent", "Nenhum convite enviado")}

@@ -67,6 +67,8 @@ import {
   publishMachineAgentsChanged,
   removeCredentialCopies,
   requirePermission,
+  requirePickerModel,
+  requirePickerProvider,
   revokeCredential,
   rightHandWidgetsReady,
   SETUP_AGENTS_MAX,
@@ -83,6 +85,7 @@ import {
   undoTeam,
   updateAgentGroup,
   updateEndpointModels,
+  usableCredentialRow,
   usageQueue,
   usageSummary,
   useTeamTemplate,
@@ -423,6 +426,32 @@ const TeamProposalCard = z
 /** Provider credentials, agents, usage and the model catalog. */
 export function agentRoutes(deps: AppDeps) {
   const { db, adapters } = deps;
+  const allowed = deps.config.ORBIT_MODEL_PROVIDERS;
+  // Only evaluate newly selected API models and keys. The gateway enforces the policy at dispatch too.
+  async function checkPicks(
+    actor: string,
+    orgId: string,
+    input: {
+      model?: string | null;
+      credentialId?: string | null;
+      backupModel?: string | null;
+      backupCredentialId?: string | null;
+    },
+  ) {
+    if (!allowed) return;
+    const { model, credentialId, backupModel, backupCredentialId } = input;
+    if (credentialId || backupCredentialId) await requirePermission(db, actor, orgId, "read");
+    const key = credentialId ? await usableCredentialRow(db, orgId, credentialId) : null;
+    if (key) requirePickerProvider(allowed, key.provider);
+    // An explicit endpoint key can resolve a plain name, including one that looks like an OpenRouter ID.
+    if (!(key?.provider === "custom" && key.options?.endpoint?.models.some((m) => m.id === model)))
+      requirePickerModel(allowed, model);
+    requirePickerModel(allowed, backupModel);
+    if (backupCredentialId && backupModel !== null) {
+      const backup = await usableCredentialRow(db, orgId, backupCredentialId);
+      if (backup) requirePickerProvider(allowed, backup.provider);
+    }
+  }
   const keyWrappers = [adapters.keyWrapper, ...adapters.legacyKeyWrappers];
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
@@ -456,7 +485,7 @@ export function agentRoutes(deps: AppDeps) {
         {
           defaultModel: NEW_AGENT_DEFAULTS.model,
           planModels: learnedPlanModels(),
-          models: (await pickerModels(db, await endpointOrgsOf(db, c.get("user").id))).map(([id, m]) => ({
+          models: (await pickerModels(db, await endpointOrgsOf(db, c.get("user").id), allowed)).map(([id, m]) => ({
             id,
             label: m.label,
             provider: m.provider,
@@ -540,6 +569,7 @@ export function agentRoutes(deps: AppDeps) {
         {
           fetch: deps.extras?.http,
           net: endpointNet(deps),
+          allowedProviders: allowed,
           verify: (await keyTester(deps, userId))?.verifyKey,
           keyWrappers,
         },
@@ -1093,6 +1123,7 @@ export function agentRoutes(deps: AppDeps) {
     async (c) => {
       const { monthlyBudgetUsd, audience, editors, appearance, proposal, brakes, ...input } = c.req.valid("json");
       const orgId = c.req.valid("param").orgId;
+      await checkPicks(c.get("user").id, orgId, input);
       const make = () =>
         createAgent(
           db,
@@ -1622,6 +1653,7 @@ export function agentRoutes(deps: AppDeps) {
         monthlyBudgetNanoUsd: budget(monthlyBudgetUsd),
       };
       const actor = c.get("user").id;
+      await checkPicks(actor, orgId, rest);
       const newOwner = rest.ownerUserId !== undefined || rest.ownerRoleId !== undefined;
       const was = newOwner ? await getAgent(db, orgId, agentId) : null;
       // Every part is decided against the agent as it is, then all are saved together (`editAgent`): narrowing who
@@ -2184,6 +2216,11 @@ export function agentRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId } = c.req.valid("param");
       const input = c.req.valid("json");
+      if (input.setup.brain === "model") {
+        // Bulk setup takes canonical IDs directly. It does not resolve plain names on an endpoint.
+        requirePickerModel(allowed, input.setup.model);
+        await checkPicks(c.get("user").id, orgId, { credentialId: input.setup.key });
+      }
       const results = await applyAgentSetup({ db }, c.get("user").id, orgId, input);
       // Their computers hear which account each agent thinks with now (system mode lends the folders by it).
       if (!input.preview && results.some((r) => r.status === "applied")) {

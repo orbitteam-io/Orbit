@@ -1,172 +1,30 @@
-import { createHash, randomUUID } from "node:crypto";
+import { randomUUID } from "node:crypto";
 import type {
-  Conditions,
   DiningOffer,
   DiningQuery,
   DiningReceipt,
   DiningReview,
   DiningSearch,
-  DiningVenue,
   DiningWorkspace,
-  Operation,
 } from "@cyryx-orbit/client/lib/dining";
-import { ConflictError, NotFoundError, ValidationError } from "@cyryx-orbit/engine";
+import { NotFoundError } from "@cyryx-orbit/engine";
+import {
+  type CalendarCheck,
+  conflict,
+  type DiningProvider,
+  digest,
+  emptySandbox,
+  type Proof,
+  type SandboxState,
+  type Scope,
+  sandboxProvider,
+} from "./dining-provider";
 
-// All data in this module is synthetic. No live provider, card, account, CRM, map or media endpoint.
-const provider = "orbit-simulator";
-const zone = "America/Los_Angeles";
+export { pacificTime } from "./dining-provider";
+
 const minute = 60_000;
-const instant = new Intl.DateTimeFormat("sv-SE", {
-  timeZone: zone,
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-  hour: "2-digit",
-  minute: "2-digit",
-  hourCycle: "h23",
-});
-
-/** Resolve a wall-clock minute only if a single PST/PDT instant round-trips. Reject gaps and folds. */
-export function pacificTime(day: string, time: string) {
-  const base = Date.parse(`${day}T${time}:00Z`);
-  const candidates = [7, 8]
-    .map((offset) => base + offset * 60 * minute)
-    .filter((at) => Number.isFinite(at) && instant.format(at) === `${day} ${time}`);
-  if (candidates.length !== 1 || candidates[0] === undefined)
-    throw new ValidationError("Choose a unique date and time in San Francisco", "dining.date");
-  return candidates[0];
-}
-
-type Fixture = Omit<DiningVenue, "status" | "slots" | "open"> & {
-  service: "inventory" | "full" | "call" | "uncovered" | "enquiry";
-  times: string[];
-};
-const fixtures: Fixture[] = [
-  {
-    id: "harbor",
-    name: "Luna",
-    branch: "Harbor",
-    address: "1 Demo Pier, San Francisco, CA",
-    cuisine: "Italian",
-    price: 2,
-    accessible: true,
-    patio: true,
-    miles: 0.4,
-    rating: 4.8,
-    reviews: 128,
-    coords: [68, 24],
-    service: "inventory",
-    times: ["17:45", "18:30", "19:00", "19:30", "20:00", "21:00"],
-  },
-  {
-    id: "gardens",
-    name: "Sumire",
-    branch: "Gardens",
-    address: "2 Sample Lane, San Francisco, CA",
-    cuisine: "Japanese",
-    price: 3,
-    accessible: true,
-    patio: false,
-    miles: 0.7,
-    rating: 4.7,
-    reviews: 96,
-    coords: [31, 45],
-    service: "inventory",
-    times: ["18:00", "18:45", "19:15", "19:45", "20:15"],
-  },
-  {
-    id: "heights",
-    name: "Luna",
-    branch: "Heights",
-    address: "3 Test Hill, San Francisco, CA",
-    cuisine: "Italian",
-    price: 3,
-    accessible: false,
-    patio: true,
-    miles: 1.1,
-    rating: 4.5,
-    reviews: 73,
-    coords: [48, 72],
-    service: "inventory",
-    times: ["18:15", "18:45", "19:30", "20:00", "20:45"],
-  },
-  {
-    id: "market",
-    name: "Rive",
-    branch: "Market",
-    address: "4 Pilot Walk, San Francisco, CA",
-    cuisine: "French",
-    price: 4,
-    accessible: true,
-    patio: true,
-    miles: 1.3,
-    rating: 4.6,
-    reviews: 82,
-    coords: [79, 47],
-    service: "enquiry",
-    times: ["18:30", "19:15", "20:00"],
-  },
-  {
-    id: "park",
-    name: "Basil",
-    branch: "Park",
-    address: "5 Sample Drive, San Francisco, CA",
-    cuisine: "Thai",
-    price: 2,
-    accessible: true,
-    patio: false,
-    miles: 1.7,
-    rating: 4.4,
-    reviews: 99,
-    coords: [15, 20],
-    service: "full",
-    times: [],
-  },
-  {
-    id: "cove",
-    name: "Helio",
-    branch: "Cove",
-    address: "6 Mock Court, San Francisco, CA",
-    cuisine: "French",
-    price: 4,
-    accessible: false,
-    patio: true,
-    miles: 1.9,
-    rating: 4.3,
-    reviews: 88,
-    coords: [66, 81],
-    service: "call",
-    times: [],
-  },
-  {
-    id: "square",
-    name: "Sora",
-    branch: "Square",
-    address: "7 Example Row, San Francisco, CA",
-    cuisine: "Japanese",
-    price: 3,
-    accessible: true,
-    patio: true,
-    miles: 2.2,
-    rating: 4.2,
-    reviews: 75,
-    coords: [18, 72],
-    service: "uncovered",
-    times: [],
-  },
-];
-type CalendarCheck = (at: number) => boolean;
-type Scope = { orgId: string; userId: string };
-type Proof = {
-  actionId: string;
-  bookingId: string;
-  version: number;
-  operation: Operation;
-  offerHash: string;
-  code: string;
-  status: DiningReceipt["state"];
-};
 export type DiningLedger = {
+  local?: { state: SandboxState; scope: Scope };
   search: DiningSearch | null;
   review: DiningReview | null;
   pending: { review: DiningReview; proof: Proof } | null;
@@ -189,32 +47,6 @@ export function visibleDining(ledger: DiningLedger, writes: boolean, now = Date.
     pending: p ? { actionId: p.actionId, bookingId: p.bookingId, operation: p.operation, offer: p.offer } : null,
   };
 }
-function conditionsOf(fixture: Fixture, time: string): Conditions {
-  if (fixture.service === "enquiry") return "enquiry";
-  if (fixture.id === "gardens" && time === "19:15") return "deposit";
-  if (fixture.id === "heights" && time === "19:30") return "card";
-  if (fixture.id === "heights" && time === "20:45") return "login";
-  return "standard";
-}
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(",")}]`;
-  if (value !== null && typeof value === "object")
-    return (
-      "{" +
-      Object.entries(value)
-        .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
-        .map(([k, v]) => `${JSON.stringify(k)}:${canonical(v)}`)
-        .join(",") +
-      "}"
-    );
-  return JSON.stringify(value);
-}
-function digest(value: unknown) {
-  return createHash("sha256").update(canonical(value)).digest("hex");
-}
-function conflict(code: string): never {
-  throw new ConflictError("This reservation needs another review", `dining.${code}`);
-}
 function fresh(ledger: DiningLedger) {
   if (ledger.pending) conflict("pending");
 }
@@ -226,92 +58,25 @@ function receiptOf(ledger: DiningLedger, id: string, version: number, now: numbe
   return receipt;
 }
 
-/** Simulator adapter. The provider holds a single selection per actor. Replacing or discarding the selection releases it. */
+// Pure engine clients can supply an embedded sandbox. The HTTP adapter always uses
+// the shared workspace inventory under lock instead of embedding it in a user's data.
+function local(ledger: DiningLedger, scope?: Scope) {
+  ledger.local ??= { state: emptySandbox(), scope: { orgId: "", userId: "" } };
+  if (scope) ledger.local.scope = scope;
+  return sandboxProvider(ledger.local.state, ledger.local.scope, true);
+}
 export function searchDining(
   ledger: DiningLedger,
   query: DiningQuery,
   now: number,
   busy?: CalendarCheck,
+  adapter?: DiningProvider,
 ): DiningSearch {
   fresh(ledger);
-  const requested = pacificTime(query.date, query.time);
-  if (requested < now || requested - now > 90 * 86400_000)
-    throw new ValidationError("Choose a future time within 90 days", "dining.range");
-  const city = query.city.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-  const supported = ["san francisco", "san francisco, ca", "sao francisco", "sf"].includes(city);
-  const search: DiningSearch = {
-    id: randomUUID(),
-    provider,
-    checkedAt: now,
-    expiresAt: now + 3 * minute,
-    zone,
-    query,
-    venues: [],
-  };
-  const localTime = instant.format(now).slice(-5);
-  if (supported)
-    for (const fixture of fixtures) {
-      const { times, service, ...v } = fixture;
-      if (v.price > query.maxPrice || (query.accessible && !v.accessible) || (query.patio && !v.patio)) continue;
-
-      const slots = times
-        .map((time) => ({
-          id: randomUUID(),
-          at: pacificTime(query.date, time),
-          time,
-          conditions: conditionsOf(fixture, time),
-          busy: null as boolean | null,
-        }))
-        .filter(
-          (slot) => slot.at > now + 30 * minute && Math.abs(slot.at - requested) <= 120 * minute && query.party <= 8,
-        )
-        .sort((a, b) => Math.abs(a.at - requested) - Math.abs(b.at - requested) || a.at - b.at);
-      if (busy) for (const slot of slots) slot.busy = busy(slot.at);
-      search.venues.push({
-        ...v,
-        open: localTime >= "17:00" && localTime < "22:00",
-        slots,
-        status:
-          service === "call" || service === "uncovered" || service === "full"
-            ? service
-            : query.party > 8
-              ? "full"
-              : slots.length
-                ? "available"
-                : "outside_window",
-      });
-    }
+  const search = (adapter ?? local(ledger)).search(query, now, busy);
   ledger.review = null;
   ledger.search = search;
   return search;
-}
-function quote(result: DiningSearch, venue: DiningVenue, time: string): DiningOffer {
-  const fixture = fixtures.find((row) => row.id === venue.id);
-  const selected = venue.slots.find((slot) => slot.time === time);
-  if (!fixture || !selected || !fixture.times.includes(time)) conflict("unavailable");
-  const conditions = conditionsOf(fixture, time);
-  return {
-    provider,
-    branchId: fixture.id,
-    name: `${fixture.name} · ${fixture.branch}`,
-    address: fixture.address,
-    zone,
-    date: result.query.date,
-    time,
-    at: pacificTime(result.query.date, time),
-    party: result.query.party,
-    occasion: result.query.occasion,
-    patio: result.query.patio,
-    accessible: result.query.accessible,
-    conditions,
-    currency: "USD",
-    dueCents: conditions === "deposit" ? 2500 : 0,
-    guaranteeCents: 0,
-    penaltyCents: 0,
-    policy: "simulator-v1",
-    cancelBefore: selected.at - 30 * minute,
-    busy: selected.busy,
-  };
 }
 type ReviewRequest =
   | {
@@ -322,7 +87,14 @@ type ReviewRequest =
       simulateTimeout: boolean;
     }
   | { operation: "cancel"; original: { id: string; version: number }; simulateTimeout: boolean };
-export function holdDining(ledger: DiningLedger, scope: Scope, input: ReviewRequest, now: number) {
+export function holdDining(
+  ledger: DiningLedger,
+  scope: Scope,
+  input: ReviewRequest,
+  now: number,
+  adapter?: DiningProvider,
+) {
+  const port = adapter ?? local(ledger, scope);
   fresh(ledger);
   const original = input.original ? receiptOf(ledger, input.original.id, input.original.version, now) : null;
   if ((input.operation === "book") === Boolean(original)) conflict("stale");
@@ -338,7 +110,7 @@ export function holdDining(ledger: DiningLedger, scope: Scope, input: ReviewRequ
     const slot = venue?.slots.find((s) => s.id === input.slotId);
     if (!slot || !venue) conflict("unavailable");
     if (original && original.offer.branchId !== venue.id) conflict("branch");
-    offer = quote(search, venue, slot.time);
+    offer = port.reprice(search, venue, slot.time);
     if (offer.conditions !== "standard") conflict(offer.conditions);
     expiresAt = Math.min(expiresAt, search.expiresAt);
   }
@@ -353,30 +125,28 @@ export function holdDining(ledger: DiningLedger, scope: Scope, input: ReviewRequ
     offer,
     simulateTimeout: input.simulateTimeout,
   };
-  ledger.review = { ...review, hash: digest([scope, review]) };
+  const ready = { ...review, hash: digest([scope, review]) };
+  port.hold(ready, now);
+  ledger.review = ready;
   return ledger.review;
 }
-export function releaseDining(ledger: DiningLedger, actionId: string) {
+export function releaseDining(ledger: DiningLedger, actionId: string, adapter?: DiningProvider) {
   if (ledger.review && ledger.review.actionId !== actionId) conflict("stale");
+  (adapter ?? local(ledger)).release(actionId);
   ledger.review = null;
 }
 
 type Approval = { actionId: string; hash: string; click: "CONFIRM"; termsAccepted: true };
-function dispatchSimulator(review: DiningReview, previous?: DiningReceipt): Proof {
-  return {
-    actionId: review.actionId,
-    bookingId: review.bookingId,
-    version: review.version + 1,
-    operation: review.operation,
-    status: review.operation === "cancel" ? "cancelled" : "confirmed",
-    code: previous?.code ?? `SIM-${review.bookingId}`,
-    offerHash: digest(review.offer),
-  };
-}
 /** This transaction is the only simulator dispatch point. No provider receives a network request.
  * The simulated provider writes its proof together with the consumed hold and pending operation.
  * A separate transaction reads that proof. A timeout or restart cannot dispatch a second time. */
-export function beginDining(ledger: DiningLedger, scope: Scope, input: Approval, now: number) {
+export function beginDining(
+  ledger: DiningLedger,
+  scope: Scope,
+  input: Approval,
+  now: number,
+  adapter?: DiningProvider,
+) {
   const previous =
     ledger.history.find((row) => row.review.actionId === input.actionId)?.review ??
     (ledger.pending?.review.actionId === input.actionId ? ledger.pending.review : null);
@@ -395,11 +165,17 @@ export function beginDining(ledger: DiningLedger, scope: Scope, input: Approval,
   fresh(ledger);
   if (review.expiresAt <= now) conflict("expired");
   const { offer, bookingId, version, operation } = review;
-  const original = operation === "book" ? undefined : receiptOf(ledger, bookingId, version, now);
+  const port = adapter ?? local(ledger, scope);
+  if (operation !== "book") receiptOf(ledger, bookingId, version, now);
   if (operation !== "cancel") {
     const search = ledger.search;
     const venue = search?.venues.find((v) => v.id === offer.branchId);
-    if (!search || !venue || search.expiresAt <= now || digest(quote(search, venue, offer.time)) !== digest(offer))
+    if (
+      !search ||
+      !venue ||
+      search.expiresAt <= now ||
+      digest(port.reprice(search, venue, offer.time)) !== digest(offer)
+    )
       conflict("changed");
     const latest = visibleDining(ledger, true, now).receipts;
     if (
@@ -422,19 +198,21 @@ export function beginDining(ledger: DiningLedger, scope: Scope, input: Approval,
     offer.penaltyCents !== 0
   )
     conflict("payment");
-  ledger.pending = { review, proof: dispatchSimulator(review, original) };
+  ledger.pending = { review, proof: port.dispatch(review, now) };
   ledger.review = null;
   ledger.search = null;
   return { submitted: true, verify: !review.simulateTimeout };
 }
 /** Read-only toward the provider. Raw messages and translated confirmation text are never proof. */
-export function verifyDining(ledger: DiningLedger, actionId: string, now: number) {
+export function verifyDining(ledger: DiningLedger, actionId: string, now: number, adapter?: DiningProvider) {
   if (ledger.history.some((row) => row.review.actionId === actionId)) return false;
   const pending = ledger.pending;
   if (!pending || pending.review.actionId !== actionId) throw new NotFoundError();
   const { review, proof } = pending;
-  const previous = [...ledger.history].reverse().find((row) => row.receipt.id === review.bookingId)?.receipt;
-  if (!proof.code || digest(proof) !== digest(dispatchSimulator(review, previous))) conflict("proof");
+  const port = adapter ?? local(ledger);
+  const confirmed = port.verify(review);
+  if (!proof.code || digest(proof) !== digest(confirmed)) conflict("proof");
+  port.acknowledge(actionId, review.bookingId);
   ledger.history.push({
     review,
     receipt: {

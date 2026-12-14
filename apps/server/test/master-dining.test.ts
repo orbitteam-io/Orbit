@@ -16,6 +16,7 @@ import {
   verifyDining,
   visibleDining,
 } from "../src/routes/app/dining-engine";
+import { emptySandbox, importSimulation, sandboxProvider } from "../src/routes/app/dining-provider";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp } from "./harness";
 
 const now = Date.parse("2026-12-13T20:00:00Z");
@@ -275,3 +276,130 @@ test("authenticated PGlite simulation keeps free/busy private, isolates guests a
     await t.close();
   }
 }, 45_000);
+
+test("a Lens request with conflicting dates, multiple times or a non-Pacific clock needs user input", () => {
+  for (const hint of [
+    "Friday or Sunday",
+    "Friday 2026-12-19",
+    "tomorrow or today",
+    "2026-12-18 and 2026-12-19",
+    "Friday 12/08",
+  ])
+    expect(dinnerFromText(hint, now).date).toBe("");
+  for (const hint of ["7 pm or 8 pm", "19:00 Eastern", "19h BRT", "19:99", "16 pm", "19h ou 20h"])
+    expect(dinnerFromText(hint, now).time).toBe("");
+  expect(dinnerFromText("Friday 2026-12-18 at 7:00 pm", now)).toMatchObject({ date: "2026-12-18", time: "19:00" });
+  expect(dinnerFromText("Sexta às 19h30", now).time).toBe("19:30");
+});
+
+test("a read-only provider cannot commit a hold and an in-flight proof is read from a separate ledger", () => {
+  const state = emptySandbox();
+  const write = sandboxProvider(state, scope, true);
+  const read = sandboxProvider(state, scope, false);
+  const ledger = emptyLedger();
+  const search = searchDining(ledger, query, now, undefined, read);
+  expect(() => holdDining(ledger, scope, slot(search), now, read)).toThrow();
+  expect(ledger.review).toBeNull();
+  const review = holdDining(ledger, scope, { ...slot(search), simulateTimeout: true }, now, write);
+  expect(() => beginDining(ledger, scope, confirm(review), now, read)).toThrow();
+  expect(Object.keys(state.reservations)).toHaveLength(0);
+  const sent = beginDining(ledger, scope, confirm(review), now, write);
+  expect(sent).toEqual({ submitted: true, verify: false });
+  expect(Object.keys(state.holds)).toHaveLength(0);
+  const restored = structuredClone(state);
+  expect(() => verifyDining(ledger, review.actionId, now, sandboxProvider(emptySandbox(), scope, false))).toThrow();
+  expect(() =>
+    verifyDining(ledger, review.actionId, now, sandboxProvider(restored, { ...scope, userId: "other" }, false)),
+  ).toThrow();
+  expect(() =>
+    verifyDining(ledger, review.actionId, now, sandboxProvider(restored, { ...scope, orgId: "two" }, false)),
+  ).toThrow();
+  required(state.reservations[review.bookingId]).proof.offerHash = "wrong";
+  expect(() => verifyDining(ledger, review.actionId, now, read)).toThrow();
+  expect(ledger.history).toHaveLength(0);
+  expect(ledger.pending).not.toBeNull();
+  const offline = sandboxProvider(restored, scope, false);
+  expect(verifyDining(ledger, review.actionId, now + 600_000, offline)).toBe(true);
+  expect(verifyDining(ledger, review.actionId, now + 601_000, offline)).toBe(false);
+  expect(required(restored.reservations[review.bookingId]).awaiting).toBe(false);
+  expect(JSON.stringify(restored)).not.toContain("alice");
+});
+
+test("a competing guest sees expired holds free up, and a migrated pending receipt stays locked for reconciliation", () => {
+  const state = emptySandbox();
+  const alice = sandboxProvider(state, scope, true);
+  const bob = sandboxProvider(state, { ...scope, userId: "bob" }, true);
+  const ledger = emptyLedger();
+  const search = searchDining(ledger, query, now, undefined, alice);
+  const review = holdDining(ledger, scope, { ...slot(search), simulateTimeout: true }, now, alice);
+  const visible = (port: typeof alice, when: number) =>
+    port.search(query, when).venues[0]?.slots.some((s) => s.at === review.offer.at);
+  expect(visible(bob, now)).toBe(false);
+  expect(visible(bob, review.expiresAt)).toBe(true);
+  expect(() => beginDining(ledger, scope, confirm(review), review.expiresAt, alice)).toThrow();
+  const old = fixture(true);
+  beginDining(old.ledger, scope, old.input, now);
+  delete old.ledger.local;
+  expect(() => importSimulation(emptySandbox(), { ...scope, userId: "wrong" }, old.ledger, now)).toThrow();
+  importSimulation(state, scope, old.ledger, now);
+  expect(visible(bob, now)).toBe(false);
+  expect(verifyDining(old.ledger, old.review.actionId, now, alice)).toBe(true);
+  const migrated = emptySandbox();
+  importSimulation(migrated, scope, old.ledger, now);
+  const next = sandboxProvider(migrated, scope, true);
+  const other = sandboxProvider(migrated, { ...scope, userId: "bob" }, true);
+  expect(visible(other, now)).toBe(false);
+  const original = required(old.ledger.history[0]).receipt;
+  const cancel = holdDining(old.ledger, scope, { operation: "cancel", original, simulateTimeout: false }, now, next);
+  beginDining(old.ledger, scope, confirm(cancel), now, next);
+  verifyDining(old.ledger, cancel.actionId, now, next);
+  expect(visible(other, now)).toBe(true);
+  expect(Object.keys(migrated.reservations)).toHaveLength(0);
+});
+
+test("two authorized actors cannot hold or confirm one branch slot concurrently; other workspaces keep independent stock", async () => {
+  const t = await createTestServer({ env: { ALLOW_SIGNUP: "true", ORBIT_PILOT_FEATURES: "dining,dining-write" } });
+  try {
+    const owner = browser(t);
+    await signUp(owner, "one@dining.example");
+    const { orgId } = await seedOrg(owner);
+    const colleague = await joinByInvitation(t, owner, orgId, "two@dining.example", { role: "admin" });
+    const other = browser(t);
+    await signUp(other, "other@dining.example");
+    const separate = await seedOrg(other);
+    const base = (org: string) => "/api/app/organizations/" + org + "/master/dining/";
+    const url = base(orgId);
+    const params = dinnerFromText("Dinner for six in SF Friday at 7 pm");
+    const search = async (client: typeof owner, org = orgId) => {
+      const r = await client(base(org) + "search", { json: params });
+      expect(r.status).toBe(200);
+      return (await r.json()) as DiningSearch;
+    };
+    const [a, b] = await Promise.all([search(owner), search(colleague)]);
+    const holds = await Promise.all([
+      owner(url + "holds", { json: slot(a) }),
+      colleague(url + "holds", { json: slot(b) }),
+    ]);
+    expect(holds.map((r) => r.status).sort()).toEqual([200, 409]);
+    const [winner, loser] = holds[0].ok ? [owner, colleague] : [colleague, owner];
+    const review = required(((await required(holds.find((r) => r.ok)).json()) as DiningWorkspace).review);
+    const visible = (s: DiningSearch) => s.venues[0]?.slots.some((v) => v.at === review.offer.at);
+    expect(visible(await search(loser))).toBe(false);
+    expect(visible(await search(other, separate.orgId))).toBe(true);
+    expect((await loser(url + "release", { json: { actionId: review.actionId } })).status).toBe(200);
+    expect(visible(await search(loser))).toBe(false);
+    expect((await winner(url + "bookings", { json: confirm(review) })).status).toBe(200);
+    const current = await search(loser);
+    expect(visible(current)).toBe(false);
+    expect(JSON.stringify(current)).not.toContain(review.bookingId);
+    expect((await loser(url + "bookings/" + review.bookingId)).status).toBe(404);
+    const result = await winner(url + "holds", {
+      json: { operation: "cancel", original: { id: review.bookingId, version: 1 }, simulateTimeout: false },
+    });
+    const cancel = required(((await result.json()) as DiningWorkspace).review);
+    expect((await winner(url + "bookings", { json: confirm(cancel) })).status).toBe(200);
+    expect(visible(await search(loser))).toBe(true);
+  } finally {
+    await t.close();
+  }
+}, 90000);

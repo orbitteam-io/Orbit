@@ -261,6 +261,7 @@ export const ChatPrefs = z
 
 export const Organization = z
   .object({
+    pilotAllowed: z.boolean().optional(),
     id: z.uuid(),
     name: z.string(),
     role: Role,

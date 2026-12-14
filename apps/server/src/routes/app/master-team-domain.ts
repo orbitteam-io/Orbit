@@ -42,6 +42,12 @@ const fields = z
   .strict();
 const work = { id: z.uuid(), version: z.number().int().positive() };
 const recipient = z.string().min(1).max(200);
+const copyFormat = z.literal("pptx").optional();
+export const download = z.strictObject({
+  op: z.literal("download"),
+  id: z.uuid(),
+  digest: z.string().regex(/^[0-9a-f]{64}$/),
+});
 export const command = z.discriminatedUnion("op", [
   z.object({ op: z.literal("create"), id: z.uuid(), fields }).strict(),
   z.object({ op: z.literal("edit"), ...work, fields }).strict(),
@@ -55,10 +61,11 @@ export const command = z.discriminatedUnion("op", [
     })
     .strict(),
   z.object({ op: z.literal("advance"), ...work }).strict(),
-  z.object({ op: z.literal("review"), ...work, recipient }).strict(),
+  z.object({ op: z.literal("review"), ...work, recipient, format: copyFormat }).strict(),
   z
     .object({
       op: z.literal("deliver"),
+      format: copyFormat,
       ...work,
       recipient,
       digest: z.string().regex(/^[0-9a-f]{64}$/),
@@ -100,6 +107,7 @@ export type Work = {
   snoozeUntil: number;
   stage: "open" | "research" | "writing" | "check" | "done";
   review?: {
+    format?: "pptx";
     by: string;
     recipient: string;
     recipientFingerprint: string;
@@ -107,7 +115,7 @@ export type Work = {
     tokenHash: string;
     expires: number;
   };
-  receipts: { id: string; revision: number; to: string; digest: string; by: string; at: string }[];
+  receipts: { format?: "pptx"; id: string; revision: number; to: string; digest: string; by: string; at: string }[];
 };
 
 export const latest = (w: Work) => {
@@ -166,10 +174,10 @@ export function advance(w: Work) {
   }
 }
 
-// Only plain text leaves an internal work item. No conversion from files, attachments, embedded links,
+// All outgoing text, including a newly generated deck, passes this screen. No files, attachments, embedded links,
 // presenter notes, artwork metadata or previous revisions. Human review remains necessary.
 const sensitive =
-  /(?:\p{Sc}|\b(?:USD|EUR|BRL|GBP|confidential|confidencial|restrit[oa]s?|restricted|intern[oa]s?|internal|private|privad[oa]|nda|budget|orçamento|financeir[oa]s?|financ(?:e|ial)s?|profit|loss|revenue|receita|margin|margem|ebitda|salary|salário|costs?|custos?|preço|price|forecast|lucro|faturamento|despesa|investment|payroll|metadata|metadados|notes?|notas?|comentários?|comments?|anexos?|attachment|assets?|http|https)\b|(?:data|file):|@|[<>]|\d{8,})/iu;
+  /(?:\p{Sc}|\b(?:USD|EUR|BRL|GBP|confidential|confidencial|restrit[oa]s?|restricted|intern[oa]s?|internal|private|privad[oa]|nda|budget|opex|capex|arr|mrr|salaries|profits|expenses|prices|orcamento|salarios?|projections?|orçamento|financeir[oa]s?|financ(?:e|ial)s?|profit|loss|revenue|receita|margin|margem|ebitda|salary|salário|costs?|custos?|preço|price|forecast|lucro|faturamento|despesa|investment|payroll|metadata|metadados|notes?|notas?|comentários?|comments?|anexos?|attachment|assets?|http|https)\b|(?:data|file):|@|[<>]|\d{8,})/iu;
 
 export function sections(f: Fields) {
   return f.format === "slides" ? f.content.split(/^\s*---\s*$/m).map((s) => s.trim()) : [f.content];

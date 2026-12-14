@@ -124,9 +124,24 @@ export function dinnerFromText(source: string, now = Date.now()): DiningQuery {
   const party =
     (group && (/^\d{1,2}$/.test(group) ? Number(group) : Object.hasOwn(words, group) ? words[group] : 0)) ||
     (demo ? 6 : 0);
-  const match = /\b([01]?\d|2[0-3])(?=[:h]|\s*[ap]\.?m\b)(?:[:h]([0-5]\d)|h)?(?:\s*([ap])\.?m\.?)?\b/.exec(text);
-  const hour = Number(match?.[1] ?? 19);
-  const time = `${String(match?.[3] ? (hour % 12) + (match[3] === "p" ? 12 : 0) : hour).padStart(2, "0")}:${match?.[2] ?? "00"}`;
+  // Multiple dates/times or a non-Pacific timezone require human input. Do not silently
+  // apply a device timezone or assume the first alternative in the Lens selection.
+  const requestedTimes = new Set<string>();
+  for (const m of text.matchAll(/\b([01]?\d|2[0-3])(?:[:h]([0-5]\d)|h|(?=\s*[ap]\.?m\b))(?:\s*([ap])\.?m\.?)?\b/g)) {
+    const hour = Number(m[1]);
+    if (m[3] && (hour === 0 || hour > 12)) {
+      requestedTimes.add("");
+      continue;
+    }
+    const local = m[3] ? (hour % 12) + (m[3] === "p" ? 12 : 0) : hour;
+    requestedTimes.add(String(local).padStart(2, "0") + ":" + (m[2] ?? "00"));
+  }
+  const needsConversion =
+    /\b(?:edt|est|et|eastern|mdt|mst|cst|cdt|central|bst|gmt|utc|brt|brasilia|horario de nova york|new york time)\b/.test(
+      text,
+    );
+  const time = demo ? "19:00" : requestedTimes.size === 1 && !needsConversion ? ([...requestedTimes][0] ?? "") : "";
+
   const today = new Intl.DateTimeFormat("sv-SE", { timeZone: "America/Los_Angeles", dateStyle: "short" }).format(now);
   const day = new Date(`${today}T12:00:00Z`);
   const days = [
@@ -138,7 +153,15 @@ export function dinnerFromText(source: string, now = Date.now()): DiningQuery {
     "friday|sexta",
     "saturday|sabado",
   ];
-  const weekday = days.findIndex((pattern) => new RegExp(`\\b(${pattern})\\b`).test(text));
+  const weekdays = days
+    .map((pattern, i) => (new RegExp("\\b(" + pattern + ")\\b").test(text) ? i : -1))
+    .filter((i) => i >= 0);
+  const weekday = weekdays[0] ?? -1;
+  const exactDates = new Set(text.match(/\b\d{4}-\d\d-\d\d\b/g) ?? []);
+  const exact = [...exactDates][0];
+  const dayReferences = Number(/\b(today|hoje)\b/.test(text)) + Number(/\b(tomorrow|amanha)\b/.test(text));
+  const conflicting =
+    weekdays.length > 1 || dayReferences > 1 || exactDates.size > 1 || /\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/.test(text);
   const hasDate = demo || weekday >= 0 || /\b(today|hoje|tomorrow|amanha)\b/.test(text);
   const delta = /\b(today|hoje)\b/.test(text)
     ? 0
@@ -146,10 +169,14 @@ export function dinnerFromText(source: string, now = Date.now()): DiningQuery {
       ? 1
       : ((weekday < 0 ? 5 : weekday) - day.getUTCDay() + 7) % 7 || 7;
   day.setUTCDate(day.getUTCDate() + delta);
+  const inferred = day.toISOString().slice(0, 10);
+  const date = exact ?? (hasDate ? inferred : "");
+  const mismatch =
+    (dayReferences > 0 && date !== inferred) || (weekday >= 0 && new Date(date + "T12:00:00Z").getUTCDay() !== weekday);
   return {
     city: /\b(?:san francisco|sao francisco|sf)\b/.test(text) || !text.trim() ? "San Francisco" : "",
-    date: /\b\d{4}-\d{2}-\d{2}\b/.exec(text)?.[0] ?? (hasDate ? day.toISOString().slice(0, 10) : ""),
-    time: match || demo ? time : "",
+    date: conflicting || mismatch ? "" : date,
+    time,
     party,
     occasion: /birthday|aniversario/.test(text) ? "birthday" : /anniversary/.test(text) ? "anniversary" : "none",
     accessible: /wheelchair|acessivel|accessible|cadeira de rodas/.test(text),

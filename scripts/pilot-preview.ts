@@ -3,10 +3,13 @@
  * Both authenticated accounts belong to this in-memory fixture.
  * No inherited cookies, real database or real models. Use synthetic inputs only.
  */
+
 import { resolve } from "node:path";
 import { dinnerFromText } from "@cyryx-orbit/client/lib/dining";
 import { eq, schema } from "@cyryx-orbit/db";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp } from "../apps/server/test/harness";
+import { seedChannelPilot } from "./pilot-channel-fixture";
+import { seedMonitorPilot } from "./pilot-monitor-fixture";
 
 if (process.env.TEST_DATABASE_URL || process.env.NODE_ENV === "production")
   throw new Error("Use the in-memory test environment");
@@ -25,7 +28,8 @@ const server = await createTestServer({
     PUBLIC_URL: origin,
     EXTRA_TRUSTED_ORIGINS: "http://localhost:3000",
     ORBIT_SECRET: crypto.randomUUID() + crypto.randomUUID(),
-    ORBIT_PILOT_FEATURES: "lens,team,send,meetings,dining,dining-write,growth,reports",
+    ORBIT_PILOT_FEATURES:
+      "lens,team,send,meetings,dining,dining-write,growth,reports,commerce,ingest,governance,monitor",
     ORBIT_TASK_BUDGET_CENTS: "100",
   },
   reply: () => ({
@@ -37,6 +41,16 @@ const server = await createTestServer({
 const owner = browser(server, origin);
 await signUp(owner, "pilot@example.com");
 const { orgId, agentId, channelId } = await seedOrg(owner);
+await seedChannelPilot(server, owner, orgId, agentId);
+await seedMonitorPilot(server, owner, orgId);
+const account = (await (await owner("/api/app/me")).json()) as { user: { id: string } };
+await server.db.insert(schema.messages).values({
+  orgId,
+  channelId,
+  authorType: "person",
+  authorUserId: account.user.id,
+  body: "Projeto Orion. A equipe aprovou USD 150 para revisar a campanha.",
+});
 const colleague = await joinByInvitation(server, owner, orgId, "reviewer@example.com");
 await server.db
   .update(schema.organizations)
@@ -105,12 +119,20 @@ const read = new Set([
     "master/meetings",
     "master/reports",
     "master/growth",
+    "master/commerce",
+    "master/governance",
+    "master/monitor",
   ].map((x) => api + x),
 ]);
 const write = new Set(
   [
     "lens",
     "master/meetings",
+    "master/meetings/inbox",
+    "master/team",
+    "master/growth",
+    "master/commerce",
+    "master/governance",
     "orbi-copy/install",
     "master/growth/inbox",
     ...["search", "holds", "release", "bookings", "verify", "calendar"].map((x) => "master/dining/" + x),
@@ -215,9 +237,16 @@ if (process.argv.includes("--check")) {
       "/api/app/auth-config",
       "/api/app/me",
       api + "boot?parts=channels,agents,members,approvals,roles",
-      ...["lens", "master/dining/bookings", "master/team", "master/meetings", "master/reports", "master/growth"].map(
-        (s) => "/api/app/organizations/" + orgId + "/" + s,
-      ),
+      ...[
+        "lens",
+        "master/dining/bookings",
+        "master/team",
+        "master/meetings",
+        "master/reports",
+        "master/growth",
+        "master/commerce",
+        "master/governance",
+      ].map((s) => "/api/app/organizations/" + orgId + "/" + s),
     ];
     for (const path of checks) {
       const result = await servePilot(new Request(origin + path, { headers: session }));
@@ -236,6 +265,32 @@ if (process.argv.includes("--check")) {
       }
       console.log("OK", path.replace(orgId, "[workspace]"));
     }
+    const monitor = origin + api + "master/monitor";
+    const signals = await servePilot(new Request(monitor, { headers: session }));
+    const sample = (await signals.json()) as { events: { provider: string }[] };
+    if (
+      !signals.ok ||
+      sample.events
+        .map((e) => e.provider)
+        .sort()
+        .join() !== "linear,pagerduty"
+    )
+      throw new Error("Missing local monitor samples");
+    const memberSignals = await servePilot(new Request(monitor, { headers: { ...session, cookie: otherCookie } }));
+    if (memberSignals.status !== 403) throw new Error("Monitor visible to a non-admin");
+    console.log("OK synthetic Linear and PagerDuty receipts restricted to the owner");
+    const target = await servePilot(new Request(origin + api + "lens", { headers: session })).then(
+      async (r) => ((await r.json()) as { agents: { target: string }[] }).agents[0]?.target,
+    );
+    const lookup = await servePilot(
+      new Request(origin + api + "lens", {
+        method: "POST",
+        headers: { ...session, origin, "content-type": "application/json" },
+        body: JSON.stringify({ mode: "lookup", target, source: "message", query: "Orion" }),
+      }),
+    );
+    if (!lookup.ok || !(await lookup.text()).includes("Orion")) throw new Error("Missing sample workspace result");
+    console.log("OK Lens source in the shared channel");
     const search = await servePilot(
       new Request(origin + api + "master/dining/search", {
         method: "POST",

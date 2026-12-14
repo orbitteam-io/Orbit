@@ -1,0 +1,164 @@
+.orbit-commerce {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.orbit-commerce :is(h3, h4, p, dl, dd, fieldset) {
+  margin: 0;
+}
+.orbit-commerce :is(h3, h4) {
+  font-weight: 610;
+  letter-spacing: -0.025em;
+  line-height: 1.25;
+}
+.orbit-commerce h3 {
+  font-size: 22px;
+}
+.orbit-commerce h4 {
+  font-size: 17px;
+}
+.orbit-commerce p,
+.orbit-commerce code,
+.orbit-commerce .oc-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.orbit-commerce .oc-meta,
+.orbit-commerce .oc-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+.orbit-commerce .oc-meta,
+.orbit-commerce .oc-title {
+  justify-content: space-between;
+}
+.orbit-commerce .oc-title h3 {
+  flex: 1;
+  min-width: min(100%, 190px);
+}
+.orbit-commerce fieldset,
+.orbit-commerce .oc-panel,
+.orbit-commerce .oc-option,
+.orbit-commerce .oc-feedback {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-content: start;
+}
+.orbit-commerce fieldset {
+  border: 0;
+  padding: 0;
+}
+.orbit-commerce .oc-panel,
+.orbit-commerce .oc-option {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 20px);
+}
+.orbit-commerce .oc-option {
+  gap: 10px;
+}
+.orbit-commerce .oc-before {
+  background: var(--sunken);
+}
+.orbit-commerce .oc-options,
+.orbit-commerce .oc-fields {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fit, minmax(min(255px, 100%), 1fr));
+}
+.orbit-commerce .oc-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(166px, 100%), 1fr));
+}
+.orbit-commerce label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  align-content: end;
+}
+.orbit-commerce .oc-check {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  cursor: pointer;
+}
+.orbit-commerce input[type="checkbox"] {
+  flex-shrink: 0;
+  accent-color: var(--agent);
+}
+.orbit-commerce :is(button, input[type="date"], select) {
+  font: inherit;
+  color: var(--ink);
+  min-height: 42px;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.orbit-commerce :is(select, input[type="date"]) {
+  width: 100%;
+}
+.orbit-commerce option {
+  color: CanvasText;
+  background: Canvas;
+}
+.orbit-commerce button {
+  cursor: pointer;
+}
+.orbit-commerce :is(button, input, select):focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 3px;
+}
+.orbit-commerce button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.orbit-commerce button:is(:enabled:hover, [aria-pressed="true"]),
+.orbit-commerce button.oc-primary {
+  background: var(--agent-soft);
+  border-color: var(--agent);
+  color: var(--ink);
+}
+.orbit-commerce .oc-primary {
+  font-weight: 600;
+}
+.orbit-commerce .oc-feedback,
+.orbit-commerce .oc-note,
+.orbit-commerce [role="alert"] {
+  background: var(--sunken);
+  border-inline-start: 3px solid var(--agent);
+  padding: 12px 15px;
+  border-radius: 3px 10px 10px 3px;
+  color: var(--ink);
+}
+.orbit-commerce [role="alert"] {
+  border-color: var(--warn);
+}
+.orbit-commerce dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-block: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.orbit-commerce dt {
+  color: var(--muted);
+}
+.orbit-commerce .oc-total {
+  font-weight: 600;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  margin-top: 10px;
+  font-size: 16px;
+}

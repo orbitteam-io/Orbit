@@ -357,3 +357,23 @@
   background: var(--ink);
   color: var(--bg);
 }
+
+.orbit-dining .od-list {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 4px;
+}
+.orbit-dining .od-list .od-card-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.orbit-dining .od-list .od-card-title h4 {
+  order: -1;
+}
+.orbit-dining .od-list .od-times {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 88px), 1fr));
+}

@@ -614,6 +614,8 @@ export interface OrgStanding {
 }
 
 export interface OrgSummary {
+  /** Omitted for an unrestricted instance. */
+  pilotAllowed?: boolean;
   id: string;
   name: string;
   role: Role;

@@ -1,5 +1,6 @@
 import { type FormEvent, useEffect, useState } from "react";
 import { MeetingBrief } from "./MeetingBrief";
+import { type Inbox, MeetingInbox } from "./MeetingInbox";
 import { emptyNotes, type PrivateNotes, previewNotes } from "./meetingNotes";
 import { pilotRequest } from "./request";
 import "./meetings.css";
@@ -19,19 +20,10 @@ type Meeting = {
   note: PrivateNotes | null;
   reviewedAt: string | null;
 };
-type Overview = {
+type Overview = Inbox & {
   teamEnabled: boolean;
   agents: { name: string; id: string }[];
   meetings: Meeting[];
-  inbox: {
-    provider: "slack" | "teams";
-    agentId: string;
-    id: string;
-    direct: boolean;
-    threadRef: string;
-    at: string;
-    attachments: boolean;
-  }[];
 };
 type Submit = (data: Record<string, unknown>) => Promise<void>;
 const brand = { teams: "Microsoft Teams", zoom: "Zoom", meet: "Google Meet", slack: "Slack" };
@@ -586,29 +578,17 @@ function MeetingsWorkspace({ orgId, locale }: Props) {
           )}
         </div>
       )}
-      {!!overview?.inbox.length && (
-        <section className="om-card">
-          <h3>{t("Channel receipts", "Recebimentos por canal")}</h3>
-          <p>
-            {t(
-              "Only routing metadata is retained. No files or messages were retrieved or sent.",
-              "Somente dados de roteamento são mantidos. Nenhum arquivo ou mensagem foi buscado ou enviado.",
-            )}
-          </p>
-          {overview.inbox.map((r) => (
-            <div key={r.id} className="om-line">
-              <strong>
-                {brand[r.provider]} · {agentName(r.agentId)}
-              </strong>
-              <span>
-                {r.direct ? t("Private", "Privado") : t("Mention", "Menção")} · {r.threadRef}
-              </span>
-              <small>
-                {when(r.at, locale)} {r.attachments ? t("· Attachment withheld", "· Anexo retido") : ""}
-              </small>
-            </div>
-          ))}
-        </section>
+      {overview && (
+        <MeetingInbox
+          key={refresh}
+          orgId={orgId}
+          locale={locale}
+          words={t}
+          agentName={agentName}
+          refresh={() => setRefresh((v) => v + 1)}
+          inbox={overview.inbox}
+          reviewLinks={overview.reviewLinks}
+        />
       )}
     </section>
   );
