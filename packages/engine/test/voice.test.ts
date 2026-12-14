@@ -31,6 +31,7 @@ import {
   type VoiceLimits,
   voiceAllowed,
   voiceClipAudio,
+  voiceClipForModel,
   voiceOf,
   voiceStatusText,
 } from "../src";
@@ -581,6 +582,24 @@ describe("retention", () => {
     const late = await sent(deps);
     await age(late, 91);
     expect(await voiceClipAudio(deps, f.owner.id, f.org.id, late)).toEqual({ expired: true });
+    expect(
+      await voiceClipForModel(deps, f.owner.id, f.org.id, swept, (await clipOf(swept)).messageId ?? ""),
+    ).toBeNull();
+    expect(await voiceClipForModel(deps, f.owner.id, f.org.id, late, (await clipOf(late)).messageId ?? "")).toBeNull();
+  });
+
+  test("an unexpired model attachment returns the original bytes after the playback access check", async () => {
+    f = await setup();
+    const deps = voiceDeps([engine("oi")]);
+    const clipId = await sent(deps);
+    expect(await voiceClipForModel(deps, f.owner.id, f.org.id, clipId, crypto.randomUUID())).toBeNull();
+    expect(await voiceClipForModel(deps, f.owner.id, f.org.id, clipId, (await clipOf(clipId)).messageId ?? "")).toEqual(
+      {
+        mediaType: "audio/mp4",
+        data: Buffer.from([1, 2, 3, 4]).toString("base64"),
+        durationMs: 3000,
+      },
+    );
   });
 
   test("a swept recording leaves what the workspace stores", async () => {

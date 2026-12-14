@@ -56,3 +56,11 @@ A fly-by looked only at what moved since its last look. Two things that most nee
 ## Addendum 2026-12-09: lighter Fly-bys
 
 A Fly-by spends the same plan as people's replies. Its default cap is now 2 thinking slots a day (`FLYBY_DEFAULT_CAP`; 2, 4, 6 or 10 can still be picked, and a stored cap is kept), and on "Automático" it thinks on the medium tier at no more than medium effort, whatever the judge picked (`flyby` in `chooseAutoModel`). Its slots also pause at a routine's line, `BACKGROUND_PAUSE` (ADR 0118 addendum of 2026-12-09).
+
+## Addendum 2026-12-14: opt-in read-only check-ins
+
+The existing goal-working Fly-by remains the default and remains unchanged: legacy targets without a `mode` read as `goals`, may act under their existing routine policy, update goal readings, and keep both `needs` and `acted` tell settings.
+
+`target.mode = check_in` is an opt-in, read-only use of the same one-per-agent routine. Starting, stopping, switching modes and resuming update that routine and preserve its history; repeated requests keep one routine. The existing `managesRoutinesOf` authorization remains the only way to change it.
+
+Its brief directs the agent to inspect changes, reachable recent conversations, its routines and connected apps it may read. The stored-row look includes a failing or auto-paused routine by name, never its prompt. `RoutineBrief.checkIn` is enforced by the Tool Gateway: only reads, tool discovery, `pass` and `hand_off` are accepted; internal changes, goal readings, external writes and sends are refused. A check-in hands off only when the person must decide, answer or do something, irrespective of the goal Fly-by's stored tell preference. Quiet slots still use no model, and no setting widens connector scopes or routine permissions.

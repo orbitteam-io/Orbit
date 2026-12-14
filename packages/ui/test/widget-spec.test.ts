@@ -21,6 +21,48 @@ import {
 } from "../src/widgets/spec";
 
 describe("validateWidgetSpec", () => {
+  test("report cells retain numbers, missing values and exact strings without accepting objects or ragged rows", () => {
+    const table = {
+      kind: "table" as const,
+      columns: ["Order", "Amount"],
+      rows: [
+        ["0001", 0],
+        ["0002", null],
+      ],
+    };
+    expect(widgetSpecOf(table)).toEqual(table);
+    expect(widgetSpecOf({ ...table, rows: [] })).toMatchObject({ rows: [] });
+    for (const rows of [[[1]], [[0, Number.NaN]], [[{}, 1]], [["x".repeat(121), 1]], Array(51).fill(["a", 1])]) {
+      expect(validateWidgetSpec({ ...table, rows }).ok).toBe(false);
+    }
+    expect(widgetSpecOf({ ...table, columns: ["A", "a"] })).toBeNull();
+    expect(widgetSpecOf({ ...table, columns: Array.from("abcdefg"), rows: [] })).toBeNull();
+    expect(defaultSize("table")).toBe("l");
+  });
+
+  test("grouped metrics are finite and distinct, goals keep their ring and trends can cover 60 labeled days", () => {
+    const metric = { label: "Open", value: 5 };
+    const valid = { kind: "metrics" as const, metrics: [metric, { label: "Won", value: 10, suffix: "%" }] };
+    expect(widgetSpecOf(valid)).toEqual(valid);
+    for (const metrics of [
+      [metric],
+      [metric, metric],
+      [metric, { label: "Cost", value: Infinity }],
+      Array(5).fill(metric),
+    ]) {
+      expect(widgetSpecOf({ ...valid, metrics })).toBeNull();
+    }
+    expect(widgetSpecOf({ kind: "goal", shape: "ring", line: "5 of 10", pct: 50 })).toMatchObject({ shape: "ring" });
+    const trend = {
+      kind: "kpi" as const,
+      value: 12,
+      spark: Array(60).fill(12),
+      sparkLabels: Array.from({ length: 60 }, (_, i) => String(i)),
+    };
+    expect(widgetSpecOf(trend)).toEqual(trend);
+    expect(widgetSpecOf({ ...trend, spark: Array(61).fill(12), sparkLabels: undefined })).toBeNull();
+  });
+
   test("keeps a kpi's fields, trimmed, and drops what it doesn't know", () => {
     const out = validateWidgetSpec({
       kind: "kpi",

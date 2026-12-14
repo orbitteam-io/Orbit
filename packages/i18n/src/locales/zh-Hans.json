@@ -1702,7 +1702,8 @@
           "personal": "我想开始使用 Orbit，先用一个 AI 智能体帮我分担一项重复性的事情，工作内外都算。",
           "cron": "另外，请把每个例行工作的日期和时间写成 5 个字段的 cron，用我的时区。",
           "send": "4. 只用下面这种格式的 JSON 回答，前后不要有任何文字：",
-          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"每周一 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}"
+          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"每周一 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}",
+          "limits": "每个字段或列表项的字符数上限（{{fields}}）。每个列表的条目数上限（{{counts}}）。"
         }
       }
     },
@@ -2047,7 +2048,8 @@
       "confirmLong": "再次点击“仍要打开”，然后用触控 ID 或 Mac 的密码确认。",
       "done": "完成：以后它会直接打开。",
       "stuckTitle": "还是没有按钮，或者 Mac 提示应用已损坏？",
-      "stuckText": "把这段粘贴到“终端”中，然后再次打开应用："
+      "stuckText": "把这段粘贴到“终端”中，然后再次打开应用：",
+      "dragHint": "打开“应用程序”并双击 Orbit。"
     },
     "windows": {
       "why": "<b>应用还在测试阶段。</b>所以第一次打开时，Windows 会要求你确认：",
@@ -2132,6 +2134,74 @@
       "activities": "活动",
       "readingLists": "正在读取软件包列表... 完成",
       "settingUp": "正在设置 orbit ({{version}}) ..."
+    },
+    "kepler": {
+      "task": "{{name}} 的首个任务",
+      "linked": "已连接 {{count}} 个应用，共 {{total}} 个",
+      "ready": "AI 已连接。继续认识你的团队。",
+      "refresh": "重新检查",
+      "failed": "无法检查连接。请重试或在下方选择提供商。",
+      "preparing": "正在检查电脑是否可用。你可以先选择 AI。",
+      "paired": "已授权 {{name}}",
+      "online": "{{name}} 在线",
+      "offline": "{{name}} 已离线。请在该电脑上打开 Orbit 并检查连接。",
+      "delayed": "连接仍未确认。请在已授权的电脑上打开 Orbit 并重新检查。",
+      "verified": "已找到 {{name}} 的 {{provider}} 会话。选择该提供商以查看访问权限。",
+      "detected": "已检测到会话",
+      "choose": "选择你正在使用的 AI。以后可以更改。",
+      "check": "正在检查 Orbit 连接…",
+      "resume": "请在电脑上打开 Orbit，并在此窗口中批准请求。",
+      "linkFailed": "无法检查此请求。请检查连接后重试。",
+      "checkDelivery": "打开与 {{name}} 的对话查看进展",
+      "linkDone": "已授权访问。请返回 Orbit 继续。",
+      "working": "{{name}} 正在处理",
+      "answered": "{{name}} 已回复",
+      "open": "打开聊天",
+      "waiting": "{{name}} 正在等待你的回复",
+      "review": "立即查看",
+      "slow": "仍在检查 AI 连接。请继续设置提供商或重新检查。",
+      "verifying": "正在确认团队的 AI 访问权限…"
+    },
+    "quick": {
+      "linuxOpen": "使用软件包安装程序打开",
+      "linuxHint": "如果系统支持 .deb 文件，请选择安装，然后从应用菜单打开 Orbit。",
+      "linuxAlt": "其他发行版和终端",
+      "linuxDeb": "在终端中安装 .deb 软件包",
+      "go": "打开 Orbit",
+      "fileLinux": "选择适用于你所用发行版的软件包。",
+      "computer": "电脑",
+      "mobile": "在浏览器中继续或在下方选择应用。",
+      "fast": "跳至基本设置",
+      "tour": "查看导览",
+      "direct": "连接此{{device}}",
+      "directHint": "打开 Orbit 或在此安装。连接前你可以检查权限。",
+      "web": "在浏览器中继续",
+      "retry": "重试",
+      "pick": "选择你的电脑",
+      "title": "适用于 {{system}} 的 Orbit",
+      "mac": "一个应用兼容 Apple 芯片和 Intel 芯片的 Mac。",
+      "windows": "已选择 {{arch}} 版本。",
+      "linux": "安装适用于你所用发行版的 {{arch}} 版本。",
+      "from": "在下载文件夹中打开文件",
+      "fileHint": "打开前请核对文件名。",
+      "fc": "下载上方的安装程序并打开 .exe 文件。",
+      "fm": "下载上方的安装程序并打开 .dmg 文件。",
+      "pc": "完成安装",
+      "pcHint": "按安装提示操作，然后从“开始”菜单打开 Orbit。",
+      "signIn": "登录 Orbit",
+      "signInHint": "使用收到邀请的账号或已在浏览器中登录的账号。",
+      "pair": "返回此窗口",
+      "pairHint": "选择“打开 Orbit”，批准前请核对工作区。",
+      "blocked": "系统阻止了安装？",
+      "blockedHint": "如果系统提示风险或来源不明，请停止安装并保持防护开启。请在浏览器中继续或联系设备管理员。",
+      "learn": "{{vendor}} 提供的指南",
+      "sent": "已请求下载。如果在下载文件夹中找不到文件，请重试。",
+      "needed": "配对此电脑需要安装应用。在此期间，你可以继续通过浏览器使用工作区。",
+      "more": "其他连接方式",
+      "other": "其他版本",
+      "guide": "入门指南",
+      "downloadAgain": "重新下载",
+      "phone": "在手机上请选择移动应用。要在其他设备上安装，请在下方选择系统。"
     }
   },
   "appIcon": {
@@ -6143,7 +6213,8 @@
         "approval_other": "{{count}} 项审批已决定",
         "goal": "待读取的目标：{{label}}",
         "meeting": "即将开会：{{label}}",
-        "quiet": "停滞：{{label}}"
+        "quiet": "停滞：{{label}}",
+        "routine": "需要关注的例程 ({{label}})"
       },
       "today": "今天：思考的巡检 {{used}}/{{cap}} · {{hours}}",
       "hours": {
@@ -6152,7 +6223,13 @@
         "hourly": "工作日 9 点至 18 点"
       },
       "off": "已关闭。{{name}} 只在有人请求时工作。",
-      "paused": "已暂停：{{reason}}"
+      "paused": "已暂停：{{reason}}",
+      "mode": "检查模式",
+      "modeAbout": "选择推进目标，或仅读取变更并提醒问题。",
+      "modes": {
+        "goals": "推进目标",
+        "check_in": "只读检查"
+      }
     },
     "work": {
       "sentenceMember": "用 <brain/> 思考<end>。</end>",
@@ -9624,7 +9701,14 @@
     },
     "pausedRunningToast": "例行工作已暂停。正在进行的运行也已停止。",
     "deleteBodyRunning": "它将停止运行并从列表中移除，正在进行的运行也会停止。过去的运行记录会保留在历史中。",
-    "detailsHidden": "只有创建者、智能体的负责人、能编辑该智能体的人、管理员和对话中的成员能看到这些。"
+    "detailsHidden": "只有创建者、智能体的负责人、能编辑该智能体的人、管理员和对话中的成员能看到这些。",
+    "builder": {
+      "title": "通过聊天创建工作流",
+      "description": "说明何时执行、做什么以及将结果发送到哪里。",
+      "agent": "工作流智能体",
+      "ask": "描述工作流",
+      "draft": "请帮我创建例程。创建前先与我确认触发条件、步骤、输出位置和所需的最小权限。"
+    }
   },
   "missions": {
     "chip": "专项任务 · {{done}}/{{count}}",
@@ -12889,7 +12973,8 @@
       "modelLabel": "模型",
       "modelHint": "你随时可以更改，从下一步开始生效。",
       "saved": "模型：{{model}}"
-    }
+    },
+    "effortSupport": "可用级别取决于模型和连接。支持时会显示 XHigh 和 Max。"
   },
   "computer": {
     "title": "{{name}} 的电脑",
@@ -20192,6 +20277,11 @@
       "interrupted": "因服务器重启而中断。请再问一次以继续。",
       "step_limit": "完成前步骤已用完。",
       "stuck": "我卡住了，在完成前停了下来。"
+    },
+    "nextSuggestions": {
+      "label": "建议发送的消息",
+      "nextSteps": "接下来该怎么做？",
+      "goDeeper": "请深入说明最重要的部分"
     }
   },
   "builtinTools": {
@@ -21909,7 +21999,9 @@
       "bars": "柱状图",
       "line": "折线图",
       "list": "列表",
-      "text": "摘要"
+      "text": "摘要",
+      "table": "表格",
+      "metrics": "指标"
     },
     "schedules": {
       "half": "每 30 分钟",
@@ -22315,7 +22407,9 @@
         "bars": "几个数值并排对比",
         "line": "随时间的变化",
         "list": "一份简短的条目列表",
-        "text": "几句话概括"
+        "text": "几句话概括",
+        "table": "按列比较记录",
+        "metrics": "显示两至四个相关指标"
       }
     },
     "pinTop": "置顶",
@@ -22351,7 +22445,31 @@
       "promptRequired": "说说小组件应该显示什么。",
       "notTested": "请先测试：测试成功后才会创建小组件。",
       "needsAi": "{{agentName}} 还无法更新这个小组件。原因见小组件上的说明。"
-    }
+    },
+    "report": "报告",
+    "cards": "卡片",
+    "filterRows": "筛选行",
+    "printReport": "打印报告",
+    "viewData": "查看数据",
+    "publishLink": "使用密码发布",
+    "revokeLink": "撤销链接",
+    "validUntil": "{{date}} 到期",
+    "revokeHint": "所有持有此链接的人将立即失去访问权限。",
+    "saveLink": "请立即保存此地址。密码请单独发送。",
+    "snapshotHint": "请检查所有部分。此链接将共享包含所有行的完整报告静态副本，并取代旧链接。评论仍为私密内容。",
+    "password": "密码（至少 12 个字符）",
+    "days": "访问天数（1–30）",
+    "approveSnapshot": "我已检查数据并允许使用此密码从外部访问。",
+    "changeRequest": "请智能体更新",
+    "requestSent": "已请求更新",
+    "allSections": "所有部分",
+    "openPage": "打开页面",
+    "comments": "评论",
+    "removeNote": "删除评论",
+    "excerpt": "原文引用（可选）",
+    "writeComment": "查看此仪表板的人均可见的评论",
+    "addComment": "添加评论",
+    "retryNotes": "重新加载评论"
   },
   "teamPlan": {
     "start": {
@@ -24646,5 +24764,11 @@
         "YEARFRAC": "两个日期之间占一年的比例"
       }
     }
+  },
+  "orbiStyle": {
+    "title": "智能体外观",
+    "help": "这是你在此设备上的选择。Dots 是富有表现力的默认样式。太空风格保留经典的宇宙质感。",
+    "space": "太空",
+    "dots": "Dots 风格"
   }
 }

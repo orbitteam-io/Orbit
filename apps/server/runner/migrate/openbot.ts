@@ -79,7 +79,7 @@ export async function openDatabase(file: string): Promise<{ query: Query; close:
     );
   }
   const load = async (name: string) => (await import(name)) as Record<string, unknown>;
-  type Db = { prepare: (sql: string) => { all: () => Row[] }; close: () => void };
+  type Db = { prepare: (sql: string) => { all: () => Row[]; finalize?: () => void }; close: () => void };
   let db: Db | null = null;
   try {
     if (process.versions.bun) {
@@ -95,7 +95,14 @@ export async function openDatabase(file: string): Promise<{ query: Query; close:
   if (db) {
     const open = db;
     return {
-      query: (sql) => open.prepare(sql).all(),
+      query: (sql) => {
+        const statement = open.prepare(sql);
+        try {
+          return statement.all();
+        } finally {
+          statement.finalize?.();
+        }
+      },
       close: () => {
         open.close();
         removeCopy();

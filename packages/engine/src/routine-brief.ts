@@ -53,6 +53,8 @@ export interface RoutineBrief {
   widget?: { widgetId: string; dashboardId: string };
   /** An agent's fly-by (ADR 0276): what changed is its run's event, and it works toward the agent's goals. */
   flyby?: true;
+  /** A fly-by in opt-in read-only check-in mode: the gateway permits reads, pass and hand-off only. */
+  checkIn?: true;
   /**
    * The right hand's only (ADR 0137 §11): whose AI this firing thinks with, picked as it fired of the people who set
    * the work up (`rightHandWorkAi`); null: the workspace's, for nobody. Absent: nothing picked.
@@ -80,6 +82,7 @@ export function routineBriefOf(meta: Record<string, unknown> | null | undefined)
     dueAt: typeof b.dueAt === "string" ? b.dueAt : "",
     ...widgetOf(b.widget),
     ...(b.flyby === true ? { flyby: true as const } : {}),
+    ...(b.checkIn === true ? { checkIn: true as const } : {}),
     ...(typeof b.aiUserId === "string" || b.aiUserId === null ? { aiUserId: b.aiUserId } : {}),
   };
 }

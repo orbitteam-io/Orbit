@@ -223,6 +223,20 @@ export function formatWithUnit(value: number, unit: string | undefined, locale: 
   return ["R$", "US$", "$", "€", "£"].includes(unit) ? `${unit} ${n}` : `${n} ${unit}`;
 }
 
+/** A metric's prefix, number and suffix as one readable value. */
+export function metricValueText(metric: { value: number; prefix?: string; suffix?: string }, locale: string): string {
+  const n = metric.value.toLocaleString(locale, { maximumSignificantDigits: 17 });
+  const before = metric.prefix ? `${metric.prefix} ` : "";
+  const after = !metric.suffix ? "" : metric.suffix === "%" ? "%" : ` ${metric.suffix}`;
+  return `${before}${n}${after}`;
+}
+
+/** Columns drawn on a card. The full widget screen may scroll through all six. */
+export function visibleTableColumns(count: number, full: boolean, compact: boolean): number {
+  if (count <= 0) return 0;
+  return Math.min(count, full ? 6 : compact ? 2 : 3);
+}
+
 /**
  * What point `i` of a series says when tapped, as the chat's tapped points read: its label and the value with its
  * unit ("Nov 12 · R$ 18,420"), the value alone when the point has no label.

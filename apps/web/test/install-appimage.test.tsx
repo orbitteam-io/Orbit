@@ -91,7 +91,8 @@ describe("manual previews never claim to know installation progress", () => {
       expect(el.querySelector(".oq-preview[aria-pressed=true]")).toBe(options[1] ?? null);
       fireEvent.click(options[2] as HTMLButtonElement);
       expect(selected()).toEqual(["false", "false", "true"]);
-      expect(el.querySelector(".oq-arrive img")).toBeTruthy();
+      expect(el.querySelector(".oq-arrive .oq-kepler canvas")).toBeTruthy();
+      expect(el.querySelector(".oq-arrive img")).toBeNull();
       fireEvent.click(options[0] as HTMLButtonElement);
       expect(selected()).toEqual(["true", "false", "false"]);
       expect(el.querySelector(".oq-file")?.textContent).toContain("orbit_0.7.1_amd64.deb");

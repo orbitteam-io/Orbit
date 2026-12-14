@@ -5,6 +5,7 @@ import {
   modelInfo,
   modelProvider,
   type SystemBlock,
+  supportsDirectAudio,
   type ToolSpec,
 } from "@cyryx-orbit/providers";
 import type { Agent } from "../agents";
@@ -36,6 +37,8 @@ export interface ModelBrainOptions {
   maxOutputTokens?: number;
   /** Read at the start of every turn (the engine appends to the same transcript between turns). */
   conversation(): ModelConversation;
+  /** Operator-approved current voice note, never persisted in the transcript. */
+  audio?: { mediaType: string; data: string; durationMs: number } | null;
   /** The agent's conversation, the same on each of its calls (`StreamOptions.session`). */
   session?: string;
 }
@@ -75,7 +78,17 @@ export class ModelBrain implements Brain {
     const { agent } = this.options;
     const conversation = this.options.conversation();
     const { system, notesAt } = conversation;
-    const messages = sentToolSteps(conversation.messages, turn.tools, agent.model);
+    let messages = sentToolSteps(conversation.messages, turn.tools, agent.model);
+    const audio = this.options.audio;
+    if (audio && supportsDirectAudio(agent.model, audio.mediaType)) {
+      const at = notesAt ?? messages.length - 1;
+      messages = messages.map((message, index) => {
+        if (index !== at || message.role !== "user") return message;
+        const content =
+          typeof message.content === "string" ? [{ type: "text" as const, text: message.content }] : message.content;
+        return { ...message, content: [...content, { type: "audio" as const, ...audio }] };
+      });
+    }
     const effort = turnEffort(agent.model, turn.effort);
     const laid = turnNotes(system, notesAt, messages);
     const specs: ToolSpec[] = turn.tools.map((t) => ({

@@ -168,6 +168,8 @@ export const STORAGE_KEYS = {
   /** The workspace's new look on this device: "v2", or nothing (`lib/shell-look.ts`, ADR 0311). */
   shellLook: "orbit.shell",
   shellPalette: "orbit.shell.palette",
+  /** Prefix (`.<user id>`): that person's agent art on this device (`space` by default, or `dots`). */
+  orbiStyle: "orbit.orbi.style",
   /** Prefix (`.<user id>.<org id>`): that person's recent searches there, newest first (JSON array, ADR 0123). */
   searchRecent: "orbit.search.recent",
   /**

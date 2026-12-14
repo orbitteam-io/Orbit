@@ -338,7 +338,7 @@ export function createFollowUpToolSource(deps: { pubsub?: PubSub }): ToolSource 
     {
       name: FOLLOW_UP_TOOL,
       description:
-        'Come back to this conversation by yourself later: at that time you are woken here with your note and the conversation, to do the work and tell the people (check a CI run or a deploy again, send the numbers once a job ends). Use it instead of promising to come back. `minutes` from now, or `at` (ISO 8601 with its offset), at most 24 hours ahead. `note`: what to do then, for yourself. `about`: a few words in the people\'s language for the line they see ("ver o CI", "check the deploy"). Then tell them in a line when you\'ll be back.',
+        'Set a bounded self-check-in and come back to this conversation by yourself later: at that time you are woken here with your note and the conversation, to do the work and tell the people (check a CI run again, send the numbers once a job ends). Use it instead of promising to come back. A run may set at most 2, a conversation may have at most 3 pending, and each must be within 24 hours. `minutes` from now, or `at` (ISO 8601 with its offset). `note`: what to do then, for yourself. `about`: a few words in the people\'s language for the line they see ("ver o CI", "check the deploy"). Then tell them in a line when you\'ll be back.',
       scope: "",
       inputSchema: {
         type: "object",

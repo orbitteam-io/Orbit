@@ -615,6 +615,13 @@ export async function applyWidgetUpdate(
   const check = validateWidgetSpec(update.spec);
   if (!check.ok) return refuseData(db, rr.id, check.error);
   const spec = check.spec;
+  if (!change && widget.spec?.page && (spec.kind !== "text" || !spec.page)) {
+    return refuseData(
+      db,
+      rr.id,
+      "Include the existing report page with updated data, or report why it could not be refreshed.",
+    );
+  }
   const firstBuild = widget.spec === null || widget.kind === null;
   // The agent names it on its first build (a draft's test too) and on a change request, never over a person's title
   // and never on a plain refresh (ADR 0135 §17). Too long is refused, never cut mid-word.

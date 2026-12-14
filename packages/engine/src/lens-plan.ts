@@ -1,9 +1,10 @@
-import { LENS_PLAN_PROTOCOL, LENS_ROUTE_TIMEOUT_MS, ROUTE_LIMITS } from "@cyryx-orbit/adapters";
+import { LENS_PLAN_PROTOCOL, ROUTE_LIMITS } from "@cyryx-orbit/adapters";
 import { and, type Database, eq, isNull, schema } from "@cyryx-orbit/db";
 import type { Agent } from "./agents";
-import { movableKindSql } from "./ai-accounts/chain";
+import { accountOrderSql, movableKindSql } from "./ai-accounts/chain";
 import { recordPlanUsage, toolOff } from "./brains/claude-code";
 import { BudgetExceededError, ConflictError, ValidationError } from "./errors";
+import { dispatchLensPlan } from "./gateway";
 import type { MachineCaller } from "./machine-hub";
 import { assertPersonUnderLimit } from "./person-usage";
 import { assertCanWork } from "./standing";
@@ -19,13 +20,15 @@ const { machineAccounts: accounts, machines } = schema;
 // plan on the agent's computer is eligible, never a borrowed login or an ambient key.
 export async function lensPlans(db: Database, orgId: string, userId: string, hub?: LensHub) {
   const ready = new Map<string, SignIn>();
-  if (!hub) return ready;
+  const shared: SignIn[] = [];
+  if (!hub) return { ready, shared };
   const rows = await db
     .select({
       id: accounts.id,
       kind: accounts.kind,
       machineId: accounts.machineId,
       usage: accounts.usage,
+      shared: accounts.shared,
     })
     .from(accounts)
     .innerJoin(
@@ -40,7 +43,8 @@ export async function lensPlans(db: Database, orgId: string, userId: string, hub
         eq(accounts.statusUnknown, false),
         movableKindSql,
       ),
-    );
+    )
+    .orderBy(...accountOrderSql(userId));
   const statuses = new Map(
     await Promise.all(
       [...new Set(rows.map((r) => r.machineId))].map(
@@ -48,7 +52,7 @@ export async function lensPlans(db: Database, orgId: string, userId: string, hub
       ),
     ),
   );
-  for (const { id, kind, machineId, usage } of rows) {
+  for (const { id, kind, machineId, usage, shared: reusable } of rows) {
     if (kind !== "codex" && kind !== "claude_code") continue;
     const status = statuses.get(machineId);
     if (
@@ -61,9 +65,11 @@ export async function lensPlans(db: Database, orgId: string, userId: string, hub
     )
       continue;
     if ((planReading(usage, kind === "codex" ? "gpt-luna" : "claude-haiku", false)?.used ?? 0) >= PLAN_FULL) continue;
-    ready.set(id, { accountId: id, kind, machineId });
+    const login: SignIn = { accountId: id, kind, machineId };
+    ready.set(id, login);
+    if (reusable) shared.push(login);
   }
-  return ready;
+  return { ready, shared };
 }
 
 const schemaOfAnswer = {
@@ -81,7 +87,7 @@ export async function reviewOnPlan(
   agent: Agent,
   userId: string,
   login: SignIn,
-  request: { system: string; prompt: string; images: string[] },
+  request: { system: string; prompt: string; images: string[]; actionSchema?: Record<string, unknown> },
   signal?: AbortSignal,
 ) {
   if (request.prompt.length > ROUTE_LIMITS.prompt)
@@ -96,22 +102,21 @@ export async function reviewOnPlan(
     throw new BudgetExceededError(agentId, spentNanoUsd, budget, spentNanoUsd < budget);
   signal?.throwIfAborted();
   // One attempt, with tools disabled. Never reroute a failed plan review to a key.
-  const result = await hub
-    .call(
-      machineId,
-      {
-        op: "brain.route",
-        agent: { id: agentId, handle: agent.handle },
-        kind,
-        account: accountId,
-        system: request.system,
-        prompt: request.prompt,
-        lens: { images: request.images },
-        schema: schemaOfAnswer,
-      },
-      { timeoutMs: LENS_ROUTE_TIMEOUT_MS + 5_000, signal },
-    )
-    .catch(() => null);
+  const result = await dispatchLensPlan(
+    hub,
+    machineId,
+    {
+      op: "brain.route",
+      agent: { id: agentId, handle: agent.handle },
+      kind,
+      account: accountId,
+      system: request.system,
+      prompt: request.prompt,
+      lens: { images: request.images },
+      schema: request.actionSchema ?? schemaOfAnswer,
+    },
+    signal,
+  ).catch(() => null);
   if (!result || "busy" in result)
     throw new ConflictError(
       "This plan is busy or unavailable. Try again when it is connected.",
@@ -133,7 +138,7 @@ export async function reviewOnPlan(
     cacheWriteTokens: tokens(result.usage?.cacheWrite),
   });
   signal?.throwIfAborted();
-  const answer = result.json?.answer;
+  const answer = request.actionSchema ? JSON.stringify(result.json?.action) : result.json?.answer;
   if (typeof answer !== "string" || !answer.trim())
     throw new ValidationError("The plan could not read this selection.");
   return { answer: answer.slice(0, 8000), model, costNanoUsd: 0 };

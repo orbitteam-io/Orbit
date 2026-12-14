@@ -170,7 +170,14 @@ export function renderInline(
       const href = parts?.[2] ?? "";
       const label = parts?.[1] ?? "";
       const own = renderInline(label, k, mention, wiki, undefined, undefined, false);
-      out.push(SAFE_URL.test(href) ? link(href, k, own, pills && label === href) : tok);
+      // A report link is local to this installation and still needs dashboard access (ADR 0135).
+      if (/^\/org\/[a-z0-9_-]+\/dashboards\/[0-9a-f-]{36}\?view=report(?:&section=[0-9a-f-]{36})?$/i.test(href)) {
+        out.push(
+          <a key={k} href={href} className="ac-link">
+            {own}
+          </a>,
+        );
+      } else out.push(SAFE_URL.test(href) ? link(href, k, own, pills && label === href) : tok);
     } else if (m[6]) {
       const { title, label } = parseWikiToken(tok);
       out.push(

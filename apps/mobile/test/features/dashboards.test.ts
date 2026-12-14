@@ -32,6 +32,7 @@ import {
   isDashboardNotice,
   isTall,
   layoutChanged,
+  metricValueText,
   mixHex,
   moveWidgetItem,
   newWidgetAction,
@@ -53,6 +54,7 @@ import {
   thumbRects,
   toggledEditRoles,
   topRoundedPath,
+  visibleTableColumns,
   widgetPlace,
   widgetPreview,
   widgetsInOrder,
@@ -231,6 +233,25 @@ describe("dashboards on the phone (ADR 0135)", () => {
     expect(formatWithUnit(42, "%", "en")).toBe("42%");
     expect(formatWithUnit(6, "min", "en")).toBe("6 min");
     expect(formatWithUnit(6, undefined, "en")).toBe("6");
+  });
+
+  test("a metrics card formats each value and tables reveal all columns only on the detail screen", () => {
+    expect(metricValueText({ value: 18420, prefix: "R$" }, "pt-BR")).toBe("R$ 18.420");
+    expect(metricValueText({ value: 18230.75, prefix: "R$" }, "pt-BR")).toBe("R$ 18.230,75");
+    expect(metricValueText({ value: 42, suffix: "%" }, "en")).toBe("42%");
+    expect(metricValueText({ value: 6, suffix: "open" }, "en")).toBe("6 open");
+    expect(visibleTableColumns(6, false, true)).toBe(2);
+    expect(visibleTableColumns(6, false, false)).toBe(3);
+    expect(visibleTableColumns(6, true, false)).toBe(6);
+    expect(visibleTableColumns(0, true, false)).toBe(0);
+  });
+
+  test("the mobile renderer covers metrics, tables and both goal shapes", () => {
+    const view = readFileSync(join(import.meta.dir, "../../src/features/dashboards/WidgetView.tsx"), "utf8");
+    expect(view).toContain('case "metrics":');
+    expect(view).toContain('case "table":');
+    expect(view).toContain('spec.shape === "ring"');
+    expect(view).toContain("<ScrollView horizontal showsHorizontalScrollIndicator");
   });
 
   test("a number's prefix is a text of its own on the number's baseline, so Android never cuts the digits", () => {

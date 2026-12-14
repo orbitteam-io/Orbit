@@ -1124,8 +1124,11 @@ def main():
         return transcribe(sys.argv[2])
     if "--point-pipe-test" in sys.argv:
         return point_pipe_smoke()
-    if "--self-test" in sys.argv:
+    if "--self-test" in sys.argv or sys.argv[1:] == ["--computer-pipe-test"]:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
+    if sys.platform.startswith("linux") and sys.argv[1:] == ["--computer-use"] and os.environ.get("WAYLAND_DISPLAY"):
+        # Keep the overlay on the selected compositor, never silently switch to Xwayland.
+        os.environ["QT_QPA_PLATFORM"] = "wayland"
     app = QApplication(sys.argv[:1])
     app.setOrganizationName("Cyryx Labs")
     app.setApplicationName("Orbit Lens")
@@ -1133,6 +1136,18 @@ def main():
     app.setQuitOnLastWindowClosed(False)
     if "--self-test" in sys.argv:
         return smoke()
+    if sys.argv[1:] == ["--computer-pipe-test"]:
+        from computer_session import emit, input_pipe, parse_proposal
+
+        sample = parse_proposal(input_pipe().readline(1024).decode("ascii"))
+        if sample != {"op": "move", "x": 1, "y": 1}:
+            return 2
+        emit("pipe-ok")
+        return 0
+    if sys.argv[1:] == ["--computer-use"]:
+        from computer_session import run
+
+        return run(app)
     if "--point-daemon" in sys.argv:
         daemon = PointDaemon()
         return app.exec()

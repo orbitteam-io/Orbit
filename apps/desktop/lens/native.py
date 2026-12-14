@@ -259,7 +259,7 @@ class Windows(QAbstractNativeEventFilter):
         self.id = 0x4C50 + int(alt)
         self.user = c.WinDLL("user32", use_last_error=True)
         if not self.user.RegisterHotKey(
-            None, self.id, 0x4005, ord("O" if alt else "L")
+            None, self.id, 0x4006 if alt == 2 else 0x4005, 0x77 if alt == 2 else ord("O" if alt else "L")
         ):
             raise c.WinError(c.get_last_error())
         QApplication.instance().installNativeEventFilter(self)
@@ -290,8 +290,8 @@ class Mac:
         self.key, self.handler = ref(), ref()
         code = Pair(0x4F524254, 1)
         if lib.RegisterEventHotKey(
-            37 if alt else 49,
-            0xA00 if alt else 0x800,
+            100 if alt == 2 else 37 if alt else 49,
+            0x1200 if alt == 2 else 0xA00 if alt else 0x800,
             code,
             target,
             0,
@@ -335,8 +335,8 @@ class X11:
         errors = []
         for extra in (0, X.LockMask, X.Mod2Mask, X.LockMask | X.Mod2Mask):
             root.grab_key(
-                self.d.keysym_to_keycode(XK.string_to_keysym("o" if alt else "l")),
-                X.Mod1Mask | X.ShiftMask | extra,
+                self.d.keysym_to_keycode(XK.string_to_keysym("F8" if alt == 2 else "o" if alt else "l")),
+                (X.ControlMask if alt == 2 else X.Mod1Mask) | X.ShiftMask | extra,
                 False,
                 X.GrabModeAsync,
                 X.GrabModeAsync,
@@ -350,7 +350,8 @@ class X11:
         def poll():
             while self.d.pending_events():
                 if self.d.next_event().type == X.KeyPress:
-                    callback()
+                    # Stop closes the display synchronously. Do not poll it again.
+                    return callback()
 
         self.timer = QTimer()
         self.timer.timeout.connect(poll)

@@ -29,6 +29,7 @@ import type { TFunction } from "i18next";
 import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
+import { hasDetail, WidgetDetailBody } from "@/components/dashboards/DashboardReport";
 import { useSent } from "@/components/EditInPlace";
 import { useOrg } from "@/components/org-context";
 import { useNow } from "@/hooks/useNow";
@@ -182,6 +183,7 @@ function PanelBody({ orgId, widget, onClose }: { orgId: string; widget: WidgetDe
     <>
       <WidgetCard
         className="wd__big"
+        detail={hasDetail(widget) ? <WidgetDetailBody widget={widget} /> : undefined}
         title={widgetTitle(t, widget)}
         spec={widget.spec}
         status={status}

@@ -21,6 +21,14 @@ const body = (text: string, resolve?: (h: string) => string | null) =>
   render(<MessageBody body={text} resolveMention={resolve} />).container;
 
 describe("message Markdown", () => {
+  test("only local dashboard report paths become report links", () => {
+    const path = "/org/team-1/dashboards/11111111-2222-3333-4444-555555555555?view=report";
+    const view = body(
+      `[Report](${path}) [Other](//external.invalid${path}) [Other](/org/team-1/settings) [Script](javascript:alert)`,
+    );
+    expect([...view.querySelectorAll("a")].map((a) => a.getAttribute("href"))).toEqual([path]);
+  });
+
   test("a numbered list with blank lines between its items counts on, and one starting past 1 keeps its number", () => {
     const loose = body("1. um\n\n2. dois\n\n3. três");
     expect(loose.querySelectorAll("ol")).toHaveLength(1);

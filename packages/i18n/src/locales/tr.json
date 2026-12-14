@@ -1773,7 +1773,8 @@
           "personal": "Orbit'i, iş ya da iş dışı fark etmeden günümden tekrar eden bir işi alacak bir yapay zeka ajanıyla kullanmaya başlamak istiyorum.",
           "cron": "Her rutinin gününü ve saatini de benim saat dilimimde 5 alanlı bir cron olarak ver.",
           "send": "4. Yalnızca bu biçimde bir JSON ile yanıt ver, öncesinde ya da sonrasında metin olmasın:",
-          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"her pazartesi 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}"
+          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"her pazartesi 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}",
+          "limits": "Alan veya öğe başına karakter sınırları ({{fields}}). Liste başına en fazla öğe sayısı ({{counts}})."
         }
       }
     },
@@ -2098,6 +2099,74 @@
     "restoreOrder": "Varsayılan sırayı geri yükle"
   },
   "install": {
+    "kepler": {
+      "task": "{{name}} için ilk görev",
+      "linked": "{{total}} uygulamadan {{count}} tanesi bağlandı",
+      "ready": "Yapay zekâ bağlandı. Ekibinizle tanışmak için devam edin.",
+      "refresh": "Tekrar kontrol et",
+      "failed": "Bağlantılarınızı kontrol edemedim. Tekrar deneyin veya aşağıdan bir sağlayıcı seçin.",
+      "preparing": "Bilgisayarın kullanılabilir olup olmadığını kontrol ediyorum. Bu sırada bir yapay zekâ seçebilirsiniz.",
+      "paired": "{{name}} yetkilendirildi",
+      "online": "{{name}} çevrimiçi",
+      "offline": "{{name}} çevrimdışı. O bilgisayarda Orbit'i açıp bağlantıyı kontrol edin.",
+      "delayed": "Bağlantı hâlâ doğrulanmadı. Yetkilendirilmiş bilgisayarda Orbit'i açıp tekrar kontrol edin.",
+      "verified": "{{name}} için bir {{provider}} oturumu buldum. Erişimi incelemek için sağlayıcıyı seçin.",
+      "detected": "Oturum algılandı",
+      "choose": "Kullandığınız yapay zekâyı seçin. Daha sonra değiştirebilirsiniz.",
+      "check": "Orbit bağlantınız kontrol ediliyor…",
+      "resume": "Bilgisayarınızda Orbit'i açın ve bu penceredeki isteği onaylayın.",
+      "linkFailed": "Bu isteği kontrol edemedim. Bağlantınızı kontrol edip tekrar deneyin.",
+      "checkDelivery": "Güncelleme için {{name}} ile konuşmayı kontrol edin",
+      "linkDone": "Erişim yetkilendirildi. Devam etmek için Orbit'e dönün.",
+      "working": "{{name}} çalışıyor",
+      "answered": "{{name}} yanıtladı",
+      "open": "Sohbeti aç",
+      "waiting": "{{name}} yanıtınızı bekliyor",
+      "review": "Şimdi incele",
+      "slow": "Yapay zekâ bağlantısını hâlâ kontrol ediyorum. Sağlayıcı kurulumuna devam edin veya tekrar kontrol edin.",
+      "verifying": "Ekibinizin yapay zekâ erişimini doğruluyorum…"
+    },
+    "quick": {
+      "linuxOpen": "Paket yükleyiciyle aç",
+      "linuxHint": ".deb dosyalarını destekleyen sistemlerde Yükle'yi seçip uygulamalar menüsünden Orbit'i açın.",
+      "linuxAlt": "Diğer dağıtımlar ve terminal",
+      "linuxDeb": ".deb paketini terminalde yükle",
+      "go": "Orbit'i aç",
+      "fileLinux": "Dağıtımınıza uygun paketi seçin.",
+      "computer": "bilgisayar",
+      "mobile": "Tarayıcınızda devam edin veya aşağıdan bir uygulama seçin.",
+      "fast": "Temel bilgilere git",
+      "tour": "Turu başlat",
+      "direct": "Bu {{device}} cihazını bağla",
+      "directHint": "Orbit'i açın veya buraya yükleyin. Bağlanmadan önce erişimi incelersiniz.",
+      "web": "Tarayıcıda devam et",
+      "retry": "Tekrar dene",
+      "pick": "Bilgisayarınızı seçin",
+      "title": "{{system}} için Orbit",
+      "mac": "Apple Silicon ve Intel Mac'ler için tek uygulama.",
+      "windows": "{{arch}} sürümü seçildi.",
+      "linux": "Dağıtımınız için {{arch}} sürümünü yükleyin.",
+      "from": "İndirilenler'deki dosyayı açın",
+      "fileHint": "Açmadan önce dosya adını kontrol edin.",
+      "fc": "Yukarıdaki yükleyiciyi indirin ve .exe dosyasını açın.",
+      "fm": "Yukarıdaki yükleyiciyi indirin ve .dmg dosyasını açın.",
+      "pc": "Yüklemeyi tamamla",
+      "pcHint": "Yükleyiciyi izleyin ve Başlat'tan Orbit'i açın.",
+      "signIn": "Orbit'te oturum aç",
+      "signInHint": "Davetinizi alan veya tarayıcınızda kullandığınız hesabı kullanın.",
+      "pair": "Bu pencereye dönün",
+      "pairHint": "“Orbit'i aç” seçeneğini seçin ve onaylamadan önce çalışma alanını kontrol edin.",
+      "blocked": "Sisteminiz yüklemeyi engelledi mi?",
+      "blockedHint": "Sisteminiz risk bildirirse veya kaynak tanıdık değilse durun. Korumaları açık tutun. Tarayıcıda devam edin veya cihaz yöneticinize başvurun.",
+      "learn": "{{vendor}} rehberi",
+      "sent": "İndirme istendi. Dosya İndirilenler'de yoksa tekrar deneyin.",
+      "needed": "Bu bilgisayarı eşlemek için uygulama gerekir. Bu sırada çalışma alanını tarayıcıda kullanmaya devam edebilirsiniz.",
+      "more": "Diğer bağlantı yolları",
+      "other": "Başka bir sürüm",
+      "guide": "Başlarken",
+      "downloadAgain": "Tekrar indir",
+      "phone": "Telefonda mobil uygulamanızı seçin. Başka bir cihaza yüklemek için aşağıdan bir sistem seçin."
+    },
     "frames": "{{system}} için kurulum",
     "step": "Adım {{n}}",
     "previous": "Önceki adım",
@@ -2119,7 +2188,8 @@
       "confirmLong": "Yine de Aç'a tekrar tıklayın ve Touch ID veya Mac parolanızla onaylayın.",
       "done": "Tamam: artık doğrudan açılır.",
       "stuckTitle": "Düğme hâlâ yok mu, ya da Mac'iniz uygulamanın hasarlı olduğunu mu söylüyor?",
-      "stuckText": "Bunu Terminal'e yapıştırın ve uygulamayı tekrar açın:"
+      "stuckText": "Bunu Terminal'e yapıştırın ve uygulamayı tekrar açın:",
+      "dragHint": "Uygulamalar'ı açıp Orbit'e çift tıklayın."
     },
     "windows": {
       "why": "<b>Uygulama beta aşamasında.</b> Bu yüzden ilk seferde Windows onay ister:",
@@ -6351,6 +6421,12 @@
       "capValue": "Günde {{count}}",
       "tell": "Sana haber verir",
       "tellAbout": "Sana ihtiyaç duyan bir kontrol bunu her zaman {{name}} ile DM'inde söyler.",
+      "mode": "Kontrol modu",
+      "modeAbout": "Hedeflerde ilerlemeyi veya yalnızca değişiklikleri okuyup sorunları bildirmeyi seçin.",
+      "modes": {
+        "goals": "Hedeflerde ilerle",
+        "check_in": "Salt okunur kontrol"
+      },
       "tells": {
         "needs": "Yalnızca sana ihtiyaç olduğunda",
         "acted": "Harekete geçen her kontrolden sonra"
@@ -6375,7 +6451,8 @@
         "approval_other": "{{count}} onay karara bağlandı",
         "goal": "Okunacak hedef: {{label}}",
         "meeting": "Yaklaşan toplantı: {{label}}",
-        "quiet": "Hareketsiz: {{label}}"
+        "quiet": "Hareketsiz: {{label}}",
+        "routine": "Rutin kontrol edilmeli ({{label}})"
       },
       "today": "Bugün: {{cap}} düşünen kontrolden {{used}} · {{hours}}",
       "hours": {
@@ -9230,6 +9307,13 @@
     }
   },
   "routines": {
+    "builder": {
+      "title": "Sohbetle iş akışı oluştur",
+      "description": "Ne zaman çalışacağını, ne yapacağını ve sonucu nereye ileteceğini açıklayın.",
+      "agent": "İş akışı ajanı",
+      "ask": "İş akışını açıkla",
+      "draft": "Bir rutin oluşturmama yardım et. Önce tetikleyiciyi, adımları, çıktı hedefini ve en az izinleri benimle doğrula."
+    },
     "filters": "Rutinleri filtrele",
     "agentFilter": "Ajan",
     "resume": "Sürdür",
@@ -13251,6 +13335,7 @@
       "windows_sandbox": "{{computer}} üzerindeki Windows, {{program}} komutlarını yalıtamıyor. Bunun yerine Claude'u ya da bir API anahtarını seçin veya o bilgisayarı en son güncellemeleriyle Windows 11 24H2 ya da daha yeni bir sürüme güncelleyin.",
       "no_computerCloud": "{{computer}} hazır olur olmaz hazır."
     },
+    "effortSupport": "Kullanılabilir düzeyler modele ve bağlantıya bağlıdır. Desteklendiğinde XHigh ve Max görünür.",
     "sandboxPartial": "Bu Windows'ta Codex'in komutları yalnızca ajanların klasörlerine yazabilir, ancak internet onlar için yalnızca kısmen engellenir. En son güncellemeleri yüklü Windows 11 24H2 ya da daha yenisi onu tamamen engeller.",
     "notAvailableNow": "Seçildi ama şu anda kullanılamıyor.",
     "offline": "{{computer}} şu anda çevrimdışı.",
@@ -20060,6 +20145,11 @@
     "working": "Arka planda"
   },
   "chat": {
+    "nextSuggestions": {
+      "label": "Önerilen mesajlar",
+      "nextSteps": "Sonraki adımlar neler?",
+      "goDeeper": "En önemli bölümü daha ayrıntılı açıkla"
+    },
     "request": {
       "asksYou": "{{name}} soruyor"
     },
@@ -22378,6 +22468,8 @@
   },
   "widgets": {
     "kinds": {
+      "table": "Tablo",
+      "metrics": "Metrikler",
       "auto": "Otomatik",
       "kpi": "Sayı",
       "goal": "Hedef",
@@ -22606,6 +22698,30 @@
     "more": "+{{count}}"
   },
   "dashboards": {
+    "publishLink": "Parolayla yayımla",
+    "revokeLink": "Bağlantıyı iptal et",
+    "validUntil": "Son geçerlilik tarihi {{date}}",
+    "revokeHint": "Bu bağlantıya sahip herkes erişimini hemen kaybedecek.",
+    "saveLink": "Bu adresi şimdi kaydedin. Parolayı ayrı gönderin.",
+    "snapshotHint": "Her bölümü inceleyin. Bağlantı, raporun tüm satırlarını içeren sabit bir kopyayı paylaşır ve önceki bağlantının yerini alır. Yorumlar gizli kalır.",
+    "password": "Parola (en az 12 karakter)",
+    "days": "Erişim süresi (1–30 gün)",
+    "approveSnapshot": "Verileri inceledim ve bu parolayla dışarıdan erişime izin veriyorum.",
+    "changeRequest": "Ajandan güncelleme iste",
+    "requestSent": "Güncelleme istendi",
+    "allSections": "Tüm bölümler",
+    "openPage": "Sayfayı aç",
+    "comments": "Yorumlar",
+    "removeNote": "Yorumu kaldır",
+    "excerpt": "Birebir alıntı (isteğe bağlı)",
+    "writeComment": "Panoyu gören herkesin okuyabileceği yorum",
+    "addComment": "Yorum ekle",
+    "retryNotes": "Yorumları yeniden yükle",
+    "report": "Rapor",
+    "cards": "Kartlar",
+    "filterRows": "Satırları filtrele",
+    "printReport": "Raporu yazdır",
+    "viewData": "Verileri göster",
     "title": "Panolar",
     "subtitle": "Ajanların güncel tuttuğu sayılar ve grafikler.",
     "new": "Yeni pano",
@@ -22789,6 +22905,8 @@
       "pinAsIs": "Olduğu gibi kalır, rutin yok",
       "pinRedoes": "{{name}} bir rutinle {{schedule}} yeniden yapar",
       "formatHints": {
+        "table": "Kayıtları sütuna göre karşılaştır",
+        "metrics": "İlişkili iki ila dört metriği göster",
         "auto": "En iyi gösteren biçimi {{name}} seçer",
         "kpi": "Büyük bir sayı ve nasıl değiştiği",
         "goal": "Bir hedefe doğru ilerleme",
@@ -25160,5 +25278,11 @@
         "YEARFRAC": "İki tarih arasındaki sürenin yıl içindeki payı"
       }
     }
+  },
+  "orbiStyle": {
+    "title": "Ajan görünümü",
+    "help": "Bu cihazdaki seçiminiz. Dots ifadeli varsayılandır. Uzay klasik kozmik görünümü korur.",
+    "space": "Uzay",
+    "dots": "Dots stili"
   }
 }

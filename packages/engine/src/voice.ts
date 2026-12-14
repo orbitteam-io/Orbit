@@ -445,13 +445,12 @@ export async function transcribeVoiceClip(deps: VoiceDeps, clipId: string, optio
   }
 }
 
-/** A recording to play, for who can read its channel: a signed link where the store has them, else where it is kept. */
-export async function voiceClipAudio(
+async function readableVoiceClip(
   deps: Pick<VoiceDeps, "db" | "blobs" | "retentionDays">,
   userId: string,
   orgId: string,
   clipId: string,
-): Promise<{ expired: true } | { url: string } | { store: BlobStore; key: string; size: number; contentType: string }> {
+) {
   const [clip] = await deps.db
     .select()
     .from(voiceClips)
@@ -460,9 +459,47 @@ export async function voiceClipAudio(
   await requireChannelAccess(deps.db, userId, orgId, clip.channelId);
   const expiry = expiryOf(clip.createdAt, deps.retentionDays);
   if (clip.audioDeletedAt || (clip.status !== "pending" && expiry && expiry.getTime() <= Date.now())) {
-    return { expired: true };
+    return null;
   }
   const store = await deps.blobs.forConfig(orgId, clip.storageConfigId);
+  return { clip, store };
+}
+
+/** A voice note for an explicitly audio-capable model. It has the playback route's access and expiry checks. */
+export async function voiceClipForModel(
+  deps: Pick<VoiceDeps, "db" | "blobs" | "retentionDays">,
+  userId: string,
+  orgId: string,
+  clipId: string,
+  messageId: string,
+): Promise<{ mediaType: string; data: string; durationMs: number } | null> {
+  const readable = await readableVoiceClip(deps, userId, orgId, clipId);
+  if (
+    !readable ||
+    readable.clip.status !== "sent" ||
+    readable.clip.messageId !== messageId ||
+    readable.clip.userId !== userId
+  )
+    return null;
+  const stored = await readable.store.get(readable.clip.blobKey);
+  if (!stored) return null;
+  return {
+    mediaType: readable.clip.contentType,
+    data: Buffer.from(stored.body).toString("base64"),
+    durationMs: readable.clip.durationMs,
+  };
+}
+
+/** A recording to play, for who can read its channel: a signed link where the store has them, else where it is kept. */
+export async function voiceClipAudio(
+  deps: Pick<VoiceDeps, "db" | "blobs" | "retentionDays">,
+  userId: string,
+  orgId: string,
+  clipId: string,
+): Promise<{ expired: true } | { url: string } | { store: BlobStore; key: string; size: number; contentType: string }> {
+  const readable = await readableVoiceClip(deps, userId, orgId, clipId);
+  if (!readable) return { expired: true };
+  const { clip, store } = readable;
   const url = await store.signedUrl(clip.blobKey, { expiresInSeconds: 300, contentType: clip.contentType });
   if (url) return { url };
   return { store, key: clip.blobKey, size: clip.size, contentType: clip.contentType };

@@ -136,6 +136,47 @@ async function agentMessagesPeopleSee() {
 const KPI = { kind: "kpi", value: 18420, prefix: "R$", delta: { text: "+12%", up: true }, note: "vs. ontem" };
 
 describe("scheduling", () => {
+  test("a refresh cannot silently discard a report page", async () => {
+    const data = {
+      kind: "text" as const,
+      items: ["Monthly report"],
+      page: { format: "markdown" as const, body: "## Sales" },
+    };
+    await setupWidgets((req) =>
+      seen(req).includes("tool_result")
+        ? { chunks: ["Done."] }
+        : {
+            chunks: [],
+            toolUses: [
+              {
+                name: "update_widget",
+                input: { data: { kind: "text", items: ["Lost page"] }, summary: "Monthly summary" },
+              },
+            ],
+          },
+    );
+    const b = await board();
+    const w = await shownWidget(b.id, { format: "text", schedule: "day", spec: data });
+    await fireWidget(w.routineId ?? "");
+    await drainOutbox(f.db, f.handlers);
+    expect((await widgetOf(w.id)).spec).toEqual(data);
+  });
+
+  test("a scheduled table refresh replaces the previous rows, including a confirmed empty result", async () => {
+    const data = { kind: "table" as const, columns: ["Region", "Open"], rows: [] };
+    await setupWidgets((req) =>
+      seen(req).includes("tool_result")
+        ? { chunks: ["Ok."] }
+        : { chunks: [], toolUses: [{ name: "update_widget", input: { data, summary: "No open orders" } }] },
+    );
+    const b = await board();
+    const w = await shownWidget(b.id, { format: "table", schedule: "day", spec: { ...data, rows: [["West", 12]] } });
+    await fireWidget(w.routineId ?? "");
+    await drainOutbox(f.db, f.handlers);
+    expect(await widgetOf(w.id)).toMatchObject({ status: "ok", kind: "table", spec: data });
+    expect(await agentMessagesPeopleSee()).toHaveLength(0);
+  });
+
   test("a scheduled widget gets one routine on its cron, 30 minutes apart at the least; manual has none to show", async () => {
     await setupWidgets(() => ({ chunks: ["Ok."] }));
     const b = await board();

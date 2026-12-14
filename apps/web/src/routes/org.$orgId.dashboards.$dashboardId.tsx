@@ -3,9 +3,13 @@ import { Main } from "@/components/Main";
 import { DashboardPage } from "@/pages/DashboardPage";
 
 /** A widget opened in the board's side panel, from a notification or a link (ADR 0135 §14). */
-function widgetSearch(search: Record<string, unknown>): { widget?: string } {
+function widgetSearch(search: Record<string, unknown>): { widget?: string; view?: "report"; section?: string } {
   const v = search.widget;
-  return typeof v === "string" && v ? { widget: v } : {};
+  return {
+    ...(typeof v === "string" && v ? { widget: v } : {}),
+    ...(search.view === "report" && typeof search.section === "string" ? { section: search.section } : {}),
+    ...(search.view === "report" ? { view: "report" as const } : {}),
+  };
 }
 
 /** One dashboard; `?widget=<id>` opens that widget's panel. */

@@ -110,6 +110,7 @@ function AgentBody({
     state,
     expression,
     seed: seedOf(name),
+    name,
     orbitName,
     reactionKey,
     moodKey,
@@ -136,7 +137,7 @@ function AgentBody({
     if (!live.current) return;
     drawLive(live.current, typeof performance === "object" ? performance.now() / 1000 : 0);
     wakeLiveAgents();
-  }, [color, eyes, accessory, world, orbi, nav, state, expression, framed, orbitName, moodKey]);
+  }, [color, eyes, accessory, world, orbi, nav, state, expression, framed, name, orbitName, moodKey]);
   return <canvas className="ac-avatar__canvas" ref={canvas} />;
 }
 

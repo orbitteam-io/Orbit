@@ -5176,6 +5176,198 @@
   "contextMenu.restoreOrder": {
     "value": "Restore default order"
   },
+  "install.kepler.task": {
+    "value": "First task for {{name}}"
+  },
+  "install.kepler.linked": {
+    "value": "{{count}} of {{total}} apps connected"
+  },
+  "install.kepler.ready": {
+    "value": "AI is connected. Continue to meet your team."
+  },
+  "install.kepler.refresh": {
+    "value": "Check again"
+  },
+  "install.kepler.failed": {
+    "value": "I couldn’t check your connections. Try again or choose a provider below."
+  },
+  "install.kepler.preparing": {
+    "value": "I’m checking whether the computer is available. You can choose an AI in the meantime."
+  },
+  "install.kepler.paired": {
+    "value": "{{name}} authorized"
+  },
+  "install.kepler.online": {
+    "value": "{{name}} is online"
+  },
+  "install.kepler.offline": {
+    "value": "{{name}} is offline. Open Orbit on that computer and check its connection."
+  },
+  "install.kepler.delayed": {
+    "value": "Connection still unconfirmed. Open Orbit on the authorized computer and check again."
+  },
+  "install.kepler.verified": {
+    "value": "I found a {{provider}} session for {{name}}. Choose the provider to review access."
+  },
+  "install.kepler.detected": {
+    "value": "Session detected"
+  },
+  "install.kepler.choose": {
+    "value": "Choose the AI you already use. You can change it later."
+  },
+  "install.kepler.check": {
+    "value": "Checking your Orbit connection…"
+  },
+  "install.kepler.resume": {
+    "value": "Open Orbit on your computer and approve the request in this window."
+  },
+  "install.kepler.linkFailed": {
+    "value": "I couldn’t check this request. Check your connection and try again."
+  },
+  "install.kepler.checkDelivery": {
+    "value": "Check the conversation with {{name}} for an update"
+  },
+  "install.kepler.linkDone": {
+    "value": "Access authorized. Return to Orbit to continue."
+  },
+  "install.kepler.working": {
+    "value": "{{name}} is working"
+  },
+  "install.kepler.answered": {
+    "value": "{{name}} replied"
+  },
+  "install.kepler.open": {
+    "value": "Open chat"
+  },
+  "install.kepler.waiting": {
+    "value": "{{name}} needs your reply"
+  },
+  "install.kepler.review": {
+    "value": "Review now"
+  },
+  "install.kepler.slow": {
+    "value": "I’m still checking the AI connection. Continue setting up your provider or check again."
+  },
+  "install.kepler.verifying": {
+    "value": "I’m confirming your team’s AI access…"
+  },
+  "install.quick.linuxOpen": {
+    "value": "Open with the package installer"
+  },
+  "install.quick.linuxHint": {
+    "value": "On systems that support .deb files, select Install and open Orbit from the applications menu."
+  },
+  "install.quick.linuxAlt": {
+    "value": "Other distributions and terminal"
+  },
+  "install.quick.linuxDeb": {
+    "value": "Install the .deb package in a terminal"
+  },
+  "install.quick.go": {
+    "value": "Open Orbit"
+  },
+  "install.quick.fileLinux": {
+    "value": "Choose the package for your distribution."
+  },
+  "install.quick.computer": {
+    "value": "computer"
+  },
+  "install.quick.mobile": {
+    "value": "Continue in your browser or choose an app below."
+  },
+  "install.quick.fast": {
+    "value": "Go to essentials"
+  },
+  "install.quick.tour": {
+    "value": "Take the tour"
+  },
+  "install.quick.direct": {
+    "value": "Connect this {{device}}"
+  },
+  "install.quick.directHint": {
+    "value": "Open Orbit or install it here. You review access before connecting."
+  },
+  "install.quick.web": {
+    "value": "Continue in browser"
+  },
+  "install.quick.retry": {
+    "value": "Try again"
+  },
+  "install.quick.pick": {
+    "value": "Choose your computer"
+  },
+  "install.quick.title": {
+    "value": "Orbit for {{system}}"
+  },
+  "install.quick.mac": {
+    "value": "One app for Apple silicon and Intel Macs."
+  },
+  "install.quick.windows": {
+    "value": "The {{arch}} version is selected."
+  },
+  "install.quick.linux": {
+    "value": "Install the {{arch}} version for your distribution."
+  },
+  "install.quick.from": {
+    "value": "Open the file in Downloads"
+  },
+  "install.quick.fileHint": {
+    "value": "Check the file name before opening it."
+  },
+  "install.quick.fc": {
+    "value": "Download the installer above and open the .exe file."
+  },
+  "install.quick.fm": {
+    "value": "Download the installer above and open the .dmg file."
+  },
+  "install.quick.pc": {
+    "value": "Finish installing"
+  },
+  "install.quick.pcHint": {
+    "value": "Follow the installer and open Orbit from Start."
+  },
+  "install.quick.signIn": {
+    "value": "Sign in to Orbit"
+  },
+  "install.quick.signInHint": {
+    "value": "Use the account that received your invite or the one you already use in your browser."
+  },
+  "install.quick.pair": {
+    "value": "Return to this window"
+  },
+  "install.quick.pairHint": {
+    "value": "Choose “Open Orbit” and check the workspace before approving."
+  },
+  "install.quick.blocked": {
+    "value": "Did your system block the install?"
+  },
+  "install.quick.blockedHint": {
+    "value": "Stop if your system flags a risk or the source is unfamiliar. Keep protections on. Continue in your browser or contact your device administrator."
+  },
+  "install.quick.learn": {
+    "value": "Guidance from {{vendor}}"
+  },
+  "install.quick.sent": {
+    "value": "Download requested. If the file is missing from Downloads, try again."
+  },
+  "install.quick.needed": {
+    "value": "The app is needed to pair this computer. You can keep using the workspace in the browser in the meantime."
+  },
+  "install.quick.more": {
+    "value": "Other ways to connect"
+  },
+  "install.quick.other": {
+    "value": "Another version"
+  },
+  "install.quick.guide": {
+    "value": "Getting started"
+  },
+  "install.quick.downloadAgain": {
+    "value": "Download again"
+  },
+  "install.quick.phone": {
+    "value": "On a phone, choose your mobile app. To install on another device, pick a system below."
+  },
   "install.frames": {
     "value": "How to install on {{system}}"
   },
@@ -15667,6 +15859,18 @@
   "agentPage.missions.tellAbout": {
     "value": "A check-in that needs you always says so in your DM with {{name}}."
   },
+  "agentPage.missions.mode": {
+    "value": "Check-in mode"
+  },
+  "agentPage.missions.modeAbout": {
+    "value": "Choose whether to pursue goals or only read changes and flag issues."
+  },
+  "agentPage.missions.modes.goals": {
+    "value": "Work toward goals"
+  },
+  "agentPage.missions.modes.check_in": {
+    "value": "Read-only check-in"
+  },
   "agentPage.missions.tells.needs": {
     "value": "Only when it needs you"
   },
@@ -15726,6 +15930,9 @@
   },
   "agentPage.missions.changes.quiet": {
     "value": "Gone quiet: {{label}}"
+  },
+  "agentPage.missions.changes.routine": {
+    "value": "Routine needs attention ({{label}})"
   },
   "agentPage.missions.today": {
     "value": "Today: {{used}} of {{cap}} thinking check-ins · {{hours}}"
@@ -22494,6 +22701,21 @@
   },
   "issues.event.agent_asked": {
     "value": "asked {{name}} to do it"
+  },
+  "routines.builder.title": {
+    "value": "Build a workflow by chat"
+  },
+  "routines.builder.description": {
+    "value": "Describe when it should run, what to do and where to deliver the result."
+  },
+  "routines.builder.agent": {
+    "value": "Workflow agent"
+  },
+  "routines.builder.ask": {
+    "value": "Describe workflow"
+  },
+  "routines.builder.draft": {
+    "value": "Help me create a routine. Confirm the trigger, steps, output and minimum permissions with me before creating it."
   },
   "routines.filters": {
     "value": "Filter routines"
@@ -32497,6 +32719,9 @@
   },
   "brain.reasons.no_computerCloud": {
     "value": "Ready as soon as {{computer}} is."
+  },
+  "brain.effortSupport": {
+    "value": "Available levels depend on the model and connection. XHigh and Max appear when supported."
   },
   "brain.sandboxPartial": {
     "value": "On this Windows, Codex's commands write only in the agents' folders, but the internet is only partly blocked for them. Windows 11 24H2 or newer, with its latest updates, blocks it fully."
@@ -49493,6 +49718,15 @@
   "work.working": {
     "value": "In the background"
   },
+  "chat.nextSuggestions.label": {
+    "value": "Suggested next messages"
+  },
+  "chat.nextSuggestions.nextSteps": {
+    "value": "What are the next steps?"
+  },
+  "chat.nextSuggestions.goDeeper": {
+    "value": "Go deeper on the most important part"
+  },
   "chat.request.asksYou": {
     "value": "{{name}} asks you"
   },
@@ -54933,6 +55167,12 @@
   "taskManager.agentPanel.none": {
     "value": "{{name}} is free now."
   },
+  "widgets.kinds.table": {
+    "value": "Table"
+  },
+  "widgets.kinds.metrics": {
+    "value": "Metrics"
+  },
   "widgets.kinds.auto": {
     "value": "Auto"
   },
@@ -55464,6 +55704,78 @@
   "agentPicker.more": {
     "value": "+{{count}}"
   },
+  "dashboards.publishLink": {
+    "value": "Publish with password"
+  },
+  "dashboards.revokeLink": {
+    "value": "Revoke link"
+  },
+  "dashboards.validUntil": {
+    "value": "Expires {{date}}"
+  },
+  "dashboards.revokeHint": {
+    "value": "Everyone with this link will lose access immediately."
+  },
+  "dashboards.saveLink": {
+    "value": "Save this address now. Send the password separately."
+  },
+  "dashboards.snapshotHint": {
+    "value": "Review every section. The link shares this static copy of the whole report, including all rows, and replaces the previous link. Comments stay private."
+  },
+  "dashboards.password": {
+    "value": "Password (at least 12 characters)"
+  },
+  "dashboards.days": {
+    "value": "Days of access (1–30)"
+  },
+  "dashboards.approveSnapshot": {
+    "value": "I reviewed the data and authorize external access with this password."
+  },
+  "dashboards.changeRequest": {
+    "value": "Ask the agent to update"
+  },
+  "dashboards.requestSent": {
+    "value": "Update requested"
+  },
+  "dashboards.allSections": {
+    "value": "All sections"
+  },
+  "dashboards.openPage": {
+    "value": "Open page"
+  },
+  "dashboards.comments": {
+    "value": "Comments"
+  },
+  "dashboards.removeNote": {
+    "value": "Remove comment"
+  },
+  "dashboards.excerpt": {
+    "value": "Exact quote (optional)"
+  },
+  "dashboards.writeComment": {
+    "value": "Comment visible to the dashboard audience"
+  },
+  "dashboards.addComment": {
+    "value": "Add comment"
+  },
+  "dashboards.retryNotes": {
+    "value": "Retry loading comments"
+  },
+  "dashboards.report": {
+    "value": "Report"
+  },
+  "dashboards.cards": {
+    "value": "Cards"
+  },
+  "dashboards.filterRows": {
+    "value": "Filter rows"
+  },
+  "dashboards.printReport": {
+    "value": "Print report"
+  },
+  "dashboards.viewData": {
+    "value": "View data"
+  },
   "dashboards.title": {
     "value": "Dashboards"
   },
@@ -55940,6 +56252,12 @@
   },
   "dashboards.newWidget.pinRedoes": {
     "value": "{{name}} redoes it {{schedule}} with a routine"
+  },
+  "dashboards.newWidget.formatHints.table": {
+    "value": "Compare records by column"
+  },
+  "dashboards.newWidget.formatHints.metrics": {
+    "value": "Show two to four related numbers"
   },
   "dashboards.newWidget.formatHints.auto": {
     "value": "{{name}} picks the one that shows it best"
@@ -57208,7 +57526,7 @@
     "value": "Where your agents work"
   },
   "arrival.welcome.computer.text": {
-    "value": "Agents can run code and use apps on a connected computer. Local tasks need that computer awake and online."
+    "value": "Agents can run code and use apps on a computer you connect. Keep it awake and online for local tasks."
   },
   "arrival.welcome.computer.tab": {
     "value": "Tasks"
@@ -61698,5 +62016,23 @@
   },
   "live.sheet.fn.YEARFRAC": {
     "value": "The share of a year between two dates"
+  },
+  "install.mac.dragHint": {
+    "value": "Open Applications and double-click Orbit."
+  },
+  "onboarding.ask.prompt.json.limits": {
+    "value": "Character limits per field or list item ({{fields}}). Maximum list sizes ({{counts}})."
+  },
+  "orbiStyle.title": {
+    "value": "Agent appearance"
+  },
+  "orbiStyle.help": {
+    "value": "Your choice on this device. Dots is the expressive default. Space keeps the classic cosmic finish."
+  },
+  "orbiStyle.space": {
+    "value": "Space"
+  },
+  "orbiStyle.dots": {
+    "value": "Dots"
   }
 }

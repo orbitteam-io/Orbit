@@ -19,8 +19,8 @@ test("the time zone reads as its city; invitation tokens only url-safe", () => {
 });
 
 test("the import logos are the web's marks, each rendered for the phone at 96 px", async () => {
-  const brands = new URL("../../assets/images/brands/", import.meta.url).pathname;
-  const web = (name: string) => Bun.file(new URL(`../../../web/public/brands/${name}`, import.meta.url).pathname);
+  const brands = new URL("../../assets/images/brands/", import.meta.url);
+  const web = (name: string) => Bun.file(new URL(`../../../web/public/brands/${name}`, import.meta.url));
   // Each mark is the web's SVG (a dark one where the maker has one), rendered for the phone at 96 px (the PNG
   // header's width and height). No other import logo is left in the folder (Gemini's mark there is the AI
   // pickers', VS Code's the AI apps').
@@ -41,7 +41,7 @@ test("the import logos are the web's marks, each rendered for the phone at 96 px
   expect(pngs.sort()).toEqual(rendered.map(([png]) => png));
   for (const [png, svg] of rendered) {
     expect(await web(svg).exists()).toBe(true);
-    const header = new DataView(await Bun.file(brands + png).arrayBuffer());
+    const header = new DataView(await Bun.file(new URL(png, brands)).arrayBuffer());
     expect([png, header.getUint32(16), header.getUint32(20)]).toEqual([png, 96, 96]);
   }
 });

@@ -1965,8 +1965,10 @@
     radial-gradient(ellipse 70% 50% at 48% 112%, #aadfff 0%, #436ac6 32%, transparent 65%),
     radial-gradient(ellipse 88% 108% at 50% 82%, #254898, #0b1330 70%, #060c1a);
 }
-.oq-arrive img {
+.oq-arrive .oq-kepler {
   width: min(28%, 100px);
+  height: auto;
+  aspect-ratio: 1;
   position: relative;
   filter: drop-shadow(0 8px 15px #04081780);
 }
@@ -2084,7 +2086,7 @@
   .oq-win[data-open] .oq-pointer {
     animation: oq-point 1.85s ease-in-out 2;
   }
-  .oq-arrive img {
+  .oq-arrive .oq-kepler {
     animation: oq-rise 1.9s ease-in-out 2;
   }
   .oq-orbit i {

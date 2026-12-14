@@ -2,6 +2,7 @@ import type { AgentColorName, EyeStyle } from "@cyryx-orbit/ui/agent/engine";
 
 /** What the engine needs to draw an agent. */
 export interface AgentLookInput {
+  name?: string;
   color: AgentColorName;
   eyes: EyeStyle;
   /** An accessory name from the engine (`halo`, `dish`, …); "none" or unknown draws nothing. */
@@ -25,6 +26,7 @@ const looks = new Map<string, AgentLookInput>();
 export function rememberAgentLooks(list: Iterable<{ id: string } & AgentLookInput>): void {
   for (const a of list)
     looks.set(a.id, {
+      name: a.name,
       color: a.color,
       eyes: a.eyes,
       accessory: a.accessory,

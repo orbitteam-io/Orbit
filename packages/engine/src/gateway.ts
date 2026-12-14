@@ -1,4 +1,5 @@
 import type { ErrorReporter, KeyWrapper, PlatformCredentials, PubSub, SearchKind } from "@cyryx-orbit/adapters";
+import { LENS_ROUTE_TIMEOUT_MS, type MachineRequest } from "@cyryx-orbit/adapters";
 import { and, type Database, desc, type Executor, eq, gt, isNull, lt, rowsOf, schema, sql } from "@cyryx-orbit/db";
 import {
   costNanoUsd,
@@ -59,6 +60,7 @@ import { loadEndpointModels } from "./endpoints";
 import { BudgetExceededError, MissingCredentialError, NotFoundError, ValidationError } from "./errors";
 import { publishUserEvent } from "./events";
 import { getOrMake } from "./format";
+import type { MachineCaller } from "./machine-hub";
 import { maySql, type RolePermission } from "./permissions";
 import { addPersonSpend, assertPersonUnderLimit, personSpendAdded } from "./person-usage";
 import { assertCanWork, standingRefusal } from "./standing";
@@ -1617,4 +1619,14 @@ export async function adminIds(db: Database, orgId: string, permission: RolePerm
       and(eq(schema.organizationMembers.orgId, orgId), maySql(orgId, schema.organizationMembers.userId, permission)),
     );
   return rows.map((r) => r.userId);
+}
+
+/** Dispatch only to the reviewed plan after the caller checks the owner's limits. No key fallback. */
+export function dispatchLensPlan(
+  hub: Pick<MachineCaller, "call">,
+  machineId: string,
+  request: Extract<MachineRequest, { op: "brain.route" }>,
+  signal?: AbortSignal,
+) {
+  return hub.call<"brain.route">(machineId, request, { timeoutMs: LENS_ROUTE_TIMEOUT_MS + 5_000, signal });
 }

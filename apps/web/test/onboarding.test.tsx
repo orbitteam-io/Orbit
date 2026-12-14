@@ -695,6 +695,37 @@ describe("the work its first agent does (ADR 0264)", () => {
     expect(findApps().disabled).toBe(false);
   });
 
+  test("a long pasted task points to the exact list entry and keeps the answer editable", async () => {
+    const state = settingUp();
+    const api = createFakeApi(state);
+    api.firstAgents.paste = async () => {
+      throw new ApiError(400, "first_agents.invalid", "validation", {
+        field: "options.0.tasks.1",
+        issue: "too_long",
+        max: 300,
+      });
+    };
+    await renderApp("/onboarding", { api });
+    await settle(14);
+    await click(button("Pedir à sua IA"), 8);
+    const dialog = within(screen().getByRole("dialog", { name: "Comece pelo que você já usa" }));
+    await click(dialog.getByRole("button", { name: "Gemini" }), 8);
+    const toggle = dialog.queryByRole("button", { name: "Sem conector? Cole a resposta" });
+    if (toggle) await click(toggle, 6);
+    expect(dialog.getByText(/tasks\[\] ≤ 300/).textContent).toContain("about ≤ 2000");
+    const answer = dialog.getByLabelText("Cole aqui a resposta inteira do Gemini") as HTMLTextAreaElement;
+    const value = JSON.stringify({ options: [{ tasks: ["a", "b".repeat(301)] }] });
+    await act(async () => fireEvent.change(answer, { target: { value } }));
+    await click(dialog.getByRole("button", { name: "Ler a resposta" }), 10);
+    const alert = dialog.getByRole("alert");
+    expect(alert.textContent).toContain("options[1].tasks[2]");
+    expect(alert.textContent).toContain("300 caracteres");
+    expect(answer.value).toBe(value);
+    expect(answer.getAttribute("aria-describedby")).toBe(alert.id);
+    await act(async () => fireEvent.change(answer, { target: { value: "{}" } }));
+    expect(dialog.queryByRole("alert")).toBeNull();
+  });
+
   test("one first agent: one asked of the AI takes the place of the work's agent, and asked again, that one's", async () => {
     const state = settingUp({ area: "support" });
     const r = await open(state);

@@ -18,6 +18,53 @@ import { users } from "./auth";
 import { organizations } from "./tenancy";
 import { routines } from "./work";
 
+/** Comments are scoped to the original board and widget, even when a widget is moved. */
+export const reportComments = pgTable(
+  "report_comments",
+  {
+    id: uuid()
+      .primaryKey()
+      .$defaultFn(() => Bun.randomUUIDv7()),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    dashboardId: uuid()
+      .notNull()
+      .references(() => dashboards.id, { onDelete: "cascade" }),
+    widgetId: uuid()
+      .notNull()
+      .references(() => dashboardWidgets.id, { onDelete: "cascade" }),
+    authorId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    excerpt: text().notNull(),
+    body: text().notNull(),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("report_comments_board").on(t.orgId, t.dashboardId, t.createdAt)],
+);
+
+/** One immutable, expiring snapshot per board. Only the publishing response contains the random link. */
+export const reportPublications = pgTable(
+  "report_publications",
+  {
+    dashboardId: uuid()
+      .primaryKey()
+      .references(() => dashboards.id, { onDelete: "cascade" }),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    publisherId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    tokenHash: text().notNull().unique(),
+    passwordHash: text().notNull(),
+    html: text().notNull(),
+    expiresAt: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [index("report_publications_org").on(t.orgId)],
+);
+
 /** A fixed tile of a person's home board, placed among its widgets (ADR 0135 §9). */
 export interface DashboardHomeTile {
   key: "waiting" | "working";

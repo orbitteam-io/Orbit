@@ -1634,6 +1634,7 @@ export function usePasteFirstAgents(orgId: string) {
   const api = useApi();
   const qc = useQueryClient();
   return useMutation({
+    meta: { silent: true },
     mutationFn: (input: FirstAgentsInput) => api.firstAgents.paste(orgId, input),
     onSuccess: (proposal) => qc.setQueryData(keys.firstAgents(orgId), proposal),
   });

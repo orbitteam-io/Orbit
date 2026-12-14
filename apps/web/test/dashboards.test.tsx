@@ -47,6 +47,131 @@ const open = async (path: string, prepare?: (fake: FakeDashboards) => void, stat
 };
 const section = (name: string) => screen().getByRole("region", { name });
 
+test("report pages isolate markup, stage choices, keep comments private and require consent for publication", async () => {
+  const { router } = await open(`/org/${ORG_ID}/dashboards/dash-report?view=report`, (fake) => {
+    fake.addBoard({ id: "dash-report", title: "Vendas" });
+    fake.addWidget("dash-report", {
+      id: "page-one",
+      title: "Forecast",
+      agentId: ARGO_ID,
+      spec: {
+        kind: "text",
+        items: ["Receita"],
+        page: {
+          format: "html",
+          body: '<h2 onclick="x()">Real</h2><img src="https://example.invalid">',
+          choices: ["Ver meses"],
+        },
+      },
+    });
+  });
+  const ui = screen();
+  const page = ui.getByTitle("Forecast");
+  expect(page.getAttribute("sandbox")).toBe("");
+  expect(page.getAttribute("srcdoc")).toContain("<h2>Real</h2>");
+  expect(page.getAttribute("srcdoc")).not.toContain("example.invalid");
+  await click(ui.getByText("Ver meses"));
+  expect((ui.getByLabelText("Pedir atualização ao agente") as HTMLTextAreaElement).value).toBe("Ver meses");
+  await click(ui.getByText("Cancelar"));
+  await click(ui.getByText("Abrir página"));
+  await settle(5);
+  expect(router.state.location.search).toMatchObject({ section: "page-one" });
+  expect(ui.queryByText("Publicar com senha")).toBeNull();
+  await click(ui.getByText("Todas as seções"));
+  await settle(5);
+  const change = async (el: Element, value: string) => {
+    await act(async () => fireEvent.change(el, { target: { value } }));
+  };
+  await click(ui.getByText(/Comentários \(0\)/));
+  await change(ui.getByLabelText("Trecho exato (opcional)"), "Receita");
+  await change(ui.getByLabelText("Comentário visível para quem vê o painel"), "Revisar abril");
+  const submit = ui.getByRole("button", { name: "Comentar" }) as HTMLButtonElement;
+  expect(submit.disabled).toBe(false);
+  await act(async () => fireEvent.submit(submit.closest("form") as HTMLFormElement));
+  await settle(6);
+  expect(ui.getByText("Revisar abril")).toBeTruthy();
+  await click(ui.getByText("Remover comentário"));
+  await settle(4);
+  expect(ui.queryByText("Revisar abril")).toBeNull();
+  await click(ui.getByText("Publicar com senha"));
+  await settle(4);
+  const dialog = within(ui.getByRole("dialog"));
+  const publish = dialog.getByRole("button", { name: "Publicar com senha" }) as HTMLButtonElement;
+  await change(dialog.getByLabelText(/Senha \(mínimo/), "test-only-password");
+  expect(publish.disabled).toBe(true);
+  await click(dialog.getByRole("checkbox"));
+  expect(publish.disabled).toBe(false);
+  await click(publish);
+  await settle(4);
+  expect(dialog.getByDisplayValue("https://example.invalid/report")).toBeTruthy();
+  await click(dialog.getByText("Fechar"));
+  await settle(5);
+  await click(ui.getByText("Revogar link"));
+  await settle(3);
+  await click(within(ui.getByRole("dialog")).getByRole("button", { name: "Revogar link" }));
+  await settle(4);
+  expect(ui.queryByText("Revogar link")).toBeNull();
+});
+
+test("a live report sorts numbers, filters rows, keeps cells literal and returns to cards", async () => {
+  const { router } = await open(`/org/${ORG_ID}/dashboards/dash-report?view=report`, (fake) => {
+    fake.addBoard({ id: "dash-report", title: "Vendas" });
+    fake.addWidget("dash-report", {
+      title: "Regiões",
+      agentId: ARGO_ID,
+      spec: {
+        kind: "table",
+        columns: ["Região", "Total"],
+        rows: [
+          ["Sul", 10],
+          ["Norte", 2],
+          ["<img src=x>", null],
+        ],
+      },
+    });
+    fake.addWidget("dash-report", {
+      title: "Pedidos",
+      agentId: ARGO_ID,
+      spec: {
+        kind: "metrics",
+        metrics: [
+          { label: "Novos", value: 8 },
+          { label: "Pagos", value: 3 },
+        ],
+      },
+    });
+    fake.addWidget("dash-report", {
+      title: "Tendência",
+      agentId: ARGO_ID,
+      spec: { kind: "line", labels: ["Seg", "Ter"], values: [5, 8] },
+    });
+  });
+  const report = within(section("Relatório"));
+  const table = report.getByRole("table", { name: "Regiões" });
+  expect(report.getByText("Novos")).toBeTruthy();
+  expect(report.getByText("<img src=x>")).toBeTruthy();
+  expect(table.querySelector("img")).toBeNull();
+  const first = () => table.querySelector("tbody td")?.textContent;
+  const total = within(table).getByRole("button", { name: "Total" });
+  await click(total);
+  expect(first()).toBe("Norte");
+  await click(total);
+  expect(first()).toBe("Sul");
+  const filter = report.getByLabelText("Filtrar linhas");
+  await act(async () => fireEvent.change(filter, { target: { value: "nort" } }));
+  expect(table.querySelectorAll("tbody tr")).toHaveLength(1);
+  expect(first()).toBe("Norte");
+  await act(async () => fireEvent.change(filter, { target: { value: "zzz" } }));
+  expect(table.querySelectorAll("tbody tr")).toHaveLength(0);
+  await click(screen().getByRole("button", { name: "Cartões" }));
+  await settle(3);
+  expect(router.state.location.search).not.toHaveProperty("view");
+  expect(screen().queryByRole("region", { name: "Relatório" })).toBeNull();
+  await click(screen().getByRole("button", { name: "Relatório" }));
+  await settle(3);
+  expect(section("Relatório")).toBeTruthy();
+});
+
 describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () => {
   test("More opens the Dashboards page, which then shows under More, on a board's page too", async () => {
     const { router } = await open(`/org/${ORG_ID}/home`, (fake) => {
@@ -117,7 +242,7 @@ describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () =
   });
 
   test("a thumbnail's tiles stay inside the picture: an empty board's dashed tile fills it, a third row fits", async () => {
-    const css = (await Bun.file(new URL("../src/pages/dashboards.css", import.meta.url).pathname).text()).replace(
+    const css = (await Bun.file(new URL("../src/pages/dashboards.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );

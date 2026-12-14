@@ -93,6 +93,17 @@ function withRoutines(list: Routine[], runs: Record<string, RoutineRun[]> = {}, 
   return { api, calls, state, machines: fakeMachinesOf.get(base) };
 }
 
+test("building a workflow opens a private editable draft without creating a routine", async () => {
+  const r = withRoutines([]);
+  const view = await renderApp(`/org/${ORG_ID}/routines`, { api: r.api });
+  await settle(8);
+  const builder = within(screen().getByRole("region", { name: "Criar fluxo por conversa" }));
+  await click(builder.getByRole("button", { name: "Descrever fluxo" }));
+  await settle(10);
+  expect(view.router.state.location.pathname).toContain("/dm/agent/");
+  expect(document.body.textContent).toContain("Confirme comigo o gatilho");
+  expect(r.calls).toEqual([]);
+});
 const open = async (list: Routine[], runs?: Record<string, RoutineRun[]>, state?: FakeState) => {
   const r = withRoutines(list, runs, state);
   await renderApp(`/org/${ORG_ID}/routines`, { api: r.api });

@@ -1915,7 +1915,8 @@
           "personal": "Chcę zacząć korzystać z Orbit z agentem AI, który zdejmie z mojego dnia powtarzalną pracę, w pracy i poza nią.",
           "cron": "Podaj też dzień i godzinę każdej rutyny jako cron z 5 polami, w mojej strefie czasowej.",
           "send": "4. Odpowiedz wyłącznie JSON-em w tym formacie, bez tekstu przed nim ani po nim:",
-          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"w każdy poniedziałek o 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}"
+          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"w każdy poniedziałek o 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}",
+          "limits": "Limity znaków dla pól i elementów ({{fields}}). Maksymalna liczba elementów na liście ({{counts}})."
         }
       }
     },
@@ -2246,6 +2247,74 @@
     "restoreOrder": "Przywróć domyślną kolejność"
   },
   "install": {
+    "kepler": {
+      "task": "Pierwsze zadanie dla {{name}}",
+      "linked": "Połączono {{count}} z {{total}} aplikacji",
+      "ready": "AI jest połączona. Przejdź dalej, aby poznać zespół.",
+      "refresh": "Sprawdź ponownie",
+      "failed": "Nie udało mi się sprawdzić połączeń. Spróbuj ponownie lub wybierz dostawcę poniżej.",
+      "preparing": "Sprawdzam, czy komputer jest dostępny. W międzyczasie możesz wybrać AI.",
+      "paired": "{{name}} — autoryzowano",
+      "online": "{{name}} jest online",
+      "offline": "{{name}} jest offline. Otwórz Orbit na tym komputerze i sprawdź połączenie.",
+      "delayed": "Połączenie nadal niepotwierdzone. Otwórz Orbit na autoryzowanym komputerze i sprawdź ponownie.",
+      "verified": "Znalazłem sesję {{provider}} dla {{name}}. Wybierz dostawcę, aby sprawdzić dostęp.",
+      "detected": "Wykryto sesję",
+      "choose": "Wybierz AI, której już używasz. Możesz to później zmienić.",
+      "check": "Sprawdzanie połączenia z Orbit…",
+      "resume": "Otwórz Orbit na komputerze i zatwierdź prośbę w tym oknie.",
+      "linkFailed": "Nie udało mi się sprawdzić tej prośby. Sprawdź połączenie i spróbuj ponownie.",
+      "checkDelivery": "Sprawdź rozmowę z {{name}}, aby zobaczyć aktualizację",
+      "linkDone": "Dostęp autoryzowany. Wróć do Orbit, aby kontynuować.",
+      "working": "{{name}} pracuje",
+      "answered": "{{name}} odpowiedział(a)",
+      "open": "Otwórz czat",
+      "waiting": "{{name}} potrzebuje Twojej odpowiedzi",
+      "review": "Sprawdź teraz",
+      "slow": "Nadal sprawdzam połączenie AI. Kontynuuj konfigurację dostawcy lub sprawdź ponownie.",
+      "verifying": "Potwierdzam dostęp zespołu do AI…"
+    },
+    "quick": {
+      "linuxOpen": "Otwórz za pomocą instalatora pakietów",
+      "linuxHint": "W systemach obsługujących pliki .deb wybierz Zainstaluj i otwórz Orbit z menu aplikacji.",
+      "linuxAlt": "Inne dystrybucje i terminal",
+      "linuxDeb": "Zainstaluj pakiet .deb w terminalu",
+      "go": "Otwórz Orbit",
+      "fileLinux": "Wybierz pakiet dla swojej dystrybucji.",
+      "computer": "komputer",
+      "mobile": "Kontynuuj w przeglądarce lub wybierz aplikację poniżej.",
+      "fast": "Przejdź do podstaw",
+      "tour": "Obejrzyj przewodnik",
+      "direct": "Połącz to urządzenie: {{device}}",
+      "directHint": "Otwórz Orbit lub zainstaluj go tutaj. Przed połączeniem sprawdzisz dostęp.",
+      "web": "Kontynuuj w przeglądarce",
+      "retry": "Spróbuj ponownie",
+      "pick": "Wybierz komputer",
+      "title": "Orbit dla {{system}}",
+      "mac": "Jedna aplikacja dla komputerów Mac z Apple Silicon i Intel.",
+      "windows": "Wybrano wersję {{arch}}.",
+      "linux": "Zainstaluj wersję {{arch}} dla swojej dystrybucji.",
+      "from": "Otwórz plik w folderze Pobrane",
+      "fileHint": "Sprawdź nazwę pliku przed jego otwarciem.",
+      "fc": "Pobierz instalator powyżej i otwórz plik .exe.",
+      "fm": "Pobierz instalator powyżej i otwórz plik .dmg.",
+      "pc": "Dokończ instalację",
+      "pcHint": "Postępuj zgodnie z instalatorem i otwórz Orbit z menu Start.",
+      "signIn": "Zaloguj się do Orbit",
+      "signInHint": "Użyj konta, które otrzymało zaproszenie, lub konta używanego już w przeglądarce.",
+      "pair": "Wróć do tego okna",
+      "pairHint": "Wybierz „Otwórz Orbit” i sprawdź obszar roboczy przed zatwierdzeniem.",
+      "blocked": "Czy system zablokował instalację?",
+      "blockedHint": "Zatrzymaj się, jeśli system zgłasza ryzyko lub źródło jest nieznane. Nie wyłączaj zabezpieczeń. Kontynuuj w przeglądarce lub skontaktuj się z administratorem urządzenia.",
+      "learn": "Wskazówki od {{vendor}}",
+      "sent": "Zażądano pobrania. Jeśli pliku nie ma w Pobranych, spróbuj ponownie.",
+      "needed": "Aplikacja jest potrzebna do sparowania tego komputera. W międzyczasie możesz nadal korzystać z obszaru roboczego w przeglądarce.",
+      "more": "Inne sposoby połączenia",
+      "other": "Inna wersja",
+      "guide": "Pierwsze kroki",
+      "downloadAgain": "Pobierz ponownie",
+      "phone": "Na telefonie wybierz aplikację mobilną. Aby zainstalować na innym urządzeniu, wybierz system poniżej."
+    },
     "frames": "Jak zainstalować na {{system}}",
     "step": "Krok {{n}}",
     "previous": "Poprzedni krok",
@@ -2267,7 +2336,8 @@
       "confirmLong": "Kliknij ponownie Otwórz mimo to i potwierdź za pomocą Touch ID lub hasła do Maca.",
       "done": "Gotowe: od teraz otwiera się od razu.",
       "stuckTitle": "Nadal nie ma przycisku albo Mac twierdzi, że aplikacja jest uszkodzona?",
-      "stuckText": "Wklej to w Terminalu i otwórz aplikację ponownie:"
+      "stuckText": "Wklej to w Terminalu i otwórz aplikację ponownie:",
+      "dragHint": "Otwórz Aplikacje i kliknij dwukrotnie Orbit."
     },
     "windows": {
       "why": "<b>Aplikacja jest w wersji beta.</b> Dlatego za pierwszym razem Windows prosi o potwierdzenie:",
@@ -6865,6 +6935,12 @@
       "capValue": "{{count}} dziennie",
       "tell": "Powiadamia cię",
       "tellAbout": "Kontrola, która cię potrzebuje, zawsze mówi o tym w twoim DM z {{name}}.",
+      "mode": "Tryb kontroli",
+      "modeAbout": "Wybierz realizację celów lub tylko odczyt zmian i zgłaszanie problemów.",
+      "modes": {
+        "goals": "Realizuj cele",
+        "check_in": "Kontrola tylko do odczytu"
+      },
       "tells": {
         "needs": "Tylko gdy cię potrzebuje",
         "acted": "Po każdej kontroli, która działa"
@@ -6893,7 +6969,8 @@
         "approval_other": "{{count}} decyzji w zatwierdzeniach",
         "goal": "Cel do odczytu: {{label}}",
         "meeting": "Nadchodzi spotkanie: {{label}}",
-        "quiet": "Stoi w miejscu: {{label}}"
+        "quiet": "Stoi w miejscu: {{label}}",
+        "routine": "Rutyna wymaga uwagi ({{label}})"
       },
       "today": "Dziś: {{used}} z {{cap}} myślących kontroli · {{hours}}",
       "hours": {
@@ -9941,6 +10018,13 @@
     }
   },
   "routines": {
+    "builder": {
+      "title": "Utwórz przepływ pracy na czacie",
+      "description": "Opisz, kiedy zacząć, co zrobić i dokąd wysłać wynik.",
+      "agent": "Agent przepływu",
+      "ask": "Opisz przepływ",
+      "draft": "Pomóż mi utworzyć rutynę. Przed utworzeniem uzgodnij ze mną wyzwalacz, kroki, miejsce dostarczenia wyniku i minimalne uprawnienia."
+    },
     "filters": "Filtruj rutyny",
     "agentFilter": "Agent",
     "resume": "Wznów",
@@ -14345,6 +14429,7 @@
       "windows_sandbox": "Windows na komputerze {{computer}} nie może odizolować poleceń {{program}}. Wybierz zamiast tego Claude albo klucz API lub zaktualizuj ten komputer do Windows 11 24H2 lub nowszego, z najnowszymi aktualizacjami.",
       "no_computerCloud": "Gotowe, gdy tylko {{computer}} będzie gotowy."
     },
+    "effortSupport": "Dostępne poziomy zależą od modelu i połączenia. XHigh i Max pojawiają się, gdy są obsługiwane.",
     "sandboxPartial": "W tym Windows polecenia Codex zapisują tylko w folderach agentów, ale internet jest dla nich zablokowany tylko częściowo. Windows 11 24H2 lub nowszy, z najnowszymi aktualizacjami, blokuje go całkowicie.",
     "notAvailableNow": "Wybrane, ale teraz niedostępne.",
     "offline": "{{computer}} jest teraz offline.",
@@ -21435,6 +21520,11 @@
     "working": "W tle"
   },
   "chat": {
+    "nextSuggestions": {
+      "label": "Sugerowane wiadomości",
+      "nextSteps": "Jakie są kolejne kroki?",
+      "goDeeper": "Omów dokładniej najważniejszą część"
+    },
     "request": {
       "asksYou": "{{name}} pyta cię"
     },
@@ -23924,6 +24014,8 @@
   },
   "widgets": {
     "kinds": {
+      "table": "Tabela",
+      "metrics": "Wskaźniki",
       "auto": "Automatycznie",
       "kpi": "Liczba",
       "goal": "Cel",
@@ -24154,6 +24246,30 @@
     "more": "+{{count}}"
   },
   "dashboards": {
+    "publishLink": "Opublikuj z hasłem",
+    "revokeLink": "Unieważnij link",
+    "validUntil": "Wygasa {{date}}",
+    "revokeHint": "Wszyscy posiadacze tego linku natychmiast utracą dostęp.",
+    "saveLink": "Zapisz teraz ten adres. Hasło wyślij osobno.",
+    "snapshotHint": "Sprawdź wszystkie sekcje. Link udostępnia stałą kopię całego raportu ze wszystkimi wierszami i zastępuje poprzedni link. Komentarze pozostają prywatne.",
+    "password": "Hasło (co najmniej 12 znaków)",
+    "days": "Dni dostępu (1–30)",
+    "approveSnapshot": "Potwierdzam sprawdzenie danych i zezwalam na dostęp zewnętrzny za pomocą tego hasła.",
+    "changeRequest": "Poproś agenta o aktualizację",
+    "requestSent": "Wysłano prośbę o aktualizację",
+    "allSections": "Wszystkie sekcje",
+    "openPage": "Otwórz stronę",
+    "comments": "Komentarze",
+    "removeNote": "Usuń komentarz",
+    "excerpt": "Dokładny cytat (opcjonalnie)",
+    "writeComment": "Komentarz widoczny dla osób z dostępem do panelu",
+    "addComment": "Dodaj komentarz",
+    "retryNotes": "Ponów ładowanie komentarzy",
+    "report": "Raport",
+    "cards": "Karty",
+    "filterRows": "Filtruj wiersze",
+    "printReport": "Drukuj raport",
+    "viewData": "Pokaż dane",
     "title": "Panele",
     "subtitle": "Liczby i wykresy, które agenci utrzymują w aktualności.",
     "new": "Nowy dashboard",
@@ -24345,6 +24461,8 @@
       "pinAsIs": "Zostaje bez zmian, bez rutyny",
       "pinRedoes": "{{name}} odtwarza go {{schedule}} za pomocą rutyny",
       "formatHints": {
+        "table": "Porównaj dane według kolumn",
+        "metrics": "Pokaż od dwóch do czterech powiązanych wskaźników",
         "auto": "{{name}} wybiera formę, która pokaże to najlepiej",
         "kpi": "Jedna duża liczba i jej zmiana",
         "goal": "Postęp w drodze do celu",
@@ -26788,5 +26906,11 @@
         "YEARFRAC": "Część roku między dwiema datami"
       }
     }
+  },
+  "orbiStyle": {
+    "title": "Wygląd agentów",
+    "help": "Twój wybór na tym urządzeniu. Dots to ekspresyjny styl domyślny. Kosmos zachowuje klasyczny kosmiczny wygląd.",
+    "space": "Kosmos",
+    "dots": "Styl Dots"
   }
 }

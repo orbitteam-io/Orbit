@@ -1,4 +1,12 @@
-import { type OrbiName, paintedLoaded, type Sprites, setPaintedLoader } from "@cyryx-orbit/ui/agent/painted";
+import {
+  type FamilyName,
+  getOrbiStyle,
+  isFamilyName,
+  paintedLoaded,
+  type SpriteName,
+  type Sprites,
+  setPaintedLoader,
+} from "@cyryx-orbit/ui/agent/painted";
 import { loadData, type SkImage, Skia } from "@shopify/react-native-skia";
 
 /**
@@ -6,14 +14,27 @@ import { loadData, type SkImage, Skia } from "@shopify/react-native-skia";
  * wide, one per Orbi, the crew's seven and the family's fifty), bundled with the app and decoded once by Skia; the eyes
  * are drawn as light over each visor, as on the web. Until a body is in, or if it fails, the drawn planet stands in.
  */
-const SOURCES: Record<OrbiName, number> = {
-  kepler: require("../../assets/orbis/kepler-s.webp"),
-  argo: require("../../assets/orbis/argo-s.webp"),
-  vega: require("../../assets/orbis/vega-s.webp"),
-  lyra: require("../../assets/orbis/lyra-s.webp"),
-  orion: require("../../assets/orbis/orion-s.webp"),
-  nova: require("../../assets/orbis/nova-s.webp"),
-  cosmo: require("../../assets/orbis/cosmo-s.webp"),
+const SOFT: Record<FamilyName, number> = {
+  kepler: require("../../assets/orbis/dots/kepler-s-body.webp"),
+  nova: require("../../assets/orbis/dots/nova-s-body.webp"),
+  orion: require("../../assets/orbis/dots/orion-s-body.webp"),
+  cosmo: require("../../assets/orbis/dots/cosmo-s-body.webp"),
+  lyra: require("../../assets/orbis/dots/lyra-s-body.webp"),
+  argo: require("../../assets/orbis/dots/argo-s-body.webp"),
+  vega: require("../../assets/orbis/dots/vega-s-body.webp"),
+  atlas: require("../../assets/orbis/dots/atlas-s-body.webp"),
+  sol: require("../../assets/orbis/dots/sol-s-body.webp"),
+};
+const SOURCES: Record<SpriteName, number> = {
+  atlas: require("../../assets/orbis/space/atlas-s-body.webp"),
+  sol: require("../../assets/orbis/space/sol-s-body.webp"),
+  kepler: require("../../assets/orbis/space/kepler-s-body.webp"),
+  argo: require("../../assets/orbis/space/argo-s-body.webp"),
+  vega: require("../../assets/orbis/space/vega-s-body.webp"),
+  lyra: require("../../assets/orbis/space/lyra-s-body.webp"),
+  orion: require("../../assets/orbis/space/orion-s-body.webp"),
+  nova: require("../../assets/orbis/space/nova-s-body.webp"),
+  cosmo: require("../../assets/orbis/space/cosmo-s-body.webp"),
   "orb-01": require("../../assets/orbis/orb-01-s.webp"),
   "orb-02": require("../../assets/orbis/orb-02-s.webp"),
   "orb-03": require("../../assets/orbis/orb-03-s.webp"),
@@ -66,23 +87,35 @@ const SOURCES: Record<OrbiName, number> = {
   "orb-50": require("../../assets/orbis/orb-50-s.webp"),
 };
 
-const loaded = new Map<OrbiName, Sprites>();
+const loaded = new Map<string, Sprites>();
 /** Orbis whose pictures failed: they keep the drawn planet. */
-const failed = new Set<OrbiName>();
+const failed = new Set<string>();
 let started = false;
 
-/** Decodes every Orbi's body once (called at start); each face redraws as soon as its Orbi is in. */
+/** Decodes each requested body once per style; each face redraws as soon as its Orbi is in. */
 export function loadPaintedOrbis(): void {
   if (started) return;
   started = true;
-  setPaintedLoader((name) => loaded.get(name) ?? (failed.has(name) ? false : null));
-  for (const name of Object.keys(SOURCES) as OrbiName[]) {
-    void loadData<SkImage>(SOURCES[name], (data) => Skia.Image.MakeImageFromEncoded(data))
+  const pending = new Set<string>();
+  setPaintedLoader((name) => {
+    const style = isFamilyName(name) ? getOrbiStyle() : "space";
+    const key = `${style}/${name}`;
+    if (failed.has(key)) return false;
+    if (loaded.has(key) || pending.has(key)) return loaded.get(key) ?? null;
+    pending.add(key);
+    const source = style === "dots" && isFamilyName(name) ? SOFT[name] : SOURCES[name];
+    void loadData<SkImage>(source, (data) => Skia.Image.MakeImageFromEncoded(data))
       .catch(() => null)
       .then((body) => {
-        if (!body) failed.add(name);
-        else loaded.set(name, { body: body as unknown as CanvasImageSource });
+        pending.delete(key);
+        if (!body) failed.add(key);
+        else
+          loaded.set(key, {
+            body: body as unknown as CanvasImageSource,
+            ...(isFamilyName(name) ? { family: name, style } : {}),
+          });
         paintedLoaded();
       });
-  }
+    return null;
+  });
 }

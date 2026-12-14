@@ -83,6 +83,24 @@ const api = (b: Browser, orgId: string) => ({
 const proposals = () => t.db.select().from(schema.firstAgentProposals);
 
 describe("reading and pasting", () => {
+  test("detailed AI answers survive paste and selection without truncation", async () => {
+    const { owner, orgId } = await setup();
+    const me = api(owner, orgId);
+    const about = "a".repeat(1069);
+    const tasks = ["x".repeat(200), "y".repeat(150), "z".repeat(169)];
+    const role = "r".repeat(41);
+    const input = {
+      about,
+      options: [option({ tasks }), option({ name: "Ada", tasks }), option({ name: "Sol", role, tasks })],
+    };
+    const result = await me.paste(input);
+    expect(result.status).toBe(200);
+    const { proposal } = result.json;
+    expect(proposal.about).toBe(about);
+    expect(proposal.options[2]).toMatchObject({ role, tasks });
+    expect((await me.pick(proposal.id, 2)).status).toBe(200);
+  });
+
   test("none yet, then my newest, nulls read as left out; signed out is 401", async () => {
     const { owner, orgId } = await setup();
     const me = api(owner, orgId);
@@ -143,6 +161,10 @@ describe("reading and pasting", () => {
     expect(long.status).toBe(400);
     expect(long.json.error).toMatchObject({ code: "first_agents.invalid" });
     expect(long.json.error.message).toContain("options.0.name");
+    expect(long.json.error.params).toMatchObject({ field: "options.0.name", issue: "too_long", max: 30 });
+    const oversized = await me.paste(body([option({ tasks: ["ok", "a".repeat(301)] })]));
+    expect(oversized.json.error.params).toMatchObject({ field: "options.0.tasks.1", issue: "too_long", max: 300 });
+    expect(four.json.error.params).toMatchObject({ field: "options", issue: "too_many", max: 3 });
     const shape = await me.paste({ options: "three agents" });
     expect(shape.status).toBe(400);
     expect(shape.json.error.code).toBe("invalid_request");

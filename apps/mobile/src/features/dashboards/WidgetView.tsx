@@ -24,10 +24,11 @@ import {
   nearestPoint,
   smoothPath,
 } from "@cyryx-orbit/ui/sky/chart";
+import type { MetricsWidgetSpec, TableWidgetSpec } from "@cyryx-orbit/ui/widgets/spec";
 import { Canvas, DashPathEffect, Group, Path, Rect, Skia, Line as SkiaLine } from "@shopify/react-native-skia";
 import { type ComponentRef, memo, type ReactNode, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { type LayoutChangeEvent, PixelRatio, Pressable, StyleSheet, View } from "react-native";
+import { type LayoutChangeEvent, PixelRatio, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, useAnimatedStyle } from "react-native-reanimated";
 import { useLivePaused } from "@/agent/live";
 import { useDrawingClock } from "@/sky/clock";
@@ -57,11 +58,13 @@ import {
   formatWithUnit,
   goalShare,
   isTall,
+  metricValueText,
   pointTip,
   roundRectPath,
   shownWidgetTitle,
   softCardColor,
   topRoundedPath,
+  visibleTableColumns,
   widgetTones,
 } from "./logic";
 
@@ -166,7 +169,10 @@ export const WidgetBody = memo(function WidgetBody({
     // On the strip the columns take the card's room; anything else ends where its data does.
     <View
       onLayout={onLayout}
-      style={[{ opacity: dim }, compact && (spec.kind === "bars" || spec.kind === "text") && styles.fill]}
+      style={[
+        { opacity: dim },
+        compact && (spec.kind === "bars" || spec.kind === "text" || spec.kind === "table") && styles.fill,
+      ]}
     >
       <SpecBody
         spec={spec}
@@ -222,6 +228,10 @@ function SpecBody({
       return <List spec={spec} compact={compact} />;
     case "text":
       return <Summary spec={spec} compact={compact} />;
+    case "metrics":
+      return <Metrics spec={spec} compact={compact} full={big} />;
+    case "table":
+      return <Table spec={spec} full={big} compact={compact} />;
   }
 }
 
@@ -316,12 +326,70 @@ function Goal({
 }) {
   const { colors: c, scheme } = useTheme();
   const tones = widgetTones(color, scheme === "dark");
+  const share = goalShare(spec.pct);
   const [width, onLayout] = useWidth();
+  if (spec.shape === "ring") {
+    const ringSize = big ? 112 : compact ? 76 : 92;
+    const stroke = big ? 10 : 8;
+    const radius = (ringSize - stroke) / 2;
+    const cx = ringSize / 2;
+    const top = stroke / 2;
+    const bottom = ringSize - stroke / 2;
+    const angle = -Math.PI / 2 + share * Math.PI * 2;
+    const endX = cx + radius * Math.cos(angle);
+    const endY = cx + radius * Math.sin(angle);
+    const d =
+      share >= 1
+        ? `M${cx} ${top} A${radius} ${radius} 0 1 1 ${cx} ${bottom} A${radius} ${radius} 0 1 1 ${cx} ${top}`
+        : share > 0
+          ? `M${cx} ${top} A${radius} ${radius} 0 ${share > 0.5 ? 1 : 0} 1 ${endX} ${endY}`
+          : "";
+    const ring = Skia.Path.MakeFromSVGString(d);
+    return (
+      <View style={[styles.ringGoal, compact ? styles.ringGoalCompact : null]}>
+        <View style={{ width: ringSize, height: ringSize }}>
+          <View
+            style={[
+              styles.ringTrack,
+              {
+                width: ringSize,
+                height: ringSize,
+                borderRadius: ringSize / 2,
+                borderWidth: stroke,
+                borderColor: c.line2,
+              },
+            ]}
+          />
+          <Canvas style={StyleSheet.absoluteFill}>
+            {ring ? (
+              <Path path={ring} color={tones.stroke} style="stroke" strokeWidth={stroke} strokeCap="round" />
+            ) : null}
+          </Canvas>
+          <View style={styles.ringNumber}>
+            <Text variant={big ? "display" : "title"} style={styles.ringFigure}>
+              {Math.round(spec.pct)}%
+            </Text>
+          </View>
+        </View>
+        <View style={styles.ringWords}>
+          <Text variant="footnote" tone="ink2" numberOfLines={compact ? 2 : 3}>
+            {spec.line}
+          </Text>
+          {spec.note && !compact ? (
+            <Text variant="footnote" tone="faint" numberOfLines={2}>
+              {spec.note}
+            </Text>
+          ) : null}
+        </View>
+        {mark}
+      </View>
+    );
+  }
   const height = big ? 16 : compact ? 8 : 12;
   // Inside the track's 1.5-point border.
   const inner = height - 3;
   const radius = Math.min(3, (inner - 1.5) / 2);
-  const fill = Math.round(Math.max(0, width - 3) * goalShare(spec.pct));
+  const fill = Math.round(Math.max(0, width - 3) * share);
   return (
     <View>
       <View style={styles.numRow}>
@@ -813,6 +881,115 @@ function Summary({ spec, compact = false }: { spec: TextWidgetSpec; compact?: bo
   );
 }
 
+/** Two to four related numbers, kept together when one KPI would hide the comparison. */
+function Metrics({ spec, compact = false, full }: { spec: MetricsWidgetSpec; compact?: boolean; full: boolean }) {
+  const { i18n } = useTranslation();
+  return (
+    <View>
+      <View style={styles.metrics}>
+        {spec.metrics.map((metric, i) => (
+          <View
+            // biome-ignore lint/suspicious/noArrayIndexKey: metrics are ordered data without identifiers
+            key={`${metric.label}-${i}`}
+            style={[styles.metric, i % 2 === 1 ? styles.metricRight : null, i >= 2 ? styles.metricLower : null]}
+          >
+            <Text
+              variant={compact ? "title" : "display"}
+              numberOfLines={full ? undefined : 1}
+              style={styles.metricValue}
+            >
+              {metricValueText(metric, i18n.language)}
+            </Text>
+            <Text variant="footnote" tone="muted" numberOfLines={full ? undefined : compact ? 1 : 2}>
+              {metric.label}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {spec.note && !compact ? (
+        <Text variant="footnote" tone="muted" style={styles.tableNote} numberOfLines={2}>
+          {spec.note}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+/** A compact table on cards and the complete, horizontally scrollable table on its widget screen. */
+function Table({ spec, full, compact }: { spec: TableWidgetSpec; full: boolean; compact: boolean }) {
+  const { i18n, t } = useTranslation();
+  const { colors: c } = useTheme();
+  const count = visibleTableColumns(spec.columns.length, full, compact);
+  const columns = spec.columns.slice(0, count);
+  const rows = spec.rows.slice(0, full ? 50 : compact ? 2 : 4);
+  const grid = (
+    <View style={[styles.table, full ? styles.tableFull : null, { borderColor: c.line2 }]}>
+      <View style={[styles.tableRow, styles.tableHead, { borderBottomColor: c.line2 }]}>
+        {columns.map((column, i) => (
+          <View
+            // biome-ignore lint/suspicious/noArrayIndexKey: columns are ordered data and labels may repeat
+            key={`${column}-${i}`}
+            style={[styles.tableCell, i > 0 && { borderLeftColor: c.line2, borderLeftWidth: StyleSheet.hairlineWidth }]}
+          >
+            <Text variant="caption" tone="muted" numberOfLines={full ? undefined : 1} style={styles.tableHeading}>
+              {column}
+            </Text>
+          </View>
+        ))}
+      </View>
+      {rows.map((row, r) => (
+        <View
+          // biome-ignore lint/suspicious/noArrayIndexKey: rows are ordered data without identifiers
+          key={r}
+          style={[styles.tableRow, r > 0 && { borderTopColor: c.line2, borderTopWidth: StyleSheet.hairlineWidth }]}
+        >
+          {columns.map((_, i) => (
+            <View
+              // biome-ignore lint/suspicious/noArrayIndexKey: cells follow their ordered columns
+              key={i}
+              style={[
+                styles.tableCell,
+                i > 0 && { borderLeftColor: c.line2, borderLeftWidth: StyleSheet.hairlineWidth },
+              ]}
+            >
+              <Text
+                variant="footnote"
+                numberOfLines={compact ? 1 : full ? undefined : 2}
+                style={typeof row[i] === "number" ? styles.tableNumber : null}
+              >
+                {typeof row[i] === "number"
+                  ? row[i].toLocaleString(i18n.language, { maximumSignificantDigits: 17 })
+                  : (row[i] ?? "—")}
+              </Text>
+            </View>
+          ))}
+        </View>
+      ))}
+    </View>
+  );
+  return (
+    <View style={compact ? styles.fill : null}>
+      {full ? (
+        <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={styles.tableScroll}>
+          {grid}
+        </ScrollView>
+      ) : (
+        grid
+      )}
+      {(!spec.rows.length || rows.length < spec.rows.length) && (
+        <Text variant="caption" tone="muted">
+          {t("common.tableRowCount", { count: spec.rows.length })}
+        </Text>
+      )}
+      {spec.note && !compact ? (
+        <Text variant="footnote" tone="muted" style={styles.tableNote} numberOfLines={2}>
+          {spec.note}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
 /**
  * The first build: a field of the agent's dither with a denser band sweeping across it (still with reduced
  * motion, or while its run waits: `still`), and what is happening under it.
@@ -1195,6 +1372,20 @@ const styles = StyleSheet.create({
     marginBottom: 6,
     justifyContent: "center",
   },
+  ringGoal: { flexDirection: "row", alignItems: "center", gap: 14 },
+  ringGoalCompact: { gap: 10 },
+  ringTrack: { position: "absolute" },
+  ringNumber: {
+    position: "absolute",
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  ringFigure: { fontWeight: "700", fontVariant: ["tabular-nums"] },
+  ringWords: { flex: 1, minWidth: 0, gap: 4 },
   unit: { marginBottom: 4 },
   // The strip's unit at the title line's end: the title gives way first.
   unitEnd: { flexShrink: 0, maxWidth: "45%" },
@@ -1210,6 +1401,20 @@ const styles = StyleSheet.create({
   meta: { flexShrink: 0, maxWidth: "45%", fontVariant: ["tabular-nums"] },
   grow: { flex: 1, minWidth: 0 },
   items: { gap: 6 },
+  metrics: { flexDirection: "row", flexWrap: "wrap" },
+  metric: { width: "50%", minWidth: 0, paddingRight: 10, paddingVertical: 5 },
+  metricRight: { borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: 12, paddingRight: 0 },
+  metricLower: { paddingTop: 10 },
+  metricValue: { fontSize: 22, lineHeight: 27, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  table: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, overflow: "hidden" },
+  tableFull: { minWidth: 420 },
+  tableScroll: { paddingBottom: 2 },
+  tableHead: { borderBottomWidth: StyleSheet.hairlineWidth },
+  tableRow: { flexDirection: "row" },
+  tableCell: { flex: 1, minWidth: 72, paddingHorizontal: 8, paddingVertical: 7, justifyContent: "center" },
+  tableHeading: { fontWeight: "700" },
+  tableNumber: { textAlign: "right", fontVariant: ["tabular-nums"] },
+  tableNote: { marginTop: 8 },
   // A sentence that would end past the strip card's room keeps its place but isn't drawn.
   hidden: { opacity: 0 },
   building: { gap: 8 },

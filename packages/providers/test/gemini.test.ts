@@ -98,7 +98,14 @@ describe("Gemini adapter (Interactions API, scripted transport)", () => {
       request({
         system: [{ text: "org", cache: true }, { text: "agent" }],
         messages: [
-          { role: "user", content: "hi" },
+          {
+            role: "user",
+            content: [
+              { type: "text", text: "hi" },
+              { type: "audio", mediaType: "audio/mp4", data: "YXVkaW8=", durationMs: 1200 },
+              { type: "audio", mediaType: "video/mp4", data: "bm90LWF1ZGlv", durationMs: 1200 },
+            ],
+          },
           {
             role: "assistant",
             content: [
@@ -139,6 +146,7 @@ describe("Gemini adapter (Interactions API, scripted transport)", () => {
       system_instruction: "org\n\nagent",
       input: [
         { type: "user_input", content: [{ type: "text", text: "hi" }] },
+        { type: "user_input", content: [{ type: "audio", data: "YXVkaW8=", mime_type: "audio/mp4" }] },
         thought,
         { type: "model_output", content: [{ type: "text", text: "Looking." }] },
         { type: "function_call", id: "fc_0", name: "search_context", arguments: { query: "x" } },

@@ -21,11 +21,11 @@ people than asked.
 ## Decision
 
 1. **A widget is a block, the agent that looks after it and a routine that redoes it in place.** Its data is a
-   `WidgetSpec` of one of six kinds: `kpi` (one number with its move, a note and a small trend), `goal` (progress to a
-   goal), `bars`, `line`, `list` (rows with a word each, `ok` or `warn`) and `text` (a few sentences). The spec is data
+   `WidgetSpec` of one of eight kinds: `kpi` (one number with its move, a note and a small trend), `goal` (progress to a
+   goal), `bars`, `line`, `list` (rows with a word each, `ok` or `warn`), `text` (a few sentences), `metrics` and `table` (§21). The spec is data
    only, checked by one function every package shares (`validateWidgetSpec` in `@cyryx-orbit/ui/widgets/spec`): the
    kind's fields, text trimmed and clipped at a word's end, numbers finite, one value per label, at most 24 points,
-   8 rows, 6 sentences; a `note` is one short sentence of at most 140 characters (§17).
+   8 list rows, 6 sentences. A `note` is one short sentence of at most 140 characters (§17).
    The person asks for a kind or `auto` (the agent picks). A chat chart reads as a widget (`chartBlockToWidgetSpec`:
    `number` → kpi, `bar` and `pie` → bars, `line` → line). Big numbers use the app's sans font, bold, tabular figures;
    charts are the chat's own drawing (a clean stroke in the agent's deep tone over a 2-pixel dither in its light tone).
@@ -229,6 +229,37 @@ people than asked.
     A widget's run that reaches its end without `update_widget` taking its data is told once, in the same run, that
     only that call reaches the widget (ADR 0097's one extra turn of a routine); still without it, it fails as
     `no_update`.
+
+21. **A report is a view of a board (2026-12-14).** The web app opens the board in reading order with
+    `?view=report`. The dashboard tool gives the agent that internal link. It grants no additional access.
+    A report uses the same authorized snapshot, live invalidations, per-widget schedules, recovery controls
+    and history. Each card can have a different last successful update. Printing is local to the viewer.
+    The reader can inspect chart values and filter and sort a table without changing anyone else's view.
+    Text uses the chat's inline Markdown renderer. Cells are always literal text or numbers. The application
+    never executes agent-supplied HTML, scripts or refresh commands for a report.
+
+    One `metrics` widget gathers 2–4 distinct labeled numbers in a single refresh. A `goal` may use a ring
+    or the default bar. A KPI trend may hold up to 60 points and matching labels. A `table` has 1–6 distinct
+    columns and up to 50 rectangular rows of finite numbers, strings of at most 120 characters, or null
+    for unknown values. Zero rows means a confirmed empty result. A source failure follows the existing
+    failure path and keeps the last good reading. A larger dataset belongs in Drive. Web and phone cards
+    preview the table and their detail views show the full rows.
+
+22. **Report pages and publication (2026-12-14).** A text card can carry a Markdown or structural HTML
+    page of at most 32,000 characters. A normal refresh must supply the updated page. Failure keeps the
+    previous good result. The renderer emits a small set of attribute-free elements. A sandbox isolates
+    the document. At most six suggested follow-ups become editable requests, submitted by an editor.
+    The section query selects a single widget without granting access. Members who can post can comment
+    and quote a section. Only the author or board manager can remove a comment. The web reader shows the
+    latest 200 comments across visible sections. Moving a widget never moves its discussion to a new audience.
+
+    A board manager who can post must review a static copy of the entire board before sharing. The server
+    checks the preview digest again and refuses stale previews and likely credentials. A publication contains
+    only display data. Comments, instructions, actions and history are excluded. Each board has at most one
+    publication. Replacing it rotates a random 256-bit link. Store only the token digest and an Argon2id
+    password hash. Each unlock checks the current publisher's authority, password and expiry (1–30 days).
+    Revoking deletes the copy. A private refresh never changes a published snapshot. This does not recall
+    copies a reader has already saved. Production links require HTTPS. No external hosting service is used.
 
 ## Consequences
 

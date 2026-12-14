@@ -102,6 +102,16 @@ def build():
         raise RuntimeError(f"Packaged point pipe failed: {event!r}")
     print("Verified packaged selector:", exe.resolve())
     print("Verified packaged windowed point pipe")
+    check = subprocess.run(
+        [exe, "--computer-pipe-test"],
+        input=b'{"op":"move","x":1,"y":1}\n',
+        capture_output=True,
+        check=True,
+        timeout=30,
+    )
+    if json.loads(check.stdout) != {"event": "pipe-ok"}:
+        raise RuntimeError("Computer Use pipes unavailable")
+    print("Verified packaged Computer Use pipes")
     if "--tauri" in sys.argv:
         os.chdir(root.parent)
         run("bun", "scripts/icons.ts")

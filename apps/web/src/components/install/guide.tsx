@@ -2,6 +2,7 @@ import type { DesktopRelease } from "@cyryx-orbit/client";
 import { Button, Icon, Logo } from "@cyryx-orbit/ui";
 import { type CSSProperties, useLayoutEffect, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import { type DesktopDownload, DownloadButtons, useBuildName, useDesktopDownloads } from "@/components/devices/parts";
 import { CommandBlock } from "@/components/machine-bits";
 import { SCENE_H, SCENE_W, Scene, type SceneId } from "./scenes";
@@ -152,10 +153,7 @@ function QuickGuide({
     ],
     linux
       ? [t("install.quick.linuxOpen"), t("install.quick.linuxHint")]
-      : [
-          t(mac ? "install.quick.drag" : "install.quick.pc"),
-          t(mac ? "install.quick.dragHint" : "install.quick.pcHint"),
-        ],
+      : [t(mac ? "install.mac.drag" : "install.quick.pc"), t(mac ? "install.mac.dragHint" : "install.quick.pcHint")],
     [
       t(pair ? "install.quick.pair" : "install.quick.signIn"),
       t(pair ? "install.quick.pairHint" : "install.quick.signInHint"),
@@ -227,7 +225,14 @@ function QuickGuide({
                   <div className="oq-orbit">
                     <i />
                   </div>
-                  <img alt="" src="/orbis/kepler-l.webp" />
+                  <AgentAvatar
+                    className="oq-kepler"
+                    name=""
+                    appearance={{ navigator: true }}
+                    size="xl"
+                    framed={false}
+                    state="idle"
+                  />
                   <Logo size={26} mono />
                 </div>
               ) : active === 1 && (mac || linux) ? (

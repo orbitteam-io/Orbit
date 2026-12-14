@@ -59,6 +59,63 @@ export function WidgetBody({
     );
   }
   switch (spec.kind) {
+    case "metrics":
+      return (
+        <>
+          <dl className="wk-metrics">
+            {spec.metrics.map((metric) => (
+              <div key={metric.label}>
+                <dt>{metric.label}</dt>
+                <dd>{kpiText(metric, metric.value.toLocaleString(locale, { maximumSignificantDigits: 17 }))}</dd>
+              </div>
+            ))}
+          </dl>
+          {spec.note && <p className="wk-note wk-clamp">{spec.note}</p>}
+        </>
+      );
+    case "table": {
+      const columns = spec.columns.slice(0, size.w === 1 ? 2 : 4);
+      const rows = spec.rows.slice(0, size.h === 1 ? 3 : 7);
+      return (
+        <>
+          <table className="wk-table" aria-label={label}>
+            <thead>
+              <tr>
+                {columns.map((col) => (
+                  <th key={col} scope="col">
+                    {col}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: read-only preview in source order
+                <tr key={i}>
+                  {columns.map((col, j) => {
+                    const value = row[j];
+                    return (
+                      <td key={col}>
+                        {typeof value === "number"
+                          ? value.toLocaleString(locale, { maximumSignificantDigits: 17 })
+                          : (value ?? "—")}
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="wk-table__meta">
+            {spec.note && <span className="wk-clamp">{spec.note}</span>}
+            <span>
+              {rows.length} / {spec.rows.length}
+              {columns.length < spec.columns.length && ` · +${spec.columns.length - columns.length} ↔`}
+            </span>
+          </div>
+        </>
+      );
+    }
     case "kpi":
       return <KpiBody spec={spec} color={color} locale={locale} spark={!sparkApart} label={label} />;
     case "goal":
@@ -125,6 +182,18 @@ function KpiBody({
 function GoalBody({ spec, locale }: { spec: GoalWidgetSpec; locale: string }) {
   const pct = Math.max(0, Math.min(100, spec.pct));
   const shown = useCountUp(pct);
+  if (spec.shape === "ring")
+    return (
+      <div className="wk-ring">
+        <div className="wk-ring__dial" style={{ background: `conic-gradient(var(--wg-s) ${pct}%, var(--line) 0)` }}>
+          <strong>{formatWidgetNumber(shown, locale, 0)}%</strong>
+        </div>
+        <div className="wk-sub">
+          {spec.line}
+          {spec.note && <span className="wk-sub__note wk-clamp">{spec.note}</span>}
+        </div>
+      </div>
+    );
   return (
     <>
       <div className="wk-num">

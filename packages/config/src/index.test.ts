@@ -152,6 +152,12 @@ describe("loadConfig", () => {
 
   test("rejects malformed model ids", () => {
     expect(() => loadConfig({ ...valid, AGENT_DEFAULT_MODEL: "Claude Sonnet" })).toThrow(/AGENT_DEFAULT_MODEL/);
+    expect(loadConfig(valid).AGENT_DIRECT_AUDIO_MODELS).toBeUndefined();
+    expect(
+      loadConfig({ ...valid, AGENT_DIRECT_AUDIO_MODELS: " gemini-4-hydrogen,gemini-4-carbon " })
+        .AGENT_DIRECT_AUDIO_MODELS,
+    ).toEqual(["gemini-4-hydrogen", "gemini-4-carbon"]);
+    expect(() => loadConfig({ ...valid, AGENT_DIRECT_AUDIO_MODELS: "Gemini 4" })).toThrow(/AGENT_DIRECT_AUDIO_MODELS/);
   });
 
   test("external provisioning needs the operator API, which serves its requests, and no computer of the server's own", () => {

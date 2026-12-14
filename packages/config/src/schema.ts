@@ -813,6 +813,13 @@ export const envVars = {
     section: "Chat",
     example: "assemblyai,groq",
   },
+  AGENT_DIRECT_AUDIO_MODELS: {
+    schema: commaList((entry) => modelId.safeParse(entry).success, "must be model ids separated by commas").optional(),
+    description:
+      "Exact model ids allowed to receive voice recordings directly, comma-separated (ADR 0100). Empty (default): transcript only. Orbit also requires a provider protocol and audio format it explicitly supports; unsupported entries or recordings still get only the transcript. Enabling this sends the original recording to that model provider in addition to speech-to-text, including on a self-hosted server, so opt in only when its privacy terms are acceptable. Restart after changes.",
+    section: "Chat",
+    example: "gemini-4-hydrogen",
+  },
   ASSEMBLYAI_API_KEY: {
     schema: z.string().optional(),
     description: "AssemblyAI key for voice messages, optional (ADR 0100). The audio goes to AssemblyAI to become text.",

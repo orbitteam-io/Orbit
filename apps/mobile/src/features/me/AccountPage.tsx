@@ -8,9 +8,10 @@ import { type SheetDetent, TrueSheet } from "@lodev09/react-native-true-sheet";
 import { useQueryClient } from "@tanstack/react-query";
 import { memo, type RefObject, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { FlatList, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
+import { FlatList, Image, StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { authClient } from "@/lib/auth";
+import { useOrbiStylePreference } from "@/lib/orbi-style";
 import { serverUrl } from "@/lib/server";
 import { useOrg, useOrgMaybe } from "@/providers/org";
 import {
@@ -48,6 +49,10 @@ import { Page, refreshProfile, setAccountDraft, useAccountDraft, useChangePhoto 
 
 /** The photo on Conta. */
 const PHOTO = 92;
+const ORBI_PREVIEW = {
+  space: require("../../../assets/orbis/nova-s.webp"),
+  dots: require("../../../assets/orbis/dots/nova-s.webp"),
+} as const;
 
 /** A zone as the list says it: "Horário de Brasília" (a friendly name) or the city. */
 const zoneName = (zone: string, locale: string) =>
@@ -66,6 +71,7 @@ export function AccountPage() {
   const qc = useQueryClient();
   const toast = useToast();
   const me = useMe();
+  const orbi = useOrbiStylePreference(me.data?.user.id ?? "");
   const showFounding = useSetShowFoundingBadge();
   const meId = useMeId();
   const org = useOrg();
@@ -208,6 +214,22 @@ export function AccountPage() {
           </GroupedList>
         </>
       ) : null}
+      <GroupedHeader>{t("orbiStyle.title")}</GroupedHeader>
+      <GroupedList>
+        <GroupedRow
+          leading={<Image source={ORBI_PREVIEW.dots} style={styles.orbiPreview} accessibilityIgnoresInvertColors />}
+          label={t("orbiStyle.dots")}
+          checked={orbi.style === "dots"}
+          onPress={() => orbi.setStyle("dots")}
+        />
+        <GroupedRow
+          leading={<Image source={ORBI_PREVIEW.space} style={styles.orbiPreview} accessibilityIgnoresInvertColors />}
+          label={t("orbiStyle.space")}
+          checked={orbi.style === "space"}
+          onPress={() => orbi.setStyle("space")}
+        />
+      </GroupedList>
+      <GroupedFooter>{t("orbiStyle.help")}</GroupedFooter>
       <GroupedHeader>{t("mobile.me.account.inWorkspace", { org: org.org?.name ?? "" })}</GroupedHeader>
       <GroupedList>
         <GroupedField label={t("mobile.me.account.handle")}>
@@ -763,6 +785,7 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   photo: { alignItems: "center", gap: 8, paddingTop: 6, paddingBottom: 14 },
   photoBusy: { width: PHOTO, height: PHOTO, borderRadius: PHOTO / 2 },
+  orbiPreview: { width: 36, height: 36, resizeMode: "contain" },
   input: { flex: 1, paddingVertical: 12, paddingHorizontal: 0 },
   handle: { flexDirection: "row", alignItems: "center", gap: 1 },
   error: { paddingTop: 8, paddingHorizontal: 16 },

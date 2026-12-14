@@ -310,7 +310,7 @@ export function createDashboardToolSource(deps: DashboardDeps): ToolSource {
   const createDashboard: ToolDefinition = {
     name: "create_dashboard",
     description:
-      'Create a dashboard (in Portuguese, painel): a board of widgets that you keep up to date, when someone asks for "a dashboard", "um painel", "a page with our numbers", or for several numbers or charts kept together. It is made for the person you work for and only they see it at first. If they want others to see it, set `audience` (`workspace` or `roles` with `roles` names) and `why`: that is never applied by you, it waits for the person to press Publish (or Keep only for me) in Waiting on you. Then add each number or chart with create_widget (its `dashboard_id`), and tell the person it\'s ready and where.',
+      'Create a dashboard (in Portuguese, painel): a board of widgets that you keep up to date, when someone asks for "a dashboard", "um painel", "a page with our numbers", or for several numbers or charts kept together. It is made for the person you work for and only they see it at first. If they want others to see it, set `audience` (`workspace` or `roles` with `roles` names) and `why`: that is never applied by you, it waits for the person to press Publish (or Keep only for me) in Waiting on you. For a live report, add an overview (text), related numbers (metrics), trends (line or bars) and a detail table as appropriate, each with create_widget (its `dashboard_id`), and tell the person it\'s ready and where.',
     scope: "",
     inputSchema: {
       type: "object",
@@ -373,7 +373,7 @@ export function createDashboardToolSource(deps: DashboardDeps): ToolSource {
           }
         }
         return {
-          content: `Created dashboard ${board.id} «${board.title}»: only ${person.name} sees it for now.${widened}${editNote} Now add its widgets with create_widget (dashboard_id ${board.id}): one per number, chart or list they want. Then tell ${person.name} it's ready, in the Dashboards page.`,
+          content: `Created dashboard ${board.id} «${board.title}»: only ${person.name} sees it for now.${widened}${editNote} Now add its widgets with create_widget (dashboard_id ${board.id}): use metrics for related numbers and table for records. Give ${person.name} the private report link [Report](/org/${ctx.orgId}/dashboards/${board.id}?view=report) when ready. It does not grant access.`,
           data: { dashboard: { id: board.id } },
         };
       } catch (error) {
@@ -385,7 +385,7 @@ export function createDashboardToolSource(deps: DashboardDeps): ToolSource {
 
   const createWidget: ToolDefinition = {
     name: "create_widget",
-    description: `Add a widget: one number, goal, chart, list or short summary that you keep up to date on a dashboard (or the person's Home), redone in place on a schedule by your own background run, which posts nothing in the chat. Use it when someone asks to "keep this updated", "pin this chart", "put it on my Home", "add to the dashboard", "acompanhar", "fixar", or for a number they want to look at every day. \`prompt\` is what to show, in their words (it is your instructions on every update). \`schedule\`: half (every 30 min, the most often), hour, day (08:00), week (Monday 08:00) or manual (only when asked). \`alert\`: a condition in their words ("drops 20% below yesterday"; "" = when something is off) when they want to hear it: you judge it on each update and it goes to their Waiting on you, never the chat. Give \`data\` when you already have the numbers (it shows at once), else your first update builds it soon. Without \`dashboard_id\` it goes on their Home.`,
+    description: `Add a widget: one number, grouped metrics, goal, chart, table, list or short summary that you keep up to date on a dashboard (or the person's Home), redone in place on a schedule by your own background run, which posts nothing in the chat. Use it when someone asks to "keep this updated", "pin this chart", "put it on my Home", "add to the dashboard", "acompanhar", "fixar", or for a number they want to look at every day. \`prompt\` is what to show, in their words (it is your instructions on every update). \`schedule\`: half (every 30 min, the most often), hour, day (08:00), week (Monday 08:00) or manual (only when asked). \`alert\`: a condition in their words ("drops 20% below yesterday"; "" = when something is off) when they want to hear it: you judge it on each update and it goes to their Waiting on you, never the chat. Give \`data\` when you already have the numbers (it shows at once), else your first update builds it soon. Without \`dashboard_id\` it goes on their Home.`,
     scope: "",
     inputSchema: {
       type: "object",
@@ -472,7 +472,7 @@ export function createDashboardToolSource(deps: DashboardDeps): ToolSource {
           ? ` On each update you judge its alert (${str(input.alert).trim() || "when something is off"}); ${person.name} hears it in Waiting on you.`
           : "";
         return {
-          content: `Added widget ${row.id} «${row.title}» to ${where}, updated ${SCHEDULE_WORDS[schedule]}. ${shows}${alertText} Tell ${person.name} where it is.`,
+          content: `Added widget ${row.id} «${row.title}» to ${where}, updated ${SCHEDULE_WORDS[schedule]}. ${shows}${alertText} Tell ${person.name} where it is.${spec?.kind === "text" && spec.page && board.kind === "board" ? ` [Report](/org/${ctx.orgId}/dashboards/${board.id}?view=report&section=${row.id})` : ""}`,
           data: { widget: { id: row.id, dashboardId: board.id } },
         };
       } catch (error) {

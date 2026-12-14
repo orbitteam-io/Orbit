@@ -58,13 +58,55 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
       return busy
         ? { busy: true }
         : {
-            json: { answer: "One pixel" },
+            json: request.system.includes("supervised Orbit Computer Use")
+              ? { action: { op: "double_click", x: 200, y: 315 } }
+              : { answer: "One pixel" },
             model: "test-plan",
             usage: { input: 21, output: 5, cacheRead: 2, cacheWrite: 0 },
             durationMs: 1,
           };
     }) as typeof hub.call;
     const list = async () => ((await (await api("/lens")).json()) as { agents: Target[] }).agents;
+    // Unassigned Orbis can answer on an owned shared plan on this computer only.
+    const changeAgent = async (id: string | null) =>
+      t.db.update(schema.agents).set({ brainAccountId: id }).where(eq(schema.agents.id, agentId));
+    const visible = async () => (await list()).find((a) => a.name === "Deimos");
+    await changeAgent(null);
+    expect(await visible()).toBeUndefined();
+    const changeLogin = async (fields: Partial<typeof schema.machineAccounts.$inferInsert>) =>
+      t.db.update(schema.machineAccounts).set(fields).where(eq(schema.machineAccounts.id, accountId));
+    await changeLogin({ shared: true });
+    const inferred = await visible();
+    expect(inferred).toMatchObject({ billing: "plan", canDelegate: false });
+    const question = {
+      target: inferred!.target,
+      question: "What is the sum?",
+      items: [{ kind: "text", data: "2 + 2" }],
+      history: [],
+    };
+    expect((await api("/lens", { json: question })).status).toBe(200);
+    expect(calls.shift()).toMatchObject({ account: accountId, agent: { id: agentId } });
+    expect(
+      (
+        await api("/lens", {
+          json: {
+            mode: "delegate",
+            target: inferred!.target,
+            requestId: crypto.randomUUID(),
+            instruction: "Test",
+            evidence: "Test",
+          },
+        })
+      ).status,
+    ).toBe(400);
+    await changeLogin({ shared: false });
+    expect((await api("/lens", { json: question })).status).toBe(409);
+    await changeLogin({ shared: true, createdBy: null });
+    expect(await visible()).toBeUndefined();
+    await changeLogin({ createdBy: userId, kind: "claude_code" });
+    expect(await visible()).toBeUndefined();
+    await changeLogin({ kind: "codex", shared: false });
+    await changeAgent(accountId);
     const initial = await list();
     expect(initial[0]?.billing).toBe("plan");
     const chosen = initial.find((a) => a.name === "Deimos");
@@ -92,7 +134,7 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
       .select()
       .from(schema.usageRecords)
       .where(eq(schema.usageRecords.brainAccountId, accountId));
-    expect(usage).toHaveLength(1);
+    expect(usage).toHaveLength(2);
     expect(usage[0]).toMatchObject({
       billedTo: "plan",
       personId: userId,
@@ -102,6 +144,30 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
       outputTokens: 5,
       costNanoUsd: 0,
     });
+    const computer = {
+      mode: "computer",
+      target: chosen!.target,
+      data: png,
+      question: "Select the word",
+      previous: ["move"],
+      advancedClicks: true,
+    };
+    const capabilities = await (await api("/lens")).json();
+    expect(capabilities).toMatchObject({ computerPlanOnly: true, advancedClicks: true });
+    expect(chosen).toMatchObject({ agentId });
+    expect((await api("/lens", { json: { ...computer, previous: ["shell"] } })).status).toBe(400);
+    const action = await api("/lens", { json: computer });
+    expect(action.status).toBe(200);
+    expect(await action.json()).toMatchObject({
+      answer: JSON.stringify({ op: "double_click", x: 200, y: 315 }),
+      costNanoUsd: 0,
+    });
+    expect(JSON.stringify(calls.at(-1))).toContain("right_click");
+    expect(t.provider.calls.length).toBe(before);
+    busy = true;
+    expect((await api("/lens", { json: computer })).status).toBe(409);
+    busy = false;
+    expect(t.provider.calls.length).toBe(before);
     const task = { target: chosen!.target, requestId: crypto.randomUUID() };
     expect(
       (await api("/lens", { json: { ...task, mode: "delegate", instruction: "Check A", evidence: "One pixel" } }))
@@ -128,7 +194,7 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
       await t.db.update(schema.machineAccounts).set(state).where(eq(schema.machineAccounts.id, accountId));
       expect((await ask()).status).toBe(409);
     }
-    expect(calls).toHaveLength(2);
+    expect(calls).toHaveLength(4);
     expect(t.provider.calls).toHaveLength(before);
     await t.db
       .update(schema.machineAccounts)
@@ -167,6 +233,10 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
       })
       .where(eq(schema.agents.id, agentId));
     const keyCalls = t.provider.calls.length;
+    const paid = (await list()).find((a) => a.name === "Deimos" && a.billing === "api");
+    expect(paid).toBeDefined();
+    expect((await api("/lens", { json: { ...computer, target: paid!.target } })).status).toBe(400);
+    expect(t.provider.calls).toHaveLength(keyCalls);
     await t.drain();
     const outcome = await api("/lens", { json: { ...confirmed, mode: "progress" } });
     expect(await outcome.json()).toMatchObject({ status: "failed" });

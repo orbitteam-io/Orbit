@@ -48,6 +48,8 @@ export type WidgetCardProps = {
   footer: ReactNode;
   /** Before the title: the face of the agent who looks after it (the footer then only says when). */
   face?: ReactNode;
+  /** A detail surface can replace the compact preview with an interactive table. */
+  detail?: ReactNode;
   buildingText?: string;
   /** The head's own buttons (Update now, its menu), shown on hover and focus. */
   actions?: ReactNode;
@@ -85,6 +87,7 @@ export function WidgetCard({
   locale,
   footer,
   face,
+  detail,
   buildingText,
   actions,
   onOpen,
@@ -175,16 +178,18 @@ export function WidgetCard({
         )}
       </div>
       <div ref={body} className={cx("wg__body", flash && "wg__flash")}>
-        <WidgetBody
-          spec={spec}
-          status={status}
-          color={color}
-          size={size}
-          locale={locale}
-          buildingText={buildingText}
-          sparkApart
-          label={title}
-        />
+        {detail ?? (
+          <WidgetBody
+            spec={spec}
+            status={status}
+            color={color}
+            size={size}
+            locale={locale}
+            buildingText={buildingText}
+            sparkApart
+            label={title}
+          />
+        )}
         {board && cut.cut && onOpen && (
           <CardMore
             label={board.seeMore}

@@ -12,10 +12,12 @@ import {
   FLYBY_CAPPED,
   FLYBY_CRON,
   FLYBY_DEFAULT_CAP,
+  FLYBY_MODES,
   FLYBY_QUIET,
   FLYBY_TELLS,
   type FlybyCadence,
   type FlybyChange,
+  type FlybyMode,
   type FlybyTarget,
   type FlybyTell,
   flybyEventOf,
@@ -77,6 +79,7 @@ export interface FlybyPassView {
 
 export interface FlybyView {
   on: boolean;
+  mode: FlybyMode;
   cadence: FlybyCadence;
   cap: number;
   tell: FlybyTell;
@@ -93,6 +96,7 @@ export interface FlybyView {
 
 export interface FlybySettings {
   on?: boolean;
+  mode?: FlybyMode;
   cadence?: FlybyCadence;
   cap?: number;
   tell?: FlybyTell;
@@ -194,6 +198,7 @@ export async function getFlyby(deps: FlybyDeps, actorId: string, orgId: string, 
     : [];
   return {
     on: Boolean(routine?.active),
+    mode: target?.mode ?? "goals",
     cadence: target?.cadence ?? "thrice",
     cap: target?.cap ?? FLYBY_DEFAULT_CAP,
     tell: target?.tell ?? "needs",
@@ -234,6 +239,9 @@ export async function setFlyby(
   if (settings.cadence !== undefined && !FLYBY_CADENCES.includes(settings.cadence)) {
     throw new ValidationError("Unknown cadence", "flyby.cadence");
   }
+  if (settings.mode !== undefined && !FLYBY_MODES.includes(settings.mode)) {
+    throw new ValidationError("Unknown mode", "flyby.mode");
+  }
   if (settings.tell !== undefined && !FLYBY_TELLS.includes(settings.tell)) {
     throw new ValidationError("Unknown choice", "flyby.tell");
   }
@@ -245,6 +253,7 @@ export async function setFlyby(
   const was = existing ? flybyTargetOf(existing.target) : null;
   const target: FlybyTarget = {
     type: "flyby",
+    mode: settings.mode ?? was?.mode ?? "goals",
     cadence: settings.cadence ?? was?.cadence ?? "thrice",
     cap: settings.cap ?? was?.cap ?? FLYBY_DEFAULT_CAP,
     tell: settings.tell ?? was?.tell ?? "needs",
@@ -254,8 +263,11 @@ export async function setFlyby(
   const cron = FLYBY_CRON[target.cadence];
   const fields = {
     agentId,
-    name: `${agent.name}'s fly-bys`,
-    prompt: "Fly-by: look at what changed since your last look and work toward your goals.",
+    name: target.mode === "check_in" ? `${agent.name}'s check-ins` : `${agent.name}'s fly-bys`,
+    prompt:
+      target.mode === "check_in"
+        ? "Check-in: read what changed in your recent conversations, routines and reachable apps. Do not change any external system. Tell your person only when something needs their attention."
+        : "Fly-by: look at what changed since your last look and work toward your goals.",
     target: target as unknown as Record<string, unknown>,
     triggerType: "schedule",
     phrase: null,
@@ -264,7 +276,7 @@ export async function setFlyby(
     timezone: zone,
     description: target.cadence,
     event: null,
-    access: "act",
+    access: target.mode === "check_in" ? "read" : "act",
     report: "when_new",
     ownActions: [] as string[],
     createdByUserId: actorId,
@@ -423,7 +435,7 @@ async function flybyRunOf(ctx: { db: Database; orgId: string; triggerMessageId: 
     .from(messages)
     .where(and(eq(messages.orgId, ctx.orgId), eq(messages.id, ctx.triggerMessageId)));
   const brief = routineBriefOf(m?.meta);
-  return brief?.flyby ? brief : null;
+  return brief?.flyby && !brief.checkIn ? brief : null;
 }
 
 /**

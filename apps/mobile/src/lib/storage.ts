@@ -16,6 +16,8 @@ import { createCacheStore, createValueStore } from "./value-store";
 /** Names of the remembered values (one place, so sign-out can clear them all). */
 export const STORED = {
   theme: "theme",
+  /** The finish used for this person's Orbis on this phone. The user id is appended by `orbi-style.ts`. */
+  orbiStyle: "orbi.style",
   org: "org",
   pushToken: "push-token",
   pushAsked: "push-asked",

@@ -1,5 +1,6 @@
 import { type PubSub, type RateLimiter, retryInSeconds } from "@cyryx-orbit/adapters";
 import { and, asc, type Database, desc, eq, isNull, lt, or, schema } from "@cyryx-orbit/db";
+import { FIRST_AGENT_LIMITS } from "@cyryx-orbit/tokens/first-agents";
 import { z } from "zod";
 import { checkRoutine, type DraftPlace } from "./agent-proposals";
 import { archiveAgent, freeHandle, HANDLE_PATTERN, takenHandles } from "./agents";
@@ -11,7 +12,14 @@ import { CONNECTOR_BRANDS, connectorListing, type ServerCatalog } from "./connec
 import { MCP_PRESETS } from "./connectors/presets";
 import type { ContextDeps } from "./context/summaries";
 import { openPersonAgentDm } from "./dms";
-import { ConflictError, ForbiddenError, NotFoundError, TooManyError, ValidationError } from "./errors";
+import {
+  ConflictError,
+  type ErrorParams,
+  ForbiddenError,
+  NotFoundError,
+  TooManyError,
+  ValidationError,
+} from "./errors";
 import { publishUserEvent } from "./events";
 import {
   ASK_AREA,
@@ -52,18 +60,7 @@ const { agents, channelMembers, channels, connectorConnections, firstAgentPropos
 /** The user event the onboarding waits for (it also reads the newest proposal every few seconds). */
 export const FIRST_AGENTS_EVENT = "first_agents.received";
 
-export const FIRST_AGENT_LIMITS = {
-  options: 3,
-  about: 600,
-  name: 30,
-  role: 40,
-  why: 280,
-  tasks: 4,
-  task: 120,
-  apps: 8,
-  today: 3,
-  instructions: 4000,
-} as const;
+export { FIRST_AGENT_LIMITS };
 
 /** Proposals per person and workspace: an AI retrying, or a person pasting again, not a flood. */
 const SAVE_LIMIT = { limit: 10, windowMs: 3600_000 };
@@ -83,26 +80,26 @@ const optionInput = z.object({
     .max(FIRST_AGENT_LIMITS.tasks)
     .describe("Its responsibilities, as in a job description: what it does alone, when it runs, when it calls them"),
   apps: z
-    .array(line(60))
+    .array(line(FIRST_AGENT_LIMITS.app))
     .max(FIRST_AGENT_LIMITS.apps)
     .nullish()
     .describe("The apps it needs, by name: Gmail, Stripe, Google Sheets"),
   routine: z
     .object({
-      title: line(120).describe("What the routine does, short"),
-      schedule: line(120).describe("When it runs, in the person's words: every Monday at 8:00"),
+      title: line(FIRST_AGENT_LIMITS.title).describe("What the routine does, short"),
+      schedule: line(FIRST_AGENT_LIMITS.schedule).describe("When it runs, in the person's words: every Monday at 8:00"),
       prompt: line(FIRST_AGENT_LIMITS.instructions).describe("What the agent is told each time it runs"),
       cron: z
         .string()
         .trim()
-        .max(100)
+        .max(FIRST_AGENT_LIMITS.cron)
         .nullish()
         .describe("The same schedule as 5-field cron in the person's time zone: 0 8 * * 1"),
     })
     .nullish()
     .describe("Its routine: the recurring job, with a day and a time"),
   today: z
-    .array(line(200))
+    .array(line(FIRST_AGENT_LIMITS.delivery))
     .max(FIRST_AGENT_LIMITS.today)
     .nullish()
     .describe("What it can deliver on its first day, up to 3 items"),
@@ -365,7 +362,15 @@ export async function saveFirstAgents(
   const { db } = deps;
   const { orgId, userId } = who;
   const parsed = firstAgentsInput.safeParse(withoutNulls(input));
-  if (!parsed.success) throw new ValidationError(issueText(parsed.error), "first_agents.invalid");
+  if (!parsed.success) {
+    const issue = parsed.error.issues[0];
+    const field = issue?.path.map(String).join(".") || "input";
+    const params: ErrorParams =
+      issue?.code === "too_big" && typeof issue.maximum === "number"
+        ? { field, issue: issue.origin === "array" ? "too_many" : "too_long", max: issue.maximum }
+        : { field, issue: issue?.code === "too_small" ? "missing" : "invalid" };
+    throw new ValidationError(issueText(parsed.error), "first_agents.invalid", params);
+  }
   const membership = await requireActiveMembership(db, userId, orgId);
   const refusal = workRefusalBeforePlan(membership.standing);
   if (refusal) throw refusal;

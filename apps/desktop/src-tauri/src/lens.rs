@@ -222,16 +222,18 @@ pub async fn lens_shortcut(app: AppHandle, webview: tauri::Webview, value: Strin
     std::fs::write(dir.join("lens-shortcut"), value).map_err(|_| "shortcut".to_string())
 }
 
-#[derive(Clone, Serialize)]
-struct Active {
-    server: String,
-    org: String,
-    account: String,
-    workspace: String,
+#[derive(Clone, Serialize, PartialEq, Eq)]
+pub(crate) struct Active {
+    pub(crate) server: String,
+    pub(crate) org: String,
+    pub(crate) account: String,
+    pub(crate) workspace: String,
+    #[serde(skip)]
+    pub(crate) user: String,
 }
 
 // Resolve the current remote view only against the trusted server list and cached account membership.
-fn active(app: &AppHandle) -> Option<Active> {
+pub(crate) fn active(app: &AppHandle) -> Option<Active> {
     if std::env::var("ORBIT_LOCAL_PROFILE").as_deref() == Ok("private") {
         return None;
     }
@@ -251,7 +253,7 @@ fn active(app: &AppHandle) -> Option<Active> {
     let listed = workspaces::list(app).into_iter().find(|s| s.server == server && s.signed_in)?;
     let account = listed.accounts.into_iter().find(|a| a.current)?;
     let workspace = account.orgs.into_iter().find(|o| o.id == org)?.name;
-    Some(Active { server, org, account: account.email, workspace })
+    Some(Active { server, org, account: account.email, user: account.user_id, workspace })
 }
 
 #[tauri::command]
@@ -276,7 +278,7 @@ pub async fn lens_context(app: AppHandle, webview: tauri::Webview) -> Result<ser
     Ok(serde_json::json!({ "selected": selected, "shortcut": shortcut, "conflict": conflict, "direct": selector(&app).is_some() }))
 }
 
-fn selector(app: &AppHandle) -> Option<std::path::PathBuf> {
+pub(crate) fn selector(app: &AppHandle) -> Option<std::path::PathBuf> {
     let name = if cfg!(windows) { "OrbitLens.exe" } else { "OrbitLens" };
     let path = app.path().resource_dir().ok()?.join("lens").join(name);
     path.is_file().then_some(path)
@@ -305,7 +307,7 @@ struct PointMessage {
 }
 
 fn same_scope(a: &Active, b: &Active) -> bool {
-    a.server == b.server && a.org == b.org && a.account == b.account
+    a.server == b.server && a.org == b.org && a.account == b.account && a.user == b.user
 }
 
 fn point_enabled(app: &AppHandle) -> bool {

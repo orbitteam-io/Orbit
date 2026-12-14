@@ -1,4 +1,4 @@
-import { effortWithin, MODEL_CATALOG } from "./catalog";
+import { effortWithin, MODEL_CATALOG, supportsDirectAudio } from "./catalog";
 import {
   decodeImage,
   type ImageRequest,
@@ -346,7 +346,7 @@ function toBody(request: ModelRequest) {
     model: request.model,
     // Gemini caches a prompt's prefix by itself: the system blocks' breakpoints aren't needed.
     ...(system ? { system_instruction: system } : {}),
-    input: toInput(request.messages),
+    input: toInput(request.messages, request.model),
     ...(request.tools && request.tools.length > 0
       ? {
           tools: stableToolsFirst(request.tools).map((t) => ({
@@ -371,7 +371,7 @@ function toBody(request: ModelRequest) {
 }
 
 /** The history as steps: a turn's consecutive texts in one step, tool calls and results as their own. */
-function toInput(messages: ModelMessage[]): Step[] {
+function toInput(messages: ModelMessage[], model: string): Step[] {
   const steps: Step[] = [];
   const names = new Map<string, string>();
   for (const m of messages) {
@@ -385,6 +385,11 @@ function toInput(messages: ModelMessage[]): Step[] {
           steps.push({ type: m.role === "user" ? "user_input" : "model_output", content: texts });
         }
         texts.push({ type: "text", text: b.text });
+      } else if (b.type === "audio") {
+        if (supportsDirectAudio(model, b.mediaType)) {
+          steps.push({ type: "user_input", content: [{ type: "audio", data: b.data, mime_type: b.mediaType }] });
+          texts = null;
+        }
       } else if (b.type === "tool_use") {
         names.set(b.id, b.name);
         steps.push({ type: "function_call", id: b.id, name: b.name, arguments: b.input });

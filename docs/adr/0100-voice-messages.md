@@ -53,7 +53,24 @@ A workspace on a billing hold (ADR 0079: no plan yet, a failed payment, an ended
 ## Consequences
 
 - Recordings hold people's voices and go to the chosen provider; `SELF_HOSTING.md` says so, and a server of one's own keeps them in.
-- Agents aren't told yet that a message was spoken: a change to their prompt needs an eval first.
+- The transcript remains sufficient for every agent; direct audio is an optional enhancement described below.
+
+## Addendum (2026-12-14): direct audio for models that explicitly support it
+
+The transcript remains the durable message body and the universal fallback. Direct audio is off by default. An
+operator may list exact model ids in `AGENT_DIRECT_AUDIO_MODELS`; Orbit attaches the current voice note only when its
+provider protocol and recording format are also in the implemented allowlist. Other models, formats, computer brains,
+expired recordings and unavailable blobs continue with the transcript alone. OpenAI Responses is not enabled: Orbit
+does not cast an unverified `input_audio` shape into its SDK request.
+
+The attachment is read only after the same channel-access and retention checks used by playback. Its bytes remain
+ephemeral: they are never written into the run transcript, prompt cache record or logs. Provider adapters encode the
+neutral audio block in its native request shape, while the call still goes through the Model Gateway for budget
+reservation, usage accounting, credential handling and cancellation. Tool-loop calls may replay the attachment in
+memory during that run; a later run must pass access and expiry checks again. Prompt reservation estimates audio from
+duration and never counts or serializes its base64 bytes. On a self-hosted server, opting in may send the original
+recording to an external model provider in addition to the configured speech engine, so the environment documentation
+calls that privacy consequence out explicitly.
 
 ## Addendum (2026-11-07): Parakeet on our own server, the language heard in the audio
 

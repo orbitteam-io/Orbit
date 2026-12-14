@@ -5,7 +5,7 @@
  */
 
 /** What a widget draws. */
-export const WIDGET_KINDS = ["kpi", "goal", "bars", "line", "list", "text"] as const;
+export const WIDGET_KINDS = ["kpi", "goal", "bars", "line", "list", "text", "table", "metrics"] as const;
 export type WidgetKind = (typeof WIDGET_KINDS)[number];
 
 /** What a person asks for: a kind, or `auto` (the agent picks the kind that shows the ask best). */
@@ -56,6 +56,7 @@ export interface KpiWidgetSpec {
 /** Progress towards a goal. */
 export interface GoalWidgetSpec {
   kind: "goal";
+  shape?: "bar" | "ring";
   /** 0–100 (more is drawn full). */
   pct: number;
   /** "$248k of $400k". */
@@ -102,9 +103,26 @@ export interface ListWidgetSpec {
 export interface TextWidgetSpec {
   kind: "text";
   items: string[];
+  page?: { format: "html" | "markdown"; body: string; choices?: string[] };
+}
+
+export { reportDocument, reportMarkup } from "./report";
+
+export interface MetricsWidgetSpec {
+  kind: "metrics";
+  metrics: { label: string; value: number; prefix?: string; suffix?: string }[];
+  note?: string;
+}
+export interface TableWidgetSpec {
+  kind: "table";
+  columns: string[];
+  rows: (string | number | null)[][];
+  note?: string;
 }
 
 export type WidgetSpec =
+  | TableWidgetSpec
+  | MetricsWidgetSpec
   | KpiWidgetSpec
   | GoalWidgetSpec
   | BarsWidgetSpec
@@ -116,7 +134,10 @@ export type WidgetSpec =
 export const WIDGET_LIMITS = {
   /** Labels of a bars or line widget (as a chat chart's points). */
   points: 24,
-  spark: 24,
+  spark: 60,
+  columns: 6,
+  tableRows: 50,
+  metrics: 4,
   rows: 8,
   items: 6,
   title: 80,
@@ -191,8 +212,9 @@ export function nextSize(size: WidgetSize): WidgetSize {
   return size === "s" ? "m" : size === "m" ? "l" : "s";
 }
 
-/** The size a new widget of a kind starts at: one number fits S; charts, lists and summaries need M. */
+/** Tables start large, single numbers and goals small, and other widgets medium. */
 export function defaultSize(kind: WidgetKind | null): WidgetSize {
+  if (kind === "table") return "l";
   return kind === "kpi" || kind === "goal" ? "s" : "m";
 }
 
@@ -251,8 +273,8 @@ function numbers(v: unknown, max: number): number[] | null {
   return out;
 }
 
-function labels(v: unknown): string[] | null {
-  if (!Array.isArray(v) || v.length > WIDGET_LIMITS.points) return null;
+function labels(v: unknown, max: number = WIDGET_LIMITS.points): string[] | null {
+  if (!Array.isArray(v) || v.length > max) return null;
   const out: string[] = [];
   for (const x of v) {
     const s = str(x, WIDGET_LIMITS.label);
@@ -301,7 +323,7 @@ export function validateWidgetSpec(raw: unknown, options: { clipNotes?: boolean 
         if (spark.length >= 2) spec.spark = spark;
       }
       if (spec.spark && raw.sparkLabels !== undefined && raw.sparkLabels !== null) {
-        const names = labels(raw.sparkLabels);
+        const names = labels(raw.sparkLabels, WIDGET_LIMITS.spark);
         if (names === null || names.length !== spec.spark.length) {
           return {
             ok: false,
@@ -317,6 +339,7 @@ export function validateWidgetSpec(raw: unknown, options: { clipNotes?: boolean 
       const line = str(raw.line, WIDGET_LIMITS.line);
       if (pct === null || line === null) return { ok: false, error: "A goal needs `pct` (0–100) and `line`." };
       const spec: GoalWidgetSpec = { kind, pct: Math.max(0, Math.min(100, pct)), line };
+      if (raw.shape === "ring" || raw.shape === "bar") spec.shape = raw.shape;
       const note = noteOf(raw.note, clip);
       if (note === false) return NOTE_TOO_LONG;
       put(spec, "note", note);
@@ -347,6 +370,57 @@ export function validateWidgetSpec(raw: unknown, options: { clipNotes?: boolean 
       put(spec, "note", note);
       return { ok: true, spec };
     }
+    case "table": {
+      const columns = labels(raw.columns, WIDGET_LIMITS.columns);
+      if (!columns?.length || new Set(columns.map((name) => name.toLowerCase())).size !== columns.length) {
+        return { ok: false, error: "A table needs 1–6 distinct column names." };
+      }
+      if (!Array.isArray(raw.rows) || raw.rows.length > WIDGET_LIMITS.tableRows) {
+        return { ok: false, error: "A table needs 0–50 rows. Keep larger datasets in Drive." };
+      }
+      const rows: TableWidgetSpec["rows"] = [];
+      for (const row of raw.rows) {
+        if (!Array.isArray(row) || row.length !== columns.length) {
+          return { ok: false, error: "Supply one cell per column. Use null for a missing value." };
+        }
+        const cells: TableWidgetSpec["rows"][number] = [];
+        for (const cell of row) {
+          if (cell === null || (typeof cell === "number" && Number.isFinite(cell))) cells.push(cell);
+          else if (typeof cell === "string" && cell.length <= WIDGET_LIMITS.rowText && !cell.includes("\0"))
+            cells.push(cell);
+          else return { ok: false, error: "Cells must be finite numbers, null or text up to 120 characters." };
+        }
+        rows.push(cells);
+      }
+      const spec: TableWidgetSpec = { kind, columns, rows };
+      const note = noteOf(raw.note, clip);
+      if (note === false) return NOTE_TOO_LONG;
+      put(spec, "note", note);
+      return { ok: true, spec };
+    }
+    case "metrics": {
+      if (!Array.isArray(raw.metrics) || raw.metrics.length < 2 || raw.metrics.length > WIDGET_LIMITS.metrics) {
+        return { ok: false, error: "Group 2–4 labeled numbers in metrics." };
+      }
+      const metrics: MetricsWidgetSpec["metrics"] = [];
+      for (const item of raw.metrics) {
+        if (!isObject(item)) return { ok: false, error: "Each metric needs a label and a value." };
+        const label = str(item.label, WIDGET_LIMITS.label);
+        const value = num(item.value);
+        if (!label || value === null || metrics.some((m) => m.label.toLowerCase() === label.toLowerCase())) {
+          return { ok: false, error: "Give each metric a distinct label and a finite numeric value." };
+        }
+        const metric: MetricsWidgetSpec["metrics"][number] = { label, value };
+        put(metric, "prefix", str(item.prefix, WIDGET_LIMITS.affix));
+        put(metric, "suffix", str(item.suffix, WIDGET_LIMITS.affix));
+        metrics.push(metric);
+      }
+      const spec: MetricsWidgetSpec = { kind, metrics };
+      const note = noteOf(raw.note, clip);
+      if (note === false) return NOTE_TOO_LONG;
+      put(spec, "note", note);
+      return { ok: true, spec };
+    }
     case "list": {
       if (!Array.isArray(raw.rows) || raw.rows.length === 0 || raw.rows.length > WIDGET_LIMITS.rows) {
         return { ok: false, error: `A list needs 1 to ${WIDGET_LIMITS.rows} \`rows\`.` };
@@ -374,7 +448,36 @@ export function validateWidgetSpec(raw: unknown, options: { clipNotes?: boolean 
         if (s === null) return { ok: false, error: "Every item is a sentence." };
         items.push(s);
       }
-      return { ok: true, spec: { kind, items } };
+      if (raw.page === undefined) return { ok: true, spec: { kind, items } };
+      const page = raw.page;
+      if (
+        !isObject(page) ||
+        (page.format !== "html" && page.format !== "markdown") ||
+        typeof page.body !== "string" ||
+        !page.body.trim() ||
+        page.body.length > 32000 ||
+        page.body.includes("\0") ||
+        /[\uD800-\uDFFF]/u.test(page.body)
+      ) {
+        return { ok: false, error: "A report page needs html or markdown and 1–32000 characters of body text." };
+      }
+      const choices = page.choices;
+      if (
+        choices !== undefined &&
+        (!Array.isArray(choices) ||
+          choices.length > 6 ||
+          choices.some(
+            (v) =>
+              typeof v !== "string" || !v.trim() || v.length > 80 || v.includes("\0") || /[\uD800-\uDFFF]/u.test(v),
+          ) ||
+          new Set(choices).size !== choices.length)
+      ) {
+        return { ok: false, error: "Give up to six distinct choices, each 1–80 characters." };
+      }
+      return {
+        ok: true,
+        spec: { kind, items, page: { format: page.format, body: page.body, ...(choices ? { choices } : {}) } },
+      };
     }
   }
 }
@@ -447,7 +550,7 @@ export function chartBlockToWidgetSpec(chart: unknown): { title: string; spec: W
     const spark = numbers(first, WIDGET_LIMITS.spark);
     if (spark && spark.length >= 2) {
       candidate.spark = spark;
-      const names = labels(raw.labels);
+      const names = labels(raw.labels, WIDGET_LIMITS.spark);
       if (names && names.length === spark.length) candidate.sparkLabels = names;
     }
   } else if (type === "bar" || type === "pie") {
@@ -487,6 +590,17 @@ export interface ExampleWords {
 export function exampleWidgetSpec(kind: WidgetKind, words: ExampleWords): WidgetSpec {
   const week = words.days.slice(0, 7);
   switch (kind) {
+    case "metrics":
+      return { kind, metrics: words.rows.slice(0, 2).map((label, i) => ({ label, value: 12 + i * 3 })) };
+    case "table":
+      return {
+        kind,
+        columns: [words.rows[0], words.rows[1]],
+        rows: [
+          [12, 18],
+          [9, 22],
+        ],
+      };
     case "kpi":
       return {
         kind,
@@ -512,12 +626,16 @@ export function exampleWidgetSpec(kind: WidgetKind, words: ExampleWords): Widget
 }
 
 /** A number's value `n` (formatted) with its prefix and its suffix, as words read it: "R$ 1.800", "7%", "$ 45.3 k". */
-export const kpiText = (spec: KpiWidgetSpec, n: string): string =>
+export const kpiText = (spec: Pick<KpiWidgetSpec, "prefix" | "suffix">, n: string): string =>
   `${spec.prefix ? `${spec.prefix} ` : ""}${n}${!spec.suffix ? "" : spec.suffix === "%" ? "%" : ` ${spec.suffix}`}`;
 
 /** One line for a history row or a notification: the spec's headline in plain words (numbers unformatted). */
 export function specHeadline(spec: WidgetSpec): string {
   switch (spec.kind) {
+    case "metrics":
+      return spec.metrics.map((m) => `${m.label} ${kpiText(m, String(m.value))}`).join(" · ");
+    case "table":
+      return `${spec.columns.join(" · ")} (${spec.rows.length})`;
     case "kpi": {
       const value = `${spec.prefix ? `${spec.prefix} ` : ""}${spec.value}${spec.suffix ? ` ${spec.suffix}` : ""}`;
       return spec.delta ? `${value} · ${spec.delta.text}` : value;

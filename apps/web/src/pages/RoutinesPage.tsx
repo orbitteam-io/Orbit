@@ -321,7 +321,10 @@ export function RoutinesPage() {
   const look = useRightHandLook();
   // The server's `createRoutine`, per agent (ADR 0085 addendum of 2026-11-17): who sets up its routines (who edits it,
   // or "Create routines" where it reaches) and talks to it, since a routine asks it on its creator's behalf (ADR 0053).
-  const mayCreate = dir.agents.some((a) => createsRoutinesFor(a));
+  const workflowAgents = dir.agents.filter((a) => createsRoutinesFor(a));
+  const mayCreate = workflowAgents.length > 0;
+  const [workflowAgentId, setWorkflowAgentId] = useState("");
+  const workflowAgent = workflowAgents.find((a) => a.id === workflowAgentId) ?? workflowAgents[0];
   const [agents, setAgents] = useState<string[]>([]);
   const copy = useFilterCopy();
   const agentOptions = useActorFilterOptions().filter((o) => o.value.startsWith("agent:"));
@@ -414,6 +417,31 @@ export function RoutinesPage() {
             )
           }
         />
+        {mayCreate && workflowAgent && (
+          <section className="routines-builder" aria-label={t("routines.builder.title")}>
+            <div>
+              <strong>{t("routines.builder.title")}</strong>
+              <span>{t("routines.builder.description")}</span>
+            </div>
+            <Select
+              aria-label={t("routines.builder.agent")}
+              value={workflowAgent.id}
+              onValueChange={setWorkflowAgentId}
+              options={workflowAgents.map((agent) => ({
+                value: agent.id,
+                label: agent.name,
+                description: agent.role || undefined,
+                leading: <AgentAvatar agentId={agent.id} name={agent.name} size="xs" />,
+              }))}
+            />
+            <AskAgentButton
+              agent={workflowAgent}
+              variant="primary"
+              label={t("routines.builder.ask")}
+              draft={t("routines.builder.draft")}
+            />
+          </section>
+        )}
         {routines.isLoading && <LoadingCards count={3} />}
         {routines.isError && !routines.data && (
           <ErrorState error={routines.error} onRetry={() => void routines.refetch()} />

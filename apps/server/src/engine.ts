@@ -958,6 +958,7 @@ export function buildEngine(o: EngineOptions) {
     accountEmails: adapters.email.delivers ? { publicUrl: config.PUBLIC_URL, support: config.SUPPORT_EMAIL } : null,
     appleRevoke: o.appleRevoke ?? appleTokenRevoker(config),
     voice,
+    directAudioModels: new Set(config.AGENT_DIRECT_AUDIO_MODELS),
     db,
     gateway,
     pubsub: adapters.pubsub,

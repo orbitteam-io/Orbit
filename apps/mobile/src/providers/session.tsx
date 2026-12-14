@@ -3,6 +3,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createApi } from "@/lib/api";
 import { type authClient, refreshCookie } from "@/lib/auth";
+import { applyOrbiStylePreference } from "@/lib/orbi-style";
 import {
   accountTwin,
   forgetAccount,
@@ -67,6 +68,10 @@ export function SessionProvider({
   const userId = user?.id ?? null;
   const userName = user?.name ?? "";
   const userEmail = user?.email ?? "";
+  // The avatar finish belongs to this person on this phone. A sign-out restores the professional default immediately.
+  useEffect(() => {
+    applyOrbiStylePreference(userId);
+  }, [userId]);
   useEffect(() => {
     if (!userId) return;
     // An account added on a server where this phone already has that person (ADR 0183): no second copy. This one's

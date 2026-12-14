@@ -2,6 +2,26 @@
 
 The server opt-in is `ORBIT_PILOT_FEATURES=lens`. Add `dining` to enable the optional review handoff. Removing `lens` disables both app routes on restart. The Lens-specific desktop build includes the menu and shortcut by default. Set `ORBIT_LENS_DESKTOP=0` to disable both. Standard builds require an opt-in with `ORBIT_LENS_DESKTOP=1`. Leave these settings off for production until verified on the target devices.
 
+## Computer Use in the private pilot
+
+Enable the desk, team and Lens pilots together on an isolated workspace. Use a desktop build with the bundled selector and a supported agent on the owner's connected plan. Check plan spending settings first. In the workspace choose an Orbi, then **Computer use** or **Use computer** from its conversation. Lens alone lets you ask about an area without granting input control.
+
+Choose one task or allow this device for the current account and workspace. Review the native prompt, focus the target window and select only a non-sensitive test area. Check the proposed target and text before applying. Optional four-second timed actions require a local choice for each task. **Stop** or **Ctrl+Shift+F8** interrupts the session. **Turn off** revokes remembered access. Check the actual destination after completion.
+
+### Experimental Wayland support
+
+Use the Lens pilot build with one unscaled monitor, native Qt Wayland, AT-SPI, PipeWire, GStreamer (`/usr/bin/gst-launch-1.0` with pipewiresrc, videoconvert and pngenc) and desktop portals for RemoteDesktop, ScreenCast and GlobalShortcuts. The compositor may prompt again even if Orbit remembers the account grant. Bind the stop shortcut and check its actual assignment in the portal. A rejected grant or missing active window ends the session. The system grants local monitor access. Inspect each crop before sharing it with the plan. Timed mode is disabled on Wayland. Stop using the assigned shortcut, the workspace or system sharing controls. Verify with a native compositor before release, especially window placement, focus, pointer takeover and shortcut delivery.
+
+### Isolated checks
+
+For offline validation use the Python unit tests in the desktop Lens directory and the browser, server and Rust tests separately. The opt-in server test in `apps/server/test/computer-x11.test.ts` requires an existing local `orbit-lens-check-local:qa8` image with Python, PySide6, python-xlib and Xvfb. Set `ORBIT_TEST_X11=1` and point `ORBIT_TEST_DESKTOP` to the Rust library test executable to exercise the bridge. The test uses a fake plan and isolated display. Set `ORBIT_TEST_X11_TIMED=1` to exercise local timed approval.
+
+For a local vision run, also set `ORBIT_TEST_LOCAL_VISION` to a directory containing the verified SmolVLM-500M-Instruct-Q8_0.gguf and mmproj-SmolVLM-500M-Instruct-Q8_0.gguf files. The tester needs llama-mtmd-cli and llama-completion on PATH. Both run offline on synthetic data. The first pass transcribes the field, the second chooses type, done or stop. Independent checks reject any proposal inconsistent with the task. The field uses an EMPTY placeholder, the coordinates are fixed, and the test account is synthetic. This exercises the gateway and local interaction without certifying a commercial provider.
+
+Use the isolated Xvfb display `:93` with the desktop test image and networking disabled to run `python -B computer_probe.py` separately with `--shortcut`, `--takeover`, `--interrupt`, `--focus`, `--stale`, `--stop`, `--clicks`, `--actions`, `--manual` and `--auto`. Verify that moving the pointer during typing prevents further characters, even within one window. Check standard error as well as exit status for event-loop exceptions. On macOS switch between two windows of the same app and verify that the session ends before another action. A missing Accessibility window must prevent input.
+
+Before release verify native consent, account isolation, selection, scrolling, typing, focus loss, Stop during typing and revocation in the packaged app on each supported OS. On macOS test both denied and granted Screen Recording and Accessibility. Check plan behavior separately with an authorized synthetic fixture and confirmed spending limits. The browser, Xvfb and a mocked plan cannot establish native cross-platform parity.
+
 ## Use the pilot
 
 Start inside an open workspace. **Start task** in the sidebar opens a private request with Kepler or another available agent. Pick the recipient, type a request and press **Send task** or Ctrl/Command+Enter. Use **Take the tour** to revisit the introduction. Reopen **Start task** in the same workspace to recover the unsent draft.
@@ -86,3 +106,9 @@ For a packaged dictation check, run `python apps/desktop/test/lens_dictation.py 
 The suite uses synthetic input, a local test database and fake model provider. It checks account and workspace isolation, target changes, a tool-free request, source changes and revocations, ambiguous previews, interrupted responses, crop geometry, CSV boundaries, Chrome restrictions and screen denial or cleanup. It does not establish real model quality or actual desktop capture.
 
 Before rollout, build the Rust shell and exercise the shortcut, denial, focus restoration, mixed-DPI multi-monitor selection and repeated crop deletion on Windows, macOS, X11 and Wayland. Test the full Chrome handoff in a real, isolated signed-in browser. Verify live text and image contract support per provider. Direct queries to external calendars, mail, Slack, GitHub and Linear are outside this pilot. Native OCR, native response streaming and production certification remain open.
+
+## Plan eligibility verification, 2026-12-14
+
+See ADR 0317. A named account remains authoritative. For an owner using an unassigned computer agent, Lens can resolve an eligible shared login of the same provider on that computer for a reviewed answer. Recheck it before sending. An inferred login is never a task or computer-control grant.
+
+The Windows 0.8.25 selector listed all 20 active Orbis after upgrading the Linux host runner from protocol 98 to 99 and updating the answer routing. Two authorized synthetic text questions returned correct real plan responses on Linux and Windows. The same external calculator control showed violet and then sky highlights. No user screen content was sent. Other agents were checked for eligibility only. Availability still depends on the machine connection, account and quota. Monitor the host service after its previous out-of-memory failure.

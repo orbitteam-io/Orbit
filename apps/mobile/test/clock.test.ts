@@ -91,7 +91,9 @@ test("a face's sky is drawn once and every still face is kept, not recorded agai
 test("living faces wait for the launch, and a living face's frames reach its canvas with no render of its own", () => {
   const src = readFileSync(join(import.meta.dir, "../src/agent/AgentAvatar.tsx"), "utf8");
   expect(src).not.toContain("useFrameTime");
-  expect(src).toContain("const running = live && !reduced && !paused && awake;");
+  expect(src).toContain("const running = !reduced && !paused && awake;");
+  expect(src).toContain("const bucket = Math.floor(t * 8);");
+  expect(src).toContain("if (!live && lastBucket === bucket) return;");
   // The frame is kept by the face and the moment: the same agent at the same size in two places records it once.
   expect(src).toMatch(/moving\.value = kept\(frames, `\$\{faceKey\}\|\$\{t\}`, \(\) => draw\(t\), FRAMES_KEPT\);/);
   expect(src).toContain("<Picture picture={running ? moving : still} />");

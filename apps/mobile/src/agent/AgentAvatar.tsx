@@ -35,7 +35,7 @@ export interface AgentAvatarProps {
   /** Box size in points (the body sits at the bottom; room above for an accessory). */
   size: number;
   mode?: AgentMode;
-  /** false: one still frame (use it in long lists). Default true. */
+  /** Use the full animation rate by default. Dense lists request a lower rate with false. */
   live?: boolean;
   /** The agent's name, for screen readers. */
   name?: string;
@@ -111,6 +111,7 @@ export function agentFrame(
   // A painted Orbi (ADR 0280): its world picks the body, its color tints it, its eyes rest their own way and nothing
   // is worn over the painting (no accessory); no satellite or zz, and its tile is a smooth night, not the drawn planet's pixel sky.
   const painted = {
+    name: agent.name,
     color,
     world: agent.world,
     orbi: agent.orbi,
@@ -251,13 +252,14 @@ function AgentAvatarView({
   const tile = framed ?? framedByDefault(size);
   const dark = scheme === "dark";
   const { t: tr } = useTranslation();
-  const { color, eyes, accessory, world, orbi, id } = agent;
+  const { color, eyes, accessory, world, orbi, id, navigator } = agent;
+  const bodyName = agent.name ?? name;
   const seed = useMemo(() => seedOf(id ?? `${color}:${eyes}:${accessory ?? ""}`), [id, color, eyes, accessory]);
   // Living while it is on a screen that shows (`LivePause`), with motion allowed, once faces have woken after the
   // launch (`useFacesAwake`); otherwise its still frame.
   const paused = useLivePaused();
   const awake = useFacesAwake();
-  const running = live && !reduced && !paused && awake;
+  const running = !reduced && !paused && awake;
   // By the colors it resolves to: `sky` follows the workspace's accent.
   const drawn = drawnKey(color);
   // The sky never moves: drawn once per color, size and theme (`drawn`: what `color` draws as now), under every frame.
@@ -275,7 +277,7 @@ function AgentAvatarView({
   const draw = useCallback(
     (t: number) => {
       const frame = agentFrame(
-        { color, eyes, accessory, world, orbi },
+        { color, eyes, accessory, world, orbi, navigator, name: bodyName },
         size,
         mode,
         t,
@@ -288,7 +290,25 @@ function AgentAvatarView({
       );
       return createPicture((canvas) => replay(canvas, frame), { width: size, height: size });
     },
-    [color, eyes, accessory, world, orbi, size, mode, seed, reduced, tile, dark, expression, gaze, bodyless, px],
+    [
+      color,
+      eyes,
+      accessory,
+      world,
+      orbi,
+      navigator,
+      bodyName,
+      size,
+      mode,
+      seed,
+      reduced,
+      tile,
+      dark,
+      expression,
+      gaze,
+      bodyless,
+      px,
+    ],
   );
   // What shapes the face but the moment: its still frame, and each living frame with the moment.
   const faceKey = [
@@ -297,6 +317,8 @@ function AgentAvatarView({
     accessory ?? "",
     world ?? "",
     orbi ?? "",
+    navigator,
+    bodyName,
     size,
     mode,
     seed,
@@ -324,13 +346,18 @@ function AgentAvatarView({
   const moving = useSharedValue<SkPicture>(first.picture);
   useLayoutEffect(() => {
     if (!running) return;
+    // Keep long lists expressive on the shared clock, recording at most eight frames per second.
+    let lastBucket = -1;
     const show = (t: number) => {
+      const bucket = Math.floor(t * 8);
+      if (!live && lastBucket === bucket) return;
+      lastBucket = bucket;
       moving.value = kept(frames, `${faceKey}|${t}`, () => draw(t), FRAMES_KEPT);
     };
     show(firstAt.current ?? frameClock.time());
     firstAt.current = null;
     return frameClock.subscribe(show);
-  }, [running, faceKey, draw, moving]);
+  }, [running, faceKey, draw, moving, live]);
   const label = name
     ? tr(mode === "run" ? "mobile.a11y.agentWorking" : "mobile.a11y.agent", { name })
     : tr("mobile.a11y.agentPlain");
@@ -359,7 +386,7 @@ function AgentAvatarView({
 
 /**
  * An agent, drawn by the shared engine (`@cyryx-orbit/ui/agent/engine`) on a Skia canvas: never any
- * other way. Living agents share one ~25 fps clock; with reduced motion, `live={false}`, an off-screen
+ * other way. Living agents share one ~25 fps clock; with reduced motion, an off-screen
  * screen or the app in the background they hold a still frame.
  */
 export const AgentAvatar = memo(
@@ -379,5 +406,7 @@ export const AgentAvatar = memo(
     a.agent.accessory === b.agent.accessory &&
     a.agent.world === b.agent.world &&
     a.agent.orbi === b.agent.orbi &&
+    a.agent.name === b.agent.name &&
+    a.agent.navigator === b.agent.navigator &&
     a.agent.id === b.agent.id,
 );

@@ -50,6 +50,7 @@ export const WidgetSpec = z
     }),
     z.object({
       kind: z.literal("goal"),
+      shape: z.enum(["bar", "ring"]).optional(),
       pct: z.number().openapi({ description: "0–100." }),
       line: z.string(),
       note: z.string().optional(),
@@ -75,7 +76,40 @@ export const WidgetSpec = z
         .array(z.object({ text: z.string(), meta: z.string().optional(), tone: z.enum(["ok", "warn"]).optional() }))
         .max(WIDGET_LIMITS.rows),
     }),
-    z.object({ kind: z.literal("text"), items: z.array(z.string()).max(WIDGET_LIMITS.items) }),
+    z.object({
+      kind: z.literal("metrics"),
+      metrics: z
+        .array(
+          z.object({
+            label: z.string(),
+            value: z.number(),
+            prefix: z.string().optional(),
+            suffix: z.string().optional(),
+          }),
+        )
+        .min(2)
+        .max(WIDGET_LIMITS.metrics),
+      note: z.string().optional(),
+    }),
+    z.object({
+      kind: z.literal("table"),
+      columns: z.array(z.string()).min(1).max(WIDGET_LIMITS.columns),
+      rows: z
+        .array(z.array(z.union([z.string(), z.number()]).nullable()).max(WIDGET_LIMITS.columns))
+        .max(WIDGET_LIMITS.tableRows),
+      note: z.string().optional(),
+    }),
+    z.object({
+      kind: z.literal("text"),
+      items: z.array(z.string()).max(WIDGET_LIMITS.items),
+      page: z
+        .object({
+          format: z.enum(["html", "markdown"]),
+          body: z.string().min(1).max(32000),
+          choices: z.array(z.string().min(1).max(80)).max(6).optional(),
+        })
+        .optional(),
+    }),
   ])
   .openapi("WidgetSpec", { description: "What a widget draws (`@cyryx-orbit/ui/widgets/spec`)." });
 
