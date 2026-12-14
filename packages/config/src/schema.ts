@@ -265,12 +265,58 @@ export const envVars = {
   },
   ORBIT_PILOT_FEATURES: {
     schema: commaList(
-      (s) => ["lens", "dining", "dining-write", "meetings", "ingest", "team", "send", "growth", "reports"].includes(s),
+      (s) =>
+        [
+          "lens",
+          "dining",
+          "dining-write",
+          "meetings",
+          "ingest",
+          "team",
+          "send",
+          "growth",
+          "reports",
+          "commerce",
+          "scim",
+          "governance",
+          "monitor",
+        ].includes(s),
       "unknown Orbit pilot feature",
     ).optional(),
     section: "Server",
     description:
-      "Opt-in pilot modules, separated by commas. Empty disables the pilot. Enable lens, dining (simulation only), meetings, team, growth or reports independently. Writes to the dining simulator also require dining-write, internal deliveries require send and signed channel intake requires ingest. Restart after changes. No effect on sign-up, plans or billing.",
+      "Opt-in pilot modules, separated by commas. Empty disables the pilot. Enable lens, dining (simulation only), meetings, team, growth, governance, reports or commerce (simulation only) independently. SCIM requires the scim flag and a configured installation. Writes to the dining simulator also require dining-write, internal deliveries require send and signed channel intake requires ingest. Restart after changes. No effect on sign-up, plans or billing.",
+  },
+  ORBIT_PILOT_WORKSPACES: {
+    schema: z
+      .string()
+      .optional()
+      .transform((v) =>
+        v === undefined
+          ? undefined
+          : v.trim() === "" || v.trim() === "none"
+            ? []
+            : v.split(",").map((id) => id.trim().toLowerCase()),
+      )
+      .pipe(z.array(z.uuid()).max(2000).optional()),
+    section: "Server",
+    secret: true,
+    description:
+      "Optional workspace UUID allowlist for the enabled pilot features. Omit for all workspaces, or supply a comma-separated list. A configured empty list admits none. This setting cannot enable a disabled module.",
+  },
+  ORBIT_MONITOR_INSTALLATIONS: {
+    schema: z.string().max(65536).optional(),
+    section: "Security",
+    secret: true,
+    description:
+      "Operator-provisioned signed event installations. Requires monitor opt-in. Unset accepts no external events. Disabled in private mode.",
+  },
+  ORBIT_SCIM_INSTALLATIONS: {
+    schema: z.string().max(65536).optional(),
+    section: "Security",
+    secret: true,
+    description:
+      "Optional SCIM installations for the scim pilot. Restrict each installation to one workspace, a current administrator, a unique token fingerprint and an expiration time. Missing installations grant no access. Not available in private mode.",
   },
   ORBIT_CHANNEL_INSTALLATIONS: {
     schema: z.string().max(65536).optional(),
@@ -429,6 +475,33 @@ export const envVars = {
     description:
       "SHA-256 fingerprints of the Android app's signing certificates (`AA:BB:…`), comma-separated: Google Play's app signing key (Play Console › Test and release › App integrity › App signing), and the upload key's for builds installed outside Play.",
     section: "Sign-in",
+  },
+  ORBIT_MODEL_PROVIDERS: {
+    schema: z
+      .string()
+      .optional()
+      .transform((value) =>
+        value === undefined
+          ? undefined
+          : value.trim() === "none" || value.trim() === ""
+            ? []
+            : value.split(",").map((x) => x.trim()),
+      )
+      .pipe(
+        z
+          .array(
+            z
+              .string()
+              .max(80)
+              .regex(/^(?:embedding:)?[a-z0-9_-]+$/)
+              .refine((id) => id !== "none"),
+          )
+          .max(64)
+          .optional(),
+      ),
+    section: "Agents",
+    description:
+      "Optional model gateway allowlist. Omit for the existing configuration. Specify provider IDs such as anthropic,openai or none to block all gateway calls. Enable each embedding provider separately with embedding:<id>. Applies server-wide on restart, independently of pilot enrollment. This is not a network firewall.",
   },
   ORBIT_TASK_BUDGET_CENTS: {
     schema: z.coerce.number().int().min(0).max(10000000).optional(),

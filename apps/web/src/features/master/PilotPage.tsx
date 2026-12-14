@@ -11,6 +11,8 @@ const Dining = lazy(() => import("./Dining").then((m) => ({ default: m.Dining })
 const Team = lazy(() => import("./Team").then((m) => ({ default: m.Team })));
 const Meetings = lazy(() => import("./Meetings").then((m) => ({ default: m.Meetings })));
 const Growth = lazy(() => import("./Growth").then((m) => ({ default: m.Growth })));
+const Commerce = lazy(() => import("./Commerce").then((m) => ({ default: m.Commerce })));
+const Governance = lazy(() => import("./Governance").then((m) => ({ default: m.Governance })));
 const Reports = lazy(() => import("./Reports").then((m) => ({ default: m.Reports })));
 
 const names = {
@@ -19,7 +21,9 @@ const names = {
   team: ["Team", "Equipe"],
   meetings: ["Meetings", "Reuniões"],
   growth: ["Templates", "Modelos"],
+  commerce: ["Travel & shopping", "Viagens e compras"],
   reports: ["Usage", "Uso"],
+  governance: ["Governance", "Governança"],
 };
 type Section = keyof typeof names;
 const sections = Object.keys(names) as Section[];
@@ -29,7 +33,11 @@ export function PilotPage() {
   const { i18n } = useTranslation();
   const config = useAuthConfig();
   const visible = sections.filter(
-    (k) => config.data?.pilotSurfaces?.includes(k) && (k !== "reports" || can(org, "view_usage")),
+    (k) =>
+      org.pilotAllowed !== false &&
+      config.data?.pilotSurfaces?.includes(k) &&
+      (k !== "reports" || can(org, "view_usage")) &&
+      (k !== "governance" || can(org, "administrator")),
   );
   return (
     <Pilot
@@ -109,7 +117,9 @@ function Pilot({
               {active === "team" && <Team {...props} />}
               {active === "meetings" && <Meetings {...props} />}
               {active === "growth" && <Growth {...props} />}
+              {active === "commerce" && <Commerce {...props} />}
               {active === "reports" && <Reports {...props} />}
+              {active === "governance" && <Governance {...props} />}
             </Suspense>
           </div>
         </>

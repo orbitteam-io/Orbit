@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AskAgentButton } from "@/components/AskAgentButton";
 import { pilotRequest } from "./request";
 import { makeArt, TeamArtwork, type Variant } from "./TeamArtwork";
+import { DeckDownload, ReviewedSlides } from "./TeamPresentation";
 import "./team.css";
 
 type Agent = {
@@ -13,7 +14,11 @@ type Agent = {
   owns: boolean;
   canManage: boolean;
 };
-type Directory = { userId: string; agents: Agent[]; inbox: { id: string; text: string; digest: string; at: string }[] };
+type Directory = {
+  userId: string;
+  agents: Agent[];
+  inbox: { id: string; fileDigest?: string; text: string; digest: string; at: string }[];
+};
 type Person = { id: string; name: string; handle: string | null; outside: string | null };
 type Lesson = {
   id: string;
@@ -52,7 +57,7 @@ type Work = {
   snoozeUntil: number;
   revisions: { fields: Fields; at: string; by: string; restored?: number }[];
   transfers: { from: string; to: string; at: string }[];
-  receipts: { id: string; at: string; revision: number; digest?: string; to?: string }[];
+  receipts: { id: string; format?: "pptx"; at: string; revision: number; digest?: string; to?: string }[];
 };
 type Board = {
   rights: { write: boolean; manager: boolean; review: boolean; deliver: boolean; send: boolean };
@@ -60,7 +65,15 @@ type Board = {
   lessons: Lesson[];
   works: Work[];
 };
-type Preview = { text: string; digest: string; recipient: string; expires: number; token: string; omitted: number[] };
+type Preview = {
+  format?: "pptx";
+  text: string;
+  digest: string;
+  recipient: string;
+  expires: number;
+  token: string;
+  omitted: number[];
+};
 type Result = { id: string; version: number; preview?: Preview };
 type Save = (body: Record<string, unknown>) => Promise<Result | undefined>;
 type Who = (id: string) => string;
@@ -72,6 +85,7 @@ export function Team(props: Props) {
 }
 function DirectoryView({ orgId, locale }: Props) {
   const pt = locale.toLowerCase().startsWith("pt");
+  const [openInbox, setOpenInbox] = useState(false);
   const [directory, setDirectory] = useState<Directory>();
   const [error, setError] = useState("");
   const [agentId, setAgentId] = useState("");
@@ -107,7 +121,11 @@ function DirectoryView({ orgId, locale }: Props) {
       ) : (
         <>
           {(!agent || directory.inbox.length > 0) && (
-            <details open={!agent} className="ot-panel">
+            <details
+              open={!agent || openInbox}
+              onToggle={(e) => setOpenInbox(e.currentTarget.open)}
+              className="ot-panel"
+            >
               <summary>
                 {pt ? "Entregas para você" : "Delivered to you"} · {directory.inbox.length}
               </summary>
@@ -115,8 +133,15 @@ function DirectoryView({ orgId, locale }: Props) {
               {directory.inbox.map((r) => (
                 <article key={r.id}>
                   <strong>{new Date(r.at).toLocaleString(locale)}</strong>
-                  <pre>{r.text}</pre>
-                  <small>SHA-256 · {r.digest}</small>
+                  {r.fileDigest ? (
+                    <>
+                      <ReviewedSlides text={r.text} pt={pt} />
+                      <DeckDownload orgId={orgId} id={r.id} digest={r.fileDigest} pt={pt} />
+                    </>
+                  ) : (
+                    <pre>{r.text}</pre>
+                  )}
+                  <small>SHA-256 · {r.fileDigest ?? r.digest}</small>
                 </article>
               ))}
             </details>
@@ -184,7 +209,18 @@ function DirectoryView({ orgId, locale }: Props) {
                   ? "A equipe vê o trabalho salvo aqui e suas versões. Conversas pessoais e credenciais ficam separadas."
                   : "The team can see work saved here and its history. Personal conversations and credentials stay separate."}
               </small>
-              <Workspace key={agent.id} orgId={orgId} locale={locale} agent={agent} userId={directory.userId} pt={pt} />
+              <Workspace
+                key={agent.id}
+                refreshInbox={() => {
+                  setOpenInbox(true);
+                  setRefresh((n) => n + 1);
+                }}
+                orgId={orgId}
+                locale={locale}
+                agent={agent}
+                userId={directory.userId}
+                pt={pt}
+              />
             </>
           )}
         </>
@@ -193,7 +229,14 @@ function DirectoryView({ orgId, locale }: Props) {
   );
 }
 
-function Workspace({ orgId, locale, userId, agent, pt }: Props & { userId: string; agent: Agent; pt: boolean }) {
+function Workspace({
+  orgId,
+  locale,
+  userId,
+  agent,
+  pt,
+  refreshInbox,
+}: Props & { refreshInbox: () => void; userId: string; agent: Agent; pt: boolean }) {
   const path = `team/${agent.id}`;
   const [board, setBoard] = useState<Board>();
   const [busy, setBusy] = useState(false);
@@ -225,6 +268,7 @@ function Workspace({ orgId, locale, userId, agent, pt }: Props & { userId: strin
     setTicket(undefined);
     try {
       const result = await pilotRequest<Result>(orgId, path, body);
+      if (body.op === "deliver" && body.recipient === userId) refreshInbox();
       const updated = await pilotRequest<Board>(orgId, path);
       setBoard(updated);
       if (result.preview) setTicket(result);
@@ -244,7 +288,9 @@ function Workspace({ orgId, locale, userId, agent, pt }: Props & { userId: strin
           ? pt
             ? "Conflito de versão ou entrega repetida. Copie as alterações e recarregue."
             : "Version conflict or duplicate delivery. Copy your edits before reloading."
-          : message(e),
+          : (e as { code?: string }).code === "team.pptx_space" && pt
+            ? "Divida títulos ou parágrafos longos em mais slides antes de exportar."
+            : message(e),
       );
     } finally {
       setBusy(false);
@@ -768,12 +814,26 @@ function WorkView({
   abandon: () => void;
 }) {
   const [recipient, setRecipient] = useState("");
+  const [deck, setDeck] = useState(false);
+  const [expired, setExpired] = useState(false);
+  const expires = ticket?.preview?.expires;
+  useEffect(() => {
+    setExpired(false);
+    if (!expires) return;
+    const timer = setTimeout(() => setExpired(true), Math.max(0, expires - Date.now()));
+    return () => clearTimeout(timer);
+  }, [expires]);
   const f = w.revisions.at(-1)?.fields;
   if (!f) return null;
+  const format = f.format === "slides" && deck ? "pptx" : undefined;
   const owned = w.owner === userId && board.rights.write;
   const ref = { id: w.id, version: w.version };
   const preview =
-    ticket?.id === w.id && ticket.version === w.version && ticket.preview?.recipient === recipient
+    ticket?.id === w.id &&
+    ticket.version === w.version &&
+    ticket.preview?.recipient === recipient &&
+    ticket.preview?.format === format &&
+    board.people.some((person) => person.id === recipient)
       ? ticket.preview
       : undefined;
   const steps = pt
@@ -914,7 +974,30 @@ function WorkView({
       </article>
       {owned && board.rights.deliver && f.format !== "art" && (
         <div className="ot-panel ot-flow">
-          <h3>{pt ? "Revisar cópia em texto" : "Review a text copy"}</h3>
+          <h3>{pt ? "Revisar cópia" : "Review copy"}</h3>
+          {f.format === "slides" && (
+            <label>
+              {pt ? "Formato da entrega" : "Delivery format"}
+              <select
+                value={format ?? "text"}
+                onChange={(e) => {
+                  abandon();
+                  setRecipient("");
+                  setDeck(e.target.value === "pptx");
+                }}
+              >
+                <option value="text">{pt ? "Texto simples" : "Plain text"}</option>
+                <option value="pptx">{pt ? "PowerPoint editável (.pptx)" : "Editable PowerPoint (.pptx)"}</option>
+              </select>
+            </label>
+          )}
+          {format && (
+            <small>
+              {pt
+                ? "A primeira linha de cada slide vira o título. A cópia inclui apenas texto e formas editáveis. Escolha sua própria caixa para baixar o arquivo."
+                : "The first line of each slide becomes its title. The copy contains only editable text and shapes. Choose your own inbox to download the file."}
+            </small>
+          )}
           <small>
             {pt
               ? "Somente a caixa de entrada do Orbit receberá a cópia. Revise informações pessoais e confidenciais antes de aprovar."
@@ -929,7 +1012,8 @@ function WorkView({
                 setRecipient(e.target.value);
               }}
             >
-              <option value="">{pt ? "Selecione outra pessoa" : "Choose another person"}</option>
+              <option value="">{pt ? "Selecione o destino" : "Choose recipient"}</option>
+              {format && <option value={userId}>{pt ? "Minha caixa de entrada" : "My inbox"}</option>}
               {board.people
                 .filter((p) => p.id !== userId)
                 .map((p) => (
@@ -939,8 +1023,18 @@ function WorkView({
                 ))}
             </select>
           </label>
-          <button type="button" disabled={!recipient} onClick={() => void save({ op: "review", ...ref, recipient })}>
-            {pt ? "Ver texto final" : "Preview final text"}
+          <button
+            type="button"
+            disabled={!recipient}
+            onClick={() => void save({ op: "review", ...ref, recipient, format })}
+          >
+            {format
+              ? pt
+                ? "Conferir PowerPoint"
+                : "Review PowerPoint"
+              : pt
+                ? "Ver texto final"
+                : "Preview final text"}
           </button>
           {preview && (
             <aside className="ot-flow">
@@ -952,9 +1046,13 @@ function WorkView({
                 {pt ? "Notas e histórico excluídos. Seções removidas" : "Notes and history excluded. Sections removed"}{" "}
                 · {preview.omitted.join(", ") || "—"}
               </p>
-              <pre>{preview.text}</pre>
+              {format ? <ReviewedSlides text={preview.text} pt={pt} /> : <pre>{preview.text}</pre>}
               <small>SHA-256 · {preview.digest}</small>
-              {board.rights.send ? (
+              {expired ? (
+                <small role="alert">
+                  {pt ? "A revisão expirou. Confira a cópia novamente." : "Review expired. Check the copy again."}
+                </small>
+              ) : board.rights.send ? (
                 <button
                   type="button"
                   className="ot-primary"
@@ -963,13 +1061,20 @@ function WorkView({
                       op: "deliver",
                       ...ref,
                       recipient,
+                      format,
                       digest: preview.digest,
                       token: preview.token,
                       approved: true,
                     })
                   }
                 >
-                  {pt ? "Aprovar e entregar no Orbit" : "Approve and deliver in Orbit"}
+                  {recipient === userId
+                    ? pt
+                      ? "Aprovar e salvar na minha caixa"
+                      : "Approve and save to my inbox"
+                    : pt
+                      ? "Aprovar e entregar no Orbit"
+                      : "Approve and deliver in Orbit"}
                 </button>
               ) : (
                 <small>{pt ? "Entrega desativada neste ambiente." : "Delivery is disabled in this environment."}</small>
@@ -981,7 +1086,8 @@ function WorkView({
       {w.receipts.map((r) => (
         <article className="ot-panel" key={r.id}>
           <strong>
-            {pt ? "Entregue no Orbit" : "Delivered in Orbit"} · #{r.revision} {r.to && ` · ${who(r.to)}`}
+            {pt ? "Entregue no Orbit" : "Delivered in Orbit"} · #{r.revision} {r.format === "pptx" && "PPTX"}{" "}
+            {r.to && ` · ${who(r.to)}`}
           </strong>
           <p>
             {new Date(r.at).toLocaleString(locale)} · {r.id}

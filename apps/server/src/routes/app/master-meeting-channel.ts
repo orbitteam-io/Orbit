@@ -1,9 +1,18 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, type Database, eq, schema } from "@cyryx-orbit/db";
-import { canTalkTo, ForbiddenError, getAgent, requireChangePermission, sha256, speakerOf } from "@cyryx-orbit/engine";
+import { and, type Database, eq, inArray, isNull, schema } from "@cyryx-orbit/db";
+import {
+  ACCESS_COLUMNS,
+  canTalkTo,
+  ForbiddenError,
+  requireChangePermission,
+  sha256,
+  speakerOf,
+} from "@cyryx-orbit/engine";
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import type { AppDeps } from "./context";
+import { pilotWorkspace } from "./master-flags";
+import { captureText, type PrivateContent, removePrivate } from "./master-meeting-review";
 
 export async function memberSince(tx: Database, orgId: string, userId: string) {
   const m = schema.organizationMembers;
@@ -33,12 +42,12 @@ const installation = z
     secret: z.string().min(32).max(200),
     conversations: z.array(id).max(100),
     bindings: z
-      .array(z.object({ actor: id, userId: id }).strict())
+      .array(z.object({ actor: id, userId: id, privateReview: z.boolean().optional() }).strict())
       .min(1)
       .max(500),
   })
   .strict();
-type Installation = z.infer<typeof installation>;
+export type Installation = z.infer<typeof installation>;
 
 // Installed by an operator, never by an untrusted callback. Ambiguous routing is a failed installation.
 export function channelInstallations(value?: string): Installation[] {
@@ -77,6 +86,7 @@ const slack = z.object({
       .string()
       .regex(/^\d{10}\.\d{1,6}$/)
       .optional(),
+    text: z.unknown().optional(),
     bot_id: z.unknown().optional(),
     subtype: id.optional(),
     files: z.array(z.unknown()).optional(),
@@ -87,6 +97,8 @@ const teams = z.object({
   id,
   channelId: z.literal("msteams"),
   action: id.optional(),
+  text: z.unknown().optional(),
+  textFormat: z.string().optional(),
   timestamp: z.iso.datetime({ offset: true }),
   replyToId: id.optional(),
   recipient: z.object({ id }),
@@ -112,6 +124,7 @@ type Incoming =
       at: string;
       direct: boolean;
       attachments: boolean;
+      text?: string;
     };
 
 // Slack signs the original body (https://docs.slack.dev/authentication/verifying-requests-from-slack/).
@@ -170,6 +183,9 @@ export function verifyChannel(i: Installation, raw: string, headers: Headers, no
       at: new Date(Math.floor(Number(e.ts) * 1000)).toISOString(),
       direct,
       attachments: !!e.files?.length,
+      ...(typeof e.text === "string" && i.bindings.some((b) => b.actor === e.user && b.privateReview)
+        ? { text: e.text }
+        : {}),
     };
   }
   const parsed = teams.safeParse(value);
@@ -199,6 +215,11 @@ export function verifyChannel(i: Installation, raw: string, headers: Headers, no
     at: new Date(e.timestamp).toISOString(),
     direct,
     attachments: !!e.attachments?.length,
+    ...(typeof e.text === "string" &&
+    (!e.textFormat || e.textFormat === "plain") &&
+    i.bindings.some((b) => b.actor === e.from.id && b.privateReview)
+      ? { text: e.text }
+      : {}),
   };
 }
 
@@ -217,18 +238,21 @@ export type Receipt = {
   at: string;
   direct: boolean;
   attachments: boolean;
+  review?: PrivateContent;
 };
 
-// Only routing metadata enters the inbox. Consent to chat never grants Graph, attachment or tool access.
+// Metadata by default. Text requires both the installation policy and the linked person's current consent.
+// No Graph, attachment or tool access follows from a channel event.
 export function meetingChannelRoutes(deps: AppDeps) {
   const app = new OpenAPIHono();
   app.use("/*", bodyLimit({ maxSize: 128 * 1024 }));
   app.post("/:installation", async (c) => {
     c.header("Cache-Control", "no-store");
+    if (deps.config.ORBIT_LOCAL_PROFILE === "private") return c.body(null, 404);
     const i = channelInstallations(deps.config.ORBIT_CHANNEL_INSTALLATIONS).find(
       (x) => x.id === c.req.param("installation"),
     );
-    if (!i) return c.body(null, 404);
+    if (!i || !pilotWorkspace(deps.config, i.orgId)) return c.body(null, 404);
     const event = verifyChannel(i, await c.req.text(), c.req.raw.headers);
     if (!event) return c.body(null, 403);
     if (event.kind === "challenge") return c.text(event.challenge);
@@ -253,16 +277,22 @@ export function meetingChannelRoutes(deps: AppDeps) {
       const [row] = await tx.select().from(records).where(scope).for("update");
       if (!row || !(row.data as { active?: boolean })?.active) return;
       if (event.kind === "revoked") {
+        await removePrivate(tx, orgId, installation);
         await tx
           .update(records)
           .set({ data: { kind: "installation", active: false }, updatedAt: new Date(), version: row.version + 1 })
           .where(scope);
         return;
       }
-      await memberSince(tx, orgId, userId);
+      const since = await memberSince(tx, orgId, userId);
       const membership = await requireChangePermission(tx, userId, orgId, "read");
-      const agent = await getAgent(tx, orgId, agentId);
-      if (!agent || agent.builtin || agent.archivedAt || !canTalkTo(agent, userId, speakerOf(membership))) return;
+      const a = schema.agents;
+      const [agent] = await tx
+        .select(ACCESS_COLUMNS)
+        .from(a)
+        .where(and(eq(a.orgId, orgId), eq(a.id, agentId), isNull(a.deletedAt), isNull(a.archivedAt), isNull(a.builtin)))
+        .for("share");
+      if (!agent || !canTalkTo(agent, userId, speakerOf(membership))) return;
       const receipt: Receipt = {
         kind: "receipt",
         installation,
@@ -275,7 +305,27 @@ export function meetingChannelRoutes(deps: AppDeps) {
         direct: event.direct,
         attachments: event.attachments,
       };
-      const key = `receipt.${sha256(JSON.stringify([installation, event.event]))}`;
+      // A Teams activity ID is scoped to its conversation. Check old metadata keys before
+      // accepting a retry. The installation lock serializes this check and the insert.
+      const legacy = "receipt." + sha256(JSON.stringify([installation, event.event]));
+      const key =
+        i.provider === "teams"
+          ? "receipt." + sha256(JSON.stringify([installation, event.conversation, event.event]))
+          : legacy;
+      const prior = await tx
+        .select({ key: records.key, data: records.data })
+        .from(records)
+        .where(
+          and(
+            eq(records.orgId, orgId),
+            eq(records.area, area),
+            inArray(records.key, key === legacy ? [key] : [legacy, key]),
+          ),
+        );
+      if (prior.some((r) => r.key === key || (r.data as Receipt).conversation === event.conversation)) return;
+      if (binding.privateReview && event.text) {
+        receipt.review = await captureText(tx, deps, i, userId, since, key, receipt, event.text);
+      }
       await tx.insert(records).values({ orgId, area, key, ownerId: userId, data: receipt }).onConflictDoNothing();
     });
     return c.body(null, 204);

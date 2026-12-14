@@ -145,14 +145,32 @@ export async function modelInfoFor(db: Executor, model: string, orgId?: string):
   return modelInfo(model);
 }
 
-/**
- * Every model for the pickers: the catalog's, then OpenRouter's (its list read first only while it is in use), then
- * the endpoint models of `orgIds` (ADR 0146).
- */
-export async function pickerModels(db: Executor, orgIds: readonly string[] = []): Promise<[string, ModelInfo][]> {
-  if (await openRouterInUse(db)) await ensureOpenRouterModels();
-  for (const orgId of orgIds) await loadEndpointModels(db, orgId);
-  return [...listedModels(), ...orgIds.flatMap((orgId) => customModelsOf(orgId))];
+export function requirePickerProvider(allowed: readonly string[] | undefined, provider: string) {
+  if (allowed && !allowed.includes(provider))
+    throw new ValidationError("Model provider is blocked by operator policy", "provider.blocked");
+}
+
+/** The operator's gateway policy for explicit picks. Clear, automatic and unknown choices retain normal validation. */
+export function requirePickerModel(allowed: readonly string[] | undefined, model: string | null | undefined) {
+  if (!allowed || !model || isAutoModel(model)) return;
+  const provider = modelProvider(model);
+  if (provider) requirePickerProvider(allowed, provider);
+}
+
+/** Check the provider before loading its models, then also filter any previously cached list. */
+export async function pickerModels(
+  db: Executor,
+  orgIds: readonly string[] = [],
+  allowed?: readonly string[],
+): Promise<[string, ModelInfo][]> {
+  const permits = (provider: string) => allowed === undefined || allowed.includes(provider);
+  if (permits("openrouter") && (await openRouterInUse(db))) await ensureOpenRouterModels();
+  const models = listedModels().filter(([, model]) => permits(model.provider));
+  if (permits("custom")) {
+    for (const orgId of orgIds) await loadEndpointModels(db, orgId);
+    for (const orgId of orgIds) models.push(...customModelsOf(orgId));
+  }
+  return models;
 }
 
 /**
@@ -215,7 +233,14 @@ export async function createCredential(
    * Outbound HTTP for the provider's key check (tests: a fake); `net`: how endpoints may be reached; `keyWrappers`:
    * every wrapper saved keys may be sealed with, to find this key among them (default: `keyWrapper` alone).
    */
-  opts: { fetch?: typeof fetch; net?: EndpointNet; verify?: KeyVerifier; keyWrappers?: KeyWrapper[] } = {},
+  opts: {
+    fetch?: typeof fetch;
+    net?: EndpointNet;
+    verify?: KeyVerifier;
+    keyWrappers?: KeyWrapper[];
+    /** Controls the picker's optional catalog prefetch only. */
+    allowedProviders?: readonly string[];
+  } = {},
 ): Promise<CredentialSummary> {
   await requirePermission(db, actorId, orgId, "manage_credentials");
   await assertKeysOpen(db, orgId);
@@ -279,7 +304,7 @@ export async function createCredential(
   if (input.provider === "openrouter") {
     caches.credentials.delete(OPENROUTER_IN_USE);
     // Its models, ready for the pickers.
-    void ensureOpenRouterModels();
+    if (!opts.allowedProviders || opts.allowedProviders.includes("openrouter")) void ensureOpenRouterModels();
   }
   await passed?.record(row.id);
   return {

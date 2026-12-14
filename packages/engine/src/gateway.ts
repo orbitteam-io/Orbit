@@ -52,6 +52,7 @@ import {
 } from "@cyryx-orbit/providers";
 import { type Agent, getAgent } from "./agents";
 import { agentOwnerIds } from "./audience";
+import { recordAudit } from "./audit";
 import { caches } from "./cache";
 import { decryptCredential, usableCredentialRow } from "./credentials";
 import { loadEndpointModels } from "./endpoints";
@@ -78,6 +79,7 @@ const {
 
 export interface ModelGatewayDeps {
   taskLimitNanoUsd?: number;
+  allowedProviders?: readonly string[];
   db: Database;
   /** Current wrapper first, then legacy ones (rotation). */
   keyWrappers: KeyWrapper[];
@@ -351,6 +353,21 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     return result;
   };
 
+  // Snapshot the operator policy at boot. Check it before reading a key, counting tokens,
+  // discovering limits or dispatching data. The audit event contains no request content.
+  const policy = deps.allowedProviders === undefined ? null : new Set(deps.allowedProviders);
+  const permitted = (id: string) => policy === null || policy.has(id);
+  async function checkProvider(orgId: string, provider: string) {
+    if (permitted(provider)) return;
+    await recordAudit(db, {
+      orgId,
+      actor: { type: "system", id: null },
+      action: "gateway.provider_denied",
+      target: { type: "model_provider", id: null },
+      outcome: "refused",
+    });
+    throw new ValidationError("Model provider is blocked by operator policy", "provider.blocked");
+  }
   const providerFor = (provider: string) => {
     const p = deps.providers[provider];
     if (!p) throw new MissingCredentialError(`No provider registered for ${provider}`);
@@ -1002,7 +1019,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
      */
     async hasModelCredential(agent: Pick<Agent, "orgId" | "model" | "credentialId">): Promise<boolean> {
       const provider = modelProvider(agent.model);
-      if (!provider || !deps.providers[provider]) return false;
+      if (!provider || !permitted(provider) || !deps.providers[provider]) return false;
       const usable = async (id: string) => (await usableCredentialRow(db, agent.orgId, id))?.provider === provider;
       try {
         const own = pinnedKey(agent.model) ?? agent.credentialId;
@@ -1030,6 +1047,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       const agent = await withEffectiveBudget(db, row);
       const providerId = modelProvider(agent.model);
       if (!providerId) throw new ValidationError(`Model ${agent.model} is not in the catalog`);
+      await checkProvider(call.orgId, providerId);
       const provider = providerFor(providerId);
       const key = await agentKey(agent, providerId);
       const info = await infoFor(agent.orgId, agent.model);
@@ -1164,6 +1182,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       const model = call.request.model;
       const info = imageModelInfo(model);
       if (!info) throw new ValidationError(`Image model ${model} is not in the catalog`, "images.model_unavailable");
+      await checkProvider(call.orgId, info.provider);
       let endpointPrices: { input: number; output: number } | undefined;
       if (info.provider === "custom") {
         await loadEndpointModels(db, call.orgId);
@@ -1305,11 +1324,11 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       const out: string[] = [];
       for (const id of IMAGE_MODEL_IDS) {
         const provider = IMAGE_CATALOG[id]?.provider;
-        if (!provider || !deps.providers[provider]?.generateImage) continue;
+        if (!provider || !permitted(provider) || !deps.providers[provider]?.generateImage) continue;
         if (!providers.has(provider)) providers.set(provider, await providerHasKey(orgId, provider));
         if (providers.get(provider)) out.push(id);
       }
-      if (deps.providers.custom?.generateImage) {
+      if (permitted("custom") && deps.providers.custom?.generateImage) {
         await loadEndpointModels(db, orgId).catch(() => undefined);
         for (const [id] of customModelsOf(orgId)) {
           const parsed = parseCustomModel(id);
@@ -1362,7 +1381,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
     },
 
     /** Whether embeddings are available (else search falls back to full-text only). */
-    hasEmbeddings: () => deps.embeddings !== undefined,
+    hasEmbeddings: () => deps.embeddings !== undefined && permitted("embedding:" + deps.embeddings.provider.id),
 
     /**
      * Embeds texts for the organization's search index (kind `embedding`, no agent), within a timeout: a query's is
@@ -1379,7 +1398,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       kinds?: readonly SearchKind[];
     }) {
       const embeddings = deps.embeddings;
-      if (!embeddings || call.texts.length === 0) return null;
+      if (!embeddings || !permitted("embedding:" + embeddings.provider.id) || call.texts.length === 0) return null;
       const embedded = embeddings.kinds;
       const wanted = call.kinds?.length ? call.kinds : embedded;
       if (embedded && !wanted?.some((k) => embedded.includes(k))) return null;
@@ -1451,7 +1470,8 @@ export function createModelGateway(deps: ModelGatewayDeps) {
      */
     async verifyKey(input: KeyToVerify): Promise<KeyCheck> {
       const provider = deps.providers[input.provider];
-      if (!provider || (await standingRefusal(db, input.orgId))) return { state: "unchecked" };
+      if (!provider || !permitted(input.provider) || (await standingRefusal(db, input.orgId)))
+        return { state: "unchecked" };
       if (input.provider === "openrouter") await ensureOpenRouterModels().catch(() => {});
       const request = keyCheckRequest(input.provider, AbortSignal.timeout(KEY_CHECK_TIMEOUT_MS));
       if (!request) return { state: "unchecked" };
@@ -1488,6 +1508,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       const { provider, apiKey, workspaceId, options } = credential;
       // A workspace endpoint has no cheap catalog model to test its key with (`keyCheckRequest`): what its own models'
       // last tests said of it is the answer (`endpointKeyCheck`), so a saved endpoint key isn't reported as unchecked.
+      if (!permitted(provider)) return { provider, result: { state: "unchecked" } as KeyCheck };
       if (provider === "custom") {
         const checked = endpointKeyCheck((options?.endpoint?.models ?? []).map((m) => m.check)) === "ok";
         // No call is made here, so there is no usage to record.
@@ -1508,6 +1529,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
       await assertCanWork(db, call.orgId);
       const providerId = modelProvider(call.model);
       if (!providerId) throw new ValidationError(`Model ${call.model} is not in the catalog`);
+      await checkProvider(call.orgId, providerId);
       const provider = providerFor(providerId);
       const key = await orgKey(call.orgId, providerId, call.model);
       const info = await infoFor(call.orgId, call.model);

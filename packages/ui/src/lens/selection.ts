@@ -1,4 +1,11 @@
-export type Observation = { kind: "text" | "crop"; data: string };
+export type LensSource = "wiki" | "message" | "event";
+export type LensRecord = {
+  title: string;
+  version: string;
+  excerpt: string;
+  ref: { source: LensSource; id: string; offset: number; occurrence: string; until: number; proof: string };
+};
+export type Observation = { kind: "text" | "crop"; data: string } | { kind: "record"; record: LensRecord };
 type Point = { x: number; y: number };
 export type Rect = Point & { w: number; h: number };
 
@@ -25,7 +32,11 @@ export function selectionFits(items: Observation[]) {
   return (
     items.length > 0 &&
     items.length <= 6 &&
-    items.every((i) => i.data.trim() && (i.kind === "crop" || i.data.length <= 8000)) &&
+    items.every((i) =>
+      i.kind === "record"
+        ? !!i.record.ref.proof && i.record.ref.until > Date.now()
+        : i.data.trim() && (i.kind === "crop" || i.data.length <= 8000),
+    ) &&
     items.reduce((sum, item) => sum + (item.kind === "crop" ? item.data.length : 0), 0) <= 4_000_000
   );
 }

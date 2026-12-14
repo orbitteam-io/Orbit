@@ -3,8 +3,10 @@ import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 
 setupDom();
 
+import { type DiningSearch, type DiningVenue, dinnerFromText } from "@cyryx-orbit/client/lib/dining";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { Dining } from "@/features/master/Dining";
+import { DiningInventory } from "@/features/master/DiningInventory";
 
 test("Lens handoff stays local, only approved fields reach availability, and a lost response is never submitted twice", async () => {
   const old = globalThis.fetch;
@@ -235,3 +237,71 @@ test("dining follow-up requires the team flag, deliberate Orbi choice, write per
     cleanup();
   }
 }, 20000);
+
+test("dining map, keyboard list and distance filter preserve the same authorized branch and slot", async () => {
+  const params = dinnerFromText("");
+  const venues: DiningVenue[] = ["Harbor", "Heights", "Demo"].map((branch, i) => ({
+    id: branch,
+    name: "Luna",
+    branch,
+    address: "Fictional Lane " + i,
+    cuisine: "Italian",
+    price: 2,
+    miles: 0.25 + i * 0.75,
+    rating: 4.5,
+    reviews: 10,
+    coords: [20 + i * 20, 20],
+    accessible: true,
+    patio: false,
+    open: true,
+    status: "available",
+    slots: [
+      {
+        id: branch + "-a",
+        at: Date.now() + 86400_000,
+        time: "19:00",
+        conditions: i === 0 ? "enquiry" : "standard",
+        busy: null,
+      },
+    ],
+  }));
+  const search: DiningSearch = {
+    id: "search",
+    provider: "orbit-simulator",
+    checkedAt: Date.now(),
+    expiresAt: Date.now() + 60000,
+    zone: "America/Los_Angeles",
+    query: params,
+    venues,
+  };
+  const clicks: string[] = [];
+  const ui = render(
+    <DiningInventory search={search} pt={false} reservable expired={false} select={(id) => clicks.push(id)} />,
+  );
+  try {
+    const click = async (name: string | RegExp) =>
+      act(async () => {
+        fireEvent.click(ui.getByRole("button", { name }));
+      });
+    await click("Show map");
+    await click("Luna · Heights");
+    expect(ui.getByRole("button", { name: "Luna · Heights" }).getAttribute("aria-pressed")).toBe("true");
+    await click("Show list");
+    expect(ui.getAllByRole("article").map((el) => el.getAttribute("aria-label"))).toEqual([
+      "Luna · Harbor",
+      "Luna · Heights",
+      "Luna · Demo",
+    ]);
+    expect(ui.getByRole("article", { name: "Luna · Heights" }).getAttribute("data-chosen")).toBe("true");
+    fireEvent.click(ui.getByLabelText("Within 1 mile"));
+    fireEvent.click(ui.getByLabelText("With a standard slot"));
+    expect(ui.getAllByRole("article")).toHaveLength(1);
+    expect(ui.queryByRole("button", { name: "Luna · Demo" })).toBeNull();
+    expect(ui.queryByRole("button", { name: "Luna · Harbor" })).toBeNull();
+    expect(clicks).toHaveLength(0);
+    await click(/Luna Heights 19:00/);
+    expect(clicks).toEqual(["Heights-a"]);
+  } finally {
+    cleanup();
+  }
+});

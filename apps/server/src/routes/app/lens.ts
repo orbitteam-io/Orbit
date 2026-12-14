@@ -1,10 +1,29 @@
-import { askLens, lensOptions, MisconfiguredError } from "@cyryx-orbit/engine";
+import { askLens, deriveSecret, lensOptions, lookupLens, MisconfiguredError } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
 const path = "/organizations/{orgId}/lens";
 const tags = ["Lens"];
+const Source = z.enum(["wiki", "message", "event"]);
+const Reference = z.strictObject({
+  source: Source,
+  id: z.uuid(),
+  occurrence: z.string().max(40),
+  offset: z.number().int().min(0).max(8000000),
+  until: z.number().int().positive(),
+  proof: z.string().regex(/^[a-f0-9]{64}$/),
+});
+const Lookup = z.strictObject({
+  mode: z.literal("lookup"),
+  target: z.string().regex(/^[a-f0-9]{64}$/),
+  source: Source,
+  query: z.string().trim().min(2).max(120),
+});
+const Results = z.object({
+  results: z.array(z.object({ title: z.string(), excerpt: z.string(), version: z.string(), ref: Reference })),
+});
+const Answer = z.object({ answer: z.string(), model: z.string(), costNanoUsd: z.number() });
 const Input = z.strictObject({
   target: z.string().regex(/^[a-f0-9]{64}$/),
   question: z.string().trim().min(1).max(2000),
@@ -12,6 +31,7 @@ const Input = z.strictObject({
   items: z
     .array(
       z.discriminatedUnion("kind", [
+        z.strictObject({ kind: z.literal("record"), ref: Reference }),
         z.strictObject({ kind: z.literal("text"), data: z.string().min(1).max(8000) }),
         z.strictObject({ kind: z.literal("crop"), data: z.string().min(1).max(4_000_000) }),
       ]),
@@ -22,6 +42,7 @@ const Input = z.strictObject({
 
 export function lensRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
+  const allowedProviders = deps.config.ORBIT_MODEL_PROVIDERS;
   app.use("/organizations/:orgId/lens", requireSession(deps.auth));
   // No provider fallback when the local profile prohibits egress.
   app.use("/organizations/:orgId/lens", async (c, next) => {
@@ -54,7 +75,10 @@ export function lensRoutes(deps: AppDeps) {
     async (c) => {
       const user = c.get("user");
       c.header("Cache-Control", "no-store");
-      return c.json({ ...(await lensOptions(deps.db, user.id, c.req.valid("param").orgId)), account: user.email }, 200);
+      return c.json(
+        { ...(await lensOptions(deps.db, user.id, c.req.valid("param").orgId, allowedProviders)), account: user.email },
+        200,
+      );
     },
   );
   app.openapi(
@@ -64,9 +88,16 @@ export function lensRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "Review ephemeral observations without running agent tools",
-      request: { params: OrgParams, body: body(Input) },
+      request: { params: OrgParams, body: body(z.union([Lookup, Input])) },
       responses: {
-        200: json(z.object({ answer: z.string(), model: z.string(), costNanoUsd: z.number() })),
+        200: {
+          description:
+            "Search previews or a Lens answer. Request text/event-stream for progressive text, followed by one final result or a failure.",
+          content: {
+            "application/json": { schema: z.union([Results, Answer]) },
+            "text/event-stream": { schema: z.string() },
+          },
+        },
         429: errorResponse("Too many reviews"),
         ...errors,
       },
@@ -74,12 +105,73 @@ export function lensRoutes(deps: AppDeps) {
     async (c) => {
       const userId = c.get("user").id;
       const { orgId } = c.req.valid("param");
-      const gateway = deps.extras?.context?.gateway;
-      if (!gateway) throw new MisconfiguredError("Lens needs a model gateway.", "lens.unavailable");
+      const input = c.req.valid("json");
       if (!(await deps.adapters.rateLimiter.consume("lens:" + userId, { limit: 30, windowMs: 60_000 })).allowed)
         return apiError(c, 429, "rate_limited", "Too many reviews.");
       c.header("Cache-Control", "no-store");
-      return c.json(await askLens(deps.db, gateway, userId, orgId, c.req.valid("json"), c.req.raw.signal), 200);
+      const evidenceKey = deriveSecret(deps.config.ORBIT_SECRET, "lens-evidence");
+      if ("mode" in input)
+        return c.json(await lookupLens(deps.db, userId, orgId, input, evidenceKey, allowedProviders), 200);
+      const gateway = deps.extras?.context?.gateway;
+      if (!gateway) throw new MisconfiguredError("Lens needs a model gateway.", "lens.unavailable");
+      if (c.req.header("accept") !== "text/event-stream") {
+        return c.json(
+          await askLens(deps.db, gateway, userId, orgId, input, c.req.raw.signal, { evidenceKey, allowedProviders }),
+          200,
+        );
+      }
+      const controller = new AbortController();
+      const signal = AbortSignal.any([c.req.raw.signal, controller.signal]);
+      const encoder = new TextEncoder();
+      let output: ReadableStreamDefaultController<Uint8Array>;
+      let cancelled = false;
+      const stream = new ReadableStream<Uint8Array>({
+        start(writer) {
+          output = writer;
+        },
+        cancel() {
+          cancelled = true;
+          controller.abort();
+        },
+      });
+      let sent = 0;
+      const send = (frame: unknown) => {
+        if (!cancelled) output.enqueue(encoder.encode("data: " + JSON.stringify(frame) + "\n\n"));
+      };
+      // Delay headers until the first answer token or final result. Permission and validation errors
+      // still get their ordinary HTTP status. After the first token, an error only discards the draft.
+      let begin!: () => void;
+      const ready = new Promise<void>((resolve) => {
+        begin = resolve;
+      });
+      const dispatch = askLens(deps.db, gateway, userId, orgId, input, signal, {
+        evidenceKey,
+        allowedProviders,
+        onDelta: (text) => {
+          const delta = text.slice(0, 8000 - sent);
+          if (!delta) return;
+          sent += delta.length;
+          send({ delta });
+          begin();
+        },
+      })
+        .then(
+          (result) => {
+            send({ result });
+          },
+          (error: unknown) => {
+            if (!sent) throw error;
+            send({ error: "interrupted" });
+          },
+        )
+        .finally(() => {
+          if (!cancelled) output.close();
+        });
+      await Promise.race([ready, dispatch]);
+      c.header("Content-Type", "text/event-stream; charset=utf-8");
+      c.header("Cache-Control", "private, no-store, no-transform");
+      c.header("X-Accel-Buffering", "no");
+      return c.body(stream, 200);
     },
   );
   return app;

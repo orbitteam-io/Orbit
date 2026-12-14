@@ -21,6 +21,7 @@ export type KeyPurpose =
   | "git-proxy"
   | "invite-links"
   | "orbi-copy-review"
+  | "lens-evidence"
   | "invitations"
   | "invitation-mail"
   | "routine-hooks"

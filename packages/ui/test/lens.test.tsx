@@ -94,7 +94,7 @@ test("No traffic before destination choice or selected content before Send. Remo
   fireEvent.click(p.ui.getByText("Send to Elara"));
   await waitFor(() => expect(p.ui.getByText("answer")).toBeTruthy());
   expect(p.posts[0]).not.toContain("SECRET");
-  expect(JSON.parse(p.posts[0]!).items).toEqual([
+  expect(JSON.parse(p.posts[0] ?? "{}").items).toEqual([
     { kind: "text", data: "second" },
     { kind: "text", data: "first" },
   ]);
@@ -112,4 +112,115 @@ test("Destination drift discards the entire draft before any POST", async () => 
   await waitFor(() => expect(p.ui.getByText("Destination changed. Review again.")).toBeTruthy());
   expect(p.posts).toEqual([]);
   expect(p.ui.queryByLabelText("Text A")).toBeNull();
+});
+
+test("Workspace lookups require an explicit search, separate selection and Send. No source text gets echoed in the request", async () => {
+  const posted: string[] = [];
+  const sample = {
+    title: "Orion",
+    version: "v2",
+    excerpt: "150 units approved",
+    ref: { source: "wiki", id: "record", proof: "proof", until: Date.now() + 120000, occurrence: "", offset: 0 },
+  };
+  let finish: () => void = () => {};
+  const connection = {
+    origin: "https://orbit.example",
+    request: async (_: AbortSignal, body?: string, delta?: (text: string) => void) => {
+      if (!body)
+        return {
+          account: "owner@example.test",
+          org: "Orbit",
+          links: [],
+          agents: ["Elara", "Tycho"].map((name) => ({ name, target: name, model: "fake", provider: "fake" })),
+        };
+      posted.push(body);
+      if (JSON.parse(body).mode === "lookup")
+        return {
+          results: [
+            sample,
+            {
+              ...sample,
+              title: "Other Orion",
+              excerpt: "DO NOT SHARE",
+              ref: { ...sample.ref, id: "other", proof: "another" },
+            },
+          ],
+        };
+      delta?.("Preparing response");
+      await new Promise<void>((resolve) => {
+        finish = resolve;
+      });
+      return { answer: "Verified [A]" };
+    },
+  };
+  const ui = render(<LensPanel locale="en" connection={connection} />);
+  fireEvent.click(ui.getByText("Choose an Orbi"));
+  const open = await ui.findByText("Find a workspace source");
+  fireEvent.click(open);
+  fireEvent.change(ui.getByLabelText("Search term"), { target: { value: "Orion" } });
+  fireEvent.change(ui.getByLabelText("What would you like to check?"), { target: { value: "What changed?" } });
+  expect(posted).toHaveLength(0);
+  fireEvent.click(ui.getByText("Search workspace"));
+  await ui.findByText("150 units approved");
+  expect(posted.map((p) => JSON.parse(p))).toEqual([
+    { mode: "lookup", source: "wiki", target: "Elara", query: "Orion" },
+  ]);
+  expect(ui.getByText("Several records match. Choose the exact excerpt you mean.")).toBeTruthy();
+  const first = ui.getAllByText("Add this excerpt")[0];
+  if (!first) throw new Error();
+  fireEvent.click(first);
+  expect(ui.queryByText("DO NOT SHARE")).toBeNull();
+  expect(posted).toHaveLength(1);
+  fireEvent.click(ui.getByText("Send to Elara"));
+  await ui.findByText("Preparing response");
+  expect(posted).toHaveLength(2);
+  expect(JSON.parse(posted[1] ?? "{}").items).toEqual([{ kind: "record", ref: sample.ref }]);
+  expect(posted[1]).not.toContain("150 units approved");
+  finish();
+  await ui.findByText("Verified [A]");
+  expect(ui.getByText("[A] Orion")).toBeTruthy();
+  fireEvent.change(ui.getByLabelText("Orbi"), { target: { value: "Tycho" } });
+  expect(ui.queryByText("150 units approved")).toBeNull();
+  expect(ui.queryByText("Verified [A]")).toBeNull();
+  expect(ui.queryByText("Workspace evidence sent")).toBeNull();
+});
+
+test("Stop aborts the live preview and late data never becomes history", async () => {
+  let signal: AbortSignal | undefined;
+  let finish: () => void = () => {};
+  const ui = render(
+    <LensPanel
+      locale="en"
+      connection={{
+        origin: "https://orbit.example",
+        request: async (s, body, delta) => {
+          if (!body)
+            return {
+              org: "Demo",
+              links: [],
+              account: "a@b.example",
+              agents: [{ target: "current", name: "Elara", provider: "fake", model: "fake" }],
+            };
+          signal = s;
+          delta?.("Draft 1");
+          await new Promise<void>((resolve) => {
+            finish = resolve;
+          });
+          delta?.("Late");
+          return { answer: "Do not keep" };
+        },
+      }}
+    />,
+  );
+  fireEvent.click(ui.getByText("+ Text"));
+  fireEvent.change(ui.getByLabelText("Text A"), { target: { value: "Sample" } });
+  fireEvent.change(ui.getByLabelText("What would you like to check?"), { target: { value: "Read?" } });
+  fireEvent.click(ui.getByText("Choose an Orbi"));
+  fireEvent.click(await ui.findByText("Send to Elara"));
+  await ui.findByText("Draft 1");
+  fireEvent.click(ui.getByText("Stop"));
+  expect(signal?.aborted).toBe(true);
+  finish();
+  await new Promise((resolve) => setTimeout(resolve, 10));
+  for (const text of ["Draft 1", "Late", "Do not keep", "Edit as draft"]) expect(ui.queryByText(text)).toBeNull();
 });

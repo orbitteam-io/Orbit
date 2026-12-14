@@ -20,10 +20,17 @@ function conditions(pt: boolean): Record<Conditions, string> {
 }
 
 export function DiningInventory({ search, pt, branch, reservable, expired, select }: Props) {
-  const venues = search.venues.filter((v) => !branch || v.id === branch);
-  const [active, setActive] = useState(venues[0]?.id);
   const [expanded, setExpanded] = useState<string[]>([]);
   const [map, setMap] = useState(false);
+  const [listView, setListView] = useState(false);
+  const [nearOnly, setNearOnly] = useState(false);
+  const [openOnly, setOpenOnly] = useState(false);
+  const matches = search.venues.filter((v) => !branch || v.id === branch);
+  const venues = matches.filter(
+    (v) => (!nearOnly || v.miles <= 1) && (!openOnly || v.slots.some((slot) => slot.conditions === "standard")),
+  );
+  const [chosen, setActive] = useState<string>();
+  const active = venues.find((v) => v.id === chosen)?.id ?? venues[0]?.id;
   const list = useRef<HTMLDivElement>(null);
   const prefix = useId();
   const t = (en: string, br: string) => (pt ? br : en);
@@ -46,9 +53,10 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
     setActive(id);
     const card = document.getElementById(prefix + id);
     card?.focus({ preventScroll: true });
-    if (list.current && card) list.current.scrollLeft = card.offsetLeft - 4;
+    if (listView) card?.scrollIntoView?.({ block: "nearest" });
+    else if (list.current && card) list.current.scrollLeft = card.offsetLeft - 4;
   }
-  if (!venues.length)
+  if (!matches.length)
     return (
       <p className="od-explain" role="status">
         {search.query.city === "unsupported"
@@ -78,6 +86,9 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
             {new Date(search.checkedAt).toLocaleTimeString(pt ? "pt-BR" : "en-US", { timeZone: search.zone })}
           </p>
         </div>
+        <button type="button" aria-pressed={listView} onClick={() => setListView((v) => !v)}>
+          {listView ? t("Show cards", "Ver cartões") : t("Show list", "Ver lista")}
+        </button>
         <button type="button" aria-pressed={map} onClick={() => setMap(!map)}>
           {map ? t("Hide map", "Ocultar mapa") : t("Show map", "Ver mapa")}
         </button>
@@ -91,14 +102,29 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
         </button>
         <button
           type="button"
-          disabled={index === venues.length - 1}
+          disabled={!venues.length || index === venues.length - 1}
           aria-label={t("Next restaurant", "Próximo restaurante")}
           onClick={() => go(venues[index + 1]?.id)}
         >
           →
         </button>
       </div>
-      {map && (
+      <div className="od-row">
+        <label>
+          <input type="checkbox" checked={nearOnly} onChange={(e) => setNearOnly(e.target.checked)} />
+          {t("Within 1 mile", "Até 1 milha")}
+        </label>
+        <label>
+          <input type="checkbox" checked={openOnly} onChange={(e) => setOpenOnly(e.target.checked)} />
+          {t("With a standard slot", "Com horário sem exigências")}
+        </label>
+        <span role="status">
+          {venues.length
+            ? venues.length + t(" venues", " locais")
+            : t("No matches. Clear a filter.", "Nenhum resultado. Desmarque um filtro.")}
+        </span>
+      </div>
+      {map && venues.length > 0 && (
         <div className="od-map">
           <span>{t("Illustrative positions · no route data", "Posições ilustrativas · sem dados de rota")}</span>
           {venues.map((venue, i) => (
@@ -125,9 +151,10 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
         </p>
       )}
       <div
-        className="od-carousel"
+        className={listView ? "od-list" : "od-carousel"}
         ref={list}
         onScroll={(event) => {
+          if (listView) return;
           const node = event.currentTarget;
           const first = node.firstElementChild;
           if (!first || node.scrollWidth <= node.clientWidth) return;
@@ -150,6 +177,7 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
               tabIndex={-1}
               id={prefix + venue.id}
               data-chosen={active === venue.id}
+              aria-label={venue.name + " · " + venue.branch}
               className="od-card"
               onFocus={() => setActive(venue.id)}
             >

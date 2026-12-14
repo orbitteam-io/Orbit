@@ -1,11 +1,12 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { Crop, discardCanvas } from "./Crop";
 import { csvRange, csvRows } from "./csv";
-import { moveItem, type Observation, selectionFits } from "./selection";
+import { Lookup } from "./Lookup";
+import { type LensRecord, type LensSource, moveItem, type Observation, selectionFits } from "./selection";
 
 export interface LensConnection {
   origin: string;
-  request: (signal: AbortSignal, body?: string) => Promise<unknown>;
+  request: (signal: AbortSignal, body?: string, delta?: (text: string) => void) => Promise<unknown>;
   capture?: () => Promise<HTMLCanvasElement>;
   chrome?: (links: string[]) => Promise<string>;
 }
@@ -31,7 +32,9 @@ async function openImage(file: File) {
     const canvas = document.createElement("canvas");
     canvas.width = bitmap.width;
     canvas.height = bitmap.height;
-    canvas.getContext("2d")!.drawImage(bitmap, 0, 0);
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error();
+    context.drawImage(bitmap, 0, 0);
     return canvas;
   } finally {
     bitmap.close();
@@ -43,6 +46,7 @@ const letter = (i: number) => String.fromCharCode(65 + i);
  * conversation. Editing content drops previous answers so no redacted text can
  * reach the next call indirectly. No storage, object URLs or autosave. */
 export function LensPanel({ connection, locale, onClose, onDining, children }: Props) {
+  const { capture, chrome } = connection;
   const pt = locale.startsWith("pt");
   const t = (en: string, br: string) => (pt ? br : en);
   const [items, setItems] = useState<(Observation & { id: number })[]>([]);
@@ -53,6 +57,9 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
   const [options, setOptions] = useState<Destination>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
+  const [partial, setPartial] = useState("");
+  const [sourceSession, setSourceSession] = useState(0);
+  const records = items.flatMap((i) => (i.kind === "record" ? [i.record] : []));
   const [draft, setDraft] = useState<string>();
   const [crop, setCrop] = useState<HTMLCanvasElement>();
   const [table, setTable] = useState<string[][]>();
@@ -83,6 +90,7 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
     stop();
     until.current = 0;
     setOptions(undefined);
+    setPartial("");
     setItems([]);
     setHistory([]);
     setTarget("");
@@ -158,6 +166,7 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
       if (active.current === controller) {
         active.current = undefined;
         setBusy(false);
+        setPartial("");
       }
     }
   }
@@ -187,32 +196,70 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
       },
     );
   }
+  function dropRecords() {
+    setItems((old) => old.filter((x) => x.kind !== "record"));
+    setHistory([]);
+    setDraft(undefined);
+    setSourceSession((n) => n + 1);
+  }
+  function lookup(kind: LensSource, query: string, show: (rows: LensRecord[]) => void) {
+    if (!agent) return;
+    void run(
+      async (signal) => {
+        try {
+          const found = (await connection.request(
+            signal,
+            JSON.stringify({ mode: "lookup", target: agent.target, source: kind, query }),
+          )) as { results: LensRecord[] };
+          if (!Array.isArray(found.results)) throw new Error();
+          return found.results;
+        } catch (e) {
+          if (!signal.aborted) dropRecords();
+          throw e;
+        }
+      },
+      show,
+      t(
+        "Source unavailable. Check your access and the Orbi's permissions.",
+        "Fonte indisponível. Verifique seu acesso e as permissões do Orbi.",
+      ),
+    );
+  }
   function ask() {
     if (!valid() || !agent || !selectionFits(items) || !question.trim() || crop) return;
     const body = JSON.stringify({
       target: agent.target,
       question,
-      items: items.map(({ kind, data }) => ({ kind, data })),
+      items: items.map((item) =>
+        item.kind === "record" ? { kind: item.kind, ref: item.record.ref } : { kind: item.kind, data: item.data },
+      ),
       history: history.map(({ question, answer }) => ({ question, answer })),
     });
     void run(
       async (signal) => {
         // Revalidate without observations first. No retry if identity, account or model changed.
-        const fresh = (await connection.request(signal)) as Destination;
-        if (
-          !valid() ||
-          signal.aborted ||
-          fresh.account !== options?.account ||
-          fresh.org !== options?.org ||
-          !fresh.agents.some((a) => a.target === agent.target)
-        ) {
-          if (!signal.aborted) {
-            reset();
-            setProblem(t("Destination changed. Review again.", "O destino mudou. Confira novamente."));
+        try {
+          const fresh = (await connection.request(signal)) as Destination;
+          if (
+            !valid() ||
+            signal.aborted ||
+            fresh.account !== options?.account ||
+            fresh.org !== options?.org ||
+            !fresh.agents.some((a) => a.target === agent.target)
+          ) {
+            if (!signal.aborted) {
+              reset();
+              setProblem(t("Destination changed. Review again.", "O destino mudou. Confira novamente."));
+            }
+            return;
           }
-          return;
+          return (await connection.request(signal, body, (text) => {
+            if (!signal.aborted && valid()) setPartial((old) => (old + text).slice(0, 8000));
+          })) as { answer: string };
+        } catch (e) {
+          if (!signal.aborted && records.length) dropRecords();
+          throw e;
         }
-        return (await connection.request(signal, body)) as { answer: string };
       },
       (value) => {
         if (!value?.answer) throw new Error();
@@ -220,6 +267,12 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
         setQuestion("");
         setDraft(undefined);
       },
+      records.length
+        ? t(
+            "Source review stopped. Recheck access and select the current excerpts again. A submitted model request may incur charges.",
+            "Revisão interrompida. Confira o acesso e escolha os trechos atuais novamente. Uma chamada de IA enviada pode gerar custos.",
+          )
+        : generic,
     );
   }
   const clip = t("Text", "Texto");
@@ -310,8 +363,8 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
             )}
           </p>
           <div className="ol-row">
-            {connection.capture && (
-              <button type="button" disabled={items.length >= 6} onClick={() => image(connection.capture!)}>
+            {capture && (
+              <button type="button" disabled={items.length >= 6} onClick={() => image(capture)}>
                 {t("Screen region", "Região da tela")}
               </button>
             )}
@@ -359,13 +412,13 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
                 }}
               />
             </label>
-            {connection.chrome && options?.links.length ? (
+            {chrome && options?.links.length ? (
               <button
                 type="button"
                 disabled={items.length >= 6}
                 onClick={() =>
                   void run(
-                    () => connection.chrome!(options.links),
+                    () => chrome(options.links),
                     (data) => change([...items, { kind: "text", data }]),
                     t(
                       "In the Orbit extension, release a selection to this workspace first.",
@@ -382,7 +435,15 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
             <div className="ol-item" key={item.id}>
               <div className="ol-row">
                 <strong>{letter(i)}</strong>
-                <small>{item.kind === "text" ? clip : t("Screen crop", "Recorte")}</small>
+                <small>
+                  {item.kind === "text"
+                    ? clip
+                    : item.kind === "record"
+                      ? { wiki: "Wiki", message: t("Message", "Mensagem"), event: t("Event", "Evento") }[
+                          item.record.ref.source
+                        ]
+                      : t("Screen crop", "Recorte")}
+                </small>
                 <button
                   className="ol-end"
                   type="button"
@@ -408,7 +469,15 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
                   {t("Remove", "Remover")}
                 </button>
               </div>
-              {item.kind === "crop" ? (
+              {item.kind === "record" ? (
+                <div>
+                  <strong>{item.record.title}</strong>
+                  <small className="ol-version">{item.record.version}</small>
+                  <p className="ol-excerpt" dir="auto">
+                    {item.record.excerpt}
+                  </p>
+                </div>
+              ) : item.kind === "crop" ? (
                 <img
                   alt={t("Final preview ", "Prévia final ") + letter(i)}
                   src={"data:image/png;base64," + item.data}
@@ -438,7 +507,7 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
             <button
               type="button"
               onClick={() => {
-                if (valid()) onDining(items[0]!.data);
+                if (valid() && items[0]?.kind === "text") onDining(items[0].data);
               }}
             >
               {t("Review dining request from A", "Revisar pedido de reserva de A")}
@@ -469,8 +538,7 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
                     aria-label="Orbi"
                     value={target}
                     onChange={(e) => {
-                      setHistory([]);
-                      setDraft(undefined);
+                      dropRecords();
                       setTarget(e.target.value);
                     }}
                   >
@@ -494,12 +562,40 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
               </>
             )}
           </div>
+          {agent && (
+            <Lookup
+              key={agent.target + "-" + sourceSession}
+              pt={pt}
+              full={items.length >= 6}
+              selected={records}
+              search={lookup}
+              choose={(record) => change([...items, { kind: "record", record }])}
+            />
+          )}
           {history.map((h) => (
             <div key={h.id} className="ol-answer">
               <strong>{h.question}</strong>
               <p>{h.answer}</p>
             </div>
           ))}
+          {history.length > 0 && records.length > 0 && (
+            <details className="ol-lookup">
+              <summary>{t("Workspace evidence sent", "Fontes do workspace enviadas")}</summary>
+              {items.map((item, i) =>
+                item.kind !== "record" ? null : (
+                  <div key={item.id}>
+                    <strong>
+                      [{letter(i)}] {item.record.title}
+                    </strong>
+                    <small className="ol-version">{item.record.version}</small>
+                    <p className="ol-excerpt" dir="auto">
+                      {item.record.excerpt}
+                    </p>
+                  </div>
+                ),
+              )}
+            </details>
+          )}
           {history.length > 0 && (
             <>
               <button type="button" onClick={() => setDraft(history.at(-1)?.answer)}>
@@ -550,7 +646,35 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
           </button>
         </fieldset>
       )}
-      {busy && <p role="status">{t("Working…", "Processando…")}</p>}
+      {busy && (
+        <>
+          <p role="status">{t("Working…", "Processando…")}</p>
+          {partial && (
+            <div className="ol-answer" aria-busy="true">
+              <strong>{t("Draft in progress", "Resposta em andamento")}</strong>
+              <p>{partial}</p>
+            </div>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              active.current?.abort();
+              active.current = undefined;
+              setBusy(false);
+              setPartial("");
+              if (records.length) dropRecords();
+              setProblem(
+                t(
+                  "Stopped. A request already sent may incur usage.",
+                  "Interrompido. Uma chamada já enviada pode gerar custos.",
+                ),
+              );
+            }}
+          >
+            {t("Stop", "Parar")}
+          </button>
+        </>
+      )}
     </section>
   );
 }

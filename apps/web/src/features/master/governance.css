@@ -1,0 +1,118 @@
+.op-controls {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.op-controls header,
+.op-controls .op-template,
+.op-events > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.op-controls :is(h2, h3, dd, dl, p) {
+  margin: 0;
+}
+.op-controls :is(h2, h3) {
+  font-weight: 620;
+  letter-spacing: -0.025em;
+}
+.op-controls h2 {
+  font-size: 22px;
+}
+.op-controls h3 {
+  font-size: 17px;
+}
+.op-controls :is(small, time, p, .op-facts dt) {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.op-controls button {
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+.op-controls button:hover {
+  border-color: var(--agent);
+}
+.op-controls button:focus-visible {
+  outline: 2px solid var(--agent);
+  outline-offset: 2px;
+}
+.op-controls button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.op-controls section {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.op-controls .op-facts,
+.op-controls .op-events {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(195px, 100%), 1fr));
+  gap: 12px;
+}
+.op-facts > div,
+.op-approval {
+  padding: 16px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.op-controls .op-facts dd {
+  font-size: 17px;
+  font-weight: 570;
+  line-height: 1.3;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.op-controls .op-template,
+.op-events > div {
+  padding-block: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+.op-template strong {
+  font-weight: 560;
+}
+.op-controls .op-approval {
+  border-color: color-mix(in srgb, var(--agent) 55%, var(--line));
+}
+.op-approval > div {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.op-controls .op-confirm {
+  background: var(--ink);
+  color: var(--sunken);
+}
+.op-events dd {
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.op-events dt {
+  min-width: 0;
+}
+@media (max-width: 520px) {
+  .op-controls button {
+    min-height: 44px;
+  }
+  .op-controls .op-events {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

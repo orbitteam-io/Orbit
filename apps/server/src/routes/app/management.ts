@@ -57,6 +57,7 @@ import {
   publishWorkspaceMode,
   queueInvitationEmail,
   requirePermission,
+  requirePickerModel,
   resendInvitation,
   rotateCredential,
   runErrorDetail,
@@ -675,6 +676,7 @@ const TaskManagerView = z
 
 export function managementRoutes(deps: AppDeps) {
   const { db, adapters, config } = deps;
+  const allowed = config.ORBIT_MODEL_PROVIDERS;
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
   const AgentParams = OrgParams.extend({ agentId: z.uuid() });
@@ -762,6 +764,11 @@ export function managementRoutes(deps: AppDeps) {
       const { orgId } = c.req.valid("param");
       const actor = c.get("user").id;
       const { defaultAgentBudgetUsd, ...input } = c.req.valid("json");
+      requirePickerModel(allowed, input.routerModel);
+      requirePickerModel(allowed, input.summaryModel);
+      for (const tiers of Object.values(input.autoModels ?? {})) {
+        for (const model of Object.values(tiers ?? {})) requirePickerModel(allowed, model);
+      }
       const settings = await updateOrgSettings(db, actor, orgId, {
         ...input,
         ...(defaultAgentBudgetUsd !== undefined
@@ -1662,12 +1669,12 @@ export function managementRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId } = c.req.valid("param");
       await requirePermission(db, c.get("user").id, orgId, "read");
-      const providerIds = Object.keys(PROVIDERS);
+      const providerIds = Object.keys(PROVIDERS).filter((id) => !allowed || allowed.includes(id));
       const access = await availableProviders(db, orgId, adapters.platformCredentials, providerIds);
       const usable = (p: string) => Boolean(access.get(p)?.own || access.get(p)?.platform);
       return c.json(
         {
-          models: (await pickerModels(db, [orgId])).map(([id, m]) => ({
+          models: (await pickerModels(db, [orgId], allowed)).map(([id, m]) => ({
             id,
             label: m.label,
             provider: m.provider,

@@ -2586,11 +2586,19 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
           </MenuCheckboxItem>
         )}
         {!personal && newLook && <OrbitPalette menu />}
-        {authConfig?.pilotSurfaces?.some((surface) => surface !== "reports" || can(org, "view_usage")) && (
-          <MenuItem icon="grid" onSelect={() => void navigate({ to: "/org/$orgId/pilot", params: { orgId: org.id } })}>
-            Orbit Labs
-          </MenuItem>
-        )}
+        {org.pilotAllowed !== false &&
+          authConfig?.pilotSurfaces?.some(
+            (surface) =>
+              (surface !== "reports" || can(org, "view_usage")) &&
+              (surface !== "governance" || can(org, "administrator")),
+          ) && (
+            <MenuItem
+              icon="grid"
+              onSelect={() => void navigate({ to: "/org/$orgId/pilot", params: { orgId: org.id } })}
+            >
+              Orbit Labs
+            </MenuItem>
+          )}
         {memberInvites && (
           <MenuItem icon="personAdd" onSelect={openAfter(() => setAccount("invites"))}>
             {t("earlyInvites.open")}

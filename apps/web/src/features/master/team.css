@@ -210,6 +210,29 @@
   padding: 8px 0;
   background: transparent;
 }
+.ot-board .ot-export li {
+  padding: 18px;
+  border-radius: 12px;
+  background: #f6f9fe;
+  color: #112442;
+  border-bottom: 4px solid #136e81;
+}
+.ot-board .ot-export li:first-child,
+.ot-board .ot-export li:not(:has(p)) {
+  background: #0b1a32;
+  color: #f2f7ff;
+  border-color: #8eeadb;
+}
+.ot-board .ot-export li small {
+  display: block;
+  margin-bottom: 12px;
+  color: inherit;
+  opacity: 0.8;
+}
+.ot-board .ot-export li p {
+  margin-top: 8px;
+  white-space: pre-wrap;
+}
 .ot-board .ot-art svg {
   max-width: 100%;
   width: 100%;

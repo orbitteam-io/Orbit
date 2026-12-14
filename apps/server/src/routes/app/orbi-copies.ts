@@ -16,9 +16,10 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
-import { pilotEnabled } from "./master-flags";
+import { pilotEnabled, pilotWorkspace } from "./master-flags";
+import { lockTemplate, visibleCatalogue } from "./master-governance";
 import { addReviewInbox } from "./review-inbox";
-import { catalogue, installReviewed, Process, Receipt, ReviewInput, type Snapshot } from "./reviewed-processes";
+import { installReviewed, Process, Receipt, ReviewInput, type Snapshot } from "./reviewed-processes";
 
 const { agents, orbiCopies: copies, organizations } = schema;
 const path = "/organizations/{orgId}/agents/{agentId}/copy-link";
@@ -56,7 +57,7 @@ function risky(value: string, multiline = false) {
 export function orbiCopyRoutes(deps: AppDeps) {
   const { db, config } = deps;
   const app = createAppRouter(deps);
-  const growth = () => pilotEnabled(config, "growth");
+  const growth = (orgId: string) => pilotEnabled(config, "growth") && pilotWorkspace(config, orgId);
   const manage = async (userId: string, orgId: string, agentId: string, executor = db) => {
     const membership = await requirePermission(executor, userId, orgId, "administrator");
     const agent = await requireAgentDetails(executor, userId, orgId, agentId);
@@ -95,7 +96,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
         {
           published: !!row,
           expiresAt: row?.expiresAt.toISOString() ?? null,
-          ...(growth() ? { processEnabled: true } : {}),
+          ...(growth(orgId) ? { processEnabled: true } : {}),
         },
         200,
       );
@@ -123,7 +124,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
       )
         return apiError(c, 429, "rate_limited", "Try again later");
       const { name, role, instructions, process } = c.req.valid("json");
-      if (process && !growth()) throw noLink();
+      if (process && !growth(orgId)) throw noLink();
       if (
         risky(name) ||
         risky(role) ||
@@ -248,7 +249,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
         if (err instanceof ForbiddenError || err instanceof NotFoundError) throw noLink();
         throw err;
       }
-      if (row.copy.process && !growth()) throw noLink();
+      if (row.copy.process && !growth(orgId)) throw noLink();
       return c.json(
         {
           name,
@@ -280,11 +281,11 @@ export function orbiCopyRoutes(deps: AppDeps) {
       },
     }),
     async (c) => {
-      if (!growth()) throw noLink();
       const { orgId } = c.req.valid("param");
+      if (!growth(orgId)) throw noLink();
       await requirePermission(db, c.get("user").id, orgId, "read");
       c.header("Cache-Control", "no-store");
-      return c.json({ templates: catalogue() }, 200);
+      return c.json({ templates: await visibleCatalogue(db, orgId) }, 200);
     },
   );
   app.openapi(
@@ -303,12 +304,12 @@ export function orbiCopyRoutes(deps: AppDeps) {
       responses: { 200: json(z.object({ reported: z.boolean() })), ...limited, ...errors },
     }),
     async (c) => {
-      if (!growth()) throw noLink();
       const { orgId } = c.req.valid("param");
+      if (!growth(orgId)) throw noLink();
       const userId = c.get("user").id;
       await requirePermission(db, userId, orgId, "read");
       const { template, reason } = c.req.valid("json");
-      if (!catalogue().some((t) => t.ref === template)) throw noLink();
+      if (!(await visibleCatalogue(db, orgId)).some((t) => t.ref === template)) throw noLink();
       if (
         !(await deps.adapters.rateLimiter.consume(`copy-report:${userId}`, { limit: 10, windowMs: 3600_000 })).allowed
       )
@@ -343,12 +344,13 @@ export function orbiCopyRoutes(deps: AppDeps) {
       await requirePermission(db, userId, orgId, "create_agents");
       const receipt = await db.transaction(async (raw) => {
         const tx: Database = raw;
+        let policyVersion = 0;
         let snapshot: Snapshot;
         if ("template" in source) {
-          if (!growth()) throw noLink();
-          const template = catalogue().find((t) => t.ref === source.template);
-          if (!template) throw noLink();
-          snapshot = template;
+          if (!growth(orgId)) throw noLink();
+          const template = await lockTemplate(tx, orgId, source.template);
+          snapshot = template.item;
+          policyVersion = template.version;
         } else {
           // Lock the source snapshot through creation. Rotating or deleting a link cannot race the final write.
           const [row] = await tx
@@ -367,7 +369,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
               ),
             )
             .for("share", { of: copies });
-          if (!row || (row.copy.process && !growth())) throw noLink();
+          if (!row || (row.copy.process && (!growth(orgId) || !growth(row.copy.orgId)))) throw noLink();
           const { name, role, instructions, ref, createdBy, agentId, orgId: author, process, expiresAt } = row.copy;
           try {
             await manage(createdBy, author, agentId, tx);
@@ -385,7 +387,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
             ...(process ? { process: Process.parse(process) } : {}),
           };
         }
-        return installReviewed(deps, tx, userId, orgId, snapshot, decision);
+        return installReviewed(deps, tx, userId, orgId, snapshot, decision, policyVersion);
       });
       if (receipt.state === "created") await publishAgentsChanged(deps.adapters.pubsub, orgId);
       return c.json(receipt, 200);

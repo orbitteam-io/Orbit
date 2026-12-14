@@ -33,7 +33,13 @@ export class ConfigError extends Error {
  */
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
   // Treat empty strings as unset so `FOO=` in a .env file falls back to the default.
-  const raw = Object.fromEntries(Object.keys(envVars).map((key) => [key, env[key] === "" ? undefined : env[key]]));
+  // An explicitly configured empty allowlist must not expand access to every workspace or provider.
+  const raw = Object.fromEntries(
+    Object.keys(envVars).map((key) => {
+      const restricted = key === "ORBIT_PILOT_WORKSPACES" || key === "ORBIT_MODEL_PROVIDERS";
+      return [key, env[key] === "" && !restricted ? undefined : env[key]];
+    }),
+  );
   const result = configSchema.safeParse(raw);
   if (!result.success) {
     throw new ConfigError(
