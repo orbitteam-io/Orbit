@@ -2315,74 +2315,33 @@ html:not([data-pointer]) .ac-chip--button:focus-visible {
   white-space: nowrap;
 }
 
-/* Logo: the Orbit mark + the wordmark in Geist, the dot of its "i" the mark's satellite */
+/* The launch wordmark, split for compact headers. */
 .ac-logo {
   display: inline-flex;
   align-items: center;
-  gap: 0.22em;
-  font-family: "Geist", var(--font-sans);
-  font-weight: 560;
-  letter-spacing: -0.045em;
+  gap: 0.04em;
   color: var(--ink);
   line-height: 1;
   font-size: 24px;
-  /* The signal red as a mark's fill (the brand's own, brighter than the red words are set in). */
-  --ac-logo-signal: #e5322d;
-}
-[data-theme="dark"] .ac-logo,
-[data-theme="dark"] .ac-logo__mark {
-  --ac-logo-signal: #ff5a4b;
 }
 .ac-logo__mark {
-  width: 1.5em;
-  height: 1.5em;
+  width: 1em;
+  height: 1em;
   flex: none;
-  overflow: visible;
 }
 .ac-logo__body {
-  fill: var(--ink);
+  fill: currentColor;
 }
-.ac-logo__ring,
 .ac-logo__sat {
-  fill: var(--ac-logo-signal, #e5322d);
+  fill: var(--ac-logo-signal, #ff594c);
 }
-.ac-logo--mono .ac-logo__body,
-.ac-logo--mono .ac-logo__ring,
 .ac-logo--mono .ac-logo__sat {
   fill: currentColor;
 }
-/* The lit mark is shown, the flat shapes under it only in the one-color logo (and a workspace's tinted mark). */
-.ac-logo__flat--under,
-.ac-logo--mono .ac-logo__lit {
-  display: none;
-}
-.ac-logo--mono .ac-logo__flat--under {
-  display: inline;
-}
 .ac-logo__word {
-  display: inline-block;
-  white-space: nowrap;
-}
-/* The dotless "ı" under the satellite: a round dot in the signal red where the font's own would sit. */
-.ac-logo__i {
-  position: relative;
-  display: inline-block;
-}
-.ac-logo__i::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: 0.1em;
-  width: 0.17em;
-  height: 0.17em;
-  margin-left: -0.085em;
-  border-radius: 50%;
-  background: radial-gradient(circle at 35% 30%, #ffe0d4, #ff4a3a 40%, #8c1612);
-  box-shadow: 0 0 0.3em rgba(255, 74, 58, 0.85);
-}
-.ac-logo--mono .ac-logo__i::after {
-  box-shadow: none;
-  background: currentColor;
+  width: 2.7em;
+  height: 1.4em;
+  flex: none;
 }
 
 /* Select: our own trigger + listbox, never the native <select> */
