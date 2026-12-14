@@ -11,4 +11,4 @@
 - [ ] Schema changes come with a new migration; committed migrations are untouched
 - [ ] New environment variables are in `packages/config/src/schema.ts`, and `.env.example` is regenerated (`bun run docs:env`)
 - [ ] No API keys, secrets or personal data in code, fixtures or logs
-- [ ] My contributor agreement with Cyryx Labs LLC ([CLA.md](https://github.com/CyryxLabs/Orbit/blob/main/CLA.md)) is signed
+- [ ] My contributor agreement with Cyryx Labs LLC ([CLA.md](https://github.com/orbitteam-io/Orbit/blob/main/CLA.md)) is signed

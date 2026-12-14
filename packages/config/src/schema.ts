@@ -156,7 +156,7 @@ export const envVars = {
   },
   // Mirror: PUBLIC_SOURCE_URL in packages/client/src/lib/about.ts.
   SOURCE_URL: {
-    schema: z.url().default("https://github.com/CyryxLabs/Orbit"),
+    schema: z.url().default("https://github.com/orbitteam-io/Orbit"),
     description:
       "Where people get this server's source code, shown as \"Source code\" on the About screen of every app (ADR 0312 §4, ADR 0313). Running a modified version: point it at your modified source. Default: Orbit's public repository.",
     section: "Server",

@@ -13,7 +13,7 @@ export const INSTALL_URL = "https://orbitteam.io/install";
 export const COMPOSE_URL = `${INSTALL_URL}/docker-compose.yml`;
 /** `INSTALL_DOCS_URL` in @cyryx-orbit/i18n, as text: this package bundles none of the workspace's packages. */
 export const GUIDE_URL = "https://orbitteam.io/docs/install-on-a-server";
-export const ISSUES_URL = "https://github.com/CyryxLabs/Orbit/issues";
+export const ISSUES_URL = "https://github.com/orbitteam-io/Orbit/issues";
 export const IMAGE = "ghcr.io/cyryxlabs/orbit:latest";
 /** The compose file's Tailscale serve config is inline (`configs.content`), which Compose reads from 2.23.1 on. */
 export const MIN_COMPOSE = "2.23.1";

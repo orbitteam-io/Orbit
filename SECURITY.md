@@ -15,6 +15,16 @@ You'll get an acknowledgment within 72 hours. Please include reproduction steps,
 image tag, or `version` from `/api/health`) and the deployment type (Orbit Cloud or
 self-hosted).
 
+## Supported versions
+
+Security fixes go into the newest release. Self-hosted servers should run the latest `vX.Y.Z` from the
+[releases page](https://github.com/orbitteam-io/Orbit/releases); Orbit Cloud is always on it.
+
+| Version | Supported |
+| --- | :---: |
+| 1.x (latest) | ✅ |
+| Older than 1.0 | ❌ |
+
 ## Scope
 
 This repository (the server, the web app, the runner, and the phone and desktop apps) and
