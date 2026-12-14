@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { Compare } from "./CellComparison";
 import { Crop, discardCanvas } from "./Crop";
 import { csvRange, csvRows } from "./csv";
 import { Lookup } from "./Lookup";
@@ -6,6 +7,7 @@ import { type LensRecord, type LensSource, moveItem, type Observation, selection
 
 export interface LensConnection {
   origin: string;
+  preferenceScope?: readonly [string, string, string];
   request: (signal: AbortSignal, body?: string, delta?: (text: string) => void) => Promise<unknown>;
   capture?: () => Promise<HTMLCanvasElement>;
   chrome?: (links: string[]) => Promise<string>;
@@ -17,8 +19,10 @@ interface Destination {
   links: string[];
 }
 interface Props {
+  localOnly?: boolean;
   connection: LensConnection;
   locale: string;
+  onBrief?: (text: string) => void;
   onExport?: (orbi: string, text: string) => void;
   onDining?: (request: string) => void;
   onClose?: () => void;
@@ -45,14 +49,25 @@ const letter = (i: number) => String.fromCharCode(65 + i);
 
 /** Mount with a key per account, origin and workspace. The panel owns the entire
  * conversation. Editing content drops previous answers so no redacted text can
- * reach the next call indirectly. No storage, object URLs or autosave. */
-export function LensPanel({ connection, locale, onClose, onDining, onExport, children }: Props) {
+ * reach the next call indirectly. Only the explicitly pinned destination hash may persist. */
+export function LensPanel({ localOnly, connection, locale, onClose, onDining, onBrief, onExport, children }: Props) {
   const { capture, chrome } = connection;
   const pt = locale.startsWith("pt");
   const t = (en: string, br: string) => (pt ? br : en);
   const [items, setItems] = useState<(Observation & { id: number })[]>([]);
   const sequence = useRef(0);
   const [question, setQuestion] = useState("");
+  const [pref, setPref] = useState({ key: "", saved: "" });
+  function pin(value: string) {
+    if (!pref.key || !valid() || (value && !/^[a-f0-9]{64}$/.test(value))) return;
+    try {
+      if (value) window.localStorage.setItem(pref.key, value);
+      else window.localStorage.removeItem(pref.key);
+      setPref({ ...pref, saved: value });
+    } catch {
+      setProblem(t("Preference unavailable on this device.", "Preferência indisponível neste dispositivo."));
+    }
+  }
   const [target, setTarget] = useState("");
   const [history, setHistory] = useState<{ id: number; question: string; answer: string }[]>([]);
   const [options, setOptions] = useState<Destination>();
@@ -95,6 +110,7 @@ export function LensPanel({ connection, locale, onClose, onDining, onExport, chi
     setItems([]);
     setHistory([]);
     setTarget("");
+    setPref({ key: "", saved: "" });
     setQuestion("");
     setDraft(undefined);
     setProblem("");
@@ -187,11 +203,33 @@ export function LensPanel({ connection, locale, onClose, onDining, onExport, chi
   }
   function load() {
     void run(
-      async (signal) => (await connection.request(signal)) as Destination,
-      (value) => {
+      async (signal) => {
+        const value = (await connection.request(signal)) as Destination;
+        let key = "",
+          saved = "";
+        if (connection.preferenceScope) {
+          try {
+            const bytes = await crypto.subtle.digest(
+              "SHA-256",
+              new TextEncoder().encode(JSON.stringify(connection.preferenceScope)),
+            );
+            key =
+              "orbit.lens.preferred." +
+              Array.from(new Uint8Array(bytes), (x) => x.toString(16).padStart(2, "0")).join("");
+            saved = window.localStorage.getItem(key) ?? "";
+          } catch {
+            key = "";
+          }
+        }
+        return { value, key, saved };
+      },
+      ({ value, key, saved }) => {
         if (!Array.isArray(value?.agents)) throw new Error();
         setOptions(value);
-        setTarget(value.agents[0]?.target ?? "");
+        setPref({ key, saved });
+        setTarget(
+          saved ? (value.agents.some((a) => a.target === saved) ? saved : "") : (value.agents[0]?.target ?? ""),
+        );
         setHistory([]);
         setDraft(undefined);
       },
@@ -504,6 +542,19 @@ export function LensPanel({ connection, locale, onClose, onDining, onExport, chi
               )}
             </p>
           )}
+          {items[0]?.kind === "text" && items[1]?.kind === "text" && (
+            <Compare pt={pt} a={items[0].data} b={items[1].data} />
+          )}
+          {onBrief && items[0]?.kind === "text" && items[0].data.trim() && (
+            <button
+              type="button"
+              onClick={() => {
+                if (valid() && items[0]?.kind === "text") onBrief(items[0].data);
+              }}
+            >
+              {t("Prepare tasks from A", "Preparar tarefas com A")}
+            </button>
+          )}
           {onDining && items[0]?.kind === "text" && items[0].data.trim() && (
             <button
               type="button"
@@ -514,154 +565,207 @@ export function LensPanel({ connection, locale, onClose, onDining, onExport, chi
               {t("Review dining request from A", "Revisar pedido de reserva de A")}
             </button>
           )}
-          <div className="ol-dest">
-            <small>{t("Destination", "Destino")}</small>
-            <strong>{connection.origin}</strong>
-            {!options ? (
-              <>
-                <p>
-                  {t(
-                    "Your selections stay here. Connect to list eligible Orbis without sending any selections.",
-                    "As seleções ficam aqui. Conecte-se para listar Orbis disponíveis sem enviar nenhuma seleção.",
-                  )}
-                </p>
-                <button type="button" onClick={load}>
-                  {t("Choose an Orbi", "Escolher um Orbi")}
-                </button>
-              </>
-            ) : (
-              <>
-                <p>
-                  {options.org} · {options.account}
-                </p>
-                {options.agents.length ? (
-                  <select
-                    aria-label="Orbi"
-                    value={target}
-                    onChange={(e) => {
-                      dropRecords();
-                      setTarget(e.target.value);
-                    }}
-                  >
-                    {options.agents.map((a) => (
-                      <option key={a.target} value={a.target}>
-                        {a.name} · {a.provider} / {a.model}
-                      </option>
-                    ))}
-                  </select>
-                ) : (
-                  <p>
-                    {t(
-                      "No eligible Orbi. Select an API model and connect a supported workspace key.",
-                      "Nenhum Orbi compatível. Selecione um modelo via API e configure uma chave compatível no workspace.",
-                    )}
-                  </p>
-                )}
-                <button type="button" onClick={reset}>
-                  {t("Disconnect and clear", "Desconectar e limpar")}
-                </button>
-              </>
-            )}
-          </div>
-          {agent && (
-            <Lookup
-              key={agent.target + "-" + sourceSession}
-              pt={pt}
-              full={items.length >= 6}
-              selected={records}
-              search={lookup}
-              choose={(record) => change([...items, { kind: "record", record }])}
-            />
-          )}
-          {history.map((h) => (
-            <div key={h.id} className="ol-answer">
-              <strong>{h.question}</strong>
-              <p>{h.answer}</p>
-            </div>
-          ))}
-          {history.length > 0 && records.length > 0 && (
-            <details className="ol-lookup">
-              <summary>{t("Workspace evidence sent", "Fontes do workspace enviadas")}</summary>
-              {items.map((item, i) =>
-                item.kind !== "record" ? null : (
-                  <div key={item.id}>
-                    <strong>
-                      [{letter(i)}] {item.record.title}
-                    </strong>
-                    <small className="ol-version">{item.record.version}</small>
-                    <p className="ol-excerpt" dir="auto">
-                      {item.record.excerpt}
-                    </p>
-                  </div>
-                ),
-              )}
-            </details>
-          )}
-          {history.length > 0 && (
+          {!localOnly && (
             <>
-              <button type="button" onClick={() => setDraft(history.at(-1)?.answer)}>
-                {t("Edit as draft", "Editar como rascunho")}
-              </button>
-              {onExport && draft !== undefined && agent && (
-                <button
-                  type="button"
-                  disabled={
-                    busy ||
-                    !draft.trim() ||
-                    draft.length > 8000 ||
-                    agent.name.length > 80 ||
-                    /[\p{Cf}]/u.test(draft + agent.name)
-                  }
-                  onClick={() => {
-                    if (valid()) onExport(agent.name, draft);
-                  }}
-                >
-                  {t("Save reviewed draft for Orbit Computer", "Baixar rascunho revisado para Orbit Computer")}
-                </button>
-              )}
-              {draft !== undefined && (
-                <textarea
-                  spellCheck={false}
-                  rows={5}
-                  aria-label={t("Private draft", "Rascunho privado")}
-                  value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
+              <div className="ol-dest">
+                <small>{t("Destination", "Destino")}</small>
+                <strong>{connection.origin}</strong>
+                {!options ? (
+                  <>
+                    <p>
+                      {t(
+                        "Your selections stay here. Connect to list eligible Orbis without sending any selections.",
+                        "As seleções ficam aqui. Conecte-se para listar Orbis disponíveis sem enviar nenhuma seleção.",
+                      )}
+                    </p>
+                    <button type="button" onClick={load}>
+                      {t("Choose an Orbi", "Escolher um Orbi")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      {options.org} · {options.account}
+                    </p>
+                    {options.agents.length ? (
+                      <select
+                        aria-label="Orbi"
+                        value={target}
+                        onChange={(e) => {
+                          dropRecords();
+                          setTarget(e.target.value);
+                        }}
+                      >
+                        {!target && (
+                          <option value="" disabled>
+                            {t("Choose another Orbi", "Escolha outro Orbi")}
+                          </option>
+                        )}
+                        {options.agents.map((a) => (
+                          <option key={a.target} value={a.target}>
+                            {a.name} · {a.provider} / {a.model}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <p>
+                        {t(
+                          "No eligible Orbi. Select an API model and connect a supported workspace key.",
+                          "Nenhum Orbi compatível. Selecione um modelo via API e configure uma chave compatível no workspace.",
+                        )}
+                      </p>
+                    )}
+                    {pref.key && (
+                      <>
+                        {pref.saved && !target && (
+                          <span role="status">
+                            {t(
+                              "Preferred Orbi unavailable or changed. Choose again.",
+                              "O Orbi preferido mudou ou não está disponível. Escolha novamente.",
+                            )}
+                          </span>
+                        )}
+                        {agent && target !== pref.saved && (
+                          <button type="button" onClick={() => pin(target)}>
+                            {t("Remember for this workspace", "Lembrar neste workspace")}
+                          </button>
+                        )}
+                        {pref.saved && (
+                          <button type="button" onClick={() => pin("")}>
+                            {t("Forget preferred Orbi", "Esquecer Orbi preferido")}
+                          </button>
+                        )}
+                      </>
+                    )}
+                    <button type="button" onClick={reset}>
+                      {t("Disconnect and clear", "Desconectar e limpar")}
+                    </button>
+                  </>
+                )}
+              </div>
+              {agent && (
+                <Lookup
+                  key={agent.target + "-" + sourceSession}
+                  pt={pt}
+                  full={items.length >= 6}
+                  selected={records}
+                  search={lookup}
+                  choose={(record) => change([...items, { kind: "record", record }])}
                 />
               )}
+              {history.map((h) => (
+                <div key={h.id} className="ol-answer">
+                  <strong>{h.question}</strong>
+                  <p>{h.answer}</p>
+                </div>
+              ))}
+              {history.length > 0 && records.length > 0 && (
+                <details className="ol-lookup">
+                  <summary>{t("Workspace evidence sent", "Fontes do workspace enviadas")}</summary>
+                  {items.map((item, i) =>
+                    item.kind !== "record" ? null : (
+                      <div key={item.id}>
+                        <strong>
+                          [{letter(i)}] {item.record.title}
+                        </strong>
+                        <small className="ol-version">{item.record.version}</small>
+                        <p className="ol-excerpt" dir="auto">
+                          {item.record.excerpt}
+                        </p>
+                      </div>
+                    ),
+                  )}
+                </details>
+              )}
+              {history.length > 0 && (
+                <>
+                  <button type="button" onClick={() => setDraft(history.at(-1)?.answer)}>
+                    {t("Edit as draft", "Editar como rascunho")}
+                  </button>
+                  {onBrief && draft !== undefined && agent && (
+                    <button
+                      type="button"
+                      disabled={busy || !draft.trim() || draft.length > 8000}
+                      onClick={() => {
+                        if (valid()) onBrief(draft.trim());
+                      }}
+                    >
+                      {t("Prepare Orbi tasks", "Preparar tarefas para os Orbis")}
+                    </button>
+                  )}
+                  {onDining && draft !== undefined && (
+                    <button
+                      type="button"
+                      disabled={busy || !draft.trim() || draft.length > 1500}
+                      onClick={() => {
+                        if (valid()) onDining(draft.trim());
+                      }}
+                    >
+                      {t("Review draft as dining request", "Revisar rascunho como pedido de reserva")}
+                    </button>
+                  )}
+                  {onExport && draft !== undefined && agent && (
+                    <button
+                      type="button"
+                      disabled={
+                        busy ||
+                        !draft.trim() ||
+                        draft.length > 8000 ||
+                        agent.name.length > 80 ||
+                        /[\p{Cf}]/u.test(draft + agent.name)
+                      }
+                      onClick={() => {
+                        if (valid()) onExport(agent.name, draft);
+                      }}
+                    >
+                      {t("Save reviewed draft for Orbit Computer", "Baixar rascunho revisado para Orbit Computer")}
+                    </button>
+                  )}
+                  {draft !== undefined && (
+                    <textarea
+                      spellCheck={false}
+                      rows={5}
+                      aria-label={t("Private draft", "Rascunho privado")}
+                      value={draft}
+                      onChange={(e) => setDraft(e.target.value)}
+                    />
+                  )}
+                </>
+              )}
+              <textarea
+                rows={2}
+                maxLength={2000}
+                spellCheck={false}
+                autoComplete="off"
+                aria-label={prompt}
+                placeholder={prompt}
+                value={question}
+                onChange={(e) => {
+                  if (valid()) {
+                    touch();
+                    setQuestion(e.target.value);
+                  }
+                }}
+              />
+              {agent && (
+                <p>
+                  {t(
+                    "Sends these selections, your question and the visible conversation to the workspace and its AI provider. Usage may incur charges. No tools, memory or external actions.",
+                    "Envia seleções, pergunta e conversa visível ao workspace e ao provedor de IA. O uso pode gerar custos. Sem ferramentas, memória ou ações externas.",
+                  )}
+                </p>
+              )}
+              <button
+                className="ol-send"
+                type="button"
+                disabled={!agent || !selectionFits(items) || !question.trim()}
+                onClick={ask}
+              >
+                {t("Send to ", "Enviar para ")}
+                {agent?.name ?? "Orbi"}
+              </button>
             </>
           )}
-          <textarea
-            rows={2}
-            maxLength={2000}
-            spellCheck={false}
-            autoComplete="off"
-            aria-label={prompt}
-            placeholder={prompt}
-            value={question}
-            onChange={(e) => {
-              if (valid()) {
-                touch();
-                setQuestion(e.target.value);
-              }
-            }}
-          />
-          {agent && (
-            <p>
-              {t(
-                "Sends these selections, your question and the visible conversation to the workspace and its AI provider. Usage may incur charges. No tools, memory or external actions.",
-                "Envia seleções, pergunta e conversa visível ao workspace e ao provedor de IA. O uso pode gerar custos. Sem ferramentas, memória ou ações externas.",
-              )}
-            </p>
-          )}
-          <button
-            className="ol-send"
-            type="button"
-            disabled={!agent || !selectionFits(items) || !question.trim()}
-            onClick={ask}
-          >
-            {t("Send to ", "Enviar para ")}
-            {agent?.name ?? "Orbi"}
-          </button>
         </fieldset>
       )}
       {busy && (

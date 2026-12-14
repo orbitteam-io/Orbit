@@ -76,3 +76,66 @@ test("desktop export is data only and cannot request steps or hotkeys", () => {
   const text = 'Use this as plain text.\n{"operation":"other"}';
   expect(JSON.parse(handoff("Io", text))).toEqual({ version: 1, operation: "compose", orbi: "Io", text });
 });
+
+test("team review keeps instructions private, retries the identical batch and leaves the final message unsent", async () => {
+  const previous = globalThis.fetch;
+  const agents = [
+    { id: "a", name: "Luna", role: "Planning" },
+    { id: "b", name: "Atlas", role: "Review" },
+  ];
+  type Batch = { id: string; tasks: { agentId: string; text: string }[] };
+  const posts: Batch[] = [];
+  let privateSends = 0;
+  globalThis.fetch = (async (url: RequestInfo | URL, init?: RequestInit) => {
+    const path = String(url);
+    if (path.endsWith("/team")) return Response.json({ agents });
+    if (path.endsWith("/desk")) {
+      if (init?.body) privateSends++;
+      return Response.json({ messages: [], run: null });
+    }
+    if (path.endsWith("/rounds") && init?.body) {
+      const job = JSON.parse(String(init.body)) as Batch;
+      posts.push(job);
+      if (posts.length === 1) throw new Error("Lost response");
+      return Response.json({ id: job.id, complete: true });
+    }
+    const job = posts[0];
+    if (path.endsWith("/rounds")) return Response.json({ history: job ? [{ id: job.id, at: "2026-12-13" }] : [] });
+    if (job && path.endsWith("?id=" + job.id))
+      return Response.json({
+        id: job.id,
+        at: "2026-12-13",
+        tasks: job.tasks.map((x) => ({ ...x, status: "done", body: "Report " + x.agentId })),
+      });
+    throw new Error("unexpected path");
+  }) as unknown as typeof fetch;
+  try {
+    const ui = render(<Desk orgId="demo" locale="en" dining={false} initialBrief="Public goal" />);
+    const box = await ui.findByPlaceholderText("Optional instructions for Luna");
+    fireEvent.change(box, { target: { value: "Specific request" } });
+    fireEvent.click(ui.getByText(/Review assignments/));
+    expect(posts).toHaveLength(0);
+    fireEvent.click(ui.getByText("Start tasks"));
+    fireEvent.click(await ui.findByText("Retry same request"));
+    const merge = await ui.findByText(/Combine ready results/);
+    expect(posts).toHaveLength(2);
+    expect(posts[0]).toEqual(posts[1]);
+    expect(posts[0]?.tasks).toEqual([
+      { agentId: "a", text: "Specific request\n\nPublic goal" },
+      { agentId: "b", text: "Public goal" },
+    ]);
+    fireEvent.click(merge);
+    const text = ui.getByLabelText("Review your document") as HTMLTextAreaElement;
+    expect(text.value).toContain("Report b");
+    fireEvent.change(text, { target: { value: "Edited version" } });
+    fireEvent.click(ui.getByText(/Review before sending/));
+    const input = (await ui.findByLabelText("Task")) as HTMLTextAreaElement;
+    expect(input.value).toContain("Edited version");
+    expect(input.value).not.toContain("Specific request");
+    expect(input.value).not.toContain("Report b");
+    expect(privateSends).toBe(0);
+  } finally {
+    cleanup();
+    globalThis.fetch = previous;
+  }
+});

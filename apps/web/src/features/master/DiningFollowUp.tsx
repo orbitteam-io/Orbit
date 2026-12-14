@@ -5,7 +5,17 @@ import { pilotRequest } from "./request";
 type Agent = { id: string; name: string; role: string; audience: "everyone" | "people" | "owner" };
 
 // Never accept the source receipt, guest or Lens text. The team board receives only a new, human-written brief.
-export function DiningFollowUp({ orgId, pt, busy }: { orgId: string; pt: boolean; busy: boolean }) {
+export function DiningFollowUp({
+  onBrief,
+  orgId,
+  pt,
+  busy,
+}: {
+  onBrief?: (text: string) => void;
+  orgId: string;
+  pt: boolean;
+  busy: boolean;
+}) {
   const t = (en: string, br: string) => (pt ? br : en);
   const [agents, setAgents] = useState<Agent[]>();
   const [selected, setSelected] = useState("");
@@ -56,6 +66,7 @@ export function DiningFollowUp({ orgId, pt, busy }: { orgId: string; pt: boolean
           </label>
           {agent && (
             <MeetingBrief
+              onBrief={onBrief}
               key={agent.id}
               orgId={orgId}
               agentId={agent.id}

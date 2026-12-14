@@ -6,6 +6,12 @@ const agents = [
   { id: "atlas", name: "Atlas", role: "Plano de ação" },
   { id: "nova", name: "Nova", role: "Pauta" },
 ];
+type OfflineRound = {
+  id: string;
+  at: string;
+  tasks: { agentId: string; status: string; text: string; body: string; steps: NonNullable<Feed["run"]>["steps"] }[];
+};
+const rounds = new Map<string, OfflineRound>();
 const cache = new Map<string, Feed>();
 const seen = new Map<string, string>();
 
@@ -56,6 +62,33 @@ export function organize(text: string, id: string) {
 export async function pilotRequest<T>(orgId: string, path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   signal?.throwIfAborted();
   if (path === "team") return { agents } as T;
+  if (path === "rounds" && !body)
+    return { history: [...rounds.values()].reverse().map(({ id, at }) => ({ id, at })) } as T;
+  if (path.startsWith("rounds?id=")) {
+    const value = rounds.get(path.slice(10));
+    if (!value) throw new Error("Pedido indisponível");
+    return structuredClone(value) as T;
+  }
+  if (path === "rounds" && body) {
+    const { id, tasks } = body as { id: string; tasks: { agentId: string; text: string }[] };
+    if (!rounds.has(id)) {
+      const at = new Date().toISOString();
+      const replies = await Promise.all(
+        tasks.map(async (task) => {
+          await pilotRequest(
+            orgId,
+            "team/" + task.agentId + "/desk",
+            { requestId: id + "-" + task.agentId, body: task.text },
+            signal,
+          );
+          const dm = cache.get(task.agentId);
+          return { ...task, status: "done", body: dm?.messages.at(-1)?.body ?? "", steps: dm?.run?.steps ?? [] };
+        }),
+      );
+      rounds.set(id, { id, at, tasks: replies });
+    }
+    return { id, complete: true } as T;
+  }
   if (path.startsWith("dining/")) return dining<T>(orgId, path, body, signal);
   const agent = agents.find((a) => path === "team/" + a.id + "/desk");
   if (!agent) throw new Error("Somente simulação.");

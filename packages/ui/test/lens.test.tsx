@@ -40,7 +40,7 @@ test("Only bounded selections can be submitted, in the order previewed", () => {
   expect(selectionFits(Array(7).fill({ kind: "text", data: "ok" }))).toBe(false);
 });
 
-function panel(onExport?: (orbi: string, text: string) => void) {
+function panel(onExport?: (orbi: string, text: string) => void, onBrief?: (text: string) => void) {
   const posts: string[] = [];
   let count = 0;
   let target = "current";
@@ -60,7 +60,7 @@ function panel(onExport?: (orbi: string, text: string) => void) {
       };
     },
   };
-  const ui = render(<LensPanel locale="en" connection={connection} onExport={onExport} />);
+  const ui = render(<LensPanel locale="en" connection={connection} onExport={onExport} onBrief={onBrief} />);
   const text = (letter: string, data: string) => {
     fireEvent.click(ui.getByText("+ Text"));
     fireEvent.change(ui.getByLabelText("Text " + letter), { target: { value: data } });
@@ -226,7 +226,11 @@ test("Stop aborts the live preview and late data never becomes history", async (
 });
 test("only the explicitly edited Lens answer enters a local computer handoff, never the crop or history", async () => {
   const exported: string[][] = [];
-  const p = panel((agent, text) => exported.push([agent, text]));
+  const briefs: string[] = [];
+  const p = panel(
+    (agent, text) => exported.push([agent, text]),
+    (text) => briefs.push(text),
+  );
   p.text("A", "private evidence");
   await p.ask();
   fireEvent.click(p.ui.getByText("Send to Elara"));
@@ -237,6 +241,78 @@ test("only the explicitly edited Lens answer enters a local computer handoff, ne
   fireEvent.change(p.ui.getByLabelText("Private draft"), { target: { value: "Reviewed copy" } });
   fireEvent.click(p.ui.getByText(action));
   expect(exported).toEqual([["Elara", "Reviewed copy"]]);
+  expect(briefs).toEqual([]);
+  fireEvent.click(p.ui.getByText("Prepare Orbi tasks"));
+  expect(briefs).toEqual(["Reviewed copy"]);
   fireEvent.keyDown(window, { key: "Escape" });
   expect(p.ui.queryByText(action)).toBeNull();
+});
+
+test("explicit preference is isolated by account and workspace and never falls through after permission loss", async () => {
+  const a = "a".repeat(64),
+    b = "b".repeat(64);
+  const mount = async (org: string, account: string, targets = [a, b]) => {
+    const ui = render(
+      <LensPanel
+        locale="en"
+        connection={{
+          origin: "local",
+          preferenceScope: ["local", org, account],
+          request: async (_signal, body) => {
+            if (body) throw new Error("unexpected send");
+            return {
+              org,
+              account,
+              links: [],
+              agents: targets.map((target) => ({
+                target,
+                name: target === a ? "Io" : "Vega",
+                model: "test",
+                provider: "local",
+              })),
+            };
+          },
+        }}
+      />,
+    );
+    fireEvent.click(ui.getByText("Choose an Orbi"));
+    const field = (await ui.findByLabelText("Orbi")) as HTMLSelectElement;
+    return { field, ui };
+  };
+  const first = await mount("one", "ana");
+  fireEvent.change(first.field, { target: { value: b } });
+  fireEvent.click(first.ui.getByText("Remember for this workspace"));
+  first.ui.unmount();
+  for (const [workspace, user, expected] of [
+    ["one", "ana", b],
+    ["two", "ana", a],
+    ["one", "maria", a],
+  ] as const) {
+    const { ui, field } = await mount(workspace, user);
+    expect(field.value).toBe(expected);
+    ui.unmount();
+  }
+  const stale = await mount("one", "ana", [a]);
+  expect(stale.field.value).toBe("");
+  expect(stale.ui.getByText(/Preferred Orbi unavailable/)).toBeTruthy();
+  fireEvent.click(stale.ui.getByText("Forget preferred Orbi"));
+  stale.ui.unmount();
+  expect((await mount("one", "ana")).field.value).toBe(a);
+});
+
+test("local range comparison checks dimensions, preserves original addresses and never transmits selections", async () => {
+  const p = panel();
+  p.text("A", csvRange(csvRows("not selected,Price\nsecret,10\nsecret,20"), "B2:B3")!);
+  p.text("B", csvRange(csvRows("10\n21"), "A1:A2")!);
+  expect(p.ui.getByText("2 cells compared · 1 difference")).toBeTruthy();
+  const table = p.ui.getByRole("table").textContent;
+  expect(table).toContain("B3");
+  expect(table).toContain("A2");
+  expect(table).not.toContain("secret");
+  fireEvent.change(p.ui.getByLabelText("Text B"), { target: { value: 'CSV A1\n[["21"]]' } });
+  expect(p.ui.getByText(/matching row and column counts/)).toBeTruthy();
+  expect(p.ui.queryByRole("table")).toBeNull();
+  fireEvent.change(p.ui.getByLabelText("Text B"), { target: { value: 'CSV A1\n[["21"],["22"]]' } });
+  expect(p.ui.queryByRole("table")).toBeNull();
+  expect(p.posts).toEqual([]);
 });

@@ -25,10 +25,19 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
   const [listView, setListView] = useState(false);
   const [nearOnly, setNearOnly] = useState(false);
   const [openOnly, setOpenOnly] = useState(false);
+  const [ordering, sortBy] = useState("default");
+  const [cuisine, filter] = useState("");
+  const [compare, toggleCompare] = useState(false);
   const matches = search.venues.filter((v) => !branch || v.id === branch);
-  const venues = matches.filter(
-    (v) => (!nearOnly || v.miles <= 1) && (!openOnly || v.slots.some((slot) => slot.conditions === "standard")),
-  );
+  const venues = matches
+    .filter((v) => !cuisine || cuisine === v.cuisine)
+    .filter(
+      (v) => (!nearOnly || v.miles <= 1) && (!openOnly || v.slots.some((slot) => slot.conditions === "standard")),
+    );
+  // Sort the local projection only. The original provider search and offer IDs remain unchanged.
+  if (ordering === "distance") venues.sort((a, b) => a.miles - b.miles);
+  if (ordering === "rating") venues.sort((a, b) => b.rating - a.rating || b.reviews - a.reviews);
+  if (ordering === "price") venues.sort((a, b) => a.price - b.price || a.miles - b.miles);
   const [chosen, setActive] = useState<string>();
   const active = venues.find((v) => v.id === chosen)?.id ?? venues[0]?.id;
   const list = useRef<HTMLDivElement>(null);
@@ -89,6 +98,9 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
         <button type="button" aria-pressed={listView} onClick={() => setListView((v) => !v)}>
           {listView ? t("Show cards", "Ver cartões") : t("Show list", "Ver lista")}
         </button>
+        <button type="button" aria-pressed={compare} onClick={() => toggleCompare(!compare)}>
+          {compare ? t("Hide comparison", "Ocultar comparação") : t("Compare", "Comparar")}
+        </button>
         <button type="button" aria-pressed={map} onClick={() => setMap(!map)}>
           {map ? t("Hide map", "Ocultar mapa") : t("Show map", "Ver mapa")}
         </button>
@@ -111,6 +123,28 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
       </div>
       <div className="od-row">
         <label>
+          {t("Sort by", "Ordenar por")}{" "}
+          <select value={ordering} onChange={(e) => sortBy(e.target.value)}>
+            <option value="default">{t("Recommended order", "Ordem sugerida")}</option>
+            <option value="distance">{t("Distance", "Distância")}</option>
+            <option value="price">{t("Lowest price", "Menor preço")}</option>
+            <option value="rating">{t("Highest rating", "Melhor avaliação")}</option>
+          </select>
+        </label>
+        {!branch && (
+          <label>
+            {t("Cuisine", "Cozinha")}{" "}
+            <select value={cuisine} onChange={(e) => filter(e.target.value)}>
+              <option value="">{t("All cuisines", "Todas")}</option>
+              {[...new Set(matches.map((x) => x.cuisine))].map((c) => (
+                <option key={c} value={c}>
+                  {cuisines[c]}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <label>
           <input type="checkbox" checked={nearOnly} onChange={(e) => setNearOnly(e.target.checked)} />
           {t("Within 1 mile", "Até 1 milha")}
         </label>
@@ -124,6 +158,48 @@ export function DiningInventory({ search, pt, branch, reservable, expired, selec
             : t("No matches. Clear a filter.", "Nenhum resultado. Desmarque um filtro.")}
         </span>
       </div>
+      {compare && venues.length > 0 && (
+        <div className="od-compare">
+          <table>
+            <caption>
+              {t("Simulation · Choose a row to view its card", "Simulação · Selecione uma linha para ver o cartão")}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("Restaurant", "Restaurante")}</th>
+                <th scope="col">{t("Price", "Preço")}</th>
+                <th scope="col">{t("Rating", "Nota")}</th>
+                <th scope="col">{t("Distance", "Distância")}</th>
+                <th scope="col">{t("Standard times", "Horários sem exigências")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {venues.map((v, i) => (
+                <tr key={v.id} data-active={v.id === active}>
+                  <th scope="row">
+                    <button type="button" aria-pressed={v.id === active} onClick={() => go(v.id)}>
+                      {i + 1} · {v.name} · {v.branch}
+                    </button>
+                  </th>
+                  <td>{"$".repeat(v.price)}</td>
+                  <td>
+                    ★ {v.rating} ({v.reviews})
+                  </td>
+                  <td>{v.miles} mi</td>
+                  <td>
+                    {expired
+                      ? t("Expired", "Expirado")
+                      : v.slots
+                          .filter((s) => s.conditions === "standard")
+                          .map((s) => s.time + (s.busy ? t(" (busy)", " (ocupado)") : ""))
+                          .join(" · ") || "—"}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {map && venues.length > 0 && (
         <div className="od-map">
           <span>{t("Illustrative positions · no route data", "Posições ilustrativas · sem dados de rota")}</span>

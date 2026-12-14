@@ -5,7 +5,7 @@ import { emptyNotes, type PrivateNotes, previewNotes } from "./meetingNotes";
 import { pilotRequest } from "./request";
 import "./meetings.css";
 
-type Props = { orgId: string; locale: string };
+type Props = { onBrief?: (text: string) => void; orgId: string; locale: string };
 type Words = (en: string, pt: string) => string;
 type Meeting = {
   key: string;
@@ -289,6 +289,7 @@ function Editor({ item, submit, busy, words: t }: { item: Meeting; submit: Submi
 }
 
 function MeetingPanel({
+  onBrief,
   item,
   orgId,
   teamEnabled,
@@ -306,6 +307,7 @@ function MeetingPanel({
   agent: string;
   orgId: string;
   teamEnabled: boolean;
+  onBrief?: (text: string) => void;
 }) {
   const [erasing, setErasing] = useState(false);
   const labels = {
@@ -382,7 +384,7 @@ function MeetingPanel({
         )
       )}
       {teamEnabled && item.mode === "import" && item.reviewedAt && (
-        <MeetingBrief busy={busy} orgId={orgId} agentId={item.agentId} agent={agent} words={t} />
+        <MeetingBrief onBrief={onBrief} busy={busy} orgId={orgId} agentId={item.agentId} agent={agent} words={t} />
       )}
       <div className="om-line">
         {erasing ? (
@@ -409,7 +411,7 @@ function MeetingPanel({
     </article>
   );
 }
-function MeetingsWorkspace({ orgId, locale }: Props) {
+function MeetingsWorkspace({ orgId, locale, onBrief }: Props) {
   const pt = locale.toLowerCase().startsWith("pt");
   const t: Words = (en, br) => (pt ? br : en);
   const [overview, setOverview] = useState<Overview | null>(null);
@@ -556,6 +558,7 @@ function MeetingsWorkspace({ orgId, locale }: Props) {
           </aside>
           {selected ? (
             <MeetingPanel
+              onBrief={onBrief}
               key={`${selected.key}-${selected.version}`}
               item={selected}
               orgId={orgId}

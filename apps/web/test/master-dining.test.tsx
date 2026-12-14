@@ -283,6 +283,12 @@ test("dining map, keyboard list and distance filter preserve the same authorized
       act(async () => {
         fireEvent.click(ui.getByRole("button", { name }));
       });
+    await click("Compare");
+    expect(ui.getAllByRole("row")).toHaveLength(4);
+    await click(/2 · Luna · Heights/);
+    expect(clicks).toHaveLength(0);
+    expect(ui.getByRole("article", { name: "Luna · Heights" }).getAttribute("data-chosen")).toBe("true");
+    await click("Hide comparison");
     await click("Show map");
     await click("Luna · Heights");
     expect(ui.getByRole("button", { name: "Luna · Heights" }).getAttribute("aria-pressed")).toBe("true");
