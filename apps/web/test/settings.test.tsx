@@ -1069,10 +1069,7 @@ describe("Geral's cards and header", () => {
   });
 
   test("the workspace's name under Configurações stands 4px apart from the title, past the page meta's -2px", async () => {
-    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url)).text()).replace(
-      /\/\*[\s\S]*?\*\//g,
-      "",
-    );
+    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url)).text()).replace(/\/\*[\s\S]*?\*\//g, "");
     const body = css.split("\n.settings__head .ac-pagehead__meta {")[1]?.split("}")[0] ?? "";
     expect(body).toContain("margin-top: var(--space-1);");
     await go();

@@ -29,7 +29,15 @@ const chosen = () => document.querySelector(`${STRIP} [role="tab"][aria-selected
 describe("the list", () => {
   test("a self-hosted team's: six entries with no group names, then Advanced, closed, with Devices under it", async () => {
     await go("settings", seedState({ authConfig: { cloud: false } }));
-    expect(rows()).toEqual(["Sua conta", "Workspace", "Pessoas", "Cargos", "Provedores de IA", "Conectores", "Avançado"]);
+    expect(rows()).toEqual([
+      "Sua conta",
+      "Workspace",
+      "Pessoas",
+      "Cargos",
+      "Provedores de IA",
+      "Conectores",
+      "Avançado",
+    ]);
     expect(marked()).toBe("Workspace");
     const advanced = within(nav()).getByRole("button", { name: "Avançado" });
     expect(advanced.getAttribute("aria-expanded")).toBe("false");
