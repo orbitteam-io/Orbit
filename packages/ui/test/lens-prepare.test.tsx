@@ -103,3 +103,38 @@ test("Read-only workspaces cannot open a task from the selection", async () => {
   await ui.findByText("Send to Argo");
   expect(ui.queryByText("Prepare task")).toBeNull();
 });
+
+test("An API-only workspace requires a deliberate choice before sharing a crop", async () => {
+  const posts: string[] = [];
+  const ui = render(
+    <LensPanel
+      locale="en"
+      connection={{
+        origin: "Personal",
+        selectRegion: async () => ({ png: "iVBORw0KGgoQA", source: "Local notes" }),
+        async request(_, body) {
+          if (!body)
+            return {
+              org: "Demo",
+              account: "owner",
+              links: [],
+              agents: [{ target: "api", name: "Argo", provider: "openai", model: "vision", billing: "api" }],
+            };
+          posts.push(body);
+          return { answer: "Visible text" };
+        },
+      }}
+    />,
+  );
+  const choice = (await ui.findByLabelText("Orbi")) as HTMLSelectElement;
+  expect(choice.value).toBe("");
+  expect(posts).toHaveLength(0);
+  fireEvent.change(choice, { target: { value: "api" } });
+  const input = await ui.findByLabelText("What would you like to check?");
+  fireEvent.change(input, { target: { value: "Read this" } });
+  fireEvent.keyDown(input, { key: "Enter" });
+  await ui.findByText("Visible text");
+  expect(posts).toHaveLength(1);
+  expect(JSON.parse(posts[0]!).target).toBe("api");
+  expect(posts[0]).not.toContain("Local notes");
+});

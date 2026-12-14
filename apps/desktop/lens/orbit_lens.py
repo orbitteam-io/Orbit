@@ -5,8 +5,10 @@ import json
 import os
 from pathlib import Path
 import sys
+import threading
+import time
 
-from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer, QUrl, QLocale, QSettings
+from PySide6.QtCore import QPoint, QRect, QSize, Qt, QTimer, QUrl, QLocale, QSettings, QObject, Signal
 from PySide6.QtGui import QColor, QCursor, QIcon, QImage, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import (
     QApplication,
@@ -70,6 +72,239 @@ def drag_rect(start, end):
         QPoint(min(start.x(), end.x()), min(start.y(), end.y())),
         QPoint(max(start.x(), end.x()), max(start.y(), end.y())),
     )
+
+
+def capture_consent():
+    """One shared, persisted gate for every native still-screen capture path."""
+    if QSettings().value("consent") == "yes":
+        return True
+    prompt = t(
+        "Allow Orbit Lens to take one still image of the current screen each time you invoke selection? Only the chosen area returns to Orbit. Nothing is sent to a model until Send.",
+        "Permitir que o Orbit Lens capture uma imagem da tela a cada seleção que você iniciar? Só a área escolhida volta ao Orbit. O envio ao modelo exige sua ação.",
+    )
+    if (
+        QMessageBox.question(
+            None,
+            "Orbit Lens",
+            prompt,
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No,
+        )
+        != QMessageBox.Yes
+    ):
+        return False
+    QSettings().setValue("consent", "yes")
+    return True
+
+
+def point_anchor(item, trail, end):
+    """Anchor a small item, a sweep, or the pointer, in screen-local points."""
+    # Adapted from OpenMausBot electron/point-panels.mjs captureAnchor (Apache-2.0).
+    if item and item.height() <= 140 and item.width() <= 600 and item.adjusted(-1, -1, 1, 1).contains(end):
+        return item
+    if trail:
+        return trail
+    return QRect(end.x() - 4, end.y() - 4, 8, 34)
+
+
+# Port of OpenMausBot PointerCore/HoldMachine.swift to Qt polling (Apache-2.0).
+class HoldGesture:
+    """Deterministic state for a modifier-only hold; it never observes character keys."""
+
+    def __init__(self, minimum=0.4, motion=8):
+        self.minimum = minimum
+        self.motion = motion
+        self.active = False
+        self.blocked = False
+        self.started = 0.0
+        self.points = []
+        self.origin = QPoint()
+        self.bounds = QRect()
+        self.motion_latched = False
+
+    def add(self, point):
+        point = QPoint(point)
+        if not self.points or self.points[-1] != point:
+            self.points = (self.points + [point])[-32:]
+            self.bounds = self.bounds.united(QRect(point, QSize(1, 1)))
+        distance = (point.x() - self.origin.x()) ** 2 + (point.y() - self.origin.y()) ** 2
+        self.motion_latched = self.motion_latched or distance >= self.motion**2
+
+    def update(self, state, point, now):
+        if self.blocked:
+            if state == "off":
+                self.blocked = False
+            return "idle"
+        if not self.active:
+            if state != "held":
+                return "idle"
+            self.active, self.started, self.points = True, now, [QPoint(point)]
+            self.origin = QPoint(point)
+            self.bounds = QRect(point, QSize(1, 1))
+            self.motion_latched = False
+            return "began"
+        if state in ("invalid", "escape", "unsupported"):
+            self.active = False
+            self.blocked = True
+            return "cancelled"
+        if state == "held":
+            self.add(point)
+            return "moved"
+        self.active = False
+        self.add(point)
+        self.blocked = state != "off"
+        elapsed = now - self.started
+        return "released" if self.motion_latched or elapsed + 1e-9 >= self.minimum else "cancelled"
+
+
+class PointBadge(QWidget):
+    """Click-through visual feedback for the explicit point hold."""
+
+    def __init__(self):
+        flags = (
+            Qt.FramelessWindowHint
+            | Qt.WindowStaysOnTopHint
+            | Qt.Tool
+            | Qt.WindowTransparentForInput
+            | Qt.WindowDoesNotAcceptFocus
+        )
+        super().__init__(None, flags)
+        self.setAttribute(Qt.WA_TranslucentBackground)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        geometry = QRect()
+        for screen in QApplication.screens():
+            geometry = geometry.united(screen.geometry())
+        self.setGeometry(geometry)
+        self.points = []
+
+    def trace(self, points):
+        self.points = [self.mapFromGlobal(point) for point in points]
+        self.update()
+
+    def paintEvent(self, _):
+        if not self.points:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.Antialiasing)
+        for index in range(1, len(self.points)):
+            alpha = max(20, int(115 * index / len(self.points)))
+            painter.setPen(QPen(QColor(76, 104, 234, alpha), 3, Qt.SolidLine, Qt.RoundCap))
+            painter.drawLine(self.points[index - 1], self.points[index])
+        point = self.points[-1]
+        painter.setPen(Qt.NoPen)
+        painter.setBrush(QColor("#455cd6"))
+        badge = QRect(point.x() + 13, point.y() + 13, 108, 30)
+        badge.moveLeft(between(badge.left(), 4, self.width() - badge.width() - 4))
+        badge.moveTop(between(badge.top(), 4, self.height() - badge.height() - 4))
+        painter.drawRoundedRect(badge, 15, 15)
+        painter.setPen(Qt.white)
+        painter.drawText(badge, Qt.AlignCenter, "◉  Orbit")
+
+
+class PointDaemon(QObject):
+    """Persistent modifier watcher. A screenshot is taken only after host approval."""
+
+    command = Signal(str)
+
+    def __init__(self, testing=False):
+        super().__init__()
+        self.gesture = HoldGesture()
+        self.badge = None
+        self.awaiting = False
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.poll)
+        self.command.connect(self.answer)
+        if not testing:
+            threading.Thread(target=self.read_commands, daemon=True).start()
+            self.timer.start(16)
+
+    def read_commands(self):
+        try:
+            for line in native.command_lines():
+                self.command.emit(line.strip())
+        finally:
+            self.command.emit("quit")
+
+    def poll(self):
+        if self.awaiting:
+            return
+        point = QCursor.pos()
+        outcome = self.gesture.update(native.point_state(), point, time.monotonic())
+        if outcome == "began":
+            self.badge = PointBadge()
+            self.badge.trace(self.gesture.points)
+            self.badge.show()
+        elif outcome == "moved" and self.badge:
+            self.badge.trace(self.gesture.points)
+        elif outcome == "released":
+            self.hide_badge()
+            self.awaiting = True
+            native.emit_selection(b'{"event":"release"}\n')
+        elif outcome == "cancelled":
+            self.hide_badge()
+
+    def hide_badge(self):
+        if self.badge:
+            self.badge.close()
+            self.badge.deleteLater()
+            self.badge = None
+
+    def answer(self, command):
+        if command == "quit":
+            QApplication.quit()
+            return
+        if not self.awaiting:
+            return
+        if command != "capture":
+            self.awaiting = False
+            return
+        if not capture_consent():
+            self.awaiting = False
+            native.emit_selection(b'{"event":"error","error":"consent"}\n')
+            return
+        # Let the click-through badge leave the compositor before grabbing pixels.
+        QTimer.singleShot(32, self.capture)
+
+    def capture(self):
+        end = self.gesture.points[-1]
+        screen = QApplication.screenAt(end) or QApplication.primaryScreen()
+        try:
+            if not native.permission():
+                native.emit_selection(b'{"event":"error","error":"permission"}\n')
+                return
+            image = screen.grabWindow(0).toImage()
+            snapshot = Snapshot(image, screen.geometry().size())
+            offset = screen.geometry().topLeft()
+            local = [point - offset for point in self.gesture.points]
+            swept = self.gesture.bounds.translated(QPoint(-offset.x(), -offset.y()))
+            box = swept.adjusted(-10, -10, 10, 10).intersected(snapshot.bounds)
+            single = not self.gesture.motion_latched
+            if single:
+                box = snapshot.point(local[-1])
+            anchor = point_anchor(box if single else None, None if single else swept, local[-1])
+            crop, encoded = snapshot.crop(box)
+            ratio = screen.devicePixelRatio()
+            origin = screen.geometry().topLeft()
+            desktop = origin if sys.platform == "win32" else origin * ratio
+            physical = anchor.topLeft() * ratio + desktop
+            pointer = local[-1] * ratio + desktop
+            source = native.source_app(pointer.x(), pointer.y())
+            data = dict(
+                event="selection",
+                x=physical.x(),
+                y=physical.y(),
+                width=crop.width(),
+                height=crop.height(),
+                png=encoded,
+                anchorWidth=max(1, round(anchor.width() * ratio)),
+                anchorHeight=max(1, round(anchor.height() * ratio)),
+                **({"source": source} if source else {}),
+            )
+            native.emit_selection((json.dumps(data, separators=(",", ":")) + "\n").encode("ascii"))
+        except Exception:
+            native.emit_selection(b'{"event":"error","error":"capture"}\n')
+        finally:
+            self.awaiting = False
 
 
 class Overlay(QWidget):
@@ -490,29 +725,10 @@ class Panel(QWidget):
     def begin(self):
         if not self.pending:
             return
-        if (
-            self.sidecar
-            and not self.testing
-            and not getattr(self, "accepted", False)
-            and QSettings().value("consent") != "yes"
-        ):
-            prompt = t(
-                "Allow Orbit Lens to take one still image of the current screen each time you invoke selection? Only the chosen area returns to Orbit. Nothing is sent to a model until Send.",
-                "Permitir que o Orbit Lens capture uma imagem da tela a cada seleção que você iniciar? Só a área escolhida volta ao Orbit. O envio ao modelo exige sua ação.",
-            )
-            if (
-                QMessageBox.question(
-                    None,
-                    "Orbit Lens",
-                    prompt,
-                    QMessageBox.Yes | QMessageBox.No,
-                    QMessageBox.No,
-                )
-                != QMessageBox.Yes
-            ):
+        if self.sidecar and not self.testing and not getattr(self, "accepted", False):
+            if not capture_consent():
                 return self.cancel()
             self.accepted = True
-            QSettings().setValue("consent", "yes")
             QTimer.singleShot(300, self.begin)
             return
         self.monitor = (
@@ -858,7 +1074,23 @@ def smoke():
     return 0
 
 
+def point_pipe_smoke():
+    """Packaged GUI pipe handshake; deliberately touches no keyboard, pointer or screen."""
+    for command in native.command_lines():
+        if command == "capture":
+            native.emit_selection(
+                b'{"event":"selection","x":10,"y":20,"width":8,"height":8,'
+                b'"png":"iVBORw0KGgoSYNTHETIC"}\n'
+            )
+            return 0
+        if command == "quit":
+            return 0
+    return 0
+
+
 def main():
+    if "--point-pipe-test" in sys.argv:
+        return point_pipe_smoke()
     if "--self-test" in sys.argv:
         os.environ["QT_QPA_PLATFORM"] = "offscreen"
     app = QApplication(sys.argv[:1])
@@ -868,6 +1100,9 @@ def main():
     app.setQuitOnLastWindowClosed(False)
     if "--self-test" in sys.argv:
         return smoke()
+    if "--point-daemon" in sys.argv:
+        daemon = PointDaemon()
+        return app.exec()
     panel = Panel("--select" in sys.argv)
     if panel.sidecar:
         QTimer.singleShot(0, panel.pick)

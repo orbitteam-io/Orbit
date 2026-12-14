@@ -3,7 +3,7 @@ import {
   ConflictError,
   cancelRun,
   getMessage,
-  lensAgentId,
+  lensTaskDestination,
   listDms,
   NotFoundError,
   openDm,
@@ -50,10 +50,26 @@ export async function lensWork(
 ): Promise<z.infer<typeof WorkResult>> {
   if (!canDelegate(deps, org)) throw new NotFoundError();
   const { db, adapters } = deps;
-  const agentId = await lensAgentId(db, user, org, input.target, deps.config.ORBIT_MODEL_PROVIDERS);
-  await db.transaction((tx) => authorizeTeam(tx, org, user, agentId, input.mode === "delegate"));
   const clientId = "lens-" + input.requestId.toLowerCase();
   const original = await sentWithClientId(db, org, user, clientId);
+  // Once sent, progress and cancellation must survive a disconnected or full plan.
+  // Bind to the original private message and still check current team and channel access.
+  const savedAgent = original?.meta.lensAgent;
+  if (original && original.meta.lensTarget !== undefined && original.meta.lensTarget !== input.target)
+    throw new NotFoundError();
+  const destination =
+    input.mode !== "delegate" && typeof savedAgent === "string" && original?.meta.lensTarget === input.target
+      ? { agentId: savedAgent, lensPlan: undefined }
+      : await lensTaskDestination(
+          db,
+          user,
+          org,
+          input.target,
+          deps.config.ORBIT_MODEL_PROVIDERS,
+          deps.extras?.sandbox?.machines?.hub,
+        );
+  const { agentId, lensPlan } = destination;
+  await db.transaction((tx) => authorizeTeam(tx, org, user, agentId, input.mode === "delegate"));
   if (input.mode === "delegate") {
     const body =
       input.instruction +
@@ -69,7 +85,12 @@ export async function lensWork(
         user,
         org,
         dm.id,
-        { body, clientId, origin: "app" },
+        {
+          body,
+          clientId,
+          origin: "app",
+          meta: { lensAgent: agentId, lensTarget: input.target, ...(lensPlan ? { lensPlan } : {}) },
+        },
       ));
     if (message.channelId !== dm.id || message.body !== body || original?.deletedAt)
       throw new ConflictError("Task changed. Check your direct messages.");

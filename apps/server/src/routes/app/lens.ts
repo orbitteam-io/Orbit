@@ -1,4 +1,4 @@
-import { askLens, deriveSecret, lensOptions, lookupLens, MisconfiguredError } from "@cyryx-orbit/engine";
+import { askLens, deriveSecret, lensOptions, lookupLens } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
@@ -44,6 +44,7 @@ const Input = z.strictObject({
 
 export function lensRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
+  const hub = deps.extras?.sandbox?.machines?.hub;
   const allowedProviders = deps.config.ORBIT_MODEL_PROVIDERS;
   app.use("/organizations/:orgId/lens", requireSession(deps.auth));
   // No provider fallback when the local profile prohibits egress.
@@ -68,7 +69,14 @@ export function lensRoutes(deps: AppDeps) {
             links: z.array(z.string()),
             work: z.boolean(),
             agents: z.array(
-              z.object({ target: z.string(), name: z.string(), model: z.string(), provider: z.string() }),
+              z.object({
+                target: z.string(),
+                name: z.string(),
+                model: z.string(),
+                provider: z.string(),
+                billing: z.enum(["plan", "api"]),
+                canDelegate: z.boolean(),
+              }),
             ),
           }),
         ),
@@ -80,7 +88,7 @@ export function lensRoutes(deps: AppDeps) {
       c.header("Cache-Control", "no-store");
       return c.json(
         {
-          ...(await lensOptions(deps.db, user.id, c.req.valid("param").orgId, allowedProviders)),
+          ...(await lensOptions(deps.db, user.id, c.req.valid("param").orgId, allowedProviders, hub)),
           account: user.email,
           work: canDelegate(deps, c.req.valid("param").orgId),
         },
@@ -124,12 +132,15 @@ export function lensRoutes(deps: AppDeps) {
       const evidenceKey = deriveSecret(deps.config.ORBIT_SECRET, "lens-evidence");
       if ("mode" in input && input.mode !== "lookup") return c.json(await lensWork(deps, userId, orgId, input), 200);
       if ("mode" in input)
-        return c.json(await lookupLens(deps.db, userId, orgId, input, evidenceKey, allowedProviders), 200);
+        return c.json(await lookupLens(deps.db, userId, orgId, input, evidenceKey, allowedProviders, hub), 200);
       const gateway = deps.extras?.context?.gateway;
-      if (!gateway) throw new MisconfiguredError("Lens needs a model gateway.", "lens.unavailable");
       if (c.req.header("accept") !== "text/event-stream") {
         return c.json(
-          await askLens(deps.db, gateway, userId, orgId, input, c.req.raw.signal, { evidenceKey, allowedProviders }),
+          await askLens(deps.db, gateway, userId, orgId, input, c.req.raw.signal, {
+            evidenceKey,
+            allowedProviders,
+            hub,
+          }),
           200,
         );
       }
@@ -159,6 +170,7 @@ export function lensRoutes(deps: AppDeps) {
       });
       const dispatch = askLens(deps.db, gateway, userId, orgId, input, signal, {
         evidenceKey,
+        hub,
         allowedProviders,
         onDelta: (text) => {
           const delta = text.slice(0, 8000 - sent);

@@ -8,6 +8,7 @@ import "./native.css";
 
 type Scope = { server: string; org: string; account: string; workspace: string };
 type Context = { selected: Scope | null; shortcut: string; conflict: boolean; direct: boolean };
+type Region = string | { png: string; source?: string };
 const locale = navigator.language;
 const pt = locale.startsWith("pt");
 const close = () => void invoke("lens_close");
@@ -60,16 +61,18 @@ function NativeLens() {
     if (!context?.direct || !context.selected) return;
     const root = document.getElementById("lens");
     if (!root) return;
-    let last = 0;
+    let last = "";
     const observer = new ResizeObserver(() => {
       const point = root.querySelector("[data-point]");
       const height = point
-        ? Math.max(176, Math.min(660, Math.ceil(document.body.getBoundingClientRect().height) + 2))
+        ? Math.max(112, Math.min(660, Math.ceil(document.body.getBoundingClientRect().height) + 2))
         : 580;
-      if (height === last) return;
-      last = height;
-      void invoke("lens_fit", { height }).catch(() => {
-        last = 0;
+      const width = point ? 360 : 460;
+      const size = `${width}:${height}`;
+      if (size === last) return;
+      last = size;
+      void invoke("lens_fit", { height, width }).catch(() => {
+        last = "";
       });
     });
     observer.observe(root);
@@ -88,7 +91,7 @@ function NativeLens() {
           ? [current.workspace, current.account, current.server].join(" · ")
           : t("Open an Orbit workspace to ask an Orbi.", "Abra um workspace do Orbit para perguntar ao Orbi."),
         capture: typeof navigator.mediaDevices?.getDisplayMedia === "function" ? pickFrame : undefined,
-        selectRegion: current && context.direct ? () => invoke<string | null>("lens_region") : undefined,
+        selectRegion: current && context.direct ? () => invoke<Region | null>("lens_region") : undefined,
         async request(signal, body) {
           if (!current || signal.aborted) throw new Error();
           const { server, org, account } = current;
@@ -129,13 +132,20 @@ function NativeLens() {
         >
           <option value="">{t("Off", "Desativado")}</option>
           {[
+            "Point",
             "Alt+Shift+L",
             "Alt+Shift+O",
             "Control+Shift+Space",
             "Control+Alt+L",
             ...(navigator.platform.startsWith("Mac") ? ["Alt+Space"] : []),
           ].map((key) => (
-            <option key={key}>{key}</option>
+            <option key={key} value={key}>
+              {key === "Point"
+                ? navigator.platform.startsWith("Mac")
+                  ? t("Hold Control + Option", "Segure Control + Option")
+                  : t("Hold Control + Windows", "Segure Control + Windows")
+                : key}
+            </option>
           ))}
         </select>
         {conflict && (

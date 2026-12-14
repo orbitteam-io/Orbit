@@ -2017,6 +2017,13 @@ async function executeRunInner(
   if (fresh && trigger)
     deps.onTiming?.("trigger_to_claim_ms", claimedAt - trigger.createdAt.getTime(), { runId: run.id });
   if (!agent || agent.archivedAt) return fail("agent_archived");
+  // A task confirmed on a specific Lens plan cannot silently become a key-backed turn.
+  const confirmedPlan = trigger?.meta.lensPlan;
+  if (
+    typeof confirmedPlan === "string" &&
+    sha256(JSON.stringify([agent.brain, agent.brainAccountId])) !== confirmedPlan
+  )
+    return fail("lens.destination_changed");
   // A code session with no worktree there for its own agent (ADR 0215): a computer brain's turn would open in the
   // agent's own folder, so it doesn't start. Any other brain answers in words, its computer's tools refusing.
   if (ctx.codeSession?.unavailable && isComputerBrain(agent.brain)) return fail("code_session_unavailable");
@@ -2234,6 +2241,8 @@ async function executeRunInner(
   // Started by a routine: its answer carries the routine (the app shows a small tag on the
   // agent's message, since the routine's own call isn't shown), and it may end in silence.
   const triggerMessage = trigger ?? topTrigger ?? (await getMessage(db, run.orgId, run.triggerMessageId));
+  // On resume the trigger is loaded here, even when context construction is skipped.
+  const lensPlan = triggerMessage?.meta.lensPlan;
   const triggerNotice = (triggerMessage?.meta?.notice as { kind?: unknown } | undefined)?.kind;
   const wokenByResult = triggerNotice === "proposal_result" || triggerNotice === "wait_result";
   /** Woken by a person's first delivery (`first-delivery.ts`): its replies carry `meta.firstDelivery`. */
@@ -3472,6 +3481,13 @@ async function executeRunInner(
     ...(transcript.promptParts ? { promptParts: transcript.promptParts } : {}),
     codeSession: ctx.codeSession ?? null,
   });
+  if (
+    typeof lensPlan === "string" &&
+    (brainPlan.kind === "model" ||
+      brainPlan.account?.provider ||
+      (!brainPlan.unavailable && sha256(JSON.stringify([brainPlan.kind, brainPlan.account?.id])) !== lensPlan))
+  )
+    return fail("lens.destination_changed");
   if (brainPlan.kind !== "model" && brainPlan.session?.notPickedUp)
     transcript.notPickedUp = brainPlan.session.notPickedUp;
   if (brainPlan.standIn) {
@@ -4099,7 +4115,7 @@ async function executeRunInner(
   ): Promise<NextAccount | null> => {
     const t = transcript as Transcript;
     const home = plan.account;
-    if (plan.kind === "model" || !home || t.spill) return null;
+    if (lensPlan || plan.kind === "model" || !home || t.spill) return null;
     if (turnStaysOnItsComputer(t.interruptedTurn?.executed.length ?? 0, t.interruptedTurn?.cause)) return null;
     const prev = t.accountMove;
     const own = prev?.from ?? home.id;
@@ -4171,6 +4187,7 @@ async function executeRunInner(
    * checkouts there), the right hand, or a turn only its own computer may finish. True: `plan` thinks there now.
    */
   const spillOver = async (cause: SpillCause): Promise<boolean> => {
+    if (lensPlan) return false;
     transcript.spillLookedAt = Date.now();
     const home = plan.kind !== "model" ? (plan.session?.machineId ?? agent.machineId ?? null) : null;
     if (
@@ -4287,6 +4304,7 @@ async function executeRunInner(
     // (above), the workspace's key takes the turn over when it can (its reply gets one line saying so); else one line
     // says why. Only waiting its turn for room stays a wait.
     const rightHandKey =
+      !lensPlan &&
       isRightHand(agent) &&
       mayStandIn &&
       // Its CLI killed for tools of its own: the turn stops there, nothing takes it over.
@@ -4300,6 +4318,7 @@ async function executeRunInner(
     // "Continuar com a chave de API" (`planKeyFallback`, off by default): with every plan account of its order at its
     // limit, any agent's turn goes on with the workspace's key, as the right hand's does.
     const keyAfterPlans =
+      !lensPlan &&
       !isRightHand(agent) &&
       u.code === "plan_limit" &&
       !u.scope &&
@@ -4310,6 +4329,7 @@ async function executeRunInner(
     // Its backup AI (ADR 0279), once its own can't answer for real: not while it waits its turn for room, a turn
     // only that computer may finish, the next account of its order, or an away computer's quiet grace.
     const backup =
+      !lensPlan &&
       !isRightHand(agent) &&
       !keyAfterPlans &&
       agent.backupModel &&

@@ -7,7 +7,7 @@ import type { MergeDone } from "./command-policy";
  */
 
 /** Bumped on breaking changes; the server refuses runners older than `MIN_RUNNER_PROTOCOL`. */
-export const MACHINE_PROTOCOL_VERSION = 98;
+export const MACHINE_PROTOCOL_VERSION = 99;
 export const MIN_RUNNER_PROTOCOL = 1;
 /** From this protocol on, requests carry `agent` and each agent works in its own folder. */
 export const AGENT_FOLDERS_PROTOCOL = 2;
@@ -2941,10 +2941,40 @@ export const BRAIN_LIMITS = {
  * answer is `busy` at once. The server never sends it to an older runner.
  */
 export const ROUTE_PROTOCOL = 24;
+/** Protocol 99: an isolated plan route may inspect bounded PNG screenshots for Lens. */
+export const LENS_PLAN_PROTOCOL = 99;
 /** The runner kills a route's CLI after this long. */
 export const ROUTE_TIMEOUT_MS = 30_000;
+/** Lens gets enough time for multimodal plan inference, while ordinary routes keep their short deadline. */
+export const LENS_ROUTE_TIMEOUT_MS = 90_000;
 /** Largest `brain.route` fields (characters; the schema as JSON). */
 export const ROUTE_LIMITS = { system: 8000, prompt: 32_000, schema: 8000 } as const;
+export const LENS_PLAN_LIMITS = { images: 6, base64: 4_000_000 } as const;
+
+export interface LensPlanInput {
+  /** Raw (not data-URL) base64 PNGs, in screen order. */
+  images: string[];
+}
+
+/** Strict enough to reject another media type before the runner decodes or writes it. */
+export function isLensPlanInput(v: unknown): v is LensPlanInput {
+  if (!isObject(v) || !Array.isArray(v.images) || v.images.length > LENS_PLAN_LIMITS.images) return false;
+  let total = 0;
+  for (const image of v.images) {
+    if (
+      typeof image !== "string" ||
+      image.length === 0 ||
+      image.length % 4 !== 0 ||
+      !image.startsWith("iVBORw0KGgo") ||
+      !/^[A-Za-z0-9+/]+={0,2}$/.test(image)
+    ) {
+      return false;
+    }
+    total += image.length;
+    if (total > LENS_PLAN_LIMITS.base64) return false;
+  }
+  return true;
+}
 
 /**
  * `brain.warm` (protocol 74): the engine claimed a run that will think with Claude Code here, and asks before it builds
@@ -3140,6 +3170,8 @@ export interface BrainRouteRequest {
   prompt: string;
   /** JSON Schema of the answer. */
   schema: Record<string, unknown>;
+  /** Protocol 99: screenshots for an isolated Lens question. */
+  lens?: LensPlanInput;
 }
 
 /** What a route answers: the CLI's answer as a JSON object, or `busy` while that sign-in has a process open. */

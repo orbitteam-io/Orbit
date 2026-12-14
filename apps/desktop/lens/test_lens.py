@@ -4,21 +4,171 @@ import os
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 import json
+import io
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from PySide6.QtCore import QPoint, QRect, QSize, Qt, QObject, Signal
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtNetwork import QNetworkReply
 import assistant_api
-from orbit_lens import Panel, Snapshot, anchor, smoke
+import native
+from orbit_lens import HoldGesture, Panel, PointDaemon, Snapshot, anchor, capture_consent, point_anchor, point_pipe_smoke, smoke
 
 app = QApplication.instance() or QApplication([])
 
 
+class TestHoldGesture(unittest.TestCase):
+    def test_release_after_hold_points_without_a_click(self):
+        gesture = HoldGesture()
+        self.assertEqual(gesture.update("held", QPoint(200, 120), 1.0), "began")
+        self.assertEqual(gesture.update("held", QPoint(202, 121), 1.08), "moved")
+        self.assertEqual(gesture.update("partial", QPoint(202, 121), 1.42), "released")
+        self.assertEqual(gesture.points, [QPoint(200, 120), QPoint(202, 121)])
+        self.assertEqual(gesture.update("held", QPoint(202, 121), 1.43), "idle")
+        gesture.update("off", QPoint(202, 121), 1.44)
+        self.assertEqual(gesture.update("held", QPoint(202, 121), 1.45), "began")
+
+    def test_short_tap_and_other_chords_never_capture(self):
+        gesture = HoldGesture()
+        gesture.update("held", QPoint(20, 20), 2.0)
+        self.assertEqual(gesture.update("off", QPoint(20, 20), 2.05), "cancelled")
+        gesture.update("held", QPoint(20, 20), 3.0)
+        self.assertEqual(gesture.update("invalid", QPoint(21, 20), 3.3), "cancelled")
+        self.assertFalse(gesture.active)
+        self.assertEqual(gesture.update("held", QPoint(30, 30), 3.4), "idle")
+        gesture.update("off", QPoint(30, 30), 3.5)
+        self.assertEqual(gesture.update("held", QPoint(30, 30), 3.6), "began")
+
+    def test_escape_latches_until_every_modifier_is_up(self):
+        gesture = HoldGesture()
+        gesture.update("held", QPoint(5, 5), 1)
+        self.assertEqual(gesture.update("escape", QPoint(5, 5), 1.2), "cancelled")
+        self.assertEqual(gesture.update("partial", QPoint(5, 5), 1.3), "idle")
+        self.assertEqual(gesture.update("held", QPoint(5, 5), 1.4), "idle")
+        gesture.update("off", QPoint(5, 5), 1.5)
+        self.assertEqual(gesture.update("held", QPoint(5, 5), 1.6), "began")
+
+    def test_eight_point_motion_qualifies_before_still_hold_delay(self):
+        gesture = HoldGesture()
+        gesture.update("held", QPoint(10, 10), 1)
+        gesture.update("held", QPoint(18, 10), 1.04)
+        self.assertEqual(gesture.update("partial", QPoint(18, 10), 1.05), "released")
+
+    def test_sweep_retains_a_bounded_pointer_trail(self):
+        gesture = HoldGesture(0)
+        gesture.update("held", QPoint(0, 0), 0)
+        for x in range(80):
+            gesture.update("held", QPoint(x, x // 2), x / 100)
+        self.assertEqual(gesture.update("off", QPoint(80, 40), 1), "released")
+        self.assertLessEqual(len(gesture.points), 32)
+        self.assertEqual(gesture.points[-1], QPoint(80, 40))
+        self.assertTrue(gesture.bounds.contains(QPoint(0, 0)))
+        self.assertTrue(gesture.bounds.contains(QPoint(80, 40)))
+
+    def test_early_motion_stays_latched_after_return_and_trail_eviction(self):
+        gesture = HoldGesture()
+        gesture.update("held", QPoint(0, 0), 0)
+        gesture.update("held", QPoint(9, 0), 0.01)
+        for index in range(40):
+            gesture.update("held", QPoint(index % 2, 0), 0.02 + index / 1000)
+        self.assertEqual(gesture.update("partial", QPoint(0, 0), 0.08), "released")
+
+    def test_exact_still_delay_tolerates_float_rounding(self):
+        gesture = HoldGesture()
+        gesture.update("held", QPoint(0, 0), 1.0)
+        self.assertEqual(gesture.update("off", QPoint(0, 0), 1.4 - 1e-12), "released")
+
+
+class TestPointProtocol(unittest.TestCase):
+    def test_card_anchor_uses_small_item_trail_or_spot(self):
+        end = QPoint(100, 50)
+        small = QRect(0, 0, 600, 140)
+        trail = QRect(90, 40, 20, 20)
+        self.assertEqual(point_anchor(small, trail, end), small)
+        self.assertEqual(point_anchor(QRect(0, 0, 601, 141), trail, end), trail)
+        self.assertEqual(point_anchor(QRect(0, 0, 10, 10), None, end), QRect(96, 46, 8, 34))
+
+    def test_approved_hold_reads_one_synthetic_frame_and_returns_only_the_target(self):
+        screen = Mock()
+        screen.geometry.return_value = QRect(0, 0, 800, 600)
+        screen.devicePixelRatio.return_value = 1.25
+        screen.grabWindow.return_value.toImage.return_value = grid(1.25)
+        daemon = PointDaemon(testing=True)
+        with (
+            patch("orbit_lens.QApplication") as qt,
+            patch("orbit_lens.QCursor") as cursor,
+            patch("orbit_lens.PointBadge"),
+            patch("orbit_lens.capture_consent", return_value=True),
+            patch("native.permission", return_value=True),
+            patch("native.point_state", side_effect=["held", "off"]),
+            patch("native.source_app", return_value="Calendar") as source,
+            patch("native.emit_selection") as emit,
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 1.45]),
+        ):
+            qt.screenAt.return_value = screen
+            cursor.pos.return_value = QPoint(200, 100)
+            daemon.poll()
+            daemon.poll()
+            emit.assert_called_once_with(b'{"event":"release"}\n')
+            screen.grabWindow.assert_not_called()
+            with patch("orbit_lens.QTimer.singleShot", side_effect=lambda _, read: read()):
+                daemon.answer("capture")
+            screen.grabWindow.assert_called_once_with(0)
+            source.assert_called_once_with(250, 125)
+            area = json.loads(emit.call_args.args[0])
+            self.assertEqual(area["event"], "selection")
+            self.assertEqual(area["source"], "Calendar")
+            self.assertLess(area["width"], 300)
+            self.assertLess(area["height"], 100)
+            self.assertTrue(area["png"].startswith("iVBORw0KGgo"))
+            self.assertFalse(daemon.awaiting)
+
+    def test_command_lines_frame_split_pipe_chunks(self):
+        self.assertEqual(
+            list(native._command_lines([b"cap", b"ture\ncan", b"cel\nquit"])),
+            ["capture", "cancel", "quit"],
+        )
+
+    def test_point_capture_requires_shared_consent(self):
+        daemon = PointDaemon(testing=True)
+        daemon.awaiting = True
+        with (
+            patch("orbit_lens.capture_consent", return_value=False),
+            patch.object(daemon, "capture") as capture,
+            patch("native.emit_selection") as emit,
+        ):
+            daemon.answer("capture")
+        capture.assert_not_called()
+        emit.assert_called_once_with(b'{"event":"error","error":"consent"}\n')
+        self.assertFalse(daemon.awaiting)
+
+    def test_consent_acceptance_is_persisted_for_both_capture_paths(self):
+        settings = Mock()
+        settings.value.return_value = None
+        with (
+            patch("orbit_lens.QSettings", return_value=settings),
+            patch("orbit_lens.QMessageBox.question", return_value=QMessageBox.Yes),
+        ):
+            self.assertTrue(capture_consent())
+        settings.setValue.assert_called_once_with("consent", "yes")
+
+    def test_synthetic_pipe_handshake_never_reads_real_inputs(self):
+        with (
+            patch("native.command_lines", return_value=iter(["capture"])),
+            patch("native.emit_selection") as emit,
+            patch("native.point_state") as point,
+            patch("native.permission") as permission,
+        ):
+            self.assertEqual(point_pipe_smoke(), 0)
+        point.assert_not_called()
+        permission.assert_not_called()
+        self.assertIn(b'"event":"selection"', emit.call_args.args[0])
+
+
 def grid(scale=1):
-    image = QImage(800 * scale, 600 * scale, QImage.Format_RGB32)
+    image = QImage(round(800 * scale), round(600 * scale), QImage.Format_RGB32)
     image.fill(Qt.white)
     painter = QPainter(image)
     painter.scale(scale, scale)
