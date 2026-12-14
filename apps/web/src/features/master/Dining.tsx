@@ -14,7 +14,13 @@ import { DiningInventory } from "./DiningInventory";
 import { pilotRequest } from "./request";
 import "./dining.css";
 
-type DiningProps = { orgId: string; locale: string; initialRequest?: string; teamEnabled?: boolean };
+type DiningProps = {
+  assistantSearch?: boolean;
+  orgId: string;
+  locale: string;
+  initialRequest?: string;
+  teamEnabled?: boolean;
+};
 function format(at: number, zone: string, pt: boolean) {
   return new Date(at).toLocaleString(pt ? "pt-BR" : "en-US", {
     timeZone: zone,
@@ -118,10 +124,13 @@ export function Dining(props: DiningProps) {
   return <DiningSession key={props.orgId} {...props} />;
 }
 
-function DiningSession({ orgId, locale, initialRequest, teamEnabled = false }: DiningProps) {
+function DiningSession({ assistantSearch, orgId, locale, initialRequest, teamEnabled = false }: DiningProps) {
   const pt = locale.toLowerCase().startsWith("pt");
   const t = (en: string, br: string) => (pt ? br : en);
   const [query, setQuery] = useState(() => dinnerFromText(initialRequest ?? ""));
+  const [firstSearch] = useState(() =>
+    assistantSearch && query.date && query.time && query.city && query.party >= 1 && query.party <= 12 ? query : null,
+  );
   const [search, setSearch] = useState<DiningSearch | null>(null);
   const [changes, setChanges] = useState<DiningReceipt | null>(null);
   const [state, setState] = useState<DiningWorkspace | null>(null);
@@ -141,8 +150,14 @@ function DiningSession({ orgId, locale, initialRequest, teamEnabled = false }: D
   useEffect(() => {
     const controller = new AbortController();
     pilotRequest<DiningWorkspace>(orgId, "dining/bookings", undefined, controller.signal)
-      .then((data) => {
-        if (!controller.signal.aborted) setState(data);
+      .then(async (data) => {
+        if (controller.signal.aborted) return;
+        setState(data);
+        if (firstSearch && !data.pending && !data.review) {
+          setWorking("search");
+          const result = await pilotRequest<DiningSearch>(orgId, "dining/search", firstSearch, controller.signal);
+          if (!controller.signal.aborted) setSearch(result);
+        }
       })
       .catch((err) => {
         if (!controller.signal.aborted) setMessage(failureText(err, pt));
@@ -151,7 +166,7 @@ function DiningSession({ orgId, locale, initialRequest, teamEnabled = false }: D
         if (!controller.signal.aborted) setWorking("");
       });
     return () => controller.abort();
-  }, [orgId, pt]);
+  }, [orgId, pt, firstSearch]);
   const busy = Boolean(working);
   const blocked = busy || uncertain;
   const pending = state?.pending;
@@ -374,7 +389,7 @@ function DiningSession({ orgId, locale, initialRequest, teamEnabled = false }: D
                 </button>
               </div>
             )}
-            {initialRequest && !changes && (
+            {initialRequest && !assistantSearch && !changes && (
               <p>
                 {t(
                   "Check the Lens suggestions and complete any missing fields. Only these fields are used for search.",
@@ -390,125 +405,131 @@ function DiningSession({ orgId, locale, initialRequest, teamEnabled = false }: D
                 )}
               </p>
             )}
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                void run("search", {
-                  ...query,
-                  city: /^(san francisco(, ca)?|são francisco|sao francisco|sf)$/i.test(query.city.trim())
-                    ? "San Francisco"
-                    : "unsupported",
-                });
-              }}
-            >
-              <fieldset disabled={blocked}>
-                <div className="od-fields">
-                  <label>
-                    {t("City", "Cidade")}
-                    <input
-                      required
-                      maxLength={80}
-                      value={query.city}
-                      placeholder="San Francisco"
-                      disabled={!!changes}
-                      onChange={(e) => updateQuery({ city: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    {t("Date", "Data")}
-                    <input
-                      type="date"
-                      required
-                      value={query.date}
-                      onChange={(e) => updateQuery({ date: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    {t("Time (Pacific)", "Hora (Pacífico)")}
-                    <input
-                      type="time"
-                      required
-                      value={query.time}
-                      onChange={(e) => updateQuery({ time: e.target.value })}
-                    />
-                  </label>
-                  <label>
-                    {t("Guests", "Pessoas")}
-                    <input
-                      type="number"
-                      required
-                      min={1}
-                      max={12}
-                      value={query.party || ""}
-                      onChange={(e) => updateQuery({ party: Number(e.target.value) })}
-                    />
-                  </label>
-                  <label>
-                    {t("Occasion", "Ocasião")}
-                    <select
-                      value={query.occasion}
-                      onChange={(e) => updateQuery({ occasion: e.target.value as Occasion })}
-                    >
-                      {Object.entries(labels).map(([key, label]) => (
-                        <option key={key} value={key}>
-                          {label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("Price limit", "Faixa máxima")}
-                    <select value={query.maxPrice} onChange={(e) => updateQuery({ maxPrice: Number(e.target.value) })}>
-                      {[1, 2, 3, 4].map((n) => (
-                        <option key={n} value={n}>
-                          {"$".repeat(n)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                <div className="od-row">
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={query.accessible}
-                      onChange={(e) => updateQuery({ accessible: e.target.checked })}
-                    />
-                    {t("Step-free", "Sem degraus")}
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={query.patio}
-                      onChange={(e) => updateQuery({ patio: e.target.checked })}
-                    />
-                    {t("Patio", "Terraço")}
-                  </label>
-                  <label>
-                    <input
-                      type="checkbox"
-                      checked={query.checkCalendar}
-                      onChange={(e) => updateQuery({ checkCalendar: e.target.checked })}
-                    />
-                    {t(
-                      "Check my Orbit calendar for conflicts (90 min)",
-                      "Checar conflitos na minha agenda do Orbit (90 min)",
-                    )}
-                  </label>
-                </div>
-                <div className="od-row">
-                  <button type="submit" className="od-primary">
-                    {t("Check times", "Consultar horários")}
-                  </button>
-                  {writes && (
+            <details open={!assistantSearch || !search || !!changes}>
+              <summary hidden={!assistantSearch}>{t("Search preferences", "Preferências da busca")}</summary>
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void run("search", {
+                    ...query,
+                    city: /^(san francisco(, ca)?|são francisco|sao francisco|sf)$/i.test(query.city.trim())
+                      ? "San Francisco"
+                      : "unsupported",
+                  });
+                }}
+              >
+                <fieldset disabled={blocked}>
+                  <div className="od-fields">
                     <label>
-                      <input type="checkbox" checked={timeout} onChange={(e) => setTimeoutMode(e.target.checked)} />
-                      {t("Test a lost response", "Testar perda de resposta")}
+                      {t("City", "Cidade")}
+                      <input
+                        required
+                        maxLength={80}
+                        value={query.city}
+                        placeholder="San Francisco"
+                        disabled={!!changes}
+                        onChange={(e) => updateQuery({ city: e.target.value })}
+                      />
                     </label>
-                  )}
-                </div>
-              </fieldset>
-            </form>
+                    <label>
+                      {t("Date", "Data")}
+                      <input
+                        type="date"
+                        required
+                        value={query.date}
+                        onChange={(e) => updateQuery({ date: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      {t("Time (Pacific)", "Hora (Pacífico)")}
+                      <input
+                        type="time"
+                        required
+                        value={query.time}
+                        onChange={(e) => updateQuery({ time: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      {t("Guests", "Pessoas")}
+                      <input
+                        type="number"
+                        required
+                        min={1}
+                        max={12}
+                        value={query.party || ""}
+                        onChange={(e) => updateQuery({ party: Number(e.target.value) })}
+                      />
+                    </label>
+                    <label>
+                      {t("Occasion", "Ocasião")}
+                      <select
+                        value={query.occasion}
+                        onChange={(e) => updateQuery({ occasion: e.target.value as Occasion })}
+                      >
+                        {Object.entries(labels).map(([key, label]) => (
+                          <option key={key} value={key}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {t("Price limit", "Faixa máxima")}
+                      <select
+                        value={query.maxPrice}
+                        onChange={(e) => updateQuery({ maxPrice: Number(e.target.value) })}
+                      >
+                        {[1, 2, 3, 4].map((n) => (
+                          <option key={n} value={n}>
+                            {"$".repeat(n)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <div className="od-row">
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={query.accessible}
+                        onChange={(e) => updateQuery({ accessible: e.target.checked })}
+                      />
+                      {t("Step-free", "Sem degraus")}
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={query.patio}
+                        onChange={(e) => updateQuery({ patio: e.target.checked })}
+                      />
+                      {t("Patio", "Terraço")}
+                    </label>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={query.checkCalendar}
+                        onChange={(e) => updateQuery({ checkCalendar: e.target.checked })}
+                      />
+                      {t(
+                        "Check my Orbit calendar for conflicts (90 min)",
+                        "Checar conflitos na minha agenda do Orbit (90 min)",
+                      )}
+                    </label>
+                  </div>
+                  <div className="od-row">
+                    <button type="submit" className="od-primary">
+                      {t("Check times", "Consultar horários")}
+                    </button>
+                    {writes && (
+                      <label>
+                        <input type="checkbox" checked={timeout} onChange={(e) => setTimeoutMode(e.target.checked)} />
+                        {t("Test a lost response", "Testar perda de resposta")}
+                      </label>
+                    )}
+                  </div>
+                </fieldset>
+              </form>
+            </details>
             {search && (
               <DiningInventory
                 key={search.id}

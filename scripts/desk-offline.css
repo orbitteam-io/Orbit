@@ -1,0 +1,110 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    15px Geist,
+    system-ui,
+    sans-serif;
+}
+.desk-frame {
+  --ink: #17191e;
+  --pane: #fff;
+  --muted: #565e6d;
+  --sunken: #f0f2f6;
+  --line: #dce1ea;
+  --line-strong: #929aaa;
+  --agent: #355aca;
+  --raised: var(--pane);
+  --bg: #e6ebf3;
+  --faint: var(--muted);
+  --agent2: var(--agent);
+  background: radial-gradient(ellipse at 18% 8%, #98acff22, transparent 58%), var(--bg);
+  color: var(--ink);
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  padding: clamp(12px, 3.2vw, 55px);
+  gap: 20px;
+}
+.desk-frame.dark {
+  --ink: #f0f2f5;
+  --pane: #15171b;
+  --bg: #0a0b10;
+  --muted: #afb7c8;
+  --sunken: #232631;
+  --line: #3a3d48;
+  --line-strong: #686e7b;
+  --agent: #a5bcff;
+  color-scheme: dark;
+}
+.desk-frame > header,
+.desk-frame > footer,
+.desk-frame > main {
+  margin: auto;
+  width: min(100%, 1160px);
+  min-width: 0;
+}
+.desk-frame > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 560;
+}
+.desk-frame > header span span {
+  opacity: 0.45;
+  margin-inline: 7px;
+}
+.desk-frame > header button {
+  border: 1px solid var(--line-strong);
+  color: var(--ink);
+  background: transparent;
+  padding: 8px 14px;
+  border-radius: 20px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.desk-frame .orb-shell {
+  box-shadow:
+    0 18px 65px #101c3817,
+    0 2px 6px #101c3807;
+}
+.desk-frame > footer {
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+  line-height: 1.5;
+}
+.desk-frame .orb-main {
+  padding-block: 32px;
+}
+.desk-frame .orb-nav {
+  padding-top: 32px;
+}
+.desk-frame .orb-log {
+  height: clamp(340px, 49dvh, 640px);
+}
+@media (max-width: 760px) {
+  .desk-frame {
+    display: block;
+    padding: 8px;
+  }
+  .desk-frame > header,
+  .desk-frame > footer {
+    padding: 12px 4px;
+  }
+  .desk-frame .orb-nav {
+    padding-top: 10px;
+  }
+  .desk-frame .orb-main {
+    padding-block: 15px;
+  }
+  .desk-frame .orb-log {
+    height: 44dvh;
+  }
+}

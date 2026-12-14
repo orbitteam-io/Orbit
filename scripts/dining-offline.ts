@@ -12,10 +12,10 @@ const root = resolve(import.meta.dir, "..");
 const source = (relative: string) => resolve(root, relative);
 const read = (path: string) => readFile(source(path), "utf8");
 const embedded = async (path: string) => (await readFile(source(path))).toString("base64");
-export async function buildDiningHtml() {
+export async function buildDiningHtml(desk = false) {
   const result = await build({
     absWorkingDir: root,
-    entryPoints: ["scripts/dining-offline-app.tsx"],
+    entryPoints: [desk ? "scripts/desk-offline-app.tsx" : "scripts/dining-offline-app.tsx"],
     outdir: "offline",
     write: false,
     bundle: true,
@@ -35,9 +35,10 @@ export async function buildDiningHtml() {
       {
         name: "dining-in-memory",
         setup(builder) {
+          builder.onResolve({ filter: /^\/logo-mark\.png$/ }, () => ({ path: "/logo-mark.png", external: true }));
           builder.onResolve({ filter: /^\.\/request$/ }, (args) => {
             if (args.resolveDir === source("apps/web/src/features/master"))
-              return { path: source("scripts/dining-offline-request.ts") };
+              return { path: source(desk ? "scripts/desk-offline-request.ts" : "scripts/dining-offline-request.ts") };
           });
           builder.onLoad({ filter: /[\\/]Dining\.tsx$/ }, async (args) => {
             if (args.path !== source("apps/web/src/features/master/Dining.tsx")) return;
@@ -55,7 +56,9 @@ export async function buildDiningHtml() {
     ],
   });
   const js = result.outputFiles.find((o) => o.path.endsWith(".js"))?.text;
-  const css = result.outputFiles.find((o) => o.path.endsWith(".css"))?.text;
+  const css = result.outputFiles
+    .find((o) => o.path.endsWith(".css"))
+    ?.text.replace(/url\(["']?\/logo-mark\.png["']?\)/g, "none");
   if (!js || !css || /\bfetch\s*\(|XMLHttpRequest|WebSocket\(/.test(js)) throw new Error("Offline compilation failed");
   const script = js.replace(/<\/script/gi, "<\\/script");
   const sha = createHash("sha256").update(script).digest("base64");
@@ -68,7 +71,7 @@ export async function buildDiningHtml() {
   );
   acknowledgements.push(await read("apps/web/public/fonts/OFL-geist.txt"));
   const credits = acknowledgements.join("\n").replaceAll("&", "&amp;").replaceAll("<", "&lt;");
-  return `<!doctype html>
+  const html = `<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
@@ -84,10 +87,11 @@ export async function buildDiningHtml() {
 <script>${script}</script>
 </body>
 </html>`;
+  return desk ? html.replace(/<title>.*?<\/title>/, "<title>Orbit | Orbis e Computer Use</title>") : html;
 }
 if (import.meta.main) {
   const path = process.argv[2];
   if (!path?.endsWith(".html")) throw new Error("Specify a destination ending in .html");
-  await writeFile(resolve(path), await buildDiningHtml(), { flag: "wx" });
+  await writeFile(resolve(path), await buildDiningHtml(process.argv.includes("--desk")), { flag: "wx" });
   console.log("Wrote " + resolve(path));
 }

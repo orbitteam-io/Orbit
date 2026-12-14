@@ -270,6 +270,7 @@ export const envVars = {
           "lens",
           "dining",
           "dining-write",
+          "desk",
           "meetings",
           "ingest",
           "team",
@@ -285,7 +286,7 @@ export const envVars = {
     ).optional(),
     section: "Server",
     description:
-      "Opt-in pilot modules, separated by commas. Empty disables the pilot. Enable lens, dining (simulation only), meetings, team, growth, governance, reports or commerce (simulation only) independently. SCIM requires the scim flag and a configured installation. Writes to the dining simulator also require dining-write, internal deliveries require send and signed channel intake requires ingest. Restart after changes. No effect on sign-up, plans or billing.",
+      "Opt-in pilot modules, separated by commas. Empty disables the pilot. Enable lens, dining (simulation only), meetings, team, growth, governance, reports or commerce (simulation only) independently. The agent workspace requires both desk and team, and is unavailable in private mode. SCIM requires the scim flag and a configured installation. Writes to the dining simulator also require dining-write, internal deliveries require send and signed channel intake requires ingest. Restart after changes. No effect on sign-up, plans or billing.",
   },
   ORBIT_PILOT_WORKSPACES: {
     schema: z

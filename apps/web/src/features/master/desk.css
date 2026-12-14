@@ -1,0 +1,493 @@
+.orb-shell {
+  --o-paper: var(--pane, #fff);
+  --o-sub: color-mix(in srgb, var(--ink) 4%, var(--o-paper));
+  --o-edge: color-mix(in srgb, var(--ink) 12%, transparent);
+  display: grid;
+  grid-template-columns: clamp(168px, 23%, 245px) minmax(0, 1fr);
+  background: var(--o-paper);
+  color: var(--ink);
+  border: 1px solid var(--o-edge);
+  border-radius: 21px;
+  overflow: hidden;
+  min-height: 620px;
+  font-size: 14px;
+  line-height: 1.48;
+  letter-spacing: -0.012em;
+  container-type: inline-size;
+}
+.orb-shell * {
+  box-sizing: border-box;
+}
+.orb-shell :is(h2, h3, p) {
+  margin: 0;
+}
+.orb-shell button,
+.orb-shell a {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+.orb-shell button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 22px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-weight: 520;
+  transition: background-color 0.17s;
+}
+.orb-shell button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.orb-shell button:enabled:hover {
+  background-color: color-mix(in srgb, var(--ink) 13%, transparent);
+}
+.orb-shell :is(a, button, textarea):focus-visible {
+  outline: 2px solid #6589fa;
+  outline-offset: 2px;
+}
+.orb-shell small,
+.orb-top span[role="status"],
+.orb-center p,
+.orb-use p,
+.orb-meal > p,
+.orb-track {
+  color: var(--muted);
+}
+.orb-nav {
+  background: var(--o-sub);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 24px 13px 14px;
+  border-right: 1px solid var(--o-edge);
+}
+.orb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 12px 30px;
+  font-size: 22px;
+  letter-spacing: -0.055em;
+  font-weight: 640;
+}
+.orb-logo {
+  width: 27px;
+  height: 27px;
+  background: var(--logo, url("/logo-mark.png")) center / contain no-repeat;
+  border-radius: 8px;
+}
+.orb-nav small {
+  margin: 0 12px 9px;
+  font-size: 12px;
+  font-weight: 540;
+}
+.orb-nav button {
+  background: transparent;
+  border-radius: 11px;
+  padding: 10px 12px;
+  justify-content: flex-start;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 480;
+}
+.orb-nav b {
+  font-weight: 540;
+}
+.orb-nav button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.orb-nav .orb-gear {
+  margin-top: auto;
+}
+.orb-icon {
+  width: 28px;
+  text-align: center;
+  font-size: 21px;
+}
+.orb-face {
+  --orb-red: #6d7cf2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 29px;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 49% 49%, #040712 12%, #161c29 42%, var(--orb-red) 78%, white);
+  box-shadow:
+    inset 1px 1px 2px #fff7,
+    inset -1px -2px 4px #04071088,
+    0 2px 6px #15152518;
+  gap: 13%;
+}
+.orb-tone-1 {
+  --orb-red: #0ddaaa;
+}
+.orb-tone-2 {
+  --orb-red: #fc9950;
+}
+.orb-tone-3 {
+  --orb-red: #ff75a8;
+}
+.orb-face:before {
+  content: "";
+  position: absolute;
+  width: 113%;
+  height: 32%;
+  border: 1px solid var(--orb-red);
+  border-top-color: transparent;
+  border-radius: 100%;
+  transform: rotate(-33deg);
+  opacity: 0.85;
+}
+.orb-face i {
+  width: 8%;
+  height: 18%;
+  border-radius: 22px;
+  background: white;
+  z-index: 1;
+  box-shadow: 0 0 5px var(--orb-red);
+  animation: orb-blink 6s infinite;
+}
+.orb-awake:before {
+  animation: orb-spin 1.5s linear infinite;
+  border-width: 2px;
+}
+.orb-awake i {
+  animation: orb-breathe 0.8s alternating infinite;
+}
+@keyframes orb-spin {
+  to {
+    transform: rotate(327deg);
+  }
+}
+@keyframes orb-blink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.15);
+  }
+}
+@keyframes orb-breathe {
+  to {
+    transform: scaleY(1.7);
+    background: var(--orb-red);
+  }
+}
+.orb-main {
+  padding: 22px clamp(16px, 3.2vw, 42px);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+.orb-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.orb-top .orb-face {
+  width: 37px;
+}
+.orb-top > div {
+  flex: 1;
+}
+.orb-main h2 {
+  font-size: 20px;
+  line-height: 1.25;
+  letter-spacing: -0.035em;
+  font-weight: 590;
+}
+.orb-main h3 {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  font-weight: 560;
+}
+.orb-top :is(span[role="status"], a),
+.orb-shell small {
+  font-size: 12px;
+}
+.orb-top a,
+.orb-output a,
+.orb-link {
+  text-underline-offset: 3px;
+}
+.orb-shell a:hover {
+  text-decoration: underline;
+}
+.orb-log {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-height: 320px;
+  height: clamp(340px, 48vh, 650px);
+  overflow: auto;
+  padding: 12px 4px;
+  scrollbar-width: thin;
+  flex: auto;
+}
+.orb-center {
+  margin: auto;
+  max-width: 405px;
+  align-self: center;
+  text-align: center;
+  padding: 24px 8px;
+}
+.orb-center h3 {
+  font-size: clamp(22px, 2.5vw, 29px);
+  margin: 18px 0 6px;
+  letter-spacing: -0.045em;
+}
+.orb-center > .orb-face {
+  width: 64px;
+  box-shadow:
+    inset 2px 2px 5px #fff8,
+    0 5px 40px #878aff36;
+}
+.orb-center p {
+  line-height: 1.65;
+}
+.orb-center .orb-example {
+  margin-top: 20px;
+  background: none;
+  border: 1px solid var(--o-edge);
+  font-size: 13px;
+}
+.orb-shell .orb-mine {
+  align-self: flex-end;
+  max-width: 85%;
+  border-radius: 18px 18px 5px 18px;
+  padding: 12px 17px;
+  background: var(--o-sub);
+  color: var(--ink);
+  white-space: pre-wrap;
+}
+.orb-answer {
+  align-self: flex-start;
+  width: 100%;
+}
+.orb-answer > b {
+  font-size: 13px;
+}
+.orb-answer > div:first-of-type {
+  white-space: pre-wrap;
+  line-height: 1.65;
+  margin: 5px 0 12px;
+}
+.orb-answer > a {
+  display: block;
+  color: var(--agent);
+}
+.orb-output {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 12px;
+  border-radius: 15px;
+  border: 1px solid var(--o-edge);
+  font-size: 13px;
+}
+.orb-paper {
+  background: #5572f7;
+  color: white;
+  padding: 2px 7px;
+  font-size: 19px;
+  border-radius: 5px;
+}
+.orb-output span + span {
+  flex: 1;
+}
+.orb-track {
+  font-size: 12px;
+}
+.orb-track summary {
+  cursor: pointer;
+}
+.orb-track div {
+  margin: 5px 0 0 6px;
+  border-left: 1px solid var(--o-edge);
+  padding: 3px 12px;
+}
+.orb-track time {
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+}
+.orb-notice,
+.orb-approval {
+  padding: 10px;
+  border: 1px solid #cf9048;
+  border-radius: 12px;
+}
+.orb-shell .orb-composer {
+  border: 1px solid var(--o-edge);
+  border-radius: 19px;
+  padding: 14px;
+  box-shadow: 0 3px 12px #090c1608;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.orb-composer textarea {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  resize: vertical;
+  min-height: 54px;
+  max-height: 230px;
+}
+.orb-composer > div,
+.orb-canvas header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.orb-shell .orb-composer button {
+  align-self: flex-end;
+  flex-shrink: 0;
+  background: var(--ink);
+  color: var(--o-paper);
+  padding: 9px 16px;
+}
+.orb-shell .orb-composer button:enabled:hover {
+  background: #5265ca;
+  color: white;
+}
+.orb-use {
+  gap: 20px;
+  padding-top: 30px;
+}
+.orb-use h2 {
+  margin-bottom: 12px;
+}
+.orb-box {
+  border: 1px solid var(--o-edge);
+  border-radius: 18px;
+  padding: 22px;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: space-between;
+}
+.orb-box p {
+  margin-top: 6px;
+  text-wrap: pretty;
+}
+.orb-box button {
+  flex-shrink: 0;
+}
+.orb-canvas {
+  background: var(--o-sub);
+  border-radius: 15px;
+  padding: 15px;
+}
+.orb-canvas pre {
+  font: inherit;
+  white-space: pre-wrap;
+  overflow: auto;
+  min-height: 115px;
+  max-height: 240px;
+}
+.orb-canvas i {
+  display: inline-block;
+  height: 16px;
+  width: 2px;
+  vertical-align: middle;
+  background: var(--agent);
+}
+.orb-canvas button.orb-stop,
+.orb-canvas button.orb-stop:enabled:hover {
+  background: #c13446;
+  color: white;
+}
+.orb-use > .orb-link,
+.orb-meal > .orb-link {
+  align-self: flex-start;
+}
+.orb-meal details > summary {
+  cursor: pointer;
+  font-weight: 550;
+  margin-bottom: 10px;
+}
+@media (max-width: 760px) {
+  .orb-shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    border-radius: 15px;
+  }
+  .orb-nav {
+    flex-direction: row;
+    overflow: auto;
+    align-items: center;
+    padding: 9px;
+    border: 0;
+    border-bottom: 1px solid var(--o-edge);
+  }
+  .orb-nav button {
+    flex: none;
+    padding: 8px;
+    font-size: 13px;
+  }
+  .orb-nav .orb-face {
+    width: 23px;
+  }
+  .orb-brand,
+  .orb-nav small {
+    display: none;
+  }
+  .orb-box {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .orb-main {
+    padding: 16px 11px;
+  }
+  .orb-top {
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .orb-top a {
+    max-width: 102px;
+  }
+  .orb-log {
+    height: 45dvh;
+  }
+  .orb-use .orb-box {
+    padding: 15px;
+  }
+  .orb-shell .orb-output {
+    gap: 6px;
+  }
+  .orb-output span + span {
+    min-width: 72%;
+  }
+  .orb-top h2 {
+    font-size: 17px;
+  }
+  .orb-composer textarea {
+    font-size: 16px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orb-face:before,
+  .orb-face i {
+    animation: none;
+  }
+}

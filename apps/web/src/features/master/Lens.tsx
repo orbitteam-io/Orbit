@@ -1,4 +1,6 @@
 import { LensPanel } from "@cyryx-orbit/ui/lens";
+import { pickFrame } from "@cyryx-orbit/ui/lens/capture";
+import { handoff, save } from "./desk-export";
 import "@cyryx-orbit/ui/lens.css";
 import { useOrg } from "@/components/org-context";
 import { readLensStream } from "./lens-stream";
@@ -11,9 +13,11 @@ export function Lens({
   orgId,
   locale,
   onDining,
+  desktopExport,
 }: {
   orgId: string;
   locale: string;
+  desktopExport?: boolean;
   onDining?: (request: string) => void;
 }) {
   const { me } = useOrg();
@@ -24,8 +28,13 @@ export function Lens({
       key={orgId + "/" + me.user.id}
       locale={locale}
       onDining={onDining}
+      onExport={desktopExport ? (orbi, text) => save("Orbit.orbi", handoff(orbi, text), "application/json") : undefined}
       connection={{
         origin: location.origin,
+        capture:
+          typeof navigator.mediaDevices?.getDisplayMedia === "function" && window.isSecureContext
+            ? () => pickFrame()
+            : undefined,
         async request(signal, body, delta) {
           const res = await fetch(path, {
             method: body ? "POST" : "GET",

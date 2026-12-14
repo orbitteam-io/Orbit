@@ -40,7 +40,7 @@ test("Only bounded selections can be submitted, in the order previewed", () => {
   expect(selectionFits(Array(7).fill({ kind: "text", data: "ok" }))).toBe(false);
 });
 
-function panel() {
+function panel(onExport?: (orbi: string, text: string) => void) {
   const posts: string[] = [];
   let count = 0;
   let target = "current";
@@ -60,7 +60,7 @@ function panel() {
       };
     },
   };
-  const ui = render(<LensPanel locale="en" connection={connection} />);
+  const ui = render(<LensPanel locale="en" connection={connection} onExport={onExport} />);
   const text = (letter: string, data: string) => {
     fireEvent.click(ui.getByText("+ Text"));
     fireEvent.change(ui.getByLabelText("Text " + letter), { target: { value: data } });
@@ -223,4 +223,20 @@ test("Stop aborts the live preview and late data never becomes history", async (
   finish();
   await new Promise((resolve) => setTimeout(resolve, 10));
   for (const text of ["Draft 1", "Late", "Do not keep", "Edit as draft"]) expect(ui.queryByText(text)).toBeNull();
+});
+test("only the explicitly edited Lens answer enters a local computer handoff, never the crop or history", async () => {
+  const exported: string[][] = [];
+  const p = panel((agent, text) => exported.push([agent, text]));
+  p.text("A", "private evidence");
+  await p.ask();
+  fireEvent.click(p.ui.getByText("Send to Elara"));
+  const edit = await p.ui.findByText("Edit as draft");
+  const action = "Save reviewed draft for Orbit Computer";
+  expect(p.ui.queryByText(action)).toBeNull();
+  fireEvent.click(edit);
+  fireEvent.change(p.ui.getByLabelText("Private draft"), { target: { value: "Reviewed copy" } });
+  fireEvent.click(p.ui.getByText(action));
+  expect(exported).toEqual([["Elara", "Reviewed copy"]]);
+  fireEvent.keyDown(window, { key: "Escape" });
+  expect(p.ui.queryByText(action)).toBeNull();
 });
