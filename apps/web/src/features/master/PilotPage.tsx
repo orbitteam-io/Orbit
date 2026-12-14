@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import "./pilot.css";
 
+const Desk = lazy(() => import("./Desk").then((m) => ({ default: m.Desk })));
 const Lens = lazy(() => import("./Lens").then((m) => ({ default: m.Lens })));
 const Dining = lazy(() => import("./Dining").then((m) => ({ default: m.Dining })));
 const Team = lazy(() => import("./Team").then((m) => ({ default: m.Team })));
@@ -16,6 +17,7 @@ const Governance = lazy(() => import("./Governance").then((m) => ({ default: m.G
 const Reports = lazy(() => import("./Reports").then((m) => ({ default: m.Reports })));
 
 const names = {
+  desk: ["Work with an Orbi", "Trabalhar com Orbi"],
   lens: ["Lens", "Lens"],
   dining: ["Dining simulator", "Simulador de reservas"],
   team: ["Team", "Equipe"],
@@ -108,8 +110,19 @@ function Pilot({
           </nav>
           <div className="orbit-pilot__body" key={active}>
             <Suspense fallback={loading}>
+              {active === "desk" && (
+                <Desk
+                  {...props}
+                  dining={visible.includes("dining")}
+                  onLens={visible.includes("lens") ? () => select("lens") : undefined}
+                />
+              )}
               {active === "lens" && (
-                <Lens {...props} onDining={visible.includes("dining") ? (text) => select("dining", text) : undefined} />
+                <Lens
+                  desktopExport={visible.includes("desk")}
+                  {...props}
+                  onDining={visible.includes("dining") ? (text) => select("dining", text) : undefined}
+                />
               )}
               {active === "dining" && (
                 <Dining {...props} initialRequest={request} teamEnabled={visible.includes("team")} />

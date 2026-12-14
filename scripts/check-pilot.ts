@@ -11,6 +11,7 @@ const groups: Record<string, string[]> = {
     "apps/mobile/test/live-activity.test.ts",
   ],
   offline: [
+    "scripts/desk-offline.test.ts",
     "scripts/dining-offline.test.ts",
     "scripts/check-migrations.test.ts",
     "scripts/pilot-cohorts.test.ts",
@@ -19,6 +20,7 @@ const groups: Record<string, string[]> = {
   ],
   upgrade: ["packages/db/test/pilot-upgrade.test.ts"],
   interface: [
+    "apps/web/test/master-desk.test.tsx",
     "apps/web/test/master-dining.test.tsx",
     "apps/web/test/master-commerce.test.tsx",
     "apps/web/test/master-team-deck.test.tsx",
@@ -36,6 +38,7 @@ const groups: Record<string, string[]> = {
   ],
   navigation: ["apps/web/test/pilot-page.test.tsx"],
   service: [
+    "apps/server/test/master-desk.test.ts",
     "apps/server/test/channel-expiry.test.ts",
     "apps/server/test/boot-tasks.test.ts",
     "apps/server/test/master-monitor.test.ts",

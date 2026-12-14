@@ -16,6 +16,7 @@ import {
 } from "@cyryx-orbit/engine";
 import { z } from "@hono/zod-openapi";
 import { type AppDeps, createAppRouter, requireSession } from "./context";
+import { mountDesk } from "./master-desk";
 import { pilotEnabled } from "./master-flags";
 import { byteDigest, pptxType, reviewedDeck } from "./master-team-deck";
 import {
@@ -123,6 +124,8 @@ export function teamRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
   const root = "/organizations/:orgId/master/team";
   const detail = `${root}/:agentId`;
+  if (pilotEnabled(deps.config, "desk") && deps.config.ORBIT_LOCAL_PROFILE !== "private")
+    mountDesk(app, deps, authorized);
   app.use(root, requireSession(deps.auth));
   app.use(detail, requireSession(deps.auth));
   app.get(root, async (c) => {

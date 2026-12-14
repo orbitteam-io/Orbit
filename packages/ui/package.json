@@ -12,6 +12,7 @@
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/index.css",
     "./testing": "./testing/index.ts",
+    "./lens/capture": "./src/lens/capture.ts",
     "./lens": "./src/lens/LensPanel.tsx",
     "./lens.css": "./src/lens/lens.css",
     "./testing/dom": "./testing/dom.ts",

@@ -19,6 +19,7 @@ interface Destination {
 interface Props {
   connection: LensConnection;
   locale: string;
+  onExport?: (orbi: string, text: string) => void;
   onDining?: (request: string) => void;
   onClose?: () => void;
   children?: ReactNode;
@@ -45,7 +46,7 @@ const letter = (i: number) => String.fromCharCode(65 + i);
 /** Mount with a key per account, origin and workspace. The panel owns the entire
  * conversation. Editing content drops previous answers so no redacted text can
  * reach the next call indirectly. No storage, object URLs or autosave. */
-export function LensPanel({ connection, locale, onClose, onDining, children }: Props) {
+export function LensPanel({ connection, locale, onClose, onDining, onExport, children }: Props) {
   const { capture, chrome } = connection;
   const pt = locale.startsWith("pt");
   const t = (en: string, br: string) => (pt ? br : en);
@@ -601,6 +602,23 @@ export function LensPanel({ connection, locale, onClose, onDining, children }: P
               <button type="button" onClick={() => setDraft(history.at(-1)?.answer)}>
                 {t("Edit as draft", "Editar como rascunho")}
               </button>
+              {onExport && draft !== undefined && agent && (
+                <button
+                  type="button"
+                  disabled={
+                    busy ||
+                    !draft.trim() ||
+                    draft.length > 8000 ||
+                    agent.name.length > 80 ||
+                    /[\p{Cf}]/u.test(draft + agent.name)
+                  }
+                  onClick={() => {
+                    if (valid()) onExport(agent.name, draft);
+                  }}
+                >
+                  {t("Save reviewed draft for Orbit Computer", "Baixar rascunho revisado para Orbit Computer")}
+                </button>
+              )}
               {draft !== undefined && (
                 <textarea
                   spellCheck={false}

@@ -1,6 +1,6 @@
 # Orbit Labs
 
-Prévia para desenvolvimento e validação. A execução local mantém dois usuários e um workspace descartáveis. A página oferece oito áreas. São elas Lens, Reservas, Equipe, Reuniões, Modelos, Uso, Viagens e compras e Governança. O acesso administrativo continua restrito. Os dados de custo iniciais são fictícios. O modelo de teste devolve uma resposta fixa. Não use dados de clientes.
+Prévia para desenvolvimento e validação. A execução local mantém dois usuários e um workspace descartáveis. A página oferece nove áreas. São elas [Trabalhar com Orbi](orbit-computer.md), Lens, Reservas, Equipe, Reuniões, Modelos, Uso, Viagens e compras e Governança. O acesso administrativo continua restrito. Os dados de custo iniciais são fictícios. O modelo de teste devolve uma resposta fixa. Não use dados de clientes.
 
 ## Como testar no Windows
 
@@ -10,12 +10,13 @@ A janela exibe dois endereços em 127.0.0.1. O primeiro abre no navegador padrã
 
 ### Sem servidor local
 
-As duas demonstrações em português funcionam separadamente, com JavaScript habilitado. Abra no navegador os arquivos baixados e use dados fictícios. Não há chamadas a restaurantes, bancos ou fornecedores. Recarregar a aba apaga a sessão. Um arquivo ICS baixado continua no dispositivo. O primeiro exemplo permite alternar entre duas sessões locais para testar a disputa por um horário. O segundo exige nova aprovação após uma alteração de preço e permite consultar o resultado de uma operação interrompida.
+As três demonstrações em português funcionam separadamente, com JavaScript habilitado. Abra no navegador os arquivos baixados e use dados fictícios. Não há chamadas a restaurantes, bancos ou fornecedores. Recarregar a aba apaga a sessão. Um arquivo ICS baixado continua no dispositivo. O primeiro exemplo permite alternar entre duas sessões locais para testar a disputa por um horário. O segundo exige nova aprovação após uma alteração de preço e permite consultar o resultado de uma operação interrompida.
 
 Para gerar cópias novas com as dependências de desenvolvimento, use destinos ainda inexistentes.
 
 ```sh
 bun scripts/dining-offline.ts ../Orbit-Reservas.html
+bun scripts/dining-offline.ts ../Orbit-Computer-Use.html --desk
 node scripts/commerce-offline/build.mjs ../Orbit-Viagens.html
 node scripts/commerce-offline/verify.mjs ../Orbit-Viagens.html
 ```
@@ -45,7 +46,7 @@ Em outro ambiente, aplique a migração aditiva `0402_orbit_pilot.sql` pelo proc
 
 | Configuração | Efeito |
 | --- | --- |
-| ORBIT_PILOT_FEATURES | Lista separada por vírgulas. Omitir desabilita as oito áreas. Os módulos são lens, dining, team, meetings, growth, reports, commerce e governance. |
+| ORBIT_PILOT_FEATURES | Lista separada por vírgulas. Omitir desabilita as nove áreas. Os módulos são desk (requer team), lens, dining, team, meetings, growth, reports, commerce e governance. |
 | ORBIT_PILOT_WORKSPACES | Lista de UUIDs dos workspaces elegíveis. Uma lista explicitamente vazia bloqueia todos. Omitir mantém a elegibilidade geral para os módulos habilitados. |
 | ORBIT_MODEL_PROVIDERS | Restringe o gateway da instância inteira. Uma lista vazia ou none bloqueia tudo no gateway. Omitir conserva as opções existentes. |
 | scim | Exige ORBIT_SCIM_INSTALLATIONS e identidades já verificadas. Os grupos são para consulta. |

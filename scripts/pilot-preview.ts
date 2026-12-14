@@ -29,7 +29,7 @@ const server = await createTestServer({
     EXTRA_TRUSTED_ORIGINS: "http://localhost:3000",
     ORBIT_SECRET: crypto.randomUUID() + crypto.randomUUID(),
     ORBIT_PILOT_FEATURES:
-      "lens,team,send,meetings,dining,dining-write,growth,reports,commerce,ingest,governance,monitor",
+      "lens,team,send,meetings,dining,dining-write,growth,reports,commerce,ingest,governance,monitor,desk",
     ORBIT_TASK_BUDGET_CENTS: "100",
   },
   reply: () => ({
@@ -139,7 +139,7 @@ const write = new Set(
   ].map((x) => api + x),
 );
 const agentPath = (path: string) =>
-  path.startsWith(api + "master/team/") && /^[0-9a-f-]{36}$/.test(path.slice((api + "master/team/").length));
+  path.startsWith(api + "master/team/") && /^[0-9a-f-]{36}(?:\/desk)?$/.test(path.slice((api + "master/team/").length));
 const booking = (path: string) =>
   path.startsWith(api + "master/dining/bookings/") &&
   /^[a-zA-Z0-9-]{1,100}$/.test(path.slice((api + "master/dining/bookings/").length));
@@ -197,6 +197,7 @@ async function servePilot(request: Request) {
   headers.delete("authorization");
   headers.delete("x-orbit-client");
   const result = await server.app.fetch(new Request(request, { headers }));
+  if (result.status === 201 && request.method === "POST" && pathname.endsWith("/desk")) await server.drain();
   const response = new Response(result.body, { status: result.status, headers: result.headers });
   response.headers.delete("set-cookie");
   response.headers.set("cache-control", "no-store");
@@ -265,6 +266,19 @@ if (process.argv.includes("--check")) {
       }
       console.log("OK", path.replace(orgId, "[workspace]"));
     }
+    const workPath = origin + api + "master/team/" + agentId + "/desk";
+    const sendTask = await servePilot(
+      new Request(workPath, {
+        method: "POST",
+        headers: { ...session, origin, "content-type": "application/json" },
+        body: JSON.stringify({ requestId: crypto.randomUUID(), body: "Prepare a checklist." }),
+      }),
+    );
+    const workView = await servePilot(new Request(workPath, { headers: session }));
+    const work = (await workView.json()) as { messages: { mine: boolean }[]; run: { status: string } };
+    if (!sendTask.ok || !workView.ok || !work.messages.some((m) => !m.mine) || work.run?.status !== "done")
+      throw new Error("Missing agent response");
+    console.log("OK checked DM, task run and assistant reply (fixture model)");
     const monitor = origin + api + "master/monitor";
     const signals = await servePilot(new Request(monitor, { headers: session }));
     const sample = (await signals.json()) as { events: { provider: string }[] };
