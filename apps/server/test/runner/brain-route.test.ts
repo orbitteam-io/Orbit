@@ -6,6 +6,8 @@ import path from "node:path";
 import { PassThrough } from "node:stream";
 import {
   type BrainRouteRequest,
+  isLensPlanInput,
+  LENS_PLAN_PROTOCOL,
   MACHINE_OPS,
   MACHINE_PROTOCOL_VERSION,
   ROUTE_PROTOCOL,
@@ -34,6 +36,8 @@ const posix = process.platform !== "win32";
 const ACCOUNT = "0193aaaa-bbbb-7ccc-8ddd-eeeeffff0001";
 const FAKE_CLAUDE = path.join(import.meta.dir, "fake-claude.mjs");
 const FAKE_CODEX = path.join(import.meta.dir, "fake-codex.mjs");
+const PNG =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAAXNSR0IArs4c6QAAAA1JREFUGFdj+P///38ACfsD/Qj6OjsAAAAASUVORK5CYII=";
 const schema = {
   type: "object",
   properties: {
@@ -92,6 +96,24 @@ test("protocol 24: brain.route is known, new work, and runs as the agent's own u
   expect(OP_ROUTES["brain.route"]).toBe("agent");
 });
 
+test("protocol 99: a Lens plan route carries only bounded PNG images", async () => {
+  expect(LENS_PLAN_PROTOCOL).toBe(99);
+  expect(MACHINE_PROTOCOL_VERSION).toBe(99);
+  expect(isLensPlanInput({ images: [] })).toBe(true);
+  expect(isLensPlanInput({ images: [PNG] })).toBe(true);
+  const { deps } = folders();
+  const tooLarge = "iVBORw0KGgo".padEnd(4_000_004, "A");
+  const invalid = [
+    { images: Array(7).fill(PNG) },
+    { images: ["not base64"] },
+    { images: [Buffer.from("not a png").toString("base64")] },
+    { images: [tooLarge] },
+  ];
+  for (const lens of invalid) {
+    expect(await errorCode(() => routeWithPlan(request({ lens }), deps))).toBe("bad_request");
+  }
+});
+
 test("every CLI tool off, nothing of the folder or its owner loaded, no session kept", () => {
   expect(claudeRouteArgs({ systemFile: "/tmp/r/system.txt", schema: { type: "object" } })).toEqual([
     "-p",
@@ -141,6 +163,61 @@ test("every CLI tool off, nothing of the folder or its owner loaded, no session 
   expect(newestLuna("nonsense")).toBeNull();
   // A refusal in text isn't an answer.
   expect(claudeRouteAnswer('{"type":"result","is_error":false,"result":"Sorry."}')).toBeNull();
+});
+
+test("Lens refuses an ambient sign-in and incompatible routes before starting a CLI", async () => {
+  const { deps } = folders();
+  const lens = { images: [PNG] };
+  expect(await errorCode(() => routeWithPlan(request({ account: undefined, lens }), deps))).toBe("not_allowed");
+  expect(await errorCode(() => routeWithPlan(request({ kind: "grok", lens }), deps))).toBe("bad_request");
+  expect(await errorCode(() => routeWithPlan(request(), { ...deps, platform: "win32" }))).toBe("not_allowed");
+});
+
+test("Lens uses Claude stream-json input and Codex image paths, never image bytes in argv", () => {
+  const claude = claudeRouteArgs({ systemFile: "C:/tmp/system.txt", schema: {}, lens: true });
+  expect(claude).toContain("--input-format");
+  expect(claude).toContain("stream-json");
+  expect(claude).toContain("--verbose");
+  expect(claude).not.toContain(PNG);
+  const codex = codexRouteArgs({
+    model: "gpt-5.6-luna",
+    schemaFile: "C:/tmp/schema.json",
+    lastFile: "C:/tmp/last.txt",
+    imageFiles: ["C:/tmp/lens-0.png"],
+  });
+  expect(codex).toContain("--image");
+  expect(codex).toContain("C:/tmp/lens-0.png");
+  expect(codex).not.toContain(PNG);
+});
+
+test("Lens routes images through both plan CLIs and removes their restricted temporary files", async () => {
+  const claudeRun = folders();
+  const claudeReply = await routeWithPlan(request({ lens: { images: [PNG] } }), {
+    ...claudeRun.deps,
+    platform: process.platform,
+  });
+  expect(claudeReply).toMatchObject({ model: "claude-haiku-5-5" });
+  const claudeLog = claudeRun.claude();
+  expect(claudeLog[0]?.args).not.toContain(PNG);
+  expect(claudeLog[1]).toMatchObject({ route: true, imageCount: 1, imageTypes: ["image/png"] });
+  expect(JSON.stringify(claudeLog)).not.toContain(PNG);
+  expect(readdirSync(claudeRun.tmp)).toEqual([]);
+
+  const codexRun = folders();
+  const codexReply = await withContainersClient(() =>
+    routeWithPlan(request({ kind: "codex", lens: { images: [PNG] } }), {
+      ...codexRun.deps,
+      platform: process.platform,
+    }),
+  );
+  expect(codexReply).toMatchObject({ model: "gpt-5.10-luna" });
+  const exec = codexRun.codex().find((line) => (line.args as string[] | undefined)?.[0] === "exec");
+  const args = exec?.args as string[];
+  expect(args).not.toContain(PNG);
+  const imageAt = args.indexOf("--image");
+  expect(imageAt).toBeGreaterThan(0);
+  expect(exec).toMatchObject({ imageCount: 1, pngImages: 1 });
+  expect(readdirSync(codexRun.tmp)).toEqual([]);
 });
 
 test.skipIf(!posix)(
@@ -223,6 +300,10 @@ test("a sign-in made with a key, an account not on this computer, a malformed re
   const { home, deps } = folders();
   writeFileSync(path.join(home, "provider.json"), JSON.stringify({ provider: "zai", key: "zai-key-1234567890abcdef" }));
   expect(await errorCode(() => routeWithPlan(request(), deps))).toBe("not_allowed");
+  expect(await errorCode(() => routeWithPlan(request({ lens: { images: [] } }), deps))).toBe("not_allowed");
+  expect(await errorCode(() => routeWithPlan(request({ kind: "codex", lens: { images: [] } }), deps))).toBe(
+    "not_allowed",
+  );
   if (!posix) return;
   expect(await errorCode(() => routeWithPlan(request(), { ...deps, accounts: { accountDir: () => null } }))).toBe(
     "not_found",
@@ -268,7 +349,7 @@ test.skipIf(!posix)("killed past its time, with what it started; an answer that 
   expect(await errorCode(() => routeWithPlan(request({ prompt: "BAD_ROUTE" }), deps))).toBe("internal");
 });
 
-test("on Windows a route starts the CLI as every other start does (cliSpawn), with no console", async () => {
+test("on Windows only a Lens route starts the CLI as every other start does (cliSpawn), with no console", async () => {
   const { deps } = folders();
   const seen: { file: string; args: readonly string[]; options: Record<string, unknown> }[] = [];
   const fake = ((file: string, args: readonly string[], options: Record<string, unknown>) => {
@@ -282,7 +363,16 @@ test("on Windows a route starts the CLI as every other start does (cliSpawn), wi
     return child;
   }) as unknown as typeof spawn;
   const { claudeCommand: _, ...rest } = deps;
-  expect(await errorCode(() => routeWithPlan(request(), { ...rest, platform: "win32", spawn: fake }))).toBe("internal");
+  expect(
+    await errorCode(() =>
+      routeWithPlan(request({ lens: { images: [PNG] } }), {
+        ...rest,
+        claudeCommand: ["definitely-missing-route-cli"],
+        platform: "win32",
+        spawn: fake,
+      }),
+    ),
+  ).toBe("internal");
   expect(seen).toHaveLength(1);
   const [run] = seen;
   // No claude.cmd on this PATH: cmd.exe's not found, as `cliSpawn` starts it (its quoting of a found one: cli-spawn.test).

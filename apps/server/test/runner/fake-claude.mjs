@@ -123,8 +123,22 @@ async function route() {
   let prompt = "";
   process.stdin.setEncoding("utf8");
   for await (const chunk of process.stdin) prompt += chunk;
+  let imageCount = 0;
+  let imageTypes = [];
+  if (flag("--input-format") === "stream-json") {
+    const input = JSON.parse(prompt.trim());
+    const content = input.message?.content ?? [];
+    const images = content.filter((block) => block.type === "image");
+    imageCount = images.length;
+    imageTypes = images.map((block) => block.source?.media_type);
+    prompt = content.find((block) => block.type === "text")?.text ?? "";
+  }
   const system = readFileSync(flag("--system-prompt-file"), "utf8");
-  if (log) appendFileSync(log, `${JSON.stringify({ pid: process.pid, route: true, system, prompt })}\n`);
+  if (log)
+    appendFileSync(
+      log,
+      `${JSON.stringify({ pid: process.pid, route: true, system, prompt, imageCount, imageTypes })}\n`,
+    );
   if (prompt.includes("SLOW_ROUTE")) await new Promise((resolve) => setTimeout(resolve, 120_000));
   if (prompt.includes("BAD_ROUTE")) {
     process.stdout.write("Sorry, I can't help with that.\n");

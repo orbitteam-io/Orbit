@@ -67,7 +67,26 @@ def build():
     obj = json.loads(result.stdout)
     if not obj["png"].startswith("iVBORw0KGgo") or not (160 <= obj["width"] <= 200):
         raise RuntimeError("Packaged selector failed")
+    point = subprocess.run(
+        [exe, "--point-pipe-test"],
+        input=b"capture\n",
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=35,
+    )
+    point.check_returncode()
+    event = json.loads(point.stdout)
+    if event != {
+        "event": "selection",
+        "x": 10,
+        "y": 20,
+        "width": 8,
+        "height": 8,
+        "png": "iVBORw0KGgoSYNTHETIC",
+    }:
+        raise RuntimeError(f"Packaged point pipe failed: {event!r}")
     print("Verified packaged selector:", exe.resolve())
+    print("Verified packaged windowed point pipe")
     if "--tauri" in sys.argv:
         os.chdir(root.parent)
         run("bun", "scripts/icons.ts")

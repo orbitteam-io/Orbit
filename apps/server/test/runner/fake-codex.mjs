@@ -12,6 +12,7 @@ import path from "node:path";
 const args = process.argv.slice(2);
 const log = process.env.FAKE_CODEX_LOG;
 if (log) {
+  const imageFiles = args.flatMap((arg, index) => (arg === "--image" ? [args[index + 1]] : []));
   appendFileSync(
     log,
     `${JSON.stringify({
@@ -21,6 +22,16 @@ if (log) {
       cwd: process.cwd(),
       apiKey: process.env.OPENAI_API_KEY ?? null,
       containers: ["CONTAINER_HOST", "DOCKER_HOST", "XDG_RUNTIME_DIR"].filter((k) => k in process.env),
+      imageCount: imageFiles.length,
+      pngImages: imageFiles.filter((file) => {
+        try {
+          return readFileSync(file)
+            .subarray(0, 8)
+            .equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]));
+        } catch {
+          return false;
+        }
+      }).length,
     })}\n`,
   );
 }

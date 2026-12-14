@@ -7,7 +7,8 @@ import {
   type BrainRouteReply,
   type BrainRouteRequest,
   isAccountId,
-  isAccountKind,
+  isLensPlanInput,
+  LENS_ROUTE_TIMEOUT_MS,
   ROUTE_LIMITS,
   ROUTE_TIMEOUT_MS,
 } from "@cyryx-orbit/adapters/machine-protocol";
@@ -47,8 +48,8 @@ import { cliSpawn, envValue } from "./executors";
  */
 
 /** Claude Code's argv for a route; the prompt goes on standard input. */
-export function claudeRouteArgs(o: { systemFile: string; schema: Record<string, unknown> }): string[] {
-  return [
+export function claudeRouteArgs(o: { systemFile: string; schema: Record<string, unknown>; lens?: boolean }): string[] {
+  const args = [
     "-p",
     "--safe-mode",
     "--model",
@@ -62,9 +63,10 @@ export function claudeRouteArgs(o: { systemFile: string; schema: Record<string, 
     o.systemFile,
     "--json-schema",
     JSON.stringify(o.schema),
-    "--output-format",
-    "json",
   ];
+  if (o.lens) args.push("--input-format", "stream-json", "--output-format", "stream-json", "--verbose");
+  else args.push("--output-format", "json");
+  return args;
 }
 
 /** Codex features a route turns off: it reads and answers, nothing else. */
@@ -82,7 +84,12 @@ export const CODEX_ROUTE_OFF = [
 ] as const;
 
 /** Codex's argv for a route; the prompt goes on standard input (`-`). */
-export function codexRouteArgs(o: { model: string; schemaFile: string; lastFile: string }): string[] {
+export function codexRouteArgs(o: {
+  model: string;
+  schemaFile: string;
+  lastFile: string;
+  imageFiles?: string[];
+}): string[] {
   return [
     "exec",
     "--json",
@@ -96,6 +103,7 @@ export function codexRouteArgs(o: { model: string; schemaFile: string; lastFile:
     "-c",
     'model_reasoning_effort="low"',
     ...CODEX_ROUTE_OFF.flatMap((feature) => ["--disable", feature]),
+    ...(o.imageFiles ?? []).flatMap((file) => ["--image", file]),
     "--output-schema",
     o.schemaFile,
     "-o",
@@ -132,13 +140,19 @@ const newer = (a: number[], b: number[]) => {
 const tokens = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Math.max(0, Math.round(n)) : 0);
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** What `claude -p --output-format json` printed: its structured answer, the model and the usage. Null: none. */
+/** A result from Claude's single JSON output or Lens JSONL stream: structured answer, model and usage. Null: none. */
 export function claudeRouteAnswer(stdout: string): Exclude<BrainRouteReply, { busy: true }> | null {
   let out: unknown;
-  try {
-    out = JSON.parse(stdout.trim());
-  } catch {
-    return null;
+  for (const line of stdout.trim().split("\n").reverse()) {
+    try {
+      const value = JSON.parse(line);
+      if (isRecord(value) && value.type === "result") {
+        out = value;
+        break;
+      }
+    } catch {
+      // Not a complete JSON event.
+    }
   }
   if (!isRecord(out) || out.is_error === true) return null;
   let json: unknown = out.structured_output;
@@ -223,8 +237,10 @@ const OUTPUT_MAX = 1 << 20;
  * starting on that sign-in meanwhile stops it (`yieldRoute`), so the route fails and the server's rules decide.
  */
 export async function routeWithPlan(req: BrainRouteRequest, deps: RouteDeps): Promise<BrainRouteReply> {
-  if (process.platform === "win32") throw new RunnerError("not_allowed", "Plans don't pick who answers on Windows yet");
-  if (!isAccountKind(req.kind) || req.kind === "cursor" || req.kind === "opencode") {
+  if ((deps.platform ?? process.platform) === "win32" && req.lens === undefined) {
+    throw new RunnerError("not_allowed", "Plans don't pick who answers on Windows yet");
+  }
+  if (req.kind !== "claude_code" && req.kind !== "codex") {
     throw new RunnerError("bad_request", "kind must be claude_code or codex");
   }
   if (typeof req.system !== "string" || req.system.length > ROUTE_LIMITS.system) {
@@ -236,6 +252,12 @@ export async function routeWithPlan(req: BrainRouteRequest, deps: RouteDeps): Pr
   const schema = JSON.stringify(req.schema ?? null);
   if (!isRecord(req.schema) || schema.length > ROUTE_LIMITS.schema) {
     throw new RunnerError("bad_request", "schema must be a JSON object");
+  }
+  if (req.lens !== undefined && !isLensPlanInput(req.lens)) {
+    throw new RunnerError("bad_request", "lens must contain at most 6 PNG images and 4000000 base64 characters");
+  }
+  if (req.lens && (!req.account || deps.grant?.kind === "key" || (deps.shared && req.kind !== "claude_code"))) {
+    throw new RunnerError("not_allowed", "Lens requires a named plan sign-in");
   }
   const account = req.account ?? null;
   if (account !== null && !isAccountId(account)) throw new RunnerError("bad_request", "Invalid account id");
@@ -268,10 +290,11 @@ export async function routeWithPlan(req: BrainRouteRequest, deps: RouteDeps): Pr
 }
 
 async function route(req: BrainRouteRequest, deps: RouteDeps, home: string | null, key: string) {
-  if (deps.shared) return claudeRoute(req, { ...deps, dir: deps.shared.dir, home });
+  if (deps.shared && !req.lens) return claudeRoute(req, { ...deps, dir: deps.shared.dir, home });
   if (home && (deps.grant?.kind === "key" || (!deps.grant && (await planKeyOf(home))))) {
     throw new RunnerError("not_allowed", "A sign-in made with a key doesn't pick who answers");
   }
+  if (deps.shared) return claudeRoute(req, { ...deps, dir: deps.shared.dir, home });
   const dir = mkdtempSync(path.join(deps.tmpDir ?? os.tmpdir(), "orbit-route-"));
   try {
     return req.kind === "codex"
@@ -299,18 +322,34 @@ async function claudeRoute(req: BrainRouteRequest, o: RouteDeps & { dir: string;
       : process.env;
   const started = Date.now();
   const command = launched?.command ?? o.claudeCommand ?? ["claude"];
-  const run = await runCli(command, claudeRouteArgs({ systemFile, schema: req.schema }), {
+  const lens = req.lens;
+  const input = lens
+    ? `${JSON.stringify({
+        type: "user",
+        message: {
+          role: "user",
+          content: [
+            ...lens.images.map((data) => ({
+              type: "image",
+              source: { type: "base64", media_type: "image/png", data },
+            })),
+            { type: "text", text: req.prompt },
+          ],
+        },
+      })}\n`
+    : req.prompt;
+  const run = await runCli(command, claudeRouteArgs({ systemFile, schema: req.schema, lens: lens !== undefined }), {
     cwd: launched?.cwd ?? o.dir,
     env,
-    input: req.prompt,
-    timeoutMs: o.timeoutMs ?? ROUTE_TIMEOUT_MS,
+    input,
+    timeoutMs: o.timeoutMs ?? (lens ? LENS_ROUTE_TIMEOUT_MS : ROUTE_TIMEOUT_MS),
     signal: o.signal,
     ...(token ? { token } : {}),
     spawn: o.spawn,
     platform: o.platform,
   });
   const answer = claudeRouteAnswer(run.stdout);
-  if (!answer) throw new RunnerError("internal", `Claude Code didn't answer${run.why(started)}`);
+  if (!answer) throw new RunnerError("internal", `Claude Code didn't answer${lens ? "" : run.why(started)}`);
   return { ...answer, durationMs: answer.durationMs || Date.now() - started };
 }
 
@@ -319,14 +358,19 @@ async function codexRoute(req: BrainRouteRequest, o: RouteDeps & { dir: string; 
   const model = await codexLuna(o, env);
   const schemaFile = path.join(o.dir, "schema.json");
   const lastFile = path.join(o.dir, "last.txt");
+  const imageFiles = (req.lens?.images ?? []).map((image, index) => {
+    const file = path.join(o.dir, `lens-${index}.png`);
+    writeFileSync(file, Buffer.from(image, "base64"), { mode: 0o600 });
+    return file;
+  });
   writeFileSync(schemaFile, JSON.stringify(req.schema), { mode: 0o600 });
   const started = Date.now();
-  const run = await runCli(o.codexCommand ?? ["codex"], codexRouteArgs({ model, schemaFile, lastFile }), {
+  const run = await runCli(o.codexCommand ?? ["codex"], codexRouteArgs({ model, schemaFile, lastFile, imageFiles }), {
     cwd: o.dir,
     env,
     // `codex exec` has no system prompt of its own here (`--ignore-user-config`): it leads the prompt.
     input: `${req.system}\n\n${req.prompt}`,
-    timeoutMs: o.timeoutMs ?? ROUTE_TIMEOUT_MS,
+    timeoutMs: o.timeoutMs ?? (req.lens ? LENS_ROUTE_TIMEOUT_MS : ROUTE_TIMEOUT_MS),
     signal: o.signal,
     spawn: o.spawn,
     platform: o.platform,
@@ -337,7 +381,7 @@ async function codexRoute(req: BrainRouteRequest, o: RouteDeps & { dir: string; 
   } catch {
     json = null;
   }
-  if (!isRecord(json)) throw new RunnerError("internal", `Codex didn't answer${run.why(started)}`);
+  if (!isRecord(json)) throw new RunnerError("internal", `Codex didn't answer${req.lens ? "" : run.why(started)}`);
   return { json, model, usage: codexRouteUsage(run.stdout), durationMs: Date.now() - started };
 }
 

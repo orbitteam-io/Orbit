@@ -34,6 +34,7 @@ const EVER_ASKED = {
     "files",
     "workspaces",
     "openWorkspace",
+    "openLens",
     "vitals",
     "addWorkspace",
     "openServer",

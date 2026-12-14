@@ -1,4 +1,4 @@
-"""System shortcuts register a single combination. Never monitor arbitrary keys."""
+"""Native shortcut registration, modifier state and the selector IPC pipes."""
 
 import ctypes as c
 import os
@@ -41,6 +41,120 @@ def emit_selection(data):
         handle, data, len(data), c.byref(count), None
     ) or count.value != len(data):
         raise OSError("Pipe closed")
+
+
+def _command_lines(chunks):
+    """Frame bounded UTF-8 commands from arbitrary pipe chunks."""
+    pending = b""
+    for chunk in chunks:
+        pending += chunk
+        if len(pending) > 4096 and b"\n" not in pending:
+            raise OSError("Command too long")
+        while b"\n" in pending:
+            line, pending = pending.split(b"\n", 1)
+            if len(line) > 4096:
+                raise OSError("Command too long")
+            yield line.rstrip(b"\r").decode("utf-8", "strict")
+    if pending:
+        if len(pending) > 4096:
+            raise OSError("Command too long")
+        yield pending.rstrip(b"\r").decode("utf-8", "strict")
+
+
+def _pipe_chunks():
+    if sys.platform != "win32":
+        while True:
+            chunk = os.read(0, 512)
+            if not chunk:
+                return
+            yield chunk
+        return
+    # A PyInstaller --windowed process sets sys.stdin to None, but an inherited
+    # standard-input pipe remains available through the Win32 process handle.
+    kernel = c.WinDLL("kernel32", use_last_error=True)
+    kernel.GetStdHandle.restype = c.c_void_p
+    handle = c.c_void_p(kernel.GetStdHandle(-10))
+    if not handle.value or kernel.GetFileType(handle) != 3:
+        return
+    while True:
+        data = c.create_string_buffer(512)
+        count = c.c_ulong()
+        if not kernel.ReadFile(handle, data, len(data), c.byref(count), None):
+            if c.get_last_error() == 109:  # ERROR_BROKEN_PIPE: clean parent EOF.
+                return
+            raise c.WinError(c.get_last_error())
+        if not count.value:
+            return
+        yield data.raw[: count.value]
+
+
+def command_lines():
+    if sys.stdin is not None:
+        for line in sys.stdin:
+            yield line.rstrip("\r\n")
+        return
+    yield from _command_lines(_pipe_chunks())
+
+
+def point_state():
+    """Read only the point gesture's modifiers (and Escape), never character keys."""
+    if sys.platform == "win32":
+        user = c.WinDLL("user32", use_last_error=True)
+        down = lambda key: bool(user.GetAsyncKeyState(key) & 0x8000)
+        control = down(0x11)
+        system = down(0x5B) or down(0x5C)
+        if down(0x1B):
+            return "escape"
+        if down(0x10) or down(0x12):
+            return "invalid"
+        return "held" if control and system else "partial" if control or system else "off"
+    if sys.platform == "darwin":
+        cg = c.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        cg.CGEventSourceFlagsState.restype = c.c_uint64
+        flags = cg.CGEventSourceFlagsState(1)
+        control, option = bool(flags & (1 << 18)), bool(flags & (1 << 19))
+        if hasattr(cg, "CGEventSourceKeyState") and cg.CGEventSourceKeyState(1, 53):
+            return "escape"
+        if flags & ((1 << 17) | (1 << 20)):
+            return "invalid"
+        return "held" if control and option else "partial" if control or option else "off"
+    return "unsupported"
+
+
+def source_app(x, y):
+    """Best-effort executable name on Windows; never reads a window title."""
+    if sys.platform != "win32":
+        return None
+    try:
+        user = c.WinDLL("user32", use_last_error=True)
+        kernel = c.WinDLL("kernel32", use_last_error=True)
+        from ctypes.wintypes import POINT
+        user.WindowFromPoint.argtypes = [POINT]
+        user.WindowFromPoint.restype = c.c_void_p
+        kernel.OpenProcess.restype = c.c_void_p
+        user.GetWindowThreadProcessId.argtypes = [c.c_void_p, c.POINTER(c.c_ulong)]
+        kernel.QueryFullProcessImageNameW.argtypes = [
+            c.c_void_p,
+            c.c_ulong,
+            c.c_wchar_p,
+            c.POINTER(c.c_ulong),
+        ]
+        kernel.CloseHandle.argtypes = [c.c_void_p]
+        pid = c.c_ulong()
+        user.GetWindowThreadProcessId(user.WindowFromPoint(POINT(x, y)), c.byref(pid))
+        process = kernel.OpenProcess(0x1000, False, pid.value)
+        if not process:
+            return None
+        try:
+            size = c.c_ulong(1024)
+            path = c.create_unicode_buffer(size.value)
+            if not kernel.QueryFullProcessImageNameW(process, 0, path, c.byref(size)):
+                return None
+            return os.path.splitext(os.path.basename(path.value))[0][:80] or None
+        finally:
+            kernel.CloseHandle(process)
+    except Exception:
+        return None
 
 
 class Windows(QAbstractNativeEventFilter):
