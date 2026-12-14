@@ -17328,11 +17328,6 @@ html[data-desktop] .shell__top + .shell {
   color: var(--ink);
   text-decoration: none;
 }
-.shell__wordmark {
-  font-size: 17px;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-}
 .shell__org {
   flex: 0 1 240px;
   min-width: 0;

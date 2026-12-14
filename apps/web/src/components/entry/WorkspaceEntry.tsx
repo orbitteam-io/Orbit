@@ -1,4 +1,4 @@
-import { type AgentOrbi, Logo } from "@cyryx-orbit/ui";
+import { type AgentOrbi } from "@cyryx-orbit/ui";
 import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -138,7 +138,7 @@ export function EntryScene({ line, leaving = false }: { line?: string; leaving?:
             </span>
           </span>
         </div>
-        <Logo className="entry__word" />
+        <img className="entry__word" src="/launch/orbit-reverse.svg" alt="" width="315" height="112" />
         {line && <p className="entry__line">{line}</p>}
         <span className="entry__beam" />
       </div>
@@ -149,8 +149,8 @@ export function EntryScene({ line, leaving = false }: { line?: string; leaving?:
 
 const ARRIVED = "orbit.arrived";
 /** How long the arrival holds before it flies into the shell, and how long that takes. */
-const HOLD_MS = 2100;
-const LEAVE_MS = 650;
+const HOLD_MS = 700;
+const LEAVE_MS = 260;
 
 // Once in this browser, not once a tab (ADR 0280 addendum of 2026-12-07): an arrival is a first visit's moment, and
 // every new tab opening with it again made it a wait.
@@ -186,7 +186,7 @@ export function WorkspaceArrival({ orgId, name }: { orgId: string; name: string 
       return () => window.clearTimeout(done);
     }
     const leave = window.setTimeout(() => setPhase("leaving"), HOLD_MS);
-    const skip = () => setPhase("leaving");
+    const skip = () => setPhase("off");
     window.addEventListener("keydown", skip, { once: true });
     window.addEventListener("pointerdown", skip, { once: true });
     return () => {

@@ -142,12 +142,10 @@
   filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 36px rgba(96, 214, 220, 0.28));
 }
 
-.entry__word.ac-logo {
-  /* Over the size the component writes inline: the logo scales with the screen. */
-  font-size: clamp(40px, 8vmin, 76px) !important;
-  color: #fff;
-  letter-spacing: -0.045em;
-  text-shadow: 0 0 32px rgba(110, 150, 255, 0.35);
+.entry__word {
+  width: clamp(156px, 30vmin, 268px);
+  height: auto;
+  filter: drop-shadow(0 0 24px rgba(110, 150, 255, 0.35));
   opacity: 0;
   animation: entry-word-in 1.3s 1.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -201,13 +199,29 @@
 
 /* Leaving: the camera flies through Kepler into the shell. */
 .entry.is-leaving {
-  animation: entry-leave 0.65s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  animation: entry-leave 0.26s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
 .entry.is-leaving .entry__stage {
-  animation: entry-through 0.65s cubic-bezier(0.7, 0, 0.84, 0) forwards;
+  animation: entry-through 0.26s cubic-bezier(0.7, 0, 0.84, 0) forwards;
 }
 
-/* The arrival over the shell. */
+/* Once the shell is ready, show the name within the short arrival. */
+.entry-curtain .entry__lift,
+.entry-curtain .entry__glow,
+.entry-curtain .entry__fleet {
+  animation-delay: 0s;
+  animation-duration: 0.48s;
+}
+.entry-curtain .entry__word,
+.entry-curtain .entry__line {
+  animation-delay: 0.12s;
+  animation-duration: 0.36s;
+}
+.entry-curtain .entry__beam,
+.entry-curtain .entry__flare {
+  display: none;
+}
+
 .entry-curtain {
   position: fixed;
   inset: 0;
@@ -221,7 +235,7 @@
   animation: none !important;
 }
 .entry.is-still .entry__glow,
-.entry.is-still .entry__word.ac-logo,
+.entry.is-still .entry__word,
 .entry.is-still .entry__line,
 .entry.is-still .entry__beam {
   opacity: 1;

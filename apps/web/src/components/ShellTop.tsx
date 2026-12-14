@@ -3,7 +3,7 @@ import { assistantName, isRightHand } from "@cyryx-orbit/client/lib/right-hand";
 import { helpUrl } from "@cyryx-orbit/client/lib/server";
 import { badgeCount } from "@cyryx-orbit/client/lib/unread";
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
-import { CountBadge, Icon, Kbd, LogoMark, Menu, MenuItem, modKey, SpaceSky } from "@cyryx-orbit/ui";
+import { CountBadge, Icon, Kbd, Logo, Menu, MenuItem, modKey, SpaceSky } from "@cyryx-orbit/ui";
 import { Link } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
 import { useDirectory } from "@/hooks/useDirectory";
@@ -46,10 +46,7 @@ export function ShellTop() {
     <header className="shell__top shell__top--sky" data-look={v2 ? "v2" : undefined}>
       <SpaceSky className="shell__sky" />
       <Link to="/org/$orgId/home" params={{ orgId: org.id }} className="shell__brand" aria-label={t("shell.home")}>
-        <LogoMark size={22} />
-        <span className="shell__wordmark" aria-hidden="true">
-          orbit
-        </span>
+        <Logo size={20} style={{ color: "inherit" }} />
       </Link>
       {!personal && (
         <div className="shell__org">
