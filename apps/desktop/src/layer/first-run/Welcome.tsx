@@ -11,13 +11,12 @@
  * sign-in button's mark and each row's icon sit 16 in, their words at 48.
  */
 import { Button, ComputerIcon, Icon, OptionLinks } from "@cyryx-orbit/ui";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useHost } from "../../app";
 import { type Found, topFound } from "../../control/first-run";
 import { serverName } from "../../control/server";
 import { BrandFace } from "../../ui/bits";
-import { useToast } from "../../ui/Toast";
 import { ProblemLine, ServerGlyph, type ServerWays, useServerUse } from "./discovery";
 import { FirstArt, FirstSky } from "./Flow";
 import { AppleMark, GoogleMark } from "./marks";
@@ -52,20 +51,33 @@ export function Welcome({
 }) {
   const { t } = useTranslation();
   const host = useHost();
-  const toast = useToast();
+  const [retry, setRetry] = useState<Method | null>(null);
+  const [slow, setSlow] = useState(false);
+  const inFlight = useRef(false);
   const [signing, setSigning] = useState<Method | null>(null);
+  useEffect(() => {
+    if (!signing) return;
+    const timer = setTimeout(() => setSlow(true), 8000);
+    return () => clearTimeout(timer);
+  }, [signing]);
   const use = useServerUse(ways);
   const makeFirst = adding && cloudSignedIn;
   const top = topFound(found, (server) => use.claimHere(server) !== null);
 
   const signIn = (method: Method) => {
-    if (signing) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
+    setRetry(null);
+    setSlow(false);
     setSigning(method);
     // The window loads the sign-in, and the layer steps aside once the site painted it.
     void host
       .firstRunSignIn(method)
-      .catch(() => toast(t("desktop.common.error"), "alert"))
-      .finally(() => setSigning(null));
+      .catch(() => setRetry(method))
+      .finally(() => {
+        inFlight.current = false;
+        setSigning(null);
+      });
   };
 
   return (
@@ -114,7 +126,7 @@ export function Welcome({
           )}
           <h1 className="dk-first__h1">{t(adding ? "desktop.first.addTitle" : "desktop.first.welcome.title")}</h1>
           <p className="dk-first__lead">{t(adding ? "desktop.first.addLead" : "desktop.first.welcome.lead")}</p>
-          <div className="dk-welcome__signin">
+          <div className="dk-welcome__signin" aria-busy={!!signing}>
             {makeFirst ? (
               <Button
                 block
@@ -134,6 +146,7 @@ export function Welcome({
                   size="lg"
                   className="dk-welcome__provider"
                   autoFocus
+                  disabled={!!signing}
                   loading={signing === "google"}
                   onClick={() => signIn("google")}
                 >
@@ -144,6 +157,7 @@ export function Welcome({
                   block
                   size="lg"
                   className="dk-welcome__provider"
+                  disabled={!!signing}
                   loading={signing === "apple"}
                   onClick={() => signIn("apple")}
                 >
@@ -154,6 +168,7 @@ export function Welcome({
                   block
                   size="lg"
                   className="dk-welcome__provider"
+                  disabled={!!signing}
                   loading={signing === "email"}
                   onClick={() => signIn("email")}
                 >
@@ -163,6 +178,19 @@ export function Welcome({
               </>
             )}
           </div>
+          {signing && (
+            <p className="dk-access" role="status">
+              {t(slow ? "desktop.first.welcome.openSlow" : "desktop.first.welcome.opening")}
+            </p>
+          )}
+          {retry && !makeFirst && (
+            <div className="dk-access" data-error="">
+              <span role="alert">{t("desktop.first.welcome.openFailed")}</span>
+              <Button size="sm" icon="refresh" onClick={() => signIn(retry)}>
+                {t("desktop.common.retry")}
+              </Button>
+            </div>
+          )}
           {/* Adding, not signed in to the cloud here: a new workspace there is this line. */}
           {adding && !makeFirst && (
             <p className="dk-first__foot">

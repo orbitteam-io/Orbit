@@ -481,3 +481,13 @@ export function useDocumentTitle(title: string | undefined) {
     };
   }, [title]);
 }
+
+// The site may only ask to open a local, OS-confirmed selector. No pixels or native result come back.
+export async function openWorkspaceLens(orgId: string, pt: boolean): Promise<"opened" | "cancelled" | "unavailable"> {
+  try {
+    const result = await invoke<{ status?: string }>({ kind: "openLens", orgId, pt });
+    return result?.status === "opened" || result?.status === "cancelled" ? result.status : "unavailable";
+  } catch {
+    return "unavailable";
+  }
+}

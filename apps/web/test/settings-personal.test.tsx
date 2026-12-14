@@ -52,8 +52,8 @@ describe("a personal workspace's settings list", () => {
     expect(rows()).toEqual([
       "Sua conta",
       "Sobre você",
-      "IA e uso",
-      "Conectores e MCPs",
+      "Provedores de IA",
+      "Apps e conectores",
       "Cofre",
       "Dispositivos",
       "Avançado",
@@ -69,8 +69,8 @@ describe("a personal workspace's settings list", () => {
       "Sua conta",
       "Sobre você",
       "Pessoas",
-      "IA e uso",
-      "Conectores e MCPs",
+      "Provedores de IA",
+      "Apps e conectores",
       "Cofre",
       "Dispositivos",
       "Avançado",
@@ -86,8 +86,8 @@ describe("a personal workspace's settings list", () => {
       expect(all).toContain(name);
       expect(all.indexOf(name)).toBeGreaterThan(all.indexOf("Avançado"));
     }
-    expect(all.filter((name) => name === "Conectores e MCPs")).toHaveLength(1);
-    expect(all.indexOf("Conectores e MCPs")).toBeLessThan(all.indexOf("Avançado"));
+    expect(all.filter((name) => name === "Apps e conectores")).toHaveLength(1);
+    expect(all.indexOf("Apps e conectores")).toBeLessThan(all.indexOf("Avançado"));
     // Notifications are a tab of Your account, and Skills a page of its own in the sidebar: not listed here.
     for (const name of ["Notificações", "Skills"]) expect(all).not.toContain(name);
     cleanup();
@@ -97,7 +97,7 @@ describe("a personal workspace's settings list", () => {
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/skills`);
     cleanup();
     await go(alone(), "settings/connectors");
-    expect(marked()).toBe("Conectores e MCPs");
+    expect(marked()).toBe("Apps e conectores");
     // The Vault has its own line in a personal workspace's list, so it is no tab here.
     expect(screen().queryByRole("tab", { name: "Cofre" })).toBeNull();
   });
@@ -114,11 +114,11 @@ describe("a personal workspace's settings list", () => {
 
   test("the old address of AI accounts opens AI and usage, where the accounts and the keys are", async () => {
     await go(personal(), "settings/keys");
-    expect(marked()).toBe("IA e uso");
+    expect(marked()).toBe("Provedores de IA");
     expect(screen().getByRole("region", { name: "Contas" })).toBeTruthy();
     expect(screen().getByRole("region", { name: "Chaves de API" })).toBeTruthy();
     // Connectors and Skills are sections of their own: not on this page.
-    expect(screen().queryByRole("heading", { level: 2, name: "Conectores e MCPs" })).toBeNull();
+    expect(screen().queryByRole("heading", { level: 2, name: "Apps e conectores" })).toBeNull();
     expect(screen().queryByRole("heading", { level: 2, name: "Skills" })).toBeNull();
   });
 
@@ -126,8 +126,8 @@ describe("a personal workspace's settings list", () => {
     const state = personal();
     state.authConfig = { ...state.authConfig, billingUrl: "https://billing.example.com" };
     await go(state, "settings/usage");
-    expect(marked()).toBe("IA e uso");
-    expect(screen().getAllByRole("heading", { level: 2, name: "IA e uso" }).length).toBeGreaterThan(0);
+    expect(marked()).toBe("Provedores de IA");
+    expect(screen().getAllByRole("heading", { level: 2, name: "Provedores de IA" }).length).toBeGreaterThan(0);
     expect(screen().getByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeTruthy();
     expect(rows()).not.toContain("Plano e cobrança");
   });

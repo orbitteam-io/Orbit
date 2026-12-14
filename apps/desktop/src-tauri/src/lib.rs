@@ -784,6 +784,8 @@ pub fn run() {
         // Each command is marked as it starts: a main thread that stops answering is logged with it (health.rs).
         .invoke_handler(health::marked(tauri::generate_handler![
             lens::lens_context,
+            lens::lens_region,
+            lens::lens_fit,
             lens::lens_request,
             lens::lens_shortcut,
             lens::lens_close,

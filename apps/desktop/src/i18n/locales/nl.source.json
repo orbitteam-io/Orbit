@@ -614,6 +614,15 @@
   "first.companyFlow": {
     "value": "Your company's server"
   },
+  "first.welcome.opening": {
+    "value": "Opening sign-in…"
+  },
+  "first.welcome.openFailed": {
+    "value": "Sign-in could not open. Check your connection or try another method."
+  },
+  "first.welcome.openSlow": {
+    "value": "Still opening sign-in. You can use another method when this attempt finishes."
+  },
   "first.welcome.title": {
     "value": "Welcome to Orbit"
   },

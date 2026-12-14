@@ -73,18 +73,34 @@ export function appColors(scheme: Scheme): AppColors {
   if (scheme === "dark") {
     return {
       ...darkTokens,
-      glass: "rgba(28, 28, 27, 0.86)",
-      grouped: darkTokens.bg,
-      bubble: darkTokens.raised,
+      // Match the web workspace at night. Raised surfaces stay distinct on OLED.
+      bg: "#090f1c",
+      raised: "#162138",
+      raised2: "#202f4a",
+      sunken: "#070d18",
+      surface: "#090f1c",
+      surfaceRaised: "#162138",
+      surfaceSunken: "#070d18",
+      ink: "#f2f6ff",
+      ink2: "#d9e3f7",
+      muted: "#a5b4cf",
+      inkMuted: "#a5b4cf",
+      faint: "#94a6c6",
+      line: "rgba(192, 211, 246, 0.14)",
+      line2: "rgba(192, 211, 246, 0.21)",
+      glassSolid: "#19253c",
+      glass: "rgba(16, 25, 44, 0.91)",
+      grouped: "#090f1c",
+      bubble: "#162138",
       amber: "#e8ac4c",
       amberInk: "#e8ac4c",
-      chip: darkTokens.sunken,
+      chip: "#1e2c47",
       badge: "#ff453a",
       grabber: "rgba(235, 235, 245, 0.3)",
       separator: "rgba(84, 84, 88, 0.65)",
-      label2: "rgba(235, 235, 245, 0.6)",
-      label3: "rgba(235, 235, 245, 0.3)",
-      rowLit: "#3a3a3c",
+      label2: "#afbedc",
+      label3: "#93a6c7",
+      rowLit: "#253b60",
       tonal: "rgba(127, 127, 127, 0.24)",
     };
   }
@@ -92,17 +108,17 @@ export function appColors(scheme: Scheme): AppColors {
   return {
     ...base,
     grouped: "#f2f2f7",
-    // The web's own bubble on white: the ink at 6%, no tint.
-    bubble: "#efefee",
+    // A cool tint distinguishes outgoing messages on white.
+    bubble: "#eaf1fd",
     amber: "#b26a00",
     amberInk: "#8a5200",
     chip: "rgba(120, 120, 128, 0.1)",
     badge: "#ff3b30",
     grabber: "rgba(60, 60, 67, 0.3)",
     separator: "rgba(60, 60, 67, 0.29)",
-    label2: "rgba(60, 60, 67, 0.6)",
-    label3: "rgba(60, 60, 67, 0.3)",
-    rowLit: "#d1d1d6",
+    label2: "#50617b",
+    label3: "#586a84",
+    rowLit: "#dbe8ff",
     tonal: "rgba(120, 120, 128, 0.14)",
   };
 }
@@ -124,7 +140,7 @@ export function paintSky(color: string | null) {
 }
 
 /** A card inside a dark sheet: one step above the sheet, as the sheet is one above the screen. */
-const DARK_SHEET_CARD = "#292928";
+const DARK_SHEET_CARD = "#273855";
 
 /**
  * The colors inside a form sheet. In dark the sheet is lifted one step above the screen behind it (the dark

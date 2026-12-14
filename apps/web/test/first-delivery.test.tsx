@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 
 setupDom();
@@ -7,8 +7,10 @@ import type { Message } from "@cyryx-orbit/client";
 import { FIRST_AREAS } from "@cyryx-orbit/client/lib/first-areas";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { deliveryMessage } from "@/lib/first-delivery";
+import { beginFirstRun, firstReplyKey, markFirstReply, startedFirstRun } from "@/lib/first-reply-time";
 import { setNewShellLook } from "@/lib/shell-look";
 import { ALYA_ID, createFakeApi, type FakeState, ORG_ID, seedState, withRightHand } from "./fake-api";
+import { notification } from "./fakes/notifications";
 import { renderApp, screen, settle } from "./render";
 
 /*
@@ -18,10 +20,18 @@ import { renderApp, screen, settle } from "./render";
  * yet (no plan or no AI), no row: the wizard ends as it always did.
  */
 
+// Each scenario starts with a new workspace, even when another suite has already finished the tour.
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+  setNewShellLook(false);
+});
+
 afterEach(() => {
   cleanup();
   setNewShellLook(false);
   localStorage.clear();
+  sessionStorage.clear();
 });
 
 const IDA = "agent-ida";
@@ -81,11 +91,31 @@ const after = (fired: boolean, reply?: string) => {
 const land = async (state: FakeState) => {
   const r = await renderApp(`/org/${ORG_ID}/dm/agent/${IDA}?arrival=beta`, { api: createFakeApi(state) });
   await settle(10);
-  for (let n = 1; n < 7; n++) await press(/^Próximo/, n === 6 ? 8 : 2);
+  for (let n = 1; n < 7; n++) await press(/^(Próximo|Conhecer o Orbit)/, n === 6 ? 8 : 2);
   return r;
 };
 
 describe("the first delivery on the welcome wizard's last step (ADR 0264)", () => {
+  test("open the first reply from the first screen, without sending another task", async () => {
+    const state = after(true, SUMMARY);
+    const { router } = await renderApp(`/org/${ORG_ID}/dm/agent/${IDA}?arrival=beta`, { api: createFakeApi(state) });
+    await settle(12);
+    expect(wizard().querySelector(".kg-delivery")?.textContent).toContain("Ida respondeu");
+    await press(/Ida respondeu/, 10);
+    expect(screen().queryByRole("dialog")).toBeNull();
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${IDA}`);
+    expect(state.calls.filter((c) => c.method === "firstAgents.keepDelivery")).toHaveLength(0);
+  });
+  test("a returning user who chose the shortcut can still start the tour", async () => {
+    localStorage.setItem("orbit.welcome.quick.u-walter", "1");
+    await renderApp(`/org/${ORG_ID}/dm/agent/${IDA}?arrival=beta`, { api: createFakeApi(after(false)) });
+    await settle(10);
+    expect(wizard().querySelector(".wiz__art")?.getAttribute("data-step")).toBe("ready");
+    await press("Voltar");
+    await press("Conhecer o Orbit");
+    expect(wizard().querySelector(".wiz__art")?.getAttribute("data-step")).toBe("computer");
+    expect(localStorage.getItem("orbit.welcome.quick.u-walter")).toBeNull();
+  });
   test("still being made: the agent at work, where it will say so, and the button to its conversation", async () => {
     await land(after(true));
     expect(wizard().querySelector(".wiz__title")?.textContent).toBe("Tudo pronto para começar");
@@ -155,4 +185,74 @@ describe("the first delivery on the welcome wizard's last step (ADR 0264)", () =
     expect(deliveryMessage(undefined, IDA)).toBeNull();
     expect(deliveryMessage(list, "agent-other")).toBeNull();
   });
+});
+
+test("the first task follows its waiting notification to the right conversation", async () => {
+  const state = after(true);
+  state.notifications = [
+    notification({
+      id: "needs-ida",
+      kind: "agent_question",
+      waiting: true,
+      actors: [{ id: IDA, type: "agent" }],
+      source: { channelId: DM, messageId: "m", questionId: "q" },
+    }),
+  ];
+  const { router } = await renderApp(`/org/${ORG_ID}/dm/agent/${ALYA_ID}?arrival=beta`, { api: createFakeApi(state) });
+  await settle(12);
+  expect(wizard().querySelector(".kg-delivery")?.textContent).toContain("Ida precisa de uma resposta");
+  await press(/Ida precisa/, 10);
+  expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${IDA}`);
+  expect(state.calls.filter((c) => c.method === "notifications.read").map((c) => c.args)).toContainEqual([
+    ORG_ID,
+    "needs-ida",
+    true,
+  ]);
+  expect(state.calls.filter((c) => c.method === "firstAgents.keepDelivery")).toHaveLength(0);
+});
+
+test("a minute without confirmation leaves a route to the conversation, not a false live indicator", async () => {
+  const state = after(true);
+  if (state.firstDelivery) state.firstDelivery.firedAt = new Date(Date.now() - 75000).toISOString();
+  await renderApp(`/org/${ORG_ID}/dm/agent/${IDA}?arrival=beta`, { api: createFakeApi(state) });
+  await settle(12);
+  const card = wizard().querySelector(".kg-delivery");
+  expect(card?.getAttribute("data-state")).toBe("check");
+  expect(card?.textContent).toContain("Veja o andamento");
+  expect(state.calls.filter((c) => c.method === "firstAgents.keepDelivery")).toHaveLength(0);
+});
+test("a reply from another run never marks this first task as done", async () => {
+  const state = after(true, SUMMARY);
+  const m = state.messages.find((item) => item.id === "m-first");
+  if (m) m.agentRunId = "another";
+  await renderApp(`/org/${ORG_ID}/dm/agent/${IDA}?arrival=beta`, { api: createFakeApi(state) });
+  await settle(12);
+  expect(wizard().querySelector(".kg-delivery")?.getAttribute("data-state")).toBe("working");
+});
+test("first reply is visible from welcome and only time is stored for this profile in this tab", async () => {
+  beginFirstRun("u-walter", null, Date.now() - 500);
+  beginFirstRun("u-walter", ORG_ID);
+  await renderApp(`/org/${ORG_ID}/dm/agent/${IDA}?arrival=beta`, { api: createFakeApi(after(true, SUMMARY)) });
+  await settle(12);
+  expect(wizard().querySelector(".kg-summary")?.textContent).toBe(SUMMARY);
+  const result = JSON.parse(sessionStorage.getItem(firstReplyKey("u-walter", ORG_ID)) ?? "{}");
+  expect(result.under60s).toBe(true);
+  expect(result.elapsedMs).toBeGreaterThanOrEqual(500);
+  expect(Object.keys(result).sort()).toEqual(["elapsedMs", "under60s"]);
+});
+test("timing survives a refresh, excludes other accounts and expires without an invented result", () => {
+  beginFirstRun("mia", null, 100);
+  beginFirstRun("mia", "a", 220);
+  beginFirstRun("mia", "a", 540);
+  expect(startedFirstRun("mia", "a", 550)).toBe(100);
+  expect(startedFirstRun("mia", "b", 550)).toBeNull();
+  expect(startedFirstRun("other", "a", 550)).toBeNull();
+  markFirstReply("mia", "a", 60100);
+  markFirstReply("mia", "a", 90100);
+  expect(JSON.parse(sessionStorage.getItem(firstReplyKey("mia", "a")) ?? "{}")).toEqual({
+    elapsedMs: 60000,
+    under60s: false,
+  });
+  beginFirstRun("mia", "b", 600);
+  expect(startedFirstRun("mia", "b", 3600601)).toBeNull();
 });

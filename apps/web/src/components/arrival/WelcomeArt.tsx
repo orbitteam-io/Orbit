@@ -7,6 +7,7 @@ import {
   Button,
   type Expression,
   Icon,
+  Logo,
   PixelSky,
   teamSky,
 } from "@cyryx-orbit/ui";
@@ -342,14 +343,15 @@ function ArtRoutines({ s }: { s: Scene }) {
   );
 }
 
-/** 7. The beta word over the team: the right hand and the person's first agent. */
+/** 7. The Orbit mark over the team: the right hand and the person's first agent. */
 function ArtReady({ s }: { s: Scene }) {
-  const { t } = useTranslation();
   const team = s.star.id === s.lead.id ? [s.lead] : [s.lead, s.star];
   return (
     <>
       <Sky />
-      <span className="wiz-beta">{t("arrival.welcome.ready.word")}</span>
+      <span className="wiz-beta">
+        <Logo size={44} mono />
+      </span>
       <div className="wiz-cast">
         {team.map((a, i) => (
           <span

@@ -54,6 +54,20 @@ export async function lensOptions(db: Database, userId: string, orgId: string, a
   return { org, agents: agents.map((a) => a.view), links: links.map((l) => l.id) };
 }
 
+/** Resolve the opaque workspace fingerprint again before dispatch. Do not expose credentials. */
+export async function lensAgentId(
+  db: Database,
+  userId: string,
+  orgId: string,
+  target: string,
+  allowedProviders?: readonly string[],
+) {
+  const { agents } = await destinations(db, userId, orgId, allowedProviders);
+  const entry = agents.find((a) => a.view.target === target);
+  if (!entry) throw new ConflictError("This selection needs a fresh review.", "lens.destination_changed");
+  return entry.selected.id;
+}
+
 export async function lookupLens(
   db: Database,
   userId: string,
@@ -62,16 +76,8 @@ export async function lookupLens(
   secret: string,
   allowedProviders?: readonly string[],
 ) {
-  const { agents } = await destinations(db, userId, orgId, allowedProviders);
-  const entry = agents.find((a) => a.view.target === request.target);
-  if (!entry) throw new ConflictError("This selection needs a fresh review.", "lens.destination_changed");
-  return lookupRecords(
-    db,
-    { userId, orgId, agentId: entry.selected.id, target: request.target },
-    secret,
-    request.source,
-    request.query,
-  );
+  const agentId = await lensAgentId(db, userId, orgId, request.target, allowedProviders);
+  return lookupRecords(db, { userId, orgId, agentId, target: request.target }, secret, request.source, request.query);
 }
 
 const system = [

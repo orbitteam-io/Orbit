@@ -1,9 +1,10 @@
 import type { Agent } from "@cyryx-orbit/client";
-import { useAiStatus, useAuthConfig, useCatalog } from "@cyryx-orbit/client";
+import { useAiStatus, useAuthConfig, useCatalog, useNotifications } from "@cyryx-orbit/client";
 import { standingActive } from "@cyryx-orbit/client/lib/billing";
 import { firstName, joinNames } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import { planLabel, planOfAccount } from "@cyryx-orbit/client/lib/no-ai";
+import { allItems } from "@cyryx-orbit/client/lib/notifications";
 import { providerLabel } from "@cyryx-orbit/client/lib/providers";
 import { isRightHand, rightHandOf } from "@cyryx-orbit/client/lib/right-hand";
 import { connectorName } from "@cyryx-orbit/client/lib/scopes";
@@ -24,18 +25,20 @@ import { useOrg } from "@/components/org-context";
 import { useFirstRunPowers } from "@/components/Standing";
 import { useAgentThinks } from "@/hooks/useAgentThinks";
 import { useDirectory } from "@/hooks/useDirectory";
+import { useNow } from "@/hooks/useNow";
 import { TYPED_VALUES } from "@/i18n";
 import { welcomeSeenKey } from "@/lib/arrival";
 import { type FirstDelivery, useFirstDelivery } from "@/lib/first-delivery";
 import { usePaidPlan } from "@/lib/paid-return";
 import { usePlanOffer } from "@/lib/plan-offer";
 import { storage } from "@/lib/storage";
+import { openQuestions } from "@/lib/workspace-ux";
 import { type Scene, WelcomeArt, type WelcomeStep, whoOf } from "./WelcomeArt";
 import "./welcome-wizard.css";
 
 /*
  * The welcome wizard (ADR 0160, addendum of 2026-11-26): once, right after the onboarding, seven short steps on what
- * the workspace is, each under its picture (`WelcomeArt`), with its title and text, the dots, Back and Next (no Skip).
+ * the workspace is, each under its picture (`WelcomeArt`), with its title and text, an optional guided tour and a shortcut to the first-run actions.
  * The last step is the right hand's first-run list as the data has it, and the beta line. The first agent's first
  * delivery, started in the background when the onboarding connected its AI, leads that list: ready, or still being
  * made; the main button then leads to its conversation.
@@ -49,12 +52,21 @@ const byAge = (a: Agent, b: Agent) => a.createdAt.localeCompare(b.createdAt);
  * The wizard. `onDone(true)`: the person went on ("Get started", Esc, a press outside), so the arrival's hand-off
  * follows (Connect an AI, ADR 0160 §2); `onDone(false)`: a row of the last step took them somewhere of its own.
  */
-export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }) {
+export function WelcomeWizard({ onDone, replay = false }: { onDone: (handOff: boolean) => void; replay?: boolean }) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
   const feedback = useAuthConfig().data?.feedback === true;
-  const [at, setAt] = useState(0);
+  // Remember an explicit preference for skipping the tour on this browser, never across users.
+  const tourKey = `orbit.welcome.quick.${me.user.id}`;
+  const [quick] = useState(() => !replay && storage.get(tourKey) === "1");
+  const [at, setStep] = useState(quick ? STEPS.length - 1 : 0);
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
+  const setAt = (next: number) => {
+    setDirection(next < at ? "back" : "forward");
+    setStep(next);
+  };
+  const [returnTo, setReturnTo] = useState<number | null>(quick ? 0 : null);
   const go = useRef<HTMLButtonElement>(null);
   const lead = rightHandOf(dir.agents);
   // The person's own first agent: someone who doesn't own the workspace hears of its AI on the last step.
@@ -64,12 +76,24 @@ export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }
     then();
   });
   const delivery = useFirstDelivery();
+  const feed = useNotifications(org.id, "waiting");
+  const now = useNow(delivery ? 5000 : false);
+  const question = delivery ? openQuestions(allItems(feed.data), now).get(delivery.agent.id) : undefined;
+  const openDelivery = () => {
+    if (!delivery) return;
+    if (question) {
+      void navigate({ to: "/org/$orgId/notifications", params: { orgId: org.id }, search: { open: question.id } });
+    } else {
+      void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId: delivery.agent.id } });
+    }
+    onDone(false);
+  };
   const preview = useContext(OrbitBodies);
   const navigate = useNavigate();
   // Once it is on screen, never again for this person here: a reload or the same address asks for nothing.
   useEffect(() => {
-    if (!dir.loading) storage.set(welcomeSeenKey(me.user.id, org.id), "1");
-  }, [dir.loading, me.user.id, org.id]);
+    if (!replay && !dir.loading) storage.set(welcomeSeenKey(me.user.id, org.id), "1");
+  }, [dir.loading, me.user.id, org.id, replay]);
   // Its pictures are the workspace's own agents: nothing until they are known.
   if (dir.loading) return null;
 
@@ -129,18 +153,18 @@ export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }
       closeLabel={t("common.close")}
       width={600}
       bare
-      // Enter goes on: the dialog starts on its main button, which stays the same one from step to step.
+      // The primary route starts at the first-run summary. The longer tour stays optional.
       initialFocus={go}
       className="arrival wiz"
       // Its own backdrop: the page blurred under the sky's dither, so the tour is all there is to look at.
       scrimClassName="wiz-scrim"
     >
       {/* Decorative: the words under it say the same. Keyed, so each step's picture plays from its start. */}
-      <div key={step} className="wiz__art" data-step={step} aria-hidden="true" inert>
+      <div key={step} className="wiz__art" data-direction={direction} data-step={step} aria-hidden="true" inert>
         <WelcomeArt step={step} s={scene} />
       </div>
       <div className="wiz__main" aria-live="polite">
-        <div key={step} className="wiz__body">
+        <div className="wiz__body">
           <span
             className="wiz__dots"
             role="img"
@@ -150,58 +174,134 @@ export function WelcomeWizard({ onDone }: { onDone: (handOff: boolean) => void }
               <i key={s} data-on={n === at ? "" : undefined} data-done={n < at ? "" : undefined} />
             ))}
           </span>
-          <p className="wiz__title">{title}</p>
-          {text && <p className="wiz__text">{text}</p>}
-          {step === "computer" && <ChromeOffer welcome />}
-          {last && (
-            <>
-              {board.ready && (board.rows.length > 0 || delivery) && <Board rows={board.rows} delivery={delivery} />}
-              <p className="wiz-betaline ac-iconline">
-                <Icon name="bolt" size={16} />
-                <span>
-                  <b>{t("arrival.welcome.ready.beta")}</b>{" "}
-                  {/* Asking for feedback only where there is a form to send it. */}
-                  {feedback
-                    ? t("common.joinSentences", {
-                        a: t("arrival.welcome.ready.betaText"),
-                        b: t("arrival.welcome.ready.feedback", { where: t("feedback.open") }),
-                      })
-                    : t("arrival.welcome.ready.betaText")}
+          <div key={step} className="wiz__panel" data-direction={direction}>
+            <p className="wiz__title">{title}</p>
+            {text && <p className="wiz__text">{text}</p>}
+            {step === "hello" && delivery && (
+              <button
+                className="kg-delivery"
+                type="button"
+                onClick={openDelivery}
+                data-state={question ? "ask" : delivery.state}
+              >
+                <AgentAvatar
+                  agentId={delivery.agent.id}
+                  name={delivery.agent.name}
+                  size="sm"
+                  framed={false}
+                  state={!question && delivery.state === "working" ? "writing" : undefined}
+                />
+                <span role="status">
+                  <strong>
+                    {t(
+                      question
+                        ? "install.kepler.waiting"
+                        : delivery.state === "check"
+                          ? "install.kepler.checkDelivery"
+                          : delivery.state === "working"
+                            ? "install.kepler.working"
+                            : "install.kepler.answered",
+                      { name: delivery.agent.name },
+                    )}
+                  </strong>
+                  {!question && delivery.summary && <span className="kg-summary">{delivery.summary}</span>}
+                  <span>{t(question ? "install.kepler.review" : "install.kepler.open")}</span>
                 </span>
-              </p>
-            </>
-          )}
+                <Icon name="chevronRight" size={16} />
+              </button>
+            )}
+            {step === "computer" && <ChromeOffer welcome />}
+            {last && (
+              <>
+                {board.ready && (board.rows.length > 0 || delivery) && (
+                  <Board rows={board.rows} delivery={delivery} waiting={!!question} />
+                )}
+                <p className="wiz-betaline ac-iconline">
+                  <Icon name="bolt" size={16} />
+                  <span>
+                    <b>{t("arrival.welcome.ready.beta")}</b>{" "}
+                    {/* Asking for feedback only where there is a form to send it. */}
+                    {feedback
+                      ? t("common.joinSentences", {
+                          a: t("arrival.welcome.ready.betaText"),
+                          b: t("arrival.welcome.ready.feedback", { where: t("feedback.open") }),
+                        })
+                      : t("arrival.welcome.ready.betaText")}
+                  </span>
+                </p>
+              </>
+            )}
+          </div>
         </div>
       </div>
       <div className="wiz__foot">
         <span className="wiz__acts">
-          {at > 0 && <Button onClick={() => setAt(at - 1)}>{t("common.back")}</Button>}
+          {!last && at > 0 && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setReturnTo(at);
+                setAt(STEPS.length - 1);
+                go.current?.focus();
+              }}
+            >
+              {t("install.quick.fast")}
+            </Button>
+          )}
+          {at === 0 && (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                if (!replay) storage.remove(tourKey);
+                setAt(1);
+                go.current?.focus();
+              }}
+            >
+              {t("install.quick.tour")}
+            </Button>
+          )}
+          {at > 0 && (
+            <Button
+              onClick={() => {
+                if (!replay && returnTo === 0) storage.remove(tourKey);
+                setAt(returnTo ?? at - 1);
+                setReturnTo(null);
+                go.current?.focus();
+              }}
+            >
+              {t("common.back")}
+            </Button>
+          )}
           <Button
             ref={go}
             variant="primary"
             kbd={["↵"]}
             onClick={() => {
+              if (at === 0) {
+                if (!replay) storage.set(tourKey, "1");
+                setReturnTo(0);
+                setAt(STEPS.length - 1);
+                return;
+              }
               if (!last) return setAt(at + 1);
               // The first delivery's conversation: the wizard closes over it, no hand-off after.
-              if (delivery) {
-                void navigate({
-                  to: "/org/$orgId/dm/agent/$agentId",
-                  params: { orgId: org.id, agentId: delivery.agent.id },
-                });
-                return onDone(false);
-              }
+              if (delivery) return openDelivery();
               onDone(true);
             }}
           >
-            {!last
-              ? t("arrival.welcome.next")
-              : delivery
-                ? t(
-                    delivery.state === "done" && !preview
-                      ? "arrival.welcome.ready.delivery.see"
-                      : "arrival.welcome.ready.delivery.open",
-                  )
-                : t("arrival.welcome.start")}
+            {at === 0
+              ? t("install.quick.fast")
+              : !last
+                ? t("arrival.welcome.next")
+                : question
+                  ? t("install.kepler.review")
+                  : delivery
+                    ? t(
+                        delivery.state === "done" && !preview
+                          ? "arrival.welcome.ready.delivery.see"
+                          : "arrival.welcome.ready.delivery.open",
+                      )
+                    : t("arrival.welcome.start")}
           </Button>
         </span>
       </div>
@@ -385,7 +485,7 @@ function aiName(t: TFunction, agent: Agent, mark: string | null | undefined): st
   return mark ? providerLabel(mark) : null;
 }
 
-function Board({ rows, delivery }: { rows: BoardRow[]; delivery: FirstDelivery | null }) {
+function Board({ rows, delivery, waiting }: { rows: BoardRow[]; delivery: FirstDelivery | null; waiting: boolean }) {
   const { t } = useTranslation();
   const who = delivery ? agentGrammar(delivery.agent.name) : null;
   // A reply can report a blocker. Keep its summary and open the DM without claiming success.
@@ -394,13 +494,17 @@ function Board({ rows, delivery }: { rows: BoardRow[]; delivery: FirstDelivery |
     <ul className="wiz-board">
       {delivery && who && (
         // The first delivery, first: its agent's face (live: writing while it works), what it is, then a quiet line.
-        <li className="wiz-board__delivery" data-state={responded ? "replied" : delivery.state}>
+        <li className="wiz-board__delivery" data-state={waiting ? "ask" : responded ? "replied" : delivery.state}>
           <span className="wiz-board__face">
             <AgentAvatar agentId={delivery.agent.id} name={delivery.agent.name} size="xs" />
           </span>
           <span className="wiz-board__text">
             <span>
-              {responded ? (
+              {waiting ? (
+                t("install.kepler.waiting", { name: delivery.agent.name })
+              ) : delivery.state === "check" ? (
+                t("install.kepler.checkDelivery", { name: delivery.agent.name })
+              ) : responded ? (
                 <Trans
                   i18nKey="notifications.what.answered"
                   values={{ name: delivery.agent.name }}
@@ -417,10 +521,16 @@ function Board({ rows, delivery }: { rows: BoardRow[]; delivery: FirstDelivery |
               )}
             </span>
             <span className="wiz-board__sub">
-              {delivery.state === "done" ? delivery.summary : t("arrival.welcome.ready.delivery.workingLine", who)}
+              {waiting
+                ? t("install.kepler.review")
+                : delivery.state === "check"
+                  ? t("install.kepler.open")
+                  : delivery.state === "done"
+                    ? delivery.summary
+                    : t("arrival.welcome.ready.delivery.workingLine", who)}
             </span>
           </span>
-          {delivery.state === "working" && <Spinner size={16} />}
+          {!waiting && delivery.state === "working" && <Spinner size={16} />}
         </li>
       )}
       {rows.map((r) => (

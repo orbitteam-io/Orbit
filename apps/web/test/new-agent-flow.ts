@@ -25,6 +25,8 @@ export async function proceed(times = 1) {
 
 /** Picks a role on the first step and goes on to Identidade. */
 export async function startAs(role: string) {
+  const catalog = document.querySelector("details.orb-starters:not([open]) summary");
+  if (catalog && role !== "Do zero") await click(catalog as HTMLElement);
   await click(screen().getByRole("button", { name: new RegExp(`^${role}`) }));
   await proceed();
 }

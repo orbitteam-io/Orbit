@@ -50,6 +50,10 @@
     background: linear-gradient(120deg, transparent, var(--orbit-bar) 64%, transparent), var(--surface);
     box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--orbit-trim) 23%, var(--line));
   }
+  /* The animated sky uses light foregrounds in both themes, including its wordmark. */
+  :root[data-theme="light"][data-shell="v2"][data-orbit-palette]:not([data-focus]) .shell__top--sky[data-look="v2"] {
+    background: linear-gradient(120deg, #080e1b, var(--orbit-night) 64%, #080e1b);
+  }
   :root[data-shell="v2"][data-orbit-palette] .shell__top[data-look="v2"] > .shell__sky {
     opacity: 0.48;
   }

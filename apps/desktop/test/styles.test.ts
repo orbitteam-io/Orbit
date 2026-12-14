@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { LOGO_PLATES } from "@cyryx-orbit/ui/org-logo";
 
 /** The first run's own CSS (ADR 0265: `layer/first-run/`), and the app's shared one. */
-const firstRunCss = () => Bun.file(new URL("../src/layer/first-run/first-run.css", import.meta.url).pathname).text();
+const firstRunCss = () => Bun.file(new URL("../src/layer/first-run/first-run.css", import.meta.url)).text();
 const ruleIn = (css: string) => (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0];
 
 describe("equal side padding", () => {
@@ -21,7 +21,7 @@ describe("equal side padding", () => {
       expect(rule(selector)).not.toContain("max-width");
     }
     // The setup's steps and the bar, shared with the other screens.
-    const shared = ruleIn(await Bun.file(new URL("../src/styles.css", import.meta.url).pathname).text());
+    const shared = ruleIn(await Bun.file(new URL("../src/styles.css", import.meta.url)).text());
     for (const selector of [".dk-fr__steps", ".dk-bar"]) {
       expect(shared(selector)).toBeDefined();
       expect(shared(selector)).not.toContain("max-width");
@@ -73,7 +73,7 @@ describe("The first run's frame (ADR 0265 §3)", () => {
   });
 
   test("how the phone and the team get here: rows with a hairline, no card and no bar behind them (ADR 0265 §4)", async () => {
-    const css = await Bun.file(new URL("../src/ui/reach-way.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/ui/reach-way.css", import.meta.url)).text();
     const rule = ruleIn(css);
     expect(rule(".dk-way")).toContain("border-top: 1px solid var(--line);");
     expect(rule(".dk-way__item")).toContain("border-bottom: 1px solid var(--line);");
@@ -94,7 +94,7 @@ describe("The first run's frame (ADR 0265 §3)", () => {
 
 describe("row titles", () => {
   test("one size and weight whatever control ends the row, a switch's too", async () => {
-    const css = await Bun.file(new URL("../src/styles.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/styles.css", import.meta.url)).text();
     const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
     expect(rule(".dk-crow__title")).toContain("font-size: 14px;");
     expect(rule(".dk-crow__title")).toContain("font-weight: 600;");
@@ -103,7 +103,7 @@ describe("row titles", () => {
 });
 
 test("an organization's logo shows whole, on the web's plate: only where the surface would hide its ink", async () => {
-  const css = await Bun.file(new URL("../src/styles.css", import.meta.url).pathname).text();
+  const css = await Bun.file(new URL("../src/styles.css", import.meta.url)).text();
   const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
   expect(rule(".dk-org--logo")).toContain("object-fit: contain;");
   expect(rule(".dk-org--logo")).toContain("background: none;");

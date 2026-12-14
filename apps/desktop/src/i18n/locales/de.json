@@ -260,6 +260,9 @@
     "addNewLink": "Einen erstellen",
     "companyFlow": "Server deiner Firma",
     "welcome": {
+      "opening": "Anmeldung wird geöffnet…",
+      "openFailed": "Die Anmeldung konnte nicht geöffnet werden. Prüfe deine Verbindung oder wähle eine andere Methode.",
+      "openSlow": "Die Anmeldung dauert länger. Danach kannst du eine andere Methode wählen.",
       "title": "Willkommen bei Orbit",
       "lead": "Dein Team aus KI-Agenten, das mit dir im Chat arbeitet.",
       "google": "Weiter mit Google",

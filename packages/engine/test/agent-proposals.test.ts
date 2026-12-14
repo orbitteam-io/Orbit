@@ -363,7 +363,7 @@ describe("propose_agent", () => {
 });
 
 describe("the AI it suggests", () => {
-  test("an account of the person's that thinks for no agent, else the workspace's model, else none", async () => {
+  test("only suggest available accounts of the creator, including shared accounts in use", async () => {
     f = await setup();
     const bianca = await addMember(f.db, f.org.id, "member", "bianca");
     await everyoneWithout(f.db, f.org.id, "create_agents");
@@ -415,6 +415,11 @@ describe("the AI it suggests", () => {
     expect(out.content).not.toContain("can't create agents");
     await makeAdmin(f.db, f.org.id, bianca.id);
     expect(await suggestAgentAi(ai, f.org.id, bianca.id)).toMatchObject({ kind: "account", accountId: BIAS });
+    // Sharing lets another agent of the same owner use an active account, without exposing it to a second admin.
+    await f.db.update(schema.machineAccounts).set({ shared: true }).where(eq(schema.machineAccounts.id, USED));
+    expect(await suggestAgentAi(ai, f.org.id, f.owner.id)).toMatchObject({ kind: "account", accountId: USED });
+    expect(await suggestAgentAi(ai, f.org.id, bianca.id)).toMatchObject({ kind: "account", accountId: BIAS });
+    await f.db.update(schema.machineAccounts).set({ shared: false }).where(eq(schema.machineAccounts.id, USED));
     // No key either: none, connected after it is created.
     await f.db
       .update(schema.providerCredentials)

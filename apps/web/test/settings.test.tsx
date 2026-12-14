@@ -675,7 +675,7 @@ describe("Configurações do workspace", () => {
       // The people, where a member who may not invite suggests someone (ADR 0090).
       "Pessoas",
       // The AI accounts and their meters, in percentages (ADR 0063).
-      "IA e uso",
+      "Provedores de IA",
       // With the Vault as a tab: their own logins, keys and contacts (ADR 0144).
       "Conectores",
     ]);
@@ -730,8 +730,8 @@ describe("Configurações do workspace", () => {
     await go(state, "settings/billing");
     // Its own address opens the page that holds it, at it: the entry the list marks is the page shown.
     expect(nav().queryByRole("link", { name: "Plano e cobrança" })).toBeNull();
-    expect(nav().getByRole("link", { name: "IA e uso" }).getAttribute("aria-current")).toBe("page");
-    expect(screen().getByRole("heading", { level: 2, name: "IA e uso" })).toBeTruthy();
+    expect(nav().getByRole("link", { name: "Provedores de IA" }).getAttribute("aria-current")).toBe("page");
+    expect(screen().getByRole("heading", { level: 2, name: "Provedores de IA" })).toBeTruthy();
     expect(screen().getByRole("heading", { level: 2, name: "Plano e cobrança" })).toBeTruthy();
     expect(document.body.textContent).toContain("O plano, o cartão e as faturas, numa página nossa fora do app.");
     await click(screen().getByRole("button", { name: "Abrir plano e cobrança" }));
@@ -1069,7 +1069,7 @@ describe("Geral's cards and header", () => {
   });
 
   test("the workspace's name under Configurações stands 4px apart from the title, past the page meta's -2px", async () => {
-    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url).pathname).text()).replace(
+    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );

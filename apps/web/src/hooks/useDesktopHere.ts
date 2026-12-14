@@ -6,7 +6,11 @@ import { useEffect, useMemo, useState } from "react";
  * report of the chip where it gives one (a Windows on ARM says x64 in its user agent). Null on a phone or a tablet.
  */
 export function useDesktopHere(): DesktopBuild | null {
-  const agent = typeof navigator === "undefined" ? "" : navigator.userAgent;
+  // iPadOS can request desktop sites with a Macintosh user agent.
+  const agent =
+    typeof navigator === "undefined" || (navigator.maxTouchPoints > 1 && /Macintosh/i.test(navigator.userAgent))
+      ? ""
+      : navigator.userAgent;
   const [cpu, setCpu] = useState<string | null>(null);
   useEffect(() => {
     let live = true;

@@ -61,8 +61,12 @@ export function PressScale({
 }: PressScaleProps) {
   const { reducedMotion } = useTheme();
   const k = useSharedValue(0);
+  // A stationary contrast change gives tactile feedback without spatial movement.
   const animated = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - (1 - to) * k.value }, { translateY: sink ? 0.5 * k.value : 0 }],
+    transform: [
+      { scale: reducedMotion ? 1 : 1 - (1 - to) * k.value },
+      { translateY: !reducedMotion && sink ? 0.5 * k.value : 0 },
+    ],
   }));
   // The wrapper reaches as far as the press does: iOS never asks a view's children about a touch outside it (unless
   // they overflow it), so a `hitSlop` only on the Pressable, which fills the wrapper, was never reached there.
@@ -72,7 +76,11 @@ export function PressScale({
         unstable_pressDelay={PRESS_DELAY}
         {...rest}
         disabled={disabled}
-        style={[fill ? styles.fill : undefined, contentStyle]}
+        style={({ pressed }) => [
+          fill ? styles.fill : undefined,
+          contentStyle,
+          reducedMotion && pressed && !disabled && styles.pressed,
+        ]}
         onPressIn={(e) => {
           k.value = reducedMotion ? 1 : withTiming(1, PRESS_IN);
           onPressIn?.(e);
@@ -104,4 +112,4 @@ export function PressScale({
   );
 }
 
-const styles = StyleSheet.create({ fill: { flexGrow: 1 } });
+const styles = StyleSheet.create({ fill: { flexGrow: 1 }, pressed: { opacity: 0.82 } });

@@ -263,6 +263,9 @@ export const desktopPtBR = {
     addNewLink: "Criar um",
     companyFlow: "Servidor da empresa",
     welcome: {
+      opening: "Abrindo o acesso…",
+      openFailed: "Não foi possível abrir o acesso. Verifique sua conexão ou escolha outra opção.",
+      openSlow: "O acesso está demorando. Quando a tentativa terminar, você poderá escolher outra opção.",
       title: "Boas-vindas ao Orbit",
       lead: "O seu time de agentes de IA, trabalhando com você no chat.",
       google: "Continuar com o Google",

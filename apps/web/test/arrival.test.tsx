@@ -44,12 +44,33 @@ const press = async (name: string | RegExp, rounds = 2) => {
   await click(within(wizard()).getByRole("button", { name }));
   await settle(rounds);
 };
-/** Next through to the last step: the wizard has no Skip. */
+/** The complete tour remains available. */
 const toLast = async () => {
-  for (let n = 1; n < 7; n++) await press(/^Próximo/);
+  for (let n = 1; n < 7; n++) await press(/^(Próximo|Conhecer o Orbit)/);
 };
 
 describe("the welcome wizard, right after the onboarding", () => {
+  test("go straight to first-run actions, then return to the exact page that launched them", async () => {
+    await open(withoutAi(withList()), "?arrival=beta");
+    const progress = wizard().querySelector(".wiz__dots");
+    await press(/^Ir ao resumo/);
+    expect(wizard().querySelector(".wiz__dots")).toBe(progress);
+    expect(wizard().querySelector(".wiz__panel")?.getAttribute("data-direction")).toBe("forward");
+    expect(title()).toBe(READY);
+    expect(wizard().querySelector(".wiz-board")).toBeTruthy();
+    await press("Voltar");
+    expect(wizard().querySelector(".wiz__panel")?.getAttribute("data-direction")).toBe("back");
+    expect(title()).toBe(WELCOME);
+    await press("Conhecer o Orbit");
+    const before = title();
+    const secondProgress = wizard().querySelector(".wiz__dots");
+    await press(/^Ir ao resumo/);
+    expect(wizard().querySelector(".wiz__dots")).toBe(secondProgress);
+    expect(wizard().querySelector(".wiz__panel")?.getAttribute("data-direction")).toBe("forward");
+    expect(title()).toBe(READY);
+    await press("Voltar");
+    expect(title()).toBe(before);
+  });
   test("from the address once: its seven steps with Back and Next, then Connect an AI with its choices as cards", async () => {
     const { router } = await open(withoutAi(), "?arrival=1");
     expect(screen().getByRole("dialog", { name: WELCOME })).toBe(wizard());
@@ -65,7 +86,7 @@ describe("the welcome wizard, right after the onboarding", () => {
     expect(within(wizard()).queryByRole("button", { name: "Voltar" })).toBeNull();
     const titles = [title()];
     for (let n = 2; n <= 7; n++) {
-      await press(/^Próximo/);
+      await press(/^(Próximo|Conhecer o Orbit)/);
       titles.push(title());
       expect(within(wizard()).getByRole("img", { name: `Passo ${n} de 7` })).toBeTruthy();
     }
@@ -86,7 +107,7 @@ describe("the welcome wizard, right after the onboarding", () => {
     // Back, one step at a time.
     await press("Voltar");
     expect(title()).toBe("Trabalho que acontece sozinho");
-    await press(/^Próximo/);
+    await press(/^(Próximo|Conhecer o Orbit)/);
     await press(/^Começar/, 6);
     const connect = screen().getByRole("dialog", { name: CONNECT });
     expect(within(connect).getByText("O seu time está pronto")).toBeTruthy();
@@ -244,7 +265,7 @@ describe("the welcome wizard, right after the onboarding", () => {
     await open(state, "?arrival=beta");
     const art = () => wizard().querySelector(".wiz__art") as HTMLElement;
     const seen = [art().textContent ?? ""];
-    await press(/^Próximo/);
+    await press(/^(Próximo|Conhecer o Orbit)/);
     // The agent's screen: its tasks under its own role, the late one said in its voice.
     expect(art().querySelector(".wiz-win__bar span")?.textContent).toBe("Cobrança");
     expect([...art().querySelectorAll(".wiz-win__rows li")].map((li) => li.textContent)).toEqual([
@@ -257,7 +278,7 @@ describe("the welcome wizard, right after the onboarding", () => {
     );
     seen.push(art().textContent ?? "");
     for (let n = 3; n <= 7; n++) {
-      await press(/^Próximo/);
+      await press(/^(Próximo|Conhecer o Orbit)/);
       seen.push(art().textContent ?? "");
     }
     const words = seen.join(" ");
@@ -286,13 +307,13 @@ describe("the welcome wizard, right after the onboarding", () => {
       for (const face of faces)
         for (let box = face.parentElement; box && box !== art; box = box.parentElement)
           expect({ step, clips: [...box.classList].filter((c) => clipping.has(c)) }).toEqual({ step, clips: [] });
-      if (step < 7) await press(/^Próximo/);
+      if (step < 7) await press(/^(Próximo|Conhecer o Orbit)/);
     }
   });
 
   test("its pictures, with no agent of the person's own: the right hand's screen says Tarefas", async () => {
     await open(withList(), "?arrival=beta");
-    await press(/^Próximo/);
+    await press(/^(Próximo|Conhecer o Orbit)/);
     expect(wizard().querySelector(".wiz-win__bar span")?.textContent).toBe("Tarefas");
   });
 
@@ -301,10 +322,10 @@ describe("the welcome wizard, right after the onboarding", () => {
     for (const o of state.me?.organizations ?? []) o.mode = "personal";
     await open(state, "?arrival=beta");
     expect(title()).toBe("Boas-vindas, Walter");
-    await press(/^Próximo/);
-    await press(/^Próximo/);
+    await press(/^(Próximo|Conhecer o Orbit)/);
+    await press(/^(Próximo|Conhecer o Orbit)/);
     expect(title()).toBe("Cada assunto na sua conversa");
-    await press(/^Próximo/);
+    await press(/^(Próximo|Conhecer o Orbit)/);
     expect(title()).toBe("A base de conhecimento guarda o que importa");
   });
 });

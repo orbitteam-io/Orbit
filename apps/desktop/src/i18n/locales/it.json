@@ -264,6 +264,9 @@
     "addNewLink": "Creane uno",
     "companyFlow": "Server della tua azienda",
     "welcome": {
+      "opening": "Apertura dell’accesso…",
+      "openFailed": "Impossibile aprire la pagina di accesso. Verifica la connessione o scegli un altro metodo.",
+      "openSlow": "L’apertura richiede più tempo. Al termine del tentativo potrai scegliere un altro metodo.",
       "title": "Benvenuto in Orbit",
       "lead": "Il tuo team di agenti IA, che lavora con te nella chat.",
       "google": "Continua con Google",

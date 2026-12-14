@@ -2,6 +2,8 @@
 // every window then gets only the ones it needs (capabilities/*.json).
 const COMMANDS: &[&str] = &[
     "lens_context",
+    "lens_region",
+    "lens_fit",
     "lens_request",
     "lens_shortcut",
     "lens_close",

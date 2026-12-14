@@ -3,6 +3,8 @@ import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
 
+import { canDelegate, lensWork, Work, WorkResult } from "./lens-work";
+
 const path = "/organizations/{orgId}/lens";
 const tags = ["Lens"];
 const Source = z.enum(["wiki", "message", "event"]);
@@ -64,6 +66,7 @@ export function lensRoutes(deps: AppDeps) {
             org: z.string(),
             account: z.string(),
             links: z.array(z.string()),
+            work: z.boolean(),
             agents: z.array(
               z.object({ target: z.string(), name: z.string(), model: z.string(), provider: z.string() }),
             ),
@@ -76,7 +79,11 @@ export function lensRoutes(deps: AppDeps) {
       const user = c.get("user");
       c.header("Cache-Control", "no-store");
       return c.json(
-        { ...(await lensOptions(deps.db, user.id, c.req.valid("param").orgId, allowedProviders)), account: user.email },
+        {
+          ...(await lensOptions(deps.db, user.id, c.req.valid("param").orgId, allowedProviders)),
+          account: user.email,
+          work: canDelegate(deps, c.req.valid("param").orgId),
+        },
         200,
       );
     },
@@ -87,14 +94,14 @@ export function lensRoutes(deps: AppDeps) {
       path,
       tags,
       security,
-      summary: "Review ephemeral observations without running agent tools",
-      request: { params: OrgParams, body: body(z.union([Lookup, Input])) },
+      summary: "Review selections, look up evidence or explicitly delegate a reviewed task",
+      request: { params: OrgParams, body: body(z.union([Lookup, Input, Work])) },
       responses: {
         200: {
           description:
             "Search previews or a Lens answer. Request text/event-stream for progressive text, followed by one final result or a failure.",
           content: {
-            "application/json": { schema: z.union([Results, Answer]) },
+            "application/json": { schema: z.union([Results, Answer, WorkResult]) },
             "text/event-stream": { schema: z.string() },
           },
         },
@@ -106,10 +113,16 @@ export function lensRoutes(deps: AppDeps) {
       const userId = c.get("user").id;
       const { orgId } = c.req.valid("param");
       const input = c.req.valid("json");
-      if (!(await deps.adapters.rateLimiter.consume("lens:" + userId, { limit: 30, windowMs: 60_000 })).allowed)
+      const tracking = "mode" in input && input.mode === "progress";
+      const bucket = tracking ? "lens-progress:" : "mode" in input && input.mode === "stop" ? "lens-stop:" : "lens:";
+      if (
+        !(await deps.adapters.rateLimiter.consume(bucket + userId, { limit: tracking ? 60 : 30, windowMs: 60_000 }))
+          .allowed
+      )
         return apiError(c, 429, "rate_limited", "Too many reviews.");
       c.header("Cache-Control", "no-store");
       const evidenceKey = deriveSecret(deps.config.ORBIT_SECRET, "lens-evidence");
+      if ("mode" in input && input.mode !== "lookup") return c.json(await lensWork(deps, userId, orgId, input), 200);
       if ("mode" in input)
         return c.json(await lookupLens(deps.db, userId, orgId, input, evidenceKey, allowedProviders), 200);
       const gateway = deps.extras?.context?.gateway;

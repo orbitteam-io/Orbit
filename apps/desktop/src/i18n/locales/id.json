@@ -256,6 +256,9 @@
     "addNewLink": "Buat satu",
     "companyFlow": "Server perusahaan Anda",
     "welcome": {
+      "opening": "Membuka halaman masuk…",
+      "openFailed": "Halaman masuk tidak dapat dibuka. Periksa koneksi atau pilih metode lain.",
+      "openSlow": "Proses ini agak lama. Setelah selesai, Anda bisa memilih metode lain.",
       "title": "Selamat datang di Orbit",
       "lead": "Tim agen AI-mu, bekerja bersamamu di chat.",
       "google": "Lanjutkan dengan Google",

@@ -32,16 +32,16 @@ describe("finding the settings", () => {
     expect(within(menu).getAllByRole("menuitem").map(itemName)).toEqual([
       "Convidar pessoas",
       "Membros",
-      "Conectores e MCPs",
+      "Apps e conectores",
       "Agentes e acesso",
       "Skills",
       "Configurações do workspace",
     ]);
-    await click(within(menu).getByRole("menuitem", { name: /^Conectores/ }));
+    await click(within(menu).getByRole("menuitem", { name: /^Apps e conectores/ }));
     await settle(6);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings/connectors`);
     // The section's own title (the connectors card has a "Conectores" heading too).
-    expect(document.querySelector(".settings__body .ac-pagehead h2")?.textContent).toBe("Conectores e MCPs");
+    expect(document.querySelector(".settings__body .ac-pagehead h2")?.textContent).toBe("Apps e conectores");
   });
 
   test("the workspace menu lists my workspaces (this one marked) and a digit opens an option", async () => {
@@ -83,7 +83,7 @@ describe("finding the settings", () => {
     const menu = await openMenu(screen().getByRole("button", { name: "Menu do workspace Acme" }));
     expect(within(menu).getAllByRole("menuitem").map(itemName)).toEqual([
       "Membros",
-      "Conectores e MCPs",
+      "Apps e conectores",
       "Skills",
       "Configurações do workspace",
     ]);
@@ -108,10 +108,10 @@ describe("finding the settings", () => {
       ["members", "Membros", "members"],
       ["invites", "Convites", "members"],
       ["access", "Agentes e acesso", "connectors"],
-      ["connectors", "Conectores e MCPs", "connectors"],
+      ["connectors", "Apps e conectores", "connectors"],
       ["storage", "Armazenamento", "storage"],
       ["devices", "Dispositivos", "devices"],
-      ["usage", "IA e uso", "usage"],
+      ["usage", "Provedores de IA", "usage"],
       ["import", "Importar e exportar", "import"],
     ];
     for (const [id, heading, entry] of sections) {
@@ -312,7 +312,7 @@ describe("finding the settings", () => {
 
 describe("the current section in the nav", () => {
   test("is the agent page's current tab, a raised key with its edge, so light shows it as dark does", async () => {
-    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url).pathname).text()).replace(
+    const css = (await Bun.file(new URL("../src/layout.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );

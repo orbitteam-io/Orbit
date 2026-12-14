@@ -76,6 +76,7 @@ import { useSignOut } from "@/hooks/useSignOut";
 import { ARRIVAL_BETA_ONLY, ARRIVAL_PARAM } from "@/lib/arrival";
 import type { ConnectReturn } from "@/lib/connect-return";
 import { sendNewLink } from "@/lib/email-confirmation";
+import { beginFirstRun } from "@/lib/first-reply-time";
 import { lookOf } from "@/lib/look";
 import { useOpenParam } from "@/lib/open-param";
 import { usePaidPlan, usePaidReturn } from "@/lib/paid-return";
@@ -173,6 +174,11 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   lastTarget.current = target;
   const orgId = target?.orgId ?? null;
   const mine = me.data?.organizations.find((o) => o.id === orgId);
+  const userId = me.data?.user.id;
+  useEffect(() => {
+    if (userId && !leaving.current && (orgId || me.data?.user.canCreateWorkspace !== false))
+      beginFirstRun(userId, orgId);
+  }, [userId, orgId, me.data?.user.canCreateWorkspace]);
   // Asked again whenever the tab comes back, as `me` is: a step answered meanwhile in another tab or on the phone moves
   // this one on, so its button never makes a second agent.
   const settings = useQuery({
@@ -879,6 +885,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       return {
         box: (
           <AgentStep
+            firstTask={step === "agent" && row?.agentId === firstAgent?.id ? row?.task : undefined}
             orgId={orgId}
             org={name}
             agent={
@@ -1030,6 +1037,10 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
           }
         >
           <AiStep
+            ready={thinks === true}
+            verifying={aiConnected}
+            statusFailed={status.isError}
+            checkStatus={() => void status.refetch()}
             orgId={orgId}
             agents={crew}
             onConnected={(choice) => {

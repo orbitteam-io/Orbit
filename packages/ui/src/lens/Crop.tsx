@@ -40,16 +40,18 @@ export function applySelection(
  * A mask destroys pixels in that canvas. Metadata and undo buffers are never carried forward. */
 export function Crop({
   canvas,
+  alreadySelected = false,
   pt,
   onDone,
 }: {
   canvas: HTMLCanvasElement;
+  alreadySelected?: boolean;
   pt: boolean;
   onDone: (png?: string) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [area, setArea] = useState<Rect | null>(null);
-  const [mask, setMask] = useState(false);
+  const [mask, setMask] = useState(alreadySelected);
   const [problem, setProblem] = useState(false);
   const t = (en: string, br: string) => (pt ? br : en);
   useEffect(() => {

@@ -256,6 +256,9 @@
     "addNewLink": "创建一个",
     "companyFlow": "公司的服务器",
     "welcome": {
+      "opening": "正在打开登录页面…",
+      "openFailed": "无法打开登录页面。请检查网络连接或选择其他方式。",
+      "openSlow": "打开登录页面需要一些时间。本次尝试结束后，你可以选择其他方式。",
       "title": "欢迎使用 Orbit",
       "lead": "你的 AI 智能体团队，在聊天中与你一起工作。",
       "google": "使用 Google 继续",

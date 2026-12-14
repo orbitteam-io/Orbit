@@ -223,7 +223,7 @@ export * from "./issues-view";
 export * from "./jobs";
 export * from "./judge";
 export * from "./key-line";
-export { askLens, lensOptions, lookupLens } from "./lens";
+export { askLens, lensAgentId, lensOptions, lookupLens } from "./lens";
 export * from "./limits";
 export * from "./live";
 export * from "./live-activity";

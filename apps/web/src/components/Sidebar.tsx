@@ -27,6 +27,7 @@ import {
   useMachineOutages,
   useMissionList,
   useNotificationCount,
+  useNotifications,
   useOverview,
   usePrefetchMessages,
   usePrefetchRecent,
@@ -53,6 +54,7 @@ import { workspaceNotes } from "@cyryx-orbit/client/lib/deletion";
 import { ErrorBoundary } from "@cyryx-orbit/client/lib/error-boundary";
 import { formatTime, listTime, upperFirst } from "@cyryx-orbit/client/lib/format";
 import { previewBody } from "@cyryx-orbit/client/lib/message-body";
+import { allItems } from "@cyryx-orbit/client/lib/notifications";
 import { waitingAgents } from "@cyryx-orbit/client/lib/outages";
 import { can, makesAgents, managesChannel } from "@cyryx-orbit/client/lib/permissions";
 import {
@@ -146,6 +148,7 @@ import { switchAccount } from "@/lib/accounts";
 import { requestAgentPanel } from "@/lib/agent-panel-ask";
 import { requestChannelDetails } from "@/lib/channel-details";
 import type { MenuEntry } from "@/lib/context-menu";
+import { openContextMenu } from "@/lib/context-menu";
 import { desktopHasSettingsLayer, onPhoneAsk, openThisDeviceSettings, takePhoneAsk, thisMac } from "@/lib/desktop";
 import { entityMenu } from "@/lib/entity-menu";
 import { keysInTurn, moveStep } from "@/lib/keys";
@@ -158,6 +161,7 @@ import { ownPlanLines, planNearLimit, planWord } from "@/lib/plan-usage";
 import { setNewShellLook, useNewShellLook } from "@/lib/shell-look";
 import { STORAGE_KEYS, sessionStore, storage, storedStrings } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
+import { openQuestions } from "@/lib/workspace-ux";
 import { offersNewWorkspace, type WorkspaceGroup } from "@/lib/workspaces";
 import type { SettingsSection } from "@/pages/settings-sections";
 import { useStreams } from "@/realtime/context";
@@ -166,6 +170,7 @@ import { AgentWorkLine } from "./AgentWorkLine";
 import { AgoraButton } from "./Agora";
 import { ArchivedChannelsDialog } from "./ArchivedChannelsDialog";
 import { FeedbackMark } from "./arrival/FeedbackDialog";
+import { DeleteAgentDialog } from "./DeleteAgentDialog";
 import { MenuEntries } from "./DesktopMenus";
 import { useAgentMenu, useChannelMenu, usePersonMenu } from "./entity-menus";
 import { GroupFace } from "./GroupFace";
@@ -187,6 +192,7 @@ import { MenuHorizon } from "./Sky";
 import { SetStatusDialog, useSaveStatus } from "./StatusDialog";
 import { closeTabletSidebar, NEW_CHANNEL_EVENT, TABLET_QUERY, useSidebarCollapsed } from "./sidebar-state";
 import { useLocalServerHere } from "./ThisMac";
+import { SquadEditor, useSquads, WorkspaceTools } from "./WorkspaceTools";
 
 // The account's dialogs come when one first opens: every workspace page holds the sidebar, and these bring the profile
 // and avatar editors, the look of the chat and the sign-in pages.
@@ -418,6 +424,12 @@ export function Sidebar() {
     newAgentDialog ? newAgentDialog.open() : void navigate({ to: "/org/$orgId/agents/new", params: { orgId } });
   const invite = useInviteDialog();
   const sections = useSidebarSections(me.user.id, orgId);
+  const squads = useSquads(`orbit.squads.v1.${me.user.id}.${orgId}`);
+  const questionFeed = useNotifications(orgId, "waiting");
+  const questions = openQuestions(allItems(questionFeed.data));
+  const [removing, setRemoving] = useState<{ orgId: string; agent: Agent } | null>(null);
+  const removingAgent = removing?.orgId === orgId ? removing.agent : null;
+  const afterDelete = useNavigate();
   // Favoritos (ADR 0260): their own part in a team's list; on top of their own lists in a personal workspace.
   const favorites = useSidebarFavorites();
   const { view, setView, pins } = favorites;
@@ -492,6 +504,13 @@ export function Sidebar() {
       >
         <AgentRow
           agent={a}
+          question={questions.get(a.id)?.id}
+          onRemove={() => setRemoving({ orgId, agent: a })}
+          onOrganize={() =>
+            squads.start(
+              squads.groups.find((g) => g.ids.includes(a.id)) ?? { id: crypto.randomUUID(), name: "", ids: [a.id] },
+            )
+          }
           arrival={arrivalProps(arrivedAgents, a.id)}
           unread={unread}
           waitingFor={waitingFor.get(a.id)}
@@ -629,6 +648,56 @@ export function Sidebar() {
     const { top, rest } = splitPinned(shownAgents, pins.agents, (a) => a.id);
     return { top, rest: sortAgents(rest, view.agentSort, me.user.id, busy) };
   })();
+  const grouped = new Set(squads.groups.flatMap((g) => g.ids));
+  const privateFolders =
+    !rail &&
+    squads.groups.map((g) => {
+      // A favorite is a shortcut. It still belongs to its folder, even if every agent was pinned on day one.
+      const members = (personal ? [...ownAgents.top, ...ownAgents.rest] : shownAgents).filter((a) =>
+        g.ids.includes(a.id),
+      );
+      const pending = members.filter((a) => questions.has(a.id)).length;
+      const unread = members.reduce((sum, a) => sum + (dmOf.get(a.id)?.unread ?? 0), 0);
+      return (
+        <div key={g.id} className="ox-folder">
+          <SidebarSection
+            id={`squad:${g.id}`}
+            label={g.name}
+            sections={sections}
+            summary={unread > 0 && <UnreadCount count={unread} />}
+            action={
+              <>
+                {pending > 0 && (
+                  <span
+                    className="ox-pending"
+                    role="status"
+                    aria-label={squads.pt ? "Aguardando resposta" : "Waiting for you"}
+                  >
+                    {pending} ?
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="ox-edit"
+                  onClick={() => squads.start(g)}
+                  aria-label={t("agentGroups.options", { name: g.name })}
+                >
+                  {members.length}
+                  <Icon name="more" size={14} />
+                </button>
+              </>
+            }
+          >
+            {members.map((a) => agentRow(a))}
+            {!members.length && (
+              <button type="button" className="ox-edit" onClick={() => squads.start(g)}>
+                {squads.pt ? "Editar pasta" : "Edit folder"}
+              </button>
+            )}
+          </SidebarSection>
+        </div>
+      );
+    });
   const personalBlocks: Record<SectionKey, ReactNode> = {
     tools: listed.length > 0 && (
       <div className="sidebar__group sidebar__tools">
@@ -649,9 +718,10 @@ export function Sidebar() {
         )}
         {dir.loading && team.length === 0 && <SidebarSkeleton count={2} avatar label={t("common.loadingList")} />}
         {dir.failed && team.length === 0 && <SidebarFailed onRetry={dir.retry} />}
-        {ownAgents.top.map((a) => agentRow(a))}
+        {ownAgents.top.filter((a) => rail || view.pins !== null || !grouped.has(a.id)).map((a) => agentRow(a))}
         {ownAgents.top.length > 0 && ownAgents.rest.length > 0 && <hr className="sidebar__pins-end" />}
-        {ownAgents.rest.map((a) => agentRow(a))}
+        {privateFolders}
+        {ownAgents.rest.filter((a) => rail || !grouped.has(a.id)).map((a) => agentRow(a))}
         {createAgentItem.length > 0 &&
           (rail ? <CreateAgentTile onOpen={newAgent} /> : <NewAgentRow onOpen={newAgent} />)}
       </div>
@@ -695,7 +765,9 @@ export function Sidebar() {
   const agentsApart = !personal && agentListOf(org.chatPrefs) === "sections";
   const agentListed: (DmListed & { member?: Member; agent?: Agent })[] = [
     ...(rightHand ? [{ kind: "agent" as const, id: rightHand.id, name: rightHand.name, agent: rightHand }] : []),
-    ...shownAgents.map((a) => ({ kind: "agent" as const, id: a.id, name: a.name, agent: a })),
+    ...shownAgents
+      .filter((a) => rail || !grouped.has(a.id))
+      .map((a) => ({ kind: "agent" as const, id: a.id, name: a.name, agent: a })),
   ].filter((l) => !isFavorite(l.kind, l.id));
   const dmPeople: (DmListed & { member?: Member; agent?: Agent })[] = [
     ...(agentsApart ? [] : agentListed),
@@ -880,6 +952,7 @@ export function Sidebar() {
       <div className="sidebar__block" data-section="channels">
         {channelsPart}
       </div>
+      {privateFolders}
       {agentParts}
       <div className="sidebar__block" data-section="people">
         <SidebarSection
@@ -991,6 +1064,18 @@ export function Sidebar() {
         onKeyDown={(e) => spaceEvent(e) && sidebarMenu.onKeyDown(e)}
         onContextMenu={(e) => spaceEvent(e) && sidebarMenu.onContextMenu(e)}
       >
+        {(!rail || personal) && <WorkspaceTools squads={squads} rail={rail} />}
+        {questions.size > 0 && !rail && (
+          <Link
+            to="/org/$orgId/notifications"
+            params={{ orgId }}
+            search={{ filter: "waiting" }}
+            className="ox-attention"
+          >
+            <Icon name="question" size={16} />
+            {squads.pt ? "Aguardando resposta" : "Waiting for you"}
+          </Link>
+        )}
         {personal
           ? sectionOrder.order
               .filter((id) => personalBlocks[id])
@@ -1007,6 +1092,22 @@ export function Sidebar() {
 
       <ArchivedChannelsDialog open={showArchived} onClose={() => setShowArchived(false)} />
       <NewChannelDialog open={creatingChannel} onOpenChange={setCreatingChannel} />
+      {squads.edit && <SquadEditor key={orgId} squads={squads} initial={squads.edit} agents={shownAgents} />}
+      {removingAgent && managesAgent(dir.agentById.get(removingAgent.id)) && !isRightHand(removingAgent) && (
+        <DeleteAgentDialog
+          key={removingAgent.id}
+          agent={removingAgent}
+          onClose={() => setRemoving(null)}
+          onDeleted={() => {
+            if (
+              pathname.endsWith(`/dm/agent/${removingAgent.id}`) ||
+              pathname.includes(`/agents/${removingAgent.id}/`) ||
+              pathname.endsWith(`/agents/${removingAgent.id}`)
+            )
+              void afterDelete({ to: "/org/$orgId/home", params: { orgId } });
+          }}
+        />
+      )}
       <SidebarSetupDialog open={customizing} onClose={() => setCustomizing(false)} />
 
       {/* Beta: the way to the feedback form, a row of its own at the bottom, where this server takes it. Not beside
@@ -1080,6 +1181,7 @@ export function Sidebar() {
               </span>
             </Link>
             {areas && toolTile("waiting")}
+            {rail && <WorkspaceTools squads={squads} rail />}
             <ToolList items={listed} row={toolTile} />
             <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
             {railList}
@@ -1124,7 +1226,14 @@ function CreateAgentTile({ onOpen }: { onOpen: () => void }) {
 }
 
 /** The fixed parts, one of the person's own channel sections as `section:<id>` (ADR 0260), a sector's agents as `sector:<id>`. */
-type SectionId = "favorites" | "channels" | "agents" | "people" | `section:${string}` | `sector:${string}`;
+type SectionId =
+  | "favorites"
+  | "channels"
+  | "agents"
+  | "people"
+  | `section:${string}`
+  | `sector:${string}`
+  | `squad:${string}`;
 
 /**
  * Which sidebar categories are closed, remembered in this browser for each person in each workspace. One closed by
@@ -1923,6 +2032,9 @@ function PinnedMark() {
  */
 function AgentRow({
   agent: a,
+  question,
+  onRemove,
+  onOrganize,
   arrival,
   unread,
   waitingFor,
@@ -1933,6 +2045,9 @@ function AgentRow({
   drag,
 }: {
   agent: Agent;
+  question?: string;
+  onRemove: () => void;
+  onOrganize: () => void;
   /** Its marks while it lands in the sidebar (`arrivalProps`). */
   arrival?: ReturnType<typeof arrivalProps>;
   unread: number;
@@ -1972,7 +2087,30 @@ function AgentRow({
       : workLine(t, i18n.language, work, { agentName: (id) => dir.agentById.get(id)?.name, channelName }, clock);
   const navigate = useNavigate();
   const agentEntries = useAgentMenu();
-  const rowMenu = entityMenu(() => agentEntries(a));
+  const pt = i18n.language.startsWith("pt");
+  const entries = (): MenuEntry[] => [
+    ...agentEntries(a),
+    {
+      kind: "item",
+      id: "organize-squad",
+      label: pt ? "Organizar em pasta" : "Organize in folder",
+      icon: "grid",
+      run: onOrganize,
+    },
+    ...(managesAgent(a) && !isRightHand(a)
+      ? [
+          {
+            kind: "item",
+            id: "purge-agent",
+            icon: "trash",
+            label: t("agentPage.delete.button"),
+            danger: true,
+            run: onRemove,
+          } as const,
+        ]
+      : []),
+  ];
+  const rowMenu = entityMenu(entries);
   // Its owner and who manages it (ADR 0085 addendum of 2026-11-17): its settings on hover, like a channel's.
   const edits = managesAgent(a) || ownsAgentAs(a, me.user.id, dir.rolesOf(me.user.id));
   // Working: its face wears the orbit (what it is on is in the row's title), so the row never changes height; the
@@ -2030,7 +2168,8 @@ function AgentRow({
       className="sidebar__row"
       data-agent-row={a.id}
       data-live={live || undefined}
-      data-acts={edits ? 1 : undefined}
+      data-acts={edits ? 2 : 1}
+      data-question={question ? true : undefined}
       {...arrival}
     >
       <Link
@@ -2078,8 +2217,20 @@ function AgentRow({
         )}
         {count.words}
       </Link>
-      {edits && (
-        <span className="sidebar__row-acts">
+      {question && (
+        <Link
+          className="ox-answer"
+          to="/org/$orgId/notifications"
+          params={{ orgId: org.id }}
+          search={{ open: question }}
+          aria-label={(pt ? "Responder a " : "Reply to ") + a.name}
+        >
+          <Icon name="question" size={14} />
+          <span>{pt ? "Responder" : "Reply"}</span>
+        </Link>
+      )}
+      <span className="sidebar__row-acts">
+        {edits && (
           <RowAction
             icon="cog"
             label={t("shell.sidebarMenu.agentSettings", { name: a.name })}
@@ -2089,8 +2240,20 @@ function AgentRow({
               void navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId: org.id, agentId: a.id } });
             }}
           />
-        </span>
-      )}
+        )}
+        <button
+          type="button"
+          className="ox-acts"
+          aria-haspopup="menu"
+          aria-label={pt ? `Ações de ${a.name} na barra lateral` : `Sidebar actions for ${a.name}`}
+          onClick={(e) => {
+            const b = e.currentTarget.getBoundingClientRect();
+            openContextMenu(b.left, b.bottom, entries(), e.currentTarget);
+          }}
+        >
+          <Icon name="more" size={16} />
+        </button>
+      </span>
     </div>
   );
 }

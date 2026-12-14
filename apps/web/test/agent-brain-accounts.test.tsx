@@ -328,7 +328,7 @@ describe("Quem pensa: the account on the computer and the effort (ADR 0041)", ()
       duplicate: { label: "Pessoal", account: pessoal },
     });
     const d = await brainDialog();
-    await toScreen(d, "Entrar de novo");
+    await toScreen(d, "Reconectar");
     const block = within(d).getByRole("region", { name: "Adicionar conta do Claude" });
     await signIn(d, "Entrar com Claude");
     expect(shownText(block)).toContain(

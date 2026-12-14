@@ -1,7 +1,7 @@
 import { useAuthConfig } from "@cyryx-orbit/client";
 import { can } from "@cyryx-orbit/client/lib/permissions";
-import { Link } from "@tanstack/react-router";
-import { lazy, Suspense, useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { lazy, Suspense, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
 import "./pilot.css";
@@ -30,7 +30,7 @@ const names = {
 type Section = keyof typeof names;
 const sections = Object.keys(names) as Section[];
 
-export function PilotPage() {
+export function PilotPage({ requested }: { requested?: "lens" } = {}) {
   const { org, me } = useOrg();
   const { i18n } = useTranslation();
   const config = useAuthConfig();
@@ -43,7 +43,8 @@ export function PilotPage() {
   );
   return (
     <Pilot
-      key={JSON.stringify([org.id, me.user.id, visible])}
+      key={JSON.stringify([org.id, me.user.id, visible, requested])}
+      requested={requested}
       orgId={org.id}
       orgName={org.name}
       locale={i18n.language}
@@ -55,6 +56,7 @@ export function PilotPage() {
 
 /** Changing workspace, person, enabled modules or page disposes all inputs. No selections in URL or storage. */
 function Pilot({
+  requested,
   orgId,
   orgName,
   locale,
@@ -64,12 +66,24 @@ function Pilot({
   orgId: string;
   orgName: string;
   locale: string;
+  requested?: "lens";
   visible: Section[];
   pending: boolean;
 }) {
   const pt = locale.startsWith("pt");
-  const [active, setActive] = useState(visible[0]);
+  const [active, setActive] = useState(requested ? visible.find((s) => s === requested) : visible[0]);
   const [request, setRequest] = useState<string>();
+  // A sidebar click can re-enter Lens from a different tab at the same URL.
+  const entry = useRouterState({ select: (s) => s.location.state.openLensAt });
+  const [lastEntry, remember] = useState(entry);
+  useLayoutEffect(() => {
+    if (lastEntry === entry) return;
+    remember(entry);
+    if (requested && visible.includes(requested)) {
+      setActive(requested);
+      setRequest(undefined);
+    }
+  }, [entry, lastEntry, requested, visible]);
   const props = { orgId, locale };
   const loading = <p role="status">{pt ? "Carregando…" : "Loading…"}</p>;
   const select = (section: Section, text?: string) => {

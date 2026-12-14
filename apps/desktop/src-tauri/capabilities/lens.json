@@ -3,5 +3,5 @@
   "description": "Only the bundled Lens window can read the current destination, submit its preview, edit its shortcut and dismiss itself.",
   "webviews": ["lens"],
   "local": true,
-  "permissions": ["allow-lens-context", "allow-lens-request", "allow-lens-shortcut", "allow-lens-close"]
+  "permissions": ["allow-lens-context", "allow-lens-region", "allow-lens-fit", "allow-lens-request", "allow-lens-shortcut", "allow-lens-close"]
 }

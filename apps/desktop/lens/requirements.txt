@@ -1,0 +1,4 @@
+PySide6-Essentials==6.11.1
+pyinstaller==6.21.0
+python-xlib==0.33; sys_platform == 'linux'
+dbus-next==0.2.3; sys_platform == 'linux'

@@ -316,11 +316,17 @@ describe("Criar agente: steps", () => {
       "newag__roles",
       expect.stringContaining("newag__card"),
     ]);
-    expect(scratch?.nextElementSibling?.tagName).toBe("SECTION");
+    const catalog = scratch?.nextElementSibling;
+    expect(catalog?.tagName).toBe("DETAILS");
+    expect(catalog?.hasAttribute("open")).toBe(false);
+    expect(catalog?.querySelectorAll("section").length).toBe(3);
     expect(css).toMatch(/\n\.newag__scratch \{[^}]*gap: var\(--space-3\);/);
     expect(document.activeElement === screen().getByRole("textbox", { name: "Função" })).toBe(true);
     expect(screen().getByText("O que ele faz pelo time, ex.: Assistente de e-mails e agenda.")).toBeTruthy();
 
+    const summary = within(step).getByText("Usar um modelo").closest("summary");
+    expect(summary).toBeTruthy();
+    if (summary) await click(summary);
     // A role outside engineering fills the rest the same way.
     await click(within(step).getByRole("button", { name: /^Atendimento/ }));
     await proceed();

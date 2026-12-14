@@ -69,7 +69,7 @@ describe("the optional Chrome Web Store offer", () => {
     const { api, made } = apiWithLinks([]);
     await renderApp(`/org/${ORG_ID}?arrival=1`, { api });
     await settle(12);
-    await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Próximo/ })));
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Conhecer o Orbit" })));
     await settle(8);
     const store = screen().getByRole("link", { name: "Adicionar ao Chrome" });
     expect(store.getAttribute("href")).toBe(
@@ -115,7 +115,7 @@ describe("the optional Chrome Web Store offer", () => {
     ]);
     await renderApp(`/org/${ORG_ID}?arrival=1`, { api });
     await settle(12);
-    await act(async () => fireEvent.click(screen().getByRole("button", { name: /^Próximo/ })));
+    await act(async () => fireEvent.click(screen().getByRole("button", { name: "Conhecer o Orbit" })));
     await settle(8);
     expect(screen().getByRole("dialog", { name: "Onde seus agentes trabalham" })).toBeTruthy();
     expect(screen().queryByText("Adicionar ao Chrome")).toBeNull();

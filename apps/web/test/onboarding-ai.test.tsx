@@ -1,15 +1,17 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+import { domWindow, setupDom } from "@cyryx-orbit/ui/testing/dom";
 
 setupDom();
 
 import { keys, type Machine } from "@cyryx-orbit/client";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import { connectRequest } from "@/pages/onboarding/AiStep";
+import { detectedPlan } from "@/pages/onboarding/KeplerGuide";
 import {
   ALYA_ID,
   createFakeApi,
   type FakeState,
+  fakeDevicesOf,
   fakeMachinesOf,
   GENERAL_ID,
   KEPLER_ID,
@@ -17,6 +19,7 @@ import {
   seedState,
   withRightHand,
 } from "./fake-api";
+import { acmeDevices, BUILD_PC } from "./fixtures/devices";
 import { shownText } from "./hint";
 import { renderApp, screen, settle } from "./render";
 
@@ -57,11 +60,14 @@ const calls = (state: FakeState, method: string) => state.calls.filter((c) => c.
 const heading = () => document.querySelector(".onbx__title")?.textContent;
 const eyebrow = () => document.querySelector(".onbx__eyebrow")?.textContent;
 const body = () => document.querySelector(".onbx__body") as HTMLElement;
-/** The welcome wizard taken to its last step with Next (it has no Skip) and closed with its button. */
+/** The welcome wizard taken to its last step with the guided tour and closed with its button. */
 const throughWelcome = async () => {
   screen().getByRole("dialog", { name: WELCOME });
   for (let n = 1; n < 7; n++)
-    await click(within(screen().getByRole("dialog")).getByRole("button", { name: /^Próximo/ }), 2);
+    await click(
+      within(screen().getByRole("dialog")).getByRole("button", { name: n === 1 ? "Conhecer o Orbit" : /^Próximo/ }),
+      2,
+    );
   await click(within(screen().getByRole("dialog")).getByRole("button", { name: /^Começar/ }), 8);
 };
 
@@ -172,6 +178,7 @@ describe("Connect an AI, after the first agent", () => {
     await settle(16);
     expect(heading()).toBe(CONNECT);
     await allThink(state, services);
+    expect(body().querySelector(".kg-hint")?.getAttribute("data-state")).toBe("ready");
     // Thinking answers nothing by itself: the step stays, never the workspace by itself.
     expect(router.state.location.pathname).toBe("/onboarding");
     expect(heading()).toBe(CONNECT);
@@ -384,6 +391,118 @@ describe("each card opens Connect for the whole team on its own steps (ADR 0162)
     expect(within(dialog).queryByRole("combobox", { name: "Agentes que usam este plano" })).toBeNull();
   });
 
+  for (const [platform, ua, label] of [
+    ["darwin", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)", "Mac"],
+    ["windows", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)", "PC"],
+    ["linux", "Mozilla/5.0 (X11; Linux x86_64)", "computador"],
+  ] as const) {
+    test(`${platform}: the local setup goes directly to explicit pairing and Back still offers all devices`, async () => {
+      const state = ownTeam();
+      state.authConfig = { billingUrl: "https://billing.example.com" };
+      const org = state.me?.organizations[0];
+      if (org) org.onboarding = { step: "computer", generalChannelId: GENERAL_ID };
+      const api = createFakeApi(state);
+      const brain = api.agents.brain;
+      api.agents.brain = async (...args) => ({ ...(await brain(...args)), computer: null });
+      const saved = domWindow().location.href;
+      const prior = Object.getOwnPropertyDescriptor(navigator, "userAgent");
+      try {
+        domWindow().happyDOM.setURL("https://app.orbitteam.io/");
+        Object.defineProperty(navigator, "userAgent", { value: ua, configurable: true });
+        fakeMachinesOf.get(api)?.setRelease({
+          url: `/releases/orbit.${platform === "darwin" ? "dmg" : platform === "windows" ? "exe" : "deb"}`,
+          version: "1.0.0",
+          sha256: "a".repeat(64),
+          publishedAt: "2026-12-10T00:00:00Z",
+        });
+        const { router } = await renderApp("/onboarding", { api });
+        await settle(18);
+        const btn = within(body()).getByRole("button", { name: `Conectar este ${label}` });
+        expect(calls(state, "devices.createLink")).toHaveLength(0);
+        await click(btn, 12);
+        const dialog = screen().getByRole("dialog");
+        expect(dialog.querySelector('a[href^="orbit://pair"]')).toBeTruthy();
+        expect(dialog.querySelectorAll(".oq-track li")).toHaveLength(3);
+        expect(router.state.location.pathname).toBe("/onboarding");
+        await click(within(dialog).getByRole("button", { name: "Voltar" }), 6);
+        expect(screen().getByRole("dialog").textContent).toContain("Computadores");
+        expect(calls(state, "billing.link")).toHaveLength(0);
+        expect(calls(state, "orgs.saveOnboarding")).toHaveLength(0);
+      } finally {
+        domWindow().happyDOM.setURL(saved);
+        if (prior) Object.defineProperty(navigator, "userAgent", prior);
+        else Reflect.deleteProperty(navigator, "userAgent");
+      }
+    });
+    test(`${platform}: only this link being approved returns to AI, without auto-enrolling or paying`, async () => {
+      const state = ownTeam();
+      state.authConfig = { billingUrl: "https://billing.example.com" };
+      const org = state.me?.organizations[0];
+      if (org) org.onboarding = { step: "computer", generalChannelId: GENERAL_ID };
+      const api = createFakeApi(state);
+      const brain = api.agents.brain;
+      api.agents.brain = async (...args) => ({ ...(await brain(...args)), computer: null });
+      const fake = fakeDevicesOf.get(api);
+      if (!fake) throw new Error("missing devices fixture");
+      const list = acmeDevices();
+      fake.set({ ...list, requests: [] });
+      const saved = domWindow().location.href;
+      const prior = Object.getOwnPropertyDescriptor(navigator, "userAgent");
+      try {
+        domWindow().happyDOM.setURL("https://app.orbitteam.io/");
+        Object.defineProperty(navigator, "userAgent", { value: ua, configurable: true });
+        fakeMachinesOf.get(api)?.setRelease({
+          url: `/releases/orbit.${platform === "darwin" ? "dmg" : platform === "windows" ? "exe" : "deb"}`,
+          version: "1.0.0",
+          sha256: "a".repeat(64),
+          publishedAt: "2026-12-10T00:00:00Z",
+        });
+        const { router, services } = await renderApp("/onboarding", { api });
+        await settle(18);
+        const btn = within(body()).getByRole("button", { name: `Conectar este ${label}` });
+        expect(calls(state, "devices.createLink")).toHaveLength(0);
+        await click(btn, 12);
+        const dialog = screen().getByRole("dialog");
+        expect(dialog.querySelector('a[href^="orbit://pair"]')).toBeTruthy();
+        expect(dialog.querySelectorAll(".oq-track li")).toHaveLength(3);
+        expect(router.state.location.pathname).toBe("/onboarding");
+        expect(calls(state, "devices.approveRequest")).toHaveLength(0);
+        expect(screen().getByRole("dialog")).toBeTruthy();
+        const refresh = async () => {
+          await act(async () => {
+            await services.queryClient.invalidateQueries({ queryKey: ["org"] });
+          });
+          await settle(12);
+        };
+        if (platform === "windows") {
+          fake.setLink({ status: "joined", machineId: BUILD_PC });
+          await refresh();
+          expect(calls(state, "devices.approveRequest")).toHaveLength(0);
+          expect(body().textContent).toContain("Windows build PC");
+        } else {
+          fake.set(list);
+          fake.setLink({ status: "asking", request: list.requests[0] });
+          await refresh();
+          expect(calls(state, "devices.approveRequest")).toHaveLength(0);
+          const join = screen().getAllByRole("button", { name: "Deixar entrar" })[0];
+          if (!join) throw new Error("missing approval");
+          await click(join, 16);
+          expect(calls(state, "devices.approveRequest")).toHaveLength(1);
+          expect(body().textContent).toContain("ci-runner");
+        }
+        expect(screen().queryByRole("dialog")).toBeNull();
+        expect(body().querySelector(".kg-hint")).toBeTruthy();
+        expect(calls(state, "devices.createLink")).toHaveLength(1);
+        expect(calls(state, "orgs.saveOnboarding")).toHaveLength(0);
+        expect(calls(state, "billing.link")).toHaveLength(0);
+      } finally {
+        domWindow().happyDOM.setURL(saved);
+        if (prior) Object.defineProperty(navigator, "userAgent", prior);
+        else Reflect.deleteProperty(navigator, "userAgent");
+      }
+    });
+  }
+
   test("an active workspace with no assigned computer can pair locally without selecting a plan or AI", async () => {
     const state = ownTeam();
     state.authConfig = { billingUrl: "https://billing.example.com" };
@@ -516,4 +635,24 @@ describe("the server's own computer, added with the workspace (ADR 0060 §3)", (
       delete w.__TAURI_INTERNALS__;
     }
   });
+});
+
+test("suggest a compatible local sign-in only for the right agent and machine", () => {
+  const gates = {
+    view: { agentId: "a", computer: { machineId: "pc", online: true }, accounts: [], account: null, ownSignIn: true },
+    row: { machineId: "pc", mine: true, own: { codex: { plan: "Plus" } } },
+    failed: false,
+    catching: false,
+    gateOf: () => ({ state: "ready" }),
+  } as unknown as Parameters<typeof detectedPlan>[0];
+  expect(detectedPlan(gates, "a")).toBe("chatgpt");
+  expect(detectedPlan(gates, "b")).toBeUndefined();
+  expect(detectedPlan({ ...gates, failed: true }, "a")).toBeUndefined();
+  expect(detectedPlan({ ...gates, row: gates.row && { ...gates.row, machineId: "other" } }, "a")).toBeUndefined();
+  expect(
+    detectedPlan(
+      { ...gates, gateOf: () => ({ state: "locked", who: "owner" }) as ReturnType<typeof gates.gateOf> },
+      "a",
+    ),
+  ).toBeUndefined();
 });

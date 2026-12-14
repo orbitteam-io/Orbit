@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readdirSync, readFileSync } from "node:fs";
-import { basename, dirname, join } from "node:path";
+import { basename, join, posix } from "node:path";
 import { Glob } from "bun";
 
 /**
@@ -15,6 +15,18 @@ const SRC = join(import.meta.dir, "../src");
 const TAURI = join(import.meta.dir, "../src-tauri");
 const CAPABILITIES = join(TAURI, "capabilities");
 const read = (file: string) => readFileSync(file, "utf8");
+
+test("Lens remains on the File menu and tray independently of global shortcut registration", () => {
+  const source = (file: string) => read(join(TAURI, "src", file));
+  const menus = source("menus.rs");
+  const tray = source("tray.rs");
+  expect(source("lib.rs")).toContain("menus::on_event(app, event.id().as_ref())");
+  expect(menus).toMatch(/if crate::lens::enabled\(\) \{\s*file = file.item\(&MenuItemBuilder::with_id\("app:lens"/);
+  expect(tray).toContain('format!("app:{id}")');
+  expect(tray).toMatch(/if crate::lens::enabled\(\) \{\s*menu.append\(&item\("lens", "Orbit Lens"\)/);
+  expect(menus).toContain('id.strip_prefix("app:")');
+  expect(menus).toContain('"lens" => crate::lens::show(app)');
+});
 
 const capabilities = readdirSync(CAPABILITIES).map(
   (file) =>
@@ -92,16 +104,18 @@ const SCREENS: Record<string, string> = {
   "main-app": "layer/AppLayer.tsx#AppLayer",
   notch: "windows/Notch.tsx#Notch",
 };
-/** The main window's own web views: the site (main.json, remote only) and the cover (its own bundle, tested below). */
-const NOT_SCREENS = ["main", "main-cover"];
+/** The main window's own web views: the site (main.json, remote only) and the cover. Lens also has its own bundle. */
+const standalone = { "main-cover": "cover", lens: "lens" };
+const NOT_SCREENS = ["main", ...Object.keys(standalone)];
 const ROUTER = "WindowView.tsx#WindowView";
 
-/** The windows' bundle, without the in-browser fake (`bun run dev`), the bridge itself, the strings and the cover. */
-const FILES = [...new Glob("**/*.{ts,tsx}").scanSync(SRC)].filter(
-  (file) => !/^(dev|i18n|cover)\//.test(file) && file !== "host/fake.ts" && file !== "host/tauri.ts",
-);
+/** The windows' bundle, without the in-browser fake (`bun run dev`), the bridge itself, the strings and the standalone bundles. */
+// Import paths and screen identifiers use / on every host, including Windows.
+const FILES = [...new Glob("**/*.{ts,tsx}").scanSync(SRC)]
+  .map((file) => file.replaceAll("\\", "/"))
+  .filter((file) => !/^(dev|i18n|cover|lens)\//.test(file) && file !== "host/fake.ts" && file !== "host/tauri.ts");
 const resolve = (from: string, spec: string) => {
-  const base = join(dirname(from), spec);
+  const base = posix.join(posix.dirname(from), spec);
   return [base, `${base}.ts`, `${base}.tsx`].find((file) => FILES.includes(file));
 };
 
@@ -254,14 +268,43 @@ describe("each window may call every app command its code calls", () => {
     });
   }
 
-  test("the main window's cover", () => {
-    const called = [...new Glob("cover/*.ts").scanSync(SRC)].flatMap((file) =>
-      [...read(join(SRC, file)).matchAll(/\binvoke(?:<.*?>)?\(([^,)]*)/g)].flatMap(([, first = ""]) =>
-        [...first.matchAll(/"(\w+)"/g)].map(([, command = ""]) => command),
-      ),
-    );
-    expect(called.length).toBeGreaterThan(0);
-    const refused = called.map((command) => [command, refusal("main-cover", command)]).filter(([, why]) => why);
-    expect(Object.fromEntries(refused)).toEqual({});
+  for (const [label, folder] of Object.entries(standalone)) {
+    test(`standalone bundle: ${label}`, () => {
+      const called = [...new Glob(`${folder}/**/*.{ts,tsx}`).scanSync(SRC)].flatMap((file) =>
+        [...read(join(SRC, file)).matchAll(/\binvoke(?:<.*?>)?\(([^,)]*)/g)].flatMap(([, first = ""]) =>
+          [...first.matchAll(/"(\w+)"/g)].map(([, command = ""]) => command),
+        ),
+      );
+      expect(called.length).toBeGreaterThan(0);
+      const refused = called.map((command) => [command, refusal(label, command)]).filter(([, why]) => why);
+      expect(Object.fromEntries(refused)).toEqual({});
+    });
+  }
+
+  test("the isolated Lens entrypoint has exactly its own six local commands", () => {
+    const code = [...new Glob("lens/**/*.{ts,tsx}").scanSync(SRC)].map((file) => read(join(SRC, file))).join("\n");
+    const calls = [...code.matchAll(/\binvoke(?:<[^>]*>)?\("(\w+)"/g)].map((m) => m[1] ?? "");
+    expect(calls.length).toEqual(code.match(/\binvoke(?:<[^>]*>)?\(/g)?.length ?? 0);
+    const commands = [...new Set(calls)].sort();
+    expect(commands).toEqual([
+      "lens_close",
+      "lens_context",
+      "lens_fit",
+      "lens_region",
+      "lens_request",
+      "lens_shortcut",
+    ]);
+    expect([...allowedIn("lens")].sort()).toEqual(commands.map(permission).sort());
+    const cap = capabilities.filter((c) => c.webviews?.includes("lens"));
+    expect(cap).toMatchObject([{ local: true, webviews: ["lens"] }]);
+    for (const command of commands) {
+      expect(COMMANDS.get(command)).toContain("local(&webview)?");
+      expect(rust).toContain('page.label() != "lens"');
+      expect(refusal("lens", command)).toBe("");
+      for (const label of ["main", "main-app", "main-cover", "notch", "popover"])
+        expect(allowedIn(label).has(permission(command))).toBe(false);
+      expect(read(join(TAURI, "build.rs"))).toContain('"' + command + '"');
+      expect(read(join(TAURI, "src/lib.rs"))).toContain("lens::" + command + ",");
+    }
   });
 });

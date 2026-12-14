@@ -261,6 +261,7 @@ export function Board({
         key={g.id}
         className={cx("issues-col", dnd.over === g.id && "is-over", stage === "canceled" && "is-canceled")}
         aria-label={g.name}
+        data-orbit-stage={stage}
         data-col
       >
         {head}

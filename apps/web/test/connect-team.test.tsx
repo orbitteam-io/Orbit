@@ -233,11 +233,13 @@ describe("the arrival's Connect: the right hand never picks the computer either"
     machines?.setAiAccounts({ accounts: [], computers: [MAC] });
     await renderApp(`/org/${ORG_ID}?arrival=1`, { api });
     await settle(6);
-    // The welcome wizard first (ADR 0160), taken to its last step with Next (it has no Skip), whose button goes on to
+    // The welcome wizard first (ADR 0160), taken to its last step with the guided tour, whose button goes on to
     // Connect.
     screen().getByRole("dialog", { name: "Boas-vindas à Acme, Walter" });
     for (let n = 1; n < 7; n++) {
-      await click(within(screen().getByRole("dialog")).getByRole("button", { name: /^Próximo/ }));
+      await click(
+        within(screen().getByRole("dialog")).getByRole("button", { name: n === 1 ? "Conhecer o Orbit" : /^Próximo/ }),
+      );
       await settle(2);
     }
     await click(within(screen().getByRole("dialog")).getByRole("button", { name: /^Começar/ }));
@@ -340,7 +342,7 @@ describe("one login per agent, one instruction at a time", () => {
 
 /** A stylesheet's text, its comments left out. */
 const stylesheet = async (path: string) =>
-  (await Bun.file(new URL(path, import.meta.url).pathname).text()).replace(/\/\*[\s\S]*?\*\//g, "");
+  (await Bun.file(new URL(path, import.meta.url)).text()).replace(/\/\*[\s\S]*?\*\//g, "");
 
 /** The stylesheet with its `@media (…) {…}` blocks for `query` cut out, braces matched. */
 const without = (css: string, query: string) => {

@@ -126,6 +126,25 @@ export function HomePage() {
           .filter(Boolean)
           .join(" · ");
 
+  // Mentions and failed widgets can be outside the waiting-only inbox filter.
+  const waitingOnly = failures.length === 0 && mentions.length === 0 && missions.length === 0;
+  const briefLine =
+    waitingCount > 0 ? (
+      <>
+        <Link
+          className="orb-brief-review"
+          to="/org/$orgId/notifications"
+          params={{ orgId: org.id }}
+          search={waitingOnly ? { filter: "waiting" as const } : {}}
+        >
+          {t("home.summary.waiting", { count: waitingCount })}
+          <Icon name="chevronRight" size={14} />
+        </Link>
+        {working.length > 0 ? ` · ${t("sky.working", { count: working.length })}` : null}
+      </>
+    ) : (
+      summary
+    );
   const hour = skyHour(new Date(now).getHours());
   // The new look (ADR 0311), a team's: Kepler's brief heads the page, the ask inside it with Kepler first.
   const newLook = useNewShellLook();
@@ -168,15 +187,19 @@ export function HomePage() {
         </Link>
       )}
 
-      {brief && (
-        <KeplerBrief kepler={talkingKepler} line={loaded ? (calm ? t("shellLook.briefCalm") : summary) : null}>
-          {!org.deletion && <AskAgent agents={askFirst} composer={composer} />}
-        </KeplerBrief>
-      )}
+      <div className="orb-home-intro" data-pair={(brief && crew.length > 0 && crew.length <= 5) || undefined}>
+        {brief && (
+          <KeplerBrief kepler={talkingKepler} line={loaded ? (calm ? t("shellLook.briefCalm") : briefLine) : null}>
+            {!org.deletion && <AskAgent agents={askFirst} composer={composer} />}
+          </KeplerBrief>
+        )}
 
-      <CrewOrbit agents={crew} busy={busy} more={newLook && !isPersonal(org)} />
-      {loaded && crew.length > 0 && (
+        <CrewOrbit agents={crew} busy={busy} more={newLook && !isPersonal(org)} />
+      </div>
+      {loaded && (crew.length > 0 || waitingCount > 0) && (
         <HomeGauges
+          orgId={org.id}
+          waitingOnly={waitingOnly}
           items={[
             { key: "waiting", label: t("home.waiting.title"), count: waitingCount, full: HOME_ROWS },
             { key: "working", label: t("home.working.title"), count: working.length, full: crew.length },

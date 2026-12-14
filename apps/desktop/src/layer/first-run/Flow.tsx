@@ -37,6 +37,7 @@ export function FirstArt({ place, computer }: { place: Place; computer: Platform
 export function Flow({
   place = "here",
   step,
+  progress,
   title,
   titleRef,
   lead,
@@ -50,6 +51,7 @@ export function Flow({
   place?: Place;
   /** "Run on this Mac · 1 of 3", over the title. */
   step?: string;
+  progress?: { current: number; total: number };
   title: string;
   /** The title, focused for screen readers where a step starts something (never by the keyboard). */
   titleRef?: Ref<HTMLHeadingElement>;
@@ -73,7 +75,21 @@ export function Flow({
       <div className="dk-first__stage">
         <div className="dk-first__card">
           <FirstArt place={place} computer={host.platform} />
-          {step && <span className="dk-flow__step">{step}</span>}
+          {step && (
+            <span className="dk-flow__step" aria-live="polite">
+              {step}
+            </span>
+          )}
+          {progress && progress.total > 1 && (
+            <div className="dk-track" aria-hidden="true">
+              {Array.from({ length: progress.total }, (_, i) => (
+                <i
+                  key={String(i + 1)}
+                  data-stage={i + 1 === progress.current ? "current" : i < progress.current ? "done" : "next"}
+                />
+              ))}
+            </div>
+          )}
           <h1 ref={titleRef} className="dk-first__h1" tabIndex={titleRef ? -1 : undefined}>
             {title}
           </h1>

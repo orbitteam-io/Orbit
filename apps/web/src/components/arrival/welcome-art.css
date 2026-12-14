@@ -529,22 +529,18 @@
   gap: 6px;
 }
 
-/* ---------- 7. Ready: the beta word over the team ---------- */
+/* ---------- 7. Ready: Orbit over the team ---------- */
 .wiz-beta {
   position: absolute;
-  inset: 16px 0 auto;
-  color: rgb(255 255 255 / 0.9);
-  font-family: var(--font-dot);
-  font-size: 88px;
-  font-weight: 900;
-  line-height: 96px;
-  letter-spacing: 0.06em;
-  text-align: center;
-  text-indent: 0.06em;
-  text-shadow: 0 2px 0 rgb(10 40 120 / 0.18);
+  inset: 14% 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  --ink: #fff;
   pointer-events: none;
+  filter: drop-shadow(0 4px 16px rgb(86 174 255 / 0.4));
 }
-
 /* ---------- a narrow dialog (a phone): each picture keeps what tells its story ---------- */
 @container wiz-art (max-width: 540px) {
   .wiz-say {
@@ -612,8 +608,7 @@
     display: none;
   }
   .wiz-beta {
-    font-size: 58px;
-    line-height: 72px;
+    scale: 0.82;
   }
 }
 

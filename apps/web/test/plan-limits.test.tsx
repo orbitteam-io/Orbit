@@ -144,7 +144,7 @@ describe("IA e uso: budget only where the workspace uses the API", () => {
     await go("settings/usage", onPlans());
     // Contas de IA first: the accounts and, a workspace that already holds a key, its keys.
     expect(
-      within(screen().getByRole("tablist", { name: "IA e uso" }))
+      within(screen().getByRole("tablist", { name: "Provedores de IA" }))
         .getAllByRole("tab")
         .map((tab) => tab.textContent),
     ).toEqual(["Contas de IA", "Uso", "Pessoas"]);

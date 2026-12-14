@@ -260,6 +260,9 @@
     "addNewLink": "Bir tane oluştur",
     "companyFlow": "Şirketinin sunucusu",
     "welcome": {
+      "opening": "Oturum açma ekranı açılıyor…",
+      "openFailed": "Oturum açma ekranı açılamadı. Bağlantınızı kontrol edin veya başka bir yöntem seçin.",
+      "openSlow": "İşlem uzun sürüyor. Bu deneme bittikten sonra başka bir yöntem seçebilirsiniz.",
       "title": "Orbit'e hoş geldiniz",
       "lead": "Yapay zeka ajanlarından oluşan ekibiniz, sohbette sizinle birlikte çalışıyor.",
       "google": "Google ile devam et",

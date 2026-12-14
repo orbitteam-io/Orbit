@@ -15,6 +15,7 @@ import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import { choiceOf, mailWay } from "@cyryx-orbit/client/lib/mail";
 import { connectorName } from "@cyryx-orbit/client/lib/scopes";
 import { Button, Field, Icon, Input, Locked, normalizeAppearance, Textarea } from "@cyryx-orbit/ui";
+import "./kepler-guide.css";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConnectFlow, type FlowState } from "@/components/ConnectFlow";
@@ -87,7 +88,9 @@ export function AgentStep({
   onBack,
   onCreate,
   onContinue,
+  firstTask,
 }: {
+  firstTask?: string | null;
   orgId: string;
   /** The workspace's name, in the area's words ("what people say about Acme"). */
   org: string;
@@ -249,6 +252,8 @@ export function AgentStep({
     ? t(`onboarding.areas.list.${def.id}.connect`, agentGrammar(def.name))
     : t("onboarding.meet.apps", who);
 
+  const connectedCount = rows.filter(connectedOf).length;
+  const showTask = agent && firstTask?.trim() && firstTask.trim() !== lead?.trim();
   const appRows = (list: readonly AreaApp[]) => (
     <ul className="onb-rows">
       {list.map((app) => {
@@ -365,7 +370,27 @@ export function AgentStep({
             </div>
           ) : (
             <div className="onb-apps">
+              {showTask && agent && (
+                <details className="kg-task">
+                  <summary>
+                    <Icon name="bolt" size={16} />
+                    {t("install.kepler.task", { name: agent.name })}
+                    <Icon name="chevronDown" size={14} />
+                  </summary>
+                  <p>{firstTask}</p>
+                </details>
+              )}
               <p className="onb-apps__label">{label}</p>
+              {rows.length > 0 && connectedCount > 0 && (
+                <div className="kg-apps" role="status">
+                  <span>{t("install.kepler.linked", { count: connectedCount, total: rows.length })}</span>
+                  <span className="kg-segments" aria-hidden="true">
+                    {rows.map((app) => (
+                      <i key={app.id} data-on={!!connectedOf(app)} />
+                    ))}
+                  </span>
+                </div>
+              )}
               {rows.length > 0 && appRows(rows)}
               {findApps}
             </div>

@@ -64,8 +64,12 @@ export function useNewAgentBrain(accountId?: string, picked: AiChoice | null = n
     [t, i18n.language, choices, brainMachines.data, aiAccounts.data, held],
   );
   const asked = accountId ? planAccountOptionOf(options, accountId)?.pick : undefined;
-  const last = asked ? null : start;
-  const own = asked ?? (start === null ? planAccountOption(options)?.pick : undefined);
+  // Recheck the saved account against the live owner, status, capacity and machine list.
+  const checking = [models, credentials, platform, brainMachines, aiAccounts, lastSetup].some((q) => q.isLoading);
+  const available =
+    start && start.brain !== "model" && start.account ? planAccountOptionOf(options, start.account.id) : true;
+  const last = asked || !available ? null : start;
+  const own = asked ?? (last === null ? planAccountOption(options)?.pick : undefined);
   const plan: PlanChoice | null =
     last && last.brain !== "model"
       ? {
@@ -79,13 +83,21 @@ export function useNewAgentBrain(accountId?: string, picked: AiChoice | null = n
   const onModel = last?.brain === "model" ? last : null;
   /** What it starts on, as the "Quem pensa" field shows it. */
   const choice: AiChoice | null = plan
-    ? { brain: plan.kind, machineId: plan.machineId, account: plan.accountId ?? null, model: null }
+    ? {
+        brain: plan.kind,
+        machineId: plan.machineId,
+        account: plan.accountId ?? null,
+        model: last && last.brain !== "model" ? (last.input.model ?? null) : null,
+        effort: last && last.brain !== "model" ? last.input.effort : null,
+      }
     : usable.size > 0 || onModel
       ? { brain: "model", model: onModel?.model ?? AUTO, key: onModel?.key ?? null }
       : null;
   // Picked in the field: that, applied the same way once the agent exists.
   if (picked)
     return {
+      checking,
+      inherited: false,
       hasAi: !held,
       choice: picked,
       input: {
@@ -103,6 +115,8 @@ export function useNewAgentBrain(accountId?: string, picked: AiChoice | null = n
       },
     };
   return {
+    checking,
+    inherited: !!last,
     choice,
     hasAi: !held && (plan !== null || onModel !== null || usable.size > 0),
     input: {
