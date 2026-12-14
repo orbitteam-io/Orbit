@@ -340,7 +340,24 @@ export function prefsTabFor(section?: ThisDeviceSection, focus?: ThisDeviceFocus
   return null;
 }
 
+export type ComputerStatus = {
+  actions?: string[];
+  wayland?: boolean;
+  agentId?: string;
+  allowed: boolean;
+  available: boolean;
+  running: boolean;
+  state: string;
+  steps: number;
+  result: string;
+};
 export const thisMac = {
+  computerUse: (
+    orgId: string,
+    op: "status" | "allow" | "off" | "stop" | "start",
+    pt: boolean,
+    task?: { agentId: string; goal: string; once?: boolean },
+  ) => invoke<ComputerStatus>({ kind: "computerUse", orgId, op, pt, ...task }),
   status: () => invoke<ThisMacStatus>({ kind: "status" }),
   /**
    * The runner's code for the site to confirm; null when this computer is already in `orgId`. `orgName` is

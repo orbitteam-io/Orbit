@@ -22,6 +22,7 @@ mod dock;
 mod graphics;
 mod health;
 mod host_sync;
+mod computer;
 mod lens;
 mod local_server;
 mod main_window;
@@ -299,6 +300,7 @@ pub(crate) fn begin_quit(app: AppHandle) {
 
 /// Quitting, or (`again`) reopening: once, the windows go at once, the children stop, then the app exits or opens anew.
 fn leave(app: AppHandle, again: bool) {
+    computer::shutdown();
     let runners = app.state::<Runners>();
     if runners.is_quitting() {
         return;

@@ -804,6 +804,21 @@ export function modelInfo(model: string): ModelInfo | undefined {
   return isCustomModel(model) ? lastKnown.get(model) : listed.get(model);
 }
 
+const GEMINI_DIRECT_AUDIO_TYPES = new Set([
+  "audio/aac",
+  "audio/mp4",
+  "audio/mpeg",
+  "audio/ogg",
+  "audio/wav",
+  "audio/webm",
+  "audio/x-m4a",
+]);
+
+/** Provider/protocol formats Orbit actually serializes; the operator must separately opt in the exact model. */
+export const supportsDirectAudio = (model: string, mediaType: string) =>
+  modelInfo(model)?.provider === "gemini" &&
+  GEMINI_DIRECT_AUDIO_TYPES.has(mediaType.split(";")[0]?.toLowerCase() ?? "");
+
 /** Every model: the catalog's, then the listed ones in their list's order. */
 export const listedModels = (): [string, ModelInfo][] => [...Object.entries(MODEL_CATALOG), ...listed];
 

@@ -4,6 +4,7 @@ export * from "./events";
 export * from "./pin";
 export * from "./proposals";
 export * from "./refresh";
+export * from "./reports";
 export * from "./service";
 export * from "./suggestions";
 export * from "./tools";

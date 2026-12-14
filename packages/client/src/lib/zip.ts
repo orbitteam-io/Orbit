@@ -74,7 +74,7 @@ export async function readZip(file: Blob): Promise<ZipEntry[]> {
     return { bytes, view: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength) };
   };
   if (file.size < 22) throw new ZipError("not_zip");
-  const end = await slice(Math.max(0, file.size - 65_557), file.size);
+  const end = await slice(Math.max(0, file.size - 65_577), file.size);
   let eocd = -1;
   for (let i = end.bytes.length - 22; i >= 0; i--) {
     if (end.view.getUint32(i, true) === EOCD) {
@@ -92,12 +92,15 @@ export async function readZip(file: Blob): Promise<ZipEntry[]> {
     end.view.getUint32(eocd - 20, true) === ZIP64_LOCATOR
   ) {
     const record = Number(end.view.getBigUint64(eocd - 12, true));
+    if (!Number.isSafeInteger(record) || record + 56 > file.size - 42) throw new ZipError("corrupt");
     const { view } = await slice(record, record + 56);
+    if (view.getUint32(0, true) !== 0x06064b50) throw new ZipError("corrupt");
     count = Number(view.getBigUint64(32, true));
     length = Number(view.getBigUint64(40, true));
     offset = Number(view.getBigUint64(48, true));
   }
-  if (offset + length > file.size) throw new ZipError("corrupt");
+  if (count > 500_000 || length > 128 * 1024 ** 2) throw new ZipError("too_large");
+  if (!Number.isSafeInteger(offset + length) || offset + length > file.size) throw new ZipError("corrupt");
   const { bytes: buf, view } = await slice(offset, offset + length);
   const out: ZipEntry[] = [];
   let next = 0;

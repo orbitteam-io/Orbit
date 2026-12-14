@@ -23,8 +23,13 @@ test("an agent's goals and fly-bys over the API (ADR 0276)", async () => {
   });
   const on = await api("/flyby", { method: "PUT", json: { on: true, cadence: "hourly", tell: "acted" } });
   expect(on.status).toBe(200);
-  expect(await on.json()).toMatchObject({ on: true, cadence: "hourly", tell: "acted" });
+  expect(await on.json()).toMatchObject({ on: true, mode: "goals", cadence: "hourly", tell: "acted" });
   expect((await api("/flyby", { method: "PUT", json: { cadence: "weekly" } })).status).toBe(400);
+  expect(await (await api("/flyby", { method: "PUT", json: { mode: "check_in" } })).json()).toMatchObject({
+    on: true,
+    mode: "check_in",
+    tell: "acted",
+  });
 
   const made = await api("/goals", { method: "POST", json: { title: "Inbox zero by 5 PM", may: ["Reply"] } });
   expect(made.status).toBe(201);

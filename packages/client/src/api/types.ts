@@ -9890,6 +9890,7 @@ export interface AgentGoalInput {
 
 export type FlybyCadence = "daily" | "thrice" | "hourly";
 export type FlybyTell = "needs" | "acted";
+export type FlybyMode = "goals" | "check_in";
 
 /** What one fly-by of today did: passed quiet, thought and acted, or was held. */
 export interface FlybyPass {
@@ -9898,7 +9899,7 @@ export interface FlybyPass {
   kind: "quiet" | "acted" | "capped" | "working" | "failed" | "skipped";
   summary: string;
   changes: {
-    kind: "channel" | "task" | "approval" | "goal" | "meeting" | "quiet";
+    kind: "channel" | "task" | "approval" | "goal" | "meeting" | "quiet" | "routine";
     label: string;
     count: number;
     at?: string;
@@ -9910,6 +9911,7 @@ export interface FlybyPass {
 /** An agent's fly-bys (ADR 0276): a look at what changed, on weekdays, thinking only when something did. */
 export interface AgentFlyby {
   on: boolean;
+  mode: FlybyMode;
   cadence: FlybyCadence;
   cap: number;
   tell: FlybyTell;
@@ -9923,6 +9925,7 @@ export interface AgentFlyby {
 
 export interface AgentFlybyPatch {
   on?: boolean;
+  mode?: FlybyMode;
   cadence?: FlybyCadence;
   cap?: number;
   tell?: FlybyTell;

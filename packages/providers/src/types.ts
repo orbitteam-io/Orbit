@@ -11,6 +11,8 @@ export type ContentBlock =
   /** `cache`: a prompt-cache breakpoint after this text (Anthropic; the history's end before per-turn notes). */
   (
     | { type: "text"; text: string; cache?: boolean }
+    /** A person's operator-approved voice note, attached only through a supported provider protocol and format. */
+    | { type: "audio"; mediaType: string; data: string; durationMs: number }
     | { type: "tool_use"; id: string; name: string; input: Record<string, unknown> }
     /** `images`: pictures and PDFs the tool returned (base64), shown to models that read them. */
     | { type: "tool_result"; toolUseId: string; content: string; isError?: boolean; images?: ToolImage[] }
@@ -402,6 +404,9 @@ export const deniedError = (code?: string | null, said = "") =>
 /** Rough token estimate (≈ 4 characters per token), used only when the provider gave no count. */
 export const estimateTokens = (chars: number) => Math.ceil(chars / 4);
 
+/** Conservative prompt-equivalent size of direct audio; bytes/base64 never count as text tokens. */
+export const audioInputChars = (durationMs: number) => Math.ceil(Math.max(0, durationMs) / 1000) * 800;
+
 /** Characters of a request's prompt (system, messages, tools), for estimates. */
 export function promptChars(request: Pick<ModelRequest, "system" | "messages" | "tools">): number {
   const system =
@@ -416,12 +421,18 @@ export function promptChars(request: Pick<ModelRequest, "system" | "messages" | 
 /** Characters of a message's blocks, an image as `IMAGE_CHARS` and a PDF by its pages (`toolImageChars`). */
 export function blocksChars(content: ContentBlock[]): number {
   let images = 0;
-  const json = JSON.stringify(content, (key, value) => {
+  let audio = 0;
+  const measured = content.map((block) => {
+    if (block.type !== "audio") return block;
+    audio += audioInputChars(block.durationMs);
+    return { type: block.type, mediaType: block.mediaType, durationMs: block.durationMs };
+  });
+  const json = JSON.stringify(measured, (key, value) => {
     if (key !== "images" || !Array.isArray(value)) return value;
     for (const i of value as ToolImage[]) images += toolImageChars(i);
     return undefined;
   });
-  return json.length + images;
+  return json.length + images + audio;
 }
 
 /** Tools in the order providers send them: the stable ones, then the others, each part sorted by name. */

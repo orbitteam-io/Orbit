@@ -360,11 +360,12 @@ describe("attachments", () => {
     expect(screen().queryByRole("button", { name: "Remover notas.txt" })).toBeNull();
   });
 
-  test("files sit side by side: an image shows its thumbnail, others their size; the thumbnail is freed on remove", async () => {
+  test("local image, audio and video previews use object URLs that are freed on remove", async () => {
     const realCreate = objectUrls.create;
     const realRevoke = objectUrls.revoke;
     const revoked: string[] = [];
-    objectUrls.create = () => "blob:local-1";
+    let nextUrl = 0;
+    objectUrls.create = () => `blob:local-${++nextUrl}`;
     objectUrls.revoke = (url) => {
       revoked.push(url);
     };
@@ -373,18 +374,25 @@ describe("attachments", () => {
       const input = document.querySelector('.channel__composer input[type="file"]') as HTMLInputElement;
       const files = [
         new File([new Uint8Array([137, 80, 78, 71])], "foto.png", { type: "image/png" }),
+        new File(["sound"], "nota.m4a", { type: "audio/mp4" }),
+        new File(["movie"], "clipe.mp4", { type: "video/mp4" }),
         new File(["oi"], "notas.txt", { type: "text/plain" }),
       ];
       Object.defineProperty(input, "files", { configurable: true, value: files });
       await act(async () => fireEvent.change(input));
       await settle(4);
       const tiles = document.querySelectorAll(".ac-composer__attachments > .ac-composer__file");
-      expect(tiles).toHaveLength(2);
+      expect(tiles).toHaveLength(4);
       expect(tiles[0]?.querySelector("img")?.getAttribute("src")).toBe("blob:local-1");
-      expect(tiles[1]?.querySelector("img")).toBeNull();
-      expect(tiles[1]?.textContent).toMatch(/notas\.txt2\s?(byte|B)/);
+      expect(tiles[1]?.querySelector("audio")?.getAttribute("src")).toBe("blob:local-2");
+      expect(tiles[2]?.querySelector("video")?.getAttribute("src")).toBe("blob:local-3");
+      expect(tiles[3]?.querySelector("img, audio, video")).toBeNull();
+      expect(tiles[3]?.textContent).toMatch(/notas\.txt2\s?(byte|B)/);
       await act(async () => fireEvent.click(screen().getByRole("button", { name: "Remover foto.png" })));
       expect(revoked).toEqual(["blob:local-1"]);
+      await act(async () => fireEvent.click(screen().getByRole("button", { name: "Remover nota.m4a" })));
+      await act(async () => fireEvent.click(screen().getByRole("button", { name: "Remover clipe.mp4" })));
+      expect(revoked).toEqual(["blob:local-1", "blob:local-2", "blob:local-3"]);
     } finally {
       objectUrls.create = realCreate;
       objectUrls.revoke = realRevoke;

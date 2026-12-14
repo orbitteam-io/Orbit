@@ -110,6 +110,81 @@ async function start() {
   };
 }
 
+test("report comments respect the board and protected snapshots require a deliberate, current preview", async () => {
+  const s = await start();
+  const b = await s.newBoard(s.owner, { title: "Sales" });
+  const w = await s.newWidget(s.owner, b.id);
+  const spec = {
+    kind: "text",
+    items: ["Sales total"],
+    page: {
+      format: "html",
+      body: '<h2 onclick="bad()">Sales total</h2><img src="https://bad.invalid"><script>alert(1)</script>',
+      choices: ["Compare yesterday"],
+    },
+  };
+  await t.db
+    .update(schema.dashboardWidgets)
+    .set({ title: "Sales report", status: "ok", kind: "text", prompt: "private instruction", spec })
+    .where(eq(schema.dashboardWidgets.id, w.id));
+  const base = `/dashboards/${b.id}/report`;
+  const note = { widgetId: w.id, body: "Discuss this internally", excerpt: "Sales total" };
+  expect((await s.api(s.ana, `${base}/comments`, { json: { ...note, excerpt: "not in this widget" } })).status).toBe(
+    409,
+  );
+  expect((await s.api(s.ana, `${base}/comments`, { json: note })).status).toBe(204);
+  const notes = await read<{ comments: { id: string; mine: boolean }[] }>(await s.api(s.owner, base));
+  expect(notes.comments[0]?.mine).toBe(false);
+  const remove = `${base}/comments/${notes.comments[0]?.id}`;
+  expect((await s.api(s.bianca, remove, { method: "DELETE" })).status).toBe(404);
+  expect((await s.api(s.ana, `${base}/preview`)).status).toBe(403);
+  const preview = await read<{ html: string; digest: string }>(await s.api(s.owner, `${base}/preview`));
+  expect(preview.html).toContain("<h2>Sales total</h2>");
+  for (const denied of [
+    "onclick",
+    "<script",
+    "<img",
+    "bad.invalid",
+    note.body,
+    "private instruction",
+    "Compare yesterday",
+  ])
+    expect(preview.html).not.toContain(denied);
+  const password = "private-test-only!";
+  const post = (digest: string) => s.api(s.owner, `${base}/publication`, { json: { password, digest, days: 1 } });
+  expect((await post("a".repeat(64))).status).toBe(409);
+  const result = await read<{ url: string }>(await post(preview.digest));
+  let path = new URL(result.url).pathname;
+  const unlock = (value: string) =>
+    t.app.request(path, {
+      method: "POST",
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ password: value }).toString(),
+    });
+  expect(await (await t.app.request(path)).text()).not.toContain("Sales total");
+  expect((await unlock("not-the-password")).status).toBe(403);
+  await t.db.update(schema.dashboardWidgets).set({ title: "Changed" }).where(eq(schema.dashboardWidgets.id, w.id));
+  const snapshot = await unlock(password);
+  expect(snapshot.status).toBe(200);
+  expect(snapshot.headers.get("content-security-policy")).toContain("default-src 'none'");
+  expect(await snapshot.text()).toEqual(preview.html);
+  expect((await post(preview.digest)).status).toBe(409);
+  const latest = await read<{ digest: string }>(await s.api(s.owner, `${base}/preview`));
+  const replacement = await read<{ url: string }>(await post(latest.digest));
+  expect((await unlock(password)).status).toBe(403);
+  path = new URL(replacement.url).pathname;
+  expect((await unlock(password)).status).toBe(200);
+  await t.db
+    .update(schema.reportPublications)
+    .set({ expiresAt: new Date(0) })
+    .where(eq(schema.reportPublications.dashboardId, b.id));
+  expect((await unlock(password)).status).toBe(403);
+  path = new URL((await read<{ url: string }>(await post(latest.digest))).url).pathname;
+  expect((await s.api(s.ana, remove, { method: "DELETE" })).status).toBe(204);
+  expect((await s.api(s.owner, `${base}/publication`, { method: "DELETE" })).status).toBe(204);
+  expect((await unlock(password)).status).toBe(403);
+});
+
 const chart = (title: string) =>
   JSON.stringify({ type: "bar", title, labels: ["Mon", "Tue"], series: [{ name: "Sales", values: [3, 5] }] });
 const withChart = (text: string, block: string) => `${text}\n\n\`\`\`chart\n${block}\n\`\`\``;

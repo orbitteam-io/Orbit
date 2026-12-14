@@ -27,6 +27,7 @@ import {
 import { layoutToSize, nextSize, sizeToLayout } from "@cyryx-orbit/ui/widgets/spec";
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { WidgetDetailBody } from "@/components/dashboards/DashboardReport";
 import { useNow } from "@/hooks/useNow";
 import { type GridMove, useGridDrag } from "@/lib/grid-drag";
 import { useToast } from "@/lib/toast";
@@ -273,6 +274,7 @@ function BoardWidget({
     <WidgetCard
       className={cx(isNew && "wg--new")}
       data-widget={widget.id}
+      detail={widget.spec?.kind === "text" && status !== "building" ? <WidgetDetailBody widget={widget} /> : undefined}
       title={widgetTitle(t, widget)}
       spec={widget.spec}
       status={status}

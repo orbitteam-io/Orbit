@@ -70,6 +70,7 @@ export const ORBI_GLOW: Record<OrbiName, string> = {
  * hand): its painting is never anyone else's.
  */
 export interface OrbiLook {
+  name?: string;
   color?: string | readonly [string, string];
   world?: string;
   eyes?: string;
@@ -258,7 +259,60 @@ export function restPose(t: number, seed: number, way: OrbiWay): Pose {
 }
 
 /** One Orbi's three pictures: on the web `HTMLImageElement`s, on the phone the images its own canvas draws. */
+export type OrbiStyle = "space" | "dots";
+export type SpriteName = OrbiName | "atlas" | "sol";
+export const DEFAULT_ORBI_STYLE = "dots" as const;
+let style: OrbiStyle = DEFAULT_ORBI_STYLE;
+export function getOrbiStyle(): OrbiStyle {
+  return style;
+}
+export function setOrbiStyle(next: OrbiStyle) {
+  if (next === style) return;
+  style = next;
+  paintedLoaded();
+}
+
+// Body, visor centre and eye scale in the approved square artwork. No agent record is rewritten.
+const family = {
+  kepler: [50, 47, 1],
+  nova: [50, 53, 1],
+  orion: [37, 64, 0.83],
+  cosmo: [39, 67, 0.71],
+  lyra: [50, 56, 1],
+  argo: [50, 50, 1],
+  vega: [50, 56, 1],
+  atlas: [50, 50, 1],
+  sol: [50, 50, 0.9],
+} as const;
+// Optical centres on the 192 px Dots bodies, inside the lenses for Atlas.
+const dotsEyes = {
+  kepler: [88, 114, 101],
+  nova: [83, 108, 104],
+  orion: [52, 78, 128],
+  cosmo: [82, 107, 112],
+  lyra: [76, 102, 100],
+  argo: [75, 102, 92],
+  vega: [88, 114, 80],
+  atlas: [76, 111, 79],
+  sol: [73, 101, 78],
+} as const;
+export type FamilyName = keyof typeof family;
+export function isFamilyName(name: string): name is FamilyName {
+  return Object.hasOwn(family, name);
+}
+export function spriteName(v?: LookArg): SpriteName {
+  const look = lookOf(v);
+  if (look.navigator) return "kepler";
+  if (!look.orbi && !look.world) {
+    const id = look.name?.trim().toLowerCase();
+    if (id && isFamilyName(id) && id !== "kepler") return id;
+  }
+  return orbiOf(v);
+}
+
 export type Sprites = {
+  family?: FamilyName;
+  style?: OrbiStyle;
   body: CanvasImageSource;
   /** Painted eye sprites; without them the eyes are drawn as light (`led-eyes.ts`), as every Orbi's are now. */
   eyes?: [CanvasImageSource, CanvasImageSource];
@@ -305,7 +359,10 @@ export function setPaintedBase(url: string) {
 /** The small set (256 px wide) for avatars, the large one for scenes. */
 export type PaintedSize = "s" | "l";
 
-export function paintedUrl(name: OrbiName, size: PaintedSize = "s", eye?: 0 | 1, faces = false): string {
+export function paintedUrl(name: SpriteName, size: PaintedSize = "s", eye?: 0 | 1, faces = false): string {
+  if (isFamilyName(name) && eye === undefined && !faces) {
+    return style === "dots" ? `${base}dots/${name}-s-body.webp` : `${base}space/${name}-${size}-body.webp`;
+  }
   return `${base}${name}-${size}${eye === undefined ? "" : `-eye${eye}`}${faces ? "-faces" : ""}.webp`;
 }
 
@@ -314,7 +371,7 @@ export function paintedUrl(name: OrbiName, size: PaintedSize = "s", eye?: 0 | 1,
  * canvas): null until that Orbi's pictures are in. Set once at start; `paintedLoaded` tells the faces to redraw.
  */
 /** A loader answers the sprites, null while they load, or false when they never will (a picture that failed). */
-type PaintedLoader = (name: OrbiName, size: PaintedSize) => Sprites | null | false;
+type PaintedLoader = (name: SpriteName, size: PaintedSize) => Sprites | null | false;
 let loader: PaintedLoader | null = null;
 export function setPaintedLoader(fn: PaintedLoader | null) {
   loader = fn;
@@ -327,7 +384,8 @@ export function paintedLoaded() {
 }
 
 /** The sprites of one Orbi, loading them the first time; null until all three are in (or where there is no Image). */
-export function paintedSprites(name: OrbiName, size: PaintedSize = "s", celestial = false): Sprites | null {
+export function paintedSprites(name: SpriteName, size: PaintedSize = "s", celestial = false): Sprites | null {
+  if (style === "dots" && isFamilyName(name)) size = "s";
   if (loader) return celestial ? null : loader(name, size) || null;
   const key = `${celestial ? "celestial/" : ""}${name}-${size}`;
   const have = cache.get(key);
@@ -344,7 +402,7 @@ export function paintedSprites(name: OrbiName, size: PaintedSize = "s", celestia
   };
   const body = make(celestial ? `${base}${key}.webp` : paintedUrl(name, size));
   // The body alone: the eyes are drawn as light over its visor.
-  const sprites: Sprites = { body };
+  const sprites: Sprites = isFamilyName(name) && !celestial ? { body, family: name, style } : { body };
   const entry = { ready: false, sprites };
   cache.set(key, entry);
   body.addEventListener(
@@ -359,6 +417,7 @@ export function paintedSprites(name: OrbiName, size: PaintedSize = "s", celestia
   body.addEventListener(
     "error",
     () => {
+      if (cache.get(key) !== entry) return;
       cache.set(key, null);
       for (const fn of listeners) fn();
     },
@@ -372,7 +431,8 @@ export function paintedSprites(name: OrbiName, size: PaintedSize = "s", celestia
  * for a moment. False where no painting can come (no `Image` and no loader, or its pictures failed).
  */
 export function paintedPending(color?: LookArg, size: PaintedSize = "s"): boolean {
-  const name = orbiOf(color);
+  const name = spriteName(color);
+  if (style === "dots" && isFamilyName(name)) size = "s";
   if (loader) return loader(name, size) === null;
   if (typeof Image !== "function") return false;
   const have = cache.get(`${name}-${size}`);
@@ -404,7 +464,7 @@ export function whenPainted(colors: readonly LookArg[], size: PaintedSize = "s",
 
 /** Whether this color's painting is in: it carries its own glow, so the drawn halo stays off. */
 export function paintedReady(color?: LookArg, size: PaintedSize = "s"): boolean {
-  return paintedSprites(orbiOf(color), size) !== null;
+  return paintedSprites(spriteName(color), size) !== null;
 }
 
 /** How open each eye is (1 open, about 0.08 shut) and how much of its top a happy squint hides (0..0.5). */
@@ -476,6 +536,7 @@ export function eyeLids(pose: Pose, sleeping: boolean, working = false): Lids {
 const now = () => (typeof performance === "object" ? performance.now() : Date.now()) / 1000;
 
 export interface PaintedOptions {
+  name?: string;
   color?: string;
   /** The rest of the agent's look: its world picks the body, its eyes how they rest (the accessory is never drawn on a painting). */
   world?: string;
@@ -506,8 +567,10 @@ export function drawPainted(
 ): boolean {
   const name = orbiOf(o);
   // Past about 200 device pixels the large set keeps it sharp.
-  const sprites = paintedSprites(name, o.size ?? (s > 200 ? "l" : "s")) ?? paintedSprites(name, "s");
+  const id = spriteName(o);
+  const sprites = paintedSprites(id, o.size ?? (s > 200 ? "l" : "s")) ?? paintedSprites(id, "s");
   if (!sprites) return false;
+  const model = sprites.family && family[sprites.family];
   const m = ORBI_META[name];
   const pose = o.pose ?? {};
   const frame = bodyFrame(pose);
@@ -515,17 +578,19 @@ export function drawPainted(
   // the whole painting, ring included, is fitted inside the square, so no orbit is ever cut (owner, 2026-12-08).
   const [rx0, ry0, rx1, ry1] = m.reach;
   const room = (s / 2) * 0.96;
-  const w = Math.min(
-    (s * 0.9) / (2 * m.sphere[2]),
-    room / Math.max(m.sphere[0] - rx0, rx1 - m.sphere[0]),
-    room / (m.ar * Math.max(m.sphere[1] - ry0, ry1 - m.sphere[1])),
-  );
-  const h = w * m.ar;
+  const w = model
+    ? s
+    : Math.min(
+        (s * 0.9) / (2 * m.sphere[2]),
+        room / Math.max(m.sphere[0] - rx0, rx1 - m.sphere[0]),
+        room / (m.ar * Math.max(m.sphere[1] - ry0, ry1 - m.sphere[1])),
+      );
+  const h = model ? s : w * m.ar;
   const cx = x + s / 2;
   const cy = y + s / 2;
   // x, width and the sphere's radius are fractions of the painting's width; y and height of its height.
-  const left = cx - m.sphere[0] * w;
-  const top = cy - m.sphere[1] * h;
+  const left = model ? x : cx - m.sphere[0] * w;
+  const top = model ? y : cy - m.sphere[1] * h;
   ctx.save();
   // A pixel scene turns smoothing off for its cells; a painting is smoothed or its edges break into stairs.
   ctx.imageSmoothingEnabled = true;
@@ -533,10 +598,11 @@ export function drawPainted(
   ctx.scale(frame.sx, frame.sy);
   ctx.translate(-cx, -(y + s));
   // The body in the look's own color: its painting's hue turned to the color's exact one.
-  const tint = "filter" in ctx ? orbiTint(o) : null;
+  const tint = "filter" in ctx && (!model || (o.color && isHexColor(o.color) && !o.navigator)) ? orbiTint(o) : null;
   if (tint) ctx.filter = tint;
   ctx.drawImage(sprites.body, left, top, w, h);
   if (tint) ctx.filter = "none";
+  const dots = sprites.style === "dots" && sprites.family ? dotsEyes[sprites.family] : undefined;
   const lids = restingEyes(eyeLids(pose, o.sleeping === true, o.working === true), o.eyes, pose);
   const { lid, squint, widen, cheek, face } = lids;
   const [tx, ty] = pose.turn ?? [0, 0];
@@ -553,14 +619,37 @@ export function drawPainted(
     });
     const [e0, e1] = m.eyes;
     if (e0 && e1) {
-      const ledFace = ledFaceOf(ORBI_ART[name].face, o.eyes);
+      const ledFace = ledFaceOf(model ? "cap" : ORBI_ART[name].face, o.eyes);
       const shapeOf = (i: 0 | 1): LedShape => {
         if (face) return face[i] as LedShape;
         if (cheek >= 0.75) return "glad";
         if (pose.expression === "dizzy") return "spiral";
         return "open";
       };
-      drawLedEyes(ctx, [at(e0), at(e1)], {
+      const eye = (sign: number) => {
+        if (dots) {
+          const unit = s / 192;
+          const maxMove = unit * 4;
+          const clampMove = (d: number) => Math.max(-maxMove, Math.min(maxMove, d * 0.52));
+          return {
+            x: x + dots[sign < 0 ? 0 : 1] * unit + clampMove(dx),
+            y: y + dots[2] * unit + clampMove(dy),
+            w: 9.6 * unit,
+            h: 15 * unit,
+          };
+        }
+        if (!model) return at(sign < 0 ? e0 : e1);
+        const [u, v, k] = model;
+        const unit = (s * k) / 100;
+        return {
+          x: x + (s * u) / 100 + sign * 8 * unit + dx * k * 0.55,
+          y: y + (s * v) / 100 + dy * k * 0.45,
+          w: 5.8 * unit,
+          h: 13.8 * unit,
+        };
+      };
+      drawLedEyes(ctx, [eye(-1), eye(1)], {
+        ink: dots ? "#111322" : undefined,
         face: ledFace,
         shape: [shapeOf(0), shapeOf(1)],
         lid,
@@ -670,7 +759,7 @@ export function drawOrbi(
   fallback: () => void,
 ): boolean {
   if (drawPainted(ctx, x, y, s, o)) return true;
-  if (!paintedPending(o.color, o.size ?? (s > 200 ? "l" : "s"))) fallback();
+  if (!paintedPending(o, o.size ?? (s > 200 ? "l" : "s"))) fallback();
   return false;
 }
 

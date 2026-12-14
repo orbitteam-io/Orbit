@@ -15,10 +15,12 @@ import {
 import os from "node:os";
 import path from "node:path";
 import { deflateRawSync } from "node:zlib";
+import { readZip as importZip } from "@cyryx-orbit/client/lib/zip";
 import { migrate } from "../../runner/migrate";
+import { Budget, EXPORT_MAX_BYTES, EXPORT_MAX_FILES } from "../../runner/migrate/collect";
 import { scrubSettings } from "../../runner/migrate/folders";
 import { keyOf } from "../../runner/migrate/openbot";
-import { crc32, readZip } from "../../runner/migrate/zip";
+import { crc32, readZip, ZipWriter } from "../../runner/migrate/zip";
 import { migrateScript, migrateScriptPowerShell } from "../../runner/migrate-script";
 
 const made: string[] = [];
@@ -30,6 +32,25 @@ function temp() {
   made.push(dir);
   return dir;
 }
+
+test("ZIP64 stays readable past the classic directory count and bounds the transfer", async () => {
+  const budget = new Budget();
+  expect(budget.take(64 * 1024 ** 3)).toBe(true);
+  expect(budget.take(1)).toBe(false);
+  expect(EXPORT_MAX_BYTES).toBe(64 * 1024 ** 3);
+  expect(EXPORT_MAX_FILES).toBe(500_000);
+  budget.files = 500_000;
+  expect(budget.take(0)).toBe(false);
+  const file = path.join(temp(), "many.zip");
+  const writer = new ZipWriter(file);
+  const empty = { bytes: new Uint8Array() };
+  for (let i = 0; i < 65535; i++) writer.add(String(i), empty);
+  writer.add("final.md", { bytes: new TextEncoder().encode("last") });
+  writer.close();
+  const entries = await importZip(Bun.file(file));
+  expect(entries.length).toBe(65536);
+  expect(new TextDecoder().decode(await entries.at(-1)?.read())).toBe("last");
+}, 30000);
 
 /** The entries of a stored zip, by name. */
 function unzip(file: string): Map<string, Uint8Array> {
@@ -502,7 +523,9 @@ test("what can't be done says why, with the exit code for it", async () => {
   // A database from a version that keeps its agents elsewhere: the app's own export is the way.
   const other = temp();
   mkdirSync(path.join(other, ".config", "OpenBot"), { recursive: true });
-  new Database(path.join(other, ".config", "OpenBot", "openbot.db")).exec("CREATE TABLE something (id TEXT)");
+  const legacy = new Database(path.join(other, ".config", "OpenBot", "openbot.db"));
+  legacy.exec("CREATE TABLE something (id TEXT)");
+  legacy.close();
   const old = io(other);
   expect(await migrate({ from: "openbot", out: other, json: false, noFiles: false }, old.io)).toBe(1);
   expect(old.err.join("")).toContain("Server settings › Transfer");

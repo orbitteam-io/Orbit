@@ -1496,6 +1496,7 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
     if (!f) {
       f = {
         on: false,
+        mode: "goals",
         cadence: "thrice",
         cap: 6,
         tell: "needs",

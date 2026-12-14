@@ -282,6 +282,7 @@ export function ComposerFile({
   name,
   icon = "file",
   preview,
+  previewType = "image",
   detail,
   status,
   statusLabel,
@@ -293,6 +294,8 @@ export function ComposerFile({
   icon?: IconName;
   /** An image's thumbnail: a local object URL (`blob:`). */
   preview?: string;
+  /** The local media element used for the preview. */
+  previewType?: "image" | "audio" | "video";
   /** Under the name ("1,2 MB"). */
   detail?: string;
   status: "uploading" | "done" | "failed";
@@ -327,12 +330,19 @@ export function ComposerFile({
   if (src) {
     return (
       <span
-        className="ac-composer__file ac-composer__file--image"
+        className={`ac-composer__file ac-composer__file--${previewType}`}
         data-status={status}
         aria-busy={status === "uploading" || undefined}
         title={name}
       >
-        <img src={src} alt="" />
+        {previewType === "image" ? (
+          <img src={src} alt="" />
+        ) : previewType === "audio" ? (
+          // biome-ignore lint/a11y/useMediaCaption: an unsent local recording has no transcript or caption track yet
+          <audio src={src} controls preload="metadata" />
+        ) : (
+          <video src={src} controls muted preload="metadata" />
+        )}
         <span className="ac-visually-hidden">{name}</span>
         {status !== "done" && (
           <span className="ac-composer__file-state" aria-hidden="true">

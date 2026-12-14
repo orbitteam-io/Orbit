@@ -2,6 +2,7 @@ import {
   createGoal,
   deleteGoal,
   FLYBY_CADENCES,
+  FLYBY_MODES,
   FLYBY_TELLS,
   GOAL_MAY_ITEM_MAX,
   GOAL_MAY_MAX,
@@ -33,7 +34,7 @@ const Goal = z
   .openapi("AgentGoal");
 
 const Change = z.object({
-  kind: z.enum(["channel", "task", "approval", "goal", "meeting", "quiet"]),
+  kind: z.enum(["channel", "task", "approval", "goal", "meeting", "quiet", "routine"]),
   label: z.string(),
   count: z.number(),
   at: z.string().optional(),
@@ -42,6 +43,7 @@ const Change = z.object({
 const Flyby = z
   .object({
     on: z.boolean(),
+    mode: z.enum(FLYBY_MODES),
     cadence: z.enum(FLYBY_CADENCES),
     cap: z.number(),
     tell: z.enum(FLYBY_TELLS),
@@ -105,6 +107,7 @@ export function flybyRoutes(deps: AppDeps) {
         body: body(
           z.object({
             on: z.boolean().optional(),
+            mode: z.enum(FLYBY_MODES).optional(),
             cadence: z.enum(FLYBY_CADENCES).optional(),
             cap: z.number().int().min(1).max(24).optional(),
             tell: z.enum(FLYBY_TELLS).optional(),

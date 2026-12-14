@@ -135,6 +135,61 @@ const str = (v: unknown) => (typeof v === "string" && v.length > 0 ? v : null);
 
 const MEDIA_KINDS = new Set(["image", "audio", "video", "document", "sticker"]);
 
+type Part = Record<string, unknown>;
+const objectPart = (value: unknown): Part => (value && typeof value === "object" ? (value as Part) : {});
+const parts = (value: unknown) => (Array.isArray(value) ? value.map(objectPart) : []);
+
+function mediaOf(container: Part, kind: string): WhatsAppInbound["media"] {
+  if (!MEDIA_KINDS.has(kind)) return null;
+  const part = objectPart(container[kind]);
+  const id = str(part.id);
+  if (!id) return null;
+  return {
+    kind,
+    id,
+    mimeType: str(part.mime_type),
+    sha256: str(part.sha256),
+    caption: str(part.caption),
+    filename: str(part.filename),
+    voice: part.voice === true,
+  };
+}
+
+/** Only provider media ids reach the downloader. Labels and body text are never treated as actions. */
+function messageContent(m: Part, type: string): Pick<WhatsAppInbound, "text" | "media"> {
+  const content = objectPart(m[type]);
+  if (type === "text") return { text: str(content.body), media: null };
+  if (type === "button") return { text: str(content.text) ?? str(content.title), media: null };
+  if (type === "interactive" || type === "buttons" || type === "template") {
+    const components = parts(content.components);
+    const component = (key: string) => components.find((p) => str(p.type)?.toLowerCase() === key);
+    const header = objectPart(content.header ?? component("header"));
+    const body = objectPart(content.body ?? component("body"));
+    const sources = [header, ...parts(header.parameters), content];
+    const media =
+      sources
+        .map((h) => mediaOf(h, str(h.type)?.toLowerCase() ?? [...MEDIA_KINDS].find((k) => k in h) ?? ""))
+        .find(Boolean) ?? null;
+    const params = parts(body.parameters)
+      .map((p) => str(p.text))
+      .filter(Boolean)
+      .join("\n");
+    const text =
+      str(objectPart(content.button_reply).title) ??
+      str(objectPart(content.list_reply).title) ??
+      str(body.text) ??
+      str(content.body) ??
+      str(content.text) ??
+      str(params) ??
+      media?.caption ??
+      str(header.text) ??
+      null;
+    return { media, text };
+  }
+  const media = mediaOf(m, type);
+  return { media, text: media?.caption ?? null };
+}
+
 /** One message of a poll's `value.messages`, or null when it is malformed (skipped, never guessed). */
 export function parseInbound(raw: unknown): WhatsAppInbound | null {
   if (!raw || typeof raw !== "object") return null;
@@ -145,25 +200,8 @@ export function parseInbound(raw: unknown): WhatsAppInbound | null {
   if (!id || !from || !type) return null;
   const context = (m.context ?? null) as Record<string, unknown> | null;
   const ts = Number(m.timestamp);
-  let text: string | null = null;
-  let media: WhatsAppInbound["media"] = null;
-  if (type === "text") text = str((m.text as Record<string, unknown> | undefined)?.body);
-  else if (MEDIA_KINDS.has(type)) {
-    const part = (m[type] ?? {}) as Record<string, unknown>;
-    const mediaId = str(part.id);
-    if (mediaId) {
-      media = {
-        kind: type,
-        id: mediaId,
-        mimeType: str(part.mime_type),
-        sha256: str(part.sha256),
-        caption: str(part.caption),
-        filename: str(part.filename),
-        voice: part.voice === true,
-      };
-      text = media.caption;
-    }
-  }
+  const content = messageContent(m, type);
+  const { media, text } = content;
   return {
     id,
     from,

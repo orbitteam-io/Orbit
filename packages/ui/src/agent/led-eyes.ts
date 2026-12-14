@@ -35,6 +35,7 @@ export interface LedEye {
 }
 
 export interface LedOptions {
+  ink?: string;
   face: LedFace;
   shape: [LedShape, LedShape];
   /** How open each eye is (1 open, about 0.08 shut): squeezes the resting shape. */
@@ -54,17 +55,27 @@ export function drawLedEyes(ctx: CanvasRenderingContext2D, eyes: readonly [LedEy
   const [a, b] = eyes;
   const D = Math.max(1, Math.hypot(b.x - a.x, b.y - a.y));
   ctx.save();
-  ctx.fillStyle = LIGHT;
-  ctx.strokeStyle = LIGHT;
+  ctx.fillStyle = o.ink ?? LIGHT;
+  ctx.strokeStyle = o.ink ?? LIGHT;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.shadowColor = o.glow ?? "rgba(190,230,255,0.9)";
-  ctx.shadowBlur = D * 0.16;
+  ctx.shadowBlur = o.ink ? 0 : D * 0.16;
   eyes.forEach((e, i) => {
     const side = i === 0 ? -1 : 1;
     ctx.save();
     ctx.translate(e.x, e.y);
-    shape(ctx, o.shape[i as 0 | 1], o.face, e, D, side, o.lid?.[i as 0 | 1] ?? 1, o.widen ?? 1, o.t ?? 0);
+    const shapeName = o.shape[i as 0 | 1];
+    const lid = o.lid?.[i as 0 | 1] ?? 1;
+    const widen = o.widen ?? 1;
+    if (o.ink && o.face === "cap" && shapeName === "open" && lid >= 0.3) {
+      ctx.scale(e.w * 0.45 * widen, e.h * 0.5 * lid * widen);
+      ctx.beginPath();
+      ctx.arc(0, 0, 1, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      shape(ctx, shapeName, o.face, e, D, side, lid, widen, o.t ?? 0);
+    }
     ctx.restore();
   });
   ctx.restore();

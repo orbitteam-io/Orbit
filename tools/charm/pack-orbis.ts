@@ -1,7 +1,7 @@
 /** Compile Orbit's own mobile artwork and app eye renderer for the 240 x 284 panel. Run with Bun. */
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { AGENT_COLORS, AGENT_WORLDS } from "../../packages/tokens/src/look";
-import { drawPainted, ORBI_NAMES, orbiOf, setPaintedLoader } from "../../packages/ui/src/agent/painted";
+import { drawPainted, isFamilyName, ORBI_NAMES, orbiOf, setPaintedLoader } from "../../packages/ui/src/agent/painted";
 
 const dir = import.meta.dir;
 const width = 152;
@@ -26,8 +26,17 @@ const ctx = canvas.getContext("2d");
 const count = ORBI_NAMES.length;
 if (count !== 57 || ORBI_NAMES[0] !== "kepler") throw Error("Review the new Orbit roster");
 for (const [index, name] of ORBI_NAMES.entries()) {
-  const body = await loadImage(`${dir}/../../apps/mobile/assets/orbis/${name}-s.webp`);
-  setPaintedLoader((key) => (key === name ? { body: body as unknown as CanvasImageSource } : null));
+  const body = await loadImage(
+    `${dir}/../../apps/mobile/assets/orbis/${isFamilyName(name) ? "dots/" : ""}${name}-s${isFamilyName(name) ? "-body" : ""}.webp`,
+  );
+  setPaintedLoader((key) =>
+    key === name
+      ? {
+          body: body as unknown as CanvasImageSource,
+          ...(isFamilyName(name) ? { family: name, style: "dots" as const } : {}),
+        }
+      : null,
+  );
   const offsets: number[] = [];
   const base = Buffer.alloc(width * height * 2);
   for (const [pose, options] of frames.entries()) {

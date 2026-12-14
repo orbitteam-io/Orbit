@@ -1,4 +1,5 @@
 import {
+  audioInputChars,
   type ContentBlock,
   contextWindowOf,
   contextWindowWithin,
@@ -68,11 +69,13 @@ const resultChars = (b: Extract<ContentBlock, { type: "tool_result" }>) =>
 const blockChars = (b: ContentBlock) =>
   b.type === "text"
     ? b.text.length
-    : b.type === "tool_use"
-      ? b.name.length + JSON.stringify(b.input).length
-      : b.type === "tool_result"
-        ? resultChars(b)
-        : JSON.stringify(b.data).length;
+    : b.type === "audio"
+      ? audioInputChars(b.durationMs)
+      : b.type === "tool_use"
+        ? b.name.length + JSON.stringify(b.input).length
+        : b.type === "tool_result"
+          ? resultChars(b)
+          : JSON.stringify(b.data).length;
 
 /** Input tokens of a request, estimated: characters of the system blocks, messages and tool schemas over `CHARS_PER_TOKEN`. */
 export function estimateRequestTokens(request: {

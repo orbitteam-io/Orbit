@@ -56,6 +56,7 @@ export interface LiveAgent {
     world?: string;
     /** The painted Orbi it wears (ADR 0280 addendum of 2026-12-08). */
     orbi?: string;
+    name?: string;
     orbitName?: string;
     state: "idle" | "thinking" | "writing" | "waiting" | "sleeping";
     expression?: Pose["expression"];
@@ -75,6 +76,7 @@ export interface LiveAgent {
 function paintedLook(look: ReturnType<LiveAgent["look"]>) {
   return {
     color: typeof look.color === "string" ? look.color : undefined,
+    name: look.name,
     world: look.world,
     orbi: look.orbi,
     eyes: typeof look.eyes === "string" ? look.eyes : undefined,
@@ -429,6 +431,7 @@ export function drawLive(agent: LiveAgent, t: number) {
   const y = R.top * s - hop;
   if (
     look.orbitName !== undefined &&
+    look.orbi?.startsWith("orb-") &&
     drawOrbitBody(
       ctx,
       x,
@@ -555,6 +558,7 @@ function drawFramed(
   const { pose, hop } = livePose(agent, t, still);
   if (
     look.orbitName !== undefined &&
+    look.orbi?.startsWith("orb-") &&
     drawOrbitBody(
       ctx,
       s * 0.05,

@@ -190,7 +190,9 @@ test("Meta Ads: Login for Business by its configuration; created paused; spend a
   const v = fakeVendors();
   const ctx = await world(v.http);
   const { authorizeUrl, connection } = await connect(v.http, "meta-ads");
+  expect(authorizeUrl.searchParams.get("client_id")).toBe("fake-meta-app");
   expect(authorizeUrl.searchParams.get("config_id")).toBe("fake-config");
+  expect(authorizeUrl.toString()).not.toContain("fake-meta-secret");
   expect(authorizeUrl.searchParams.get("scope")).toBeNull();
   expect(connection).toMatchObject({ accountLabel: "Acme Ltd", accountId: "88", tokenExpiresAt: null });
   const made = await result(ctx, "meta_ads_create_campaign", {

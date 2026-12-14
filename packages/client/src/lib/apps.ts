@@ -99,6 +99,8 @@ export function aiAppImport(
   };
 }
 
+export { FIRST_AGENT_LIMITS } from "@cyryx-orbit/tokens/first-agents";
+
 /**
  * The onboarding's ask for the first agents (ADR 0264): the address the person connects their own AI to, or
  * unavailable with the line saying why. Unlike `aiAppImport`, a workspace waiting for its first plan is open: the ask

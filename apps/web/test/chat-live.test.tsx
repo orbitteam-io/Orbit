@@ -30,6 +30,52 @@ const rowsWith = (text: string) =>
     .queryAllByRole("article")
     .filter((a) => a.textContent?.includes(text));
 
+test("an agent's suggested next messages fill an editable draft instead of sending", async () => {
+  const state = seedState();
+  state.messages.push({
+    id: "m-next",
+    channelId: ENG_ID,
+    threadId: null,
+    author: { type: "agent", id: ALYA_ID },
+    body: "O deploy está estável.",
+    mentionedAgentIds: [],
+    agentRunId: "r-next",
+    meta: { nextMessageSuggestions: [" Verifique os logs ", "Verifique os logs", 42, "Liste os riscos"] },
+    createdAt: new Date().toISOString(),
+  } as (typeof state.messages)[number]);
+  await open(state);
+  const suggestion = screen().getByRole("button", { name: "Verifique os logs" });
+  expect(screen().queryByRole("button", { name: "42" })).toBeNull();
+  await act(async () => fireEvent.click(suggestion));
+  expect((composer() as HTMLTextAreaElement).value).toBe("Verifique os logs");
+  expect(document.activeElement).toBe(composer());
+  expect(state.calls.filter((call) => call.method === "chat.post")).toHaveLength(0);
+  await act(async () => fireEvent.change(composer(), { target: { value: "Verifique os logs de erro" } }));
+  expect((composer() as HTMLTextAreaElement).value).toBe("Verifique os logs de erro");
+});
+
+test("a final chart is drawn before its saved tool steps", async () => {
+  const state = seedState();
+  state.messages.push({
+    id: "m-chart-order",
+    channelId: ENG_ID,
+    threadId: null,
+    author: { type: "agent", id: ALYA_ID },
+    body: "Resultado:\n\n```mermaid\nflowchart LR\n  A --> B\n```",
+    mentionedAgentIds: [],
+    agentRunId: "r-chart-order",
+    meta: { work: { steps: 1, calls: [{ name: "create_routine" }], durationMs: 4000 } },
+    createdAt: new Date().toISOString(),
+  } as (typeof state.messages)[number]);
+  await open(state);
+  const row = rowsWith("Resultado:")[0] as HTMLElement;
+  const chart = row.querySelector(".code-card") as HTMLElement;
+  const tools = row.querySelector(".ac-tools") as HTMLElement;
+  expect(chart).toBeTruthy();
+  expect(tools).toBeTruthy();
+  expect(chart.compareDocumentPosition(tools) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+});
+
 describe("optimistic send", () => {
   test("appears at once as pending, then reconciles by clientId with the server copy (no duplicate)", async () => {
     let release = () => {};

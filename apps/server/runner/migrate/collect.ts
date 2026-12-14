@@ -86,9 +86,9 @@ export class MigrateError extends Error {
 
 /** The Drive's limit for one file: a larger one could never be copied there. */
 export const FILE_MAX_BYTES = 50 * 1024 * 1024;
-/** Under the import's own limits (2 GB unpacked, 50,000 files), with room for the manifest and the skills. */
-export const EXPORT_MAX_BYTES = 1800 * 1024 * 1024;
-export const EXPORT_MAX_FILES = 20_000;
+/** The writer also counts the manifest, skills and archive framing against these limits. */
+export const EXPORT_MAX_BYTES = 64 * 1024 ** 3;
+export const EXPORT_MAX_FILES = 500_000;
 
 /** System files and what tools make again: the import page's own list (`apps/web/src/lib/import/archive.ts`). */
 const JUNK =

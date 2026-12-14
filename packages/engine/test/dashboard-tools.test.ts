@@ -179,6 +179,48 @@ describe("the person decides", () => {
 });
 
 describe("create_widget", () => {
+  test("an agent can create a grouped reading and a scheduled table without granting any new access", async () => {
+    const metrics = {
+      kind: "metrics",
+      metrics: [
+        { label: "Orders", value: 15 },
+        { label: "Returns", value: 0 },
+      ],
+    };
+    const table = { kind: "table", columns: ["Region", "Orders"], rows: [["South", 15]] };
+    let boardId = "";
+    await setupAgent((req) =>
+      JSON.stringify(req.messages).includes("regional")
+        ? [metrics, table].map((data) => ({
+            name: "create_widget",
+            input: {
+              dashboard_id: boardId,
+              title: data.kind,
+              prompt: "Read confirmed orders",
+              kind: data.kind,
+              schedule: "day",
+              data,
+            },
+          }))
+        : [],
+    );
+    const created = await createDashboard(dash(), f.owner.id, f.org.id, {
+      title: "Orders",
+      audience: "private",
+      editPolicy: "owner",
+    });
+    boardId = created.id;
+    await ask("regional dashboard");
+    const rows = await widgets();
+    expect(rows).toHaveLength(2);
+    for (const spec of [metrics, table]) {
+      const w = rows.find((row) => row.kind === spec.kind);
+      expect(w).toMatchObject({ dashboardId: boardId, status: "ok", spec, schedule: "day" });
+      expect(w?.routineId).toBeTruthy();
+    }
+    expect((await boards()).find((row) => row.id === boardId)?.audience).toBe("private");
+  });
+
   test("on the board it is given, with data at once; without data its first build is queued", async () => {
     let boardId = "";
     const results = await setupAgent((req) => {
@@ -367,7 +409,7 @@ describe("create_widget", () => {
     const [onShared] = await f.db.insert(schema.dashboardWidgets).values(row(shared.id)).returning();
     await f.db.update(schema.dashboardWidgets).set({ createdByUserId: null });
     const text = await Bun.file(
-      new URL("../../db/migrations/0257_widget_creator_backfill.sql", import.meta.url).pathname,
+      new URL("../../db/migrations/0257_widget_creator_backfill.sql", import.meta.url),
     ).text();
     for (const statement of text.split("--> statement-breakpoint")) await f.db.execute(sql.raw(statement));
     const by = new Map((await widgets()).map((w) => [w.id, w.createdByUserId]));

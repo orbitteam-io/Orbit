@@ -1,7 +1,8 @@
 import type { FirstAgents, FirstAgentsInput } from "@cyryx-orbit/client";
-import { useAgents, useApps, useFirstAgents, useMe, usePasteFirstAgents } from "@cyryx-orbit/client";
+import { ApiError, useAgents, useApps, useFirstAgents, useMe, usePasteFirstAgents } from "@cyryx-orbit/client";
 import { APP_CLIENTS, type AppClient } from "@cyryx-orbit/client/lib/app-clients";
-import { aiAppAsk, appMark } from "@cyryx-orbit/client/lib/apps";
+import { aiAppAsk, appMark, FIRST_AGENT_LIMITS as limits } from "@cyryx-orbit/client/lib/apps";
+import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { RIGHT_HAND_DEFAULT, rightHandOf } from "@cyryx-orbit/client/lib/right-hand";
 import { Button, Icon, ProviderLogo, Skeleton, SwapLabel, Textarea } from "@cyryx-orbit/ui";
 import type { TFunction } from "i18next";
@@ -63,8 +64,26 @@ export function askPrompt(t: TFunction, variant: AskVariant, org: string, json =
   const design = json
     ? t("common.joinSentences", { a: t("onboarding.ask.prompt.design"), b: t("onboarding.ask.prompt.json.cron") })
     : t("onboarding.ask.prompt.design");
+  const bounds = json
+    ? t("onboarding.ask.prompt.json.limits", {
+        fields: [
+          `about ≤ ${limits.about}`,
+          `name ≤ ${limits.name}`,
+          `role ≤ ${limits.role}`,
+          `why ≤ ${limits.why}`,
+          `tasks[] ≤ ${limits.task}`,
+          `apps[] ≤ ${limits.app}`,
+          `today[] ≤ ${limits.delivery}`,
+          `routine.title ≤ ${limits.title}`,
+          `routine.schedule ≤ ${limits.schedule}`,
+          `routine.cron ≤ ${limits.cron}`,
+          `routine.prompt / instructions ≤ ${limits.instructions}`,
+        ].join(", "),
+        counts: `options ≤ ${limits.options}, tasks ≤ ${limits.tasks}, apps ≤ ${limits.apps}, today ≤ ${limits.today}`,
+      })
+    : "";
   const send = json
-    ? `${t("onboarding.ask.prompt.json.send")}\n${t("onboarding.ask.prompt.json.example")}`
+    ? `${bounds}\n\n${t("onboarding.ask.prompt.json.send")}\n${t("onboarding.ask.prompt.json.example")}`
     : t(`onboarding.ask.prompt.${variant}.send`, { org });
   return [
     open,
@@ -331,12 +350,29 @@ function PromptBox({ text }: { text: string }) {
   );
 }
 
+function pasteError(t: TFunction, error: unknown, locale: string) {
+  const fallback = errorText(t, error, locale);
+  if (!(error instanceof ApiError) || !["first_agents.invalid", "invalid_request"].includes(error.code))
+    return fallback;
+  const { field, issue, max } = error.params ?? {};
+  if (typeof field !== "string") return fallback;
+  // Use one-based positions to identify entries in the pasted lists.
+  const path = field.replace(/\.(\d+)(?=\.|$)/g, (_, index) => `[${Number(index) + 1}]`);
+  let detail = fallback;
+  if (issue === "too_long" && typeof max === "number") detail = t("errors.said.tooLongMax", { max });
+  else if (issue === "too_many") detail = t("errors.said.tooMany");
+  else if (issue === "missing") detail = t("errors.said.fillIn");
+  const count = issue === "too_many" && typeof max === "number" ? ` (≤ ${max})` : "";
+  return `${path}${count} — ${detail}`;
+}
+
 /** The AI's answer pasted: its JSON read here, its shape checked by the server, then the proposal to pick from. */
 function PasteAnswer({ orgId, app, onRead }: { orgId: string; app: string; onRead: (proposal: FirstAgents) => void }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const paste = usePasteFirstAgents(orgId);
   const [text, setText] = useState("");
   const [bad, setBad] = useState(false);
+  const problem = bad ? t("onboarding.ask.notJson") : paste.isError ? pasteError(t, paste.error, i18n.language) : null;
   const read = () => {
     const body = pastedProposal(text);
     if (!body) return setBad(true);
@@ -356,20 +392,22 @@ function PasteAnswer({ orgId, app, onRead }: { orgId: string; app: string; onRea
           value={text}
           onChange={(e) => {
             setText(e.target.value);
+            if (paste.isError) paste.reset();
             setBad(false);
           }}
           placeholder={t("onboarding.ask.answerPlaceholder")}
-          aria-invalid={bad || undefined}
-          aria-describedby={bad ? "onb-ask-bad" : undefined}
+          readOnly={paste.isPending}
+          aria-invalid={problem ? true : undefined}
+          aria-describedby={problem ? "onb-ask-bad" : undefined}
           spellCheck={false}
         />
-        {bad && (
+        {problem && (
           <p id="onb-ask-bad" className="onb-ask__bad" role="alert">
-            {t("onboarding.ask.notJson")}
+            {problem}
           </p>
         )}
         <span className="row">
-          <Button variant="primary" disabled={!text.trim()} loading={paste.isPending} onClick={read}>
+          <Button variant="primary" disabled={!text.trim() || paste.isPending} loading={paste.isPending} onClick={read}>
             {t("onboarding.ask.read")}
           </Button>
         </span>

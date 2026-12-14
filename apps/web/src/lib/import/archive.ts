@@ -29,9 +29,10 @@ import { readZip, ZipError } from "@cyryx-orbit/client/lib/zip";
  */
 export const ARCHIVE_LIMITS = {
   /** The archive file. */
-  bytes: 8 * 1024 * 1024 * 1024,
-  entries: 50_000,
-  unpacked: 2 * 1024 * 1024 * 1024,
+  bytes: 64 * 1024 ** 3,
+  entries: 500_000,
+  unpacked: 64 * 1024 ** 3,
+  file: 2 * 1024 ** 3,
   /** All a tar unpacks to, system files included, and how much larger than itself past `ratioFrom` bytes. */
   raw: 8 * 1024 * 1024 * 1024,
   ratio: 200,
@@ -69,9 +70,15 @@ export async function readImportFiles(
   if (items.length === 1 && only && ARCHIVE_PATH.test(only.path)) return readArchive(only.blob, only.path);
   const { wants, peeks } = budget();
   const read: Read = { files: [], junk: [] };
+  let unpacked = 0;
   for (const { path, blob } of items) {
-    if (JUNK.test(path)) read.junk.push(path);
-    else if (wants(path, blob.size)) {
+    if (JUNK.test(path)) {
+      read.junk.push(path);
+      continue;
+    }
+    unpacked += blob.size;
+    keptWithin(read.files.length + 1, unpacked);
+    if (wants(path, blob.size)) {
       read.files.push({ name: path, text: await blob.text(), size: blob.size, read: async () => blob });
     } else {
       const peek = peeks(path, blob.size) ? peekOf(new Uint8Array(await blob.arrayBuffer())) : "";
@@ -88,6 +95,8 @@ async function readArchive(blob: Blob, path: string) {
   }
   const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
   const zip = head[0] === 0x50 && head[1] === 0x4b;
+  if (!zip && blob.size > ARCHIVE_LIMITS.raw)
+    throw new ImportError("tooLarge", { kind: "bytes", have: blob.size, max: ARCHIVE_LIMITS.raw, name: path });
   const gzip = head[0] === 0x1f && head[1] === 0x8b;
   if (/\.zip$/i.test(path) ? !zip : /\.(tar\.gz|tgz)$/i.test(path) && !gzip) throw new ImportError("corrupt");
   return unwrap(zip ? await fromZip(blob) : await fromTar(blob, gzip), false);
@@ -156,19 +165,26 @@ function unwrap({ files, junk }: Read, folder: boolean) {
 const decoder = new TextDecoder();
 
 async function fromZip(blob: Blob): Promise<Read> {
-  const entries = await readZip(blob).catch(() => {
+  const entries = await readZip(blob).catch((error) => {
+    if (error instanceof ZipError && error.code === "too_large") throw new ImportError("tooLarge");
     throw new ImportError("corrupt");
   });
   const out: Read = { files: [], junk: [] };
   const kept = entries.flatMap((entry) => {
     const path = safePath(entry.name);
-    if (!JUNK.test(path)) return [{ entry, path }];
+    if (!JUNK.test(path)) {
+      if (entry.size > ARCHIVE_LIMITS.file)
+        throw new ImportError("tooLarge", { kind: "unpacked", have: entry.size, max: ARCHIVE_LIMITS.file, name: path });
+      return [{ entry, path }];
+    }
     out.junk.push(path);
     return [];
   });
   // Declared sizes cost nothing here: an entry is read only when wanted, and never past its declared size.
   const declared = kept.reduce((sum, { entry }) => sum + entry.size, 0);
   keptWithin(kept.length, declared);
+  if (declared > ARCHIVE_LIMITS.ratioFrom && declared > blob.size * ARCHIVE_LIMITS.ratio)
+    throw new ImportError("tooLarge", { kind: "unpacked", have: declared, max: blob.size * ARCHIVE_LIMITS.ratio });
   const { wants, peeks } = budget();
   for (const { entry, path } of kept) {
     // An entry larger than its declared size is a zip bomb or a broken archive: the reader stops there.
@@ -341,6 +357,8 @@ async function fromTar(blob: Blob, gzip: boolean): Promise<Read> {
         kept++;
         keptBytes += size;
         keptWithin(kept, keptBytes);
+        if (keptBytes > 2 * 1024 ** 3)
+          throw new ImportError("tooLarge", { kind: "unpacked", have: keptBytes, max: 2 * 1024 ** 3 });
       }
       if (own && wants(path, size)) {
         const data = await bytes.take(padded);

@@ -124,6 +124,12 @@ import type { AheadOutcome, AheadRequest, ToolContext, ToolDefinition, ToolOutpu
 const { approvals, approvalRules, agents, agentConsultations, agentRuns, agentRunSteps, messages, routines } = schema;
 type AuditOutcome = schema.AuditOutcome;
 
+/** The only tool kinds an opt-in read-only check-in may invoke. */
+export const checkInAllows = (tool: ToolDefinition) => {
+  const kind = toolKind(tool).kind;
+  return kind === "read" || kind === "directory" || kind === "hand_off" || kind === "pass";
+};
+
 /** Merge, deploy and rollback need a person whatever a connector says, unless the agent never asks (ADR 0173). */
 export const ALWAYS_SENSITIVE = /(^|[^a-z])(merge|deploy|rollback|revert_deploy|promote)([^a-z]|$)/i;
 
@@ -1546,6 +1552,19 @@ export function createToolGateway(deps: {
         if (actions?.length && actions.every(opensPullRequestName)) tool = { ...tool, opensPullRequest: true };
       }
       if (tool.sensitive && tool.asksNobody?.(call.input)) tool = { ...tool, sensitive: false };
+      if (authority?.kind === "routine" && authority.brief?.checkIn) {
+        if (!checkInAllows(tool)) {
+          return finish(
+            {
+              content:
+                "This is a read-only check-in. It can inspect and report, but it cannot change or send anything.",
+              isError: true,
+              data: { code: "tool.check_in_read_only", refusal: "policy" },
+            },
+            "refused",
+          );
+        }
+      }
       const surfaceSays = await surfaceGate(ctx, tool, call.input);
       if (surfaceSays && "refuse" in surfaceSays) {
         return finish(

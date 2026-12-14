@@ -1844,7 +1844,8 @@
           "personal": "Je veux commencer à utiliser Orbit avec un agent IA qui me décharge d'un travail répétitif, au travail ou en dehors.",
           "cron": "Donne aussi le jour et l'heure de chaque routine sous forme de cron à 5 champs, dans mon fuseau horaire.",
           "send": "4. Réponds uniquement avec un JSON dans ce format, sans texte avant ni après :",
-          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"chaque lundi à 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}"
+          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"chaque lundi à 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}",
+          "limits": "Limites de caractères par champ ou élément ({{fields}}). Nombre maximal d’éléments par liste ({{counts}})."
         }
       }
     },
@@ -2198,7 +2199,8 @@
       "confirmLong": "Cliquez à nouveau sur Ouvrir quand même et confirmez avec Touch ID ou le mot de passe de votre Mac.",
       "done": "C'est fait : désormais, elle s'ouvre directement.",
       "stuckTitle": "Toujours pas de bouton, ou votre Mac dit que l'app est endommagée ?",
-      "stuckText": "Collez ceci dans Terminal et rouvrez l'app :"
+      "stuckText": "Collez ceci dans Terminal et rouvrez l'app :",
+      "dragHint": "Ouvrez Applications et double-cliquez sur Orbit."
     },
     "windows": {
       "why": "<b>L'app est en bêta.</b> La première fois, Windows vous demande donc de confirmer :",
@@ -2283,6 +2285,74 @@
       "activities": "Activités",
       "readingLists": "Lecture des listes de paquets... Fait",
       "settingUp": "Paramétrage de orbit ({{version}}) ..."
+    },
+    "kepler": {
+      "task": "Première tâche pour {{name}}",
+      "linked": "{{count}} application(s) connectée(s) sur {{total}}",
+      "ready": "L’IA est connectée. Continuez pour rencontrer votre équipe.",
+      "refresh": "Vérifier à nouveau",
+      "failed": "Je n’ai pas pu vérifier vos connexions. Réessayez ou choisissez un fournisseur ci-dessous.",
+      "preparing": "Je vérifie si l’ordinateur est disponible. Vous pouvez choisir une IA en attendant.",
+      "paired": "{{name}} autorisé",
+      "online": "{{name}} est en ligne",
+      "offline": "{{name}} est hors ligne. Ouvrez Orbit sur cet ordinateur et vérifiez sa connexion.",
+      "delayed": "Connexion toujours non confirmée. Ouvrez Orbit sur l’ordinateur autorisé et vérifiez à nouveau.",
+      "verified": "J’ai trouvé une session {{provider}} pour {{name}}. Choisissez le fournisseur pour vérifier l’accès.",
+      "detected": "Session détectée",
+      "choose": "Choisissez l’IA que vous utilisez déjà. Vous pourrez la modifier plus tard.",
+      "check": "Vérification de votre connexion Orbit…",
+      "resume": "Ouvrez Orbit sur votre ordinateur et approuvez la demande dans cette fenêtre.",
+      "linkFailed": "Je n’ai pas pu vérifier cette demande. Vérifiez votre connexion et réessayez.",
+      "checkDelivery": "Consultez la conversation avec {{name}} pour voir la mise à jour",
+      "linkDone": "Accès autorisé. Revenez dans Orbit pour continuer.",
+      "working": "{{name}} travaille",
+      "answered": "{{name}} a répondu",
+      "open": "Ouvrir le chat",
+      "waiting": "{{name}} attend votre réponse",
+      "review": "Vérifier maintenant",
+      "slow": "Je vérifie toujours la connexion à l’IA. Continuez à configurer votre fournisseur ou vérifiez à nouveau.",
+      "verifying": "Je confirme l’accès de votre équipe à l’IA…"
+    },
+    "quick": {
+      "linuxOpen": "Ouvrir avec le gestionnaire de paquets",
+      "linuxHint": "Sur les systèmes compatibles avec les fichiers .deb, sélectionnez Installer, puis ouvrez Orbit depuis le menu des applications.",
+      "linuxAlt": "Autres distributions et terminal",
+      "linuxDeb": "Installer le paquet .deb dans un terminal",
+      "go": "Ouvrir Orbit",
+      "fileLinux": "Choisissez le paquet correspondant à votre distribution.",
+      "computer": "ordinateur",
+      "mobile": "Continuez dans votre navigateur ou choisissez une application ci-dessous.",
+      "fast": "Aller à l’essentiel",
+      "tour": "Suivre la visite guidée",
+      "direct": "Connecter cet {{device}}",
+      "directHint": "Ouvrez Orbit ou installez-le ici. Vous vérifierez les accès avant la connexion.",
+      "web": "Continuer dans le navigateur",
+      "retry": "Réessayer",
+      "pick": "Choisissez votre ordinateur",
+      "title": "Orbit pour {{system}}",
+      "mac": "Une seule application pour les Mac Apple silicon et Intel.",
+      "windows": "La version {{arch}} est sélectionnée.",
+      "linux": "Installez la version {{arch}} pour votre distribution.",
+      "from": "Ouvrir le fichier dans Téléchargements",
+      "fileHint": "Vérifiez le nom du fichier avant de l’ouvrir.",
+      "fc": "Téléchargez le programme d’installation ci-dessus et ouvrez le fichier .exe.",
+      "fm": "Téléchargez le programme d’installation ci-dessus et ouvrez le fichier .dmg.",
+      "pc": "Terminer l’installation",
+      "pcHint": "Suivez le programme d’installation, puis ouvrez Orbit depuis le menu Démarrer.",
+      "signIn": "Se connecter à Orbit",
+      "signInHint": "Utilisez le compte qui a reçu votre invitation ou celui que vous utilisez déjà dans votre navigateur.",
+      "pair": "Revenir à cette fenêtre",
+      "pairHint": "Choisissez « Ouvrir Orbit » et vérifiez l’espace de travail avant d’approuver.",
+      "blocked": "Votre système a bloqué l’installation ?",
+      "blockedHint": "Arrêtez si votre système signale un risque ou si la source ne vous est pas familière. Gardez les protections activées. Continuez dans votre navigateur ou contactez l’administrateur de votre appareil.",
+      "learn": "Instructions de {{vendor}}",
+      "sent": "Téléchargement demandé. Si le fichier n’apparaît pas dans Téléchargements, réessayez.",
+      "needed": "L’application est nécessaire pour associer cet ordinateur. En attendant, vous pouvez continuer à utiliser l’espace de travail dans votre navigateur.",
+      "more": "Autres moyens de se connecter",
+      "other": "Une autre version",
+      "guide": "Bien démarrer",
+      "downloadAgain": "Télécharger à nouveau",
+      "phone": "Sur un téléphone, choisissez votre application mobile. Pour installer Orbit sur un autre appareil, sélectionnez un système ci-dessous."
     }
   },
   "appIcon": {
@@ -6638,7 +6708,8 @@
         "approval_other": "{{count}} approbations décidées",
         "goal": "Objectif à relire : {{label}}",
         "meeting": "Réunion à venir : {{label}}",
-        "quiet": "À l’arrêt : {{label}}"
+        "quiet": "À l’arrêt : {{label}}",
+        "routine": "Routine à vérifier ({{label}})"
       },
       "today": "Aujourd'hui : {{used}} sur {{cap}} passages qui réfléchissent · {{hours}}",
       "hours": {
@@ -6647,7 +6718,13 @@
         "hourly": "en semaine, de 9 h à 18 h"
       },
       "off": "Désactivé. {{name}} ne travaille que quand on le lui demande.",
-      "paused": "En pause : {{reason}}"
+      "paused": "En pause : {{reason}}",
+      "mode": "Mode de suivi",
+      "modeAbout": "Faites avancer les objectifs ou limitez le suivi à la lecture et aux alertes.",
+      "modes": {
+        "goals": "Avancer vers les objectifs",
+        "check_in": "Suivi en lecture seule"
+      }
     },
     "work": {
       "sentenceMember": "Réfléchit avec <brain/><end>.</end>",
@@ -10306,7 +10383,14 @@
     },
     "pausedRunningToast": "Routine en pause. L'exécution en cours s'est aussi arrêtée.",
     "deleteBodyRunning": "Elle ne s'exécute plus et quitte la liste, et l'exécution en cours s'arrête aussi. Les exécutions passées restent dans l'historique.",
-    "detailsHidden": "Seuls la personne qui l'a créée, le propriétaire de l'agent, les personnes qui peuvent modifier l'agent, les admins et les personnes de la conversation voient ceci."
+    "detailsHidden": "Seuls la personne qui l'a créée, le propriétaire de l'agent, les personnes qui peuvent modifier l'agent, les admins et les personnes de la conversation voient ceci.",
+    "builder": {
+      "title": "Créer un flux par chat",
+      "description": "Indiquez quand agir, quoi faire et où livrer le résultat.",
+      "agent": "Agent du flux",
+      "ask": "Décrire le flux",
+      "draft": "Aide-moi à créer une routine. Confirme avec moi le déclencheur, les étapes, la destination et les droits minimaux avant sa création."
+    }
   },
   "missions": {
     "chip": "Mission · {{done}} sur {{count}}",
@@ -13881,7 +13965,8 @@
       "modelLabel": "Modèle",
       "modelHint": "Vous pouvez le changer à tout moment. Il s'applique dès l'étape suivante.",
       "saved": "Modèle : {{model}}"
-    }
+    },
+    "effortSupport": "Les niveaux disponibles dépendent du modèle et de la connexion. XHigh et Max apparaissent lorsqu’ils sont pris en charge."
   },
   "computer": {
     "title": "PC de {{name}}",
@@ -21486,6 +21571,11 @@
       "interrupted": "Interrompu par un redémarrage du serveur. Redemandez pour continuer.",
       "step_limit": "Je n'avais plus d'étapes avant de terminer.",
       "stuck": "J'ai été bloqué et je me suis arrêté avant de terminer."
+    },
+    "nextSuggestions": {
+      "label": "Suggestions de messages",
+      "nextSteps": "Quelles sont les prochaines étapes ?",
+      "goDeeper": "Approfondis le point le plus important"
     }
   },
   "builtinTools": {
@@ -23271,7 +23361,9 @@
       "bars": "Barres",
       "line": "Courbe",
       "list": "Liste",
-      "text": "Résumé"
+      "text": "Résumé",
+      "table": "Tableau",
+      "metrics": "Indicateurs"
     },
     "schedules": {
       "half": "Toutes les 30 minutes",
@@ -23687,7 +23779,9 @@
         "bars": "Quelques valeurs côte à côte",
         "line": "Son évolution dans le temps",
         "list": "Une courte liste d'éléments",
-        "text": "Quelques phrases qui résument"
+        "text": "Quelques phrases qui résument",
+        "table": "Comparer les données par colonne",
+        "metrics": "Afficher deux à quatre indicateurs liés"
       }
     },
     "pinTop": "Épingler en haut",
@@ -23723,7 +23817,31 @@
       "promptRequired": "Dites ce que le widget doit afficher.",
       "notTested": "Testez d'abord : le widget est créé une fois le test réussi.",
       "needsAi": "{{agentName}} ne peut pas encore mettre à jour ce widget. Le widget indique pourquoi."
-    }
+    },
+    "report": "Rapport",
+    "cards": "Cartes",
+    "filterRows": "Filtrer les lignes",
+    "printReport": "Imprimer le rapport",
+    "viewData": "Voir les données",
+    "publishLink": "Publier avec un mot de passe",
+    "revokeLink": "Révoquer le lien",
+    "validUntil": "Expire le {{date}}",
+    "revokeHint": "Toute personne disposant de ce lien perdra immédiatement l’accès.",
+    "saveLink": "Enregistrez cette adresse maintenant. Envoyez le mot de passe séparément.",
+    "snapshotHint": "Vérifiez chaque section. Ce lien partage une copie figée du rapport complet avec toutes les lignes et remplace le lien précédent. Les commentaires restent privés.",
+    "password": "Mot de passe (12 caractères minimum)",
+    "days": "Durée d’accès en jours (1–30)",
+    "approveSnapshot": "J’ai vérifié les données et j’autorise l’accès externe avec ce mot de passe.",
+    "changeRequest": "Demander une mise à jour à l’agent",
+    "requestSent": "Mise à jour demandée",
+    "allSections": "Toutes les sections",
+    "openPage": "Ouvrir la page",
+    "comments": "Commentaires",
+    "removeNote": "Supprimer le commentaire",
+    "excerpt": "Citation exacte (facultatif)",
+    "writeComment": "Commentaire visible par les lecteurs du tableau de bord",
+    "addComment": "Ajouter un commentaire",
+    "retryNotes": "Réessayer de charger les commentaires"
   },
   "teamPlan": {
     "start": {
@@ -26079,5 +26197,11 @@
         "YEARFRAC": "La fraction d'année entre deux dates"
       }
     }
+  },
+  "orbiStyle": {
+    "title": "Apparence des agents",
+    "help": "Votre choix sur cet appareil. Dots est le style expressif par défaut. Spatial conserve le fini cosmique classique.",
+    "space": "Spatial",
+    "dots": "Style Dots"
   }
 }

@@ -425,6 +425,85 @@ describe("schedule tools: routines", () => {
     expect(unknown.content).toContain("Say which event");
   });
 
+  test("create_routine builds a safe email output into the workflow without pre-approving a send", async () => {
+    f = await setup();
+    const [mailbox] = await f.db
+      .insert(schema.mailAccounts)
+      .values({
+        orgId: f.org.id,
+        provider: "gmail",
+        via: "composio",
+        address: "ops@example.com",
+        label: "Ops",
+        status: "active",
+        createdByUserId: f.owner.id,
+      })
+      .returning();
+    if (!mailbox) throw new Error("no mailbox");
+    await f.db.insert(schema.agentScopes).values([
+      {
+        orgId: f.org.id,
+        agentId: f.agent.id,
+        connectionId: mailbox.id,
+        scope: "mail:draft",
+        grantedByUserId: f.owner.id,
+      },
+      {
+        orgId: f.org.id,
+        agentId: f.agent.id,
+        connectionId: mailbox.id,
+        scope: "mail:send",
+        grantedByUserId: f.owner.id,
+      },
+    ]);
+    const call = await tools(f, await runContext(f));
+
+    const drafted = await call("create_routine", {
+      schedule: "0 9 * * *",
+      prompt: "Resuma os incidentes novos.",
+      output: { type: "email", mailbox: "Ops", to: ["LEAD@example.com"], subject: "Incident brief" },
+    });
+    expect(drafted.isError).toBeFalsy();
+    expect(drafted.content).toContain("create an email draft");
+    expect(drafted.content).toContain("it will not send it");
+    const draftId = (drafted.data?.routine as { id: string } | undefined)?.id ?? "";
+    expect((await routineOf(draftId)).prompt).toContain(
+      'create an email draft from ops@example.com to lead@example.com with subject "Incident brief"',
+    );
+
+    const sending = await call("create_routine", {
+      schedule: "0 10 * * *",
+      prompt: "Resuma as mudanças de produto.",
+      output: { type: "email", mode: "send", to: ["lead@example.com"] },
+    });
+    expect(sending.isError).toBeFalsy();
+    expect(sending.content).toContain("every send asks the mailbox owner at run time");
+    const sendId = (sending.data?.routine as { id: string } | undefined)?.id ?? "";
+    expect((await routineOf(sendId)).ownActions).toEqual([]);
+    const reply = { type: "email", reply: true };
+    expect((await call("create_routine", { schedule: "0 10 * * *", prompt: "Reply", output: reply })).isError).toBe(
+      true,
+    );
+    await f.db.insert(schema.agentScopes).values({
+      orgId: f.org.id,
+      agentId: f.agent.id,
+      connectionId: mailbox.id,
+      scope: "mail:read",
+      grantedByUserId: f.owner.id,
+    });
+    const request = {
+      trigger: { type: "email", mailbox: "Ops", from: ["@customer.example"] },
+      prompt: "Prepare the requested answer.",
+    };
+    expect((await call("create_routine", { ...request, output: { ...reply, to: ["else@example.com"] } })).isError).toBe(
+      true,
+    );
+    const response = await call("create_routine", { ...request, output: reply });
+    expect(response.content).toContain("reply draft without sending");
+    const id = (response.data?.routine as { id: string } | undefined)?.id ?? "";
+    expect((await routineOf(id)).prompt).toContain("in_reply_to");
+  });
+
   test("update_routine changes report and access; delete_routine has Undo; run_routine_now queues a run", async () => {
     f = await setup();
     const ctx = await runContext(f);

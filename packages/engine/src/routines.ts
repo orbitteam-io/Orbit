@@ -57,7 +57,7 @@ import { widgetChangeOf, widgetRoutineGone, widgetRoutineHeld } from "./dashboar
 import { openDm } from "./dms";
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import { publishListChanged, publishMessageCreated, publishRoutineRuns, publishUserEvent } from "./events";
-import { type FlybyTarget, flybyLook } from "./flyby-look";
+import { type FlybyTarget, flybyLook, flybyTargetOf } from "./flyby-look";
 import { releaseRoutineEmails } from "./mail/inbound";
 import {
   checkWatchable,
@@ -2554,6 +2554,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
 
   // An agent's fly-by (ADR 0276): it thinks only when its look, with no model, saw something change, within its cap.
   let flyby = false;
+  let checkIn = false;
   if (target.type === "flyby") {
     const look = await flybyLook(db, routine, run);
     if ("skip" in look) {
@@ -2567,6 +2568,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
       .set({ event: look.event as unknown as Record<string, unknown> })
       .where(eq(routineRuns.id, run.id));
     flyby = true;
+    checkIn = flybyTargetOf(target)?.mode === "check_in";
   }
 
   // Where it reports: its channel or the conversation it was asked in, else the creator's DM with the agent.
@@ -2618,6 +2620,7 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     dueAt: run.at.toISOString(),
     ...(widget ? { widget } : {}),
     ...(flyby ? { flyby: true } : {}),
+    ...(checkIn ? { checkIn: true } : {}),
     ...(aiUserId !== undefined ? { aiUserId } : {}),
   };
   // The widget shows it is being redone (its last data stays on screen).

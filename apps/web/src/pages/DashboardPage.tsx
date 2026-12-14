@@ -28,6 +28,7 @@ import {
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { DashboardReport } from "@/components/dashboards/DashboardReport";
 import { NewWidgetDialog } from "@/components/dashboards/NewWidgetDialog";
 import { ProposalBanner } from "@/components/dashboards/ProposalBanner";
 import { OwnerLine, VisibilityChip } from "@/components/dashboards/parts";
@@ -120,6 +121,8 @@ function Board({
   const dir = useDirectory(org.id);
   const now = useNow(60_000);
   const [arranging, setArranging] = useState(false);
+  const [view, setView] = useOpenParam("view");
+  const report = view === "report";
   const [adding, setAdding] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [renaming, setRenaming] = useState(false);
@@ -155,6 +158,11 @@ function Board({
           meta={board.about || t("dashboards.subtitle")}
           actions={
             <>
+              {!empty && !arranging && (
+                <Button size="sm" onClick={() => setView(report ? null : "report")}>
+                  {t(report ? "dashboards.cards" : "dashboards.report")}
+                </Button>
+              )}
               {board.canManage && !isHome && (
                 <Button
                   size="sm"
@@ -168,7 +176,7 @@ function Board({
                 <BoardActionsPill
                   label={title}
                   arranging={arranging}
-                  onArrange={empty ? undefined : () => setArranging((a) => !a)}
+                  onArrange={empty || report ? undefined : () => setArranging((a) => !a)}
                   onAdd={() => setAdding(true)}
                 />
               )}
@@ -234,6 +242,8 @@ function Board({
         >
           {t(board.canEdit ? "dashboards.empty.text" : "dashboards.empty.viewer")}
         </EmptyState>
+      ) : report ? (
+        <DashboardReport board={board} onOpen={onWidget} />
       ) : (
         <WidgetBoard
           orgId={org.id}

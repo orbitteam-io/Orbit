@@ -99,7 +99,7 @@ const FLEET: readonly { orbi: AgentOrbi; lane: "far" | "mid" | "near"; at: numbe
   { orbi: "argo", lane: "far", at: 0 },
   { orbi: "lyra", lane: "far", at: 0.55 },
   { orbi: "nova", lane: "mid", at: 0.2 },
-  { orbi: "orb-21", lane: "mid", at: 0.7 },
+  { orbi: "orion", lane: "mid", at: 0.7 },
   { orbi: "cosmo", lane: "near", at: 0.35 },
 ];
 
@@ -124,7 +124,7 @@ export function EntryScene({ line, leaving = false }: { line?: string; leaving?:
               className={`entry__ship entry__ship--${f.lane}`}
               style={{ "--at": f.at } as CSSProperties}
             >
-              <AgentAvatar name="" appearance={{ orbi: f.orbi }} size="xl" framed={false} state="idle" />
+              <AgentAvatar name={f.orbi} appearance={{ orbi: f.orbi }} size="xl" framed={false} state="idle" />
             </span>
           ))}
         </div>

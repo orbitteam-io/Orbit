@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { inDesktopApp } from "../../lib/desktop";
+import { ComputerUse } from "./ComputerUse";
 import { Dining } from "./Dining";
 import { handoff, save } from "./desk-export";
 import { Rounds } from "./Rounds";
@@ -51,6 +53,7 @@ export function Desk(props: Props) {
   const [error, fail] = useState(false);
   const [reload, load] = useState(0);
   const [index, pick] = useState(0);
+  const [computerGoal, setComputerGoal] = useState<string>();
   const [mode, change] = useState<Mode>(props.initialMeal ? "dining" : props.initialBrief ? "round" : "work");
   const [brief, edit] = useState(props.initialMeal ?? props.initialBrief ?? "");
   const [draft, prepare] = useState<{ agentId: string; text: string }>();
@@ -163,7 +166,10 @@ export function Desk(props: Props) {
           type="button"
           className="orb-gear"
           aria-pressed={mode === "computer"}
-          onClick={() => change("computer")}
+          onClick={() => {
+            setComputerGoal(undefined);
+            change("computer");
+          }}
         >
           <svg
             width="20"
@@ -198,6 +204,7 @@ export function Desk(props: Props) {
         <Rounds {...props} primary={agent.id} agents={agents} seed={brief} onDraft={finalize} />
       ) : (
         <Conversation
+          key={agent.id}
           initialText={draft?.agentId === agent.id ? draft.text : mode === "round" ? brief : ""}
           onConsumed={() => prepare(undefined)}
           collaborate={agents && agents.length > 1 ? collaborate : undefined}
@@ -210,11 +217,14 @@ export function Desk(props: Props) {
               : undefined
           }
           {...props}
-          key={agent.id}
           index={index}
           agent={agent}
           computer={mode === "computer"}
-          onComputer={(on) => change(on ? "computer" : "work")}
+          computerGoal={computerGoal}
+          onComputer={(on, goal) => {
+            setComputerGoal(goal);
+            change(on ? "computer" : "work");
+          }}
         />
       )}
     </section>
@@ -284,6 +294,7 @@ function Conversation({
   orgId,
   locale,
   computer,
+  computerGoal,
   onComputer,
   onLens,
   demo,
@@ -295,7 +306,8 @@ function Conversation({
   agent: Agent;
   index: number;
   computer: boolean;
-  onComputer: (on: boolean) => void;
+  computerGoal?: string;
+  onComputer: (on: boolean, goal?: string) => void;
 }) {
   const pt = locale.startsWith("pt");
   const t = (en: string, br: string) => (pt ? br : en);
@@ -434,6 +446,19 @@ function Conversation({
         "Prepare a one-page launch brief with the decisions, owners and open questions from these notes.\n",
         "Prepare um briefing de uma página com decisões, responsáveis e pendências destas anotações.\n",
       );
+  if (computer && !demo)
+    return (
+      <ComputerUse
+        key={computerGoal === undefined ? "settings" : "task"}
+        initialGoal={computerGoal}
+        orgId={orgId}
+        agent={agent}
+        pt={pt}
+        text={failed ? undefined : selected?.body}
+        back={() => onComputer(false)}
+        onLens={onLens}
+      />
+    );
   if (computer)
     return (
       <ComputerPanel
@@ -507,7 +532,7 @@ function Conversation({
                   type="button"
                   onClick={() => {
                     pick(m.id);
-                    onComputer(true);
+                    onComputer(true, m.body.length <= 1600 ? m.body : "");
                   }}
                 >
                   Computer use
@@ -579,6 +604,28 @@ function Conversation({
           }}
         />
         <div className="orb-actions">
+          {!demo && inDesktopApp() && (
+            <button
+              type="button"
+              disabled={busy || failed || query.length > 1600}
+              onClick={() => onComputer(true, query)}
+            >
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+                strokeLinecap="round"
+              >
+                <rect x="2.5" y="4" width="19" height="13" rx="2.5" />
+                <path d="M12 17v3m-4 0h8" />
+              </svg>
+              {t("Use computer", "Usar computador")}
+            </button>
+          )}
           {collaborate && (
             <button type="button" disabled={!feed || failed || busy || !!retry} onClick={() => collaborate(query)}>
               {t("Assign team", "Delegar à equipe")}

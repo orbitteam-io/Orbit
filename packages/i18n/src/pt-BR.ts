@@ -1855,6 +1855,7 @@ export const ptBR = {
           personal:
             "Quero começar a usar o Orbit com um agente de IA que tire do meu dia um trabalho que se repete, no trabalho ou fora dele.",
           cron: "Dê também o dia e a hora de cada rotina como um cron de 5 campos, no meu fuso horário.",
+          limits: "Limites de caracteres por campo ou item ({{fields}}). Máximo de itens por lista ({{counts}}).",
           send: "4. Responda só com um JSON neste formato, sem texto antes ou depois:",
           example:
             '{"about":"…","options":[{"name":"…","role":"…","why":"…","tasks":["…","…","…"],"apps":["…"],"routine":{"title":"…","schedule":"toda segunda às 8:00","cron":"0 8 * * 1","prompt":"…"},"today":["…","…"],"instructions":"…"}]}',
@@ -2284,11 +2285,9 @@ export const ptBR = {
       fileHint: "Confira o nome do arquivo antes de abrir.",
       fc: "Baixe o instalador acima e abra o arquivo .exe.",
       fm: "Baixe o instalador acima e abra o arquivo .dmg.",
-      drag: "Arraste o Orbit para Aplicativos",
-      dragHint: "Abra a pasta Aplicativos e clique duas vezes no Orbit.",
       pc: "Conclua a instalação",
       pcHint: "Siga as etapas do instalador e abra o Orbit pelo menu Iniciar.",
-      signIn: "Entre com sua conta",
+      signIn: "Entre na sua conta do Orbit",
       signInHint: "Use a conta que recebeu o convite ou a que você já usa no navegador.",
       pair: "Volte a esta janela",
       pairHint: "Escolha “Abrir o Orbit” e confira o workspace antes de autorizar.",
@@ -2314,6 +2313,7 @@ export const ptBR = {
     mac: {
       why: "<b>O app está em beta.</b> Por isso, na primeira vez, o Mac pede uma confirmação:",
       drag: "Arraste o Orbit para Aplicativos.",
+      dragHint: "Abra a pasta Aplicativos e clique duas vezes no Orbit.",
       dragLong: "Abra o arquivo baixado e arraste o Orbit para Aplicativos.",
       blocked: "Abra o app e clique em Concluído.",
       blockedSub: "Não clique em Mover para o Lixo.",
@@ -2572,6 +2572,12 @@ export const ptBR = {
     briefCalm: "Tudo em ordem. Nada precisa de você agora.",
     crewMore_one: "+{{count}} outro",
     crewMore_other: "+{{count}} outros",
+  },
+  orbiStyle: {
+    title: "Aparência dos agentes",
+    help: "Sua escolha neste dispositivo. Dots é o padrão expressivo. Espacial mantém o acabamento cósmico clássico.",
+    space: "Espacial",
+    dots: "Estilo Dots",
   },
   shell: {
     listFailed: "Não carregou. Tentar de novo",
@@ -6888,6 +6894,9 @@ export const ptBR = {
       capValue: "{{count}} por dia",
       tell: "Avisa você",
       tellAbout: "Uma checagem que precisa de você sempre avisa na sua DM com {{name}}.",
+      mode: "Modo de acompanhamento",
+      modeAbout: "Escolha entre avançar nas metas ou apenas ler as mudanças e avisar quando algo exigir atenção.",
+      modes: { goals: "Avançar nas metas", check_in: "Acompanhar em modo de leitura" },
       tells: { needs: "Só quando precisa de você", acted: "Depois de cada checagem que age" },
       next: "Próxima checagem",
       pass: {
@@ -6910,6 +6919,7 @@ export const ptBR = {
         goal: "Objetivo para ler: {{label}}",
         meeting: "Reunião chegando: {{label}}",
         quiet: "Parado há dias: {{label}}",
+        routine: "Rotina precisa de atenção ({{label}})",
       },
       today: "Hoje: {{used}} de {{cap}} checagens que pensam · {{hours}}",
       hours: { daily: "dias úteis às 9h", thrice: "dias úteis às 9h, 13h e 17h", hourly: "dias úteis, das 9h às 18h" },
@@ -9968,6 +9978,14 @@ export const ptBR = {
     },
   },
   routines: {
+    builder: {
+      title: "Criar fluxo por conversa",
+      description: "Descreva quando executar, o que fazer e onde entregar o resultado.",
+      agent: "Agente do fluxo",
+      ask: "Descrever fluxo",
+      draft:
+        "Ajude-me a criar uma rotina. Confirme comigo o gatilho, as etapas, o destino do resultado e as permissões mínimas antes de criá-la.",
+    },
     filters: "Filtrar rotinas",
     agentFilter: "Agente",
     resume: "Retomar",
@@ -20920,6 +20938,11 @@ export const ptBR = {
     working: "Em segundo plano",
   },
   chat: {
+    nextSuggestions: {
+      label: "Sugestões para a próxima mensagem",
+      nextSteps: "Quais são os próximos passos?",
+      goDeeper: "Aprofunde a parte mais importante",
+    },
     request: { asksYou: "{{name}} pergunta a você" },
     /** Under a reply that came at standard speed because Fast was refused (`meta.speedFallback`, ADR 0149). */
     speedFallback: {
@@ -23587,6 +23610,8 @@ export const ptBR = {
   // Widgets (ADR 0135).
   widgets: {
     kinds: {
+      table: "Tabela",
+      metrics: "Indicadores",
       auto: "Automático",
       kpi: "Número",
       goal: "Meta",
@@ -23792,6 +23817,31 @@ export const ptBR = {
   },
   // Painéis (ADR 0135).
   dashboards: {
+    publishLink: "Publicar com senha",
+    revokeLink: "Revogar link",
+    validUntil: "Expira em {{date}}",
+    revokeHint: "Quem tem este link perderá o acesso imediatamente.",
+    saveLink: "Guarde este endereço agora. Envie a senha separadamente.",
+    snapshotHint:
+      "Revise todas as seções. O link compartilha esta cópia estática do relatório inteiro, com todas as linhas, e substitui o link anterior. Os comentários ficam privados.",
+    password: "Senha (mínimo de 12 caracteres)",
+    days: "Dias de acesso (1–30)",
+    approveSnapshot: "Revisei os dados e autorizo o acesso externo com esta senha.",
+    changeRequest: "Pedir atualização ao agente",
+    requestSent: "Atualização solicitada",
+    allSections: "Todas as seções",
+    openPage: "Abrir página",
+    comments: "Comentários",
+    removeNote: "Remover comentário",
+    excerpt: "Trecho exato (opcional)",
+    writeComment: "Comentário visível para quem vê o painel",
+    addComment: "Comentar",
+    retryNotes: "Tentar carregar comentários novamente",
+    report: "Relatório",
+    cards: "Cartões",
+    filterRows: "Filtrar linhas",
+    printReport: "Imprimir relatório",
+    viewData: "Ver dados",
     title: "Painéis",
     subtitle: "Números e gráficos que os agentes mantêm em dia.",
     new: "Novo painel",
@@ -23977,6 +24027,8 @@ export const ptBR = {
       pinAsIs: "Fica como está, sem rotina",
       pinRedoes: "{{name}} refaz {{schedule}} com uma rotina",
       formatHints: {
+        table: "Compare registros por coluna",
+        metrics: "Veja de dois a quatro indicadores relacionados",
         auto: "{{name}} escolhe o que mostra melhor",
         kpi: "Um número grande e como ele mudou",
         goal: "O progresso até uma meta",

@@ -1898,6 +1898,7 @@ export const en = {
           personal:
             "I want to start using Orbit with an AI agent that takes a repetitive piece of work off my day, at work or outside it.",
           cron: "Also give each routine's day and time as a 5-field cron, in my time zone.",
+          limits: "Character limits per field or list item ({{fields}}). Maximum list sizes ({{counts}}).",
           send: "4. Answer only with a JSON in this format, with no text before or after it:",
           example:
             '{"about":"…","options":[{"name":"…","role":"…","why":"…","tasks":["…","…","…"],"apps":["…"],"routine":{"title":"…","schedule":"every Monday at 8:00","cron":"0 8 * * 1","prompt":"…"},"today":["…","…"],"instructions":"…"}]}',
@@ -2341,8 +2342,6 @@ export const en = {
       fileHint: "Check the file name before opening it.",
       fc: "Download the installer above and open the .exe file.",
       fm: "Download the installer above and open the .dmg file.",
-      drag: "Drag Orbit to Applications",
-      dragHint: "Open Applications and double-click Orbit.",
       pc: "Finish installing",
       pcHint: "Follow the installer and open Orbit from Start.",
       signIn: "Sign in to Orbit",
@@ -2371,6 +2370,7 @@ export const en = {
     mac: {
       why: "<b>The app is in beta.</b> So the first time, your Mac asks you to confirm:",
       drag: "Drag Orbit to Applications.",
+      dragHint: "Open Applications and double-click Orbit.",
       dragLong: "Open the downloaded file and drag Orbit to Applications.",
       blocked: "Open the app and click Done.",
       blockedSub: "Don't click Move to Trash.",
@@ -2646,6 +2646,12 @@ export const en = {
     briefCalm: "All clear. Nothing needs you right now.",
     crewMore_one: "+{{count}} more",
     crewMore_other: "+{{count}} more",
+  },
+  orbiStyle: {
+    title: "Agent appearance",
+    help: "Your choice on this device. Dots is the expressive default. Space keeps the classic cosmic finish.",
+    space: "Space",
+    dots: "Dots",
   },
   shell: {
     /** A sidebar list (channels, direct messages) that didn't load: the row loads it again. */
@@ -7045,6 +7051,9 @@ export const en = {
       capValue: "{{count}} a day",
       tell: "Tells you",
       tellAbout: "A check-in that needs you always says so in your DM with {{name}}.",
+      mode: "Check-in mode",
+      modeAbout: "Choose whether to pursue goals or only read changes and flag issues.",
+      modes: { goals: "Work toward goals", check_in: "Read-only check-in" },
       tells: { needs: "Only when it needs you", acted: "After each check-in that acts" },
       next: "Next check-in",
       pass: {
@@ -7067,6 +7076,7 @@ export const en = {
         goal: "Goal to read: {{label}}",
         meeting: "Meeting coming up: {{label}}",
         quiet: "Gone quiet: {{label}}",
+        routine: "Routine needs attention ({{label}})",
       },
       today: "Today: {{used}} of {{cap}} thinking check-ins · {{hours}}",
       hours: { daily: "weekdays at 9 AM", thrice: "weekdays at 9 AM, 1 PM and 5 PM", hourly: "weekdays, 9 AM to 6 PM" },
@@ -10040,6 +10050,14 @@ export const en = {
     },
   },
   routines: {
+    builder: {
+      title: "Build a workflow by chat",
+      description: "Describe when it should run, what to do and where to deliver the result.",
+      agent: "Workflow agent",
+      ask: "Describe workflow",
+      draft:
+        "Help me create a routine. Confirm the trigger, steps, output and minimum permissions with me before creating it.",
+    },
     filters: "Filter routines",
     agentFilter: "Agent",
     resume: "Resume",
@@ -21167,6 +21185,11 @@ export const en = {
     working: "In the background",
   },
   chat: {
+    nextSuggestions: {
+      label: "Suggested next messages",
+      nextSteps: "What are the next steps?",
+      goDeeper: "Go deeper on the most important part",
+    },
     /** A card's kind when another agent than the conversation's own asks (work handed to it). */
     request: { asksYou: "{{name}} asks you" },
     speedFallback: {
@@ -23787,6 +23810,8 @@ export const en = {
   // Widgets (ADR 0135): what every surface shows of one. The web and the phone add their own keys here, above the end.
   widgets: {
     kinds: {
+      table: "Table",
+      metrics: "Metrics",
       auto: "Auto",
       kpi: "Number",
       goal: "Goal",
@@ -24011,6 +24036,31 @@ export const en = {
   },
   // Dashboards (ADR 0135): the boards' page, a board, its dialogs. The web and the phone add their own keys here.
   dashboards: {
+    publishLink: "Publish with password",
+    revokeLink: "Revoke link",
+    validUntil: "Expires {{date}}",
+    revokeHint: "Everyone with this link will lose access immediately.",
+    saveLink: "Save this address now. Send the password separately.",
+    snapshotHint:
+      "Review every section. The link shares this static copy of the whole report, including all rows, and replaces the previous link. Comments stay private.",
+    password: "Password (at least 12 characters)",
+    days: "Days of access (1–30)",
+    approveSnapshot: "I reviewed the data and authorize external access with this password.",
+    changeRequest: "Ask the agent to update",
+    requestSent: "Update requested",
+    allSections: "All sections",
+    openPage: "Open page",
+    comments: "Comments",
+    removeNote: "Remove comment",
+    excerpt: "Exact quote (optional)",
+    writeComment: "Comment visible to the dashboard audience",
+    addComment: "Add comment",
+    retryNotes: "Retry loading comments",
+    report: "Report",
+    cards: "Cards",
+    filterRows: "Filter rows",
+    printReport: "Print report",
+    viewData: "View data",
     title: "Dashboards",
     subtitle: "Numbers and charts the agents keep up to date.",
     new: "New dashboard",
@@ -24205,6 +24255,8 @@ export const en = {
       pinRedoes: "{{name}} redoes it {{schedule}} with a routine",
       /** Under each format in the "Format" dropdown. */
       formatHints: {
+        table: "Compare records by column",
+        metrics: "Show two to four related numbers",
         auto: "{{name}} picks the one that shows it best",
         kpi: "One big number and how it moved",
         goal: "Progress toward a target",
@@ -24868,7 +24920,7 @@ export const en = {
       },
       computer: {
         title: "Where your agents work",
-        text: "Agents can run code and use apps on a connected computer. Local tasks need that computer awake and online.",
+        text: "Agents can run code and use apps on a computer you connect. Keep it awake and online for local tasks.",
         /**
          * The picture: the agent's tasks on its screen, its cursor finding the late one. Sample words. The screen's
          * title is the agent's role; `tab` when it has none.

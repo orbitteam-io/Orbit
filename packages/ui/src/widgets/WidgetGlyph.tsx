@@ -3,6 +3,8 @@ import type { WidgetKind } from "./spec";
 
 /** Each format's small drawing (28×24), in `currentColor`. */
 const GLYPHS: Record<WidgetKind | "auto", ReactNode> = {
+  table: <path d="M3 4h22v16H3zM3 9h22M3 14h22M12 9v11" fill="none" stroke="currentColor" strokeWidth="1.6" />,
+  metrics: <path d="M3 5h9M16 5h9M3 16h9M16 16h9M3 19h6M16 19h6" stroke="currentColor" strokeWidth="2" />,
   auto: (
     <path
       d="M14 3v4M14 17v4M5 12h4M19 12h4M8 6l2 2M18 16l2 2M8 18l2-2M18 8l2-2"

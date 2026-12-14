@@ -1774,7 +1774,8 @@
           "personal": "Ik wil beginnen met Orbit, met een AI-agent die me terugkerend werk uit handen neemt, op het werk of daarbuiten.",
           "cron": "Geef ook de dag en tijd van elke routine als cron met 5 velden, in mijn tijdzone.",
           "send": "4. Antwoord alleen met een JSON in dit formaat, zonder tekst ervoor of erna:",
-          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"elke maandag om 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}"
+          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"elke maandag om 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}",
+          "limits": "Tekenlimieten per veld of item ({{fields}}). Maximaal aantal items per lijst ({{counts}})."
         }
       }
     },
@@ -2103,6 +2104,74 @@
     "restoreOrder": "Standaardvolgorde herstellen"
   },
   "install": {
+    "kepler": {
+      "task": "Eerste taak voor {{name}}",
+      "linked": "{{count}} van {{total}} apps verbonden",
+      "ready": "AI is verbonden. Ga verder om je team te ontmoeten.",
+      "refresh": "Opnieuw controleren",
+      "failed": "Ik kon je verbindingen niet controleren. Probeer het opnieuw of kies hieronder een provider.",
+      "preparing": "Ik controleer of de computer beschikbaar is. Ondertussen kun je een AI kiezen.",
+      "paired": "{{name}} geautoriseerd",
+      "online": "{{name}} is verbonden",
+      "offline": "{{name}} is offline. Open Orbit op die computer en controleer de verbinding.",
+      "delayed": "Verbinding nog niet bevestigd. Open Orbit op de geautoriseerde computer en controleer opnieuw.",
+      "verified": "Ik heb een {{provider}}-sessie voor {{name}} gevonden. Kies de provider om de toegang te controleren.",
+      "detected": "Sessie gedetecteerd",
+      "choose": "Kies de AI die je al gebruikt. Je kunt dit later wijzigen.",
+      "check": "Je Orbit-verbinding controleren…",
+      "resume": "Open Orbit op je computer en keur het verzoek in dit venster goed.",
+      "linkFailed": "Ik kon dit verzoek niet controleren. Controleer je verbinding en probeer het opnieuw.",
+      "checkDelivery": "Controleer het gesprek met {{name}} op een update",
+      "linkDone": "Toegang geautoriseerd. Ga terug naar Orbit om verder te gaan.",
+      "working": "{{name}} is aan het werk",
+      "answered": "{{name}} heeft geantwoord",
+      "open": "Chat openen",
+      "waiting": "{{name}} heeft je antwoord nodig",
+      "review": "Nu controleren",
+      "slow": "Ik controleer de AI-verbinding nog steeds. Ga verder met het instellen van je provider of controleer opnieuw.",
+      "verifying": "Ik bevestig de AI-toegang van je team…"
+    },
+    "quick": {
+      "linuxOpen": "Openen met het pakketinstallatieprogramma",
+      "linuxHint": "Selecteer Installeren op systemen die .deb-bestanden ondersteunen en open Orbit vanuit het toepassingenmenu.",
+      "linuxAlt": "Andere distributies en terminal",
+      "linuxDeb": "Installeer het .deb-pakket in een terminal",
+      "go": "Orbit openen",
+      "fileLinux": "Kies het pakket voor je distributie.",
+      "computer": "pc",
+      "mobile": "Ga verder in je browser of kies hieronder een app.",
+      "fast": "Naar de basis",
+      "tour": "De rondleiding volgen",
+      "direct": "Deze {{device}} verbinden",
+      "directHint": "Open Orbit of installeer het hier. Je controleert de toegang vóór het verbinden.",
+      "web": "Doorgaan in browser",
+      "retry": "Opnieuw proberen",
+      "pick": "Kies je computer",
+      "title": "Orbit voor {{system}}",
+      "mac": "Eén app voor Apple Silicon- en Intel-Macs.",
+      "windows": "De {{arch}}-versie is geselecteerd.",
+      "linux": "Installeer de {{arch}}-versie voor je distributie.",
+      "from": "Open het bestand in Downloads",
+      "fileHint": "Controleer de bestandsnaam voordat je het opent.",
+      "fc": "Download het installatieprogramma hierboven en open het .exe-bestand.",
+      "fm": "Download het installatieprogramma hierboven en open het .dmg-bestand.",
+      "pc": "Installatie voltooien",
+      "pcHint": "Volg het installatieprogramma en open Orbit via Start.",
+      "signIn": "Inloggen bij Orbit",
+      "signInHint": "Gebruik het account dat je uitnodiging ontving of dat je al in je browser gebruikt.",
+      "pair": "Ga terug naar dit venster",
+      "pairHint": "Kies ‘Orbit openen’ en controleer de werkruimte voordat je goedkeurt.",
+      "blocked": "Heeft je systeem de installatie geblokkeerd?",
+      "blockedHint": "Stop als je systeem een risico meldt of de bron onbekend is. Laat beveiligingen ingeschakeld. Ga verder in je browser of neem contact op met je apparaatbeheerder.",
+      "learn": "Hulp van {{vendor}}",
+      "sent": "Download aangevraagd. Ontbreekt het bestand in Downloads, probeer het dan opnieuw.",
+      "needed": "De app is nodig om deze computer te koppelen. Ondertussen kun je de werkruimte in de browser blijven gebruiken.",
+      "more": "Andere manieren om te verbinden",
+      "other": "Een andere versie",
+      "guide": "Aan de slag",
+      "downloadAgain": "Opnieuw downloaden",
+      "phone": "Kies op een telefoon je mobiele app. Kies hieronder een systeem om op een ander apparaat te installeren."
+    },
     "frames": "Zo installeer je het op {{system}}",
     "step": "Stap {{n}}",
     "previous": "Vorige stap",
@@ -2124,7 +2193,8 @@
       "confirmLong": "Klik nog een keer op Open toch en bevestig met Touch ID of het wachtwoord van je Mac.",
       "done": "Klaar: vanaf nu opent hij meteen.",
       "stuckTitle": "Nog steeds geen knop, of zegt je Mac dat de app beschadigd is?",
-      "stuckText": "Plak dit in Terminal en open de app opnieuw:"
+      "stuckText": "Plak dit in Terminal en open de app opnieuw:",
+      "dragHint": "Open Apps en dubbelklik op Orbit."
     },
     "windows": {
       "why": "<b>De app is in beta.</b> Daarom vraagt Windows de eerste keer om een bevestiging:",
@@ -6392,6 +6462,12 @@
       "capValue": "{{count}} per dag",
       "tell": "Laat het je weten",
       "tellAbout": "Een check-in die je nodig heeft, zegt het altijd in je DM met {{name}}.",
+      "mode": "Controlemodus",
+      "modeAbout": "Werk aan doelen of lees alleen wijzigingen en meld problemen.",
+      "modes": {
+        "goals": "Aan doelen werken",
+        "check_in": "Alleen lezen en melden"
+      },
       "tells": {
         "needs": "Alleen als het je nodig heeft",
         "acted": "Na elke check-in die iets doet"
@@ -6416,7 +6492,8 @@
         "approval_other": "{{count}} goedkeuringen beslist",
         "goal": "Doel opnieuw meten: {{label}}",
         "meeting": "Vergadering komt eraan: {{label}}",
-        "quiet": "Staat stil: {{label}}"
+        "quiet": "Staat stil: {{label}}",
+        "routine": "Routine vereist aandacht ({{label}})"
       },
       "today": "Vandaag: {{used}} van {{cap}} denkende check-ins · {{hours}}",
       "hours": {
@@ -9330,6 +9407,13 @@
     }
   },
   "routines": {
+    "builder": {
+      "title": "Workflow via chat maken",
+      "description": "Beschrijf wanneer de taak start, wat er gebeurt en waar het resultaat naartoe gaat.",
+      "agent": "Workflowagent",
+      "ask": "Workflow beschrijven",
+      "draft": "Help me een routine te maken. Bevestig eerst met mij de aanleiding, stappen, uitvoer en minimale rechten."
+    },
     "filters": "Routines filteren",
     "agentFilter": "Agent",
     "resume": "Hervatten",
@@ -13395,6 +13479,7 @@
       "windows_sandbox": "Windows op {{computer}} kan de opdrachten van {{program}} niet isoleren. Kies in plaats daarvan Claude of een API-sleutel, of werk die computer bij naar Windows 11 24H2 of nieuwer, met de nieuwste updates.",
       "no_computerCloud": "Klaar zodra {{computer}} klaar is."
     },
+    "effortSupport": "Beschikbare niveaus hangen af van het model en de verbinding. XHigh en Max verschijnen wanneer ze worden ondersteund.",
     "sandboxPartial": "Op deze Windows schrijven de opdrachten van Codex alleen in de mappen van de agents, maar internet is maar deels voor ze geblokkeerd. Windows 11 24H2 of nieuwer, met de nieuwste updates, blokkeert het helemaal.",
     "notAvailableNow": "Gekozen, maar nu niet beschikbaar.",
     "offline": "{{computer}} is nu offline.",
@@ -20205,6 +20290,11 @@
     "working": "Op de achtergrond"
   },
   "chat": {
+    "nextSuggestions": {
+      "label": "Voorgestelde berichten",
+      "nextSteps": "Wat zijn de volgende stappen?",
+      "goDeeper": "Ga dieper in op het belangrijkste punt"
+    },
     "request": {
       "asksYou": "{{name}} vraagt je"
     },
@@ -22643,6 +22733,8 @@
   },
   "widgets": {
     "kinds": {
+      "table": "Tabel",
+      "metrics": "Meetwaarden",
       "auto": "Automatisch",
       "kpi": "Getal",
       "goal": "Doel",
@@ -22871,6 +22963,30 @@
     "more": "+{{count}}"
   },
   "dashboards": {
+    "publishLink": "Publiceren met wachtwoord",
+    "revokeLink": "Link intrekken",
+    "validUntil": "Verloopt op {{date}}",
+    "revokeHint": "Iedereen met deze link verliest direct de toegang.",
+    "saveLink": "Bewaar dit adres nu. Stuur het wachtwoord apart.",
+    "snapshotHint": "Controleer alle secties. De link deelt een vaste kopie van het hele rapport met alle rijen en vervangt de vorige link. Reacties blijven privé.",
+    "password": "Wachtwoord (minstens 12 tekens)",
+    "days": "Aantal dagen toegang (1–30)",
+    "approveSnapshot": "Ik heb de gegevens gecontroleerd en sta externe toegang met dit wachtwoord toe.",
+    "changeRequest": "Agent om een update vragen",
+    "requestSent": "Update aangevraagd",
+    "allSections": "Alle secties",
+    "openPage": "Pagina openen",
+    "comments": "Reacties",
+    "removeNote": "Reactie verwijderen",
+    "excerpt": "Exact citaat (optioneel)",
+    "writeComment": "Reactie zichtbaar voor iedereen die het dashboard kan zien",
+    "addComment": "Reactie toevoegen",
+    "retryNotes": "Reacties opnieuw laden",
+    "report": "Rapport",
+    "cards": "Kaarten",
+    "filterRows": "Rijen filteren",
+    "printReport": "Rapport afdrukken",
+    "viewData": "Gegevens bekijken",
     "title": "Dashboards",
     "subtitle": "Getallen en grafieken die de agents actueel houden.",
     "new": "Nieuw dashboard",
@@ -23054,6 +23170,8 @@
       "pinAsIs": "Blijft zoals hij is, zonder routine",
       "pinRedoes": "{{name}} maakt hem {{schedule}} opnieuw met een routine",
       "formatHints": {
+        "table": "Vergelijk gegevens per kolom",
+        "metrics": "Toon twee tot vier gerelateerde meetwaarden",
         "auto": "{{name}} kiest de vorm die het het best laat zien",
         "kpi": "Eén groot getal en hoe het veranderde",
         "goal": "De voortgang naar een doel",
@@ -25427,5 +25545,11 @@
         "YEARFRAC": "Het deel van een jaar tussen twee datums"
       }
     }
+  },
+  "orbiStyle": {
+    "title": "Uiterlijk van agents",
+    "help": "Jouw keuze op dit apparaat. Dots is de expressieve standaard. Ruimte behoudt de klassieke kosmische uitstraling.",
+    "space": "Ruimte",
+    "dots": "Dots-stijl"
   }
 }

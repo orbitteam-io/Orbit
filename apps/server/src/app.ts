@@ -94,6 +94,7 @@ import { pushRoutes } from "./routes/app/push";
 import { questionRoutes } from "./routes/app/questions";
 import { readAloudRoutes } from "./routes/app/read-aloud";
 import { referralRoutes } from "./routes/app/referrals";
+import { dashboardReportRoutes, registerPublicReports } from "./routes/app/reports";
 import { roleRoutes } from "./routes/app/roles";
 import { routineRoutes } from "./routes/app/routines";
 import { sandboxRoutes } from "./routes/app/sandboxes";
@@ -323,6 +324,8 @@ export function createApp(options: AppOptions) {
     // The first agents a person's own AI proposes on the onboarding (ADR 0264).
     api.route("/app", firstAgentRoutes(deps));
     api.route("/app", dashboardRoutes(deps));
+    api.route("/app", dashboardReportRoutes(deps));
+    registerPublicReports(api, deps);
     api.route("/app", telemetryRoutes(deps));
     api.route("/app", foundingOrbisRoutes(deps));
     api.route("/app", problemReportRoutes(deps));

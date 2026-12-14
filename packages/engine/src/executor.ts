@@ -37,6 +37,7 @@ import {
   ProviderError,
   type StopReason,
   type SystemBlock,
+  supportsDirectAudio,
   type ToolImage,
   textOf,
 } from "@cyryx-orbit/providers";
@@ -292,6 +293,7 @@ import { TASK_OFFLINE_GRACE_MS } from "./machine-tasks";
 import { getMachine } from "./machines";
 import { ownTypedSql } from "./message-origin";
 import { PLACE_KEPT_MS } from "./message-place";
+import { voiceOf } from "./message-preview";
 import {
   getMessage,
   insertMessage,
@@ -498,6 +500,7 @@ import {
   wakeNextInLine,
   wakePlanWaits,
 } from "./usage-pause";
+import { type VoiceDeps, voiceClipForModel } from "./voice";
 import { recordWikiReads, retrieveWikiForRun } from "./wiki";
 import { RESTRICTED_HERE, sendHeldToDm } from "./wiki-dm";
 import { withWikiLinks } from "./wiki-links";
@@ -566,6 +569,10 @@ export interface EngineDeps {
   blockSpec?: BlockSpecReader;
   gateway: ModelGateway;
   pubsub: PubSub;
+  /** Stored voice notes that an explicitly audio-capable model may hear directly (ADR 0100). */
+  voice?: Pick<VoiceDeps, "db" | "blobs" | "retentionDays">;
+  /** Exact model ids the operator opted in for direct voice audio; absent/empty means transcript only. */
+  directAudioModels?: ReadonlySet<string>;
   /** The server's log, for failures nobody else hears (live steering's). */
   log?: { warn(message: string, data?: Record<string, unknown>): void };
   /** The output cap of an agent's model call (`AGENT_MAX_OUTPUT_TOKENS`); absent: the model's own (`agentOutputTokens`). */
@@ -3652,6 +3659,21 @@ async function executeRunInner(
   }
   // The context budget reads the model's window: an OpenRouter model's comes with its list.
   const thinkerModel = await modelInfoFor(db, thinker.model, run.orgId);
+  const triggerVoice = voiceOf(trigger?.meta);
+  const directVoiceCandidate =
+    brainPlan.kind === "model" &&
+    deps.directAudioModels?.has(thinker.model) === true &&
+    deps.voice &&
+    triggerVoice &&
+    trigger?.authorUserId
+      ? await voiceClipForModel(deps.voice, trigger.authorUserId, run.orgId, triggerVoice.clipId, trigger.id).catch(
+          () => null,
+        )
+      : null;
+  const directVoice =
+    directVoiceCandidate && supportsDirectAudio(thinker.model, directVoiceCandidate.mediaType)
+      ? directVoiceCandidate
+      : null;
   // One provider for a confidential thread's words (ADR 0190). A run that may hold them in its transcript goes on
   // with what it thought with before or not at all, and one whose context was read whole (`unseal`) thinks through
   // the Model Gateway or not at all: any other brain or provider would be handed the words. So would a run that
@@ -3790,7 +3812,7 @@ async function executeRunInner(
     }
     return true;
   };
-  let brain = createBrain(deps, thinker, run, plan.kind, turnToken, () => transcript as Transcript);
+  let brain = createBrain(deps, thinker, run, plan.kind, turnToken, () => transcript as Transcript, directVoice);
   /**
    * What the key stands in for since this claim's stand-in for the right hand, until it answers a turn: the plan and
    * the tools it listed, taken back if the key is refused first (`backToOwnBrain`).
@@ -4391,7 +4413,7 @@ async function executeRunInner(
         ...(plan.missionId ? { missionId: plan.missionId } : {}),
         ...(autoEffort ? { effort: autoEffort } : {}),
       };
-      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+      brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript, directVoice);
       onDemandForOtherBrain(t);
       await saveTranscript(db, t);
       await recordRunBrain(db, run.id, "model");
@@ -6344,7 +6366,7 @@ async function executeRunInner(
               (await modelInfoFor(db, thinker.model, run.orgId).catch(() => undefined))?.label ?? thinker.model;
             thinker = backup.thinker;
             plan = { kind: "model" };
-            brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript);
+            brain = createBrain(deps, thinker, run, "model", turnToken, () => transcript as Transcript, directVoice);
             transcript.backupAi = { via: backup.via, code: "provider_outage" };
             delete transcript.failedTries;
             const noteId = transcript.outage?.noteId;
@@ -7364,6 +7386,7 @@ function createBrain(
   kind: BrainKind,
   token: { current: string },
   transcript: () => Transcript,
+  audio?: { mediaType: string; data: string; durationMs: number } | null,
 ): Brain {
   const factory = deps.brains?.[kind];
   if (factory) return factory(agent, run, { mcpToken: () => token.current });
@@ -7384,6 +7407,8 @@ function createBrain(
       const t = transcript();
       return { system: t.system, messages: t.messages, notesAt: t.notesAt };
     },
+    // A fallback model must itself be allowed to hear the recording.
+    audio: deps.directAudioModels?.has(agent.model) ? audio : null,
     // Where it answers, as a computer brain's session counts it: its thread, or the channel it answers in.
     session: brainSessionId(agent.id, replyThreadOf(run) ?? run.channelId, "model"),
   });

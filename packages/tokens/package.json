@@ -14,6 +14,7 @@
     "./channel-refs": "./src/channel-refs.ts",
     "./crew": "./src/crew.ts",
     "./data": "./src/data.ts",
+    "./first-agents": "./src/first-agents.ts",
     "./look": "./src/look.ts",
     "./message-links": "./src/message-links.ts",
     "./names": "./src/names.ts",

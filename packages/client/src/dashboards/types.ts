@@ -5,7 +5,7 @@
  * straight to the renderers, so the two stay the same shape.
  */
 
-export type WidgetKind = "kpi" | "goal" | "bars" | "line" | "list" | "text";
+export type WidgetKind = "kpi" | "goal" | "bars" | "line" | "list" | "text" | "table" | "metrics";
 /** What a person asks for: a kind, or `auto` (the agent picks). */
 export type WidgetFormat = "auto" | WidgetKind;
 /** Every 30 min (the floor), every hour, every day at 08:00, every Monday at 08:00, or only when asked. */
@@ -29,6 +29,7 @@ export interface KpiWidgetSpec {
 }
 export interface GoalWidgetSpec {
   kind: "goal";
+  shape?: "bar" | "ring";
   pct: number;
   line: string;
   note?: string;
@@ -55,8 +56,23 @@ export interface ListWidgetSpec {
 export interface TextWidgetSpec {
   kind: "text";
   items: string[];
+  page?: { format: "html" | "markdown"; body: string; choices?: string[] };
 }
+export interface MetricsWidgetSpec {
+  kind: "metrics";
+  metrics: { label: string; value: number; prefix?: string; suffix?: string }[];
+  note?: string;
+}
+export interface TableWidgetSpec {
+  kind: "table";
+  columns: string[];
+  rows: (string | number | null)[][];
+  note?: string;
+}
+
 export type WidgetSpec =
+  | TableWidgetSpec
+  | MetricsWidgetSpec
   | KpiWidgetSpec
   | GoalWidgetSpec
   | BarsWidgetSpec

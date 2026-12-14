@@ -2,6 +2,7 @@ import {
   type AgentFlyby,
   type AgentGoal,
   type FlybyCadence,
+  type FlybyMode,
   type FlybyPass,
   type FlybyTell,
   useDeleteGoal,
@@ -336,6 +337,26 @@ function FlybyCard({ flyby }: { flyby: AgentFlyby }) {
         </p>
       )}
       <div className={`msn-flyby${flyby.on ? "" : " is-off"}`}>
+        <SettingRow
+          title={t("agentPage.missions.mode")}
+          htmlFor="msn-mode"
+          hint={{
+            name: t("common.about", { label: t("agentPage.missions.mode") }),
+            text: t("agentPage.missions.modeAbout", { name }),
+          }}
+        >
+          <Select
+            id="msn-mode"
+            size="sm"
+            value={flyby.mode}
+            disabled={!edit}
+            onValueChange={(v) => change({ mode: v as FlybyMode })}
+            options={(["goals", "check_in"] as const).map((v) => ({
+              value: v,
+              label: t(`agentPage.missions.modes.${v}`),
+            }))}
+          />
+        </SettingRow>
         <SettingRow title={t("agentPage.missions.howOften")} htmlFor="msn-often">
           <Select
             id="msn-often"
@@ -365,26 +386,28 @@ function FlybyCard({ flyby }: { flyby: AgentFlyby }) {
               .map((n) => ({ value: String(n), label: t("agentPage.missions.capValue", { count: n }) }))}
           />
         </SettingRow>
-        <SettingRow
-          title={t("agentPage.missions.tell")}
-          htmlFor="msn-tell"
-          hint={{
-            name: t("common.about", { label: t("agentPage.missions.tell") }),
-            text: t("agentPage.missions.tellAbout", { name }),
-          }}
-        >
-          <Select
-            id="msn-tell"
-            size="sm"
-            value={flyby.tell}
-            disabled={!edit}
-            onValueChange={(v) => change({ tell: v as FlybyTell })}
-            options={(["needs", "acted"] as const).map((v) => ({
-              value: v,
-              label: t(`agentPage.missions.tells.${v}`),
-            }))}
-          />
-        </SettingRow>
+        {flyby.mode === "goals" && (
+          <SettingRow
+            title={t("agentPage.missions.tell")}
+            htmlFor="msn-tell"
+            hint={{
+              name: t("common.about", { label: t("agentPage.missions.tell") }),
+              text: t("agentPage.missions.tellAbout", { name }),
+            }}
+          >
+            <Select
+              id="msn-tell"
+              size="sm"
+              value={flyby.tell}
+              disabled={!edit}
+              onValueChange={(v) => change({ tell: v as FlybyTell })}
+              options={(["needs", "acted"] as const).map((v) => ({
+                value: v,
+                label: t(`agentPage.missions.tells.${v}`),
+              }))}
+            />
+          </SettingRow>
+        )}
         {(next || flyby.passes.length > 0) && (
           <ol className="msn-passes">
             {next && (

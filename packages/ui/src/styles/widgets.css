@@ -645,6 +645,82 @@ html:not([data-pointer]) .wg__resolve:focus-visible {
 .wk-text li::marker {
   color: var(--wg-s);
 }
+.wk-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.wk-metrics dt,
+.wk-table th,
+.wk-table__meta {
+  color: var(--ink2);
+  font-size: 12px;
+  font-weight: 500;
+}
+.wk-metrics dd {
+  margin: 3px 0 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.wg[data-w="1"] .wk-metrics dd {
+  font-size: 16px;
+}
+.wk-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: start;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.wk-table :is(th, td) {
+  padding: 5px 0;
+  padding-inline-end: 6px;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.wk-table__meta {
+  display: flex;
+  gap: 6px;
+  margin-top: 8px;
+}
+.wk-table__meta > :last-child {
+  margin-inline-start: auto;
+  white-space: nowrap;
+}
+.wk-ring {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.wk-ring__dial {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+}
+.wk-ring__dial strong {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  background: var(--raised);
+  border-radius: 50%;
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.wk-ring .wk-sub {
+  flex: 1 1 94px;
+}
 .wk-goal__track {
   height: 14px;
   margin: 12px 0 8px;

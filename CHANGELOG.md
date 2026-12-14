@@ -9,6 +9,7 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ### Added
 
+- The private desktop pilot can review and apply an Orbi’s proposed mouse and keyboard actions in a selected area, with per-task or remembered permission and a stop shortcut (ADR 0316).
 - Each of a person's WhatsApp agents can answer as one of their Orbit agents, up to five chats, with one PIN
   across them (ADR 0281 addendum).
 - Every agent's face is one of seven painted Orbis, chosen by its color, with thirteen expressions

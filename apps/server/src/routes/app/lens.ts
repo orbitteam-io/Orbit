@@ -42,6 +42,17 @@ const Input = z.strictObject({
     .max(6),
 });
 
+const ComputerStep = z.strictObject({
+  mode: z.literal("computer"),
+  target: z.string().regex(/^[a-f0-9]{64}$/),
+  question: z.string().trim().min(1).max(1600),
+  data: z.string().min(1).max(4_000_000),
+  advancedClicks: z.literal(true).optional(),
+  previous: z
+    .array(z.enum(["click", "double_click", "right_click", "move", "type", "scroll", "drag", "key", "wait"]))
+    .max(11),
+});
+
 export function lensRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
   const hub = deps.extras?.sandbox?.machines?.hub;
@@ -68,9 +79,12 @@ export function lensRoutes(deps: AppDeps) {
             account: z.string(),
             links: z.array(z.string()),
             work: z.boolean(),
+            computerPlanOnly: z.literal(true),
+            advancedClicks: z.literal(true),
             agents: z.array(
               z.object({
                 target: z.string(),
+                agentId: z.string().optional(),
                 name: z.string(),
                 model: z.string(),
                 provider: z.string(),
@@ -90,6 +104,8 @@ export function lensRoutes(deps: AppDeps) {
         {
           ...(await lensOptions(deps.db, user.id, c.req.valid("param").orgId, allowedProviders, hub)),
           account: user.email,
+          computerPlanOnly: true as const,
+          advancedClicks: true as const,
           work: canDelegate(deps, c.req.valid("param").orgId),
         },
         200,
@@ -103,7 +119,7 @@ export function lensRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "Review selections, look up evidence or explicitly delegate a reviewed task",
-      request: { params: OrgParams, body: body(z.union([Lookup, Input, Work])) },
+      request: { params: OrgParams, body: body(z.union([Lookup, Input, Work, ComputerStep])) },
       responses: {
         200: {
           description:
@@ -130,6 +146,28 @@ export function lensRoutes(deps: AppDeps) {
         return apiError(c, 429, "rate_limited", "Too many reviews.");
       c.header("Cache-Control", "no-store");
       const evidenceKey = deriveSecret(deps.config.ORBIT_SECRET, "lens-evidence");
+      if ("mode" in input && input.mode === "computer") {
+        if (!canDelegate(deps, orgId))
+          return apiError(c, 403, "computer.disabled", "Computer use is disabled for this workspace.");
+        c.header("Cache-Control", "private, no-store");
+        return c.json(
+          await askLens(
+            deps.db,
+            undefined,
+            userId,
+            orgId,
+            {
+              target: input.target,
+              question: input.question,
+              items: [{ kind: "crop", data: input.data }],
+              history: input.previous.map((op) => ({ question: "Previous action", answer: op })),
+            },
+            c.req.raw.signal,
+            { hub, allowedProviders, computer: true, advancedClicks: input.advancedClicks === true },
+          ),
+          200,
+        );
+      }
       if ("mode" in input && input.mode !== "lookup") return c.json(await lensWork(deps, userId, orgId, input), 200);
       if ("mode" in input)
         return c.json(await lookupLens(deps.db, userId, orgId, input, evidenceKey, allowedProviders, hub), 200);

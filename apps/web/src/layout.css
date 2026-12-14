@@ -1414,6 +1414,16 @@ span.work-line {
   justify-content: center;
   gap: var(--space-2);
 }
+/* Suggestions after an agent reply fill the draft for review; they never send on click. */
+.channel__next-suggestions {
+  margin: 0 auto var(--space-2);
+  padding: 0;
+  border: 0;
+  width: min(100%, 760px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
 /* A phone: one suggestion per row, the card's whole width. Only the sides narrow: the sky's top stays its own. */
 @media (max-width: 640px) {
   .channel__empty .ac-empty {
@@ -1426,6 +1436,14 @@ span.work-line {
     width: 100%;
     flex-direction: column;
     align-items: stretch;
+  }
+  .channel__next-suggestions {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .channel__next-suggestions > button {
+    flex: 0 0 auto;
   }
 }
 .member-row {

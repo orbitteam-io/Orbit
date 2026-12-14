@@ -1702,7 +1702,8 @@
           "personal": "Aku ingin mulai memakai Orbit dengan satu agen AI yang mengambil alih pekerjaan berulang dari hariku, di tempat kerja atau di luar.",
           "cron": "Berikan juga hari dan jam tiap rutinitas sebagai cron 5 kolom, dalam zona waktuku.",
           "send": "4. Jawab hanya dengan JSON dalam format ini, tanpa teks sebelum atau sesudahnya:",
-          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"setiap Senin pukul 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}"
+          "example": "{\"about\":\"…\",\"options\":[{\"name\":\"…\",\"role\":\"…\",\"why\":\"…\",\"tasks\":[\"…\",\"…\",\"…\"],\"apps\":[\"…\"],\"routine\":{\"title\":\"…\",\"schedule\":\"setiap Senin pukul 8:00\",\"cron\":\"0 8 * * 1\",\"prompt\":\"…\"},\"today\":[\"…\",\"…\"],\"instructions\":\"…\"}]}",
+          "limits": "Batas karakter per kolom atau item ({{fields}}). Jumlah maksimum item per daftar ({{counts}})."
         }
       }
     },
@@ -2047,7 +2048,8 @@
       "confirmLong": "Klik Tetap Buka lagi lalu konfirmasi dengan Touch ID atau kata sandi Mac-mu.",
       "done": "Beres: mulai sekarang aplikasinya langsung terbuka.",
       "stuckTitle": "Tombolnya tetap tidak ada, atau Mac-mu bilang aplikasinya rusak?",
-      "stuckText": "Tempel ini di Terminal lalu buka aplikasinya lagi:"
+      "stuckText": "Tempel ini di Terminal lalu buka aplikasinya lagi:",
+      "dragHint": "Buka Aplikasi lalu klik dua kali Orbit."
     },
     "windows": {
       "why": "<b>Aplikasinya masih beta.</b> Jadi pada kali pertama, Windows meminta konfirmasi:",
@@ -2132,6 +2134,74 @@
       "activities": "Aktivitas",
       "readingLists": "Membaca daftar paket... Selesai",
       "settingUp": "Menyiapkan orbit ({{version}}) ..."
+    },
+    "kepler": {
+      "task": "Tugas pertama untuk {{name}}",
+      "linked": "{{count}} dari {{total}} aplikasi terhubung",
+      "ready": "AI terhubung. Lanjutkan untuk mengenal tim Anda.",
+      "refresh": "Periksa lagi",
+      "failed": "Koneksi tidak dapat diperiksa. Coba lagi atau pilih penyedia di bawah.",
+      "preparing": "Saya sedang memeriksa ketersediaan komputer. Sementara itu, Anda bisa memilih AI.",
+      "paired": "{{name}} diizinkan",
+      "online": "{{name}} sedang online",
+      "offline": "{{name}} sedang offline. Buka Orbit di komputer itu dan periksa koneksinya.",
+      "delayed": "Koneksi belum dikonfirmasi. Buka Orbit di komputer yang diizinkan dan periksa lagi.",
+      "verified": "Saya menemukan sesi {{provider}} untuk {{name}}. Pilih penyedia untuk meninjau akses.",
+      "detected": "Sesi terdeteksi",
+      "choose": "Pilih AI yang biasa Anda gunakan. Anda bisa mengubahnya nanti.",
+      "check": "Memeriksa koneksi Orbit…",
+      "resume": "Buka Orbit di komputer dan setujui permintaan di jendela ini.",
+      "linkFailed": "Permintaan ini tidak dapat diperiksa. Periksa koneksi dan coba lagi.",
+      "checkDelivery": "Lihat perkembangan di percakapan dengan {{name}}",
+      "linkDone": "Akses diizinkan. Kembali ke Orbit untuk melanjutkan.",
+      "working": "{{name}} sedang bekerja",
+      "answered": "{{name}} telah membalas",
+      "open": "Buka obrolan",
+      "waiting": "{{name}} menunggu balasan Anda",
+      "review": "Tinjau sekarang",
+      "slow": "Saya masih memeriksa koneksi AI. Lanjutkan pengaturan penyedia atau periksa lagi.",
+      "verifying": "Mengonfirmasi akses AI tim Anda…"
+    },
+    "quick": {
+      "linuxOpen": "Buka dengan penginstal paket",
+      "linuxHint": "Pada sistem yang mendukung berkas .deb, pilih Instal dan buka Orbit dari menu aplikasi.",
+      "linuxAlt": "Distribusi lain dan terminal",
+      "linuxDeb": "Instal paket .deb di terminal",
+      "go": "Buka Orbit",
+      "fileLinux": "Pilih paket untuk distribusi Anda.",
+      "computer": "komputer",
+      "mobile": "Lanjutkan di peramban atau pilih aplikasi di bawah.",
+      "fast": "Ke pengaturan utama",
+      "tour": "Ikuti tur",
+      "direct": "Hubungkan {{device}} ini",
+      "directHint": "Buka Orbit atau instal di sini. Tinjau akses sebelum menghubungkan.",
+      "web": "Lanjutkan di peramban",
+      "retry": "Coba lagi",
+      "pick": "Pilih komputer Anda",
+      "title": "Orbit untuk {{system}}",
+      "mac": "Satu aplikasi untuk Mac dengan Apple silicon dan Intel.",
+      "windows": "Versi {{arch}} dipilih.",
+      "linux": "Instal versi {{arch}} untuk distribusi Anda.",
+      "from": "Buka berkas di folder Unduhan",
+      "fileHint": "Periksa nama berkas sebelum membukanya.",
+      "fc": "Unduh penginstal di atas dan buka berkas .exe.",
+      "fm": "Unduh penginstal di atas dan buka berkas .dmg.",
+      "pc": "Selesaikan penginstalan",
+      "pcHint": "Ikuti langkah penginstalan dan buka Orbit dari menu Mulai.",
+      "signIn": "Masuk ke Orbit",
+      "signInHint": "Gunakan akun yang menerima undangan atau yang sudah digunakan di peramban.",
+      "pair": "Kembali ke jendela ini",
+      "pairHint": "Pilih “Buka Orbit” dan periksa ruang kerja sebelum menyetujui.",
+      "blocked": "Apakah sistem memblokir penginstalan?",
+      "blockedHint": "Berhenti jika ada peringatan risiko atau sumbernya asing. Biarkan perlindungan aktif. Lanjutkan di peramban atau hubungi administrator perangkat.",
+      "learn": "Panduan dari {{vendor}}",
+      "sent": "Unduhan diminta. Jika berkas tidak ada di folder Unduhan, coba lagi.",
+      "needed": "Aplikasi diperlukan untuk memasangkan komputer ini. Sementara itu, Anda tetap bisa menggunakan ruang kerja di peramban.",
+      "more": "Cara lain untuk terhubung",
+      "other": "Versi lain",
+      "guide": "Panduan awal",
+      "downloadAgain": "Unduh lagi",
+      "phone": "Di ponsel, pilih aplikasi seluler Anda. Untuk menginstal di perangkat lain, pilih sistem di bawah."
     }
   },
   "appIcon": {
@@ -6155,7 +6225,8 @@
         "approval_other": "{{count}} persetujuan diputuskan",
         "goal": "Tujuan untuk dibaca: {{label}}",
         "meeting": "Rapat mendatang: {{label}}",
-        "quiet": "Terhenti: {{label}}"
+        "quiet": "Terhenti: {{label}}",
+        "routine": "Rutinitas perlu diperiksa ({{label}})"
       },
       "today": "Hari ini: {{used}} dari {{cap}} pemeriksaan yang berpikir · {{hours}}",
       "hours": {
@@ -6164,7 +6235,13 @@
         "hourly": "hari kerja, pukul 9 sampai 18"
       },
       "off": "Mati. {{name}} hanya bekerja saat ada yang meminta.",
-      "paused": "Dijeda: {{reason}}"
+      "paused": "Dijeda: {{reason}}",
+      "mode": "Mode pemeriksaan",
+      "modeAbout": "Pilih antara mengejar tujuan atau hanya membaca perubahan dan melaporkan masalah.",
+      "modes": {
+        "goals": "Kejar tujuan",
+        "check_in": "Pemeriksaan hanya baca"
+      }
     },
     "work": {
       "sentenceMember": "Berpikir dengan <brain/><end>.</end>",
@@ -9625,7 +9702,14 @@
     },
     "pausedRunningToast": "Rutinitas dijeda. Proses yang sedang berjalan juga dihentikan.",
     "deleteBodyRunning": "Rutinitas ini berhenti berjalan dan hilang dari daftar, dan proses yang sedang berjalan juga dihentikan. Proses sebelumnya tetap ada di riwayat.",
-    "detailsHidden": "Hanya pembuatnya, pemilik agen, yang bisa mengedit agen, admin, dan orang di percakapan itu yang melihat ini."
+    "detailsHidden": "Hanya pembuatnya, pemilik agen, yang bisa mengedit agen, admin, dan orang di percakapan itu yang melihat ini.",
+    "builder": {
+      "title": "Buat alur kerja lewat obrolan",
+      "description": "Jelaskan kapan harus berjalan, apa tugasnya, dan ke mana hasil dikirim.",
+      "agent": "Agen alur kerja",
+      "ask": "Jelaskan alur kerja",
+      "draft": "Bantu saya membuat rutinitas. Konfirmasikan pemicu, langkah, tujuan hasil, dan izin minimum dengan saya sebelum membuatnya."
+    }
   },
   "missions": {
     "chip": "Misi · {{done}} dari {{count}}",
@@ -12876,7 +12960,8 @@
       "modelLabel": "Model",
       "modelHint": "Kamu bisa mengubahnya kapan saja. Berlaku mulai langkah berikutnya.",
       "saved": "Model: {{model}}"
-    }
+    },
+    "effortSupport": "Tingkat yang tersedia bergantung pada model dan koneksi. XHigh dan Max muncul jika didukung."
   },
   "computer": {
     "title": "PC {{name}}",
@@ -20176,6 +20261,11 @@
       "interrupted": "Terputus karena server dimulai ulang. Minta lagi untuk melanjutkan.",
       "step_limit": "Langkahku habis sebelum selesai.",
       "stuck": "Aku macet dan berhenti sebelum selesai."
+    },
+    "nextSuggestions": {
+      "label": "Saran pesan berikutnya",
+      "nextSteps": "Apa langkah selanjutnya?",
+      "goDeeper": "Jelaskan bagian terpenting secara lebih mendalam"
     }
   },
   "builtinTools": {
@@ -21832,7 +21922,9 @@
       "bars": "Batang",
       "line": "Garis",
       "list": "Daftar",
-      "text": "Ringkasan"
+      "text": "Ringkasan",
+      "table": "Tabel",
+      "metrics": "Metrik"
     },
     "schedules": {
       "half": "Setiap 30 menit",
@@ -22238,7 +22330,9 @@
         "bars": "Beberapa nilai berdampingan",
         "line": "Perubahannya dari waktu ke waktu",
         "list": "Daftar singkat berisi beberapa item",
-        "text": "Beberapa kalimat yang merangkumnya"
+        "text": "Beberapa kalimat yang merangkumnya",
+        "table": "Bandingkan data per kolom",
+        "metrics": "Tampilkan dua hingga empat metrik terkait"
       }
     },
     "pinTop": "Sematkan di atas",
@@ -22274,7 +22368,31 @@
       "promptRequired": "Sebutkan apa yang harus ditampilkan widget.",
       "notTested": "Uji dulu: widget dibuat setelah ujinya berhasil.",
       "needsAi": "{{agentName}} belum bisa memperbarui widget ini. Widget-nya menjelaskan alasannya."
-    }
+    },
+    "report": "Laporan",
+    "cards": "Kartu",
+    "filterRows": "Filter baris",
+    "printReport": "Cetak laporan",
+    "viewData": "Lihat data",
+    "publishLink": "Terbitkan dengan kata sandi",
+    "revokeLink": "Cabut tautan",
+    "validUntil": "Kedaluwarsa pada {{date}}",
+    "revokeHint": "Semua pemilik tautan ini akan langsung kehilangan akses.",
+    "saveLink": "Simpan alamat ini sekarang. Kirim kata sandi secara terpisah.",
+    "snapshotHint": "Periksa setiap bagian. Tautan ini membagikan salinan tetap seluruh laporan beserta semua baris dan menggantikan tautan lama. Komentar tetap privat.",
+    "password": "Kata sandi (minimal 12 karakter)",
+    "days": "Lama akses dalam hari (1–30)",
+    "approveSnapshot": "Saya telah memeriksa data dan mengizinkan akses eksternal dengan kata sandi ini.",
+    "changeRequest": "Minta agen memperbarui",
+    "requestSent": "Pembaruan diminta",
+    "allSections": "Semua bagian",
+    "openPage": "Buka halaman",
+    "comments": "Komentar",
+    "removeNote": "Hapus komentar",
+    "excerpt": "Kutipan persis (opsional)",
+    "writeComment": "Komentar terlihat oleh semua yang dapat melihat dasbor",
+    "addComment": "Tambahkan komentar",
+    "retryNotes": "Coba muat ulang komentar"
   },
   "teamPlan": {
     "start": {
@@ -24569,5 +24687,11 @@
         "YEARFRAC": "Bagian tahun di antara dua tanggal"
       }
     }
+  },
+  "orbiStyle": {
+    "title": "Tampilan agen",
+    "help": "Pilihanmu di perangkat ini. Dots adalah gaya ekspresif bawaan. Antariksa mempertahankan tampilan kosmik klasik.",
+    "space": "Antariksa",
+    "dots": "Gaya Dots"
   }
 }

@@ -90,3 +90,7 @@ until now; a person can now give each chat one of their agents.
    (`setMySurfacePin`), and a new chat takes it.
 5. **Apps.** Under the WhatsApp row, a row per agent's chat with its face, and Add an agent, which picks who answers
    (web `AgentPickerDialog`, phone the pushed agent picker) before the same three steps, named for that agent.
+
+## Addendum 2026-12-14
+
+The inbound adapter also accepts interactive reply labels, button text and templates carrying text or header media. The existing downloader accepts only provider media IDs and enforces the same byte limit. Links, action IDs and button payloads never become download requests or agent actions.

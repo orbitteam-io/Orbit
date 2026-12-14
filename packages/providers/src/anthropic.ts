@@ -428,6 +428,9 @@ function toBlockParam(
     case "text":
       // The history's end keeps the prompt's TTL: a message after a pause still reads the conversation (token-trim B8).
       return [{ type: "text", text: block.text, ...(block.cache ? { cache_control: control } : {}) }];
+    case "audio":
+      // No Anthropic catalog model currently declares direct audio input.
+      return [];
     case "tool_use":
       return [{ type: "tool_use", id: block.id, name: block.name, input: block.input }];
     case "tool_result":

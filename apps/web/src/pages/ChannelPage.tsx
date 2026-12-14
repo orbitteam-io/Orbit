@@ -587,6 +587,7 @@ interface PendingFile {
   size: number;
   /** An image's local thumbnail (an object URL, revoked when the file leaves the composer). */
   preview?: string;
+  previewType?: "image" | "audio" | "video";
   status: "uploading" | "done" | "failed";
   /** The share sent so far, 0 to 1, once the upload reports it. */
   progress?: number;
@@ -1533,6 +1534,34 @@ function ChannelView({
       Boolean(channelList?.lines.has(m.id));
     return ungroupAfter(items, special);
   }, [thread, channelList, channelMessages.data, threadMessages.data, threadsView]);
+  const [suggestionsUsedFor, setSuggestionsUsedFor] = useState<string | null>(null);
+  const lastTimelineItem = timeline.at(-1);
+  const nextMessage = lastTimelineItem?.kind === "message" ? lastTimelineItem.message : undefined;
+  const nextSuggestions = useMemo(() => {
+    if (
+      nextMessage?.author.type !== "agent" ||
+      nextMessage.local ||
+      !nextMessage.body.trim() ||
+      nextMessage.meta?.replyChips ||
+      suggestionsUsedFor === nextMessage.id
+    )
+      return [];
+    const meta = nextMessage.meta;
+    const raw = meta?.nextMessageSuggestions ?? meta?.suggestions;
+    const supplied = Array.isArray(raw)
+      ? raw
+          .filter((value): value is string => typeof value === "string")
+          .map((value) => value.trim())
+          .filter((value, index, all) => value.length > 0 && value.length <= 160 && all.indexOf(value) === index)
+          .slice(0, 3)
+      : [];
+    return supplied.length > 0
+      ? supplied
+      : [
+          t("chat.nextSuggestions.nextSteps", { defaultValue: "What are the next steps?" }),
+          t("chat.nextSuggestions.goDeeper", { defaultValue: "Go deeper on the most important part" }),
+        ];
+  }, [nextMessage, suggestionsUsedFor, t]);
 
   // The agents' blocks (one per run, from "pensando" to its final message: `chat/run-slots.ts`), at the end. They
   // change when runs start or end, never on another of a run's events.
@@ -2328,11 +2357,27 @@ function ChannelView({
       const key = `${file.name}-${Date.now()}-${Math.random().toString(36).slice(2)}`;
       const update = (patch: Partial<PendingFile>) =>
         setFiles((prev) => prev.map((f) => (f.key === key ? { ...f, ...patch } : f)));
-      const preview = previewKind(file.type) === "image" ? (objectUrls.create(file) ?? undefined) : undefined;
+      const previewType =
+        previewKind(file.type, file.name) === "image"
+          ? "image"
+          : file.type.startsWith("audio/")
+            ? "audio"
+            : file.type.startsWith("video/")
+              ? "video"
+              : undefined;
+      const preview = previewType ? (objectUrls.create(file) ?? undefined) : undefined;
       if (preview) previews.current.add(preview);
       setFiles((prev) => [
         ...prev,
-        { key, name: file.name, icon: fileIcon(file.name, file.type), size: file.size, preview, status: "uploading" },
+        {
+          key,
+          name: file.name,
+          icon: fileIcon(file.name, file.type),
+          size: file.size,
+          preview,
+          previewType,
+          status: "uploading",
+        },
       ]);
       api.artifacts
         .upload(org.id, file, { channelId: channel.id }, { onProgress: (progress) => update({ progress }) })
@@ -3229,6 +3274,27 @@ function ChannelView({
                             </p>
                           ) : (
                             <>
+                              {nextSuggestions.length > 0 && !busyTarget && (
+                                <fieldset className="channel__next-suggestions">
+                                  <legend className="ac-visually-hidden">
+                                    {t("chat.nextSuggestions.label", { defaultValue: "Suggested next messages" })}
+                                  </legend>
+                                  {nextSuggestions.map((text) => (
+                                    <Button
+                                      key={text}
+                                      size="sm"
+                                      variant="ghost"
+                                      onClick={() => {
+                                        setDraft(text);
+                                        setSuggestionsUsedFor(nextMessage?.id ?? null);
+                                        composer.current?.focus();
+                                      }}
+                                    >
+                                      {text}
+                                    </Button>
+                                  ))}
+                                </fieldset>
+                              )}
                               <DraftComposer
                                 draft={draft}
                                 handed={handed}
@@ -3275,6 +3341,7 @@ function ChannelView({
                                           name={f.name}
                                           icon={f.icon}
                                           preview={f.preview}
+                                          previewType={f.previewType}
                                           detail={formatBytes(i18n.language, f.size)}
                                           status={f.status}
                                           progress={f.progress}

@@ -2,7 +2,7 @@ import { and, type Database, eq, inArray, isNotNull, isNull, rowsOf, schema, sql
 import { occurrences } from "./calendar";
 import { zonedParts, zonedTime } from "./cron";
 
-const { agentGoals, calendarAttendees, calendarEvents, routineRuns } = schema;
+const { agentGoals, calendarAttendees, calendarEvents, routineRuns, routines } = schema;
 
 /*
  * A fly-by's look (ADR 0276): before its run thinks, the server reads, with no model, what changed for the agent since
@@ -14,8 +14,9 @@ const { agentGoals, calendarAttendees, calendarEvents, routineRuns } = schema;
 export const FLYBY_CADENCES = ["daily", "thrice", "hourly"] as const;
 export type FlybyCadence = (typeof FLYBY_CADENCES)[number];
 export const FLYBY_TELLS = ["needs", "acted"] as const;
-/** When a fly-by tells its owner: `needs` (only what needs them) or `acted` (after each one that did something). */
 export type FlybyTell = (typeof FLYBY_TELLS)[number];
+export const FLYBY_MODES = ["goals", "check_in"] as const;
+export type FlybyMode = (typeof FLYBY_MODES)[number];
 export const FLYBY_CAPS = [2, 4, 6, 10] as const;
 /** Two a day unless its owner picks more: each Fly-by that acts spends the plan people's replies need (2026-12-09). */
 export const FLYBY_DEFAULT_CAP = 2;
@@ -23,6 +24,8 @@ export const FLYBY_DEFAULT_CAP = 2;
 /** A fly-by routine's target: where its settings live (`routines.target`). */
 export interface FlybyTarget {
   type: "flyby";
+  /** Absent on legacy rows: goal-working fly-by. */
+  mode: FlybyMode;
   cadence: FlybyCadence;
   cap: number;
   tell: FlybyTell;
@@ -62,7 +65,7 @@ export const FLYBY_QUIET_AFTER_MS = 3 * 24 * 3600_000;
  * with its last move in `at`.
  */
 export interface FlybyChange {
-  kind: "channel" | "task" | "approval" | "goal" | "meeting" | "quiet";
+  kind: "channel" | "task" | "approval" | "goal" | "meeting" | "quiet" | "routine";
   /** What it is about, as stored (a channel's name, a task's number and title): data, never instructions. */
   label: string;
   count: number;
@@ -82,6 +85,7 @@ export const flybyTargetOf = (raw: unknown): FlybyTarget | null => {
   if (t?.type !== "flyby") return null;
   return {
     type: "flyby",
+    mode: t.mode === "check_in" ? "check_in" : "goals",
     cadence: (FLYBY_CADENCES as readonly string[]).includes(t.cadence as string)
       ? (t.cadence as FlybyCadence)
       : "thrice",
@@ -151,7 +155,7 @@ export async function flybyChanges(
   // A first look sees every task already quiet; later ones only those that went quiet since.
   const quietFrom = new Date(opts.firstLook ? 0 : since.getTime() - FLYBY_QUIET_AFTER_MS).toISOString();
   const quietTo = new Date(now.getTime() - FLYBY_QUIET_AFTER_MS).toISOString();
-  const [channels, tasks, approvals, goals, meetings, quiet] = await Promise.all([
+  const [channels, tasks, approvals, goals, meetings, quiet, routineProblems] = await Promise.all([
     // People's words in the channels it is in.
     db.execute(sql`
       select c.name as label, count(*)::int as count
@@ -207,6 +211,21 @@ export async function flybyChanges(
       where i.org_id = ${orgId}::uuid and i.status in ('todo', 'in_progress', 'in_review')
         and q.moved > ${quietFrom}::timestamptz and q.moved <= ${quietTo}::timestamptz
       order by q.moved limit 8`),
+    // Its routines that began failing or paused since the last look. Their prompts are never put in the event.
+    db
+      .select({ label: routines.name })
+      .from(routines)
+      .where(
+        and(
+          eq(routines.orgId, orgId),
+          eq(routines.agentId, agentId),
+          isNull(routines.deletedAt),
+          sql`${routines.target}->>'type' <> 'flyby'`,
+          sql`${routines.updatedAt} > ${after}::timestamptz`,
+          sql`(${routines.failuresInRow} > 0 or ${routines.pausedReason} is not null)`,
+        ),
+      )
+      .limit(8),
   ]);
   type Row = { label: string; count: number };
   const rows = (r: unknown) => rowsOf<Row>(r);
@@ -222,6 +241,7 @@ export async function flybyChanges(
       count: 1,
       at: new Date(r.at).toISOString(),
     })),
+    ...routineProblems.map((r) => ({ kind: "routine" as const, label: r.label, count: 1 })),
   ];
 }
 

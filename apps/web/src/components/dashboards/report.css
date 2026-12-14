@@ -1,0 +1,252 @@
+.db-report {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+.db-report__section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.db-report__section > .wg {
+  flex: 1;
+}
+.db-report__section[data-kind="goal"] .wg__body {
+  display: grid;
+  align-content: center;
+}
+.db-report .wk-ring__dial {
+  width: 112px;
+  height: 112px;
+}
+.db-report .wk-ring__dial strong {
+  width: 92px;
+  height: 92px;
+  font-size: 25px;
+  background: var(--wg-bg);
+}
+.db-report__intro {
+  display: none;
+}
+.db-report__print {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  grid-column: 1 / -1;
+  justify-self: end;
+}
+.db-report__section:is([data-kind="table"], [data-kind="text"], [data-kind="metrics"]) {
+  grid-column: 1 / -1;
+}
+.db-report .wk-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr));
+}
+.db-report .wk-metrics dd {
+  font-size: clamp(22px, 2.5vw, 32px);
+}
+.db-report__values {
+  padding: 10px 16px;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.db-report__values summary {
+  width: fit-content;
+  cursor: pointer;
+}
+.db-report__values dl {
+  margin: 8px 0 0;
+}
+.db-report__values dl div {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 6px 0;
+}
+.db-report__values dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.db-data {
+  min-width: 0;
+  font-size: 13px;
+}
+.db-data__tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--ink2);
+}
+.db-data__tools > :first-child {
+  max-width: 320px;
+  min-width: 0;
+}
+.db-data__tools > span {
+  white-space: nowrap;
+}
+.db-data__scroll {
+  overflow: auto;
+  max-height: min(440px, 55vh);
+}
+.db-data table {
+  width: 100%;
+  border-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.db-data :is(th, td) {
+  padding: 9px 12px;
+  text-align: start;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+  min-width: 90px;
+  overflow-wrap: anywhere;
+}
+.db-data th {
+  position: sticky;
+  top: 0;
+  background: var(--raised);
+  color: var(--ink2);
+}
+.db-data th button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+.db-data th[aria-sort]:not([aria-sort="none"]) {
+  color: var(--wg-s);
+}
+.db-data td[data-number] {
+  font-weight: 600;
+}
+.db-data tbody tr:hover {
+  background: var(--wash);
+}
+@media (max-width: 760px) {
+  .db-report {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.report-publish,
+.report-form,
+.report-page {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.report-publish {
+  flex-direction: column;
+  align-items: stretch;
+}
+.report-publish iframe,
+.report-page iframe {
+  width: 100%;
+  min-height: 320px;
+  height: 48vh;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--raised);
+}
+.report-page {
+  margin-block: 12px;
+}
+.db-report__section:has(.report-page) {
+  grid-column: 1 / -1;
+}
+.report-tools {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-block: 6px;
+}
+.report-comments {
+  font-size: 13px;
+  color: var(--ink2);
+  min-width: 0;
+}
+.report-comments[open] {
+  flex-basis: 100%;
+}
+.report-comments summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.report-form {
+  margin-top: 12px;
+}
+.report-form :is(input, textarea) {
+  width: 100%;
+  min-width: 0;
+}
+.report-note {
+  padding-block: 10px;
+  overflow-wrap: anywhere;
+  border-bottom: 1px solid var(--line);
+}
+.report-note blockquote {
+  margin: 6px 0;
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid var(--line-strong);
+}
+.report-note p {
+  white-space: pre-wrap;
+}
+@media print {
+  .db-report .report-tools,
+  .db-report .report-page > :not(iframe) {
+    display: none;
+  }
+  /* Restrict printing to this board, excluding navigation, other chats and dialogs. */
+  body:has(.db-report) :is(.db-report__print, .db-data__tools input),
+  body:has(.db-report) > :not(.db-report):not(:has(.db-report)),
+  body :has(.db-report) > :not(.db-report):not(:has(.db-report)) {
+    display: none !important;
+  }
+  html:has(.db-report),
+  body:has(.db-report),
+  body :has(.db-report),
+  .db-report,
+  .db-report__intro {
+    display: block !important;
+    position: static !important;
+    overflow: visible !important;
+    height: auto !important;
+    max-height: none !important;
+    width: auto !important;
+  }
+  .db-report__section {
+    display: block;
+    break-inside: avoid;
+    margin-block: 16px;
+  }
+  .db-report__section[data-kind="table"] {
+    break-inside: auto;
+  }
+  .db-report .db-data__scroll,
+  .db-report .wg {
+    max-height: none;
+    overflow: visible;
+  }
+  .db-report .db-data :is(th, td) {
+    min-width: 0;
+    padding: 5px;
+  }
+  .db-report .db-data th {
+    position: static;
+  }
+  .db-report .db-data tr {
+    break-inside: avoid;
+  }
+  .db-report .wk-ring__dial,
+  .db-report .wk-bar__b {
+    print-color-adjust: exact;
+  }
+}

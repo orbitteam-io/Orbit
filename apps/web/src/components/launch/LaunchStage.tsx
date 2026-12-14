@@ -32,7 +32,16 @@ const CREW_NARROW = 5;
  * The rest of the crew, standing in formation with the ones the person has met: Orbis of the family, never one the page
  * already shows.
  */
-const FLEET: readonly AgentOrbi[] = ["argo", "nova", "orb-07", "lyra", "orb-21", "cosmo", "orb-33"];
+const FLEET: readonly (AgentOrbi | "atlas" | "sol")[] = [
+  "argo",
+  "nova",
+  "orion",
+  "lyra",
+  "vega",
+  "cosmo",
+  "atlas",
+  "sol",
+];
 
 /** A place in the formation: 0 the middle, then right, left, right again, outward. */
 const slotOf = (k: number) => (k === 0 ? 0 : k % 2 === 1 ? (k + 1) / 2 : -k / 2);
@@ -84,7 +93,7 @@ export function LaunchStage({
   const ships = useRef<(HTMLSpanElement | null)[]>([]);
   const shown = riders.slice(0, CREW);
   // Never an Orbi twice on the stage: the ones the person met stand in the middle, the family fills the rest.
-  const worn = new Set(shown.map((r) => r.look?.orbi).filter(Boolean));
+  const worn = new Set(shown.map((r) => r.look?.orbi ?? r.name.toLowerCase()));
   const fleet = FLEET.filter((f) => !worn.has(f)).slice(0, CREW - shown.length);
   const [arriving] = useState(arrivesNow);
   useEffect(() => {
@@ -244,7 +253,13 @@ export function LaunchStage({
               }}
             >
               <span className="ls__hop">
-                <AgentAvatar name="" appearance={{ orbi: f }} size="xl" framed={false} state="idle" />
+                <AgentAvatar
+                  name={f}
+                  appearance={f === "atlas" || f === "sol" ? {} : { orbi: f }}
+                  size="xl"
+                  framed={false}
+                  state="idle"
+                />
               </span>
             </span>
           ))}

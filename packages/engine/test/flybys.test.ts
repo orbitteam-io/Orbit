@@ -8,6 +8,7 @@ import {
   FLYBY_CAPPED,
   FLYBY_QUIET,
   ForbiddenError,
+  flybyChanges,
   getFlyby,
   listGoals,
   listRoutines,
@@ -17,6 +18,7 @@ import {
   updateGoal,
   updateRoutine,
 } from "../src";
+import { checkInAllows } from "../src/tools/gateway";
 import { addMember, type Fixture, setup } from "./fixtures";
 import { agentRunRow, fire, minutesFromNow, routineDeps, routineRow } from "./routine-fixtures";
 
@@ -54,8 +56,9 @@ test("turning fly-bys on makes one hidden routine on weekdays; off pauses it", a
   expect(await routineRow(f, id)).toMatchObject({
     cron: "0 9 * * 1-5",
     active: true,
+    access: "act",
     report: "when_new",
-    target: { type: "flyby", cadence: "daily", cap: 4, tell: "needs" },
+    target: { type: "flyby", mode: "goals", cadence: "daily", cap: 4, tell: "needs" },
   });
   // Not on the Autopilot list, and not changed from there.
   expect((await listRoutines(f.db, f.owner.id, f.org.id)).map((r) => r.id)).not.toContain(id);
@@ -65,6 +68,18 @@ test("turning fly-bys on makes one hidden routine on weekdays; off pauses it", a
 
   await setFlyby(deps(), f.owner.id, f.org.id, f.agent.id, { on: false });
   expect(await routineRow(f, id)).toMatchObject({ active: false, nextRunAt: null });
+  expect(await f.db.select().from(schema.routines)).toHaveLength(1);
+
+  // Start, stop and resume are idempotent: the same hidden routine and its history are retained.
+  await setFlyby(deps(), f.owner.id, f.org.id, f.agent.id, { on: false });
+  await setFlyby(deps(), f.owner.id, f.org.id, f.agent.id, { on: true, mode: "check_in" });
+  await setFlyby(deps(), f.owner.id, f.org.id, f.agent.id, { on: true, mode: "check_in" });
+  expect(await routineRow(f, id)).toMatchObject({
+    id,
+    active: true,
+    access: "read",
+    target: { type: "flyby", mode: "check_in", tell: "needs" },
+  });
   expect(await f.db.select().from(schema.routines)).toHaveLength(1);
 });
 
@@ -97,6 +112,58 @@ test("a slot with nothing new passes quiet with no run; something new starts a r
   expect(view.thinkingToday).toBe(1);
   expect(view.passes.map((p) => p.kind)).toEqual(["quiet", "acted", "quiet"]);
   expect(view.passes[1]).toMatchObject({ summary: "Answered the refund question.", told: false });
+});
+
+test("a check-in sees a failing routine without exposing its instructions", async () => {
+  f = await setup();
+  await f.db.insert(schema.routines).values({
+    orgId: f.org.id,
+    agentId: f.agent.id,
+    name: "Customer digest",
+    prompt: "private instructions",
+    target: { type: "dm" },
+    triggerType: "schedule",
+    cron: "0 9 * * *",
+    failuresInRow: 2,
+    pausedReason: "failures",
+    active: false,
+  });
+  const changes = await flybyChanges(f.db, f.org.id, f.agent.id, new Date(0));
+  expect(changes).toContainEqual({ kind: "routine", label: "Customer digest", count: 1 });
+  expect(JSON.stringify(changes)).not.toContain("private instructions");
+});
+
+test("read-only check-in mode marks its run and exposes no goal-writing tool", async () => {
+  f = await setup();
+  const id = await flybysOn({ mode: "check_in" });
+  await say("A customer needs attention");
+  const fired = await fire(f, id, minutesFromNow(1), "schedule");
+  const run = await agentRunRow(f, fired.agentRunId);
+  const [trigger] = await f.db.select().from(schema.messages).where(eq(schema.messages.id, run.triggerMessageId));
+  expect(routineBriefOf(trigger?.meta)).toMatchObject({ flyby: true, checkIn: true });
+  const source = createGoalToolSource();
+  expect(
+    await source.tools({
+      db: f.db,
+      orgId: f.org.id,
+      agentId: f.agent.id,
+      triggerMessageId: run.triggerMessageId,
+      background: true,
+    } as never),
+  ).toEqual([]);
+});
+
+test("read-only check-ins admit connector reads and refuse connector writes at the gateway", () => {
+  const tool = (scope: string) =>
+    ({
+      name: "connected_action",
+      scope,
+      connectionId: "00000000-0000-0000-0000-000000000001",
+      inputSchema: { type: "object" },
+      execute: async () => ({ content: "ok" }),
+    }) as never;
+  expect(checkInAllows(tool("custom:00000000-0000-0000-0000-000000000001:read"))).toBe(true);
+  expect(checkInAllows(tool("custom:00000000-0000-0000-0000-000000000001:write"))).toBe(false);
 });
 
 test("the day's cap holds a scheduled slot; one run by hand still thinks", async () => {

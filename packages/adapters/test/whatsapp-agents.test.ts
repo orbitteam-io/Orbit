@@ -40,6 +40,44 @@ const poll = (messages: unknown[], contacts: unknown[] = []) => ({
   entry: [{ changes: [{ field: "messages", value: { messages, contacts } }] }],
 });
 
+test("interactive replies, buttons and templates preserve body text and media IDs without following links", () => {
+  const messages = [
+    {
+      type: "interactive",
+      interactive: { header: { type: "image", image: { id: "photo" } }, body: { text: "Available today" } },
+    },
+    { type: "interactive", interactive: { button_reply: { title: "Details", id: "internal" } } },
+    { type: "interactive", interactive: { list_reply: { title: "Option" } } },
+    { type: "button", button: { text: "Yes" } },
+    { type: "buttons", buttons: { header: { video: { id: "clip" } }, body: "Watch" } },
+    {
+      type: "template",
+      template: {
+        components: [
+          { type: "HEADER", parameters: [{ type: "document", document: { id: "doc", filename: "file.pdf" } }] },
+          { type: "body", parameters: [{ type: "text", text: "Invoice" }] },
+        ],
+      },
+    },
+    {
+      type: "interactive",
+      interactive: { header: { image: { link: "https://example.invalid" } }, body: { text: "No download" } },
+    },
+  ].map((m, i) => ({ ...m, id: String(i), from: "user:1" }));
+  const got = parseUpdates(poll(messages)).messages;
+  expect(got.map((m) => m.text)).toEqual([
+    "Available today",
+    "Details",
+    "Option",
+    "Yes",
+    "Watch",
+    "Invoice",
+    "No download",
+  ]);
+  expect(got.map((m) => m.media?.id ?? null)).toEqual(["photo", null, null, null, "clip", "doc", null]);
+  expect(got[5]?.media?.filename).toBe("file.pdf");
+});
+
 test("a poll reads text, files and voice notes, skips what it can't read, and keeps the cursor", () => {
   const got = parseUpdates(
     poll(

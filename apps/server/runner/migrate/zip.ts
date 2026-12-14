@@ -1,10 +1,10 @@
-import { closeSync, openSync, readSync, renameSync, rmSync, writeSync } from "node:fs";
+import { closeSync, fstatSync, openSync, readSync, renameSync, rmSync, writeSync } from "node:fs";
 import { inflateRawSync } from "node:zlib";
+import { EXPORT_MAX_BYTES, EXPORT_MAX_FILES, FILE_MAX_BYTES } from "./collect";
 
 /**
  * A .zip written one file at a time, stored and not compressed, so a workspace's files cost no memory (ADR 0055,
- * addendum 2026-11-16). No ZIP64: the import reads at most 2 GB and 50,000 files (`ARCHIVE_LIMITS`), and `walk.ts`
- * stops well before either. Written to `<path>.part` and renamed when complete, so a cut run leaves no file that
+ * addendum 2026-11-16). ZIP64 extends offsets and counts. Individual files still fit in 32 bits. Written to `<path>.part` and renamed when complete, so a cut run leaves no file that
  * reads as an export.
  */
 
@@ -89,6 +89,8 @@ export class ZipWriter {
   readonly #fd: number;
   readonly #entries: Entry[] = [];
   #offset = 0;
+  #directory = 0;
+  readonly #chunk = new Uint8Array(1024 * 1024);
   readonly #names = new Set<string>();
 
   constructor(private readonly path: string) {
@@ -105,9 +107,13 @@ export class ZipWriter {
 
   /** Adds one entry; false when a name repeats, the file can't be read, or the archive is full. */
   add(name: string, source: ZipSource): boolean {
-    if (this.#names.has(name) || this.#entries.length >= MAX_ENTRIES) return false;
+    if (this.#names.has(name) || this.#entries.length >= EXPORT_MAX_FILES) return false;
     const encoded = new TextEncoder().encode(name);
     const at = this.#offset;
+    const directory = this.#directory + 46 + encoded.length + (at >= MAX_OFFSET ? 12 : 0);
+    if (encoded.length > 0xffff || directory > 128 * 1024 ** 2) return false;
+    const fits = (bytes: number) =>
+      bytes <= FILE_MAX_BYTES && at + 30 + encoded.length + bytes + directory + 98 <= EXPORT_MAX_BYTES;
     const header = new DataView(new ArrayBuffer(30));
     header.setUint32(0, 0x04034b50, true);
     header.setUint16(4, 20, true);
@@ -119,9 +125,9 @@ export class ZipWriter {
     let crc = 0;
     let size = 0;
     if ("bytes" in source) {
-      crc = crc32(source.bytes);
       size = source.bytes.length;
-      if (at + 30 + encoded.length + size > MAX_OFFSET) return false;
+      if (!fits(size)) return false;
+      crc = crc32(source.bytes);
       header.setUint32(14, crc, true);
       header.setUint32(18, size, true);
       header.setUint32(22, size, true);
@@ -135,19 +141,23 @@ export class ZipWriter {
       } catch {
         return false;
       }
-      // The sizes and the CRC are written back once the file has been copied.
-      this.#write(new Uint8Array(header.buffer));
-      this.#write(encoded);
-      const chunk = new Uint8Array(1024 * 1024);
       try {
+        const stat = fstatSync(fd);
+        if (!stat.isFile() || !fits(stat.size)) return false;
+        // Backfill the sizes and CRC only after reading a stable file.
+        this.#write(new Uint8Array(header.buffer));
+        this.#write(encoded);
+        const chunk = this.#chunk;
         for (;;) {
           const n = readSync(fd, chunk, 0, chunk.length, null);
           if (n <= 0) break;
           const part = chunk.subarray(0, n);
           crc = crc32(part, crc);
           size += n;
+          if (size > stat.size) throw new Error("File grew during migration");
           this.#write(part);
         }
+        if (size !== stat.size) throw new Error("File shrank during migration");
       } finally {
         closeSync(fd);
       }
@@ -157,6 +167,7 @@ export class ZipWriter {
       sizes.setUint32(8, size, true);
       this.#write(new Uint8Array(sizes.buffer), at + 14);
     }
+    this.#directory = directory;
     this.#names.add(name);
     this.#entries.push({ name: encoded, crc, size, offset: at });
     return true;
@@ -168,24 +179,50 @@ export class ZipWriter {
     for (const e of this.#entries) {
       const row = new DataView(new ArrayBuffer(46));
       row.setUint32(0, 0x02014b50, true);
-      row.setUint16(4, 20, true);
-      row.setUint16(6, 20, true);
+      const wide = e.offset >= MAX_OFFSET;
+      row.setUint16(4, wide ? 45 : 20, true);
+      row.setUint16(6, wide ? 45 : 20, true);
       row.setUint16(8, FLAGS, true);
       row.setUint16(14, DOS_DATE, true);
       row.setUint32(16, e.crc, true);
       row.setUint32(20, e.size, true);
       row.setUint32(24, e.size, true);
       row.setUint16(28, e.name.length, true);
-      row.setUint32(42, e.offset, true);
+      row.setUint16(30, wide ? 12 : 0, true);
+      row.setUint32(42, wide ? MAX_OFFSET : e.offset, true);
       this.#write(new Uint8Array(row.buffer));
       this.#write(e.name);
+      if (wide) {
+        const extra = new DataView(new ArrayBuffer(12));
+        extra.setUint16(0, 1, true);
+        extra.setUint16(2, 8, true);
+        extra.setBigUint64(4, BigInt(e.offset), true);
+        this.#write(new Uint8Array(extra.buffer));
+      }
+    }
+    const count = this.#entries.length;
+    const length = this.#offset - start;
+    if (count >= MAX_ENTRIES || start >= MAX_OFFSET) {
+      const record = new DataView(new ArrayBuffer(56 + 20));
+      record.setUint32(0, 0x06064b50, true);
+      record.setBigUint64(4, 44n, true);
+      record.setUint16(12, 45, true);
+      record.setUint16(14, 45, true);
+      record.setBigUint64(24, BigInt(count), true);
+      record.setBigUint64(32, BigInt(count), true);
+      record.setBigUint64(40, BigInt(length), true);
+      record.setBigUint64(48, BigInt(start), true);
+      record.setUint32(56, 0x07064b50, true);
+      record.setBigUint64(64, BigInt(this.#offset), true);
+      record.setUint32(72, 1, true);
+      this.#write(new Uint8Array(record.buffer));
     }
     const end = new DataView(new ArrayBuffer(22));
     end.setUint32(0, 0x06054b50, true);
-    end.setUint16(8, this.#entries.length, true);
-    end.setUint16(10, this.#entries.length, true);
-    end.setUint32(12, this.#offset - start, true);
-    end.setUint32(16, start, true);
+    end.setUint16(8, Math.min(count, MAX_ENTRIES), true);
+    end.setUint16(10, Math.min(count, MAX_ENTRIES), true);
+    end.setUint32(12, length, true);
+    end.setUint32(16, Math.min(start, MAX_OFFSET), true);
     this.#write(new Uint8Array(end.buffer));
     closeSync(this.#fd);
     renameSync(`${this.path}.part`, this.path);

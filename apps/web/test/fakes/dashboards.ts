@@ -216,6 +216,8 @@ export function createFakeDashboards(
     return d;
   };
 
+  const comments: Awaited<ReturnType<ApiClient["dashboards"]["report"]>>["comments"] = [];
+  const publications = new Map<string, string>();
   const fake: FakeDashboards = {
     boards: [],
     homeDashboardId: null,
@@ -257,6 +259,36 @@ export function createFakeDashboards(
       }
     },
     client: {
+      report: async (_, id) => ({
+        canPublish: board(id).canManage,
+        canComment: true,
+        expiresAt: publications.get(id) ?? null,
+        comments: comments.filter((n) => board(id).widgets.some((w) => w.id === n.widgetId)),
+      }),
+      comment: async (_, id, input) => {
+        comments.push({
+          ...input,
+          id: crypto.randomUUID(),
+          mine: true,
+          author: "Test",
+          createdAt: new Date().toISOString(),
+        });
+        log("dashboards.comment", id, input);
+      },
+      removeComment: async (_, id, cid) => {
+        const at = comments.findIndex((n) => n.id === cid);
+        if (at >= 0) comments.splice(at, 1);
+        log("dashboards.removeComment", id, cid);
+      },
+      previewReport: async (_, id) => ({ html: board(id).title, digest: "a".repeat(64) }),
+      publishReport: async (_, id, input) => {
+        const expiresAt = new Date(Date.now() + input.days * 86_400_000).toISOString();
+        publications.set(id, expiresAt);
+        return { url: "https://example.invalid/report", expiresAt };
+      },
+      revokeReport: async (_, id) => {
+        publications.delete(id);
+      },
       list: async () => {
         const mine = fake.boards.find((x) => x.kind === "home" && x.ownerUserId === me());
         return {

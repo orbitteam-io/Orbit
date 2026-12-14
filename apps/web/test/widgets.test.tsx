@@ -376,6 +376,22 @@ describe("My Home as a mural (ADR 0135)", () => {
     expect(toasts.some((t) => t.includes("Esperando o plano de Alya renovar"))).toBe(true);
   });
 
+  test("opening a report directly lets the editor resume its paused widget", async () => {
+    const s = setup();
+    const board = s.fake.addBoard({ id: "dash-resume", title: "Resultados" });
+    const reading = s.fake.addWidget(board.id, {
+      agentId: ALYA_ID,
+      title: "Receita",
+      spec: SALES,
+      status: "updating",
+      wait: waitOf({ code: "usage_pause", resetsAt: soon(90), canContinue: true }),
+    });
+    const { state } = await open(`/org/${ORG_ID}/dashboards/${board.id}?view=report`, s);
+    await click(screen().getByRole("button", { name: "Continuar agora" }));
+    await settle(3);
+    expect(last(state, "dashboards.refreshWidget")).toEqual([ORG_ID, reading.id]);
+  });
+
   test("a refresh paused near its plan's limit: Continue now lets it go on", async () => {
     const s = setup();
     const wait = waitOf({ code: "usage_pause", resetsAt: soon(90), canContinue: true });

@@ -20,7 +20,32 @@ import type {
 } from "./types";
 
 /** The boards and widgets of a workspace (ADR 0135), `/api/app/organizations/{orgId}/…`. */
+export interface ReportState {
+  canPublish: boolean;
+  canComment: boolean;
+  expiresAt: string | null;
+  comments: {
+    id: string;
+    widgetId: string;
+    author: string;
+    mine: boolean;
+    body: string;
+    excerpt: string;
+    createdAt: string;
+  }[];
+}
+
 export interface DashboardsApi {
+  report(org: string, board: string): Promise<ReportState>;
+  comment(org: string, board: string, input: { widgetId: string; excerpt: string; body: string }): Promise<void>;
+  removeComment(org: string, board: string, id: string): Promise<void>;
+  previewReport(org: string, board: string): Promise<{ html: string; digest: string }>;
+  publishReport(
+    org: string,
+    board: string,
+    input: { password: string; days: number; digest: string },
+  ): Promise<{ url: string; expiresAt: string }>;
+  revokeReport(org: string, board: string): Promise<void>;
   /** The boards I see, and my home board once it exists. */
   list(orgId: string): Promise<DashboardList>;
   get(orgId: string, dashboardId: string): Promise<Dashboard>;
@@ -74,6 +99,14 @@ export function createDashboardsApi(request: Requester): DashboardsApi {
   const board = (orgId: string, dashboardId: string) => `${org(orgId)}/dashboards/${enc(dashboardId)}`;
   const widget = (orgId: string, widgetId: string) => `${org(orgId)}/widgets/${enc(widgetId)}`;
   return {
+    report: (org, id) => request<ReportState>(`${board(org, id)}/report`),
+    comment: (org, id, json) => request<void>(`${board(org, id)}/report/comments`, { json }),
+    removeComment: (org, id, cid) =>
+      request<void>(`${board(org, id)}/report/comments/${enc(cid)}`, { method: "DELETE" }),
+    previewReport: (org, id) => request<{ html: string; digest: string }>(`${board(org, id)}/report/preview`),
+    publishReport: (org, id, json) =>
+      request<{ url: string; expiresAt: string }>(`${board(org, id)}/report/publication`, { json }),
+    revokeReport: (org, id) => request<void>(`${board(org, id)}/report/publication`, { method: "DELETE" }),
     list: (orgId) => request<DashboardList>(`${org(orgId)}/dashboards`),
     get: (orgId, dashboardId) => request<Dashboard>(board(orgId, dashboardId)),
     home: (orgId) => request<Dashboard>(`${org(orgId)}/dashboards/home`),

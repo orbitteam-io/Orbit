@@ -9,6 +9,7 @@ import { AccountDeletingScreen } from "@/components/Standing";
 import { useBackCloses } from "@/hooks/useBackCloses";
 import { switchAccount } from "@/lib/accounts";
 import { askForPhone, asksForPhone, inDesktopApp, routeNewWindowLinks } from "@/lib/desktop";
+import { useOrbiStylePreference } from "@/lib/orbi-style";
 import { dispatchPushOpen } from "@/lib/push-open";
 import { firstScreenPainted } from "@/lib/vitals";
 import { listenForPushOpens } from "@/lib/web-push";
@@ -24,6 +25,7 @@ function Root() {
   const inWorkspace = useRouterState({ select: (s) => s.location.pathname.startsWith("/org/") });
   const router = useRouter();
   const me = useMe().data;
+  useOrbiStylePreference(me?.user.id ?? "");
   const deletion = me?.user.deletion;
   const api = useApi();
   const myId = me?.user.id ?? null;
