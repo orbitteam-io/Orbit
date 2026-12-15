@@ -1081,7 +1081,7 @@ export const en = {
         /** Right after the plan: the AI the first agent thinks with. */
         title: "Now, power them with your own AI",
         /** `{{name}}`: the first agent. */
-        lead: "{{name}} thinks with it, at no extra cost here. As soon as you connect it, the first delivery starts.",
+        lead: "Once connected, {{name}} can start your first task. Your AI provider’s usage limits and charges apply.",
         later: "Connect later",
         /** "Connect later" asks first: without an AI the first delivery doesn't happen. */
         skipTitle: "Continue without an AI?",
@@ -1715,7 +1715,7 @@ export const en = {
     },
     /** Gyro's step, for a self-hosted server's owner with no key (ADR 0073 §10). */
     gyro: {
-      title: "Help your agents work as a team",
+      title: "Optional: help your agents work as a team",
       lead: "Orbit works best with its quick AI (Gyro), a fast model that makes the team's small decisions.",
       without: "Without it the agents keep working, and you call each one with @.",
       viaOpenRouter: "I'd rather use OpenRouter",
@@ -1914,7 +1914,7 @@ export const en = {
      */
     areas: {
       title: "What will your first agent do?",
-      lead: "Pick one job. You create more agents later.",
+      lead: "Choose a starting point. You can add more agents later.",
       other: "Other",
       otherLine: "Create your agent and pick its apps",
       /** The button over the work step's list: the way in from the AI and the agent apps the person already uses. */
@@ -2107,7 +2107,7 @@ export const en = {
     meet: {
       eyebrow: "{{step}} · Your first agent",
       eyebrowAlone: "Your first agent",
-      apps: "Connect the apps he works in",
+      apps: "Connect apps (optional)",
       apps_female: "Connect the apps she works in",
       connect: "Connect",
       connected: "Connected",
@@ -2169,7 +2169,7 @@ export const en = {
       aiDoneAny: "AI connected",
       connect: "Connect the AI",
       working: "{{name}} is making the first delivery",
-      workingLine: "The first delivery arrives in a few minutes.",
+      workingLine: "Open the chat to follow progress and answer questions.",
       waiting: "{{name}}'s first delivery",
       enter: "Explore the workspace",
       /** Saves the team's photo with its words as a picture, drawn in the browser. */
@@ -24036,6 +24036,9 @@ export const en = {
   },
   // Dashboards (ADR 0135): the boards' page, a board, its dialogs. The web and the phone add their own keys here.
   dashboards: {
+    searchBoards: "Search dashboards",
+    clearSearch: "Clear dashboard search",
+    noMatch: "No dashboards match your search.",
     publishLink: "Publish with password",
     revokeLink: "Revoke link",
     validUntil: "Expires {{date}}",

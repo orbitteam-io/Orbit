@@ -82,20 +82,9 @@ function paint(c: Context, id: number, space: boolean) {
   // Each side has its own rise and sweep, including at icon sizes.
   if (variant >= 13) c.scale(-1, 1);
   const feature = variant % 13;
-  const lift = variant >= 13 ? 5 : 0;
-  const orbit = (from: number, to: number) => {
-    c.save();
-    c.rotate(-0.4 - lift * 0.04);
-    c.beginPath();
-    c.ellipse(0, 0, 48, 15, 0, from, to);
-    c.strokeStyle = space ? "#e6f6ff" : light;
-    c.lineWidth = 3;
-    c.stroke();
-    c.restore();
-  };
   switch (feature) {
     case 0:
-      orbit(Math.PI, tau);
+      // Leave this silhouette uninterrupted. A small glint is clipped to the body below.
       break;
     case 1:
     case 2:
@@ -179,6 +168,11 @@ function paint(c: Context, id: number, space: boolean) {
   c.globalAlpha = space ? 0.7 : 0.38;
   ellipse(-15, -20, 9, 4, light, -0.6);
   ellipse(-4, -25, 2.5, 2.5, light);
+  if (feature === 0) {
+    c.globalAlpha = 0.85;
+    ellipse(16, -18, 1.6, 5, light, 0.25);
+    ellipse(16, -18, 4, 1.4, light, 0.25);
+  }
   c.globalAlpha = space ? 0.45 : 0.24;
   for (let j = 0; j < 1 + (body % 3); j++) ellipse(22 + j * 4, 12 - j * 6, 4 - j * 0.65, 3 - j * 0.55, light, -0.5);
   c.restore();
@@ -186,10 +180,6 @@ function paint(c: Context, id: number, space: boolean) {
     ellipse(0, 2, 24, 16, light);
     ellipse(0, 1, 24, 16, "#161935");
     ellipse(-4, -7, 15, 3, "#2e3556", -0.13);
-  }
-  if (feature === 0) {
-    orbit(0.05, Math.PI - 0.05);
-    ellipse(-34, 24 + lift * 0.4, 5, 5, light);
   }
   c.restore();
 }

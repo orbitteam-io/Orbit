@@ -29,11 +29,14 @@ export function CrewOrbit({
   agents,
   busy,
   more = false,
+  compact = false,
 }: {
   agents: readonly Agent[];
   busy: ReadonlySet<string>;
   /** The new look (ADR 0311): how many more than ride the band, a link to Team, so a crew of 30 reads whole. */
   more?: boolean;
+  /** Home's focused layout: a quiet status strip after the work that needs attention. */
+  compact?: boolean;
 }) {
   const { t } = useTranslation();
   const { org } = useOrg();
@@ -84,10 +87,9 @@ export function CrewOrbit({
   if (riders.length === 0) return null;
   const flying = agents.filter((a) => busy.has(a.id)).length;
   return (
-    <section className="crew-orbit" aria-label={t("home.orbit.title")}>
+    <section className="crew-orbit" aria-label={t("home.orbit.title")} data-compact={compact || undefined}>
       <div className="crew-orbit__band" ref={band}>
         <Starfield stars={48} meteors seed={11} className="crew-orbit__stars" />
-        <span className="crew-orbit__ring" aria-hidden="true" />
         <span className="crew-orbit__sun" aria-hidden="true" />
         <h2 className="crew-orbit__title">{t("home.orbit.title")}</h2>
         {flying > 0 && (

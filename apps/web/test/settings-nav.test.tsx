@@ -48,6 +48,7 @@ describe("finding the settings", () => {
     const { router } = await go("issues");
     await openMenu(screen().getByRole("button", { name: "Menu do workspace Acme" }));
     const dialog = screen().getByRole("dialog", { name: "Acme" });
+    expect(dialog.querySelector(".sidebar__workspace-menu")?.children).toHaveLength(2);
     const mine = within(dialog).getByRole("menu", { name: "Seus workspaces" });
     const current = within(mine)
       .getAllByRole("menuitem")

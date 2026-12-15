@@ -1541,6 +1541,7 @@ function ChannelView({
     if (
       nextMessage?.author.type !== "agent" ||
       nextMessage.local ||
+      noticeOf(nextMessage.meta) ||
       !nextMessage.body.trim() ||
       nextMessage.meta?.replyChips ||
       suggestionsUsedFor === nextMessage.id
@@ -3118,7 +3119,9 @@ function ChannelView({
                                               key={s.text}
                                               size="sm"
                                               onClick={() => {
-                                                setDraft(s.text);
+                                                setDraft((current) =>
+                                                  current.trim() ? joinDrafts(current, s.text) : s.text,
+                                                );
                                                 composer.current?.focus();
                                               }}
                                             >
@@ -3285,7 +3288,7 @@ function ChannelView({
                                       size="sm"
                                       variant="ghost"
                                       onClick={() => {
-                                        setDraft(text);
+                                        setDraft((current) => (current.trim() ? joinDrafts(current, text) : text));
                                         setSuggestionsUsedFor(nextMessage?.id ?? null);
                                         composer.current?.focus();
                                       }}

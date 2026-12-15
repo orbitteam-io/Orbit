@@ -1,6 +1,7 @@
 import {
   ApiError,
   type FirstAgentRest,
+  type FirstAgentStartInput,
   keys,
   type Me,
   meQuery,
@@ -31,6 +32,7 @@ import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import { settingUp } from "@cyryx-orbit/client/lib/guards";
 import type { ImportCard } from "@cyryx-orbit/client/lib/import/flow";
 import { sendsEmail } from "@cyryx-orbit/client/lib/join-requests";
+
 import { type AiChoice, planLabel, teamThinks } from "@cyryx-orbit/client/lib/no-ai";
 import {
   type OnboardingStepId,
@@ -73,11 +75,12 @@ import { ImageCropDialog, OrgMark } from "@/components/ProfilePhoto";
 import { BootSplash } from "@/components/Sky";
 import { ZonePicker } from "@/components/ZoneSelect";
 import { useSignOut } from "@/hooks/useSignOut";
-import { ARRIVAL_BETA_ONLY, ARRIVAL_PARAM } from "@/lib/arrival";
+import { ARRIVAL_BETA_ONLY, ARRIVAL_PARAM, firstArrivalKey } from "@/lib/arrival";
 import type { ConnectReturn } from "@/lib/connect-return";
 import { sendNewLink } from "@/lib/email-confirmation";
 import { beginFirstRun } from "@/lib/first-reply-time";
 import { lookOf } from "@/lib/look";
+
 import { useOpenParam } from "@/lib/open-param";
 import { usePaidPlan, usePaidReturn } from "@/lib/paid-return";
 import { usePlanOffer } from "@/lib/plan-offer";
@@ -373,7 +376,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   const open = useMutation({
     // "done": the photo's button, into the DM with the first agent; "skipped": the plan left for later, into the right
     // hand's DM, whose card leads with the plan.
-    mutationFn: async (how: "done" | "skipped") => {
+    mutationFn: async (how: "done" | "skipped" | "chat") => {
       if (!target) return;
       leaving.current = true;
       const done = await finishOnboarding(api, target.orgId);
@@ -382,10 +385,11 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       if (done.me) qc.setQueryData(keys.me, done.me);
       else await qc.invalidateQueries({ queryKey: keys.me });
       const params = { orgId: target.orgId };
-      // On its arrival (ADR 0160): the welcome wizard alone, its last step leading with the first delivery. The AI was
-      // offered here.
-      const search = { [ARRIVAL_PARAM]: ARRIVAL_BETA_ONLY } as never;
-      const to = how === "done" && firstAgent ? firstAgent.id : done.agentId;
+      // Open chat keeps the first reply visible. Explore still offers the full welcome tour.
+      const user = done.me?.user ?? me.data?.user;
+      if (how === "chat" && user) storage.set(firstArrivalKey(user.id, target.orgId), "1");
+      const search = (how === "chat" ? {} : { [ARRIVAL_PARAM]: ARRIVAL_BETA_ONLY }) as never;
+      const to = how !== "skipped" && firstAgent ? firstAgent.id : done.agentId;
       if (to) await navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { ...params, agentId: to }, search });
       else
         await navigate({
@@ -493,6 +497,17 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
       }
     }
     toast.show(errorText(t, e), "error");
+  };
+  const hireFirst = async (input: FirstAgentStartInput) => {
+    if (!orgId || start.isPending) return;
+    try {
+      await start.mutateAsync({ ...input, replace: replaced });
+      await qc.invalidateQueries({ queryKey: keys.firstDelivery(orgId) });
+      setCustom(false);
+      setPicked(null);
+    } catch (e) {
+      await firstAgentFailed(e);
+    }
   };
   const startArea = (a: FirstArea) => {
     if (!orgId) return;
@@ -860,6 +875,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
             eyebrow={stepLine}
             busy={busy}
             place={{ name, zone: zoneNow, onSave: savePlace }}
+            onFirstHire={hireFirst}
             onArea={startArea}
             onCustom={() => setCustom(true)}
             onProposal={(p) =>
@@ -965,6 +981,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
             ai={rail.thinks ? (aiLabel ?? "") : null}
             leaving={open.isPending}
             // Without a plan, the right hand's DM, whose card leads with the plan; else the first agent's.
+            onChat={rail.thinks && !held && firstAgent ? () => open.mutate("chat") : undefined}
             onNext={() => open.mutate(rail.planLater && held ? "skipped" : "done")}
             // No AI yet: back to its step, the main action here.
             {...(rail.steps.includes("ai") ? { onConnectAi: () => setPicked("ai") } : {})}

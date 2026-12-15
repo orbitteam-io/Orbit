@@ -28,15 +28,15 @@ describe("Orbit's launch identity across app surfaces", () => {
     expect(readFileSync(join(import.meta.dir, "../public/favicon.svg"), "utf8")).toBe(source);
     expect(source).toContain('fill="#111933"');
     expect(source).toContain('fill="#FF594C"');
-    expect(html).toContain('href="/favicon.ico?v=fusion-02"');
-    expect(html).toContain('href="/apple-touch-icon.png?v=fusion-02"');
+    expect(html).toContain('href="/favicon.ico?v=fusion-03"');
+    expect(html).toContain('href="/apple-touch-icon.png?v=fusion-03"');
   });
 
   test("link previews use the launch card and describe what is visibly on it", () => {
     const card = readFileSync(join(import.meta.dir, "../public/og-fusion.jpg"));
     expect([...card.subarray(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
     expect(jpegSize(card)).toEqual([1200, 630]);
-    expect(html).toContain('content="https://app.orbitteam.io/og-fusion.jpg?v=fusion-02"');
+    expect(html).toContain('content="https://app.orbitteam.io/og-fusion.jpg?v=fusion-03"');
     expect(html).toContain('content="One message. An AI team at work."');
     expect(html).toContain('name="twitter:image:alt"');
     expect(html).toContain("animated Orbi crew");
@@ -45,9 +45,13 @@ describe("Orbit's launch identity across app surfaces", () => {
   test("the shared generator owns the default web, phone and extension assets", () => {
     expect(generator).toContain('readFileSync(join(ROOT, "packages/ui/scripts/app-icons/orbit-brand.png"))');
     expect(generator).toContain('write("apps/mobile/assets/images/logo-mark.png"');
+    expect(generator).toContain('write("apps/web/public/logo-mark.png"');
+    expect(generator).toContain('write("apps/extension/public/icons/mark.png"');
     expect(generator).toContain("apps/extension/public/icons/");
     expect(pngSize(join(root, "apps/mobile/assets/app-icons/night/ios.png"))).toEqual([1024, 1024]);
     expect(pngSize(join(root, "apps/mobile/assets/images/logo-mark.png"))).toEqual([480, 480]);
+    expect(pngSize(join(root, "apps/web/public/logo-mark.png"))).toEqual([512, 512]);
+    expect(pngSize(join(root, "apps/extension/public/icons/mark.png"))).toEqual([96, 96]);
     for (const size of [16, 32, 48, 128])
       expect(pngSize(join(root, `apps/extension/public/icons/${size}.png`))).toEqual([size, size]);
   });

@@ -20,10 +20,11 @@
 :root[data-shell="v2"][data-orbit-palette] {
   --orbit-light: #68caff;
   --orbit-ink: #0e5a99;
-  --orbit-night: #0d203e;
+  --orbit-night: #121a29;
   --orbit-trim: #448ee8;
   --orbit-scenery:
-    linear-gradient(90deg, #071325 4%, #071325dc 23%, #07132518 66%, #071325c9 100%), url("/email/horizon-v1.jpg");
+    linear-gradient(90deg, #071325 4%, #071325dc 23%, #07132518 66%, #071325c9 100%),
+    linear-gradient(120deg, #131a28, #202b41);
 }
 :root[data-shell="v2"][data-orbit-palette="green"] {
   --orbit-light: #68efca;
@@ -55,7 +56,7 @@
     background: linear-gradient(120deg, #080e1b, var(--orbit-night) 64%, #080e1b);
   }
   :root[data-shell="v2"][data-orbit-palette] .shell__top[data-look="v2"] > .shell__sky {
-    opacity: 0.48;
+    opacity: 0.18;
   }
   :root[data-shell="v2"][data-orbit-palette] .shell__top[data-look="v2"] .shell__command {
     box-shadow:
@@ -126,7 +127,7 @@
 
   :root[data-theme="dark"][data-shell="v2"][data-orbit-palette]:not([data-focus]) .shell[data-orbit-workspace] {
     --orbit-highlight: var(--orbit-light);
-    --orbit-pane: color-mix(in srgb, var(--orbit-night) 59%, #1e2430);
+    --orbit-pane: color-mix(in srgb, var(--orbit-night) 20%, #1e2430);
     --orbit-elevation: 0 15px 29px -14px #0009;
     & .sidebar {
       background: linear-gradient(

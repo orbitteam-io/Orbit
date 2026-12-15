@@ -34,6 +34,7 @@ export function TeamWelcome({
   ai,
   leaving,
   onNext,
+  onChat,
   onConnectAi,
 }: {
   /** The workspace's name. */
@@ -54,6 +55,7 @@ export function TeamWelcome({
   /** Its button is opening the workspace. */
   leaving: boolean;
   onNext: () => void;
+  onChat?: () => void;
   /** Back to the AI step, while no AI is connected: then it is the main action and the photo has no confetti. */
   onConnectAi?: () => void;
 }) {
@@ -168,6 +170,15 @@ export function TeamWelcome({
             </Button>
             <Button variant="primary" kbd={["↵"]} data-enter="" disabled={leaving} onClick={onConnectAi}>
               {t("onboarding.celebrate.connect")}
+            </Button>
+          </>
+        ) : onChat ? (
+          <>
+            <Button disabled={leaving} onClick={onNext}>
+              {t("onboarding.celebrate.enter")}
+            </Button>
+            <Button variant="primary" kbd={["↵"]} data-enter="" loading={leaving} disabled={leaving} onClick={onChat}>
+              {t("install.kepler.open")}
             </Button>
           </>
         ) : (

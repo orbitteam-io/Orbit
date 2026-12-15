@@ -245,3 +245,24 @@ describe("arming it as I leave the agent's step", () => {
     expect(await t.db.select().from(schema.firstDeliveries)).toHaveLength(1);
   });
 });
+
+test("onboarding keeps the marketplace portrait and edited task, disarmed until Continue", async () => {
+  const { owner, orgId } = await setup();
+  const me = api(owner, orgId);
+  const appearance = { color: "sky", eyes: "round", accessory: "none", orbi: "nova", portrait: 1 };
+  const task = "Draft a one-week experiment for new members.";
+  const made = await me.start({
+    area: "custom",
+    name: "Helix",
+    role: "Experimental research partner",
+    instructions: "Design experiments.",
+    task,
+    appearance,
+    apps: [],
+  });
+  expect(made.status).toBe(201);
+  const response = await owner(`/api/app/organizations/${orgId}/agents/${made.json.agentId}`);
+  expect(await response.json()).toMatchObject({ name: "Helix", appearance, role: "Experimental research partner" });
+  expect((await me.read()).json.delivery).toMatchObject({ task, armedAt: null, firedAt: null });
+  expect((await me.keep(made.json.agentId)).json.delivery?.armedAt).toBeTruthy();
+});

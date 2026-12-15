@@ -180,6 +180,7 @@ import { defaultRule, fromApiRule, recurrenceLabels, ruleSentence, toApiRule, up
 import { useToast } from "@/lib/toast";
 import "./issues.css";
 import "./routines.css";
+import "./operational.css";
 
 export const ROUTINE_EVENTS: RoutineEvent[] = [
   "sentry.issue_created",

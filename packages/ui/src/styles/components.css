@@ -9762,154 +9762,54 @@ html:not([data-pointer]) button.ac-tools__row:focus-visible {
   min-width: 0;
 }
 
-/*
- * An agent at work (`OrbitGlyph`): two rings around its glyph in its own colours (`orbitColors`), whole behind it, and
- * on each a light (a fading arc, a small dot at its head) that passes over the glyph on the near half and behind it on
- * the far one. The overlay is 2.2 glyphs wide and takes no room (it reaches into the row's gap), but its box counts as
- * overflow: the row holding it clips (`overflow: clip`), or a scrolling list would scroll by it. Each ring also turns
- * slowly round the glyph (`ac-orbit__roll`), its light riding it. Only transforms move; reduced motion draws them
- * still, and off screen they pause.
- */
+/* A working agent keeps its full custom look; one quiet dot communicates live activity without encircling the face. */
 .ac-orbit {
-  --orbit-1: var(--orbit-l1);
-  --orbit-2: var(--orbit-l2);
-  --orbit-head: var(--orbit-lh);
-  /* The light's head and the rings' widths, whatever the glyph's size. */
-  --orbit-w: 2.2px;
-  --orbit-ring-w: 1.25px;
-  --orbit-ring-alpha: 0.45;
+  --orbit-activity: var(--orbit-lh);
   position: relative;
   display: inline-flex;
   flex: none;
   isolation: isolate;
 }
 [data-theme="dark"] .ac-orbit {
-  --orbit-1: var(--orbit-d1);
-  --orbit-2: var(--orbit-d2);
-  --orbit-head: var(--orbit-dh);
-  --orbit-ring-alpha: 0.55;
+  --orbit-activity: var(--orbit-dh);
 }
-.ac-orbit:has(> .ac-avatar--lg, > .ac-avatar--xl) {
-  --orbit-w: 2.6px;
-  --orbit-ring-w: 1.5px;
-}
-.ac-orbit > .ac-orbit__back,
-.ac-orbit > .ac-orbit__front {
-  position: absolute;
-  inset: -60%;
-  overflow: visible;
-  pointer-events: none;
-}
-.ac-orbit > .ac-orbit__back {
-  z-index: var(--z-under);
-}
-.ac-orbit > :not(svg) {
+.ac-orbit > :not(.ac-orbit__activity) {
   position: relative;
 }
-.ac-orbit > .ac-orbit__front {
-  z-index: var(--z-raised);
-}
-.ac-orbit__path {
-  fill: none;
-  stroke: var(--orbit-1);
-  stroke-width: var(--orbit-ring-w);
-  vector-effect: non-scaling-stroke;
-  opacity: var(--orbit-ring-alpha);
-}
-.ac-orbit__ring--2 .ac-orbit__path {
-  stroke: var(--orbit-2);
-}
-/*
- * A painted Orbi wears its own ring (ADR 0280): at work no drawn ring or riding light goes round it (they read as the
- * earlier look); the light behind it breathes in its own colour instead, and its eyes turn serious.
- */
-.ac-orbit > .ac-orbit__back,
-.ac-orbit > .ac-orbit__front {
-  display: none;
-}
-.ac-orbit::before {
-  content: "";
+.ac-orbit__activity {
   position: absolute;
-  inset: -30%;
-  z-index: var(--z-under);
+  inset-inline-end: -1px;
+  inset-block-end: 1px;
+  z-index: var(--z-raised);
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--surface);
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in oklab, var(--orbit-1) 55%, transparent) 0%, transparent 68%);
-  opacity: 0.5;
+  background: var(--orbit-activity);
+  opacity: 0.82;
   pointer-events: none;
+  transform: scale(1);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 28%));
+}
+.ac-orbit:has(> .ac-avatar--lg, > .ac-avatar--xl) .ac-orbit__activity {
+  width: 9px;
+  height: 9px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ac-orbit::before {
-    animation: ac-orbit-breathe 2.4s ease-in-out infinite;
+  .ac-orbit__activity {
+    animation: ac-orbit-activity 1.6s ease-in-out infinite;
   }
-  .ac-orbit[data-paused="true"]::before {
+  .ac-orbit[data-paused="true"] .ac-orbit__activity {
     animation-play-state: paused;
   }
 }
-@keyframes ac-orbit-breathe {
+@keyframes ac-orbit-activity {
   50% {
-    opacity: 0.95;
+    opacity: 0.62;
+    transform: scale(0.88);
   }
 }
-.ac-orbit__light {
-  fill: none;
-  vector-effect: non-scaling-stroke;
-}
-.ac-orbit__dot {
-  fill: var(--orbit-head);
-}
-.ac-orbit__back .ac-orbit__dot {
-  opacity: 0.7;
-}
-.ac-orbit__spin {
-  transform-origin: 0 0;
-  transform: rotate(var(--start));
-}
-.ac-orbit__unspin {
-  transform-origin: 0 0;
-  transform: rotate(calc(-1 * var(--start)));
-}
-.ac-orbit__roll {
-  transform-origin: 0 0;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ac-orbit__roll {
-    animation: ac-orbit-roll var(--spin) linear infinite;
-  }
-  .ac-orbit__spin {
-    animation: ac-orbit-turn var(--turn) linear infinite;
-  }
-  .ac-orbit__unspin {
-    animation: ac-orbit-unturn var(--turn) linear infinite;
-  }
-  .ac-orbit[data-paused="true"] :is(.ac-orbit__spin, .ac-orbit__unspin, .ac-orbit__roll) {
-    animation-play-state: paused;
-  }
-}
-@keyframes ac-orbit-turn {
-  from {
-    transform: rotate(var(--start));
-  }
-  to {
-    transform: rotate(calc(var(--start) + 360deg));
-  }
-}
-@keyframes ac-orbit-roll {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes ac-orbit-unturn {
-  from {
-    transform: rotate(calc(-1 * var(--start)));
-  }
-  to {
-    transform: rotate(calc(-1 * var(--start) - 360deg));
-  }
-}
-/* The glyph's own working halo would be a second ring: the orbit says it. */
+/* OrbitGlyph owns the working state, so the avatar's legacy halo stays off. */
 .ac-orbit .ac-avatar--running::after {
   display: none;
 }

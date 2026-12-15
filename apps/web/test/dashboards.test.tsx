@@ -47,6 +47,21 @@ const open = async (path: string, prepare?: (fake: FakeDashboards) => void, stat
 };
 const section = (name: string) => screen().getByRole("region", { name });
 
+test("dashboard search keeps the existing groups and clears with Escape", async () => {
+  await open(`/org/${ORG_ID}/dashboards`, (fake) => {
+    fake.addBoard({ id: "north", title: "Receita São Paulo" });
+    fake.addBoard({ id: "south", title: "Vendas Sul" });
+  });
+  const input = screen().getByRole("searchbox", { name: "Buscar painéis" });
+  await act(async () => fireEvent.change(input, { target: { value: "sao receita" } }));
+  expect(screen().queryByText("Receita São Paulo")).not.toBeNull();
+  expect(screen().queryByText("Vendas Sul")).toBeNull();
+  await act(async () => fireEvent.change(input, { target: { value: "missing-board" } }));
+  expect(screen().queryByText("Nenhum painel corresponde à sua busca.")).not.toBeNull();
+  await key(input, "Escape");
+  expect(screen().queryByText("Vendas Sul")).not.toBeNull();
+});
+
 test("report pages isolate markup, stage choices, keep comments private and require consent for publication", async () => {
   const { router } = await open(`/org/${ORG_ID}/dashboards/dash-report?view=report`, (fake) => {
     fake.addBoard({ id: "dash-report", title: "Vendas" });

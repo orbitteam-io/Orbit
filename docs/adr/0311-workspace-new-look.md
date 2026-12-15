@@ -22,3 +22,18 @@ A team's workspace put its tools on top of the conversations list, Kepler among 
 - Every way in of the current look stays reachable, and turning the switch off brings it back as it was.
 - The new look is one stylesheet scoped to what only it draws, so it cannot change the current look.
 - When the new look is the default, a later decision removes the switch and the current look's duplicates, never the reverse.
+
+## 2026-12-14 · Workspace hierarchy and team switcher
+
+The layout preference still controls the optional navigation and Kepler brief. Both Home layouts now put the
+request and actionable widgets before the compact animated crew, in reading and keyboard order. The standard
+layout omits the gauge row when all counts are zero. The optional layout relies on the widgets instead.
+
+Team workspaces use one workspace menu on both top bars. The menu keeps its existing command order, permission
+checks and focus management. At 760 CSS pixels and below, the management and account groups stack. Personal
+workspaces retain the person in the mobile bar. Keep workspace surfaces quiet and preserve the existing semantic
+states, custom accent choices, reduced motion and forced-color behavior.
+
+### Operational views
+
+Keep Tasks, Routines, Monitor and Notifications consistent in spacing, contrast and mobile actions. Offer Dashboards and Routines in the sidebar while respecting saved navigation choices. Filter dashboards by title without changing access. In chat, follow-up suggestions preserve the user's draft and skip system notices.

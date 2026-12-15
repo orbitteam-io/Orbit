@@ -32,9 +32,10 @@ import { useApi } from "@/api/context";
 import { OrgProvider } from "@/components/org-context";
 import { BootSplash } from "@/components/Sky";
 import { useSignOut } from "@/hooks/useSignOut";
-import { ARRIVAL_BETA_ONLY, ARRIVAL_PARAM } from "@/lib/arrival";
+import { ARRIVAL_BETA_ONLY, ARRIVAL_PARAM, firstArrivalKey } from "@/lib/arrival";
 import type { ConnectReturn } from "@/lib/connect-return";
 import { lookOf } from "@/lib/look";
+import { storage } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
 import { AgentStep, type AgentStepAgent } from "./onboarding/AgentStep";
 import { AiHost, AiStep } from "./onboarding/AiStep";
@@ -136,7 +137,15 @@ export function MemberOnboardingPage({ orgId, returned = null }: { orgId: string
   const toWorkspace = () => leave(() => navigate({ to: "/org/$orgId", params: { orgId }, search: arrival }));
   const toAgent = (agentId = agent?.id) =>
     agentId
-      ? leave(() => navigate({ to: "/org/$orgId/dm/agent/$agentId", params: { orgId, agentId }, search: arrival }))
+      ? leave(() => {
+          const direct = Boolean(agent?.appearance?.portrait);
+          if (direct) storage.set(firstArrivalKey(me.user.id, orgId), "1");
+          return navigate({
+            to: "/org/$orgId/dm/agent/$agentId",
+            params: { orgId, agentId },
+            search: direct ? {} : arrival,
+          });
+        })
       : toWorkspace();
   // Whether the workspace has an AI that answers for the agent: the AI step only when it doesn't.
   const thinks =
@@ -249,6 +258,17 @@ export function MemberOnboardingPage({ orgId, returned = null }: { orgId: string
           variant={personal ? "personal" : "member"}
           eyebrow={t("onboarding.flow.stepOf", { n: 1, total: TOTAL })}
           busy={busy}
+          onFirstHire={async (input) => {
+            if (start.isPending) return;
+            try {
+              await start.mutateAsync({ ...input, replace: row && !row.firedAt ? row.agentId : null });
+              await qc.invalidateQueries({ queryKey: keys.firstDelivery(orgId) });
+              setCustom(false);
+              setView("agent");
+            } catch (error) {
+              await firstAgentFailed(error);
+            }
+          }}
           onArea={startArea}
           onCustom={() => setCustom(true)}
           onProposal={(p) =>
@@ -269,6 +289,7 @@ export function MemberOnboardingPage({ orgId, returned = null }: { orgId: string
     if (shown === "area" || shown === "agent")
       return (
         <AgentStep
+          firstTask={shown === "agent" && row?.agentId === agent?.id ? row?.task : undefined}
           orgId={orgId}
           org={org.name}
           agent={

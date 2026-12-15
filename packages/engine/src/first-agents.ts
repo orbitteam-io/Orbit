@@ -1,6 +1,7 @@
 import { type PubSub, type RateLimiter, retryInSeconds } from "@cyryx-orbit/adapters";
 import { and, asc, type Database, desc, eq, isNull, lt, or, schema } from "@cyryx-orbit/db";
 import { FIRST_AGENT_LIMITS } from "@cyryx-orbit/tokens/first-agents";
+import { AGENT_ORBIS, AGENT_PORTRAIT_MAX, AGENT_PORTRAIT_MIN } from "@cyryx-orbit/tokens/look";
 import { z } from "zod";
 import { checkRoutine, type DraftPlace } from "./agent-proposals";
 import { archiveAgent, freeHandle, HANDLE_PATTERN, takenHandles } from "./agents";
@@ -805,7 +806,13 @@ export const firstAgentStartInput = z.object({
   role: z.string().trim().max(FIRST_AGENT_START_LIMITS.role).default(""),
   instructions: z.string().trim().max(FIRST_AGENT_START_LIMITS.instructions).default(""),
   appearance: z
-    .object({ color: z.string().max(32), eyes: z.string().max(32), accessory: z.string().max(32) })
+    .object({
+      color: z.string().max(32),
+      eyes: z.string().max(32),
+      accessory: z.string().max(32),
+      orbi: z.enum(AGENT_ORBIS).optional(),
+      portrait: z.number().int().min(AGENT_PORTRAIT_MIN).max(AGENT_PORTRAIT_MAX).optional(),
+    })
     .nullish(),
   task: z.string().trim().max(FIRST_AGENT_START_LIMITS.task).default(""),
   /** Catalog ids of the apps its job needs ("Apps to connect" on its checklist). */

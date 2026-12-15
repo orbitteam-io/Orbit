@@ -6,6 +6,49 @@
   max-width: 1120px;
 }
 
+/* The balanced Home reads as a work surface. The brief is first, actionable widgets follow, and the animated crew
+   becomes a compact status strip after them. The same counts stay out of a second row of gauges. */
+.home[data-priority] > .home__sky {
+  opacity: 0.25;
+}
+.home[data-priority] .home-gauge {
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.home[data-priority] .home-gauge__ring {
+  display: none;
+}
+.home[data-priority] .home-gauge__text b {
+  font-size: 17px;
+}
+.home[data-priority] .crew-orbit[data-compact] .crew-orbit__band {
+  height: 148px;
+  border-radius: var(--radius-lg);
+}
+.home[data-priority] .crew-orbit[data-compact] .crew-orbit__sun {
+  width: 84px;
+  height: 84px;
+  box-shadow: 0 0 52px 12px rgb(255 181 71 / 0.24);
+}
+.home[data-priority] .crew-orbit[data-compact] .crew-orbit__rider .ac-avatar {
+  scale: 0.52;
+  margin: -27px;
+}
+.home[data-priority] .crew-orbit[data-compact] .crew-orbit__tag {
+  font-size: 11px;
+}
+
+@media (max-width: 640px) {
+  .home[data-priority] .crew-orbit[data-compact] .crew-orbit__band {
+    height: 132px;
+  }
+  .home[data-priority] .crew-orbit[data-compact] .crew-orbit__rider .ac-avatar {
+    scale: 0.42;
+    margin: -33px;
+  }
+}
+
 .home-start {
   display: flex;
   align-items: center;
@@ -218,18 +261,12 @@ html:not([data-pointer]) .home-continue:focus-visible {
   inset: 0;
   opacity: 0.55;
 }
-.crew-orbit__ring,
 .crew-orbit__sun {
   position: absolute;
   left: 50%;
   top: 118%;
   border-radius: 50%;
   translate: -50% -50%;
-}
-.crew-orbit__ring {
-  width: 84%;
-  height: 156%;
-  border: 1px dashed rgb(255 255 255 / 0.16);
 }
 .crew-orbit__sun {
   width: 120px;
@@ -411,4 +448,13 @@ html:not([data-pointer]) .crew-orbit__rider:focus-visible {
     font-size: 20px;
     line-height: 24px;
   }
+}
+
+/* Short empty rows keep the next action in view without affecting the board editor. */
+.home-mural .wgrid:not([data-arrange]) .wg--fixed:has(.wg__empty) {
+  min-height: 90px;
+}
+.home-mural .wg--fixed .wg__title {
+  font-size: 14px;
+  color: var(--ink);
 }

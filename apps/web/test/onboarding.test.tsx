@@ -492,7 +492,7 @@ describe("a team's workspace named before it exists (ADR 0162)", () => {
 });
 
 describe("the work its first agent does (ADR 0264)", () => {
-  test("Ask your AI first, one button led by five marks; then a team's six works as flat rows, each with its line and its apps' marks; Other last", async () => {
+  test("Marketplace first, then Ask your AI in a button led by five marks; then a team's six works as flat rows, each with its line and its apps' marks; Other last", async () => {
     await open(settingUp());
     expect(heading()).toBe(AREAS);
     expect(lead()).toBe("Escolha um trabalho. Depois, você cria outros agentes.");
@@ -509,9 +509,13 @@ describe("the work its first agent does (ADR 0264)", () => {
     ]);
     // Each row's bare icon in its own column, no tile around it.
     expect(document.querySelectorAll(".onb-areas__list .ac-optrow__lead")).toHaveLength(7);
-    // Over the list, the first thing in the answer: one button, its title and line, the chevron at its end.
+    // The marketplace opens a dialog. Ask your AI remains the next choice.
     const ask = button("Pedir à sua IA");
-    expect(box().querySelector(".onb-areas")?.firstElementChild).toBe(ask);
+    const market = box().querySelector(".onb-areas")?.firstElementChild;
+    expect(market?.matches("button.onb-market")).toBe(true);
+    expect(market?.getAttribute("aria-haspopup")).toBe("dialog");
+    expect(market?.textContent).toContain("Mercado de agentes");
+    expect(market?.nextElementSibling === ask).toBe(true);
     expect(ask.querySelector(".onb-start__line")?.textContent).toBe(
       "A sua IA sugere o primeiro agente. Ou traga agentes de outro app.",
     );
@@ -539,6 +543,31 @@ describe("the work its first agent does (ADR 0264)", () => {
     expect(box().querySelector(".onb-wall [data-accessory='armilla']")).toBeNull();
     // One tap goes on: no button of the step's own.
     expect(footActs()).toEqual([]);
+  });
+
+  test("marketplace hiring keeps the chosen portrait and edited task without granting app access", async () => {
+    const state = settingUp();
+    await open(state);
+    await click(button(/^Mercado de agentes/), 4);
+    await click(document.querySelector<HTMLElement>(".om-card")!, 4);
+    const field = document.getElementById("market-first-task")!;
+    await act(async () => fireEvent.change(field, { target: { value: " " } }));
+    expect(button("Contratar Helix").hasAttribute("disabled")).toBe(true);
+    const task = "Compare duas mensagens de boas-vindas.";
+    await act(async () => fireEvent.change(field, { target: { value: task } }));
+    await click(button("Contratar Helix"), 20);
+    expect(calls(state, "firstAgents.start").map((c) => c.args)).toEqual([
+      [
+        ORG_ID,
+        expect.objectContaining({
+          name: "Helix",
+          task,
+          apps: [],
+          appearance: expect.objectContaining({ portrait: 1 }),
+        }),
+      ],
+    ]);
+    expect(document.querySelector("details.kg-task[open]")?.textContent).toContain(task);
   });
 
   test("a personal workspace's own works, its footer with the person's name", async () => {

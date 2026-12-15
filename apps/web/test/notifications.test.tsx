@@ -214,7 +214,7 @@ describe("Notificações", () => {
 
   test("a long count line wraps beside the filter: nothing in it hides behind a hover", async () => {
     const css = (
-      await Bun.file(new URL("../../../packages/ui/src/styles/components.css", import.meta.url).pathname).text()
+      await Bun.file(new URL("../../../packages/ui/src/styles/components.css", import.meta.url)).text()
     ).replace(/\/\*[\s\S]*?\*\//g, "");
     const rule = /\n\.ac-pagehead__metaline > \.ac-pagehead__meta \{([^}]*)\}/.exec(css)?.[1];
     expect(rule).toBeDefined();
@@ -233,7 +233,7 @@ describe("Notificações", () => {
     const line = head.querySelector(".ac-pagehead__metaline") as HTMLElement;
     expect(line.firstElementChild?.textContent).toBe("1 coisa esperando você\u00a0· 3 não lidas");
     expect(line.querySelector(".ac-pagehead__metaacts .ib-filter")?.textContent).toBe("Tudo");
-    const css = (await Bun.file(new URL("../src/pages/notifications.css", import.meta.url).pathname).text()).replace(
+    const css = (await Bun.file(new URL("../src/pages/notifications.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );
@@ -1059,7 +1059,7 @@ describe("what the workspace itself tells: nobody's face, its own", () => {
   });
 
   test("an unread row carries a dot under its time; Mark all as read is a button in the header while any is unread", async () => {
-    const css = await Bun.file(new URL("../src/pages/notifications.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/pages/notifications.css", import.meta.url)).text();
     // The dot is drawn by the row's end (no element of its own).
     expect(css).toMatch(
       /\.ib-row\.is-unread \.ib-row__end::after \{[^}]*border-radius: 50%[^}]*background: var\(--warn\)/,
@@ -1076,7 +1076,7 @@ describe("what the workspace itself tells: nobody's face, its own", () => {
   });
 
   test("a headline with no name in it carries the unread weight whole, and loses it once read", async () => {
-    const css = await Bun.file(new URL("../src/pages/notifications.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/pages/notifications.css", import.meta.url)).text();
     expect(css).toMatch(/\.nt-what:not\(:has\(b\)\) \{[^}]*font-weight: 600/);
     // The inbox's rows (ADR 0218): a read one with nobody's name in its headline is as quiet as any read row.
     expect(css).toMatch(/\.ib-row:not\(\.is-unread\)[^{}]*:not\(:has\(b\)\)[^{}]*\{[^}]*font-weight: 500/);
@@ -1097,7 +1097,7 @@ describe("what the workspace itself tells: nobody's face, its own", () => {
     expect(row("n-held").querySelector(".ib-row__sub")?.textContent).toBe(line);
     // How to contest it is never cut off: the row keeps one line, the open item says it whole.
     expect(read().querySelector(".ib-read__say")?.textContent).toBe(line);
-    const css = await Bun.file(new URL("../src/pages/notifications.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/pages/notifications.css", import.meta.url)).text();
     expect(/\n\.ib-read__say \{([^}]*)\}/.exec(css)?.[1]).not.toMatch(/line-clamp|nowrap|overflow: hidden/);
     expect(row("n-held").querySelector(".ib-row__face .nt-sys svg")).toBeTruthy();
     expect(row("n-held").getAttribute("aria-label")).toBe("Alya está em pausa, não lida");
@@ -1245,7 +1245,7 @@ describe("its computer is ready: what comes next", () => {
       "ib-row__sub",
     ]);
     expect(item.querySelector(".ib-row__end")?.textContent).toBeTruthy();
-    const css = (await Bun.file(new URL("../src/pages/notifications.css", import.meta.url).pathname).text()).replace(
+    const css = (await Bun.file(new URL("../src/pages/notifications.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );
@@ -1417,7 +1417,7 @@ describe("Esperando você: what only points somewhere opens beside the list, wit
   });
 
   test("its geometry, from the stylesheet: the open item beside the list, one of the two at a time on a narrow screen", async () => {
-    const css = (await Bun.file(new URL("../src/pages/notifications.css", import.meta.url).pathname).text()).replace(
+    const css = (await Bun.file(new URL("../src/pages/notifications.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );

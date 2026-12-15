@@ -10,6 +10,7 @@ import { DashboardThumb } from "@/components/dashboards/DashboardThumb";
 import { NewDashboardDialog } from "@/components/dashboards/NewDashboardDialog";
 import { OwnerLine, roleNames, useCustomRoles } from "@/components/dashboards/parts";
 import { ErrorState, LoadingCards } from "@/components/Loading";
+import { matchesOrbit, OrbitFind } from "@/components/OrbitFind";
 import { useOrg } from "@/components/org-context";
 import { useNow } from "@/hooks/useNow";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
@@ -29,10 +30,14 @@ export function DashboardsPage() {
   const roles = useCustomRoles(org.id);
   const [creating, setCreating] = useState(false);
   const look = useRightHandLook();
-  const groups = dashboardGroups(list.data?.dashboards ?? []);
+  const [query, setQuery] = useState("");
+  const boards = list.data?.dashboards ?? [];
+  const groups = dashboardGroups(boards.filter((board) => matchesOrbit([board.title], query)));
+  const showHome = matchesOrbit([t("dashboards.home")], query);
+  const matches = groups.workspace.length + groups.roles.length + groups.mine.length;
   const myRoleIds = members.data?.find((m) => m.userId === me.user.id)?.roleIds ?? [];
   const myRoles = roleNames(roles, myRoleIds);
-  const onlyHome = groups.workspace.length + groups.roles.length + groups.mine.length === 0;
+  const onlyHome = !boards.some((board) => board.kind === "board");
   const homeCard = list.data && (
     <>
       <DashboardThumb thumbs={list.data.home?.thumbs ?? []} />
@@ -64,25 +69,44 @@ export function DashboardsPage() {
       {list.isError && !list.data && <ErrorState error={list.error} onRetry={() => void list.refetch()} />}
       {list.data && (
         <div className="ac-groups">
-          <section className="db-group" aria-label={t("dashboards.home")}>
-            <div className="db-list">
-              {/* With another board on Início (ADR 0135 §18), My Home opens as a board page of its own. */}
-              {list.data.homeDashboardId ? (
-                <Link
-                  to="/org/$orgId/dashboards/$dashboardId"
-                  params={{ orgId: org.id, dashboardId: "home" }}
-                  className="ac-card ac-card--interactive db-card"
-                >
-                  {homeCard}
-                </Link>
-              ) : (
-                <Link to="/org/$orgId/home" params={{ orgId: org.id }} className="ac-card ac-card--interactive db-card">
-                  {homeCard}
-                </Link>
-              )}
-            </div>
-          </section>
-          {onlyHome && (
+          {(!onlyHome || query) && (
+            <OrbitFind
+              label={t("dashboards.searchBoards")}
+              resetLabel={t("dashboards.clearSearch")}
+              value={query}
+              change={setQuery}
+            />
+          )}
+          {!showHome && !matches && (
+            <p className="orb-no-match" role="status">
+              {t("dashboards.noMatch")}
+            </p>
+          )}
+          {showHome && (
+            <section className="db-group" aria-label={t("dashboards.home")}>
+              <div className="db-list">
+                {/* With another board on Início (ADR 0135 §18), My Home opens as a board page of its own. */}
+                {list.data.homeDashboardId ? (
+                  <Link
+                    to="/org/$orgId/dashboards/$dashboardId"
+                    params={{ orgId: org.id, dashboardId: "home" }}
+                    className="ac-card ac-card--interactive db-card"
+                  >
+                    {homeCard}
+                  </Link>
+                ) : (
+                  <Link
+                    to="/org/$orgId/home"
+                    params={{ orgId: org.id }}
+                    className="ac-card ac-card--interactive db-card"
+                  >
+                    {homeCard}
+                  </Link>
+                )}
+              </div>
+            </section>
+          )}
+          {onlyHome && !query.trim() && (
             <EmptyState
               className="db-empty"
               size="page"

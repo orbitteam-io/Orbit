@@ -261,3 +261,13 @@ above.
   line of the next areas goes. **The AI step** names Claude and ChatGPT alone (`planTiers`): the step asks for the AI
   the person already pays for, so their plans' tiers say nothing more there, nor under their panel's name; the coding
   plans keep theirs.
+
+## 2026-12-14 · Choosing a first agent from the marketplace
+
+Owners and invited members can choose an existing profile before entering the workspace. The picker uses the same
+first-agent start and replacement path as the other onboarding choices. It copies the localized role, instructions,
+Orbi and portrait, and the editable first task. It grants no app access. Hiring saves an unarmed delivery. Continue
+authorizes that delivery, subject to the existing AI and billing checks. The review shows the task by default.
+
+Open chat goes straight to the first conversation and records the greeting for this person and workspace in this
+browser. Explore the workspace retains the guided tour. Neither action triggers a second run.

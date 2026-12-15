@@ -1,8 +1,8 @@
 /* Orbit. Surfaces inherit workspace accents. Keep semantic colors for live, waiting and destructive actions. */
 :root {
   --orb-accent: var(--orbit-trim, #89aaff);
-  --orb-surface: #141c30;
-  --orb-quiet: #0e1424;
+  --orb-surface: #191f2b;
+  --orb-quiet: #11151e;
   --orb-hair: rgb(190 209 255 / 0.14);
   --orb-key: #9abaff;
   --orb-shine: inset 0 1px 0 rgb(255 255 255 / 0.055);
@@ -325,7 +325,7 @@
     background: var(--orb-select);
   }
   .shell .home .kepler-brief {
-    border-radius: 21px;
+    border-radius: 15px;
     border: 1px solid var(--orb-hair);
     background:
       radial-gradient(120% 110% at 8% 0%, var(--orb-select), transparent 75%),
@@ -333,7 +333,7 @@
     box-shadow: var(--orb-shine);
   }
   .shell .home .crew-orbit__band {
-    border-radius: 21px;
+    border-radius: 15px;
     box-shadow: var(--orb-shine);
     border: 1px solid var(--orb-hair);
     background:
@@ -344,7 +344,7 @@
     color: var(--ink);
     text-decoration: none;
     background:
-      linear-gradient(110deg, color-mix(in srgb, var(--orb-accent) 6%, transparent), transparent),
+      linear-gradient(110deg, color-mix(in srgb, var(--orb-accent) 2%, transparent), transparent),
       color-mix(in srgb, var(--orb-surface) 88%, transparent);
     box-shadow: var(--orb-shine);
     border: 1px solid var(--orb-hair);
@@ -373,7 +373,7 @@
       .ib-read .rq
     ) {
     background:
-      linear-gradient(146deg, color-mix(in srgb, var(--orb-accent) 6%, transparent), transparent 72%),
+      linear-gradient(146deg, color-mix(in srgb, var(--orb-accent) 2%, transparent), transparent 72%),
       color-mix(in srgb, var(--orb-surface) 94%, transparent);
     box-shadow:
       var(--orb-shine),
@@ -387,7 +387,7 @@
     background:
       radial-gradient(
         ellipse 105% 69% at 50% -4%,
-        color-mix(in srgb, var(--tone, var(--orb-accent)) 23%, transparent),
+        color-mix(in srgb, var(--tone, var(--orb-accent)) 9%, transparent),
         transparent 94%
       ),
       var(--orb-surface);
@@ -396,16 +396,6 @@
   .shell .team-star__face {
     isolation: isolate;
     position: relative;
-  }
-  .shell .team-star__face::after {
-    content: "";
-    position: absolute;
-    inset: 26% -15%;
-    transform: rotate(-19deg);
-    border-radius: 50%;
-    border: 1px solid color-mix(in srgb, var(--tone, var(--orb-accent)) 34%, transparent);
-    z-index: -1;
-    pointer-events: none;
   }
   .shell .team-star__name {
     font-size: 18px;
@@ -610,14 +600,6 @@
     from {
       opacity: 0.62;
       translate: 0 3px;
-    }
-  }
-  @media (hover: hover) {
-    .shell .team-star__face::after {
-      transition: transform 0.42s ease-out;
-    }
-    .shell .team-star:hover .team-star__face::after {
-      transform: rotate(-9deg);
     }
   }
 }

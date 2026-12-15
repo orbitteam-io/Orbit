@@ -161,3 +161,22 @@ html:not([data-pointer]) .onb-start:focus-visible {
   flex-direction: column;
   gap: var(--form-gap, 16px);
 }
+
+.onb-start.onb-market {
+  grid-template-areas: "text go";
+  align-items: center;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, #8071f9 17%, var(--raised)),
+    color-mix(in srgb, #3ae2c4 8%, var(--raised))
+  );
+  border: 1px solid color-mix(in srgb, #9484ff 32%, transparent);
+}
+.onb-market .onb-start__title {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.onb-market .onb-start__line {
+  color: var(--ink2);
+}

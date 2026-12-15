@@ -36,7 +36,18 @@ export function useSquads(key: string) {
 }
 
 type Controls = ReturnType<typeof useSquads>;
-export function WorkspaceTools({ squads, rail }: { squads: Controls; rail: boolean }) {
+type WorkspaceShortcut = "dashboards" | "routines";
+
+export function WorkspaceTools({
+  squads,
+  rail,
+  shortcuts = [],
+}: {
+  squads: Controls;
+  rail: boolean;
+  /** Work surfaces kept visible until the person pins them in the customizable tool list. */
+  shortcuts?: readonly WorkspaceShortcut[];
+}) {
   const { org } = useOrg();
   const { t } = useTranslation();
   const market = squads.pt ? "Mercado de agentes" : "Agent marketplace";
@@ -46,6 +57,20 @@ export function WorkspaceTools({ squads, rail }: { squads: Controls; rail: boole
   return (
     <div className="ox-tools" data-mini={rail}>
       <WorkspaceLaunch rail={rail} />
+      {shortcuts.map((shortcut) => (
+        <Link
+          key={shortcut}
+          to={shortcut === "dashboards" ? "/org/$orgId/dashboards" : "/org/$orgId/routines"}
+          className="ox-work"
+          params={{ orgId: org.id }}
+          title={t(`shell.${shortcut}`)}
+          aria-label={t(`shell.${shortcut}`)}
+        >
+          <Icon name={shortcut === "dashboards" ? "chart" : "routines"} size={16} />
+          {!rail && <span>{t(`shell.${shortcut}`)}</span>}
+        </Link>
+      ))}
+      {shortcuts.length > 0 && <span className="ox-tools__divide" aria-hidden="true" />}
       <Link
         to="/org/$orgId/marketplace"
         className="ox-market"

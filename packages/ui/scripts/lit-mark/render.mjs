@@ -5,11 +5,8 @@
  * changed. Writes
  *   packages/ui/scripts/app-icons/lit/sky.png    the night sky alone, 1024, behind the icons (app-icons.mjs)
  *   packages/ui/scripts/app-icons/lit/mark.png   the mark alone on nothing, 1024, its planet at (500, 530) r 205
- *   packages/ui/src/brand/lit-mark.ts           the mark for the apps' logo, a WebP data address on the 120 grid
- *                                               widened to 160 (-20..140) so its glow and flare fit
- *   apps/mobile/assets/images/logo-mark.png     the same for the phone, 480
- *   apps/web/public/logo-mark.png               the same for the web's boot screen and the emails, 320
- * The icons, favicons and the emails' logo are drawn from these by app-icons.mjs and docs/design/brand/render.mjs.
+ * The historic painted scene remains an input for optional scene artwork. App-facing marks are owned by
+ * app-icons.mjs and the approved open-O source, so running this archival cutter cannot restore a retired logo.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -48,17 +45,4 @@ const bytes = (url) => Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
 // The icons' framing: a 1024 canvas with the planet at (500, 530) r 205, where app-icons/scenes.mjs reads it.
 write("packages/ui/scripts/app-icons/lit/sky.png", bytes(await draw("w=1024&h=1024&mark=0")));
 write("packages/ui/scripts/app-icons/lit/mark.png", bytes(await draw("w=1024&h=1024&r=205&mx=500&my=530&bg=0")));
-// The logo's: the planet r 29 at (60, 60) of the 120 grid, the canvas from -20 to 140.
-const ui = (N) => `w=${N}&h=${N}&r=${(29 / 160) * N}&mx=${N / 2}&my=${N / 2}&bg=0`;
-const webp = await draw(ui(320), "image/webp", 0.92);
-write(
-  "packages/ui/src/brand/lit-mark.ts",
-  Buffer.from(
-    "// Written by packages/ui/scripts/lit-mark/render.mjs: the official Orbit mark on the 120 grid widened to 160\n" +
-      "// (-20..140), for `LogoMark`.\n" +
-      `export const LIT_MARK =\n  "${webp}";\n`,
-  ),
-);
-write("apps/mobile/assets/images/logo-mark.png", bytes(await draw(ui(480))));
-write("apps/web/public/logo-mark.png", bytes(await draw(ui(320))));
 await browser.close();

@@ -19,9 +19,9 @@ import { STORAGE_KEYS } from "../src/lib/storage";
 
 describe("the app icon in a browser (ADR 0179)", () => {
   test("the shipped icon is the favicon browsers ask for; the others have their own", () => {
-    expect(faviconOf("night")).toBe("/favicon.ico?v=fusion-02");
+    expect(faviconOf("night")).toBe("/favicon.ico?v=fusion-03");
     expect(faviconOf("peekSky")).toBe("/app-icons/peekSky.ico");
-    expect(appIconPicture("night")).toBe("/app-icons/night.png?v=fusion-02");
+    expect(appIconPicture("night")).toBe("/app-icons/night.png?v=fusion-03");
     expect(APP_ICONS.map(appIconPicture)).toContain("/app-icons/moon.png");
     expect(picksAppIcon()).toBe(true);
   });
@@ -36,7 +36,7 @@ describe("the app icon in a browser (ADR 0179)", () => {
     expect(localStorage.getItem(STORAGE_KEYS.appIcon)).toBe("moon");
     expect(appIcon()).toBe("moon");
     await setAppIcon("night");
-    expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toBe("/favicon.ico?v=fusion-02");
+    expect(document.querySelector('link[rel="icon"]')?.getAttribute("href")).toBe("/favicon.ico?v=fusion-03");
     expect(changes).toEqual(["moon", "night"]);
     window.removeEventListener("orbit:app-icon", listen);
   });

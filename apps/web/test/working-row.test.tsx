@@ -48,7 +48,7 @@ const typing = (ev: (event: Record<string, unknown>) => Promise<void>) =>
 const cancels = (state: ReturnType<typeof seedState>) => state.calls.filter((c) => c.method === "agents.cancelRun");
 
 describe("while it works the conversation's last row says it, as a reply on its way: no row of its own, writing or not", () => {
-  test("on a step: its face with its rings, what it does, its time and its stop; the bar above the composer is empty", async () => {
+  test("on a step: its face with an activity dot, what it does, its time and its stop; the bar above the composer is empty", async () => {
     const { state, ev } = await open();
     await thinking(ev);
     await act(() => new Promise((r) => setTimeout(r, 2100)));
@@ -58,8 +58,8 @@ describe("while it works the conversation's last row says it, as a reply on its 
     // The last thing in the conversation.
     expect(tail().parentElement?.lastElementChild).toBe(tail());
     expect(tail().querySelector(".working-tail__face .ac-orbit .ac-avatar--agent")).not.toBeNull();
-    // Two rings, whole behind the face.
-    expect(tail().querySelectorAll(".ac-orbit__back circle.ac-orbit__path")).toHaveLength(2);
+    expect(tail().querySelectorAll(".ac-orbit__activity")).toHaveLength(1);
+    expect(tail().querySelector(".ac-orbit svg")).toBeNull();
     expect(line().querySelector(".ac-typing__text")?.textContent).toBe("Alya mexendo nos arquivos do PC · refresh.ts…");
     expect(line().querySelector(".ac-typing__step")?.getAttribute("title")).toBe(
       "mexendo nos arquivos do PC · refresh.ts…",

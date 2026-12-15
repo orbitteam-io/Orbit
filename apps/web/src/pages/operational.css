@@ -1,0 +1,74 @@
+/*
+ * Quiet operational finish for the work surfaces. These pages carry dense, consequential information, so their
+ * hierarchy comes from spacing, neutral layers and typography. Semantic status colors remain on their own controls.
+ */
+@media (forced-colors: none) {
+  :is(.tm, .nt, .ib, .issues, .routines) {
+    --op-panel: color-mix(in srgb, var(--surface) 96%, var(--ink) 4%);
+    --op-raised: color-mix(in srgb, var(--raised) 97%, var(--ink) 3%);
+    --op-line: color-mix(in srgb, var(--line) 86%, transparent);
+  }
+
+  :is(.tm-table, .tm-list--ended, .nt-wi > .rq, .ib-list, .ib-read, .issues-col, .routines-builder, .routines-horizon) {
+    border-color: var(--op-line);
+    background: var(--op-panel);
+    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+
+  :is(.tm, .issues, .routines) > :is(.ac-pagehead, .issues__main > .issues-head, .routines__main > .ac-pagehead) {
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--op-line);
+  }
+
+  .tm-row--head,
+  .issues-col__head,
+  .routines-horizon__head,
+  .ib-head {
+    background: transparent;
+    color: var(--ink-muted);
+  }
+
+  :is(.tm-list > .tm-row, .ib-row, .issues-card, .routine-row):hover {
+    background: color-mix(in srgb, var(--ink) 4%, transparent);
+  }
+
+  .nt-wait__cards {
+    gap: 8px;
+  }
+  .nt-wi {
+    border-radius: 12px;
+  }
+  .nt-wi.is-cur > :is(.rq, .nt-wr__main) {
+    box-shadow: 0 0 0 1px var(--accent);
+  }
+
+  .issues-stalled {
+    border-radius: 12px;
+    background: var(--op-raised);
+    box-shadow:
+      inset 3px 0 0 var(--warn),
+      inset 0 0 0 1px var(--op-line);
+  }
+  .issues-stalled.is-sent {
+    box-shadow:
+      inset 3px 0 0 var(--agent),
+      inset 0 0 0 1px var(--op-line);
+  }
+
+  .routines-builder {
+    border-radius: 14px;
+  }
+  .routines-horizon {
+    border: 1px solid var(--op-line);
+    border-radius: 14px;
+  }
+}
+
+@media (max-width: 760px) {
+  :is(.tm, .issues, .routines) > :is(.ac-pagehead, .issues__main > .issues-head, .routines__main > .ac-pagehead) {
+    padding-bottom: var(--space-2);
+  }
+  .nt-wait__cards {
+    gap: 6px;
+  }
+}

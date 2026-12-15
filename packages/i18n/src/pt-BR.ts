@@ -23817,6 +23817,9 @@ export const ptBR = {
   },
   // Painéis (ADR 0135).
   dashboards: {
+    searchBoards: "Buscar painéis",
+    clearSearch: "Limpar busca de painéis",
+    noMatch: "Nenhum painel corresponde à sua busca.",
     publishLink: "Publicar com senha",
     revokeLink: "Revogar link",
     validUntil: "Expira em {{date}}",
