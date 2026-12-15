@@ -8,6 +8,7 @@ import {
   profiles,
   toolProfiles,
 } from "@cyryx-orbit/client/lib/marketplace/catalog";
+import { recommendProfiles } from "@cyryx-orbit/client/lib/marketplace/recommend";
 import { specialists } from "@cyryx-orbit/client/lib/marketplace/specialists";
 import { makesAgents } from "@cyryx-orbit/client/lib/permissions";
 import { connectorName } from "@cyryx-orbit/client/lib/scopes";
@@ -42,9 +43,12 @@ export function Marketplace({
   const [selected, select] = useState<Profile | null>(null);
   const [task, setTask] = useState("");
   const [active, highlight] = useState("");
+  const [need, setNeed] = useState("");
+  const [asked, setAsked] = useState(false);
   const source = scope === "tools" ? toolProfiles : scope === "specialists" ? specialists : profiles;
   const results = useMemo(() => findProfiles(source, q, area, lang), [source, q, area, lang]);
   const categories = [...new Set(source.map((x) => x.category))];
+  const recommendations = useMemo(() => (asked ? recommendProfiles(profiles, need, lang) : []), [asked, need, lang]);
   const label = (cat: string) => (pt ? (labels[cat] ?? cat) : cat);
   const item = selected?.[lang];
   const service = selected?.tool
@@ -100,6 +104,87 @@ export function Marketplace({
           ))}
         </div>
       </header>
+      <section className="om-guide" aria-labelledby="om-guide-title">
+        <span className="om-guide__face" aria-hidden="true">
+          <AgentAvatar name="Kepler" appearance={{ navigator: true }} state="thinking" size="lg" framed={false} />
+        </span>
+        <div className="om-guide__copy">
+          <span className="om-kicker">{pt ? "Pergunte ao Kepler" : "Ask Kepler"}</span>
+          <h2 id="om-guide-title">{pt ? "Que resultado você precisa?" : "What outcome do you need?"}</h2>
+          <p>
+            {pt
+              ? "Descreva o trabalho. O Kepler compara os 793 agentes e explica quais combinam melhor."
+              : "Describe the work. Kepler compares all 793 agents and explains which ones fit best."}
+          </p>
+          <form
+            className="om-guide__form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setAsked(true);
+            }}
+          >
+            <Textarea
+              value={need}
+              rows={2}
+              maxLength={500}
+              onChange={(event) => {
+                setNeed(event.target.value);
+                setAsked(false);
+              }}
+              placeholder={
+                pt ? "Ex.: preciso qualificar leads e preparar follow-ups" : "E.g. qualify leads and prepare follow-ups"
+              }
+              aria-label={pt ? "Descreva o trabalho" : "Describe the work"}
+            />
+            <Button type="submit" variant="primary" disabled={need.trim().length < 3}>
+              {pt ? "Encontrar agentes" : "Find agents"}
+            </Button>
+          </form>
+          {asked && (
+            <div className="om-recommendations" aria-live="polite">
+              {recommendations.length > 0 ? (
+                recommendations.map(({ profile }) => (
+                  <button
+                    type="button"
+                    className="om-recommendation"
+                    key={profile.id}
+                    onClick={() => {
+                      setTask(profile[lang].prompt);
+                      select(profile);
+                    }}
+                  >
+                    <AgentAvatar
+                      name={profile.name}
+                      appearance={{ portrait: profile.portrait, orbi: face(profile.orbi) }}
+                      size="sm"
+                      framed={false}
+                    />
+                    <span>
+                      <strong>{profile.name}</strong>
+                      <small>{profile[lang].role}</small>
+                      <em>
+                        {pt ? "Por que combina" : "Why this fits"}: {profile[lang].description}
+                      </em>
+                    </span>
+                    <Icon name="arrowRight" size={16} />
+                  </button>
+                ))
+              ) : (
+                <p className="om-guide__none">
+                  {pt
+                    ? "Não encontrei uma correspondência clara. Tente mencionar o resultado, a área ou a ferramenta."
+                    : "I couldn't find a clear match. Mention the outcome, business area, or tool."}
+                </p>
+              )}
+              <p className="om-guide__control">
+                {pt
+                  ? "A sugestão usa somente o catálogo. Você revisa o perfil, a IA, os acessos e confirma a contratação."
+                  : "Suggestions use only the catalog. You review the profile, AI, access, and confirm the hire."}
+              </p>
+            </div>
+          )}
+        </div>
+      </section>
       <div className="om-toolbar">
         <fieldset className="om-switch" aria-label={pt ? "Tipo de agente" : "Agent type"}>
           {(["all", "specialists", "tools"] as const).map((key) => (
@@ -146,6 +231,35 @@ export function Marketplace({
         </label>
       </div>
       <div className="om-refine">
+        <fieldset className="om-category-chips">
+          <legend>{pt ? "Categorias de agentes" : "Agent categories"}</legend>
+          <button
+            type="button"
+            aria-pressed={!area}
+            onClick={() => {
+              filter("");
+              more(12);
+            }}
+          >
+            {pt ? "Todas" : "All"}
+          </button>
+          {categories
+            .sort((a, b) => label(a).localeCompare(label(b), lang))
+            .map((category) => (
+              <button
+                type="button"
+                key={category}
+                aria-pressed={area === category}
+                onClick={() => {
+                  filter(category);
+                  more(12);
+                }}
+              >
+                {label(category)}{" "}
+                <small aria-hidden="true">{source.filter((p) => p.category === category).length}</small>
+              </button>
+            ))}
+        </fieldset>
         <label className="om-category">
           <Icon name="grid" size={16} />
           <select

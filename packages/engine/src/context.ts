@@ -57,6 +57,7 @@ import { openTasksBrief } from "./issues";
 import { fileConversationBrief, liveRefLine } from "./live/conversation";
 import type { MachineCaller } from "./machine-hub";
 import { type TaskEnd, taskEndText } from "./machine-task-text";
+import { marketplaceAdvice } from "./marketplace-advice";
 import { type MessageMedia, mediaOf } from "./media";
 import { type DescribedMessage, describeMessages } from "./message-links";
 import { relayedPersonMessage } from "./message-origin";
@@ -1330,6 +1331,10 @@ export async function buildRunContext(
           },
         )
       : null;
+  const marketplace =
+    rightHand && trigger.authorType === "person" && !options.routine && !background
+      ? marketplaceAdvice(trigger.body)
+      : undefined;
   // Most stable first, so prompt-cache prefixes are shared: the rules are the same for every agent with the same
   // tools, the organization's block for every agent of the organization (a breakpoint after it, token-trim B5),
   // the agent's block per agent.
@@ -1419,6 +1424,7 @@ export async function buildRunContext(
     ...(capabilities ? [{ conversation: true, refresh: true, text: capabilities }] : []),
     // Follows the requester (whose part of the team it names).
     ...(team ? [{ conversation: true, text: team }] : []),
+    ...(marketplace ? [{ conversation: true, refresh: true, text: marketplace }] : []),
     ...(options.skills && options.skills.length > 0
       ? [
           {

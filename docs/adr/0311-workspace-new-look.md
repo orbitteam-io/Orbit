@@ -37,3 +37,11 @@ states, custom accent choices, reduced motion and forced-color behavior.
 ### Operational views
 
 Keep Tasks, Routines, Monitor and Notifications consistent in spacing, contrast and mobile actions. Offer Dashboards and Routines in the sidebar while respecting saved navigation choices. Filter dashboards by title without changing access. In chat, follow-up suggestions preserve the user's draft and skip system notices.
+
+### Marketplace discovery (2026-12-14)
+
+Keep profile data and ranking in the shared tokens package so the Marketplace and Kepler use the same catalog.
+Show category counts for the active catalog scope. The local guide only compares templates. Kepler's chat
+receives at most three catalog matches for a person's hiring question and checks the visible team first.
+The context contains profile facts, never the original query as instructions. Suggestions do not grant access,
+create agents, connect apps or call another model. Review remains in the existing hiring flow.
