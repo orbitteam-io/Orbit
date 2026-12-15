@@ -133,6 +133,6 @@ export function suggestAgentName(taken: readonly string[], pool: readonly string
   const used = new Set(taken.map(fold));
   const free = pool.find((n) => !used.has(fold(n)));
   if (free) return free;
-  const base = pool[0] ?? "Agente";
+  const base = pool[0] ?? "Agent";
   for (let i = 2; ; i++) if (!used.has(fold(`${base} ${i}`))) return `${base} ${i}`;
 }

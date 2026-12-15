@@ -641,7 +641,8 @@ export async function setHomeDashboard(
 ): Promise<{ homeDashboardId: string | null }> {
   if (dashboardId !== null) {
     const { board } = await requireDashboard(deps.db, actorId, orgId, dashboardId, "see");
-    if (board.kind !== "board") throw new ValidationError("Your home is already Início", DASHBOARD_ERRORS.homeFixed);
+    if (board.kind !== "board")
+      throw new ValidationError("This dashboard is already your home page.", DASHBOARD_ERRORS.homeFixed);
   } else {
     await requireActiveMembership(deps.db, actorId, orgId);
   }

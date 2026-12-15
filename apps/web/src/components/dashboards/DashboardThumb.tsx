@@ -1,5 +1,5 @@
 import type { DashboardSummary } from "@cyryx-orbit/client";
-import { starRandom, useDarkTheme, widgetTileVars } from "@cyryx-orbit/ui";
+import { Icon, starRandom, useDarkTheme, widgetTileVars } from "@cyryx-orbit/ui";
 import { BOARD_COLUMNS } from "@cyryx-orbit/ui/widgets/spec";
 import type { CSSProperties } from "react";
 import { useOrg } from "@/components/org-context";
@@ -23,7 +23,9 @@ export function DashboardThumb({ thumbs }: { thumbs: DashboardSummary["thumbs"] 
     <span className="db-thumb" aria-hidden="true" style={style as CSSProperties}>
       {thumbs.length > 0 && <Signal seed={thumbs.reduce((n, th) => n * 7 + th.w, thumbs.length)} />}
       {thumbs.length === 0 ? (
-        <i className="db-thumb__tile db-thumb__tile--empty" style={{ gridColumn: `span ${BOARD_COLUMNS}` }} />
+        <i className="db-thumb__tile db-thumb__tile--empty" style={{ gridColumn: `span ${BOARD_COLUMNS}` }}>
+          <Icon name="grid" size={18} />
+        </i>
       ) : (
         thumbs.map((thumb, i) => (
           <i

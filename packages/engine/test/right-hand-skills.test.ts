@@ -65,11 +65,13 @@ test("each skill of the right hand is whole: a valid name, a line that says when
   }
   for (const word of ["Decision", "Veto", "Priority", "Diagnosis", "Timing", "Risk"])
     expect(body).toContain(`**${word}**`);
-  for (const word of ["[INFERRED]", "[DEDUZIDO]", "Where it appeared", "Onde apareceu", "volte às regras", "chega"])
+  for (const word of ["[INFERRED]", "Where it appeared", "back to the rules", "had enough"])
     expect(body).toContain(word);
-  // It speaks the person's language, and the Portuguese wording is there for the opening.
+  // It speaks the person's language without exposing another locale in an English workspace.
   expect(body).toContain("Speak the language the person is talking to you in");
-  expect(body).toContain("De quem você quer extrair?");
+  expect(`${DECISION_RULES_SKILL.line}\n${body}`).not.toMatch(
+    /\b(?:você|não|modo de pensar|heurísticas|regras de decisão|português)\b/i,
+  );
 });
 
 test("a new workspace's right hand is born with the extractor on, as a team skill people see", async () => {
@@ -77,6 +79,7 @@ test("a new workspace's right hand is born with the extractor on, as a team skil
   const kepler = await keplerOf(f);
   const [row] = await extractorRows(f);
   expect(row).toMatchObject({ name: DECISION_RULES_SKILL.id, ownerUserId: null, deletedAt: null });
+  expect(row).toMatchObject({ version: 1 });
   expect(row?.metadata).toMatchObject({ title: "Decision rules extractor" });
   const on = await enabledSkills(f.db, f.org.id, kepler.id);
   expect(on.map((s) => s.name)).toContain(DECISION_RULES_SKILL.id);
@@ -100,4 +103,31 @@ test("the boot backfill gives it to a right hand made before it, once; a copy pe
     .where(sql`${schema.skills.metadata}->>'rightHand' = ${DECISION_RULES_SKILL.id}`);
   expect(await ensureRightHandsSkills(f.db)).toBe(0);
   expect((await enabledSkills(f.db, f.org.id, kepler.id)).map((s) => s.name)).not.toContain(DECISION_RULES_SKILL.id);
+});
+
+test("the boot never replaces a person's version-1 lookalike or later edit", async () => {
+  f = await setup({ rightHand: true });
+  const [current] = await extractorRows(f);
+  if (!current) throw new Error("no extractor");
+  await f.db
+    .update(schema.skills)
+    .set({ body: "English.\n\nPortuguês: conteúdo antigo.", description: "modo de pensar", version: 1 })
+    .where(eq(schema.skills.id, current.id));
+  expect(await ensureRightHandsSkills(f.db)).toBe(0);
+  expect((await extractorRows(f))[0]).toMatchObject({
+    body: "English.\n\nPortuguês: conteúdo antigo.",
+    description: "modo de pensar",
+    version: 1,
+  });
+
+  await f.db
+    .update(schema.skills)
+    .set({ body: "My edited method", description: "My edited trigger", version: 3 })
+    .where(eq(schema.skills.id, current.id));
+  expect(await ensureRightHandsSkills(f.db)).toBe(0);
+  expect((await extractorRows(f))[0]).toMatchObject({
+    body: "My edited method",
+    description: "My edited trigger",
+    version: 3,
+  });
 });

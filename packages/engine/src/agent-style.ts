@@ -49,7 +49,7 @@ export function createAgentStyleToolSource(): ToolSource {
   const tool: ToolDefinition = {
     name: SET_REPLY_STYLE_TOOL,
     description:
-      "Save how the person talking to you wants every agent here to talk to them, when they ask ('fala mais simples', 'pode ser técnico', 'less jargon'): simple (plain words, what to do first) or technical (paths, codes and ids welcome). Then answer in that style.",
+      "Save how the person talking to you wants every agent here to talk to them, when they ask ('use simpler language', 'you can be technical', 'less jargon'): simple (plain words, what to do first) or technical (paths, codes and ids welcome). Then answer in that style.",
     scope: "",
     inputSchema: {
       type: "object",

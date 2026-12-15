@@ -103,9 +103,37 @@ html:not([data-pointer]) .db-card:focus-visible {
   grid-auto-rows: 1fr;
 }
 .db-thumb__tile--empty {
-  border-style: dashed;
-  border-color: var(--line-strong);
-  background: none;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px dashed color-mix(in srgb, var(--agent) 45%, var(--line));
+  border-radius: 12px;
+  background: radial-gradient(ellipse at center, color-mix(in srgb, var(--agent) 14%, transparent), transparent 70%);
+  color: var(--ink2);
+}
+.db-thumb__tile--empty::before,
+.db-thumb__tile--empty::after {
+  content: "";
+  position: absolute;
+  border: 1px solid color-mix(in srgb, var(--agent) 27%, transparent);
+  border-radius: 50%;
+  width: 124px;
+  height: 44px;
+  transform: rotate(-16deg);
+  z-index: -1;
+}
+.db-thumb__tile--empty::after {
+  width: 174px;
+  height: 66px;
+  opacity: 0.58;
+}
+.db-thumb__tile--empty svg {
+  padding: 9px;
+  box-sizing: content-box;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--agent) 22%, transparent);
 }
 .db-card__text {
   display: flex;

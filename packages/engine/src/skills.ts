@@ -17,6 +17,12 @@ import { assertStorageRoom } from "./limits";
 import { assertPublicHttpsUrl, type ResolveHost } from "./net-guard";
 import { can, getMembership, type Membership, requirePermission } from "./organizations";
 import { PLAYBOOK_MARK } from "./playbooks";
+import {
+  DECISION_RULES_SKILL,
+  LEGACY_DECISION_RULES_BODY_MD5,
+  LEGACY_DECISION_RULES_LINE,
+  presentRightHandSkill,
+} from "./right-hand-skills";
 import { agentSkillUses, describedHashOf, queueSkillDescribe, weekUsesBySkill } from "./skill-library";
 import { vaultPersonOfRun } from "./vault/access";
 import { inflateZipEntry, listZip, type ZipListing } from "./zip";
@@ -346,52 +352,55 @@ export interface SkillDetail extends SkillView {
   changes: SkillAgentChange[];
 }
 
-const view = (s: SkillRow): SkillView => ({
-  id: s.id,
-  name: s.name,
-  description: s.description,
-  version: s.version,
-  source: s.source,
-  sourceUrl: s.sourceUrl,
-  sourceVia: s.sourceVia as SkillVia | null,
-  defaultForNewAgents: s.defaultForNewAgents,
-  metadata: s.metadata,
-  origin: s.origin === "agent" ? "agent" : "person",
-  ownerAgentId: s.ownerAgentId,
-  ownerUserId: s.ownerUserId,
-  locked: s.locked,
-  useCount: s.useCount,
-  lastUsedAt: s.lastUsedAt?.toISOString() ?? null,
-  autoUpdate: s.autoUpdate,
-  checkedAt: s.checkedAt?.toISOString() ?? null,
-  pendingUpdate: s.pendingUpdate
-    ? {
-        scripts: s.pendingUpdate.scripts,
-        at: s.pendingUpdate.at,
-        dismissed: s.pendingUpdate.dismissed === true,
-        dismissedAt: s.pendingUpdate.dismissedAt ?? null,
-        edited: s.pendingUpdate.edited === true,
-      }
-    : null,
-  updateError: s.updateError,
-  lastUpdate:
-    s.lastUpdate && s.lastUpdate.version === s.version
+const view = (stored: SkillRow): SkillView => {
+  const s = presentRightHandSkill(stored);
+  return {
+    id: s.id,
+    name: s.name,
+    description: s.description,
+    version: s.version,
+    source: s.source,
+    sourceUrl: s.sourceUrl,
+    sourceVia: s.sourceVia as SkillVia | null,
+    defaultForNewAgents: s.defaultForNewAgents,
+    metadata: s.metadata,
+    origin: s.origin === "agent" ? "agent" : "person",
+    ownerAgentId: s.ownerAgentId,
+    ownerUserId: s.ownerUserId,
+    locked: s.locked,
+    useCount: s.useCount,
+    lastUsedAt: s.lastUsedAt?.toISOString() ?? null,
+    autoUpdate: s.autoUpdate,
+    checkedAt: s.checkedAt?.toISOString() ?? null,
+    pendingUpdate: s.pendingUpdate
       ? {
-          fromVersion: s.lastUpdate.from.version,
-          at: s.lastUpdate.at,
-          agentId: s.lastUpdate.agentId ?? null,
-          waited: !!s.lastUpdate.waited,
-          byUserId: s.lastUpdate.byUserId ?? null,
+          scripts: s.pendingUpdate.scripts,
+          at: s.pendingUpdate.at,
+          dismissed: s.pendingUpdate.dismissed === true,
+          dismissedAt: s.pendingUpdate.dismissedAt ?? null,
+          edited: s.pendingUpdate.edited === true,
         }
       : null,
-  agentsImprove: s.agentsImprove,
-  title: s.title,
-  summary: s.summary,
-  icon: s.icon,
-  titleByPerson: s.titleByPerson,
-  createdAt: s.createdAt.toISOString(),
-  updatedAt: s.updatedAt.toISOString(),
-});
+    updateError: s.updateError,
+    lastUpdate:
+      s.lastUpdate && s.lastUpdate.version === s.version
+        ? {
+            fromVersion: s.lastUpdate.from.version,
+            at: s.lastUpdate.at,
+            agentId: s.lastUpdate.agentId ?? null,
+            waited: !!s.lastUpdate.waited,
+            byUserId: s.lastUpdate.byUserId ?? null,
+          }
+        : null,
+    agentsImprove: s.agentsImprove,
+    title: s.title,
+    summary: s.summary,
+    icon: s.icon,
+    titleByPerson: s.titleByPerson,
+    createdAt: s.createdAt.toISOString(),
+    updatedAt: s.updatedAt.toISOString(),
+  };
+};
 
 /** Files of the skill's current version. */
 export async function skillFilesOf(db: Database, s: SkillRow) {
@@ -440,13 +449,16 @@ const pendingOf = (s: SkillRow): SkillDetail["pending"] => {
   };
 };
 
-export const skillDetail = async (db: Database, s: SkillRow): Promise<SkillDetail> => ({
-  ...view(s),
-  body: s.body,
-  files: await skillFilesOf(db, s),
-  pending: pendingOf(s),
-  changes: await skillChanges(db, s),
-});
+export const skillDetail = async (db: Database, stored: SkillRow): Promise<SkillDetail> => {
+  const s = presentRightHandSkill(stored);
+  return {
+    ...view(s),
+    body: s.body,
+    files: await skillFilesOf(db, stored),
+    pending: pendingOf(stored),
+    changes: await skillChanges(db, stored),
+  };
+};
 
 /**
  * The fields an agent's change (or an accepted proposal) writes on the skill as it was (`before`): it is edited since
@@ -2333,7 +2345,15 @@ export async function enabledSkills(db: Database, orgId: string, agentId: string
     .select({
       id: skills.id,
       name: skills.name,
-      description: skills.description,
+      description: sql<string>`case
+        when ${skills.name} = ${DECISION_RULES_SKILL.id}
+          and ${skills.metadata}->>'rightHand' = ${DECISION_RULES_SKILL.id}
+          and ${skills.version} = 1
+          and ${skills.description} = ${LEGACY_DECISION_RULES_LINE}
+          and md5(${skills.body}) = ${LEGACY_DECISION_RULES_BODY_MD5}
+        then ${DECISION_RULES_SKILL.line}
+        else ${skills.description}
+      end`,
       version: skills.version,
       ownerUserId: skills.ownerUserId,
       playbook: sql<string | null>`${skills.metadata}->>'playbook'`,
@@ -2351,9 +2371,9 @@ export async function enabledSkills(db: Database, orgId: string, agentId: string
     )
     .orderBy(asc(skills.name));
   // An expert playbook (ADR 0275) is the agent's own craft: said so, so it works by it from its first message.
-  return (await usableInRun(db, { orgId, agentId, runId }, rows)).map(({ ownerUserId: _o, playbook, ...s }) =>
-    playbook ? { ...s, description: `${PLAYBOOK_MARK} ${s.description}` } : s,
-  );
+  return (await usableInRun(db, { orgId, agentId, runId }, rows)).map(({ ownerUserId: _o, playbook, ...s }) => {
+    return playbook ? { ...s, description: `${PLAYBOOK_MARK} ${s.description}` } : s;
+  });
 }
 
 /** A skill this agent has on and the run may use (`usableInRun`), by name (for `load_skill` / `read_skill_file`). */
@@ -2383,7 +2403,7 @@ export async function agentSkillByName(
     { orgId, agentId, runId },
     rows.map((r) => r.skill),
   );
-  return usable ?? null;
+  return usable ? presentRightHandSkill(usable) : null;
 }
 
 /**

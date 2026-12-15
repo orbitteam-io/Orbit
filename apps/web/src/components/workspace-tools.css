@@ -390,35 +390,16 @@
 }
 .ox-tools[data-mini="false"] {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1px;
 }
 .ox-tools[data-mini="false"] > .ow-launch {
-  grid-column: 1 / -1;
-  grid-row: 1;
   gap: 8px;
-  margin-bottom: 7px;
+  margin-bottom: 6px;
 }
-.ox-tools[data-mini="false"]:has(> .ow-launch) > button {
-  grid-row: 2 / 4;
-}
-.ox-tools[data-mini="false"] > button {
-  grid-column: 2;
-  grid-row: 1 / 3;
-  flex-direction: column;
-  justify-content: center;
-  width: 76px;
-  height: 100%;
-  font-size: 11px;
-  line-height: 1.2;
-  text-align: center;
-  background: var(--ox-glow);
-  border: 1px solid var(--ox-stroke);
-  border-radius: 14px;
-}
-.ox-tools[data-mini="false"] > button:hover {
-  border-color: var(--ox-blue);
+.ox-tools[data-mini="false"] > a[data-status="active"] {
+  box-shadow: inset 3px 0 var(--ox-blue);
+  font-weight: 600;
 }
 .ox-tools span {
   min-width: 0;

@@ -13,7 +13,7 @@
 [data-theme="dark"] .om {
   --om-accent: #b6afff;
 }
-.om button,
+.om :where(.om-switch button, .om-clear, .om-card),
 .om input {
   font: inherit;
   color: inherit;
@@ -53,7 +53,8 @@
 .om-search,
 .om-intro,
 .om-switch,
-.om-filters,
+.om-refine,
+.om-category,
 .om-toolbar {
   display: flex;
   align-items: center;
@@ -140,6 +141,8 @@
   margin: 30px 0 18px;
 }
 .om-switch {
+  min-width: 0;
+  margin: 0;
   gap: 4px;
   padding: 4px;
   border-radius: 14px;
@@ -147,7 +150,7 @@
   border: 1px solid var(--line);
 }
 .om-switch button,
-.om-filters button {
+.om-clear {
   padding: 9px 13px;
   font-size: 14px;
   line-height: 1.4;
@@ -181,26 +184,62 @@
   color: var(--ink);
   font-size: 14px;
 }
-.om-filters {
+.om-refine {
   flex-wrap: wrap;
-  gap: 5px;
-}
-.om-filters button {
+  margin-bottom: 18px;
+  gap: 12px;
   font-size: 13px;
-  padding: 7px 11px;
 }
-.om-filters button:hover,
-.om-switch button:hover {
-  background: var(--om-glass);
+.om-category {
+  position: relative;
+  max-width: 100%;
+  color: var(--ink);
 }
-.om-filters button[aria-pressed="true"] {
-  background: var(--orbit-violet-soft);
+.om-category svg {
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
   color: var(--om-accent);
 }
-.om-results {
-  margin: 20px 0 12px;
-  color: var(--ink2);
+.om-category select {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  border-radius: 12px;
+  padding: 0 10px 0 34px;
+  min-height: 40px;
+  border: 1px solid var(--line2);
+  background: var(--om-glass);
+  cursor: pointer;
+}
+.om-category option {
+  background: var(--bg);
+  color: var(--ink);
+}
+.om-switch button:not([aria-pressed="true"]):hover,
+.om-clear:hover {
+  background: var(--om-glass);
+}
+.om-refine .om-clear {
+  color: var(--om-accent);
   font-size: 13px;
+  min-height: 40px;
+}
+.om-results {
+  color: var(--ink2);
+  font-variant-numeric: tabular-nums;
+}
+.om-card strong,
+.om-desc,
+.om-tag,
+.om-profile {
+  overflow-wrap: anywhere;
+}
+.om-profile .om-face {
+  flex: none;
+}
+.om-profile .om-intro > div {
+  min-width: 0;
 }
 .om-grid {
   display: grid;
@@ -337,17 +376,12 @@
 @container (max-width: 680px) {
   .om-copy {
     width: 100%;
-    padding: 24px;
   }
   .om-hero h1 {
     max-width: 68%;
-    font-size: 32px;
   }
   .om-crew {
-    width: 32%;
-    top: 16px;
     right: 0;
-    height: 110px;
   }
   .om-crew > span:nth-child(2) {
     width: 72%;
@@ -368,17 +402,64 @@
     flex: 1;
     padding: 10px 3px;
   }
+
+  .om-refine {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .om-category {
+    min-width: 0;
+    flex: 1;
+  }
+  .om-category select {
+    min-width: 0;
+    width: 100%;
+    min-height: 44px;
+  }
+  .om-search input {
+    font-size: 16px;
+  }
+  .om-switch button {
+    white-space: nowrap;
+    flex: auto;
+    min-height: 42px;
+  }
+  .om-hero {
+    min-height: 0;
+    border-radius: 20px;
+  }
+  .om-copy {
+    padding: 20px;
+  }
+  .om-hero h1 {
+    font-size: clamp(25px, 8cqw, 34px);
+    margin: 13px 0 12px;
+  }
+  .om-crew {
+    height: 76px;
+    top: 4px;
+    width: 26%;
+  }
   .om-toolbar {
-    margin-top: 18px;
+    margin: 14px 0 10px;
   }
-  .om-filters {
-    gap: 2px;
+  .om-grid .om-card {
+    padding: 17px;
   }
-  .om-filters button {
-    padding: 8px;
+  .om-top {
+    margin-bottom: 8px;
+  }
+  .om-face {
+    width: 56px;
+    height: 56px;
   }
   .om-grid {
     gap: 12px;
+  }
+}
+@container (max-width: 310px) {
+  .om-switch small {
+    display: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

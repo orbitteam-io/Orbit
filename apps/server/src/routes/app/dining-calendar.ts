@@ -41,7 +41,7 @@ export async function syncTestEvent(
   if (choice.click !== expected) throw new ConflictError("Review this calendar action again", "dining.stale");
   const entry = {
     title: `[Orbit simulation] ${item.offer.name}`,
-    description: "Fictional test event. No reservation was made. / Evento fictício. Nenhuma reserva foi feita.",
+    description: "Fictional test event. No reservation was made.",
     timezone: item.offer.zone,
     startAt: new Date(item.offer.at),
     endAt: new Date(item.offer.at + 90 * 60_000),

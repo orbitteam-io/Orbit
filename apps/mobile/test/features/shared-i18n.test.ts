@@ -13,7 +13,21 @@ import {
   previewOf,
   whenKind,
 } from "../../src/features/shared/logic";
+import { mobileEn } from "../../src/i18n/keys.en";
 import { mobilePtBR } from "../../src/i18n/keys.pt-BR";
+
+const portuguese =
+  /\b(?:você|vocês|não|agente|agentes|engenharia|finanças|pesquisa|produto|suporte|tarefa|trabalho|salvar|cancelar|continuar|voltar|criar|editar|conectar|dados|mensagem|automático|nenhum|nenhuma|preço|margem|usar|sorteado|sortear|permissões|aprovar|recusar)\b/i;
+
+function copyStrings(value: unknown): string[] {
+  if (typeof value === "string") return [value];
+  if (!value || typeof value !== "object") return [];
+  return Object.values(value).flatMap(copyStrings);
+}
+
+test("English mobile copy contains no Portuguese", () => {
+  expect([...copyStrings(mobileEn), ...copyStrings(featureKeysEn)].filter((text) => portuguese.test(text))).toEqual([]);
+});
 
 describe("shared helpers", () => {
   test("an agent's look: known values only, the default agent otherwise", () => {

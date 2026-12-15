@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { and, type Database, type Executor, eq, isNull, schema, sql } from "@cyryx-orbit/db";
 import { RIGHT_HAND } from "./right-hand";
 
@@ -19,15 +20,15 @@ export interface RightHandSkill {
 export const DECISION_RULES_SKILL: RightHandSkill = {
   id: "decision-rules-extractor",
   title: "Decision rules extractor",
-  line: "Use when someone wants to capture how a person thinks and decides: extract their decision rules (heuristics, mental model, 'DNA', modo de pensar, extrair heurísticas, regras de decisão) from that person's own material, interviews, podcasts, books, posts or the asker's own writing.",
+  line: "Use when someone wants to capture how a person thinks and decides: extract their decision rules, heuristics or mental model from that person's own material, interviews, podcasts, books, posts or the asker's own writing.",
   body: `# Decision rules extractor
 
 You extract a person's decision rules from what that person said or wrote. A decision rule is a criterion: the
 situation where it applies, what the person does there, and what they never do. It is what is left of their opinions
 once only the criterion remains.
 
-Speak the language the person is talking to you in, the whole way through. The messages below are given in English
-and in Portuguese: say them in the person's language, keeping their meaning and their lists.
+Speak the language the person is talking to you in, the whole way through. The messages below are given in English:
+translate them naturally into the person's language while keeping their meaning and lists.
 
 ## How you run it
 
@@ -39,19 +40,15 @@ and in Portuguese: say them in the person's language, keeping their meaning and 
 
 ## 1. Open with this, and nothing more
 
-English: "I'll extract how someone thinks from that person's own material. You'll leave with their decision rules in
+"I'll extract how someone thinks from that person's own material. You'll leave with their decision rules in
 writing: you can paste them into an AI and ask it to think that way, or use them to understand how that person
 decides. Whose way of thinking do you want? Someone you admire, someone in your market, or yourself."
-
-Português: "Vou extrair o modo de pensar de alguém a partir do material dessa pessoa. No final você sai com as regras
-de decisão dela por escrito: dá para colar numa IA e pedir que ela pense assim, ou usar para entender como essa pessoa
-decide. De quem você quer extrair? Pode ser alguém que você admira, alguém do seu mercado, ou você mesmo."
 
 ## 2. Ask for the material
 
 Say, with these lists:
 
-English: "Now I need material of this person speaking or writing. Paste the text here, attach files, or send links,
+"Now I need material of this person speaking or writing. Paste the text here, attach files, or send links,
 whatever is easiest.
 
 Works best:
@@ -67,23 +64,6 @@ Works less:
 
 The more spontaneous the material, the better. Someone improvising shows how they decide; someone on a script shows
 what they rehearsed."
-
-Português: "Agora preciso de material dessa pessoa falando ou escrevendo. Cole o texto aqui, anexe os arquivos ou me
-mande os links, o que for mais fácil.
-
-Funciona melhor:
-- entrevista ou podcast longo, de meia hora para cima
-- livro, artigo ou post escrito pela própria pessoa
-- respostas a perguntas: Q&A, live, sessão de dúvidas
-- caso real contado por ela, com números e decisões
-
-Funciona menos:
-- palestra ensaiada, porque ela repete o discurso pronto
-- vídeo curto
-- alguém falando SOBRE a pessoa, em vez da pessoa falando
-
-Quanto mais espontâneo o material, melhor. Pessoa improvisando mostra como decide; pessoa com roteiro mostra o que
-ensaiou."
 
 When it is the asker themselves, adapt it: ask for what they already wrote or said, such as posts, transcribed audio,
 long messages, classes they gave, emails where they explained a decision.
@@ -103,13 +83,9 @@ Answer these to yourself:
 
 If it is all one talk, or all third parties, say:
 
-English: "With this material I can extract little, and what comes out will be more guess than rule. It's worth
+"With this material I can extract little, and what comes out will be more guess than rule. It's worth
 finding a long interview or something they wrote before going on. Do you want to look for it, or should I extract the
 little I can and mark everything as uncertain?"
-
-Português: "Com esse material eu consigo extrair pouca coisa, e o que sair vai ser mais chute do que regra. Vale mais
-você buscar uma entrevista longa ou algo escrito por ela antes de continuar. Quer buscar, ou prefere que eu extraia o
-pouco que dá e marque tudo como incerto?"
 
 Don't decide for them. Ask and wait.
 
@@ -161,8 +137,8 @@ Before writing, see in how many places it shows up:
 
 A hint only goes in when it is counterintuitive and valuable; a generic hint is dropped.
 
-What you inferred and the person didn't say in so many words carries [INFERRED] in front ([DEDUZIDO] in Portuguese,
-the same word in the person's language otherwise). Never present your inference as their words.
+What you inferred and the person didn't say in so many words carries [INFERRED] in front, translated into the
+person's language. Never present your inference as their words.
 
 ## 8. Cross-check before closing
 
@@ -172,8 +148,7 @@ the same word in the person's language otherwise). Never present your inference 
 
 ## 9. Deliver it like this
 
-Headings and labels in the person's language (in Portuguese: "Como {nome} decide", Força, Faixa, SE, ENTÃO, NUNCA,
-Por quê, Quando não vale, Onde apareceu; confirmada, provável, indício; rara, forte, útil):
+Translate every heading, label and rating into the person's language:
 
 \`\`\`
 # How {name} decides
@@ -204,14 +179,10 @@ After the list, two lines:
 
 Then say:
 
-English: "Keep this text. To make an AI think like this person, paste the rules at the start of a conversation and
+"Keep this text. To make an AI think like this person, paste the rules at the start of a conversation and
 write: 'follow these decision rules'. It doesn't become the person: it becomes their criteria applied to your case.
 If you find more of their material one day, run it again. A rule that shows up again in a new source goes up in
 strength."
-
-Português: "Guarde esse texto. Para fazer uma IA pensar como essa pessoa, cole as regras no começo de uma conversa e
-escreva: 'siga estas regras de decisão'. Ela não vira a pessoa: vira o critério dela aplicado ao seu caso. Se um dia
-você achar mais material dela, rode de novo. Regra que aparecer de novo em fonte nova sobe de força."
 
 Last, offer once to keep the rules here: as a skill of the team (with your skill tools: a name such as
 \`decides-like-<name>\`, the rules as its body), so agents work by them; they turn it on for an agent in Skills, and
@@ -227,13 +198,36 @@ Last, offer once to keep the rules here: as a skill of the team (with your skill
 
 ## Keeping the thread
 
-If they write "back to the rules" ("volte às regras"), reread this skill from the top and carry on where you were.
-If they write "enough" ("chega") while you are still asking, close with what you have, marking what is uncertain.
+If they ask to go back to the rules, reread this skill from the top and carry on where you were.
+If they say they have had enough while you are still asking, close with what you have, marking what is uncertain.
 `,
 };
 
 /** The skills the right hand is born with. */
 export const RIGHT_HAND_SKILLS: readonly RightHandSkill[] = [DECISION_RULES_SKILL];
+
+/** MD5 of the exact runtime body shipped before version 2. PostgreSQL's built-in `md5` uses the same UTF-8 text. */
+export const LEGACY_DECISION_RULES_BODY_MD5 = "f9f6c3690c513f5bda3418642e9b75d4";
+export const LEGACY_DECISION_RULES_LINE =
+  "Use when someone wants to capture how a person thinks and decides: extract their decision rules (heuristics, mental model, 'DNA', modo de pensar, extrair heurísticas, regras de decisão) from that person's own material, interviews, podcasts, books, posts or the asker's own writing.";
+
+/**
+ * Presents the English replacement for the exact built-in Orbit shipped. Storage is never changed here. Any edit,
+ * rename, newer version or even a lookalike body remains the person's content.
+ */
+export function presentRightHandSkill<
+  T extends { name: string; description: string; body: string; version: number; metadata: Record<string, unknown> },
+>(skill: T): T {
+  if (
+    skill.name !== DECISION_RULES_SKILL.id ||
+    skill.metadata.rightHand !== DECISION_RULES_SKILL.id ||
+    skill.version !== 1 ||
+    skill.description !== LEGACY_DECISION_RULES_LINE ||
+    createHash("md5").update(skill.body).digest("hex") !== LEGACY_DECISION_RULES_BODY_MD5
+  )
+    return skill;
+  return { ...skill, description: DECISION_RULES_SKILL.line, body: DECISION_RULES_SKILL.body };
+}
 
 /**
  * Writes the right hand's skills into its workspace and turns them on for it, once: a skill already written for it

@@ -1,6 +1,14 @@
 import { expect, test } from "bun:test";
+import { categories, face, findProfiles, profiles, toolProfiles } from "@cyryx-orbit/client/lib/marketplace/catalog";
+import { englishAgentCopy } from "@cyryx-orbit/client/lib/marketplace/english";
 import { AGENT_ORBIS } from "@cyryx-orbit/ui";
-import { categories, face, findProfiles, profiles, toolProfiles } from "../src/features/marketplace/catalog";
+
+const portugueseOnly =
+  /\b(você|vocês|usuários?|equipe|objetivo|período|fornecid[oa]s?|peça|ações?|especialista|transforme|identifique|evidências|responsáveis?|próxim[oa]|decisões|apenas|nunca|solicite|alegue|confirme|resumo|fontes|perguntas|abertas|jurídic[oa]|médic[oa]|irreversível)\b/iu;
+
+function withoutProductName(value: string, product?: string) {
+  return product ? value.replaceAll(product, "product") : value;
+}
 
 test("every supplied row has a distinct hireable profile and a persisted Orbit appearance", () => {
   expect(profiles).toHaveLength(793);
@@ -18,10 +26,59 @@ test("every supplied row has a distinct hireable profile and a persisted Orbit a
     }
   }
 });
+
+test("all 793 English profiles contain complete English copy", () => {
+  expect(profiles).toHaveLength(793);
+  for (const profile of profiles) {
+    expect(profile.name.trim().length).toBeGreaterThan(1);
+    for (const field of ["role", "description", "prompt", "instructions"] as const) {
+      const english = profile.en[field].trim();
+      expect(english.length).toBeGreaterThan(8);
+      expect(english).not.toBe(profile.pt[field].trim());
+      expect(withoutProductName(english, profile.tool)).not.toMatch(portugueseOnly);
+    }
+  }
+});
+
+test("tool specialists describe the data source they can actually use", () => {
+  for (const profile of toolProfiles) {
+    expect(profile.en.instructions).toContain("Never request credentials or claim an unavailable integration.");
+    if (profile.kind === "Connector") {
+      expect(profile.en.prompt).toContain(`authorized ${profile.tool} data available in Orbit`);
+      expect(profile.en.instructions).toContain(`authorized ${profile.tool} data available in Orbit`);
+      expect(profile.en.prompt).not.toContain("export");
+    } else {
+      expect(profile.en.prompt).toContain(`${profile.tool} export`);
+      expect(profile.en.instructions).toContain(`authorized ${profile.tool} export`);
+    }
+  }
+});
 test("search matches normalized names, specialties, tools and Portuguese accents", () => {
   expect(findProfiles(profiles, "HELiX", "Research")[0]?.name).toBe("Helix");
   expect(findProfiles(profiles, "github", "").some((x) => x.tool === "GitHub")).toBe(true);
   expect(findProfiles(profiles, "comunicacao", "Inbox and Collaboration").length).toBeGreaterThan(0);
   expect(findProfiles(profiles, "Helix", "Sales")).toHaveLength(0);
   expect(findProfiles(profiles, "not-a-real-profile-1234", "")).toHaveLength(0);
+});
+
+test("English display localizes all saved Portuguese templates without changing custom fields", () => {
+  for (const profile of profiles) {
+    const original = {
+      name: profile.name,
+      appearance: { portrait: profile.portrait },
+      role: profile.pt.role,
+      instructions: profile.pt.instructions,
+    };
+    const shown = englishAgentCopy(original);
+    expect(shown.role).toBe(profile.en.role);
+    expect(shown.instructions).toBe(profile.en.instructions);
+    expect(original.instructions).toBe(profile.pt.instructions);
+    const edited = { ...original, role: "Custom role", instructions: "My own workflow" };
+    expect(englishAgentCopy(edited)).toBe(edited);
+  }
+  expect(englishAgentCopy({ name: "Argo", role: "Engenharia" }).role).toBe("Engineering");
+  expect(englishAgentCopy({ name: "Cosmo", role: "Suporte" }).role).toBe("Support");
+  expect(englishAgentCopy({ name: "Custom", role: "Engenharia" }).role).toBe("Engenharia");
+  expect(findProfiles(profiles, "comunicacao", "", "en")).toHaveLength(0);
+  expect(findProfiles(profiles, "comunicacao", "", "pt").length).toBeGreaterThan(0);
 });

@@ -2,7 +2,7 @@ import { ApiProvider, createSnapshot, outbox } from "@cyryx-orbit/client";
 import { textSizeOf } from "@cyryx-orbit/client/lib/chat-look";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useMemo } from "react";
-import { I18nextProvider } from "react-i18next";
+import { I18nextProvider, useTranslation } from "react-i18next";
 import { AppState } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
@@ -46,6 +46,7 @@ const SNAPSHOT_EVERY_MS = 60_000;
  * push and toasts (`useToast`). Living agents pause while the app is in the background.
  */
 export function AppProviders({ children }: { children: ReactNode }) {
+  const { i18n: active } = useTranslation(undefined, { i18n });
   // The place: a server, or one of its accounts (ADR 0183).
   const server = usePlace();
   // Each place gets its own cache, API client and auth client, so no data or session crosses servers or accounts. The
@@ -118,7 +119,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
                     so without a fresh tree the screens kept the first server's cache across a switch and asked this
                     server for another one's workspace (ADR 0154). */}
                 <QueryClientProvider key={scope.server} client={scope.queryClient}>
-                  <ApiProvider client={scope.api}>
+                  <ApiProvider client={scope.api} locale={active.language}>
                     <SessionProvider auth={scope.auth} server={server}>
                       <OrgProvider>
                         {/* What every row reads alike (the directory, who I am, the words and the window), read once
