@@ -22,6 +22,9 @@ test("a vague request asks for clarification and the whole catalog can be browse
   expect(marketplaceAdvice("Teste de decisão. Preciso crescer o Orbit. Qual agente contratar?")).toBe(broad);
   expect(marketplaceAdvice("Which agent should I hire for growth A/B experiments?")).toContain("Momentum");
   expect(marketplaceAdvice("Who can help with GitHub?")).toContain("GitHub");
+  const crm = searchMarketplace("CRM");
+  expect(crm.guidance).toContain("Results are partial");
+  expect(crm.guidance).toContain("No pricing or measurement period");
   const all = new Set<string>();
   let offset: number | null = 0;
   while (offset !== null) {

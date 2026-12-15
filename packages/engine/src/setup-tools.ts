@@ -1617,7 +1617,7 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
           const membership = forUserId ? await getMembership(ctx.db, forUserId, ctx.orgId) : null;
           const may = !needs || (needs === "manage_owners" ? membership?.role === "owner" : can(membership, needs));
           return {
-            content: `Posted the card that opens ${APP_PAGES[page].split(":")[0]}.${may ? "" : " This person can't use that screen: say who can (an owner or an admin)."} Nothing changed: they act there.${page === "marketplace" ? " The card only links to a profile. In your reply, compare the closest current teammate and this specialist on expertise, workload, availability and cost. State unknowns and how to measure them. Do not just acknowledge the card." : ""}`,
+            content: `Posted the card that opens ${APP_PAGES[page].split(":")[0]}.${may ? "" : " This person can't use that screen: say who can (an owner or an admin)."} Nothing changed: they act there.${page === "marketplace" ? " The card only links to a profile. In your reply, compare the closest current teammate and this specialist on expertise, workload, availability and cost. State unknowns and how to measure them. No fixed time window or price is known. Measure usage per completed pilot task. Never repeat a prior estimate as a rule. Do not just acknowledge the card." : ""}`,
             data: { actionCard: { messageId } },
           };
         } catch (error) {
