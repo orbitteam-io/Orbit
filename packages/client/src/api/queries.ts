@@ -84,6 +84,7 @@ import { listedText } from "../lib/voice";
 import type { Wallpaper } from "../lib/wallpaper";
 import type { AudienceChoice } from "../lib/who-sees";
 import type { WikiAccess } from "../lib/wiki";
+import { workspaceOrbis } from "../lib/workspace-orbis";
 import { liveRefOf, type ResolvedMark } from "../live/types";
 import { type RealtimeConnection, realtimeOpen } from "../realtime/connection";
 import { readList, readUnknownMembers, setOrgDeletion } from "../realtime/machines";
@@ -1352,10 +1353,10 @@ export function useRevokeInvitation(orgId: string) {
 // ── Agents ──────────────────────────────────────────────────────────────────
 
 /** The agents my lists and pickers name: a private agent (`listed: false`) stays out for whom it is unlisted. */
-const listedAgents = (list: Agent[]) => list.filter((a) => a.listed !== false);
+const listedAgents = (list: Agent[]) => workspaceOrbis(list).filter((a) => a.listed !== false);
 
-const englishAgents = (list: Agent[]) => list.map(englishAgentCopy);
-const listedEnglishAgents = (list: Agent[]) => englishAgents(listedAgents(list));
+const englishAgents = (list: Agent[]) => workspaceOrbis(list).map(englishAgentCopy);
+const listedEnglishAgents = (list: Agent[]) => listedAgents(list).map(englishAgentCopy);
 const englishTeam = (team: Team) => ({ ...team, agents: team.agents.map(englishAgentCopy) });
 const englishFormer = (list: FormerAgent[]) => list.map(englishAgentCopy);
 
@@ -1388,7 +1389,7 @@ export const agentsQuery = (api: ApiClient, orgId: string) =>
   });
 
 export const useAllAgents = (orgId: string) =>
-  useQuery({ ...agentsQuery(useApi(), orgId), select: useEnglishAgentCopy() ? englishAgents : undefined });
+  useQuery({ ...agentsQuery(useApi(), orgId), select: useEnglishAgentCopy() ? englishAgents : workspaceOrbis });
 
 export const formerAgentsQuery = (api: ApiClient, orgId: string) =>
   queryOptions({

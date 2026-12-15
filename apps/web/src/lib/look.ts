@@ -8,9 +8,11 @@ import type { CSSProperties } from "react";
  * navigator's, so it alone wears Kepler's painting (ADR 0280).
  */
 export const lookOf = (
-  agent: { appearance?: unknown; builtin?: string | null } | undefined | null,
+  agent: { workspacePortrait?: number; appearance?: unknown; builtin?: string | null } | undefined | null,
 ): AgentAppearance | undefined => {
   const navigator = isRightHand(agent as Parameters<typeof isRightHand>[0]);
+  if (!navigator && agent?.workspacePortrait)
+    return { ...normalizeAppearance(agent.appearance), portrait: agent.workspacePortrait };
   if (!agent?.appearance) return navigator ? { navigator } : undefined;
   const look = normalizeAppearance(agent.appearance);
   return navigator ? { ...look, navigator } : look;

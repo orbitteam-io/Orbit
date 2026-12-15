@@ -4,9 +4,7 @@ export function hasPortrait<T extends { portrait?: number; navigator?: boolean }
   look: T,
 ): look is T & { portrait: number } {
   const n = look.portrait;
-  return (
-    !look.navigator && n !== undefined && Number.isInteger(n) && n >= AGENT_PORTRAIT_MIN && n <= AGENT_PORTRAIT_MAX
-  );
+  return !look.navigator && n !== undefined && Number.isSafeInteger(n) && n >= AGENT_PORTRAIT_MIN;
 }
 
 type Context = CanvasRenderingContext2D;
@@ -60,6 +58,9 @@ const palettes = [
 ] as const;
 
 function paint(c: Context, id: number, space: boolean) {
+  // IDs beyond the catalog are local workspace seeds. Vary the contour as well as
+  // the palette so the finite set of catalog outlines never wraps onto itself.
+  const generated = id > AGENT_PORTRAIT_MAX;
   const i = id - 1;
   const body = i % outlines.length;
   const variant = (Math.floor(i / outlines.length) + body * 7) % 26;
@@ -138,11 +139,13 @@ function paint(c: Context, id: number, space: boolean) {
   }
   c.save();
   c.rotate((variant - 12.5) * 0.017);
+  if (generated) c.scale(0.9 + (i % 101) / 1000, 0.9 + (Math.floor(i / 101) % 101) / 1000);
   const signed = (x: number) => Math.sign(x) * Math.abs(x) ** power;
   c.beginPath();
   for (let k = 0; k < 144; k++) {
     const t = (tau * k) / 144;
-    const r = (38 - depth * 18) * (1 + depth * Math.cos(lobes * t + phase * tau));
+    const detail = generated ? 1 + 0.064 * Math.cos((3 + (i % 5)) * t + ((i % 997) * tau) / 997) : 1;
+    const r = detail * (38 - depth * 18) * (1 + depth * Math.cos(lobes * t + phase * tau));
     const x = r * signed(Math.sin(t)) * (1 - taper * Math.cos(t));
     const y = -r * aspect * signed(Math.cos(t));
     if (k) c.lineTo(x, y);

@@ -61,7 +61,9 @@ export const colorOf = (v: unknown): AgentColor | undefined =>
   pick(AGENT_COLORS, v) ?? (isHexColor(v) ? (v.toLowerCase() as AgentColor) : undefined);
 
 /** The look the engine draws: only known values (the backend's allow-list), else the default agent. */
-export function agentLook(agent: { appearance?: unknown; builtin?: string | null } | null | undefined): AgentLook {
+export function agentLook(
+  agent: { workspacePortrait?: number; appearance?: unknown; builtin?: string | null } | null | undefined,
+): AgentLook {
   const raw = agent?.appearance;
   const o = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
   const accessory = pick(AGENT_ACCESSORIES, o.accessory);
@@ -79,7 +81,7 @@ export function agentLook(agent: { appearance?: unknown; builtin?: string | null
     ...(accessory && accessory !== "none" ? { accessory } : {}),
     ...(world ? { world } : {}),
     ...(orbi ? { orbi } : {}),
-    ...(portrait ? { portrait } : {}),
+    ...(agent?.workspacePortrait ? { portrait: agent.workspacePortrait } : portrait ? { portrait } : {}),
     ...(agent?.builtin === "right_hand" ? { navigator: true } : {}),
   };
 }

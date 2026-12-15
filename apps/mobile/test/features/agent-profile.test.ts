@@ -394,7 +394,7 @@ describe("Perfil: o mês, com os limites do plano (ADR 0063 §5)", () => {
 
   test("the screen: one row for the month, the plan's account named first, the budget only once it spent through the API", async () => {
     // The screens are components the tests can't render: what they wire in, as text.
-    const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url).pathname).text();
+    const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url)).text();
     const [screen, parts] = await Promise.all([read("agents/AgentProfileScreen.tsx"), read("usage/parts.tsx")]);
     expect(screen).toContain("const shown = usageShown(agent?.brain, detail.data?.budgetUsedPercent ?? 0);");
     // Its name: the plan's account, else the plan, else its model; its value: the plan's tightest window.
@@ -417,9 +417,7 @@ describe("Perfil: o mês, com os limites do plano (ADR 0063 §5)", () => {
   });
 
   test("Pensa com: the plan as the row's name, the model and a fixed model's effort under it, on two lines", async () => {
-    const screen = await Bun.file(
-      new URL("../../src/features/agents/AgentProfileScreen.tsx", import.meta.url).pathname,
-    ).text();
+    const screen = await Bun.file(new URL("../../src/features/agents/AgentProfileScreen.tsx", import.meta.url)).text();
     expect(screen).toContain("label={thinksPlan ?? thinks.text}");
     expect(screen).toContain("{...(thinksUnder ? { sub: thinksUnder, subLines: 2 } : {})}");
     expect(screen).toContain("!isAuto(effortView.effectiveModel)");
@@ -433,7 +431,7 @@ describe("Perfil: o mês, com os limites do plano (ADR 0063 §5)", () => {
   });
 
   test("the bars as the web colors them: each window by its own level, the words and the compact bar by the plan's", async () => {
-    const parts = await Bun.file(new URL("../../src/features/usage/parts.tsx", import.meta.url).pathname).text();
+    const parts = await Bun.file(new URL("../../src/features/usage/parts.tsx", import.meta.url)).text();
     expect(parts).toContain('const tone = c[PLAN_TONE[planLevel(shown.top?.used ?? 0, shown.state === "limited")]];');
     expect(parts).toContain('{ color: c[PLAN_TONE[planLevel(used, state === "limited")]] }');
     expect(parts).toContain('const level = w.stale ? "ok" : planLevel(w.used);');
@@ -441,7 +439,7 @@ describe("Perfil: o mês, com os limites do plano (ADR 0063 §5)", () => {
   });
 
   test("an account's name wraps beside its plan's tag, and whose it is too, as on the web: never an ellipsis", async () => {
-    const parts = await Bun.file(new URL("../../src/features/usage/parts.tsx", import.meta.url).pathname).text();
+    const parts = await Bun.file(new URL("../../src/features/usage/parts.tsx", import.meta.url)).text();
     const head = parts.slice(parts.indexOf("export function AccountHead("), parts.indexOf("function Tag("));
     expect(head).toContain("{accountName(t, account)}");
     expect(head).not.toContain("numberOfLines");
@@ -449,9 +447,7 @@ describe("Perfil: o mês, com os limites do plano (ADR 0063 §5)", () => {
   });
 
   test("an agent's usage by account: the figures under the account, as on the web's phone width, never a narrow column", async () => {
-    const screen = await Bun.file(
-      new URL("../../src/features/usage/AgentUsageScreen.tsx", import.meta.url).pathname,
-    ).text();
+    const screen = await Bun.file(new URL("../../src/features/usage/AgentUsageScreen.tsx", import.meta.url)).text();
     expect(screen).toContain("source: { gap: 6, paddingVertical: 12 },");
     expect(screen).toContain('n: { alignItems: "flex-start" },');
     expect(screen).not.toContain("maxWidth: 110");
@@ -475,7 +471,7 @@ describe("Perfil: agora, cada coisa uma vez", () => {
 
   test("the screen: the web's card, no views; the request as the shared card, the jobs as rows, no pills", async () => {
     // The screens are components the tests can't render: what they wire in, as text.
-    const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url).pathname).text();
+    const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url)).text();
     const [screen, mail, computer] = await Promise.all([
       read("agents/AgentProfileScreen.tsx"),
       read("agents/AgentMailSection.tsx"),
@@ -546,9 +542,7 @@ describe("an agent that doesn't answer me", () => {
   test("the message field on its page opens the locked conversation for who manages it, not for a member outside", async () => {
     // What the server's `openDm` takes, as text (the screen is a component the tests can't render): whom it answers or
     // who manages it (its `canManage`) starts one, one already there opens for anyone; editing it alone talks to nobody.
-    const screen = await Bun.file(
-      new URL("../../src/features/agents/AgentProfileScreen.tsx", import.meta.url).pathname,
-    ).text();
+    const screen = await Bun.file(new URL("../../src/features/agents/AgentProfileScreen.tsx", import.meta.url)).text();
     expect(screen).toMatch(
       /const talkable =\s*canTalk\(agent\) \|\|\s*managesAgent\(agent\) \|\|\s*Boolean\(dms\.data\?\.some\(\(d\) => d\.with\.type === "agent" && d\.with\.id === id\)\);/,
     );
@@ -592,7 +586,7 @@ describe("an agent that doesn't answer me", () => {
     expect(widenQuestion(t, onPlan, "João", [box])?.description).toContain(
       "João vai receber um email avisando. Alya tem acesso à caixa de email de João.",
     );
-    const screen = await Bun.file(new URL("../../src/features/chat/ReachLines.tsx", import.meta.url).pathname).text();
+    const screen = await Bun.file(new URL("../../src/features/chat/ReachLines.tsx", import.meta.url)).text();
     expect(screen.match(/ask\(audience\)/g)).toHaveLength(2);
   });
 });
@@ -621,7 +615,7 @@ describe("Perfil: the Modelo row says how it thinks on the value's line (#44)", 
 });
 
 describe("Perfil: the page's order and rhythm", () => {
-  const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url).pathname).text();
+  const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url)).text();
 
   test("the head, the computer and the lists 24 apart, at the page's sides; no checklist here", async () => {
     const screen = await read("agents/AgentProfileScreen.tsx");
@@ -658,9 +652,7 @@ describe("Perfil: the page's order and rhythm", () => {
 });
 
 test("the cover reads where the stack's bar really ends: Android's toolbar is taller than iOS's bar", async () => {
-  const screen = await Bun.file(
-    new URL("../../src/features/agents/AgentProfileScreen.tsx", import.meta.url).pathname,
-  ).text();
+  const screen = await Bun.file(new URL("../../src/features/agents/AgentProfileScreen.tsx", import.meta.url)).text();
   // The face fades, the name comes into the bar and the backdrop ends at the bar's foot on both platforms.
   expect(screen).toContain("const barBottom = useContext(HeaderHeightContext) || insets.top + PEEK_BAR;");
   expect(screen).toContain("const underBar = AVATAR_TOP - barBottom;");

@@ -96,3 +96,13 @@ The open O and coral satellite supersede the painted planet as the product mark.
 ### Kepler's orbit (2026-12-14)
 
 Keep the orbital ring as Kepler's identifier in Dots and Space. Other generated agent portraits use their own silhouettes and surface details. Working status uses a small activity dot on web and mobile. Preserve the face, the accessible status text and reduced motion. Do not draw extra rings around the crew or individual portraits.
+
+### Workspace identities (2026-12-14)
+
+Resolve active Orbis across the full directory before applying language or visibility filters.
+Reserve Kepler for the right hand. A named original keeps its matching body, otherwise the earliest
+hire keeps a shared explicit body or marketplace portrait. Resolve ties by agent ID. Collapse retired
+Cosmic aliases before checking for collisions. For duplicates and agents without an explicit body,
+derive a display-only portrait from the stable agent ID outside the catalog range. Vary the contour
+even when the underlying outline repeats. Keep saved appearances, marketplace IDs and permissions
+intact. Never save the display seed as a catalog ID.
