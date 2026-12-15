@@ -15,6 +15,7 @@ export type AppIconPick = AppIconId | { agent: AgentIcon };
 export type { AgentIcon };
 
 const CHANGE_EVENT = "orbit:app-icon";
+export const BRAND_ASSET_VERSION = "fusion-02";
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** An agent as kept (this browser's storage, or the desktop app's answer): ids, a name and a look, or nothing. */
@@ -48,9 +49,11 @@ export const pickedAgent = (pick: AppIconPick) => (typeof pick === "string" ? nu
 let current: AppIconPick = inDesktopApp() ? DEFAULT_APP_ICON : parsePick(storage.get(STORAGE_KEYS.appIcon));
 
 /** The icon's picture in the picker (packages/ui/scripts/app-icons.mjs writes them). */
-export const appIconPicture = (id: AppIconId) => `/app-icons/${id}.png`;
+export const appIconPicture = (id: AppIconId) =>
+  `/app-icons/${id}.png${id === DEFAULT_APP_ICON ? `?v=${BRAND_ASSET_VERSION}` : ""}`;
 /** The tab's icon: the shipped one at the address browsers ask for on their own. */
-export const faviconOf = (id: AppIconId) => (id === DEFAULT_APP_ICON ? "/favicon.ico" : `/app-icons/${id}.ico`);
+export const faviconOf = (id: AppIconId) =>
+  id === DEFAULT_APP_ICON ? `/favicon.ico?v=${BRAND_ASSET_VERSION}` : `/app-icons/${id}.ico`;
 
 /** Whether this device can change its icon here (a browser, or a desktop app that keeps one). */
 export const picksAppIcon = () => !inDesktopApp() || desktopPicksAppIcon();

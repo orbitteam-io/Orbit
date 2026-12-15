@@ -179,7 +179,6 @@
       border-right: 0;
       border-bottom: 1px solid var(--line);
       max-height: 48%;
-      scrollbar-width: thin;
     }
     & .sidebar__col > .sidebar__tile:not(.sidebar__settings) {
       box-sizing: border-box;

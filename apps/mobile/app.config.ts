@@ -117,8 +117,8 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   version,
   // Upright everywhere (the plugin below); only the agent's screen, in control, lies down (`useSideways`).
   orientation: "default",
-  // The icon the app ships with (ADR 0179): the official mark whole on its night sky (ADR 0280 addendum of
-  // 2026-12-07, packages/client's `PHONE_APP_ICON`); the others a person may pick are added by ./plugins/with-app-icons. All of them come from
+  // The icon the app ships with (ADR 0179): the approved open-O mark (packages/client's `PHONE_APP_ICON`); the
+  // others a person may pick are added by ./plugins/with-app-icons. All of them come from
   // packages/ui/scripts/app-icons.mjs.
   icon: `${ICONS}/night/ios.png`,
   userInterfaceStyle: "automatic",
@@ -145,7 +145,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     // brings its own Firebase project.
     ...(process.env.GOOGLE_SERVICES_JSON ? { googleServicesFile: process.env.GOOGLE_SERVICES_JSON } : {}),
     ...(process.env.ANDROID_VERSION_CODE ? { versionCode: Number(process.env.ANDROID_VERSION_CODE) } : {}),
-    // Two layers (the night sky, the mark), so the launcher's mask and motion cut them like the iOS icon, and the
+    // Two layers (the navy field, the mark), so the launcher's mask and motion cut them like the iOS icon, and the
     // mark alone in one color for Android 13's themed icons.
     adaptiveIcon: {
       foregroundImage: `${ICONS}/night/android-foreground.png`,

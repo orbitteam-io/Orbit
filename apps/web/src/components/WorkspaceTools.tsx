@@ -39,12 +39,23 @@ type Controls = ReturnType<typeof useSquads>;
 export function WorkspaceTools({ squads, rail }: { squads: Controls; rail: boolean }) {
   const { org } = useOrg();
   const { t } = useTranslation();
+  const market = squads.pt ? "Mercado de agentes" : "Agent marketplace";
   const shop = squads.pt ? "Loja de apps" : "App store";
   const providers = t("settings.section.usage");
   const folder = squads.pt ? "Organizar agentes" : "Organize agents";
   return (
     <div className="ox-tools" data-mini={rail}>
       <WorkspaceLaunch rail={rail} />
+      <Link
+        to="/org/$orgId/marketplace"
+        className="ox-market"
+        params={{ orgId: org.id }}
+        title={market}
+        aria-label={market}
+      >
+        <Icon name="sparkle" size={16} />
+        {!rail && <span>{market}</span>}
+      </Link>
       <Link to="/org/$orgId/connectors" params={{ orgId: org.id }} title={shop} aria-label={shop}>
         <Icon name="plug" size={16} />
         {!rail && <span>{shop}</span>}

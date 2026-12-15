@@ -12,7 +12,6 @@
   padding: 4px 5px 18px;
   overflow: auto;
   max-height: 72dvh;
-  scrollbar-width: thin;
 }
 .or-round-body > p,
 .or-round time,

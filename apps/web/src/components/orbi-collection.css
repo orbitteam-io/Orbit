@@ -22,7 +22,6 @@
   max-height: 314px;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 .orbis-selection > button {
   position: relative;
