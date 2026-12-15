@@ -42,6 +42,7 @@ import {
 import type { ContextDeps } from "./context/summaries";
 import { publishMessageCreated } from "./events";
 import { editDistance, firstOf } from "./format";
+import { catalogProfile, searchMarketplace } from "./marketplace-advice";
 import { insertMessage, messageView, parseMentionHandles } from "./messages";
 import { adminsOf } from "./notification-producers";
 import { can, getMembership } from "./organizations";
@@ -116,6 +117,8 @@ export const OPEN_PAGE_CARD = "action_open_page";
  * the phone).
  */
 export const APP_PAGES = {
+  marketplace:
+    "Agent marketplace: review a recommended template using its exact profileId from search_marketplace. Never hires or grants access",
   billing: "Billing: the plan, payment method and invoices (Stripe's checkout and portal open from there)",
   delete_workspace: "Deleting this workspace (owners): its email code, typed name and grace period",
   delete_account: "Deleting their whole account, not one workspace: it goes at once and for good after its email code",
@@ -279,7 +282,7 @@ export interface VoiceSetupCard {
 export interface OpenPageCard {
   kind: "open_page";
   forUserId: string | null;
-  params: { page: AppPage; agentId?: string; channelId?: string; why: string };
+  params: { page: AppPage; profileId?: string; agentId?: string; channelId?: string; why: string };
 }
 
 const str = (v: unknown) => (typeof v === "string" ? v : "");
@@ -1185,6 +1188,31 @@ export function createSetupToolSource(deps: {
   const keplerInvites = rightHandInvites(deps);
   const rightHand = [
     ...all.map((t) => (t.name === OFFER_INVITES_TOOL ? keplerInvites : t)),
+    {
+      name: "search_marketplace",
+      scope: SETUP_SCOPE,
+      description:
+        "Read the full Orbit agent marketplace. Search by outcome, tool, exact name or ID. Repeat for different needs or synonyms. For browsing, omit query and use category or offset. Returns up to six templates per page. Never hires.",
+      inputSchema: {
+        type: "object",
+        properties: {
+          query: { type: "string", maxLength: 500 },
+          category: { type: "string", maxLength: 90 },
+          offset: { type: "integer", minimum: 0 },
+        },
+        additionalProperties: false,
+      },
+      async execute(input) {
+        const offset = input.offset ?? 0;
+        if (typeof offset !== "number" || !Number.isSafeInteger(offset) || offset < 0)
+          return { isError: true, content: "Invalid page offset." };
+        return {
+          content: JSON.stringify(
+            searchMarketplace(str(input.query).slice(0, 500), str(input.category).trim(), offset),
+          ),
+        };
+      },
+    } satisfies ToolDefinition,
     ...rightHandCards(deps),
     ...teamTools({ ...deps, cardsLeft, hopOf }),
     workspaceActionTool({ ...deps, cardsLeft, hopOf }),
@@ -1529,6 +1557,12 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
               .map(([k, v]) => `${k}: ${v}`)
               .join(". "),
           },
+          profileId: {
+            type: "string",
+            minLength: 1,
+            maxLength: 128,
+            description: "With marketplace only: exact profileId from the catalog.",
+          },
           agent: { type: "string", minLength: 1, maxLength: 64, description: "With `agent`: its @handle." },
           channel: { type: "string", minLength: 1, maxLength: 81, description: "With `channel`: its name." },
           why: { type: "string", minLength: 1, maxLength: 300, description: "One short line on the card." },
@@ -1541,6 +1575,15 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
           const page = str(input.page) as AppPage;
           if (!Object.hasOwn(APP_PAGES, page)) return { content: `No page "${page}".`, isError: true };
           const params: OpenPageCard["params"] = { page, why: str(input.why).trim() };
+          if (page === "marketplace") {
+            const profile = catalogProfile(str(input.profileId).trim());
+            if (!profile || !params.why)
+              return {
+                content: "Provide a valid profileId from search_marketplace and a reason for the recommendation.",
+                isError: true,
+              };
+            params.profileId = profile.id;
+          }
           if (page === "agent") {
             const named = await agentsByHandle(ctx.db, ctx.orgId, [input.agent]);
             if (named.missing.length > 0 || !named.rows[0]) return noAgents(ctx, named.missing);
@@ -1560,10 +1603,16 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
           if (full) return full;
           const forUserId = await personBehindCall(ctx);
           const card: OpenPageCard = { kind: "open_page", forUserId, params };
-          const messageId = await postCard(deps, ctx, at, `Open ${page}: ${params.why}`, {
-            ...bodyCode(OPEN_PAGE_CARD),
-            actionCard: card,
-          });
+          const messageId = await postCard(
+            deps,
+            ctx,
+            at,
+            `Open ${page === "marketplace" ? catalogProfile(params.profileId ?? "")?.name : page}: ${params.why}`,
+            {
+              ...bodyCode(OPEN_PAGE_CARD),
+              actionCard: card,
+            },
+          );
           const needs = PAGE_PERMISSION[page];
           const membership = forUserId ? await getMembership(ctx.db, forUserId, ctx.orgId) : null;
           const may = !needs || (needs === "manage_owners" ? membership?.role === "owner" : can(membership, needs));

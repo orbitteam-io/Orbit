@@ -154,6 +154,46 @@ describe("changing people", () => {
 });
 
 describe("opening a screen", () => {
+  test("a Marketplace recommendation shows the exact animated profile and opens its review dialog", async () => {
+    const state = withKeplerCard(seedState(), {
+      kind: "open_page",
+      forUserId: "u-walter",
+      params: {
+        page: "marketplace",
+        profileId: "helix",
+        why: "This profile matches the requested sales outcome.",
+      },
+    });
+    const { router, services } = await go(state);
+    let recommendation = screen().getByRole("group", { name: /Recomendação do Marketplace:/ });
+    expect(recommendation.textContent).toContain("This profile matches the requested sales outcome.");
+    expect(recommendation.querySelector(".ac-avatar")).toBeTruthy();
+    expect(within(recommendation).getByRole("button", { name: "Revisar contratação" })).toBeTruthy();
+    await act(async () => services.i18n.changeLanguage("en"));
+    await settle(3);
+    recommendation = screen().getByRole("group", { name: /Marketplace recommendation:/ });
+    expect(recommendation.textContent).toContain("Experimental research partner");
+    await click(within(recommendation).getByRole("button", { name: "Review hire" }));
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/marketplace`);
+    expect(router.state.location.search).toMatchObject({ profile: "helix" });
+    const dialog = screen().getByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Hire Helix" })).toBeTruthy();
+    expect(state.agents.some((agent) => agent.name === "Helix")).toBe(false);
+  });
+
+  test("an unknown Marketplace profile never becomes a destination supplied by the card", async () => {
+    const state = withKeplerCard(seedState(), {
+      kind: "open_page",
+      forUserId: "u-walter",
+      params: { page: "marketplace", profileId: "../../settings/billing", why: "Unknown profile." },
+    });
+    const { router } = await go(state);
+    expect(screen().queryByRole("button", { name: "Revisar contratação" })).toBeNull();
+    await click(screen().getByRole("button", { name: "Abrir" }));
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/marketplace`);
+    expect(router.state.location.search).toEqual({});
+  });
+
   test("Abrir goes to the screen, which asks what it always asks; an agent's page by its name", async () => {
     const state = withKeplerCard(seedState(), {
       kind: "open_page",

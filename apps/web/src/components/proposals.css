@@ -66,3 +66,30 @@
 .rh-cards > .rq {
   margin: 0;
 }
+/* A Kepler catalog recommendation stays an action pill, but names and animates the exact profile being reviewed. */
+.rq-marketplace__profile {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  vertical-align: middle;
+}
+
+.rq-marketplace__profile > span:last-child {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.rq-marketplace__profile strong,
+.rq-marketplace__profile small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rq-marketplace__profile small {
+  color: var(--ink-muted);
+  font-size: 11px;
+}

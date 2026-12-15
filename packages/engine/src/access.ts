@@ -113,6 +113,7 @@ export const BUILTIN_TOOLS: Record<string, string[]> = {
     "propose_remove_agents",
     "offer_approvals",
     "propose_member_changes",
+    "search_marketplace",
     "offer_open_page",
     "offer_voice_setup",
     "offer_proxy",
@@ -349,6 +350,10 @@ export const BUILTIN_TOOL_INFO: Record<string, { label: string; description: str
   propose_member_changes: {
     label: "Propose changes to people",
     description: "Posts one card with owners, roles or removals to change. A person who may applies each one.",
+  },
+  search_marketplace: {
+    label: "Search the agent marketplace",
+    description: "Finds agent profiles without hiring or granting access.",
   },
   offer_open_page: {
     label: "Offer to open a screen",

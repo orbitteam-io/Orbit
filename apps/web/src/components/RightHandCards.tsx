@@ -46,6 +46,7 @@ import { APP_PAGES, appPagePath } from "@cyryx-orbit/client/lib/app-pages";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { formatTime } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
+import { face, profiles } from "@cyryx-orbit/client/lib/marketplace/catalog";
 import { can } from "@cyryx-orbit/client/lib/permissions";
 import { settingsSectionNameKey } from "@cyryx-orbit/client/lib/personal-view";
 import { proposalWhy, removalOf, settingLineText } from "@cyryx-orbit/client/lib/proposals";
@@ -492,13 +493,16 @@ function MemberChanges({ message, card }: { message: Message; card: MemberChange
  * checks who may. Who can't reads it under the pill.
  */
 export function OpenPageCardView({ card }: { card: OpenPageCard }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { org } = useOrg();
   const dir = useDirectory(org.id);
   const channels = useChannels(org.id);
   const server = useAuthConfig().data;
   const navigate = useNavigate();
   const page = APP_PAGES[card.page];
+  const recommended =
+    card.page === "marketplace" ? profiles.find((profile) => profile.id === card.profileId) : undefined;
+  const lang = i18n.language.startsWith("pt") ? "pt" : "en";
   const section = SETTINGS_SECTIONS.find(
     (s) => page.web === `/settings/${s.id}` || page.web.startsWith(`/settings/${s.id}?`),
   );
@@ -517,7 +521,44 @@ export function OpenPageCardView({ card }: { card: OpenPageCard }) {
   const allowed = section
     ? section.allowed(org, server) && (!page.may || can(org, page.may))
     : !page.may || can(org, page.may);
-  const go = allowed && path ? () => void navigate({ href: `/org/${org.id}${path}` }) : null;
+  const go =
+    allowed && path
+      ? () =>
+          void navigate({
+            href: `/org/${org.id}${path}${recommended ? `?profile=${encodeURIComponent(recommended.id)}` : ""}`,
+          })
+      : null;
+  if (recommended && go) {
+    const copy = recommended[lang];
+    return (
+      <RequestOpen
+        mine={false}
+        icon="sparkle"
+        className="rq-open--marketplace"
+        label={`${t("marketplace.recommendation.title")}: ${recommended.name}`}
+        action={
+          <EventPillAction primary onClick={go}>
+            {t("marketplace.recommendation.reviewHire")}
+          </EventPillAction>
+        }
+        below={card.why ? <p>{inlineWords(card.why)}</p> : undefined}
+      >
+        <span className="rq-marketplace__profile">
+          <AgentAvatar
+            name={recommended.name}
+            appearance={{ portrait: recommended.portrait, orbi: face(recommended.orbi) }}
+            state="thinking"
+            size="sm"
+            framed={false}
+          />
+          <span>
+            <strong>{recommended.name}</strong>
+            <small>{copy.role}</small>
+          </span>
+        </span>
+      </RequestOpen>
+    );
+  }
   // An offer to go somewhere, not a decision: it never pulses, its "Open" is the soft primary.
   return (
     <RequestOpen

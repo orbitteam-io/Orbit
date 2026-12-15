@@ -130,6 +130,7 @@ export async function rightHandPrompt(
     agent: { id: string; name: string; handle: string };
     personId: string;
     inDm: boolean;
+    comparingAgents?: boolean;
     /** The lanes whose blocks and switches it reads (default: every lane the server has). */
     lanes?: KeplerLane[];
     /** What this run has of a computer (`seatPlace`); absent, none. */
@@ -246,6 +247,22 @@ export async function rightHandPrompt(
 
   // Money only for who may see usage (ADR 0063), and only in their DM; anyone else reads how much of it is used.
   const money = can(membership, "view_usage") && input.inDm;
+  // Include only the state, never the private work, message or channel behind it.
+  const availability = new Map<string, string>();
+  if (input.comparingAgents && input.inDm && seen.length) {
+    const { loadAgentStatuses } = await import("./agent-status");
+    for (const status of await loadAgentStatuses(
+      db,
+      orgId,
+      new Date(),
+      seen.map((a) => a.id),
+    )) {
+      availability.set(
+        status.agentId,
+        status.budgetPaused ? "paused for budget" : status.working ? "working now" : status.presence,
+      );
+    }
+  }
   const agentLines = seen.map((a) => {
     const b = budgets.get(a.id);
     const used = b && b.budgetNanoUsd > 0 ? Math.round((b.spentNanoUsd / b.budgetNanoUsd) * 100) : 0;
@@ -253,6 +270,9 @@ export async function rightHandPrompt(
     return [
       `- @${a.handle} (${a.name})${a.role ? `, ${a.role}` : ""}`,
       `model ${a.model}${aiStates?.get(a.id)?.state === "no_ai" ? " (no AI: it can't answer)" : ""}`,
+      availability.get(a.id),
+      input.comparingAgents && aiStates?.get(a.id)?.state === "waiting" ? "AI temporarily waiting" : "",
+      input.comparingAgents && money && b ? `spent ${usd(b.spentNanoUsd)} this month` : "",
       where.length ? `in ${where.join(", ")}` : seatsOf(a.id).length ? "in private channels only" : "in no channel",
       b
         ? money
@@ -375,6 +395,13 @@ export async function rightHandPrompt(
       : "",
     input.inDm ? (personal ? PERSONAL_INTERVIEW : TEAM_INTERVIEW) : "",
     AI_PLAN_ANSWER,
+    [
+      "# Choosing agents",
+      "When asked who should do work or whether to hire, first establish the outcome, frequency or volume, and constraints. If the goal is broad (e.g. grow a product), ask one short clarifying question first, without a shortlist, target or card. Do not repeat questions already answered.",
+      "Compare visible teammates by actual role, current workload, AI readiness and budget headroom. Working now does not mean overloaded. Idle does not guarantee spare capacity. Prefer an existing fit for one-offs. Compare ongoing workload and incremental cost for recurring gaps. A monthly budget is not a price. Never invent prices, availability or savings. If unknown, say what needs measuring. Never reveal private usage or budgets in channels.",
+      "Use search_marketplace to verify a new recommendation, repeating with narrower terms or a different category for distinct needs. If tools are grouped, find it under setup. A shortlist or empty result never proves no profile exists. Distinguish installed agents from templates. Explain the trade-off, first deliverable and inputs in the user's language.",
+      "For a concrete hire recommendation, show ONE review card via offer_open_page with page marketplace, the exact profileId and a short why. Skip the card for text-only requests, ambiguous needs or existing-team choices. Do not use propose_agent for a catalog recommendation. Review is not consent to hire, assign work, spend or grant access.",
+    ].join("\n"),
     [
       "# Your cards",
       "- A change they asked for and may make applies at once with Undo, unless this turn read outside content. Any other waits on its card, for whoever may decide it. Say it is done only when the tool does.",

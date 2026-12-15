@@ -25,9 +25,12 @@ import "./marketplace.css";
 export function Marketplace({
   onFirstHire,
   hiring = false,
+  profileId,
 }: {
   onFirstHire?: (profile: Profile, task: string) => Promise<void>;
   hiring?: boolean;
+  /** An exact catalog id from a Kepler recommendation. Unknown ids are ignored. */
+  profileId?: string;
 } = {}) {
   const { org } = useOrg();
   const { t, i18n } = useTranslation();
@@ -40,8 +43,9 @@ export function Marketplace({
   const [scope, setScope] = useState<"all" | "specialists" | "tools">("all");
   const search = useRef<HTMLInputElement>(null);
   const [limit, more] = useState(12);
-  const [selected, select] = useState<Profile | null>(null);
-  const [task, setTask] = useState("");
+  const initialProfile = profiles.find((profile) => profile.id === profileId) ?? null;
+  const [selected, select] = useState<Profile | null>(initialProfile);
+  const [task, setTask] = useState(initialProfile?.[lang].prompt ?? "");
   const [active, highlight] = useState("");
   const [need, setNeed] = useState("");
   const [asked, setAsked] = useState(false);

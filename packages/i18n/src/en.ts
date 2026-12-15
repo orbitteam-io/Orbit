@@ -7,6 +7,7 @@ import type { Widen } from "./widen";
  * no exclamation marks, buttons start with a verb, "orbit" in lower case.
  */
 export const en = {
+  marketplace: { recommendation: { title: "Marketplace recommendation", reviewHire: "Review hire" } },
   app: {
     name: "Orbit",
     /** The browser tab's title on every screen that doesn't set its own. */
@@ -22287,6 +22288,10 @@ export const en = {
     propose_member_changes: {
       label: "Propose changes to people",
       description: "Posts one card with owners, roles or removals to change. A person who may applies each one.",
+    },
+    search_marketplace: {
+      label: "Search the agent marketplace",
+      description: "Finds agent profiles without hiring or granting access.",
     },
     offer_open_page: {
       label: "Offer to open a screen",

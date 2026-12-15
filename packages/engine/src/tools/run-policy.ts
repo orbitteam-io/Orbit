@@ -276,6 +276,7 @@ const LOOKS_ONLY = new Set([
   "wait_for_code",
   "team_status",
   "offer_approvals",
+  "search_marketplace",
   "offer_open_page",
   "offer_voice_setup",
   "offer_proxy",
