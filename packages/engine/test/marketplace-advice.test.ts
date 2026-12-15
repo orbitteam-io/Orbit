@@ -18,7 +18,10 @@ test("catalog advice is bounded, read-only and does not copy a user message into
 test("a vague request asks for clarification and the whole catalog can be browsed", () => {
   const broad = marketplaceAdvice("Preciso de ajuda para crescer o Orbit. Qual agente contratar?");
   expect(broad).toContain("clarifying question");
-  expect(broad).toContain("Momentum");
+  expect(broad).not.toContain("profileId=");
+  expect(marketplaceAdvice("Teste de decisão. Preciso crescer o Orbit. Qual agente contratar?")).toBe(broad);
+  expect(marketplaceAdvice("Which agent should I hire for growth A/B experiments?")).toContain("Momentum");
+  expect(marketplaceAdvice("Who can help with GitHub?")).toContain("GitHub");
   const all = new Set<string>();
   let offset: number | null = 0;
   while (offset !== null) {

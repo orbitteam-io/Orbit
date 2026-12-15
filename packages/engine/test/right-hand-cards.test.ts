@@ -347,6 +347,7 @@ describe("offer_open_page", () => {
       why: "Weekly conversion tests",
     });
     expect(card.isError).toBeFalsy();
+    expect(card.content).toContain("availability and cost");
     expect((await lastCard(f, "open_page")).card.params).toMatchObject({
       page: "marketplace",
       profileId,
