@@ -1,4 +1,4 @@
-import { profiles } from "@cyryx-orbit/tokens/marketplace/catalog";
+import { fold, type Profile, profiles } from "@cyryx-orbit/tokens/marketplace/catalog";
 import { recommendProfiles } from "@cyryx-orbit/tokens/marketplace/recommend";
 
 const interest =
@@ -14,22 +14,54 @@ export function marketplaceAdvice(message: string): string | undefined {
   if (!interest.test(query) && !asksAbout) return;
   const matches = recommendProfiles(profiles, query, "en");
   if (!interest.test(query) && !matches.some(({ profile }) => query.includes(profile.name.toLowerCase()))) return;
+  const broad =
+    /\b(growth|grow|crescer|crescimento|ajuda|help)\b/.test(query) &&
+    !/\b(experiment\w*|test\w*|conversion|conversao|acquisition|aquisicao|retention|retencao|onboarding|support|suporte|leads?|calls?|vendas|sales|crm|aws|reels?|dashboard|semanal|weekly|daily|diari\w*|horas|hours|videos?|coaching)\b/.test(
+      query,
+    );
   return [
     "# Agent marketplace",
-    "For agent selection only. Compare the visible team above first. Prefer an existing teammate when they cover the work. Recommend a hire only for a real gap, and explain when it is worthwhile, the expected first deliverable and required inputs. Answer in the person's language.",
-    "These are catalog templates, not active teammates. Use only matching names below. If none fits or the goal is unclear, ask one clarifying question. To review a match, direct the person to Agent marketplace and search by its exact name. A recommendation never authorizes hiring, spending or connecting tools.",
-    ...matches.map(({ profile: p }) =>
-      [
-        p.name,
-        p.category,
-        p.en.role,
-        p.en.description,
-        p.kind === "Plugin"
-          ? "Needs a user-supplied authorized export or redacted sample from " + p.tool
-          : p.kind === "Connector"
-            ? "Requires authorized " + p.tool + " access. Verify availability first."
-            : p.en.prompt,
-      ].join(" | "),
-    ),
+    "Prefer an existing teammate when they cover the work. A recommendation never authorizes hiring, spending or connecting tools. These are preliminary matches only. Use search_marketplace to check alternatives.",
+    broad || !matches.length
+      ? "The goal may be unclear. If it is broad, ask ONE clarifying question about the target outcome before recommending anyone. Do not assume a revenue goal or assert the catalog has no match."
+      : "If the goal is unclear, ask one clarifying question. When a new hire is warranted, use offer_open_page with page=marketplace and the exact profileId for review unless the person asked for text only.",
+    ...matches.map(({ profile }) => profileLine(profile)),
   ].join("\n");
+}
+
+function profileLine(p: Profile) {
+  const inputs =
+    p.kind === "Plugin"
+      ? "Needs a user-supplied authorized export or redacted sample from " + p.tool
+      : p.kind === "Connector"
+        ? "Requires authorized " + p.tool + " access. Verify availability first."
+        : p.en.prompt;
+  return [p.name, p.category, p.en.role, p.en.description, inputs, "profileId=" + p.id].join(" | ");
+}
+
+export const catalogProfile = (id: string) => profiles.find((p) => p.id === id);
+
+export function searchMarketplace(query: string, category = "", offset = 0) {
+  const pool = category ? profiles.filter((p) => fold(p.category) === fold(category)) : profiles;
+  const term = fold(query.trim());
+  const exact = pool.filter((p) => [p.id, p.name, p.tool].some((field) => field && fold(field) === term));
+  const seen = new Set(exact.map((p) => p.id));
+  const ranked = term
+    ? [
+        ...exact,
+        ...recommendProfiles(pool, term, "en", pool.length)
+          .map((m) => m.profile)
+          .filter((p) => !seen.has(p.id)),
+      ]
+    : pool;
+  const page = ranked.slice(offset, offset + 6);
+  return {
+    catalogSize: profiles.length,
+    categories: [...new Set(profiles.map((p) => p.category))],
+    matches: ranked.length,
+    nextOffset: offset + page.length < ranked.length ? offset + page.length : null,
+    profiles: page.map(profileLine),
+    guidance:
+      "Templates only. No hire or access granted. Results are partial. Try another query or browse a category before drawing conclusions.",
+  };
 }

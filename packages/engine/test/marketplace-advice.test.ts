@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { marketplaceAdvice } from "../src/marketplace-advice";
+import { marketplaceAdvice, searchMarketplace } from "../src/marketplace-advice";
 
 test("catalog advice is bounded, read-only and does not copy a user message into the system block", () => {
   expect(marketplaceAdvice("Summarize today's support tickets")).toBeUndefined();
@@ -13,4 +13,22 @@ test("catalog advice is bounded, read-only and does not copy a user message into
   expect(marketplaceAdvice("Which agent should I hire for GitHub?")).toContain("GitHub");
   expect(marketplaceAdvice("What does Careline do?")).toContain("Support response specialist");
   expect(marketplaceAdvice("Which agent should I hire?")).toContain("clarifying question");
+});
+
+test("a vague request asks for clarification and the whole catalog can be browsed", () => {
+  const broad = marketplaceAdvice("Preciso de ajuda para crescer o Orbit. Qual agente contratar?");
+  expect(broad).toContain("clarifying question");
+  expect(broad).toContain("Momentum");
+  const all = new Set<string>();
+  let offset: number | null = 0;
+  while (offset !== null) {
+    const result = searchMarketplace("", "", offset);
+    expect(result.catalogSize).toBe(793);
+    expect(result.profiles.length).toBeLessThanOrEqual(6);
+    for (const row of result.profiles) all.add(row.split("profileId=")[1] ?? "");
+    offset = result.nextOffset;
+  }
+  expect(all.size).toBe(793);
+  expect(searchMarketplace("Momentum", "Sales").profiles.some((p) => p.startsWith("Momentum |"))).toBe(false);
+  expect(searchMarketplace("Momentum", "Marketing").profiles[0]).toStartWith("Momentum |");
 });

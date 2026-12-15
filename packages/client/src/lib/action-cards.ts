@@ -225,6 +225,8 @@ export interface OpenPageCard {
   kind: "open_page";
   forUserId: string | null;
   page: AppPage;
+  /** An exact Marketplace catalog id. Only kept when `page` is `marketplace`. */
+  profileId?: string;
   agentId?: string;
   channelId?: string;
   why: string;
@@ -585,10 +587,12 @@ export function actionCardOf(meta: Record<string, unknown> | null | undefined): 
   if (card.kind === "voice_setup") return { kind: "voice_setup", forUserId, why };
   if (card.kind === "open_page") {
     if (!isAppPage(p.page)) return null;
+    const profileId = typeof p.profileId === "string" ? p.profileId.trim() : "";
     return {
       kind: "open_page",
       forUserId,
       page: p.page,
+      ...(p.page === "marketplace" && profileId && profileId.length <= 128 ? { profileId } : {}),
       ...(typeof p.agentId === "string" ? { agentId: p.agentId } : {}),
       ...(typeof p.channelId === "string" ? { channelId: p.channelId } : {}),
       why,

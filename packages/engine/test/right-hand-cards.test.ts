@@ -324,6 +324,37 @@ describe("offer_voice_setup", () => {
 });
 
 describe("offer_open_page", () => {
+  test("Kepler can search repeatedly and post only a valid catalog profile for review", async () => {
+    f = await setup({ rightHand: true });
+    const ctx = await keplerRun(f, f.owner.id, "Qual agente contratar para experimentos de crescimento?");
+    const first = await call(f, ctx, "search_marketplace", { query: "growth experiments" });
+    expect(first.isError).toBeFalsy();
+    expect(first.content).toContain("Momentum");
+    const second = await call(f, ctx, "search_marketplace", { query: "AWS Data Analytics" });
+    expect(second.content).toContain("Vega Sky");
+    const profileId = first.content.match(/Momentum [^"]*profileId=([a-zA-Z0-9_-]+)/)?.[1];
+    expect(profileId).toBeTruthy();
+    const before = await f.db.select({ id: schema.agents.id }).from(schema.agents);
+    const bad = await call(f, ctx, OFFER_OPEN_PAGE_TOOL, {
+      page: "marketplace",
+      profileId: "nonexistent-profile",
+      why: "Review",
+    });
+    expect(bad.isError).toBe(true);
+    const card = await call(f, ctx, OFFER_OPEN_PAGE_TOOL, {
+      page: "marketplace",
+      profileId,
+      why: "Weekly conversion tests",
+    });
+    expect(card.isError).toBeFalsy();
+    expect((await lastCard(f, "open_page")).card.params).toMatchObject({
+      page: "marketplace",
+      profileId,
+      why: "Weekly conversion tests",
+    });
+    expect(await f.db.select({ id: schema.agents.id }).from(schema.agents)).toEqual(before);
+  });
+
   test("billing, deleting the workspace, an agent's page: a card that opens the screen, which asks what it always asks", async () => {
     f = await setup({ rightHand: true });
     const nyx = await addMember(f.db, f.org.id, "member", "Nyx");

@@ -1317,6 +1317,10 @@ export async function buildRunContext(
   // In a person's own DM, a teammate's message (a reply it was asked for, a follow-up) is still for that person, as
   // the run is: the same text as their own turns, so the conversation's session goes on.
   const talksTo = place ? (requester ?? (await dmPersonBehind(db, agent, run))) : null;
+  const marketplace =
+    place && talksTo && trigger.authorType === "person" && !options.routine && !background
+      ? marketplaceAdvice(trigger.body)
+      : undefined;
   const rightHand =
     place && talksTo
       ? await rightHandPrompt(
@@ -1325,16 +1329,13 @@ export async function buildRunContext(
             orgId: run.orgId,
             agent,
             personId: talksTo,
+            comparingAgents: !!marketplace,
             inDm: channel.kind === "dm",
             computer: place.state,
             oneUser: place.oneUser,
           },
         )
       : null;
-  const marketplace =
-    rightHand && trigger.authorType === "person" && !options.routine && !background
-      ? marketplaceAdvice(trigger.body)
-      : undefined;
   // Most stable first, so prompt-cache prefixes are shared: the rules are the same for every agent with the same
   // tools, the organization's block for every agent of the organization (a breakpoint after it, token-trim B5),
   // the agent's block per agent.

@@ -7,6 +7,7 @@ import type { LocaleStrings } from "./plurals";
  * no exclamation marks, buttons start with a verb.
  */
 export const ptBR = {
+  marketplace: { recommendation: { title: "Recomendação do Marketplace", reviewHire: "Revisar contratação" } },
   app: {
     name: "Orbit",
     /** The browser tab's title on every screen that doesn't set its own. */
@@ -22014,6 +22015,10 @@ export const ptBR = {
     propose_member_changes: {
       label: "Propor mudanças nas pessoas",
       description: "Posta um card com donos, cargos ou remoções a mudar. Quem pode aplica cada uma.",
+    },
+    search_marketplace: {
+      label: "Buscar no mercado de agentes",
+      description: "Encontra perfis de agentes sem contratar nem conceder acesso.",
     },
     offer_open_page: {
       label: "Oferecer abrir uma tela",

@@ -389,6 +389,13 @@ test("the right hand's approvals, people and Abrir cards read back; a broken one
     why: "w",
   });
   expect(card("open_page", { page: "billing", why: "w" })).toMatchObject({ kind: "open_page", page: "billing" });
+  expect(card("open_page", { page: "marketplace", profileId: "  tool-4  ", why: "Best fit" })).toMatchObject({
+    kind: "open_page",
+    page: "marketplace",
+    profileId: "tool-4",
+  });
+  expect(card("open_page", { page: "billing", profileId: "tool-4" })).not.toHaveProperty("profileId");
+  expect(card("open_page", { page: "marketplace", profileId: "x".repeat(129) })).not.toHaveProperty("profileId");
   expect(card("open_page", { page: "elsewhere" })).toBeNull();
   expect(appPagePath("/agents/{agentId}", { agentId: "x" })).toBe("/agents/x");
   expect(appPagePath("/agents/{agentId}", {})).toBeNull();

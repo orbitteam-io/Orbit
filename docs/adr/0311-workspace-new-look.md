@@ -42,6 +42,7 @@ Keep Tasks, Routines, Monitor and Notifications consistent in spacing, contrast 
 
 Keep profile data and ranking in the shared tokens package so the Marketplace and Kepler use the same catalog.
 Show category counts for the active catalog scope. The local guide only compares templates. Kepler's chat
-receives at most three catalog matches for a person's hiring question and checks the visible team first.
-The context contains profile facts, never the original query as instructions. Suggestions do not grant access,
-create agents, connect apps or call another model. Review remains in the existing hiring flow.
+receives up to three initial matches. Kepler can refine a read-only search and page through the shared catalog.
+Clarify ambiguous goals and compare recurring demand with the visible team's roles, workload, and available
+budget signals. A busy agent is not proof of insufficient capacity. Never infer task prices from spending caps.
+A recommendation links to a validated profile for review. Opening it cannot hire, grant access or connect apps.

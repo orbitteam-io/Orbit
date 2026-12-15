@@ -79,6 +79,12 @@ export const APP_PAGES = {
   wiki: { web: "/wiki", phone: "/wiki", may: null, label: "shell.wiki" },
   issues: { web: "/issues", phone: "/issues", may: null, label: "shell.issues" },
   calendar: { web: "/calendar", phone: null, may: null, label: "shell.calendar" },
+  marketplace: {
+    web: "/marketplace",
+    phone: null,
+    may: null,
+    label: "marketplace.recommendation.title",
+  },
   vault: { web: "/settings/vault", phone: "/settings/vault", may: null, label: "settings.section.vault" },
   ai_apps: { web: "/settings/apps", phone: "/settings/apps", may: null, label: "settings.section.apps" },
   approval_settings: {
