@@ -51,8 +51,18 @@ describe("an agent's look", () => {
     expect(agentLook({ appearance: { color: "#12345g" } }).color).toBe("sky");
   });
 
+  test("a unique portrait is kept only when it is an integer from 1 through 793", () => {
+    expect(fullLook({ color: "sky", eyes: "round", portrait: 1 }).portrait).toBe(1);
+    expect(fullLook({ color: "sky", eyes: "round", portrait: 793 }).portrait).toBe(793);
+    for (const portrait of [0, 794, 2.5, "2", null]) {
+      expect(fullLook({ color: "sky", eyes: "round", portrait }).portrait).toBeUndefined();
+      expect(agentLook({ appearance: { portrait } }).portrait).toBeUndefined();
+    }
+    expect(agentLook({ appearance: { portrait: 317 } }).portrait).toBe(317);
+  });
+
   test("Sortear always lands on a different look", () => {
-    const now = fullLook({ color: "sky", eyes: "round", accessory: "none" });
+    const now = fullLook({ color: "sky", eyes: "round", accessory: "none", portrait: 317 });
     // A "random" that would give the same look every time still moves.
     expect(
       sameLook(
@@ -71,6 +81,7 @@ describe("an agent's look", () => {
       expect(AGENT_COLORS).toContain(next.color);
       expect(AGENT_EYES).toContain(next.eyes);
       expect(AGENT_ACCESSORIES).toContain(next.accessory);
+      expect(next.portrait).toBeUndefined();
     }
   });
 
@@ -130,6 +141,15 @@ describe("editing an agent", () => {
     expect(agentChanges(saved, renamed, editor)).toBeNull();
     // An emptied name is never sent.
     expect(agentChanges(saved, { ...saved, name: "  " }, all)).toBeNull();
+  });
+
+  test("ordinary look edits preserve its portrait in the saved appearance", () => {
+    const all = editableFields({ admin: true, owner: false });
+    const withPortrait = { ...saved, look: { ...saved.look, orbi: "nova" as const, portrait: 317 } };
+    const changed = { ...withPortrait, look: { ...withPortrait.look, eyes: "wide" as const } };
+    expect(agentChanges(withPortrait, changed, all)).toEqual({
+      appearance: { color: "teal", eyes: "wide", accessory: "armilla", orbi: "nova", portrait: 317 },
+    });
   });
 
   test("other agents can consult it (ADR 0085 addendum): its person or an admin switches it, sent with its audience", () => {
@@ -263,9 +283,7 @@ describe("creating an agent on the phone", () => {
     ]);
     expect(importMarkCards((c): c is ImportCard => c.length === 0)).toEqual([]);
     // The row sits right under "Do zero" with the web card's words, and the channels say what marking one does.
-    const screen = await Bun.file(
-      new URL("../../src/features/agents/NewAgentScreen.tsx", import.meta.url).pathname,
-    ).text();
+    const screen = await Bun.file(new URL("../../src/features/agents/NewAgentScreen.tsx", import.meta.url)).text();
     expect(screen).toContain('label={t("newAgent.importCard")}');
     expect(screen).toContain('sub={t("newAgent.importCardLine")}');
     expect(screen.indexOf("<ImportMarks />")).toBeLessThan(screen.indexOf("newAgent.roleGroups.personal"));
@@ -287,7 +305,7 @@ describe("creating an agent on the phone", () => {
 
   test("Create agent on the grouped gray: the step in the bar, presets as checked rows, a level picked from a list", async () => {
     // The screens are components the tests can't render: what they wire in, as text.
-    const read = (f: string) => Bun.file(new URL(`../../src/features/agents/${f}`, import.meta.url).pathname).text();
+    const read = (f: string) => Bun.file(new URL(`../../src/features/agents/${f}`, import.meta.url)).text();
     const [screen, look] = await Promise.all([read("NewAgentScreen.tsx"), read("LookPicker.tsx")]);
     // Where the step stands is the bar's line under its title ("2 of 4"), never a progress bar of its own.
     expect(screen).not.toContain("newAgent.stepOf");
@@ -312,7 +330,7 @@ describe("creating an agent on the phone", () => {
 
   test("the custom color sheet: starts from the current color, applies it on done, keeps the drag from the scroll", async () => {
     // The sheet is a component the tests can't render: what it wires in, as text.
-    const sheet = await Bun.file(new URL("../../src/features/agents/ColorSheet.tsx", import.meta.url).pathname).text();
+    const sheet = await Bun.file(new URL("../../src/features/agents/ColorSheet.tsx", import.meta.url)).text();
     expect(sheet).toContain("hexToHsv(pickerStart(value))");
     expect(sheet).toMatch(
       /const done = \(\) => \{\s*\(onDone \?\? onChange\)\(hex as `#\$\{string\}`\);\s*onClose\(\);/,
@@ -322,7 +340,7 @@ describe("creating an agent on the phone", () => {
   });
 
   test("a drag on the color sheet runs on the UI thread and tells the form once, when the finger lets go", async () => {
-    const sheet = await Bun.file(new URL("../../src/features/agents/ColorSheet.tsx", import.meta.url).pathname).text();
+    const sheet = await Bun.file(new URL("../../src/features/agents/ColorSheet.tsx", import.meta.url)).text();
     // A pan from the first touch, never the JS responder: the sheet's scroll can't take the drag over mid-way.
     expect(sheet).not.toMatch(/onResponder(Grant|Move)/);
     expect(sheet.match(/usePanGesture\(\{\s*minDistance: 0,/g)).toHaveLength(2);

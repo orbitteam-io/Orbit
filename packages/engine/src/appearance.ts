@@ -1,6 +1,6 @@
 import type { PubSub } from "@cyryx-orbit/adapters";
 import { and, type Database, eq, isNull, schema } from "@cyryx-orbit/db";
-import { AGENT_ORBIS, AGENT_WORLDS, ORBI_HUES } from "@cyryx-orbit/tokens/look";
+import { AGENT_ORBIS, AGENT_PORTRAIT_MAX, AGENT_PORTRAIT_MIN, AGENT_WORLDS, ORBI_HUES } from "@cyryx-orbit/tokens/look";
 import type { Agent } from "./agents";
 import { ownsOrManagesAgent, REACH_COLUMNS } from "./audience";
 import { recordAudit } from "./audit";
@@ -46,6 +46,7 @@ export interface AgentAppearance {
   accessory: (typeof AGENT_LOOK.accessories)[number];
   world?: (typeof AGENT_LOOK.worlds)[number];
   orbi?: (typeof AGENT_LOOK.orbis)[number];
+  portrait?: number;
 }
 
 /** A look as it is sent, checked by `validateAppearance`. */
@@ -55,6 +56,7 @@ export interface AppearanceInput {
   accessory?: unknown;
   world?: unknown;
   orbi?: unknown;
+  portrait?: unknown;
 }
 
 export function validateAppearance(input: AppearanceInput): AgentAppearance {
@@ -64,6 +66,18 @@ export function validateAppearance(input: AppearanceInput): AgentAppearance {
     }
     return value as T;
   };
+  const portrait = input.portrait;
+  if (
+    portrait !== undefined &&
+    portrait !== null &&
+    (!Number.isInteger(portrait) ||
+      (portrait as number) < AGENT_PORTRAIT_MIN ||
+      (portrait as number) > AGENT_PORTRAIT_MAX)
+  ) {
+    throw new ValidationError(
+      `appearance.portrait must be an integer from ${AGENT_PORTRAIT_MIN} to ${AGENT_PORTRAIT_MAX}`,
+    );
+  }
   return {
     color:
       typeof input.color === "string" && HEX_COLOR.test(input.color)
@@ -75,6 +89,7 @@ export function validateAppearance(input: AppearanceInput): AgentAppearance {
       ? {}
       : { world: pick(input.world, AGENT_LOOK.worlds, "world") }),
     ...(input.orbi === undefined || input.orbi === null ? {} : { orbi: pick(input.orbi, AGENT_LOOK.orbis, "orbi") }),
+    ...(portrait === undefined || portrait === null ? {} : { portrait: portrait as number }),
   };
 }
 
@@ -243,5 +258,6 @@ export async function freshLook(
     eyes: given?.eyes ?? "round",
     accessory: given?.accessory ?? "none",
     world: world ?? allWorlds[0] ?? "ring",
+    ...(given?.portrait === undefined ? {} : { portrait: given.portrait }),
   };
 }

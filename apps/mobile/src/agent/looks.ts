@@ -11,6 +11,8 @@ export interface AgentLookInput {
   world?: string;
   /** The painted Orbi it wears; without one its world picks the body. */
   orbi?: string;
+  /** Its unique painted portrait (1..793); absent uses the Orbi shape's shared painting. */
+  portrait?: number;
   /** The right hand, Kepler: the one agent that wears Kepler's painting (ADR 0280). */
   navigator?: boolean;
   /** Optional: keeps this agent's idle life out of step with the others. */
@@ -32,6 +34,7 @@ export function rememberAgentLooks(list: Iterable<{ id: string } & AgentLookInpu
       accessory: a.accessory,
       world: a.world,
       orbi: a.orbi,
+      portrait: a.portrait,
       navigator: a.navigator,
       id: a.id,
     });

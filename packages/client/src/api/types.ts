@@ -1419,9 +1419,14 @@ export interface AgentLookInput {
   color?: string;
   eyes?: string;
   accessory?: string;
+  /** 1-based marketplace portrait asset id; absent on legacy and non-marketplace agents. */
+  portrait?: number;
 }
 
-/** An agent's look with its world: a planet of its own in the team's orbit, absent on agents made before worlds. */
+/** An agent's complete core look; optional marketplace fields stay optional. */
+export type CompleteAgentLookInput = Required<Omit<AgentLookInput, "portrait">> & Pick<AgentLookInput, "portrait">;
+
+/** An agent's look with its world and optional marketplace portrait, absent on older agents. */
 export interface AgentLook extends AgentLookInput {
   world?: string;
 }
@@ -1490,7 +1495,7 @@ export interface AgentDraft {
   handle: string;
   role: string;
   instructions: string;
-  appearance: Required<AgentLookInput> | null;
+  appearance: CompleteAgentLookInput | null;
   /** Channels it joins: public ones, and private ones everyone who reads the card is in. */
   channelIds: string[];
   /** Its level on the workspace's connections (the connected apps' ids). */
@@ -1537,7 +1542,7 @@ export interface TeamAgentDraft {
   role: string;
   line: string;
   instructions: string;
-  appearance: Required<AgentLookInput> | null;
+  appearance: CompleteAgentLookInput | null;
   /** The channel it lives in, by name; empty: it lives in its DM with the person (a personal template, ADR 0159). */
   channel: string;
   routines: ProposedRoutine[];
@@ -1629,7 +1634,7 @@ export interface FirstAgentOption {
   today: string[];
   instructions: string;
   /** Picked by the server: a different color for each option. */
-  appearance: Required<AgentLookInput>;
+  appearance: CompleteAgentLookInput;
 }
 
 /** The person's newest first-agent proposal (`GET …/first-agents`): sent through `propose_first_agents` or pasted. */
@@ -1683,7 +1688,7 @@ export interface FirstAgentStartInput {
   role?: string;
   /** Up to 4000 characters. */
   instructions?: string;
-  appearance?: Required<AgentLookInput> | null;
+  appearance?: CompleteAgentLookInput | null;
   /** What it delivers first when it has no routine of mine, up to 500 characters. */
   task?: string;
   /** Catalog ids of the apps its job needs, up to 8: its checklist asks for those not connected yet. */
@@ -6523,7 +6528,7 @@ export interface BundleAgent {
   instructions: string;
   /** A model id of our catalog, else null (the workspace's suggestion). */
   model: string | null;
-  appearance: { color?: string; eyes?: string; accessory?: string; world?: string };
+  appearance: { color?: string; eyes?: string; accessory?: string; world?: string; portrait?: number };
   /** Keys in `skills` this agent had on. */
   skills: string[];
 }

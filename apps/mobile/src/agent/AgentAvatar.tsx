@@ -115,6 +115,7 @@ export function agentFrame(
     color,
     world: agent.world,
     orbi: agent.orbi,
+    portrait: agent.portrait,
     eyes: agent.eyes,
     accessory: agent.accessory && agent.accessory !== "none" ? agent.accessory : undefined,
     navigator: agent.navigator,
@@ -252,7 +253,7 @@ function AgentAvatarView({
   const tile = framed ?? framedByDefault(size);
   const dark = scheme === "dark";
   const { t: tr } = useTranslation();
-  const { color, eyes, accessory, world, orbi, id, navigator } = agent;
+  const { color, eyes, accessory, world, orbi, portrait, id, navigator } = agent;
   const bodyName = agent.name ?? name;
   const seed = useMemo(() => seedOf(id ?? `${color}:${eyes}:${accessory ?? ""}`), [id, color, eyes, accessory]);
   // Living while it is on a screen that shows (`LivePause`), with motion allowed, once faces have woken after the
@@ -277,7 +278,7 @@ function AgentAvatarView({
   const draw = useCallback(
     (t: number) => {
       const frame = agentFrame(
-        { color, eyes, accessory, world, orbi, navigator, name: bodyName },
+        { color, eyes, accessory, world, orbi, portrait, navigator, name: bodyName },
         size,
         mode,
         t,
@@ -296,6 +297,7 @@ function AgentAvatarView({
       accessory,
       world,
       orbi,
+      portrait,
       navigator,
       bodyName,
       size,
@@ -317,6 +319,7 @@ function AgentAvatarView({
     accessory ?? "",
     world ?? "",
     orbi ?? "",
+    portrait ?? "",
     navigator,
     bodyName,
     size,
@@ -406,6 +409,7 @@ export const AgentAvatar = memo(
     a.agent.accessory === b.agent.accessory &&
     a.agent.world === b.agent.world &&
     a.agent.orbi === b.agent.orbi &&
+    a.agent.portrait === b.agent.portrait &&
     a.agent.name === b.agent.name &&
     a.agent.navigator === b.agent.navigator &&
     a.agent.id === b.agent.id,

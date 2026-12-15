@@ -50,7 +50,7 @@ export function Marketplace() {
         name: person.name,
         what: copy.description,
         instructions: copy.instructions,
-        look: { ...BLANK_LOOK, orbi: face(person.orbi) },
+        look: { ...BLANK_LOOK, portrait: person.portrait, orbi: face(person.orbi) },
         apps: {},
         skills: [],
       },
@@ -149,7 +149,7 @@ export function Marketplace() {
               <span className="om-face">
                 <AgentAvatar
                   name={x.name}
-                  appearance={{ orbi: face(x.orbi) }}
+                  appearance={{ portrait: x.portrait, orbi: face(x.orbi) }}
                   framed={false}
                   size="xl"
                   state={active === x.id ? "thinking" : "idle"}
@@ -195,7 +195,7 @@ export function Marketplace() {
                   <AgentAvatar
                     size="xl"
                     name={selected.name}
-                    appearance={{ orbi: face(selected.orbi) }}
+                    appearance={{ portrait: selected.portrait, orbi: face(selected.orbi) }}
                     state="idle"
                     framed={false}
                   />

@@ -283,7 +283,9 @@ export function LookPicker({ look, onPick, onPreview }: LookPickProps) {
       <div className="newag__look-row">
         <span className="newag__label">
           {t("look.orbi")}{" "}
-          {look.orbi ? (
+          {look.portrait ? (
+            <span className="newag__opt-label">#{look.portrait}</span>
+          ) : look.orbi ? (
             <span className="newag__opt-label">{orbiLabel(t, preview ? visibleOrbi(look.orbi) : look.orbi)}</span>
           ) : null}
         </span>
@@ -376,14 +378,14 @@ function WorldChoices({ look, onPick, onPreview, carousel }: LookPickProps & { c
           type="button"
           className="newag__opt"
           aria-pressed={!look.orbi && worldOf(look) === w}
-          onClick={() => onPick({ world: w, orbi: undefined })}
-          {...tryOn(onPreview, { world: w, orbi: undefined })}
+          onClick={() => onPick({ world: w, portrait: undefined, orbi: undefined })}
+          {...tryOn(onPreview, { world: w, portrait: undefined, orbi: undefined })}
         >
           <span className="newag__stage">
             <AgentAvatar
               framed={false}
               name={t(`look.worlds.${w}`)}
-              appearance={{ ...look, world: w, orbi: undefined, accessory: "none" }}
+              appearance={{ ...look, world: w, portrait: undefined, orbi: undefined, accessory: "none" }}
             />
           </span>
           {t(`look.worlds.${w}`)}
@@ -410,15 +412,15 @@ function OrbiChoices({ look, onPick, onPreview }: LookPickProps) {
           key={o}
           type="button"
           className="newag__opt"
-          aria-pressed={look.orbi === o}
-          onClick={() => onPick({ orbi: o, color: orbiOwnColor(o) })}
-          {...tryOn(onPreview, { orbi: o, color: orbiOwnColor(o) })}
+          aria-pressed={!look.portrait && look.orbi === o}
+          onClick={() => onPick({ portrait: undefined, orbi: o, color: orbiOwnColor(o) })}
+          {...tryOn(onPreview, { portrait: undefined, orbi: o, color: orbiOwnColor(o) })}
         >
           <span className="newag__stage">
             <AgentAvatar
               framed={false}
               name={orbiLabel(t, o)}
-              appearance={{ ...look, orbi: o, color: orbiOwnColor(o), accessory: "none" }}
+              appearance={{ ...look, portrait: undefined, orbi: o, color: orbiOwnColor(o), accessory: "none" }}
             />
           </span>
           {orbiLabel(t, o)}

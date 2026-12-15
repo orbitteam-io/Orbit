@@ -30,6 +30,8 @@ export const WAVE_SECONDS = 1.6;
 
 /** An agent's look as stored (unknown values draw the default look). */
 export interface StickerLook {
+  orbi?: string;
+  portrait?: number;
   color?: string;
   eyes?: string;
   accessory?: string;

@@ -61,3 +61,29 @@ test("Dots paints one body with two animated ink eyes", () => {
   expect(eyes).toBe(2);
   expect(ctx.fillStyle).toBe("#111322");
 });
+
+test("specialists keep distinct geometry without color, sprites or a browser", () => {
+  let commands: string[] = [];
+  const recorder = new Proxy(
+    {},
+    {
+      get: (_target, key) =>
+        key === "createRadialGradient"
+          ? undefined
+          : (...args: number[]) => {
+              commands.push(String(key), args.map((x) => Math.round(x * 100)).join(","));
+            },
+    },
+  ) as CanvasRenderingContext2D;
+  const render = (portrait: number, sleeping = false) => {
+    commands = [];
+    expect(drawPainted(recorder, 0, 0, 32, { portrait, sleeping })).toBe(true);
+    return commands.join(" ");
+  };
+  for (const style of ["dots", "space"] as const) {
+    setOrbiStyle(style);
+    const shapes = new Set(Array.from({ length: 793 }, (_, i) => render(i + 1)));
+    expect(shapes.size).toBe(793);
+    expect(render(1, true)).not.toEqual(render(1));
+  }
+});

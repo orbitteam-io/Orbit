@@ -4,6 +4,8 @@ import {
   AGENT_COLORS,
   AGENT_EYES,
   AGENT_ORBIS,
+  AGENT_PORTRAIT_MAX,
+  AGENT_PORTRAIT_MIN,
   AGENT_WORLDS,
   type AgentAccessory,
   type AgentColor,
@@ -26,6 +28,8 @@ export interface FullLook {
   world?: AgentWorld;
   /** The Orbi it wears, its own colors kept (ADR 0280, addendum of 2026-12-08); absent, its world and color pick one. */
   orbi?: AgentOrbi;
+  /** Its unique painted portrait (1..793); preserved until the Orbi shape changes. */
+  portrait?: number;
 }
 
 const pick = <T extends string>(list: readonly T[], v: unknown, fallback: T): T =>
@@ -40,11 +44,21 @@ export function fullLook(appearance: unknown): FullLook {
     accessory: pick(AGENT_ACCESSORIES, o.accessory, "none"),
     ...((AGENT_WORLDS as readonly unknown[]).includes(o.world) ? { world: o.world as AgentWorld } : {}),
     ...((AGENT_ORBIS as readonly unknown[]).includes(o.orbi) ? { orbi: o.orbi as AgentOrbi } : {}),
+    ...(Number.isInteger(o.portrait) &&
+    (o.portrait as number) >= AGENT_PORTRAIT_MIN &&
+    (o.portrait as number) <= AGENT_PORTRAIT_MAX
+      ? { portrait: o.portrait as number }
+      : {}),
   };
 }
 
 export const sameLook = (a: FullLook, b: FullLook) =>
-  a.color === b.color && a.eyes === b.eyes && a.accessory === b.accessory && a.world === b.world && a.orbi === b.orbi;
+  a.color === b.color &&
+  a.eyes === b.eyes &&
+  a.accessory === b.accessory &&
+  a.world === b.world &&
+  a.orbi === b.orbi &&
+  a.portrait === b.portrait;
 
 /** "Sortear": a random look, different from `current`. */
 export function shuffleLook(current: FullLook, rand: () => number = Math.random): FullLook {
@@ -56,6 +70,7 @@ export function shuffleLook(current: FullLook, rand: () => number = Math.random)
       accessory: one(AGENT_ACCESSORIES),
       world: one(AGENT_WORLDS),
       orbi: one(AGENT_ORBIS),
+      portrait: undefined,
     };
     if (!sameLook(next, current)) return next;
   }

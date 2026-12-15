@@ -51,8 +51,8 @@ export function OrbiCollection({ look, onPick, onPreview, labelOf }: Props) {
       <fieldset key={family} className="orbis-selection" aria-label={family}>
         {collectionMembers(family).map((id) => {
           const label = labelOf(id);
-          const patch = { orbi: id, color: orbiOwnColor(id) };
-          const selected = !!look.orbi && visibleOrbi(look.orbi) === id;
+          const patch = { portrait: undefined, orbi: id, color: orbiOwnColor(id) };
+          const selected = !look.portrait && !!look.orbi && visibleOrbi(look.orbi) === id;
           return (
             <button
               type="button"

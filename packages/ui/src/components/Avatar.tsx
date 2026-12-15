@@ -105,6 +105,7 @@ function AgentBody({
     eyes: appearance?.eyes,
     accessory: appearance?.accessory && appearance.accessory !== "none" ? appearance.accessory : undefined,
     world: appearance?.world,
+    portrait: appearance?.portrait,
     orbi: appearance?.orbi,
     navigator: navigator ?? appearance?.navigator,
     state,
@@ -131,13 +132,13 @@ function AgentBody({
   }, []);
   // The loop stands still (reduced motion, nothing moving): a new look (or face) is drawn at once, and an agent that
   // starts working starts the loop.
-  const { color, eyes, accessory, world, orbi, navigator: nav } = look.current;
+  const { color, eyes, accessory, world, orbi, portrait, navigator: nav } = look.current;
   // biome-ignore lint/correctness/useExhaustiveDependencies: redraw when what is drawn changes
   useLayoutEffect(() => {
     if (!live.current) return;
     drawLive(live.current, typeof performance === "object" ? performance.now() / 1000 : 0);
     wakeLiveAgents();
-  }, [color, eyes, accessory, world, orbi, nav, state, expression, framed, name, orbitName, moodKey]);
+  }, [color, eyes, accessory, world, orbi, portrait, nav, state, expression, framed, name, orbitName, moodKey]);
   return <canvas className="ac-avatar__canvas" ref={canvas} />;
 }
 

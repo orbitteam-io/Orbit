@@ -8,6 +8,7 @@ test("every supplied row has a distinct hireable profile and a persisted Orbit a
   expect(toolProfiles.filter((x) => x.kind === "Connector")).toHaveLength(27);
   expect(new Set(profiles.map((x) => x.id)).size).toBe(793);
   expect(new Set(profiles.map((x) => x.name)).size).toBe(793);
+  expect(profiles.map((p) => p.portrait).sort((a, b) => a - b)).toEqual(Array.from({ length: 793 }, (_, i) => i + 1));
   for (const p of profiles) {
     expect(AGENT_ORBIS).toContain(face(p.orbi));
     if (p.tool) {

@@ -53,7 +53,7 @@ export interface BundleAgent {
   role: string;
   instructions: string;
   model: string | null;
-  appearance: { color?: string; eyes?: string; accessory?: string };
+  appearance: { color?: string; eyes?: string; accessory?: string; portrait?: number };
   skills: string[];
 }
 
@@ -263,7 +263,7 @@ export function handleFromName(name: string, role: string, instructions: string)
 
 /** A partial look is completed with the defaults; one we can't draw is dropped (and reported). */
 function lookOf(input: BundleAgent["appearance"] | undefined, trimmed: string[]): AgentAppearance | null {
-  if (!input || (!input.color && !input.eyes && !input.accessory)) return null;
+  if (!input || (!input.color && !input.eyes && !input.accessory && input.portrait === undefined)) return null;
   try {
     return validateAppearance({ color: "sky", eyes: "round", ...input });
   } catch {

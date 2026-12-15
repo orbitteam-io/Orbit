@@ -9,7 +9,16 @@ import { replay } from "@/agent/skia-ctx";
 export const FACE_PX = 102;
 
 /** What a face is drawn from: when it changes, its picture is drawn again. */
-export const faceKey = (look: AgentLookInput) => `${look.color}|${look.eyes ?? ""}|${look.accessory ?? ""}`;
+export const faceKey = (look: AgentLookInput) =>
+  [
+    look.color,
+    look.eyes ?? "",
+    look.accessory ?? "",
+    look.world ?? "",
+    look.orbi ?? "",
+    look.portrait ?? "",
+    look.navigator ? 1 : 0,
+  ].join("|");
 
 /**
  * One agent's still face on its night sky, `px` pixels square, as the app draws its tile on a dark page: in the

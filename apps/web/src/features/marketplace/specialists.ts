@@ -1,4 +1,5 @@
 export type Specialist = {
+  portrait: number;
   id: string;
   name: string;
   category: string;
@@ -9,6 +10,7 @@ export type Specialist = {
 
 type Orbi = Specialist["orbi"];
 type Seed = readonly [
+  portrait: number,
   id: string,
   name: string,
   category: string,
@@ -25,6 +27,7 @@ type Seed = readonly [
 
 const specialist = (seed: Seed): Specialist => {
   const [
+    portrait,
     id,
     name,
     category,
@@ -39,6 +42,7 @@ const specialist = (seed: Seed): Specialist => {
     ptPrompt,
   ] = seed;
   return {
+    portrait,
     id,
     name,
     category,
@@ -60,6 +64,7 @@ const specialist = (seed: Seed): Specialist => {
 
 const seeds = [
   [
+    1,
     "helix",
     "Helix",
     "Research",
@@ -74,6 +79,7 @@ const seeds = [
     "Transforme esta hipótese em um experimento de uma semana com critérios de sucesso e interrupção.",
   ],
   [
+    2,
     "echo",
     "Echo",
     "Research",
@@ -88,6 +94,7 @@ const seeds = [
     "Analise estas notas de reunião e liste decisões, objeções abertas e responsáveis.",
   ],
   [
+    3,
     "meridian",
     "Meridian",
     "Finance",
@@ -102,6 +109,7 @@ const seeds = [
     "Compare os cenários otimista, base e pessimista deste ativo usando o material do workspace.",
   ],
   [
+    4,
     "vector",
     "Vector",
     "Engineering",
@@ -116,6 +124,7 @@ const seeds = [
     "Crie um plano de entrega para este projeto com marcos, responsáveis e critérios de aceite.",
   ],
   [
+    5,
     "relay",
     "Relay",
     "Operations",
@@ -130,6 +139,7 @@ const seeds = [
     "Faça a triagem desta caixa e rascunhe respostas para as cinco mensagens que exigem ação hoje.",
   ],
   [
+    6,
     "quasar",
     "Quasar",
     "Sales",
@@ -144,6 +154,7 @@ const seeds = [
     "Crie uma sequência de três contatos para este ICP e explique as evidências por trás de cada mensagem.",
   ],
   [
+    7,
     "prism",
     "Prism",
     "Research",
@@ -158,6 +169,7 @@ const seeds = [
     "Pesquise esta escolha técnica e entregue recomendação, evidências, incertezas e um teste decisivo.",
   ],
   [
+    8,
     "forge",
     "Forge",
     "Engineering",
@@ -172,6 +184,7 @@ const seeds = [
     "Implemente este ticket seguindo os padrões existentes e verifique o comportamento alterado.",
   ],
   [
+    9,
     "spark",
     "Spark",
     "Engineering",
@@ -186,6 +199,7 @@ const seeds = [
     "Prototipe o menor fluxo que revele se as pessoas entendem esta interação.",
   ],
   [
+    10,
     "pulsar",
     "Pulsar",
     "Sales",
@@ -200,6 +214,7 @@ const seeds = [
     "Audite este funil e identifique a principal restrição do ciclo de receita a corrigir primeiro.",
   ],
   [
+    11,
     "cadence",
     "Cadence",
     "Sales",
@@ -214,6 +229,7 @@ const seeds = [
     "Revise esta transcrição de vendas e dê três prioridades de coaching baseadas em evidências.",
   ],
   [
+    12,
     "memo",
     "Memo",
     "Sales",
@@ -228,6 +244,7 @@ const seeds = [
     "Transforme estas notas em uma recapitulação executiva de seis slides com responsáveis e próximos passos.",
   ],
   [
+    13,
     "beacon",
     "Beacon",
     "Marketing",
@@ -242,6 +259,7 @@ const seeds = [
     "Audite estas páginas para busca e mecanismos de resposta e priorize as cinco primeiras mudanças.",
   ],
   [
+    14,
     "lumen",
     "Lumen",
     "Marketing",
@@ -256,6 +274,7 @@ const seeds = [
     "Crie um briefing de produção para seis imagens e três vídeos curtos usando estes materiais.",
   ],
   [
+    15,
     "tempo",
     "Tempo",
     "Marketing",
@@ -270,6 +289,7 @@ const seeds = [
     "Encontre cinco trechos independentes nesta transcrição e escreva o gancho e plano de edição de cada um.",
   ],
   [
+    16,
     "tone",
     "Tone",
     "Marketing",
@@ -284,6 +304,7 @@ const seeds = [
     "Edite este texto para soar direto e natural e liste afirmações que precisam de evidência.",
   ],
   [
+    17,
     "muse",
     "Muse",
     "Design",
@@ -298,6 +319,7 @@ const seeds = [
     "Desenvolva três direções visuais para este lançamento e explique como cada uma sustenta a história do produto.",
   ],
   [
+    18,
     "frame",
     "Frame",
     "Design",
@@ -312,6 +334,7 @@ const seeds = [
     "Transforme este fluxo em uma especificação responsiva usando o design system do Orbit.",
   ],
   [
+    19,
     "facet",
     "Facet",
     "Design",
@@ -326,6 +349,7 @@ const seeds = [
     "Critique esta tela para um usuário iniciante e classifique as cinco melhorias mais importantes.",
   ],
   [
+    20,
     "arcade",
     "Arcade",
     "Design",
@@ -340,6 +364,7 @@ const seeds = [
     "Crie uma bíblia de arte para este conceito com três famílias de ativos e regras de animação.",
   ],
   [
+    21,
     "ledger",
     "Ledger",
     "Personal",
@@ -354,6 +379,7 @@ const seeds = [
     "Compare estes benefícios e custos de pagamento para meus gastos mensais e plano de quitação informados.",
   ],
   [
+    22,
     "habitat",
     "Habitat",
     "Personal",
@@ -368,6 +394,7 @@ const seeds = [
     "Projete uma automação matinal segura para estes dispositivos com comportamento de contingência.",
   ],
   [
+    23,
     "flora",
     "Flora",
     "Personal",
@@ -382,6 +409,7 @@ const seeds = [
     "Crie um registro de quatro semanas para estas plantas e condições de luz.",
   ],
   [
+    24,
     "harbor",
     "Harbor",
     "People",
@@ -396,6 +424,7 @@ const seeds = [
     "Crie um plano de entrevistas e checklist de comunicação para esta vaga.",
   ],
   [
+    25,
     "scout",
     "Scout",
     "People",
@@ -410,6 +439,7 @@ const seeds = [
     "Crie um mapa de busca e uma rubrica justa de triagem para esta vaga.",
   ],
   [
+    26,
     "station",
     "Station",
     "Operations",
@@ -424,6 +454,7 @@ const seeds = [
     "Crie uma fila de operações do escritório com prioridades, responsáveis e métricas semanais.",
   ],
   [
+    27,
     "gather",
     "Gather",
     "Operations",
@@ -438,6 +469,7 @@ const seeds = [
     "Transforme este pedido em um briefing completo e liste as decisões ainda necessárias.",
   ],
   [
+    28,
     "orbitra",
     "Orbitra",
     "Operations",
@@ -452,6 +484,7 @@ const seeds = [
     "Prepare o briefing executivo de amanhã com estas prioridades, reuniões e decisões abertas.",
   ],
   [
+    29,
     "northstar",
     "Northstar",
     "Product",
@@ -466,6 +499,7 @@ const seeds = [
     "Revise esta iniciativa e produza uma direção unificada de produto e criação.",
   ],
   [
+    30,
     "proto",
     "Proto",
     "Product",
@@ -480,6 +514,7 @@ const seeds = [
     "Desenhe um teste de protótipo para esta premissa com critérios observáveis de sucesso.",
   ],
   [
+    31,
     "verity",
     "Verity",
     "Product",
@@ -494,6 +529,7 @@ const seeds = [
     "Crie e execute um checklist de qualidade para a promessa feita nesta landing page.",
   ],
   [
+    32,
     "pilot",
     "Pilot",
     "Product",
@@ -508,6 +544,7 @@ const seeds = [
     "Transforme estas observações de clientes em um briefing focado e critérios de aceite.",
   ],
   [
+    33,
     "parley",
     "Parley",
     "Operations",
@@ -522,6 +559,7 @@ const seeds = [
     "Prepare um plano de negociação para esta renovação usando termos e limites fornecidos.",
   ],
   [
+    34,
     "signal",
     "Signal",
     "Marketing",
@@ -536,6 +574,7 @@ const seeds = [
     "Crie uma auditoria repetível de como nossa categoria e marca aparecem na descoberta por IA.",
   ],
   [
+    35,
     "bridge",
     "Bridge",
     "Sales",
@@ -550,6 +589,7 @@ const seeds = [
     "Crie um plano de adoção de 30 dias para esta conta usando notas e evidências de uso.",
   ],
   [
+    36,
     "splice",
     "Splice",
     "Marketing",
@@ -564,6 +604,7 @@ const seeds = [
     "Transforme este registro de filmagem em um plano de vídeo de 30 segundos com timecodes e legendas.",
   ],
   [
+    37,
     "amplify",
     "Amplify",
     "Marketing",
@@ -578,6 +619,7 @@ const seeds = [
     "Crie um plano de distribuição de duas semanas para estes três ativos nos canais ativos.",
   ],
   [
+    38,
     "closer",
     "Closer",
     "Sales",
@@ -592,6 +634,7 @@ const seeds = [
     "Revise esta oportunidade e proponha a próxima conversa, evidências e plano de ação mútuo.",
   ],
   [
+    39,
     "halo",
     "Halo",
     "Personal",
@@ -606,6 +649,7 @@ const seeds = [
     "Crie três conceitos de imagem de perfil reconhecíveis em 32 pixels.",
   ],
   [
+    40,
     "porter",
     "Porter",
     "Operations",
@@ -620,6 +664,7 @@ const seeds = [
     "Crie um plano seguro de importação destes registros com mapeamento, validação e reversão.",
   ],
   [
+    41,
     "sentinel",
     "Sentinel",
     "Product",
@@ -634,6 +679,7 @@ const seeds = [
     "Crie um monitor semanal para estes sinais públicos e as decisões que eles informam.",
   ],
   [
+    42,
     "value",
     "Value",
     "Sales",
@@ -648,6 +694,7 @@ const seeds = [
     "Crie a narrativa de uma revisão executiva com estes resultados, riscos e métricas de adoção.",
   ],
   [
+    43,
     "radar",
     "Radar",
     "Sales",
@@ -662,6 +709,7 @@ const seeds = [
     "Encontre e classifique os sinais de compra mais fortes nestas notas de conta.",
   ],
   [
+    44,
     "nightwatch",
     "Nightwatch",
     "Engineering",
@@ -676,6 +724,7 @@ const seeds = [
     "Crie uma auditoria noturna para este serviço com limites e relatório acionável.",
   ],
   [
+    45,
     "followthrough",
     "Followthrough",
     "Sales",
@@ -690,6 +739,7 @@ const seeds = [
     "Redija o acompanhamento desta call com decisões, ações e prazos.",
   ],
   [
+    46,
     "adscope",
     "Adscope",
     "Marketing",
@@ -704,6 +754,7 @@ const seeds = [
     "Revise esta campanha de busca e classifique experimentos pelo aprendizado esperado.",
   ],
   [
+    47,
     "talentpulse",
     "Talent Pulse",
     "Sales",
@@ -718,6 +769,7 @@ const seeds = [
     "Resuma os sinais de contratação nestas contas e sugira perguntas de negócio relevantes.",
   ],
   [
+    48,
     "link",
     "Link",
     "Sales",
@@ -732,6 +784,7 @@ const seeds = [
     "Identifique os melhores caminhos neste mapa de relações e redija cada pedido de apresentação.",
   ],
   [
+    49,
     "forecast",
     "Forecast",
     "Sales",
@@ -746,6 +799,7 @@ const seeds = [
     "Audite este pipeline e produza previsão base, faixa de risco e ações da semana.",
   ],
   [
+    50,
     "qualify",
     "Qualify",
     "Sales",
@@ -760,6 +814,7 @@ const seeds = [
     "Qualifique esta oportunidade pelas notas e escreva as cinco perguntas restantes.",
   ],
   [
+    51,
     "prospect",
     "Prospect",
     "Sales",
@@ -774,6 +829,7 @@ const seeds = [
     "Crie uma rubrica de prospecção e aplique-a a estas contas candidatas.",
   ],
   [
+    52,
     "deepfield",
     "Deepfield",
     "Sales",
@@ -788,6 +844,7 @@ const seeds = [
     "Crie um briefing desta conta e identifique as três melhores perguntas de descoberta.",
   ],
   [
+    53,
     "dial",
     "Dial",
     "Personal",
@@ -802,6 +859,7 @@ const seeds = [
     "Prepare um roteiro de 20 minutos para este assunto e as pessoas envolvidas.",
   ],
   [
+    54,
     "skip",
     "Skip",
     "Personal",
@@ -816,6 +874,7 @@ const seeds = [
     "Ajude-me a retomar esta tarefa com uma ação de 15 minutos e um plano de continuidade.",
   ],
   [
+    55,
     "scribe",
     "Scribe",
     "Marketing",
@@ -830,6 +889,7 @@ const seeds = [
     "Redija um artigo para este público usando estas notas e inclua uma verificação das afirmações.",
   ],
   [
+    56,
     "showcase",
     "Showcase",
     "Product",
@@ -844,6 +904,7 @@ const seeds = [
     "Crie um roteiro de demonstração de três minutos para este fluxo com cenas e narração.",
   ],
   [
+    57,
     "archive",
     "Archive",
     "Operations",
@@ -858,6 +919,7 @@ const seeds = [
     "Responda esta dúvida de política usando nossa documentação aprovada e cite as seções relevantes.",
   ],
   [
+    58,
     "careline",
     "Careline",
     "Operations",
@@ -872,6 +934,7 @@ const seeds = [
     "Redija uma resposta para esta dúvida do cliente e liste fatos que precisam de verificação.",
   ],
   [
+    59,
     "coach",
     "Coach",
     "Sales",
@@ -886,6 +949,7 @@ const seeds = [
     "Prepare-me para esta call com perguntas, riscos e uma abertura concisa.",
   ],
   [
+    60,
     "accountmap",
     "Account Map",
     "Sales",
@@ -900,6 +964,7 @@ const seeds = [
     "Crie um mapa da conta com envolvidos, prioridades e lacunas usando estas notas.",
   ],
   [
+    61,
     "alliance",
     "Alliance",
     "Sales",
@@ -914,6 +979,7 @@ const seeds = [
     "Prepare um plano de conversa de parceria com estes objetivos e limites.",
   ],
   [
+    62,
     "leadflow",
     "Leadflow",
     "Marketing",
@@ -928,6 +994,7 @@ const seeds = [
     "Audite este pipeline de leads e produza a fila priorizada de acompanhamento.",
   ],
   [
+    63,
     "metric",
     "Metric",
     "Marketing",
@@ -942,6 +1009,7 @@ const seeds = [
     "Crie um relatório executivo de mídia paga a partir desta exportação com achados e próximos testes.",
   ],
   [
+    64,
     "canvas",
     "Canvas",
     "Marketing",
@@ -956,6 +1024,7 @@ const seeds = [
     "Crie o conteúdo e plano de seções de uma landing page para esta oferta.",
   ],
   [
+    65,
     "priority",
     "Priority",
     "Marketing",
@@ -970,6 +1039,7 @@ const seeds = [
     "Priorize este backlog em um plano realista de uma semana e explique as escolhas.",
   ],
   [
+    66,
     "stage",
     "Stage",
     "Marketing",
@@ -984,6 +1054,7 @@ const seeds = [
     "Crie a programação e checklist de produção para este briefing de evento.",
   ],
   [
+    67,
     "spendguard",
     "Spendguard",
     "Marketing",
@@ -998,6 +1069,7 @@ const seeds = [
     "Crie uma política de alertas para este portfólio e avalie o ritmo de hoje.",
   ],
   [
+    68,
     "testbench",
     "Testbench",
     "Engineering",
@@ -1012,6 +1084,7 @@ const seeds = [
     "Teste esta funcionalidade contra os critérios e reporte defeitos reproduzíveis por gravidade.",
   ],
   [
+    69,
     "chief",
     "Chief",
     "Engineering",
@@ -1026,6 +1099,7 @@ const seeds = [
     "Revise este plano técnico e identifique decisões, riscos e sequência para entrega.",
   ],
   [
+    70,
     "kernel",
     "Kernel",
     "Engineering",
@@ -1040,6 +1114,7 @@ const seeds = [
     "Implemente esta tarefa definida e reporte as verificações focadas executadas.",
   ],
   [
+    71,
     "pitch",
     "Pitch",
     "Sales",
@@ -1054,6 +1129,7 @@ const seeds = [
     "Critique este pitch deck e reescreva o arco narrativo para o comprador pretendido.",
   ],
   [
+    72,
     "sequence",
     "Sequence",
     "Sales",
@@ -1068,6 +1144,7 @@ const seeds = [
     "Crie uma sequência de quatro contatos para este segmento usando apenas as evidências fornecidas.",
   ],
   [
+    73,
     "proof",
     "Proof",
     "Sales",
@@ -1082,6 +1159,7 @@ const seeds = [
     "Transforme esta entrevista aprovada em um briefing de prova com afirmações e evidências.",
   ],
   [
+    74,
     "clarity",
     "Clarity",
     "Marketing",
@@ -1096,6 +1174,7 @@ const seeds = [
     "Revise esta landing page e priorize mudanças com maior chance de melhorar conversão qualificada.",
   ],
   [
+    75,
     "path",
     "Path",
     "Marketing",
@@ -1110,6 +1189,7 @@ const seeds = [
     "Transforme este briefing em plano de entrega com responsáveis, marcos e revisões.",
   ],
   [
+    76,
     "insight",
     "Insight",
     "Marketing",
@@ -1124,6 +1204,7 @@ const seeds = [
     "Analise este relatório de funil e identifique as três decisões sustentadas pelos dados.",
   ],
   [
+    77,
     "momentum",
     "Momentum",
     "Marketing",
@@ -1138,6 +1219,7 @@ const seeds = [
     "Desenhe o experimento de crescimento de maior valor para este gargalo.",
   ],
   [
+    78,
     "webops",
     "Webops",
     "Marketing",
@@ -1152,6 +1234,7 @@ const seeds = [
     "Planeje esta atualização do site com verificações, responsáveis, analytics e reversão.",
   ],
   [
+    79,
     "position",
     "Position",
     "Marketing",
@@ -1166,6 +1249,7 @@ const seeds = [
     "Crie um briefing de posicionamento usando as evidências de clientes fornecidas.",
   ],
   [
+    80,
     "horizon",
     "Horizon",
     "Marketing",
@@ -1180,6 +1264,7 @@ const seeds = [
     "Pesquise esta questão e entregue fatos, premissas, estimativas e um próximo teste decisivo.",
   ],
   [
+    81,
     "recent",
     "Recent",
     "Product",
@@ -1194,6 +1279,7 @@ const seeds = [
     "Resuma as mudanças mais relevantes dos últimos 30 dias e suas implicações para o produto.",
   ],
   [
+    82,
     "sitescan",
     "Sitescan",
     "Marketing",
@@ -1208,6 +1294,7 @@ const seeds = [
     "Audite estas páginas e entregue os dez problemas de maior impacto com evidências e correções.",
   ],
   [
+    83,
     "brief",
     "Brief",
     "Marketing",
@@ -1222,6 +1309,7 @@ const seeds = [
     "Crie três briefings concisos usando este material com ganchos distintos.",
   ],
   [
+    84,
     "cut",
     "Cut",
     "Marketing",
@@ -1236,6 +1324,7 @@ const seeds = [
     "Crie uma lista de decisões de edição de dois minutos usando este registro e transcrição.",
   ],
   [
+    85,
     "motion",
     "Motion",
     "Design",
@@ -1250,6 +1339,7 @@ const seeds = [
     "Crie um sistema de movimento para este lançamento com orientações de tempo e acessibilidade.",
   ],
   [
+    86,
     "daybreak",
     "Daybreak",
     "Personal",
@@ -1264,6 +1354,7 @@ const seeds = [
     "Crie meu briefing matinal com as cinco notícias mais relevantes destes feeds.",
   ],
   [
+    87,
     "vital",
     "Vital",
     "Personal",
@@ -1278,6 +1369,7 @@ const seeds = [
     "Ajude-me a organizar estas metas em um plano semanal seguro e perguntas para meu profissional de saúde.",
   ],
   [
+    88,
     "saver",
     "Saver",
     "Personal",
@@ -1292,6 +1384,7 @@ const seeds = [
     "Compare estas ofertas com meus requisitos e mostre custo total e principais trocas.",
   ],
   [
+    89,
     "webcraft",
     "Webcraft",
     "Personal",
@@ -1306,6 +1399,7 @@ const seeds = [
     "Crie um plano de site pessoal responsivo usando este conteúdo e resultado desejado.",
   ],
   [
+    90,
     "nest",
     "Nest",
     "Personal",
@@ -1320,6 +1414,7 @@ const seeds = [
     "Crie um plano de fim de semana para nossa família com estas idades, restrições e preferências.",
   ],
   [
+    91,
     "accord",
     "Accord",
     "Personal",
@@ -1334,6 +1429,7 @@ const seeds = [
     "Ajude-me a preparar uma conversa calma sobre este problema recorrente e meu limite.",
   ],
   [
+    92,
     "steward",
     "Steward",
     "Operations",
@@ -1348,6 +1444,7 @@ const seeds = [
     "Transforme estes compromissos em um plano semanal com prioridades e revisões.",
   ],
   [
+    93,
     "watchtower",
     "Watchtower",
     "Product",
@@ -1362,6 +1459,7 @@ const seeds = [
     "Crie um briefing mensal de mudanças dos concorrentes e decisões que elas podem afetar.",
   ],
   [
+    94,
     "crucible",
     "Crucible",
     "Product",

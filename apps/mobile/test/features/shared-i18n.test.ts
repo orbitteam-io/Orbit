@@ -27,6 +27,11 @@ describe("shared helpers", () => {
       eyes: "round",
     });
     expect(agentLook(undefined)).toEqual({ color: "sky", eyes: "round" });
+    expect(agentLook({ appearance: { color: "teal", portrait: 793 } })).toEqual({
+      color: "teal",
+      eyes: "round",
+      portrait: 793,
+    });
   });
 
   test("Portuguese grammar by the name", () => {

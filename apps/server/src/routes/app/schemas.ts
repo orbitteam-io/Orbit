@@ -19,7 +19,7 @@ import {
   WORKSPACE_MODES,
 } from "@cyryx-orbit/engine";
 import { CONTEXT_LIMITS, ENDPOINT_STYLES, MODEL_TIERS, PROVIDER_IDS } from "@cyryx-orbit/providers";
-import { AGENT_ORBIS, AGENT_WORLDS } from "@cyryx-orbit/tokens/look";
+import { AGENT_ORBIS, AGENT_PORTRAIT_MAX, AGENT_PORTRAIT_MIN, AGENT_WORLDS } from "@cyryx-orbit/tokens/look";
 import { z } from "@hono/zod-openapi";
 
 /** What we do to the workspace's own computer (`shownMaintenance`, ADR 0257), which the apps say instead of offline. */
@@ -541,6 +541,13 @@ export const AgentAppearance = z
       .enum(AGENT_ORBIS)
       .optional()
       .openapi({ description: "The painted Orbi it wears (any but Kepler's). Without one its world picks the body." }),
+    portrait: z
+      .number()
+      .int()
+      .min(AGENT_PORTRAIT_MIN)
+      .max(AGENT_PORTRAIT_MAX)
+      .optional()
+      .openapi({ description: "Its 1-based marketplace portrait asset id. Absent on legacy agents." }),
   })
   .openapi("AgentAppearance");
 

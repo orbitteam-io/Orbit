@@ -88,7 +88,7 @@ function StickerCanvasView({
   // that runs once is done; otherwise its still frame.
   const paused = useLivePaused();
   const playing = live && !reduced && !done && !paused;
-  const { color, eyes, accessory } = look;
+  const { color, eyes, accessory, world, orbi, portrait, navigator } = look;
   // By the colors it resolves to: `sky` follows the workspace's accent.
   const drawn = drawnKey(color);
   // Kept by `drawn` (what `color` draws as now) and drawn with `color`.
@@ -96,17 +96,37 @@ function StickerCanvasView({
   const painted = useSyncExternalStore(subscribePainted, paintedVersion, paintedVersion);
   const still = useMemo(
     () =>
-      keptStill([drawn, eyes ?? "", accessory ?? "", mood, size, painted].join("|"), () =>
-        drawSticker({ color, eyes, accessory }, mood, size, STICKER_STILL_T),
+      keptStill(
+        [
+          drawn,
+          eyes ?? "",
+          accessory ?? "",
+          world ?? "",
+          orbi ?? "",
+          portrait ?? "",
+          navigator ? 1 : 0,
+          mood,
+          size,
+          painted,
+        ].join("|"),
+        () => drawSticker({ color, eyes, accessory, world, orbi, portrait, navigator }, mood, size, STICKER_STILL_T),
       ),
-    [color, drawn, eyes, accessory, mood, size, painted],
+    [color, drawn, eyes, accessory, world, orbi, portrait, navigator, mood, size, painted],
   );
   // Its frames go to the canvas as a value on the clock (`STICKER_FPS`), with no render of the sticker for each. Mounted
   // playing, it starts on the clock's step, never on its still frame for the frame before the clock's next.
   const [first] = useState(() => {
     if (!playing) return { step: Number.NaN, picture: still };
     const step = stepOf(frameClock.time());
-    return { step, picture: drawSticker({ color, eyes, accessory }, mood, size, momentOf(step, start, playFor, seed)) };
+    return {
+      step,
+      picture: drawSticker(
+        { color, eyes, accessory, world, orbi, portrait, navigator },
+        mood,
+        size,
+        momentOf(step, start, playFor, seed),
+      ),
+    };
   });
   const firstStep = useRef(first.step);
   const frame = useSharedValue<SkPicture>(first.picture);
@@ -120,11 +140,16 @@ function StickerCanvasView({
       const t = stepOf(now);
       if (t === step) return;
       step = t;
-      frame.value = drawSticker({ color, eyes, accessory }, mood, size, momentOf(t, start, playFor, seed));
+      frame.value = drawSticker(
+        { color, eyes, accessory, world, orbi, portrait, navigator },
+        mood,
+        size,
+        momentOf(t, start, playFor, seed),
+      );
     };
     show(frameClock.time());
     return frameClock.subscribe(show);
-  }, [playing, color, eyes, accessory, mood, size, seed, start, playFor, frame]);
+  }, [playing, color, eyes, accessory, world, orbi, portrait, navigator, mood, size, seed, start, playFor, frame]);
   return (
     <Canvas style={{ width: size, height: size }}>
       <Picture picture={playing ? frame : still} />
@@ -166,5 +191,9 @@ export const StickerCanvas = memo(
     a.from === b.from &&
     a.look.color === b.look.color &&
     a.look.eyes === b.look.eyes &&
-    a.look.accessory === b.look.accessory,
+    a.look.accessory === b.look.accessory &&
+    a.look.world === b.look.world &&
+    a.look.orbi === b.look.orbi &&
+    a.look.portrait === b.look.portrait &&
+    a.look.navigator === b.look.navigator,
 );

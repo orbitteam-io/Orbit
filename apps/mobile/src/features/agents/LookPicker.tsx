@@ -185,15 +185,26 @@ export function LookPartScreen() {
       ? AGENT_ORBIS.map((orbi) => ({
           key: orbi,
           label: orbiLabel(t, orbi),
-          drawn: { ...look, orbi, color: orbiOwnColor(orbi), accessory: "none" },
-          wear: { ...look, orbi, color: orbiOwnColor(orbi) },
+          drawn: {
+            ...look,
+            orbi,
+            color: orbiOwnColor(orbi),
+            accessory: "none",
+            portrait: orbi === look.orbi ? look.portrait : undefined,
+          },
+          wear: {
+            ...look,
+            orbi,
+            color: orbiOwnColor(orbi),
+            portrait: orbi === look.orbi ? look.portrait : undefined,
+          },
         }))
       : part === "world"
         ? AGENT_WORLDS.map((world) => ({
             key: world,
             label: t(`look.worlds.${world}`),
-            drawn: { ...look, world, orbi: undefined },
-            wear: { ...look, world, orbi: undefined },
+            drawn: { ...look, world, orbi: undefined, portrait: undefined },
+            wear: { ...look, world, orbi: undefined, portrait: undefined },
           }))
         : part === "eyes"
           ? AGENT_EYES.map((eyes) => ({
