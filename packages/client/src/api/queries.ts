@@ -46,6 +46,7 @@ import {
 import { answerWithin, isGone, noAnswer, sendFailureOf, sendWaits, sessionEnded } from "../lib/errors";
 import { ISSUES_VIEW_DEFAULT, type IssuesViewChange, withIssuesView } from "../lib/issues-view";
 import { CLI_INSTALL_POLL_MS, LoginReadError, loginReadPasses } from "../lib/machines";
+import { englishAgentCopy } from "../lib/marketplace/english";
 import { GIF_PAGE, isMediaAfterReply, messageMediaOf, postedMedia } from "../lib/media";
 import {
   allItems,
@@ -87,7 +88,7 @@ import { liveRefOf, type ResolvedMark } from "../live/types";
 import { type RealtimeConnection, realtimeOpen } from "../realtime/connection";
 import { readList, readUnknownMembers, setOrgDeletion } from "../realtime/machines";
 import type { ApiClient } from "./client";
-import { type AgentReactionEffect, useAgentReaction, useApi, useCardVia } from "./context";
+import { type AgentReactionEffect, useAgentReaction, useApi, useCardVia, useEnglishAgentCopy } from "./context";
 import { ApiError, type UploadOptions } from "./http";
 import { keys, ME_HASH } from "./keys";
 import { keepSending, outbox } from "./outbox";
@@ -1353,15 +1354,21 @@ export function useRevokeInvitation(orgId: string) {
 /** The agents my lists and pickers name: a private agent (`listed: false`) stays out for whom it is unlisted. */
 const listedAgents = (list: Agent[]) => list.filter((a) => a.listed !== false);
 
+const englishAgents = (list: Agent[]) => list.map(englishAgentCopy);
+const listedEnglishAgents = (list: Agent[]) => englishAgents(listedAgents(list));
+const englishTeam = (team: Team) => ({ ...team, agents: team.agents.map(englishAgentCopy) });
+const englishFormer = (list: FormerAgent[]) => list.map(englishAgentCopy);
+
 /** The team's agents my lists name (`listed`); the directories resolve every agent's name and face (`useAllAgents`). */
 export const useAgents = (orgId: string, enabled = true) => {
+  const english = useEnglishAgentCopy();
   const api = useApi();
   return useQuery({
     queryKey: keys.agents(orgId),
     queryFn: () => api.agents.list(orgId),
     staleTime: 30_000,
     enabled,
-    select: listedAgents,
+    select: english ? listedEnglishAgents : listedAgents,
     refetchOnMount: unlessBooting,
     ...BACK_TO_TAB,
   });
@@ -1380,7 +1387,8 @@ export const agentsQuery = (api: ApiClient, orgId: string) =>
     ...BACK_TO_TAB,
   });
 
-export const useAllAgents = (orgId: string) => useQuery(agentsQuery(useApi(), orgId));
+export const useAllAgents = (orgId: string) =>
+  useQuery({ ...agentsQuery(useApi(), orgId), select: useEnglishAgentCopy() ? englishAgents : undefined });
 
 export const formerAgentsQuery = (api: ApiClient, orgId: string) =>
   queryOptions({
@@ -1391,7 +1399,8 @@ export const formerAgentsQuery = (api: ApiClient, orgId: string) =>
   });
 
 /** Agents no longer in the team: the directories name their old messages with these (fresh with `useAgents`). */
-export const useFormerAgents = (orgId: string) => useQuery(formerAgentsQuery(useApi(), orgId));
+export const useFormerAgents = (orgId: string) =>
+  useQuery({ ...formerAgentsQuery(useApi(), orgId), select: useEnglishAgentCopy() ? englishFormer : undefined });
 
 /** Restaurar on an archived agent (Equipe, the phone's Agentes): back in the team and its lists. */
 export function useUnarchiveAgent(orgId: string) {
@@ -1415,6 +1424,7 @@ export const useTeam = (orgId: string) => {
   return useQuery({
     queryKey: keys.team(orgId),
     queryFn: () => api.agents.team(orgId),
+    select: useEnglishAgentCopy() ? englishTeam : undefined,
     staleTime: 15_000,
     refetchInterval: 30_000,
     refetchOnWindowFocus: true,
@@ -5012,6 +5022,7 @@ export const useAgentDetail = (orgId: string, agentId: string, enabled = true) =
   return useQuery({
     queryKey: keys.agentDetail(orgId, agentId),
     queryFn: () => api.agents.detail(orgId, agentId),
+    select: useEnglishAgentCopy() ? englishAgentCopy<AgentDetail> : undefined,
     staleTime: 15_000,
     enabled,
   });

@@ -1,4 +1,4 @@
-import type { AgentOrbi } from "@cyryx-orbit/ui";
+import type { AgentOrbi } from "@cyryx-orbit/tokens/look";
 import { type Specialist, specialists } from "./specialists";
 import tools from "./tools.json";
 
@@ -147,6 +147,12 @@ export const toolProfiles: Profile[] = tools.map(([portrait, raw, group, connect
     categories.Tools ?? ["Tools", "Review an export.", "Revise uma exportação."];
   const kind = connector ? "Connector" : "Plugin";
   const role = "Specialist · " + tool;
+  const source = connector
+    ? `the authorized ${tool} data available in Orbit`
+    : `an authorized ${tool} export or a redacted sample supplied by the user`;
+  const prompt = connector
+    ? `Use the authorized ${tool} data available in Orbit to prepare a brief for my team. ${en}`
+    : `Use this ${tool} export to prepare a brief for my team. ${en}`;
   return {
     portrait: Number(portrait),
     id: "tool-" + index,
@@ -158,7 +164,7 @@ export const toolProfiles: Profile[] = tools.map(([portrait, raw, group, connect
     en: {
       role,
       description: en,
-      prompt: "Use this " + tool + " export to prepare a brief for my team. " + en,
+      prompt,
       instructions:
         "You are " +
         name +
@@ -166,9 +172,9 @@ export const toolProfiles: Profile[] = tools.map(([portrait, raw, group, connect
         tool +
         ". " +
         en +
-        " Start by asking for the goal and date range. Use only authorized data from " +
-        tool +
-        " or a redacted sample supplied by the user. Identify the fields used, separate observed facts from estimates and include a verifiable example. Never request credentials or claim an unavailable integration. Ask before any external action.",
+        " Start by asking for the goal and date range. Use only " +
+        source +
+        ". Identify the fields used, separate observed facts from estimates and include a verifiable example. Never request credentials or claim an unavailable integration. Ask before any external action.",
     },
     pt: {
       role: "Especialista · " + tool,
@@ -189,7 +195,7 @@ export const toolProfiles: Profile[] = tools.map(([portrait, raw, group, connect
 });
 export const profiles: readonly Profile[] = [...specialists, ...toolProfiles];
 export const fold = (s: string) => s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-export function findProfiles(source: readonly Profile[], q: string, category: string) {
+export function findProfiles(source: readonly Profile[], q: string, category: string, lang?: "en" | "pt") {
   const words = fold(q).trim().split(/\s+/);
   return source.filter((x) => {
     if (category && x.category !== category) return false;
@@ -199,11 +205,8 @@ export function findProfiles(source: readonly Profile[], q: string, category: st
         x.kind,
         x.tool,
         x.category,
-        labels[x.category],
-        x.en.role,
-        x.en.description,
-        x.pt.role,
-        x.pt.description,
+        ...(lang !== "en" ? [labels[x.category], x.pt.role, x.pt.description] : []),
+        ...(lang !== "pt" ? [x.en.role, x.en.description] : []),
       ].join(" "),
     );
     return words.every((word) => text.includes(word));

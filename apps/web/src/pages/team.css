@@ -824,6 +824,43 @@ html:not([data-pointer]) .team-star__link:focus-visible {
   border-radius: inherit;
   background: linear-gradient(90deg, var(--av-bottom, var(--tone)), var(--tone));
 }
+/* Keep the name, status and monthly usage together on narrow screens. */
+@media (max-width: 520px) {
+  .team-stars {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .team-stars .team-star {
+    padding: 16px;
+    gap: 12px;
+  }
+  .team-star__link {
+    display: grid;
+    grid-template-columns: 86px minmax(0, 1fr);
+    gap: 2px 18px;
+    text-align: left;
+    align-content: center;
+  }
+  .team-star__face {
+    grid-row: 1 / 4;
+    width: 84px;
+    height: 84px;
+    margin: 0;
+  }
+  .team-star__face .ac-avatar {
+    width: 72px;
+    height: 72px;
+  }
+  .team-star__name {
+    align-self: end;
+  }
+  .team-star__now {
+    align-self: start;
+  }
+  .team-star__facts {
+    align-items: center;
+  }
+}
 .team-star__bar[data-high] > span {
   background: var(--warn);
 }

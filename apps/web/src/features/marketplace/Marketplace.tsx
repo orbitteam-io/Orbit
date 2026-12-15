@@ -1,16 +1,24 @@
 import { useCatalog } from "@cyryx-orbit/client";
+import {
+  face,
+  findProfiles,
+  fold,
+  labels,
+  type Profile,
+  profiles,
+  toolProfiles,
+} from "@cyryx-orbit/client/lib/marketplace/catalog";
+import { specialists } from "@cyryx-orbit/client/lib/marketplace/specialists";
 import { makesAgents } from "@cyryx-orbit/client/lib/permissions";
 import { connectorName } from "@cyryx-orbit/client/lib/scopes";
 import { Button, Dialog, DialogBody, DialogFooter, Icon } from "@cyryx-orbit/ui";
 import { Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { useNewAgent } from "@/components/new-agent/new-agent-context";
 import { useOrg } from "@/components/org-context";
 import { BLANK_LOOK } from "@/lib/new-agent";
-import { face, findProfiles, fold, labels, type Profile, profiles, toolProfiles } from "./catalog";
-import { specialists } from "./specialists";
 import "./marketplace.css";
 
 export function Marketplace() {
@@ -22,13 +30,14 @@ export function Marketplace() {
   const catalog = useCatalog();
   const [q, query] = useState("");
   const [area, filter] = useState("");
-  const [tools, showTools] = useState(false);
+  const [scope, setScope] = useState<"all" | "specialists" | "tools">("all");
+  const search = useRef<HTMLInputElement>(null);
   const [limit, more] = useState(12);
   const [selected, select] = useState<Profile | null>(null);
   const [active, highlight] = useState("");
-  const source = tools ? toolProfiles : q.trim() ? profiles : specialists;
-  const results = useMemo(() => findProfiles(source, q, area), [source, q, area]);
-  const categories = [...new Set((tools ? toolProfiles : specialists).map((x) => x.category))];
+  const source = scope === "tools" ? toolProfiles : scope === "specialists" ? specialists : profiles;
+  const results = useMemo(() => findProfiles(source, q, area, lang), [source, q, area, lang]);
+  const categories = [...new Set(source.map((x) => x.category))];
   const label = (cat: string) => (pt ? (labels[cat] ?? cat) : cat);
   const item = selected?.[lang];
   const service = selected?.tool
@@ -38,7 +47,8 @@ export function Marketplace() {
     query("");
     filter("");
     more(12);
-    showTools(false);
+    setScope("all");
+    search.current?.focus();
   };
   function hire(person: Profile) {
     const copy = person[lang];
@@ -79,24 +89,39 @@ export function Marketplace() {
         </div>
       </header>
       <div className="om-toolbar">
-        <div className="om-switch">
-          <button type="button" aria-pressed={!tools} onClick={reset}>
-            {pt ? "Especialistas" : "Specialists"} <small>{specialists.length}</small>
-          </button>
-          <button
-            type="button"
-            aria-pressed={tools}
-            onClick={() => {
-              reset();
-              showTools(true);
-            }}
-          >
-            {pt ? "Por ferramenta" : "By tool"} <small>{toolProfiles.length}</small>
-          </button>
-        </div>
+        <fieldset className="om-switch" aria-label={pt ? "Tipo de agente" : "Agent type"}>
+          {(["all", "specialists", "tools"] as const).map((key) => (
+            <button
+              type="button"
+              key={key}
+              aria-pressed={scope === key}
+              onClick={() => {
+                setScope(key);
+                filter("");
+                more(12);
+              }}
+            >
+              {key === "all"
+                ? pt
+                  ? "Todos"
+                  : "All"
+                : key === "specialists"
+                  ? pt
+                    ? "Especialistas"
+                    : "Specialists"
+                  : pt
+                    ? "Ferramentas"
+                    : "By tool"}{" "}
+              <small>
+                {key === "all" ? profiles.length : key === "specialists" ? specialists.length : toolProfiles.length}
+              </small>
+            </button>
+          ))}
+        </fieldset>
         <label className="om-search">
           <Icon name="search" size={16} />
           <input
+            ref={search}
             type="search"
             aria-label={pt ? "Buscar agentes" : "Search agents"}
             placeholder={pt ? "Busque por função, nome ou app" : "Search role, name or app"}
@@ -108,37 +133,51 @@ export function Marketplace() {
           />
         </label>
       </div>
-      <div className="om-filters">
-        {["", ...categories].map((c) => (
-          <button
-            key={c}
-            type="button"
-            aria-pressed={area === c}
-            onClick={() => {
-              filter(c);
+      <div className="om-refine">
+        <label className="om-category">
+          <Icon name="grid" size={16} />
+          <select
+            aria-label={pt ? "Categoria" : "Category"}
+            value={area}
+            onChange={(e) => {
+              filter(e.target.value);
               more(12);
             }}
           >
-            {c ? label(c) : pt ? "Todas" : "All"}
+            <option value="">{pt ? "Todas as categorias" : "All categories"}</option>
+            {categories
+              .sort((a, b) => label(a).localeCompare(label(b), lang))
+              .map((c) => (
+                <option key={c} value={c}>
+                  {label(c)}
+                </option>
+              ))}
+          </select>
+        </label>
+        <div className="om-results" role="status" aria-atomic="true">
+          {results.length}{" "}
+          {pt ? (results.length === 1 ? "agente" : "agentes") : results.length === 1 ? "agent" : "agents"}
+        </div>
+        {(q || area) && results.length > 0 && (
+          <button type="button" className="om-clear" onClick={reset}>
+            {pt ? "Limpar" : "Clear"}
           </button>
-        ))}
+        )}
       </div>
-      {tools && (
+      {scope === "tools" && (
         <p className="om-note">
           {pt
             ? "Estes agentes trabalham com arquivos exportados ou conexões autorizadas. A contratação não instala plugins nem conecta contas."
             : "These agents work with exports or authorized connections. Hiring does not install plugins or connect accounts."}
         </p>
       )}
-      <div className="om-results" role="status">
-        {results.length} {pt ? "agentes" : "agents"}
-      </div>
       <div className="om-grid">
         {results.slice(0, limit).map((x) => (
           <button
             type="button"
             key={x.id}
             className="om-card"
+            data-profile={x.id}
             onClick={() => select(x)}
             onFocus={() => highlight(x.id)}
             onBlur={() => highlight("")}
@@ -175,7 +214,18 @@ export function Marketplace() {
       )}
       {limit < results.length && (
         <div className="om-empty">
-          <Button onClick={() => more((n) => n + 12)}>{pt ? "Mostrar mais" : "Show more"}</Button>
+          <Button
+            onClick={() => {
+              const next = results[limit]?.id;
+              more((n) => n + 12);
+              if (next)
+                requestAnimationFrame(() =>
+                  document.querySelector<HTMLButtonElement>(`[data-profile="${CSS.escape(next)}"]`)?.focus(),
+                );
+            }}
+          >
+            {pt ? "Mostrar mais" : "Show more"} · {limit} / {results.length}
+          </Button>
         </div>
       )}
       {selected && item && (

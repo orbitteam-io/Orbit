@@ -503,6 +503,18 @@ describe("team templates", () => {
     expect(software?.team.skills.map((s) => s.title)).toEqual(["Voz da marca", "Régua de cobrança"]);
     const en = await listTeamTemplates({ db: f.db }, f.owner.id, f.org.id, "en");
     expect(en.find((t) => t.id === "software")?.team.agents[0]?.channel).toBe("support");
+    const englishCrew = en.find((t) => t.id === "crew");
+    expect(englishCrew?.team.agents.map((agent) => agent.role)).toEqual([
+      "Engineering",
+      "Finance",
+      "Research",
+      "Product",
+      "Marketing",
+      "Support",
+    ]);
+    expect(JSON.stringify(englishCrew)).not.toMatch(
+      /\b(?:engenharia|finanças|pesquisa|produto|suporte|você|não|agente|agentes)\b/i,
+    );
   });
 
   test("Criar o time makes the template's team in one call: its card reads created, with no question after", async () => {

@@ -39,13 +39,13 @@ const person = (userId: string) => ({ type: "person" as const, userId });
 
 const BLOCK = '<ac-slider name="x" label="X" min="0" max="10"></ac-slider>';
 const SPEC: BlockSpec = {
-  data: { custo: 40 },
-  compute: { margem: "(preco - custo) / preco * 100" },
+  data: { cost: 40 },
+  compute: { margin: "(price - cost) / price * 100" },
   parts: [
-    { type: "slider", name: "preco", label: "Preço", min: 50, max: 200, step: 10, value: 100, format: "brl" },
-    { type: "stat", label: "Margem", value: "margem", format: "pct" },
+    { type: "slider", name: "price", label: "Price", min: 50, max: 200, step: 10, value: 100, format: "brl" },
+    { type: "stat", label: "Margin", value: "margin", format: "pct" },
   ],
-  send: { label: "Usar este preço", text: "Usar {preco:brl}." },
+  send: { label: "Use this price", text: "Use {price:brl}." },
 };
 
 /** What the agent's last tool call answered, as the model read it. */
@@ -114,6 +114,7 @@ describe("the prompt", () => {
       expect(BLOCK_MANUAL).toContain(part);
     expect(BLOCK_MANUAL).toContain("you write no HTML, CSS or colors");
     expect(BLOCK_MANUAL).toContain("runs only when a person presses it");
+    expect(BLOCK_MANUAL).not.toMatch(/\b(?:preço|margem|usar|sorteado|sortear|todas)\b/i);
     expect(BLOCK_MANUAL.length).toBeLessThan(6500);
   });
 

@@ -73,7 +73,13 @@ describe("what a member's sidebar lists", () => {
     const alya = nav().querySelector(`[data-agent-row="${ALYA_ID}"]`) as HTMLElement;
     expect(alya.querySelector(".sidebar__kind")?.textContent).toBe("de João");
     expect(alya.querySelector("a")?.getAttribute("href")).toBe(`/org/${ORG_ID}/dm/agent/${ALYA_ID}`);
-    expect(alya.querySelector(".ac-icon")).toBeNull();
+    // The DM has no lock or settings icon. Its only action opens the sidebar menu.
+    expect(alya.querySelector("a .ac-icon")).toBeNull();
+    expect(alya.querySelectorAll(".ac-icon")).toHaveLength(1);
+    expect(
+      within(alya).getByRole("button", { name: "Ações de Alya na barra lateral" }).getAttribute("aria-haspopup"),
+    ).toBe("menu");
+    expect(alya.querySelectorAll("button")).toHaveLength(1);
     expect(sections()).not.toContain("Integrations");
     // The team's directory stays a click away.
     expect(within(nav()).getByRole("link", { name: "Equipe" })).toBeTruthy();
@@ -208,7 +214,7 @@ describe("Equipe, one of the tools", () => {
 
   test("collapsed, the column keeps it with the other tools", async () => {
     await go(acme("owner"));
-    const toggle = () => within(nav()).getByRole("button", { name: /barra lateral$/ });
+    const toggle = () => within(nav()).getByRole("button", { name: /^(Minimizar|Expandir) barra lateral$/ });
     await act(async () => fireEvent.click(toggle()));
     try {
       expect(nav().getAttribute("data-rail")).toBe("true");

@@ -8,6 +8,7 @@ export type AgentReactionEffect = (messageId: string, kind: "up" | "down") => vo
 export interface ApiContextValue {
   client: ApiClient;
   onAgentReaction?: AgentReactionEffect;
+  locale?: string;
 }
 
 const ApiContext = createContext<ApiContextValue | null>(null);
@@ -16,13 +17,15 @@ const ApiContext = createContext<ApiContextValue | null>(null);
 export function ApiProvider({
   client,
   onAgentReaction,
+  locale,
   children,
 }: {
   client: ApiClient;
   onAgentReaction?: AgentReactionEffect;
+  locale?: string;
   children?: ReactNode;
 }) {
-  const value = useMemo(() => ({ client, onAgentReaction }), [client, onAgentReaction]);
+  const value = useMemo(() => ({ client, onAgentReaction, locale }), [client, onAgentReaction, locale]);
   return createElement(ApiContext.Provider, { value }, children);
 }
 
@@ -30,6 +33,10 @@ function useApiContext(): ApiContextValue {
   const value = useContext(ApiContext);
   if (!value) throw new Error("useApi must be used inside ApiProvider");
   return value;
+}
+
+export function useEnglishAgentCopy() {
+  return useApiContext().locale?.split("-")[0] === "en";
 }
 
 export function useApi(): ApiClient {

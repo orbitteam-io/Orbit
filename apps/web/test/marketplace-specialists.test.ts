@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { specialists } from "../src/features/marketplace/specialists";
+import { specialists } from "@cyryx-orbit/client/lib/marketplace/specialists";
 
 const ids = [
   "helix",

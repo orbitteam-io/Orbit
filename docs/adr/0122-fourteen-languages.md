@@ -93,3 +93,7 @@ AGPL and self-hostable) waits for human translators.
 - Open: Traditional Chinese readers get Simplified; Spanish register; whether Terms and Privacy translations ship
   before a lawyer reads them (each carries "English prevails"); help pages on the landing; the app host's
   `robots.txt` and 404s for files (research findings awaiting approval); PDF fonts.
+
+## Standard team and marketplace copy (2026-12-14)
+
+Web and mobile pass the active interface locale to the shared client. For English readers, query selectors translate matching built-in Portuguese roles and unchanged marketplace instructions without modifying the cached server record. Match a marketplace profile by its stable portrait, or its name on legacy clients, and compare each source field exactly. Keep user edits intact. The official catalog lives in packages/client/src/lib/marketplace. English search uses English copy only. A new hire receives the reviewed instructions in the language shown at hire.
