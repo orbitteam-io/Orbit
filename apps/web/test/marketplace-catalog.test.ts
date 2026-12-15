@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { categories, face, findProfiles, profiles, toolProfiles } from "@cyryx-orbit/client/lib/marketplace/catalog";
 import { englishAgentCopy } from "@cyryx-orbit/client/lib/marketplace/english";
+import { recommendProfiles } from "@cyryx-orbit/client/lib/marketplace/recommend";
 import { AGENT_ORBIS } from "@cyryx-orbit/ui";
 
 const portugueseOnly =
@@ -81,4 +82,27 @@ test("English display localizes all saved Portuguese templates without changing 
   expect(englishAgentCopy({ name: "Custom", role: "Engenharia" }).role).toBe("Engenharia");
   expect(findProfiles(profiles, "comunicacao", "", "en")).toHaveLength(0);
   expect(findProfiles(profiles, "comunicacao", "", "pt").length).toBeGreaterThan(0);
+});
+
+test("Kepler ranks needs across the full catalog with transparent evidence", () => {
+  const sales = recommendProfiles(profiles, "Qualify sales leads in our CRM and prepare follow-ups", "en");
+  expect(sales).toHaveLength(3);
+  expect(sales.every((item) => item.score > 0 && item.evidence.length > 0)).toBe(true);
+  expect(sales.some((item) => item.profile.category === "Sales" || item.profile.tool === "CRM")).toBe(true);
+
+  expect(recommendProfiles(profiles, "Which agent should I hire for customer support?", "en")[0]?.profile.name).toBe(
+    "Careline",
+  );
+  expect(recommendProfiles(profiles, "Who should I hire for lead generation?", "en")[0]?.profile.name).toBe("Leadflow");
+  const github = recommendProfiles(profiles, "Review our GitHub code and debug a deployment", "en");
+  expect(github[0]?.evidence).toContain("GitHub");
+  expect(github[0]?.profile.tool).toBe("GitHub");
+
+  const portuguese = recommendProfiles(profiles, "Preciso analisar dados e montar um dashboard", "pt");
+  expect(portuguese.some((item) => item.profile.category === "Data & Analytics")).toBe(true);
+  expect(recommendProfiles(profiles, "Which agent should I hire for GitHub?", "en")[0]?.profile.tool).toBe("GitHub");
+  expect(recommendProfiles(profiles, "Qual agente contratar para analisar dados?", "pt")[0]?.profile.category).toBe(
+    "Data & Analytics",
+  );
+  expect(recommendProfiles(profiles, "please help me with this", "en")).toEqual([]);
 });

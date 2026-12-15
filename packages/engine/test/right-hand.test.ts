@@ -382,6 +382,8 @@ test("in its DM its run reads its own block, not an agent's instructions", async
   if (!run) throw new Error("no run");
   const text = systemText((await buildRunContext(f.db, run, kepler, { maxMessages: 10 })).system);
   expect(text).toContain("this workspace's assistant: the team's right hand");
+  expect(text).toContain("# Agent marketplace");
+  expect(text).toContain("Careline | Operations | Support response specialist");
   expect(text).toContain("# Where you are\nYour private conversation with this person");
   expect(text).not.toContain("# Your instructions");
 });
