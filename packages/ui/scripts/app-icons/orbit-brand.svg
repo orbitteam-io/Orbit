@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 112 112" role="img" aria-labelledby="title">
+  <title id="title">Orbit</title>
+  <rect width="112" height="112" rx="25" fill="#111933"/>
+  <g transform="translate(0 0) scale(1.12)">
+    <path fill="#FAFCFF" d="M10.702 73.91 A46 46 0 1 1 88.393 24.663 A15.4 15.4 0 0 0 71.6 40 C68 31 59 26 50 26 A24 24 0 0 0 42 72.627 Q27 78 10.702 73.91ZM19.01 83.994 Q49 82 75.35 50.78 Q75.69 50.5 76.11 50.89 A15.4 15.4 0 0 0 95.929 52.547 A46 46 0 0 1 19.01 83.994Z"/>
+    <circle cx="87" cy="40" r="10.8" fill="#FF594C"/>
+  </g>
+</svg>

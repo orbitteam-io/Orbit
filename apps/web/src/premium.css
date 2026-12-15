@@ -1,0 +1,349 @@
+/*
+ * Orbit workspace finish.
+ *
+ * The public launch world comes inside as light, depth and motion, while task
+ * surfaces remain quiet enough for daily work. Coral is the Orbit signal,
+ * mint confirms progress, and violet gives the ambient sky its depth. Agent
+ * identity keeps its own blue. No behavior or information hierarchy changes.
+ */
+
+:root {
+  --orbit-coral: #ff594c;
+  --orbit-mint: #18b891;
+  --orbit-violet: #7568e8;
+  --orbit-coral-soft: color-mix(in srgb, var(--orbit-coral) 10%, transparent);
+  --orbit-mint-soft: color-mix(in srgb, var(--orbit-mint) 9%, transparent);
+  --orbit-violet-soft: color-mix(in srgb, var(--orbit-violet) 8%, transparent);
+  --orbit-surface-line: color-mix(in srgb, var(--line2) 74%, var(--orbit-violet) 26%);
+  --orbit-premium-shadow: 0 18px 46px -36px rgba(29, 24, 73, 0.42);
+  --orbit-premium-shadow-hover: 0 22px 52px -36px rgba(29, 24, 73, 0.58);
+}
+
+[data-theme="dark"] {
+  --orbit-coral: #ff6b61;
+  --orbit-mint: #49d6af;
+  --orbit-violet: #948bff;
+  --orbit-coral-soft: color-mix(in srgb, var(--orbit-coral) 8%, transparent);
+  --orbit-mint-soft: color-mix(in srgb, var(--orbit-mint) 7%, transparent);
+  --orbit-violet-soft: color-mix(in srgb, var(--orbit-violet) 9%, transparent);
+  --orbit-surface-line: color-mix(in srgb, var(--line2) 80%, var(--orbit-violet) 20%);
+  --orbit-premium-shadow: 0 22px 54px -30px rgba(0, 0, 0, 0.78);
+  --orbit-premium-shadow-hover: 0 26px 60px -28px rgba(0, 0, 0, 0.9);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--orbit-violet) 24%, transparent);
+  color: var(--ink);
+}
+
+:where(input, textarea, [contenteditable="true"]) {
+  caret-color: var(--orbit-coral);
+}
+
+/* The working canvas carries a very quiet version of the launch aurora. */
+.shell__main:not(.shell__main--chat) {
+  background:
+    radial-gradient(680px 420px at 104% -8%, var(--orbit-mint-soft), transparent 68%),
+    radial-gradient(700px 440px at -8% 102%, var(--orbit-violet-soft), transparent 70%), var(--pane);
+  background-attachment: local;
+}
+
+[data-theme="dark"] .shell__main:not(.shell__main--chat) {
+  background:
+    radial-gradient(720px 460px at 104% -8%, var(--orbit-mint-soft), transparent 68%),
+    radial-gradient(720px 460px at -8% 104%, var(--orbit-violet-soft), transparent 70%),
+    linear-gradient(155deg, color-mix(in srgb, var(--pane) 93%, #10162e), var(--pane) 54%);
+}
+
+/* Page hierarchy. */
+.page__header,
+.settings__section > .ac-pagehead,
+.db-head {
+  position: relative;
+}
+
+.page-title,
+.ac-pagehead__title,
+.db-head .page-title {
+  text-wrap: balance;
+  letter-spacing: -0.035em;
+}
+
+.page__header > .page-title,
+.page__header-text > .page-title,
+.db-head > .page-title {
+  font-weight: 680;
+}
+
+.page__header > .page-sub,
+.page__header-text > .page-sub,
+.ac-pagehead__sub {
+  max-width: 68ch;
+  line-height: 1.55;
+}
+
+/* Shared surfaces get one edge, one shadow and the Orbit cut corner. */
+.shell__main :is(.ac-card, .list-card, .ac-list, .team-node, .team-frame, .team-map__canvas, .db-proposal) {
+  border-color: var(--orbit-surface-line);
+}
+
+.shell__main :is(.ac-card, .list-card, .team-node, .team-frame, .db-proposal) {
+  box-shadow: var(--card-shadow), var(--orbit-premium-shadow);
+}
+
+.shell__main :is(.ac-card--interactive, a.team-node, button.team-node, .db-card) {
+  transition:
+    border-color 180ms var(--out),
+    box-shadow 180ms var(--out),
+    background-color 180ms var(--out),
+    transform 180ms var(--out);
+}
+
+.shell__main :is(.ac-card--interactive, a.team-node, button.team-node, .db-card):hover {
+  border-color: color-mix(in srgb, var(--orbit-violet) 24%, var(--line2));
+  box-shadow: var(--card-shadow-hover), var(--orbit-premium-shadow-hover);
+}
+
+.shell__main :is(.ac-card--interactive, a.team-node, button.team-node, .db-card):active {
+  transform: scale(0.995);
+}
+
+/* Forms read as one deliberate control family. */
+.shell__main :is(.ac-input, .ac-input-affix, .ac-select__trigger, .ac-searchfield, .ac-composer) {
+  border-color: color-mix(in srgb, var(--line-strong) 72%, var(--orbit-violet) 28%);
+  transition:
+    border-color 160ms var(--out),
+    background-color 160ms var(--out),
+    box-shadow 180ms var(--out);
+}
+
+.shell__main :is(.ac-input, .ac-input-affix, .ac-select__trigger, .ac-searchfield):hover {
+  border-color: color-mix(in srgb, var(--line-strong) 74%, var(--orbit-violet) 26%);
+}
+
+.shell__main
+  :is(
+    .ac-input:focus,
+    .ac-input-affix:focus-within,
+    .ac-select__trigger[aria-expanded="true"],
+    .ac-searchfield:focus-within
+  ) {
+  border-color: color-mix(in srgb, var(--ink) 70%, var(--orbit-violet));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--orbit-violet) 14%, transparent),
+    var(--top);
+}
+
+/* Conversation. The header and composer become calm floating instruments. */
+.shell__main--chat {
+  background:
+    radial-gradient(560px 260px at 100% 0%, var(--orbit-violet-soft), transparent 72%),
+    radial-gradient(460px 240px at 4% 100%, var(--orbit-mint-soft), transparent 74%), var(--pane);
+}
+
+.shell__main--chat .channel__header {
+  border-bottom-color: color-mix(in srgb, var(--line2) 74%, var(--orbit-violet) 26%);
+  background: color-mix(in srgb, var(--pane) 90%, transparent);
+  box-shadow: 0 12px 28px -28px rgba(26, 20, 66, 0.78);
+  backdrop-filter: blur(14px) saturate(1.12);
+}
+
+.shell__main--chat .channel__messages {
+  padding-block-start: 20px;
+}
+
+.shell__main--chat .channel__messages .ac-msg {
+  border-radius: 16px 16px 16px 5px;
+}
+
+.shell__main--chat .channel__messages .ac-msg:is(:hover, :focus-within, .ac-msg--streaming) {
+  background: color-mix(in srgb, var(--raised) 72%, transparent);
+  box-shadow: 0 16px 36px -34px rgba(26, 20, 66, 0.7);
+}
+
+.shell__main--chat .channel__messages .ac-msg--streaming {
+  background:
+    linear-gradient(90deg, var(--orbit-mint-soft), transparent 42%), color-mix(in srgb, var(--raised) 66%, transparent);
+}
+
+.shell__main--chat .channel__composer {
+  padding-block-start: 10px;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--pane) 86%, transparent) 28%);
+}
+
+.shell__main--chat .ac-composer {
+  border-color: var(--orbit-surface-line);
+  box-shadow: var(--e2), var(--orbit-premium-shadow), var(--top);
+}
+
+.shell__main--chat .ac-composer:focus-within {
+  border-color: color-mix(in srgb, var(--orbit-violet) 38%, var(--line-strong));
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--orbit-violet) 11%, transparent),
+    var(--e3),
+    var(--orbit-premium-shadow),
+    var(--top);
+}
+
+/* Dashboards use the agent's data color, with Orbit's surrounding depth. */
+.dashboards .db-card {
+  border-radius: 18px 18px 18px 5px;
+  overflow: clip;
+}
+
+.dashboards .db-thumb {
+  background:
+    radial-gradient(
+      90% 130% at 85% 0%,
+      color-mix(in oklab, var(--db-tone, var(--agent)) 24%, transparent),
+      transparent 65%
+    ),
+    linear-gradient(145deg, color-mix(in srgb, var(--sunken) 88%, var(--orbit-violet-soft)), var(--sunken));
+}
+
+.dashboards .db-thumb::after {
+  content: "";
+  position: absolute;
+  inset: auto 12px 10px 12px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--db-tone, var(--agent)) 58%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.dashboards .db-card__text {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--raised) 96%, var(--orbit-violet-soft)), var(--raised));
+}
+
+.dashboards .db-vis {
+  border: 1px solid color-mix(in srgb, var(--line2) 80%, var(--orbit-violet) 20%);
+}
+
+/* Settings remain scan-first, with clearer grouping and quieter rows. */
+.settings__body > .settings__section {
+  gap: 20px;
+}
+
+.settings__body .ac-card,
+.settings__body .list-card {
+  background: linear-gradient(
+    158deg,
+    color-mix(in srgb, var(--raised) 97%, var(--orbit-violet-soft)),
+    var(--raised) 42%
+  );
+}
+
+.settings-row {
+  transition: background-color 150ms var(--out);
+}
+
+.settings-row:has(:is(button, a, input, textarea, [role="switch"]):not(:disabled)):hover {
+  background: color-mix(in srgb, var(--orbit-violet) 3.5%, transparent);
+}
+
+.settings__saved[data-on] {
+  color: color-mix(in srgb, var(--ok) 76%, var(--ink));
+}
+
+/* Team: connections are quieter and people/agents are the visual focus. */
+.team .team-map__canvas {
+  background:
+    radial-gradient(circle, color-mix(in srgb, var(--orbit-violet) 15%, transparent) 1px, transparent 1.35px) 0 0 / 20px
+    20px,
+    radial-gradient(440px 240px at 12% 4%, var(--orbit-mint-soft), transparent 72%),
+    var(--sunken);
+}
+
+.team .team-node {
+  border-radius: 15px 15px 15px 5px;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--raised) 96%, var(--orbit-violet-soft)), var(--raised));
+}
+
+.team .team-frame {
+  border-width: 1px;
+  border-radius: 18px 18px 18px 5px;
+  background:
+    radial-gradient(260px 120px at 100% 0%, color-mix(in srgb, var(--sector) 10%, transparent), transparent 76%),
+    var(--raised);
+}
+
+.team :is(.team-tree__top::after, .team-tree__col::before, .team-tree__col::after) {
+  border-color: color-mix(in srgb, var(--line-strong) 60%, var(--orbit-violet) 40%);
+}
+
+.team .team-now__dot,
+.team .team-node__dot {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 13%, transparent);
+}
+
+/* Empty and loading states feel intentional without creating another card. */
+.shell__main .ac-empty__icon {
+  background: linear-gradient(145deg, var(--orbit-violet-soft), var(--orbit-mint-soft));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--orbit-violet) 15%, var(--line));
+}
+
+.shell__main .ac-empty__title {
+  letter-spacing: -0.025em;
+}
+
+@media (max-width: 720px) {
+  .shell__main:not(.shell__main--chat) {
+    background:
+      radial-gradient(420px 280px at 108% -4%, var(--orbit-mint-soft), transparent 72%),
+      radial-gradient(440px 280px at -12% 104%, var(--orbit-violet-soft), transparent 72%), var(--pane);
+  }
+
+  .shell__main--chat .channel__header {
+    backdrop-filter: blur(10px) saturate(1.08);
+  }
+
+  .page__header > .page-title,
+  .page__header-text > .page-title,
+  .db-head > .page-title {
+    letter-spacing: -0.03em;
+  }
+
+  .settings-row:has(:is(button, a, input, textarea, [role="switch"]):not(:disabled)):hover {
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page > :is(.page__header, .ac-pagehead, .db-head) {
+    animation: orbit-page-settle 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .shell__main .ac-empty__icon .ac-avatar {
+    animation: orbit-empty-breathe 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes orbit-page-settle {
+  from {
+    opacity: 0.82;
+    transform: translateY(5px);
+    filter: blur(2px);
+  }
+}
+
+@keyframes orbit-empty-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell__main *,
+  .shell__main *::before,
+  .shell__main *::after {
+    scroll-behavior: auto;
+  }
+}

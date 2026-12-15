@@ -1,7 +1,6 @@
 /**
- * Draws the desktop app's icons from the agent engine (packages/ui/src/agent/engine.js), so the
- * tray and the app icon are the same symbol as everywhere else: the body with the cut corner and
- * two pill eyes. Run by CI before `tauri build` (`bun apps/desktop/scripts/icons.ts`), then
+ * Draws the desktop app's icons. The default uses the approved open-O artwork shared with launch surfaces; the
+ * optional icons still come from the agent engine. Run by CI before `tauri build` (`bun apps/desktop/scripts/icons.ts`), then
  * `tauri icon` makes the .icns, .ico and PNG sizes from a 1024 px master: app-icon.png on macOS, app-icon-tile.png on
  * Windows and Linux.
  *
@@ -13,15 +12,19 @@
  *
  * No dependencies: a tiny PNG encoder over node:zlib.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { deflateSync } from "node:zlib";
-import { png, render, resize } from "../../../packages/ui/scripts/app-icons/raster.mjs";
+import { picture, png, readPng, render, resize } from "../../../packages/ui/scripts/app-icons/raster.mjs";
 import { APP_ICON_IDS, macLayers, SCENES, tiled } from "../../../packages/ui/scripts/app-icons/scenes.mjs";
 import { eyeShapes, inBody } from "../../../packages/ui/src/agent/engine.js";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const brandSource = readPng(
+  readFileSync(join(root, "..", "..", "packages", "ui", "scripts", "app-icons", "orbit-brand.png")),
+);
+const brand = render(1024, [picture(brandSource, (x, y) => [(x * brandSource.W) / 1024, (y * brandSource.H) / 1024])]);
 
 /* ---------- PNG ---------- */
 
@@ -213,8 +216,9 @@ function appIcons(): {
   let tile: Uint8Array | null = null;
   for (const id of APP_ICON_IDS) {
     const scene = SCENES[id];
-    const mac = render(1024, macLayers(scene.light()));
-    const square = render(1024, tiled(scene.light()));
+    const shipped = id === APP_ICON_IDS[0];
+    const mac = shipped ? resize(brand, 1024) : render(1024, macLayers(scene.light()));
+    const square = shipped ? mac : render(1024, tiled(scene.light()));
     if (id === APP_ICON_IDS[0]) {
       master = png(mac);
       tile = png(square);

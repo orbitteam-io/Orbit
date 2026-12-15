@@ -18,7 +18,7 @@ async function sheets() {
   const out: [string, string][] = [];
   for (const dir of SOURCES)
     for await (const file of new Glob("**/*.css").scan(path.join(ROOT, dir)))
-      out.push([`${dir}/${file}`, await read(`${dir}/${file}`)]);
+      out.push([`${dir}/${file}`.replaceAll("\\", "/"), await read(`${dir}/${file}`)]);
   return out;
 }
 /** The value a selector's rules end up giving a property. */
@@ -99,6 +99,8 @@ const SIDEWAYS: Record<string, "strip" | "content"> = {
   ".mi-cmd__line": "content",
   ".ac-msg__text pre": "content",
   ".sl-chartdlg__data": "content",
+  ".channel__next-suggestions": "strip",
+  ".orbit-dining .od-carousel": "strip",
 };
 
 describe("our scrollbars, never the browser's", () => {

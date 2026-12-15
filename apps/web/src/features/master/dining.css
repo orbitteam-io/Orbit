@@ -189,7 +189,10 @@
   scroll-snap-type: x mandatory;
   overscroll-behavior-x: contain;
   padding: 4px 4px 10px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+.orbit-dining .od-carousel::-webkit-scrollbar {
+  display: none;
 }
 .orbit-dining .od-card {
   flex: 0 0 min(304px, 94%);

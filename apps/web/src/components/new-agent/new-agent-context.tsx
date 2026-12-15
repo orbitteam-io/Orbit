@@ -21,6 +21,7 @@ const LazyAgentFlight = lazyDialog(() => import("./NewAgentDialog").then((m) => 
 type Look = FullLook;
 
 export interface NewAgentRequest {
+  specialist?: Draft;
   /** A channel's "Criar agente": it starts in that channel too. */
   channelId?: string | null;
   /** Back from connecting an app elsewhere (OAuth): the card as it was, and the app that just connected. */

@@ -148,3 +148,7 @@ created from the review or in one click on the card.
 - The starter tasks and greetings are product words in every language; skills are suggested by matching role names to
   the library, which is a best effort.
 - The phone app follows later, reading the same `setup` fields.
+
+## Specialist profiles (2026-12-14)
+
+The marketplace is a lazy web workspace route. The Hire button passes a local draft through the existing dialog provider. The role, introduction, instructions and saved Orbi are editable starting values. Profiles start with empty app and skill selections, follow the existing creation permission and provider checks, and keep the normal server authorization and budget rules. Choosing a profile does not install third-party code or grant provider access. A tool profile can use a user-supplied export. Offer a direct connection only when the live catalog matches the service.

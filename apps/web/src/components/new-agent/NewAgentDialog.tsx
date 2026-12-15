@@ -135,6 +135,7 @@ type TeamRole = Exclude<RoleId, "custom">;
 export type Pick = "zero" | "proposal" | PersonalStarter["id"] | TeamRole;
 
 export interface Draft {
+  specialty?: string;
   name: string;
   /** What it does, in its own voice: its bubble on the card, its first message, its setup's `hello`. */
   what: string;
@@ -269,10 +270,12 @@ export function NewAgentDialog({
     [personal, review],
   );
   const back = request.resume && picks.includes(request.resume.sel) ? request.resume : null;
-  const [sel, setSel] = useState<Pick>(back?.sel ?? (review ? "proposal" : (picks[1] ?? "zero")));
+  const [sel, setSel] = useState<Pick>(
+    back?.sel ?? (request.specialist ? "zero" : review ? "proposal" : (picks[1] ?? "zero")),
+  );
   const [drafts, setDrafts] = useState<Partial<Record<Pick, Draft>>>(() => {
     // Back from connecting an app: the cards as they were, that app on the one being made.
-    if (!back) return {};
+    if (!back) return request.specialist ? { zero: request.specialist } : {};
     const all = Object.fromEntries(
       Object.entries(back.drafts).map(([k, d]) => [k, { ...d, instructions: d?.instructions ?? "" }]),
     ) as Partial<Record<Pick, Draft>>;
@@ -285,9 +288,11 @@ export function NewAgentDialog({
   // Narrow: the list, then the card (back keeps the pick and every card's edits). Back from a provider's page, the card.
   const narrow = useMediaQuery(NEW_AGENT_STEPS_QUERY);
   const pt = i18n.language.startsWith("pt");
-  const [mode, setMode] = useState<"choose" | "blank" | "templates">(review || back ? "templates" : "choose");
+  const [mode, setMode] = useState<"choose" | "blank" | "templates">(
+    request.specialist || back?.drafts.zero?.specialty ? "blank" : review || back ? "templates" : "choose",
+  );
   const steps = narrow || mode === "blank";
-  const [step, setStep] = useState<"list" | "card">(back || review ? "card" : "list");
+  const [step, setStep] = useState<"list" | "card">(request.specialist || back || review ? "card" : "list");
   const onCard = !steps || step === "card";
   const onList = !steps || step === "list";
   const [preview, setPreview] = useState<LookPatch | null>(null);
@@ -409,13 +414,15 @@ export function NewAgentDialog({
   const role = roleOf(sel);
   const starter = starterOf(sel);
   const reviewing = sel === "proposal" && proposed !== undefined;
-  const roleName = reviewing
-    ? proposed.role
-    : role
-      ? tt(`newAgent.roles.${role}.name`)
-      : starter
-        ? tt(`teamTemplates.agents.${starter.id}.role`)
-        : "";
+  const roleName =
+    draft.specialty ??
+    (reviewing
+      ? proposed.role
+      : role
+        ? tt(`newAgent.roles.${role}.name`)
+        : starter
+          ? tt(`teamTemplates.agents.${starter.id}.role`)
+          : "");
 
   // Its skills: what its starting point suggests that the library has, and the ones on for new agents; hidden where
   // the library is empty or this server has none.
@@ -472,7 +479,7 @@ export function NewAgentDialog({
 
   // A starting point already made that sounds like what was written from scratch.
   const similar = useMemo(() => {
-    if (sel !== "zero") return null;
+    if (sel !== "zero" || draft.specialty) return null;
     const words = stems(draft.what);
     if (words.size === 0) return null;
     let best: { pick: Pick; score: number } | null = null;
@@ -485,7 +492,7 @@ export function NewAgentDialog({
       if (score > 0 && (!best || score > best.score)) best = { pick, score };
     }
     return best?.pick ?? null;
-  }, [sel, draft.what, picks, tt]);
+  }, [sel, draft.specialty, draft.what, picks, tt]);
 
   const nameOf = (pick: Pick) => {
     const d = drafts[pick];

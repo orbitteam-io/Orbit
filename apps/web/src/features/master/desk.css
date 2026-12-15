@@ -236,7 +236,6 @@
   height: clamp(340px, 48vh, 650px);
   overflow: auto;
   padding: 12px 4px;
-  scrollbar-width: thin;
   flex: auto;
 }
 .orb-center {
@@ -510,7 +509,6 @@
 .orb-nav {
   max-height: 90dvh;
   overflow: auto;
-  scrollbar-width: thin;
 }
 .orb-nav button {
   flex-shrink: 0;

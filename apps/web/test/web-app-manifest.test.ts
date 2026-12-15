@@ -90,7 +90,7 @@ describe("web app manifest", () => {
     const maskable = manifest.icons.filter((icon) => icon.purpose?.split(" ").includes("maskable"));
     expect(maskable.length).toBeGreaterThan(0);
     for (const icon of maskable) {
-      const file = png(join(PUBLIC, icon.src));
+      const file = png(join(PUBLIC, new URL(icon.src, "https://example.test/").pathname));
       // Colour type 2 is RGB with no alpha channel; a tRNS chunk would still make one colour transparent.
       expect(file.colorType).toBe(2);
       expect(file.chunks).not.toContain("tRNS");

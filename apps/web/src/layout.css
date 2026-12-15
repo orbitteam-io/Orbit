@@ -1442,6 +1442,9 @@ span.work-line {
     overflow-x: auto;
     scrollbar-width: none;
   }
+  .channel__next-suggestions::-webkit-scrollbar {
+    display: none;
+  }
   .channel__next-suggestions > button {
     flex: 0 0 auto;
   }
