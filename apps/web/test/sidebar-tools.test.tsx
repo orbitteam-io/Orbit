@@ -105,6 +105,9 @@ describe("the tools on top", () => {
 
   test("by default Threads, Tarefas, Drive and Equipe; the rest in More, then Personalizar; the inbox in neither", async () => {
     await go();
+    const quick = nav().querySelector(".ox-tools") as HTMLElement;
+    expect(within(quick).getByRole("link", { name: "Painéis" }).getAttribute("href")).toBe(`/org/${ORG_ID}/dashboards`);
+    expect(within(quick).getByRole("link", { name: "Rotinas" }).getAttribute("href")).toBe(`/org/${ORG_ID}/routines`);
     expect(rows()[0]).toBe("Início");
     expect(rows()).not.toContain("Painéis");
     expect(listed()).toEqual(["Threads", "Tarefas", "Arquivos", "Equipe"]);
@@ -229,9 +232,11 @@ describe("the tools on top", () => {
 
     // Put in the list by the person: it stays there, whatever the workspace has.
     const pinned = noneWaiting();
-    pinned.sidebarItems = { code: "always" };
+    pinned.sidebarItems = { code: "always", routines: "always" };
     await go(pinned);
     expect(listed()).toContain("Código");
+    expect(nav().querySelector('.ox-tools a[href$="/routines"]')).toBeNull();
+    expect(nav().querySelector('.ox-tools a[href$="/dashboards"]')).not.toBeNull();
   });
 
   test("the choices couldn't be read: a choice here moves only its tool, and the server's answer shows the rest", async () => {

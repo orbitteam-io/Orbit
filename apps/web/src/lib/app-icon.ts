@@ -15,7 +15,7 @@ export type AppIconPick = AppIconId | { agent: AgentIcon };
 export type { AgentIcon };
 
 const CHANGE_EVENT = "orbit:app-icon";
-export const BRAND_ASSET_VERSION = "fusion-02";
+export const BRAND_ASSET_VERSION = "fusion-03";
 const ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** An agent as kept (this browser's storage, or the desktop app's answer): ids, a name and a look, or nothing. */

@@ -20,22 +20,19 @@ const RING = "M6 60a54 17 0 1 0 108 0a54 17 0 1 0-108 0ZM11 58.5a49 12.5 0 1 0 9
 const TILT = "rotate(-22 60 60)";
 
 /**
- * The Orbit mark, as the web's (`packages/ui` `LogoMark`): the official mark, cut from the official logo picture,
- * the painted planet with its glowing red orbit and three Orbis (ADR 0280 addendum of 2026-12-07). A workspace without a logo of its own wears it. `sky`: a given workspace's
- * pair (`workspaceSky`): the mark drawn with its planet in those colors.
+ * The Orbit mark, as the web's (`packages/ui` `LogoMark`). A workspace without a logo of its own wears the approved
+ * open-O launch identity. `sky`: a given workspace's pair (`workspaceSky`), drawn with its own planet colors.
  */
 export function LogoMark({ size, sky }: { size: number; sky?: SkyPair }) {
-  // The official mark's picture (packages/ui/scripts/lit-mark): it spans the 120 grid widened to 160.
   if (!sky) return <LitMark size={size} />;
   return <FlatMark size={size} sky={sky} />;
 }
 
 const LIT = require("../../assets/images/logo-mark.png");
 function LitMark({ size }: { size: number }) {
-  const big = (size * 160) / 120;
   return (
     <View style={{ width: size, height: size }} accessibilityElementsHidden importantForAccessibility="no">
-      <Image source={LIT} style={{ position: "absolute", left: -size / 6, top: -size / 6, width: big, height: big }} />
+      <Image source={LIT} style={{ width: size, height: size }} />
     </View>
   );
 }

@@ -102,6 +102,17 @@ describe("the new look (ADR 0311)", () => {
     expect(nav().querySelector('[data-section="tools"]')).not.toBeNull();
   });
 
+  test("default Home puts the request and actionable work before the animated crew", async () => {
+    setNewShellLook(false);
+    await go(`/org/${ORG_ID}/home`);
+    const home = document.querySelector(".home[data-priority]") as HTMLElement;
+    const ask = home.querySelector(".home-ask") as HTMLElement;
+    const mural = home.querySelector(".home-mural") as HTMLElement;
+    const crew = home.querySelector(".crew-orbit[data-compact]") as HTMLElement;
+    expect(Boolean(ask.compareDocumentPosition(mural) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(mural.compareDocumentPosition(crew) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+  });
+
   test("on: Home opens with Kepler's brief and the ask, Kepler first", async () => {
     setNewShellLook(true);
     await go(`/org/${ORG_ID}/home`);
@@ -109,6 +120,12 @@ describe("the new look (ADR 0311)", () => {
     expect(brief.querySelector(".kepler-brief__name")?.textContent).toContain("Kepler");
     expect(within(brief).getByRole("region", { name: /Peça|Pedir|agente/i })).toBeTruthy();
     expect(within(brief).getByRole("combobox").textContent).toContain("Kepler");
+    const home = document.querySelector(".home[data-priority]") as HTMLElement;
+    const mural = home.querySelector(".home-mural") as HTMLElement;
+    const crew = home.querySelector(".crew-orbit[data-compact]") as HTMLElement;
+    expect(home.querySelector(".home-gauges")).toBeNull();
+    expect(Boolean(brief.compareDocumentPosition(mural) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
+    expect(Boolean(mural.compareDocumentPosition(crew) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
   });
 });
 

@@ -113,6 +113,7 @@ import {
 } from "@/pages/ApprovalsPage";
 import { useLiveStore } from "@/realtime/context";
 import "./notifications.css";
+import "./operational.css";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 
 /** Where the screen shows the list or the open item, one at a time (notifications.css). */

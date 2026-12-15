@@ -85,6 +85,7 @@ import { useNow } from "@/hooks/useNow";
 import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useToast } from "@/lib/toast";
 import "./task-manager.css";
+import "./operational.css";
 
 /*
  * The task manager (ADR 0128), one page: what holds the work (only while something waits), the agents as filter

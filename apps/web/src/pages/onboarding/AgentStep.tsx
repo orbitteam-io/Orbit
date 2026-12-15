@@ -371,13 +371,18 @@ export function AgentStep({
           ) : (
             <div className="onb-apps">
               {showTask && agent && (
-                <details className="kg-task">
+                <details className="kg-task" open>
                   <summary>
                     <Icon name="bolt" size={16} />
                     {t("install.kepler.task", { name: agent.name })}
                     <Icon name="chevronDown" size={14} />
                   </summary>
                   <p>{firstTask}</p>
+                  <p>
+                    {i18n.language.startsWith("pt")
+                      ? "Ao continuar, você autoriza a execução assim que houver uma IA disponível. O uso pode gerar custos."
+                      : "Continue to run this task once AI is available. Usage charges may apply."}
+                  </p>
                 </details>
               )}
               <p className="onb-apps__label">{label}</p>

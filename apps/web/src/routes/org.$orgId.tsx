@@ -40,7 +40,7 @@ import { OrgProvider } from "@/components/org-context";
 import { ReconnectPill } from "@/components/ReconnectPill";
 import { RemoveMemberProvider } from "@/components/RemoveMember";
 import { ShellTop } from "@/components/ShellTop";
-import { Sidebar } from "@/components/Sidebar";
+import { Sidebar, WorkspaceMenu } from "@/components/Sidebar";
 import { BootSplash } from "@/components/Sky";
 import { DeletingBanner, HoldBanner, SuspendedScreen } from "@/components/Standing";
 import { useWebPushClear, useWebPushRefresh } from "@/components/WebPush";
@@ -184,7 +184,9 @@ function OrgLayout() {
                           <>
                             <NavScrim />
                             <Sidebar />
-                            <ShellBar />
+                            <ShellBar>
+                              <WorkspaceMenu />
+                            </ShellBar>
                           </>
                         )}
                         {/* The work area: notices on top (agents paused, the workspace's computer on its way, a computer

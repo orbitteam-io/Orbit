@@ -68,6 +68,16 @@
   .shell:has(.channel__header) .shell__bar {
     display: none;
   }
+  .shell__bar .sidebar__org-button {
+    min-height: 44px;
+    color: inherit;
+  }
+  .shell__bar .sidebar__org-button:hover {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .shell__bar .sidebar__org-line {
+    display: none;
+  }
   .shell__bar-org {
     flex: 1;
     min-width: 0;

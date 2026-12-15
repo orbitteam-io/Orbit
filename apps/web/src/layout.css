@@ -13293,6 +13293,184 @@ html[data-menu-overlay] .shell {
   margin-left: var(--space-2);
 }
 
+/*
+ * The workspace switcher is a compact control surface. The identity stays in the header, while management and
+ * switching are separate columns on a computer and one reading order on a phone. The surrounding MenuOverlay keeps
+ * its focus trap, shortcuts and sky, but this surface is quieter than the launch and onboarding scenes.
+ */
+.ac-mo:has(.sidebar__workspace-menu) {
+  --menu-edge: rgb(198 211 243 / 0.14);
+  --menu-action: #a8bff6;
+  padding-block: max(60px, 50vh - 236px) 40px;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__space {
+  opacity: 0.36;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark > .org-initial {
+  max-width: 100%;
+  max-height: 100%;
+  grid-area: 1 / 1;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark {
+  grid-template: 100% / 100%;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__wrap {
+  width: min(900px, 100%);
+  max-width: 900px;
+  padding: 24px;
+  border-radius: 22px;
+  background: #151b29;
+  box-shadow:
+    inset 0 0 0 1px var(--menu-edge),
+    0 20px 65px #0004;
+  gap: 18px;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__head {
+  width: 100%;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--menu-edge);
+  gap: 14px;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark,
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark > .ac-avatar,
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark > img,
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark > svg {
+  width: 64px;
+  height: 64px;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__title {
+  font-size: clamp(30px, 4vw, 40px);
+  line-height: 1.08;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__halo {
+  opacity: 0.46;
+}
+.ac-mo:has(.sidebar__workspace-menu) .ac-mo__orbit {
+  opacity: 0.55;
+}
+.sidebar__workspace-menu {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.82fr) minmax(360px, 1.18fr);
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+}
+.sidebar__workspace-menu > .ac-mo__group {
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.sidebar__workspace-menu > .ac-mo__group + .ac-mo__group {
+  padding-inline-start: 16px;
+  border-inline-start: 1px solid var(--menu-edge);
+}
+.sidebar__workspace-menu > .ac-mo__group > .ac-menu__heading {
+  padding: 7px 10px 8px;
+  color: #b4bfd5;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+}
+.sidebar__workspace-menu .ac-mo__item {
+  min-height: 48px;
+  gap: 11px;
+  padding: 8px 10px;
+  border-radius: 11px;
+  font-size: 14px;
+  line-height: 19px;
+}
+.sidebar__workspace-menu .ac-mo__tile {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--menu-action) 24%, transparent);
+  border-radius: 9px;
+  color: color-mix(in srgb, var(--menu-action) 72%, #f1f4ff);
+  background: color-mix(in srgb, var(--menu-action) 10%, #151b29);
+  box-shadow: none;
+}
+.sidebar__workspace-menu .ac-mo__tile > .ac-icon {
+  width: 16px;
+  height: 16px;
+  color: currentColor;
+  filter: none;
+}
+.sidebar__workspace-menu .ac-mo__item:hover,
+.sidebar__workspace-menu .ac-mo__item:focus-visible {
+  background: color-mix(in srgb, var(--menu-action) 10%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--menu-action) 20%, transparent);
+}
+.sidebar__workspace-menu .ac-mo__item:hover .ac-mo__tile,
+.sidebar__workspace-menu .ac-mo__item:focus-visible .ac-mo__tile {
+  transform: none;
+  box-shadow: none;
+}
+.sidebar__workspace-menu .ac-mo__item[aria-current] {
+  background: color-mix(in srgb, var(--menu-action) 13%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--menu-action) 26%, transparent);
+}
+.sidebar__workspace-menu .ac-mo__leading {
+  width: 30px;
+  height: 30px;
+  margin: 0;
+}
+.sidebar__workspace-menu .ac-mo__leading .ac-avatar {
+  width: 30px;
+  height: 30px;
+}
+.sidebar__workspace-menu .ac-menu__desc {
+  margin-top: 1px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.sidebar__workspace-menu .sidebar__menu-server {
+  padding: 8px 10px 3px;
+}
+.sidebar__workspace-menu .ac-mo__group > hr.ac-menu__separator {
+  margin: 5px 10px;
+  background: color-mix(in srgb, #f1f4ff 10%, transparent);
+}
+@media (max-width: 760px) {
+  .ac-mo:has(.sidebar__workspace-menu) {
+    padding: 60px 12px 28px;
+  }
+  .ac-mo:has(.sidebar__workspace-menu) .ac-mo__wrap {
+    padding: 16px;
+    gap: 14px;
+  }
+  .sidebar__workspace-menu > .ac-mo__group + .ac-mo__group {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+    padding-top: 12px;
+    border-top: 1px solid var(--menu-edge);
+  }
+  .ac-mo:has(.sidebar__workspace-menu) .ac-mo__head {
+    gap: 12px;
+  }
+  .ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark,
+  .ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark > .ac-avatar,
+  .ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark > img,
+  .ac-mo:has(.sidebar__workspace-menu) .ac-mo__mark > svg {
+    width: 52px;
+    height: 52px;
+  }
+  .ac-mo:has(.sidebar__workspace-menu) .ac-mo__title {
+    font-size: 28px;
+  }
+  .sidebar__workspace-menu {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .sidebar__workspace-menu .ac-mo__item {
+    min-height: 48px;
+  }
+}
+
 /* ── Sidebar ──────────────────────────────────────────────────────
    The tools each person keeps in sight are plain rows; the rest open beside the sidebar from More. Space, not
    lines, sets the sidebar's parts apart (tools, channels, agents, people), each under a plain title. Conversations sit in categories that open and

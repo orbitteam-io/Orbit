@@ -153,7 +153,7 @@ export function HomePage() {
   const askFirst = brief ? [talkingKepler, ...askable.filter((a) => a.id !== talkingKepler.id)] : askable;
 
   return (
-    <div className="page page--list home">
+    <div className="page page--list home" data-priority="">
       {/* The sky follows the person's hour, on this page alone (ADR 0280 addendum of 2026-12-07). */}
       <div className="home__sky" data-hour={hour} aria-hidden="true">
         <span className="home__light" />
@@ -187,27 +187,13 @@ export function HomePage() {
         </Link>
       )}
 
-      <div className="orb-home-intro" data-pair={(brief && crew.length > 0 && crew.length <= 5) || undefined}>
+      <div className="orb-home-intro">
         {brief && (
           <KeplerBrief kepler={talkingKepler} line={loaded ? (calm ? t("shellLook.briefCalm") : briefLine) : null}>
             {!org.deletion && <AskAgent agents={askFirst} composer={composer} />}
           </KeplerBrief>
         )}
-
-        <CrewOrbit agents={crew} busy={busy} more={newLook && !isPersonal(org)} />
       </div>
-      {loaded && (crew.length > 0 || waitingCount > 0) && (
-        <HomeGauges
-          orgId={org.id}
-          waitingOnly={waitingOnly}
-          items={[
-            { key: "waiting", label: t("home.waiting.title"), count: waitingCount, full: HOME_ROWS },
-            { key: "working", label: t("home.working.title"), count: working.length, full: crew.length },
-            { key: "done", label: t("home.done.title"), count: done.length, full: HOME_ROWS },
-          ]}
-        />
-      )}
-
       {/* Being deleted, the workspace takes no message: the line on top says why. */}
       {!brief && askable.length > 0 && !org.deletion && <AskAgent agents={askable} composer={composer} />}
 
@@ -280,6 +266,20 @@ export function HomePage() {
             ),
         }}
       />
+
+      {!newLook && loaded && (working.length > 0 || waitingCount > 0 || done.length > 0) && (
+        <HomeGauges
+          orgId={org.id}
+          waitingOnly={waitingOnly}
+          items={[
+            { key: "waiting", label: t("home.waiting.title"), count: waitingCount, full: HOME_ROWS },
+            { key: "working", label: t("home.working.title"), count: working.length, full: crew.length },
+            { key: "done", label: t("home.done.title"), count: done.length, full: HOME_ROWS },
+          ]}
+        />
+      )}
+
+      <CrewOrbit agents={crew} busy={busy} more={newLook && !isPersonal(org)} compact />
 
       {done.length > 0 && (
         <Section title={t("home.done.title")} count={done.length} more={done.length > HOME_ROWS}>

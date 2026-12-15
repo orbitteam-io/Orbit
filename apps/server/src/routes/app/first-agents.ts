@@ -128,7 +128,7 @@ const FirstAgentStartBody = z
       .string()
       .optional()
       .openapi({ description: `Up to ${FIRST_AGENT_START_LIMITS.instructions} characters.` }),
-    appearance: z.object({ color: z.string(), eyes: z.string(), accessory: z.string() }).nullish(),
+    appearance: AgentAppearance.nullish(),
     task: z
       .string()
       .optional()

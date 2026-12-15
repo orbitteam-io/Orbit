@@ -1,7 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ORBIT_LIGHT, ORBIT_RINGS } from "@cyryx-orbit/ui/agent/orbit";
 import { keepSameRows, sameItems } from "../../src/features/chat/logic";
 import { chatScreenSource } from "./chat-screen-source";
 
@@ -274,7 +273,7 @@ describe("the working line", () => {
     expect(pop).toContain("initialValues: { opacity: 0, transform: [{ scale: 0.9 }] },");
   });
 
-  test("whoever does the work leads with its orbit (the web's), what it did so far under the words, paced", () => {
+  test("whoever does the work leads with its activity dot, what it did so far under the words, paced", () => {
     // The agent at work, or the one a question or hand-off went to; the stack's small faces are the others, never a
     // face twice.
     expect(lines).toContain("const worker = asking ? { id: asking.to, name: asking.toName } : lead;");
@@ -285,43 +284,27 @@ describe("the working line", () => {
     expect(lines).toContain('{t("chat.trail.earlier", { count: trail.earlier })}');
     expect(lines).not.toContain("+{trail.earlier}");
     const orbit = src("agent/OrbitFace.tsx");
-    // The web's rings, light and colours, drawn on the UI thread from a clock that runs only while it moves: still
-    // with Reduce Motion and on a screen that isn't showing.
+    // The same quiet status treatment as web, animated on the UI thread only while it can be seen.
     expect(orbit).toContain('} from "@cyryx-orbit/ui/agent/orbit";');
-    expect(orbit).toContain("const clock = useOrbitClock(!reduced && !paused);");
+    expect(orbit).toContain("const clock = useActivityClock(!reduced && !paused);");
     expect(orbit).not.toMatch(/requestAnimationFrame|setInterval/);
-    // Paced: a step 30 times a second, not at the display's rate, and held on the UI thread while a list moves (or a
-    // screen slides in, or the app is away), carrying on from where it was.
-    expect(orbit).toContain("const ORBIT_FPS = 30;");
+    expect(orbit).toContain("const ACTIVITY_FPS = 30;");
     expect(orbit).toContain("if (livingStill.value) return;");
-    expect(orbit).toContain("const next = Math.floor(exact.value / ORBIT_STEP_MS) * ORBIT_STEP_MS;");
-    // One value per layer, the whole layer recorded in one picture, its paints made once on the JS thread; one more
-    // for the painted Orbi's breathing light (ADR 0280), which replaces the rings while a painting shows.
-    expect(orbit.match(/useDerivedValue\(/g)).toHaveLength(2);
-    expect(orbit).toContain("if (paintedReady(color) || paintedPending(color))");
-    expect(orbit).toContain("return createPicture((canvas) => drawLayer(canvas, rings, c, back, still, ms), bounds);");
-    expect(orbit).not.toMatch(/<(Path|Circle|Oval|Group)\b/);
-    // The rings themselves turn round the face on that clock (the web's `ac-orbit__roll`), their light riding them.
-    // With Reduce Motion each rests at its tilt whatever the clock reached before the setting came on.
-    expect(orbit).toContain("canvas.rotate(ringDegrees(ring, r.roll, ms, still), 0, 0);");
-    expect(orbit).toContain("return still ? ring.tilt : ring.tilt + (360 * (ms / 1000 + roll)) / ring.spin;");
-    expect(orbit).toContain("still={reduced}");
+    expect(orbit).toContain("useAnimatedStyle");
+    expect(orbit).toContain("if (reduced) return { opacity: 0.82, transform: [{ scale: 1 }] };");
+    expect(orbit).toContain("accessibilityElementsHidden");
+    expect(orbit).toContain('importantForAccessibility="no-hide-descendants"');
+    expect(orbit).toContain('pointerEvents="none"');
+    expect(orbit).not.toMatch(/ORBIT_RINGS|Canvas|Picture|Skia/);
   });
 
-  test("a ring turned upright is never clipped or into a name: the line and the pinned strip have room", () => {
-    // How far past the face a ring stands upright, in faces: its radius and the dot at its head.
-    const reach = Math.max(...ORBIT_RINGS.map((r) => r.r / 2)) - 0.5 + ORBIT_LIGHT.dot / 100;
-    // The working line clips nothing (its 24-point face in a 28-point line).
+  test("the compact activity dot stays within the working face and the line clips nothing", () => {
     const pill = between(lines, "  pill: {", "},");
     expect(pill).not.toContain("overflow");
-    // The pinned strip scrolls (it clips at its top) and its names sit under the faces.
-    const strip = src("features/chats/PinnedStrip.tsx");
-    const num = (re: RegExp) => Number(strip.match(re)?.[1]);
-    const face = num(/const FACE = (\d+);/) - 2;
-    const above = num(/strip: \{[^}]*paddingTop: (\d+)/) + num(/itemIn: \{[^}]*paddingVertical: (\d+)/);
-    expect(above).toBeGreaterThanOrEqual(reach * face);
-    // Under the face: the gap and the footnote's room over its capitals (18-point line, 13-point text) clear the tip.
-    expect(num(/itemIn: \{[^}]*gap: (\d+)/) + 4).toBeGreaterThanOrEqual(reach * face);
+    const orbit = src("agent/OrbitFace.tsx");
+    expect(orbit).toContain("right: -1");
+    expect(orbit).toContain("bottom: 1");
+    expect(orbit).toContain("const dot = Math.max(6, Math.min(10, Math.round(size * 0.22)));");
   });
 
   test('"View" reaches 44 points', () => {

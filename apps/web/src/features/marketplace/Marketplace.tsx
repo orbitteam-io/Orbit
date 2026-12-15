@@ -11,7 +11,7 @@ import {
 import { specialists } from "@cyryx-orbit/client/lib/marketplace/specialists";
 import { makesAgents } from "@cyryx-orbit/client/lib/permissions";
 import { connectorName } from "@cyryx-orbit/client/lib/scopes";
-import { Button, Dialog, DialogBody, DialogFooter, Icon } from "@cyryx-orbit/ui";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, Textarea } from "@cyryx-orbit/ui";
 import { Link } from "@tanstack/react-router";
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,13 @@ import { useOrg } from "@/components/org-context";
 import { BLANK_LOOK } from "@/lib/new-agent";
 import "./marketplace.css";
 
-export function Marketplace() {
+export function Marketplace({
+  onFirstHire,
+  hiring = false,
+}: {
+  onFirstHire?: (profile: Profile, task: string) => Promise<void>;
+  hiring?: boolean;
+} = {}) {
   const { org } = useOrg();
   const { t, i18n } = useTranslation();
   const pt = i18n.language.startsWith("pt"),
@@ -34,6 +40,7 @@ export function Marketplace() {
   const search = useRef<HTMLInputElement>(null);
   const [limit, more] = useState(12);
   const [selected, select] = useState<Profile | null>(null);
+  const [task, setTask] = useState("");
   const [active, highlight] = useState("");
   const source = scope === "tools" ? toolProfiles : scope === "specialists" ? specialists : profiles;
   const results = useMemo(() => findProfiles(source, q, area, lang), [source, q, area, lang]);
@@ -52,7 +59,12 @@ export function Marketplace() {
   };
   function hire(person: Profile) {
     const copy = person[lang];
-    if (!makesAgents(org) || !create) return;
+    if (!makesAgents(org) || hiring) return;
+    if (onFirstHire) {
+      if (task.trim()) void onFirstHire(person, task.trim());
+      return;
+    }
+    if (!create) return;
     select(null);
     create.open({
       specialist: {
@@ -178,7 +190,10 @@ export function Marketplace() {
             key={x.id}
             className="om-card"
             data-profile={x.id}
-            onClick={() => select(x)}
+            onClick={() => {
+              setTask(x[lang].prompt);
+              select(x);
+            }}
             onFocus={() => highlight(x.id)}
             onBlur={() => highlight("")}
             onPointerEnter={() => highlight(x.id)}
@@ -232,7 +247,7 @@ export function Marketplace() {
         <Dialog
           open
           onOpenChange={(v) => {
-            if (!v) select(null);
+            if (!v && !hiring) select(null);
           }}
           title={selected.name}
           width={550}
@@ -255,13 +270,37 @@ export function Marketplace() {
                   <p>{item.description}</p>
                 </div>
               </div>
-              <h3>{pt ? "Experimente este primeiro pedido" : "Try this first request"}</h3>
-              <blockquote>{item.prompt}</blockquote>
+              {onFirstHire ? (
+                <>
+                  <h3>
+                    <label htmlFor="market-first-task">{t("install.kepler.task", { name: selected.name })}</label>
+                  </h3>
+                  <Textarea
+                    id="market-first-task"
+                    value={task}
+                    disabled={hiring}
+                    maxLength={500}
+                    rows={4}
+                    onChange={(e) => setTask(e.target.value)}
+                    aria-describedby="market-task-help"
+                  />
+                  <p id="market-task-help">
+                    {pt
+                      ? "Revise o pedido. A tarefa poderá começar após você continuar na próxima etapa e conectar uma IA."
+                      : "Edit this request before hiring. The task can start after you continue on the next screen and an AI is connected."}
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h3>{pt ? "Experimente este primeiro pedido" : "Try this first request"}</h3>
+                  <blockquote>{item.prompt}</blockquote>
+                </>
+              )}
               <details>
                 <summary>{pt ? "Como trabalha" : "How they work"}</summary>
                 <p>{item.instructions}</p>
               </details>
-              {selected.tool && (
+              {selected.tool && !onFirstHire && (
                 <p>
                   {service ? (
                     <Link to="/org/$orgId/connectors" params={{ orgId: org.id }} search={{ service: service.id }}>
@@ -279,16 +318,27 @@ export function Marketplace() {
                   ? pt
                     ? "Peça acesso para criar agentes a um administrador."
                     : "Ask an admin for permission to create agents."
-                  : pt
-                    ? "Revise o nome, a IA e as permissões antes de criar. O uso da IA segue o plano do workspace."
-                    : "Review the name, AI and permissions before creation. AI usage follows your workspace plan."}
+                  : onFirstHire
+                    ? pt
+                      ? "Nenhum app será conectado automaticamente."
+                      : "No apps will be connected automatically."
+                    : pt
+                      ? "Revise o nome, a IA e as permissões antes de criar. O uso da IA segue o plano do workspace."
+                      : "Review the name, AI and permissions before creation. AI usage follows your workspace plan."}
               </p>
             </div>
           </DialogBody>
           <DialogFooter>
-            <Button onClick={() => select(null)}>{pt ? "Voltar" : "Back"}</Button>
+            <Button disabled={hiring} onClick={() => select(null)}>
+              {pt ? "Voltar" : "Back"}
+            </Button>
             {makesAgents(org) && (
-              <Button variant="primary" disabled={!create} onClick={() => hire(selected)}>
+              <Button
+                variant="primary"
+                loading={hiring}
+                disabled={hiring || (onFirstHire ? !task.trim() : !create)}
+                onClick={() => hire(selected)}
+              >
                 {pt ? "Contratar" : "Hire"} {selected.name}
               </Button>
             )}

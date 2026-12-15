@@ -16,7 +16,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { droppedCount, useArrivals } from "./kepler-cursor/arrivals";
 import { useOrg } from "./org-context";
-import { MyFace, OrgMark } from "./ProfilePhoto";
+import { MyFace } from "./ProfilePhoto";
 import { openPalette } from "./palette";
 
 /**
@@ -232,7 +232,7 @@ export function NavScrim() {
  * (their header carries the menu button instead; see layout.css). A personal
  * workspace shows the person, as its sidebar does on top (ADR 0159).
  */
-export function ShellBar() {
+export function ShellBar({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
   const drawer = useNavDrawer();
@@ -241,10 +241,14 @@ export function ShellBar() {
     <header className="shell__bar shell__bar--sky">
       <SpaceSky className="shell__sky" />
       <NavToggle />
-      <span className="shell__bar-org">
-        {isPersonal(org) ? <MyFace size="sm" /> : <OrgMark logo={org.logo} name={org.name} size={22} />}
-        <span className="shell__bar-name">{isPersonal(org) ? me.user.name : org.name}</span>
-      </span>
+      {isPersonal(org) ? (
+        <span className="shell__bar-org">
+          <MyFace size="sm" />
+          <span className="shell__bar-name">{me.user.name}</span>
+        </span>
+      ) : (
+        children
+      )}
       <Button variant="ghost" iconOnly icon="search" aria-label={t("palette.jump")} onClick={openPalette} />
     </header>
   );

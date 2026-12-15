@@ -40,19 +40,26 @@
   caret-color: var(--orbit-coral);
 }
 
-/* The working canvas carries a very quiet version of the launch aurora. */
+/* Quiet working surfaces keep status colors distinct from the decorative sky. */
 .shell__main:not(.shell__main--chat) {
-  background:
-    radial-gradient(680px 420px at 104% -8%, var(--orbit-mint-soft), transparent 68%),
-    radial-gradient(700px 440px at -8% 102%, var(--orbit-violet-soft), transparent 70%), var(--pane);
-  background-attachment: local;
+  background: var(--pane);
 }
-
-[data-theme="dark"] .shell__main:not(.shell__main--chat) {
-  background:
-    radial-gradient(720px 460px at 104% -8%, var(--orbit-mint-soft), transparent 68%),
-    radial-gradient(720px 460px at -8% 104%, var(--orbit-violet-soft), transparent 70%),
-    linear-gradient(155deg, color-mix(in srgb, var(--pane) 93%, #10162e), var(--pane) 54%);
+@media (forced-colors: none) {
+  :root:not([data-focus]) :is(.shell__top--sky, .shell__bar--sky) > .shell__sky {
+    opacity: 0.18;
+  }
+  :root[data-theme="dark"]:not([data-focus]) .shell {
+    --lg-side: #10141d;
+    --lg-pane: #10131b;
+    --lg-card: #1a202c;
+    --lg-card-2: #222a38;
+    --lg-rim-soft: #ffffff1c;
+    --lg-sheen: linear-gradient(transparent, transparent);
+    --lg-shine: inset 0 1px 0 #ffffff05;
+  }
+  :root[data-theme="dark"]:not([data-focus]) .shell__main:not(.shell__main--chat) {
+    background: #10131b;
+  }
 }
 
 /* Page hierarchy. */
@@ -136,9 +143,7 @@
 
 /* Conversation. The header and composer become calm floating instruments. */
 .shell__main--chat {
-  background:
-    radial-gradient(560px 260px at 100% 0%, var(--orbit-violet-soft), transparent 72%),
-    radial-gradient(460px 240px at 4% 100%, var(--orbit-mint-soft), transparent 74%), var(--pane);
+  background: var(--pane);
 }
 
 .shell__main--chat .channel__header {
@@ -216,7 +221,7 @@
 }
 
 .dashboards .db-card__text {
-  background: linear-gradient(180deg, color-mix(in srgb, var(--raised) 96%, var(--orbit-violet-soft)), var(--raised));
+  background: var(--orb-surface);
 }
 
 .dashboards .db-vis {
@@ -345,5 +350,56 @@
   .shell__main *::before,
   .shell__main *::after {
     scroll-behavior: auto;
+  }
+}
+
+@media (forced-colors: none) {
+  .shell__main--chat .channel__next-suggestions > button {
+    padding-inline: 12px;
+    background: var(--orb-surface);
+    border: 1px solid var(--orb-hair);
+    border-radius: 10px;
+    color: var(--ink2);
+  }
+  .shell__main--chat .channel__next-suggestions > button:hover {
+    color: var(--ink);
+    border-color: var(--orb-key);
+  }
+  .shell__main .ac-pagehead .ac-btn--primary:not(:disabled, :active, :focus-visible, .ac-btn--danger) {
+    background: #405bc4;
+    color: white;
+    box-shadow: inset 0 0 0 1px #ffffff24;
+  }
+  .shell__main .ac-pagehead .ac-btn--primary:not(:disabled, :active, :focus-visible, .ac-btn--danger):hover {
+    background: #344ba7;
+  }
+}
+@media (max-width: 640px) {
+  .shell__main--chat .channel__next-suggestions > button {
+    min-height: 40px;
+    max-width: 85%;
+    white-space: normal;
+    height: auto;
+    overflow-wrap: anywhere;
+    scroll-snap-align: start;
+  }
+  .shell__main--chat .channel__next-suggestions {
+    scroll-snap-type: x proximity;
+    min-width: 0;
+  }
+  .dashboards .db-card:has(.db-thumb__tile--empty) {
+    flex-direction: row;
+    align-items: center;
+    background: var(--orb-surface);
+  }
+  .dashboards .db-thumb:has(.db-thumb__tile--empty) {
+    width: 68px;
+    height: 68px;
+    flex: none;
+    padding: 10px;
+    background: none;
+  }
+  .dashboards .db-card:has(.db-thumb__tile--empty) .db-card__text {
+    padding-inline-start: 2px;
   }
 }

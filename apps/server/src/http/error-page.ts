@@ -46,8 +46,8 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch] ?? ch);
 
 /**
- * The official logo, as `Logo` (packages/ui) shows it: the mark cut from the official picture (`LIT_MARK`, never
- * redrawn) and "orbıt" in Geist, the satellite's red dot over its "ı".
+ * The official logo, as `Logo` (packages/ui) shows it: the approved open-O launch mark (`LIT_MARK`) and "orbıt" in
+ * Geist, with the satellite's coral dot over its "ı".
  */
 const LOGO = `<span class="logo" role="img" aria-label="Orbit"><img class="logo__mark" src="${LIT_MARK}" alt=""><span class="logo__word" aria-hidden="true">orb<span class="logo__i">ı</span>t</span></span>`;
 

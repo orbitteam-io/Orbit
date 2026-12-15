@@ -80,7 +80,7 @@ describe("a link opened in a browser that the API refuses: our page, same status
     });
     // The product's look: the official logo over the launch stage of the sign-in pages, its crew at the foot.
     expect(html).toContain('class="logo"');
-    expect(html).toContain('src="data:image/webp;base64,');
+    expect(html).toContain('src="data:image/svg+xml;base64,');
     expect(html).toContain('class="stage"');
     expect(html).toContain("/launch/orbit-dawn.webp");
     expect(html).toContain('src="/stage/kepler-rest.webp"');

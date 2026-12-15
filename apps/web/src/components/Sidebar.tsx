@@ -312,6 +312,9 @@ export function Sidebar() {
   );
   const listed = toolOrder.filter((id) => inSidebarList(sidebarPlace(sidebarItems, id, personal), counts[id] ?? 0));
   const inMore = toolOrder.filter((id) => !listed.includes(id));
+  // Dashboards and recurring work are primary outcomes for a team. Keep a quiet shortcut above the conversations
+  // until the person pins either one in their customizable tool list, avoiding duplicate navigation.
+  const workspaceShortcuts = personal ? [] : (["dashboards", "routines"] as const).filter((id) => !listed.includes(id));
   const countOf = (id: SidebarItem) =>
     id === "waiting" && waitingOnMe > 0 ? (
       <CountBadge aria-label={t("notifications.summaryWaiting", { count: waitingOnMe })}>
@@ -1064,7 +1067,7 @@ export function Sidebar() {
         onKeyDown={(e) => spaceEvent(e) && sidebarMenu.onKeyDown(e)}
         onContextMenu={(e) => spaceEvent(e) && sidebarMenu.onContextMenu(e)}
       >
-        {(!rail || personal) && <WorkspaceTools squads={squads} rail={rail} />}
+        {(!rail || personal) && <WorkspaceTools squads={squads} rail={rail} shortcuts={workspaceShortcuts} />}
         {questions.size > 0 && !rail && (
           <Link
             to="/org/$orgId/notifications"
@@ -1181,7 +1184,7 @@ export function Sidebar() {
               </span>
             </Link>
             {areas && toolTile("waiting")}
-            {rail && <WorkspaceTools squads={squads} rail />}
+            {rail && <WorkspaceTools squads={squads} rail shortcuts={workspaceShortcuts} />}
             <ToolList items={listed} row={toolTile} />
             <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
             {railList}
@@ -3002,9 +3005,17 @@ function PlanNearLimitItem() {
  * agents' access, skills and settings as far as the role allows, then the
  * other workspaces to switch to.
  */
-export function WorkspaceMenu({ summary }: { summary: string | null }) {
+export function WorkspaceMenu() {
   const { t } = useTranslation();
   const { org } = useOrg();
+  const overview = useOverview(org.id);
+  // The workspace's line under its name. Each count with its own plural.
+  const summary = overview.data
+    ? [
+        t("settings.tileState.members", { count: overview.data.people }),
+        t("sidebarAgents.count", { count: overview.data.agents }),
+      ].join(" · ")
+    : null;
   const dir = useDirectory(org.id);
   const place = useServerPlace();
   const [open, setOpen] = useState(false);
@@ -3121,7 +3132,7 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
   let key = 0;
   const next = () => String(++key);
   return (
-    <>
+    <div className="sidebar__workspace-menu">
       <MenuOverlayGroup label={t("shell.workspaceMenuOf", { name: org.name })}>
         {can(org, "invite_people") && (
           <MenuOverlayItem icon="plus" shortcut={next()} description={t("shell.inviteHint")} onSelect={inviteNow}>
@@ -3284,7 +3295,7 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
           </>
         )}
       </MenuOverlayGroup>
-    </>
+    </div>
   );
 }
 

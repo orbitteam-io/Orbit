@@ -88,3 +88,11 @@ Consequences: agents made before keep their look (no `orbi`, drawn from their wo
 The loading scene and arrival share the reverse Orbit wordmark with the public site. Once the shell is ready, the optional arrival holds for 700 ms and exits in 260 ms. A key or pointer press skips the hold immediately. Reduced motion and repeat visits skip the arrival. Loading remains tied to actual readiness.
 
 The shared UI uses the open O and coral satellite from the launch artwork. Keep the O separate from the outlined letters for compact onboarding headers and retain the workspace tint and monochrome variants. The web manifest and boot screen use the same symbol.
+
+### Launch identity consolidation (2026-12-14)
+
+The open O and coral satellite supersede the painted planet as the product mark. `packages/ui/scripts/app-icons/orbit-brand.svg` and `.png` are the canonical vector and raster sources. `app-icons.mjs` owns the installed icons and the in-product mark files for web, mobile, extension, server error pages, email, push and runner surfaces; the desktop icon builder reads the same raster source. The archival painted-mark cutter may still generate optional scene inputs, but it must not overwrite app-facing marks. Versioned web references move together whenever these generated assets change so installed and cached clients do not retain a retired identity.
+
+### Kepler's orbit (2026-12-14)
+
+Keep the orbital ring as Kepler's identifier in Dots and Space. Other generated agent portraits use their own silhouettes and surface details. Working status uses a small activity dot on web and mobile. Preserve the face, the accessible status text and reduced motion. Do not draw extra rings around the crew or individual portraits.

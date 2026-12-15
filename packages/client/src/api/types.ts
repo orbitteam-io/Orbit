@@ -1688,7 +1688,7 @@ export interface FirstAgentStartInput {
   role?: string;
   /** Up to 4000 characters. */
   instructions?: string;
-  appearance?: CompleteAgentLookInput | null;
+  appearance?: (CompleteAgentLookInput & { orbi?: string }) | null;
   /** What it delivers first when it has no routine of mine, up to 500 characters. */
   task?: string;
   /** Catalog ids of the apps its job needs, up to 8: its checklist asks for those not connected yet. */

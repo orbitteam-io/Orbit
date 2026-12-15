@@ -1,9 +1,10 @@
-import type { FirstAgents } from "@cyryx-orbit/client";
+import type { FirstAgentStartInput, FirstAgents } from "@cyryx-orbit/client";
 import type { AppClient } from "@cyryx-orbit/client/lib/app-clients";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
-import { areasFor, FIRST_AREAS, type FirstArea } from "@cyryx-orbit/client/lib/first-areas";
+import { areasFor, CUSTOM_AREA, FIRST_AREAS, type FirstArea } from "@cyryx-orbit/client/lib/first-areas";
 import { lowerFirst } from "@cyryx-orbit/client/lib/format";
 import type { ImportCard } from "@cyryx-orbit/client/lib/import/flow";
+import { face, profiles } from "@cyryx-orbit/client/lib/marketplace/catalog";
 import { browserTimezone, timezoneName } from "@cyryx-orbit/client/lib/routines";
 import {
   Button,
@@ -25,7 +26,9 @@ import { type ReactNode, useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ConnectorIcon } from "@/components/ConnectorIcon";
 import { ZonePicker } from "@/components/ZoneSelect";
+import { Marketplace } from "@/features/marketplace/Marketplace";
 import { CARD_MARK } from "@/lib/import-marks";
+import { BLANK_LOOK } from "@/lib/new-agent";
 import { useTheme } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { ASK_CLIENTS, type AskVariant, AskYourAi } from "./AskStep";
@@ -98,6 +101,7 @@ export function AreaStep({
   eyebrow,
   busy,
   place,
+  onFirstHire,
   onArea,
   onCustom,
   onProposal,
@@ -116,6 +120,7 @@ export function AreaStep({
    * a member.
    */
   place?: { name: string; zone: string; onSave: (next: { name: string; timezone: string }) => Promise<void> } | null;
+  onFirstHire?: (input: FirstAgentStartInput) => Promise<void>;
   onArea: (area: FirstArea) => void;
   onCustom: () => void;
   /** What the person's AI proposed: the page makes its top option, the task it found repeated most. */
@@ -124,6 +129,9 @@ export function AreaStep({
   onImport?: (card: ImportCard | null) => void;
 }) {
   const { t, i18n } = useTranslation();
+  const [market, showMarket] = useState(false);
+  const pt = i18n.language.startsWith("pt");
+  const marketplace = pt ? "Mercado de agentes" : "Agent marketplace";
   const [asking, setAsking] = useState(false);
   const [changing, setChanging] = useState(false);
   const title = t("onboarding.areas.title");
@@ -169,12 +177,62 @@ export function AreaStep({
     >
       <Locked when={busy}>
         <div className="onb-areas">
+          {onFirstHire && (
+            <button
+              type="button"
+              className="onb-start onb-market"
+              onClick={() => showMarket(true)}
+              aria-haspopup="dialog"
+            >
+              <span className="onb-start__text">
+                <span className="onb-start__title">
+                  <Icon name="sparkle" size={16} />
+                  {marketplace}
+                </span>
+                <span className="onb-start__line">
+                  {pt
+                    ? `Escolha entre ${profiles.length} especialistas e personalize a primeira tarefa.`
+                    : `Choose from ${profiles.length} specialists and edit your first task.`}
+                </span>
+              </span>
+              <Icon name="arrowRight" size={16} />
+            </button>
+          )}
           <AskButton apps={onImport !== undefined} onClick={() => setAsking(true)} />
           {/* The sign-in's "or" between the two ways in: the person's AI, or a work from the list. */}
           <div className="auth__or onb-or">{t("common.or")}</div>
           <OptionLinks flat className="onb-areas__list" aria-label={title} options={rows} />
         </div>
       </Locked>
+      {market && onFirstHire && (
+        <Dialog
+          open
+          title={marketplace}
+          closeLabel={t("common.close")}
+          width={1060}
+          onOpenChange={(v) => {
+            if (!busy) showMarket(v);
+          }}
+        >
+          <DialogBody>
+            <Marketplace
+              onFirstHire={(profile, task) => {
+                const copy = profile[pt ? "pt" : "en"];
+                return onFirstHire({
+                  area: CUSTOM_AREA,
+                  name: profile.name,
+                  role: copy.role,
+                  instructions: copy.instructions,
+                  appearance: { ...BLANK_LOOK, orbi: face(profile.orbi), portrait: profile.portrait },
+                  task,
+                  apps: [],
+                });
+              }}
+              hiring={busy}
+            />
+          </DialogBody>
+        </Dialog>
+      )}
       <StartDialog
         open={asking}
         orgId={orgId}
@@ -474,4 +532,5 @@ function PlaceDialog({
 }
 
 /** The zone as the footer says it, in the sentence's case ("horário de Brasília"). */
-export const zoneWords = (zone: string, locale: string) => lowerFirst(timezoneName(zone, locale), locale);
+export const zoneWords = (zone: string, locale: string) =>
+  locale.startsWith("pt") ? lowerFirst(timezoneName(zone, locale), locale) : timezoneName(zone, locale);

@@ -1,4 +1,4 @@
-import { useAuthConfig, useOverview } from "@cyryx-orbit/client";
+import { useAuthConfig } from "@cyryx-orbit/client";
 import { assistantName, isRightHand } from "@cyryx-orbit/client/lib/right-hand";
 import { helpUrl } from "@cyryx-orbit/client/lib/server";
 import { badgeCount } from "@cyryx-orbit/client/lib/unread";
@@ -28,18 +28,10 @@ export function ShellTop() {
   const { t } = useTranslation();
   const { org } = useOrg();
   const personal = isPersonal(org);
-  const overview = useOverview(org.id);
   const assistant = assistantName(useDirectory(org.id).agents);
   const newLook = useNewShellLook();
   // A phone has its own bar (ShellBar) and the person's menu in the drawer.
   const compact = useMediaQuery(COMPACT_QUERY);
-  // The workspace's line under its name. Each count with its own plural.
-  const summary = overview.data
-    ? [
-        t("settings.tileState.members", { count: overview.data.people }),
-        t("sidebarAgents.count", { count: overview.data.agents }),
-      ].join(" · ")
-    : null;
   if (compact) return null;
   const v2 = newLook && !personal;
   return (
@@ -50,7 +42,7 @@ export function ShellTop() {
       </Link>
       {!personal && (
         <div className="shell__org">
-          <WorkspaceMenu summary={summary} />
+          <WorkspaceMenu />
         </div>
       )}
       <button type="button" className="shell__command" aria-keyshortcuts="Control+K Meta+K" onClick={openPalette}>

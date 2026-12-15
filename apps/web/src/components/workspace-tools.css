@@ -18,6 +18,19 @@
   border-bottom: 1px solid var(--ox-stroke);
   margin: 0 3px 8px;
 }
+.ox-tools__divide {
+  width: calc(100% - 16px);
+  height: 1px;
+  margin: 3px 8px;
+  background: var(--ox-stroke);
+}
+.ox-tools .ox-work {
+  color: var(--ink);
+  font-weight: 610;
+}
+.ox-tools .ox-work svg {
+  color: color-mix(in srgb, var(--ox-blue) 76%, var(--ink));
+}
 .ox-tools :is(a, button),
 .ox-edit,
 .ox-acts,
@@ -65,6 +78,10 @@
   align-items: center;
   margin: 0;
   padding: 3px 0;
+}
+.ox-tools[data-mini="true"] .ox-tools__divide {
+  width: 24px;
+  margin-block: 4px;
 }
 .ox-tools[data-mini="true"] :is(a, button) {
   justify-content: center;

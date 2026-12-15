@@ -102,6 +102,9 @@ describe("the sidebar on a phone (drawer)", () => {
     const bar = document.querySelector(".shell__bar") as HTMLElement;
     expect(within(bar).getByRole("button", { name: "Abrir menu" })).toBeTruthy();
     expect(bar.textContent).toContain("Acme");
+    const workspace = within(bar).getByRole("button", { name: /Acme/ });
+    await click(workspace);
+    expect(document.querySelector(".sidebar__workspace-menu")).not.toBeNull();
   });
 
   test("a link to the page already open closes it too", async () => {
