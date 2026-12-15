@@ -84,6 +84,9 @@ test("specialists keep distinct geometry without color, sprites or a browser", (
     setOrbiStyle(style);
     const shapes = new Set(Array.from({ length: 793 }, (_, i) => render(i + 1)));
     expect(shapes.size).toBe(793);
+    // Workspace seeds must stay distinct even when their catalog outline and variant repeat.
+    for (const seed of [794, 1600, 2406, 4294968089]) shapes.add(render(seed));
+    expect(shapes.size).toBe(797);
     expect(render(1, true)).not.toEqual(render(1));
   }
 });

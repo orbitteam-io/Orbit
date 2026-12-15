@@ -1213,6 +1213,8 @@ export interface Agent {
   listed?: boolean;
   /** Its look (color, eyes, accessory, world), from the backend's allow-list. */
   appearance?: AgentLook;
+  /** Directory-only fallback. Never sent to the marketplace or saved by the editor. */
+  workspacePortrait?: number;
   /** Who thinks for it (ADR 0032): the brain, a computer brain's model label, its computer (owner and admins). */
   brain?: AgentBrainLine;
   /** A built-in agent the product ships (ADR 0137): `right_hand`, the team's right hand. Null or absent for the others. */
@@ -1428,6 +1430,7 @@ export type CompleteAgentLookInput = Required<Omit<AgentLookInput, "portrait">> 
 
 /** An agent's look with its world and optional marketplace portrait, absent on older agents. */
 export interface AgentLook extends AgentLookInput {
+  orbi?: string;
   world?: string;
 }
 
