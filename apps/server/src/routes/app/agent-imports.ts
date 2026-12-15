@@ -12,6 +12,7 @@ import {
   readGithubImport,
   ValidationError,
 } from "@cyryx-orbit/engine";
+import { AGENT_PORTRAIT_MAX, AGENT_PORTRAIT_MIN } from "@cyryx-orbit/tokens/look";
 import { createRoute, z } from "@hono/zod-openapi";
 import { bodyLimit } from "hono/body-limit";
 import { apiError, errorResponse } from "../../http/errors";
@@ -97,6 +98,7 @@ const Bundle = z
             color: z.string().max(40).optional(),
             eyes: z.string().max(40).optional(),
             accessory: z.string().max(40).optional(),
+            portrait: z.number().int().min(AGENT_PORTRAIT_MIN).max(AGENT_PORTRAIT_MAX).optional(),
           }),
           skills: z.array(Key).max(IMPORT_LIMITS.skills),
         }),

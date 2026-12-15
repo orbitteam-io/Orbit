@@ -81,7 +81,34 @@ test("agent appearance: on the list and detail, allow-list enforced", async () =
   const api = (path: string, init?: Parameters<typeof owner>[1]) =>
     owner(`/api/app/organizations/${orgId}${path}`, init);
 
-  const look = { color: "violet", eyes: "sleepy", accessory: "corona" };
+  const legacy = (await (await api(`/agents/${agentId}`)).json()) as { appearance: Record<string, unknown> | null };
+  expect(legacy.appearance && "portrait" in legacy.appearance).toBe(false);
+
+  const look = { color: "violet", eyes: "sleepy", accessory: "corona", portrait: 793 };
+  const created = await api("/agents", {
+    method: "POST",
+    json: { name: "Nova", handle: "nova", appearance: { ...look, navigator: true } },
+  });
+  expect(created.status).toBe(201);
+  const nova = (await created.json()) as { id: string; appearance: Record<string, unknown> };
+  expect(nova.appearance).toMatchObject(look);
+  expect("navigator" in nova.appearance).toBe(false);
+  expect(await (await api(`/agents/${nova.id}`)).json()).toMatchObject({ appearance: look });
+
+  for (const [index, portrait] of [0, 794, 1.5, "1"].entries()) {
+    expect(
+      (
+        await api("/agents", {
+          method: "POST",
+          json: {
+            name: `Invalid portrait ${index}`,
+            handle: `invalidportrait${index}`,
+            appearance: { ...look, portrait },
+          },
+        })
+      ).status,
+    ).toBe(400);
+  }
   expect(
     (await api(`/agents/${agentId}`, { method: "PATCH", json: { appearance: { ...look, color: "pink" } } })).status,
   ).toBe(400);

@@ -13,6 +13,7 @@ import type { Pose } from "./engine.js";
 import { type AgentColorName, bodyFrame, gradientOf, hexToHsv, idlePose, isHexColor, mixHex } from "./engine.js";
 import { drawLedEyes, type LedFace, type LedShape } from "./led-eyes";
 import { ORBI_ART } from "./orbis-art";
+import { drawPortraitBody, hasPortrait } from "./portrait";
 
 /**
  * Every painted Orbi (addendum of 2026-12-08): the seven of the crew (Kepler, the navigator's alone, and six more) and
@@ -76,6 +77,7 @@ export interface OrbiLook {
   eyes?: string;
   accessory?: string;
   /** The painted Orbi it wears, picked in the look editor; any but Kepler's. */
+  portrait?: number;
   orbi?: string;
   navigator?: boolean;
 }
@@ -431,6 +433,7 @@ export function paintedSprites(name: SpriteName, size: PaintedSize = "s", celest
  * for a moment. False where no painting can come (no `Image` and no loader, or its pictures failed).
  */
 export function paintedPending(color?: LookArg, size: PaintedSize = "s"): boolean {
+  if (hasPortrait(lookOf(color))) return false;
   const name = spriteName(color);
   if (style === "dots" && isFamilyName(name)) size = "s";
   if (loader) return loader(name, size) === null;
@@ -464,6 +467,7 @@ export function whenPainted(colors: readonly LookArg[], size: PaintedSize = "s",
 
 /** Whether this color's painting is in: it carries its own glow, so the drawn halo stays off. */
 export function paintedReady(color?: LookArg, size: PaintedSize = "s"): boolean {
+  if (hasPortrait(lookOf(color))) return true;
   return paintedSprites(spriteName(color), size) !== null;
 }
 
@@ -541,6 +545,7 @@ export interface PaintedOptions {
   /** The rest of the agent's look: its world picks the body, its eyes how they rest (the accessory is never drawn on a painting). */
   world?: string;
   /** The painted Orbi picked in the look editor. */
+  portrait?: number;
   orbi?: string;
   eyes?: string;
   accessory?: string;
@@ -565,6 +570,36 @@ export function drawPainted(
   s: number,
   o: PaintedOptions,
 ): boolean {
+  if (hasPortrait(o)) {
+    const pose = o.pose ?? {};
+    const frame = bodyFrame(pose);
+    const { lid, squint, widen, cheek, face } = restingEyes(eyeLids(pose, !!o.sleeping, !!o.working), o.eyes, pose);
+    const [tx, ty] = pose.turn ?? [0, 0];
+    const [lx, ly] = pose.look ?? [0, 0];
+    const eye = (sign: number) => ({
+      x: 50 + sign * 9 + tx * 2 + lx * 7,
+      y: 53 + ty * 2 + ly * 5 - squint * 1.2,
+      w: 5.6,
+      h: 10,
+    });
+    const shape = (i: 0 | 1): LedShape =>
+      face ? (face[i] as LedShape) : cheek >= 0.75 ? "glad" : pose.expression === "dizzy" ? "spiral" : "open";
+    ctx.save();
+    ctx.translate(x + s / 2, y + s);
+    ctx.scale((s * frame.sx) / 100, (s * frame.sy) / 100);
+    ctx.translate(-50, -100);
+    drawPortraitBody(ctx, o.portrait, style === "space", s);
+    drawLedEyes(ctx, [eye(-1), eye(1)], {
+      ink: style === "dots" ? "#111322" : undefined,
+      face: ledFaceOf("cap", o.eyes),
+      shape: [shape(0), shape(1)],
+      lid,
+      widen,
+      t: now(),
+    });
+    ctx.restore();
+    return true;
+  }
   const name = orbiOf(o);
   // Past about 200 device pixels the large set keeps it sharp.
   const id = spriteName(o);

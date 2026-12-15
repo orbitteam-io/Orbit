@@ -226,7 +226,7 @@ describe("agent appearance", () => {
   test("allow-list only; owner or admins, audited; null goes back to the default", async () => {
     f = await setup();
     const bianca = await addMember(f.db, f.org.id, "member", "bianca");
-    const look = { color: "teal", eyes: "happy", accessory: "moon" };
+    const look = { color: "teal", eyes: "happy", accessory: "moon", portrait: 793 };
     // A new agent starts on the default look, on a world of its own (ADR 0270).
     expect((await getAgent(f.db, f.org.id, f.agent.id))?.appearance).toMatchObject({
       color: "sky",
@@ -243,6 +243,9 @@ describe("agent appearance", () => {
       { ...look, eyes: "laser" },
       { ...look, accessory: "<script>" },
       { eyes: "happy" },
+      { ...look, portrait: 0 },
+      { ...look, portrait: 794 },
+      { ...look, portrait: 1.5 },
     ]) {
       await expect(setAgentAppearance(f.db, f.owner.id, f.org.id, f.agent.id, bad)).rejects.toBeInstanceOf(
         ValidationError,
@@ -251,6 +254,7 @@ describe("agent appearance", () => {
 
     const updated = await setAgentAppearance(f.db, f.owner.id, f.org.id, f.agent.id, look);
     expect(updated.appearance).toEqual(look);
+    expect((await getAgent(f.db, f.org.id, f.agent.id))?.appearance).toEqual(look);
     const [audit] = await f.db
       .select()
       .from(schema.auditLog)

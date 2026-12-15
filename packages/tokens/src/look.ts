@@ -203,6 +203,8 @@ export interface AgentAppearance {
   world?: AgentWorld;
   /** The painted Orbi it wears; without one its world (or color) picks among the crew's. */
   orbi?: AgentOrbi;
+  /** Marketplace portrait asset, 1-based. Absent on legacy and non-marketplace agents. */
+  portrait?: number;
   /**
    * Drawn only, never stored: the apps set it on the workspace's navigator, Kepler (the right hand), the one agent that
    * wears Kepler's painting (ADR 0280). `normalizeAppearance` never makes it, so it never reaches the server.
@@ -211,8 +213,11 @@ export interface AgentAppearance {
 }
 
 /** A look with every part an editor needs; the world may stay unset (it is then its color's). */
-export type FullLook = Required<Omit<AgentAppearance, "world" | "navigator" | "orbi">> &
-  Pick<AgentAppearance, "world" | "navigator" | "orbi">;
+export type FullLook = Required<Omit<AgentAppearance, "world" | "navigator" | "orbi" | "portrait">> &
+  Pick<AgentAppearance, "world" | "navigator" | "orbi" | "portrait">;
+
+export const AGENT_PORTRAIT_MIN = 1;
+export const AGENT_PORTRAIT_MAX = 793;
 
 const pick = <T extends string>(list: readonly T[], v: unknown): T | undefined =>
   typeof v === "string" && (list as readonly string[]).includes(v) ? (v as T) : undefined;
@@ -228,5 +233,11 @@ export function normalizeAppearance(raw: unknown): AgentAppearance {
     accessory: pick(AGENT_ACCESSORIES, o.accessory),
     world: pick(AGENT_WORLDS, o.world),
     orbi: pick(AGENT_ORBIS, o.orbi),
+    portrait:
+      Number.isInteger(o.portrait) &&
+      (o.portrait as number) >= AGENT_PORTRAIT_MIN &&
+      (o.portrait as number) <= AGENT_PORTRAIT_MAX
+        ? (o.portrait as number)
+        : undefined,
   };
 }

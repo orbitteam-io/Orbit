@@ -138,7 +138,8 @@ const paths = [
 const faces: Specialist["orbi"][] = ["argo", "lyra", "orion", "vega", "cosmo", "nova", "atlas", "sol", "kepler"];
 export const face = (id: Specialist["orbi"]): AgentOrbi =>
   id === "kepler" ? "orb-04" : id === "atlas" ? "orb-08" : id === "sol" ? "orb-07" : id;
-export const toolProfiles: Profile[] = tools.map(([raw, group, connector], index) => {
+export const toolProfiles: Profile[] = tools.map(([portrait, raw, group, connector]) => {
+  const index = Number(portrait) - 95;
   const tool = String(raw),
     category = String(group);
   const name = stars[index % stars.length] + " " + paths[Math.floor(index / stars.length)];
@@ -147,6 +148,7 @@ export const toolProfiles: Profile[] = tools.map(([raw, group, connector], index
   const kind = connector ? "Connector" : "Plugin";
   const role = "Specialist · " + tool;
   return {
+    portrait: Number(portrait),
     id: "tool-" + index,
     name,
     category,
