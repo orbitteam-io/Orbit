@@ -7,6 +7,14 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ## Unreleased
 
+### Added
+
+- Create a task from a message or thread reply, preview who can see it and return to the source. Retrying the same conversion reuses the task.
+
+### Fixed
+
+- Channel leads skip duplicate handoff alerts and recheck access before sharing a report.
+
 ### Changed
 
 - The README walks through a client request and explains Cloud invitations, AI costs, extra seats and mobile availability.
