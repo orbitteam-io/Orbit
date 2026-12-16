@@ -37,7 +37,7 @@ import {
 import { deleteServerApps } from "./connectors/server-apps";
 import { invitationMailProof, invitationToken, inviteLinkToken, randomToken, safeEqual, sha256 } from "./crypto";
 import { restoreDms } from "./dms";
-import { earlyAccessLink, hasWorkspaceAllowance, recordFirstWorkspace, signupMode } from "./early-access";
+import { signupMode } from "./early-access";
 import { ConflictError, ForbiddenError, NotFoundError, UnauthorizedError, ValidationError } from "./errors";
 import { publishOrgEvent, publishUserEvent } from "./events";
 import { deleteGifKey } from "./gif-key";
@@ -302,8 +302,6 @@ export function assertInviting(membership: Membership) {
  * Billing holds refuse nobody, but one person
  * owns at most one workspace waiting for its first plan (`org.create_unpaid`, with that workspace's id); one being
  * deleted waits for none, so restoring it is what checks that.
- * With `needsAllowance` (`needsWorkspaceAllowance`) early access must have allowed the account, else
- * `org.create_invite_only` and nothing is made. An allowed account's first workspace is recorded on its invitation.
  * `holdForPayment`: the workspace starts on the `payment` hold (ADR 0079), with no audit row or notification.
  * With `onboarding` (the app's), its owner sets it up in the onboarding, already past its first step; while they
  * have one they haven't finished, that one comes back (`existing`) instead of a new one, even one waiting for its
@@ -313,7 +311,7 @@ export async function createOrganization(
   db: Database,
   userId: string,
   input: { name: string; context?: string; mode?: WorkspaceMode },
-  options: { holdForPayment?: boolean; needsAllowance?: boolean; onboarding?: boolean } = {},
+  options: { holdForPayment?: boolean; onboarding?: boolean } = {},
 ) {
   if (input.mode !== undefined && !isWorkspaceMode(input.mode))
     throw new ValidationError(`mode must be one of ${WORKSPACE_MODES.join(", ")}`);
@@ -332,8 +330,6 @@ export async function createOrganization(
       .orderBy(asc(organizations.createdAt));
     if (theirs.some((o) => refusesNewWorkspace(o.standing)) || (await accountClosed(tx, userId)))
       throw new ForbiddenError("You can't create a workspace right now", "org.create_refused", cloudNotice());
-    if (options.needsAllowance && !(await hasWorkspaceAllowance(tx, userId)))
-      throw new ForbiddenError("New workspaces need an invitation for now", "org.create_invite_only");
     if (options.onboarding) {
       // A second create at the same time (a double submit, another tab) waited on the lock and finds this one.
       const [open] = await unfinishedWorkspaces(tx, userId);
@@ -354,6 +350,11 @@ export async function createOrganization(
           ? ({
               standing: "hold",
               standingReason: PAYMENT,
+              firstPaymentPending: true,
+              limitStorageBytes: 0,
+              limitUploadBytesPerDay: 0,
+              limitPlatformNanoUsd: 0,
+              limitConnectorNanoUsd: 0,
               standingNotice: "shown",
               standingChangedAt: new Date(),
             } as const)
@@ -361,7 +362,6 @@ export async function createOrganization(
       })
       .returning();
     if (!organization) throw new Error("organization insert returned nothing");
-    await recordFirstWorkspace(tx, userId, organization.id);
     await tx.insert(organizationMembers).values({ orgId: organization.id, userId, role: "owner" });
     // A personal workspace (ADR 0159) is one from the start: its first screens are already shaped for one person.
     if (input.mode === "personal")
@@ -553,13 +553,13 @@ export async function signupOpenToAll(db: Database, policy: SignupPolicy) {
 }
 
 /** Why a sign-up may go ahead (`signupAdmission`). */
-export type SignupAdmission = "open" | "first" | "invitation" | "early_access";
+export type SignupAdmission = "open" | "first" | "invitation";
 
 /**
  * Who may create an account (ADR 0006, ADR 0078): the first account may always register (there is no other way
  * in), unless the installation waits for its owner's link or key, which make it on their own path. After that,
- * anyone with `ALLOW_SIGNUP` or while the sign-up mode is `open` (`signupOpenToAll`); else only a pending workspace
- * invitation for that email (not into a workspace being deleted), or an early-access link (`access`) sent to it.
+ * anyone on Orbit Cloud, with `ALLOW_SIGNUP` or while the sign-up mode is `open` (`signupOpenToAll`); else only a pending workspace
+ * invitation for that email (excluding a workspace being deleted).
  * An invitation link never opens it (ADR 0068): whoever holds one asks to join without an account. Open sign-up
  * on a reachable server would let anyone create organizations (and spend model credits) on it. Null: refused.
  */
@@ -567,7 +567,7 @@ export async function signupAdmission(
   db: Database,
   email: string,
   policy: SignupPolicy,
-  options: { access?: string | null; now?: Date } = {},
+  options: { now?: Date } = {},
 ): Promise<SignupAdmission | null> {
   const now = options.now ?? new Date();
   const stored = email.trim().toLowerCase();
@@ -587,35 +587,11 @@ export async function signupAdmission(
       ),
     )
     .limit(1);
-  if (invite) return "invitation";
-  const link = await earlyAccessLink(db, options.access);
-  return link && link.expiresAt > now && link.email === stored ? "early_access" : null;
+  return invite ? "invitation" : null;
 }
 
 export async function isSignupAllowed(db: Database, email: string, policy: SignupPolicy, now = new Date()) {
   return (await signupAdmission(db, email, policy, { now })) !== null;
-}
-
-/** What decides whether making a workspace needs early access (`needsWorkspaceAllowance`). */
-export interface WorkspacePolicy {
-  /** Orbit Cloud, whose provisioner gives every workspace a computer that costs money (ADR 0056 §10). */
-  paidMachines: boolean;
-  /** `ALLOW_SIGNUP`. */
-  allowSignup: boolean;
-}
-
-/**
- * Whether making a workspace needs the account allowed by early access (ADR 0078 §4): on Orbit Cloud, where
- * every workspace gets a paid computer, while sign-up is by invitation only, for everyone but the installation's owner.
- */
-export async function needsWorkspaceAllowance(db: Database, userId: string, policy: WorkspacePolicy) {
-  if (!policy.paidMachines || policy.allowSignup) return false;
-  if ((await signupMode(db)).mode === "open") return false;
-  return userId !== (await pinnedOwner(db));
-}
-
-export async function canCreateWorkspace(db: Database, userId: string, policy: WorkspacePolicy) {
-  return !(await needsWorkspaceAllowance(db, userId, policy)) || (await hasWorkspaceAllowance(db, userId));
 }
 
 export type SignInProvider = "google" | "github" | "apple";
@@ -623,19 +599,9 @@ const SIGN_IN_PROVIDERS = new Set<string>(["google", "github", "apple"]);
 
 /**
  * The sign-in screen asks for the e-mail first, then shows the one next step:
- * the password, the provider the account signs in with, or the sign-up (when
- * allowed for that e-mail, with the early-access link's `access` when the page
- * has one). This tells whether the e-mail has an account, so the route that
- * serves it is rate limited. `accessExpired` speaks only of a link sent to this
- * same address.
+ * the password, the provider the account signs in with, or sign-up when allowed. Rate limit this account lookup.
  */
-export async function signInOptions(
-  db: Database,
-  email: string,
-  policy: SignupPolicy,
-  access?: string | null,
-  now = new Date(),
-) {
+export async function signInOptions(db: Database, email: string, policy: SignupPolicy, now = new Date()) {
   const stored = email.trim().toLowerCase();
   const rows = await db
     .select({ providerId: accounts.providerId })
@@ -643,14 +609,12 @@ export async function signInOptions(
     .leftJoin(accounts, eq(accounts.userId, users.id))
     .where(eq(users.email, stored));
   if (rows.length === 0) {
-    const canSignUp = (await signupAdmission(db, email, policy, { access, now })) !== null;
-    const link = canSignUp ? null : await earlyAccessLink(db, access);
+    const canSignUp = (await signupAdmission(db, email, policy, { now })) !== null;
     return {
       account: false,
       password: false,
       providers: [] as SignInProvider[],
       canSignUp,
-      ...(link && link.email === stored && link.expiresAt <= now ? { accessExpired: true as const } : {}),
     };
   }
   const ids = rows.map((r) => r.providerId).filter((id): id is string => id !== null);

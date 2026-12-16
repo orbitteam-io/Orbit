@@ -66,7 +66,7 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Vom Handy und für dein Team",
         blocks: [
-          "**Von deinem Handy und deinem Team erreichbar** bringt Orbit in Tailscale, ein privates Netzwerk für deine Geräte: Dein Handy und die Personen, die du einlädst, treten ihm bei, und sonst kann niemand Orbit erreichen. Tailscale ist kostenlos: https://tailscale.com/download. Ist es aus, funktioniert Orbit nur auf diesem Computer.",
+          "**Von deinem Handy und deinem Team erreichbar** bringt Orbit in Tailscale, ein privates Netzwerk für deine Geräte: Dein Handy und die Personen, denen du Zugriff gewährst, treten ihm bei, und sonst kann niemand Orbit erreichen. Tailscale ist kostenlos: https://tailscale.com/download. Ist es aus, funktioniert Orbit nur auf diesem Computer.",
           "Teilt dieser Computer auf Tailscale schon etwas anderes über Port 443, nimmt Orbit Port 8443, und seine Adresse endet auf `:8443`.",
         ],
       },
@@ -825,15 +825,15 @@ export const helpDe: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Dein Konto",
         blocks: [
-          "Öffne die Adresse deines Servers und registriere dich: Das erste Konto wird Inhaber. Danach ist die Registrierung zu, und Leute kommen per Einladung dazu, über **Einstellungen\u00a0›\u00a0Mitglieder und Einladungen**.",
-          "Bei Tailscale brauchen die Leute, die du einlädst, auch dein Tailnet. Lade sie zuerst unter https://console.tailscale.com/admin/users ein und dann in Orbit.",
+          "Öffne die Adresse deines Servers und registriere dich: Das erste Konto wird Inhaber. Danach ist die öffentliche Registrierung geschlossen. Gewähre deinem Team Zugriff unter **Einstellungen\u00a0›\u00a0Mitglieder**.",
+          "Bei Tailscale brauchen die Leute, denen du Zugriff gewährst, auch dein Tailnet. Füge sie zuerst unter https://console.tailscale.com/admin/users und dann in Orbit hinzu.",
         ],
       },
       {
         id: "email",
         heading: "E-Mail",
         blocks: [
-          "Ohne E-Mail schreibt Orbit jede E-Mail in sein Log, statt sie zu senden, also lässt sich ein Einladungslink dort kopieren. Passwort zurücksetzen bleibt aus, und eine neue E-Mail-Adresse für ein Konto gilt sofort, ohne Code und ohne Link.",
+          "Ohne E-Mail schreibt Orbit jede E-Mail in sein Log, statt sie zu senden, also lässt sich ein Zugangslink dort kopieren. Passwort zurücksetzen bleibt aus, und eine neue E-Mail-Adresse für ein Konto gilt sofort, ohne Code und ohne Link.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

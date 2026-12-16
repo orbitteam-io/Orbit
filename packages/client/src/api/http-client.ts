@@ -120,7 +120,6 @@ import type {
   DirectMessage,
   DmRead,
   DriveFolder,
-  EarlyInvites,
   EmailChange,
   EndpointCheck,
   EndpointModel,
@@ -717,11 +716,6 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       authConfig: () => request<AuthConfig>("/api/app/auth-config"),
       referralsLink: (returnTo) =>
         request<{ url: string; expiresAt: string }>("/api/app/referrals-link", { json: { returnTo } }),
-      invites: () => request<EarlyInvites>("/api/app/account/invites"),
-      sendInvite: (email) =>
-        request<{ outcome: "sent" | "already_invited"; left: number }>("/api/app/account/invites", {
-          json: { email },
-        }),
       signInOptions: (input, humanCheck) =>
         request<SignInOptions>("/api/app/sign-in-options", { json: input, headers: humanCheckHeaders(humanCheck) }),
       me: () => nullOn(401, () => request<Me>("/api/app/me")),

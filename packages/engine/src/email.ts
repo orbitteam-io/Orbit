@@ -1640,6 +1640,8 @@ export async function deliverQueuedEmail(
 ) {
   const to = Array.isArray(job.payload.to) ? job.payload.to.map(String) : [];
   const kind = (job.payload.template as EmailTemplate | undefined)?.kind;
+  // Older releases may still have product invitations queued. Never deliver obsolete links.
+  if (kind === "early_access" || kind === "early_access_allowed" || kind === "waitlist_confirm") return;
   if (job.payload.unsuppress === true && sender.removeSuppression) {
     for (const address of to) {
       // A provider that won't lift it (a key without the right, say) still gets the email, whose refusal then marks

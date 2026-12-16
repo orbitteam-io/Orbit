@@ -1,19 +1,13 @@
 import {
   announceFounding,
   changeFounding,
-  EARLY_ACCESS_INVITE_MAX,
-  EARLY_ACCESS_OUTCOMES,
   EARLY_ACCESS_STATES,
-  EARLY_ACCESS_TTL_DAYS,
   type EarlyAccessInvitation,
   FOUNDING_MAX,
   foundingCounts,
   importWaitlist,
-  inviteEarlyAccess,
   listEarlyAccess,
   listFounding,
-  resendEarlyAccess,
-  revokeEarlyAccess,
   SIGNUP_MODES,
   setSignupMode,
   signupMode,
@@ -23,6 +17,7 @@ import {
   waitlistNext,
 } from "@cyryx-orbit/engine";
 import { createRoute, type OpenAPIHono, z } from "@hono/zod-openapi";
+import { publicCloudSignup } from "../auth";
 import { apiError, errorResponse } from "../http/errors";
 import { body, iso, json } from "../routes/app/context";
 import type { OperatorDeps } from "./app";
@@ -32,7 +27,6 @@ const errors = {
   400: errorResponse("Invalid request"),
   401: errorResponse("Missing or wrong token"),
 };
-const notFound = { 404: errorResponse("No invitation with this id") };
 
 const Locale = z.enum(WAITLIST_LOCALES).openapi("OperatorLocale", { description: "The language of the email." });
 const Count = z.number().int().min(0);
@@ -41,11 +35,11 @@ const Signup = z
   .object({
     mode: z.enum(SIGNUP_MODES).openapi({
       description:
-        "`invite`: only people with an invitation sign up (a workspace's, or early access). `open`: anyone. Always `invite` while this server is its agents' computer (`HOST_COMPUTER_TOKEN`).",
+        "`invite`: only people with an invitation sign up to a workspace. `open`: anyone. Always `invite` while this server is its agents' computer (`HOST_COMPUTER_TOKEN`).",
     }),
     forcedOpen: z
       .boolean()
-      .openapi({ description: "`ALLOW_SIGNUP=true` on this server: sign-up is open whatever `mode` says." }),
+      .openapi({ description: "Orbit Cloud or `ALLOW_SIGNUP=true`: sign-up is open whatever `mode` says." }),
     changedAt: z.string().nullable().openapi({ description: "When `mode` last changed; null: never." }),
     emails: z.boolean().openapi({ description: "This server sends email, so invitations can go out." }),
   })
@@ -78,7 +72,7 @@ const Invitation = z
     createdAt: z.string(),
     sentAt: z.string().openapi({ description: "The latest send." }),
     sends: z.number().int().min(1),
-    expiresAt: z.string().openapi({ description: `${EARLY_ACCESS_TTL_DAYS} days after the latest send.` }),
+    expiresAt: z.string().openapi({ description: "Historical expiration date." }),
     revokedAt: z.string().nullable(),
     usedAt: z
       .string()
@@ -88,15 +82,10 @@ const Invitation = z
     workspaceCreatedAt: z.string().nullable().openapi({ description: "When its account made its first workspace." }),
     workspaceId: z.uuid().nullable().openapi({ description: "That workspace; null once it is deleted." }),
     invitedByUserId: z.string().nullable().openapi({
-      description:
-        "The person who sent it from the app (`EARLY_ACCESS_MEMBER_INVITES`); null: sent through this API, or that account is deleted.",
+      description: "The person who sent it from the app; null: sent through this API, or that account is deleted.",
     }),
   })
   .openapi("OperatorInvitation");
-
-const InvitationParams = z.object({
-  invitationId: z.uuid().openapi({ param: { name: "invitationId", in: "path" } }),
-});
 
 const invitationJson = (i: EarlyAccessInvitation) => ({
   ...i,
@@ -108,18 +97,14 @@ const invitationJson = (i: EarlyAccessInvitation) => ({
   workspaceCreatedAt: iso(i.workspaceCreatedAt),
 });
 
-/**
- * Early access (ADR 0078): the live sign-up mode, the waiting list and the invitations, for the operator's console.
- * Every call is safe to repeat: setting a mode again changes nothing, an import again adds nothing, and an address
- * sent its link in the last 2 minutes gets no other.
- */
 export function registerOperatorAccess(api: OpenAPIHono, { db, config, emails, pubsub }: OperatorDeps) {
+  const cloud = publicCloudSignup(config);
   const signupJson = async () => {
     const { mode, changedAt } = await signupMode(db);
     return {
       // A mode saved as `open` before the server became its agents' computer opens nothing (`signupOpenToAll`).
-      mode: config.HOST_COMPUTER_TOKEN ? ("invite" as const) : mode,
-      forcedOpen: config.ALLOW_SIGNUP,
+      mode: cloud ? ("open" as const) : config.HOST_COMPUTER_TOKEN ? ("invite" as const) : mode,
+      forcedOpen: cloud || config.ALLOW_SIGNUP,
       changedAt: iso(changedAt),
       emails: emails === true,
     };
@@ -142,18 +127,18 @@ export function registerOperatorAccess(api: OpenAPIHono, { db, config, emails, p
       path: "/signup",
       tags,
       summary: "Open sign-up to everyone, or back to invitation only",
-      description:
-        "Takes effect at once, with no restart. Setting the current mode changes nothing. On Orbit Cloud, while it is `invite`, only the accounts early access allowed make workspaces, as many as they like; `open` lets every account make workspaces, each with its own computer. Refused (409 `signup.host_computer`) to open while this server is its agents' computer (`HOST_COMPUTER_TOKEN`).",
+      description: "Private servers can change signup immediately. Orbit Cloud stays open.",
       request: { body: body(z.object({ mode: z.enum(SIGNUP_MODES) })) },
       responses: {
         200: json(Signup),
         ...errors,
-        409: errorResponse("This server is its agents' computer (`signup.host_computer`)"),
+        409: errorResponse("Server policy prevents this change (`signup.host_computer` or `signup.public`)"),
       },
     }),
     async (c) => {
       const { mode } = c.req.valid("json");
-      if (mode === "open" && config.HOST_COMPUTER_TOKEN) {
+      if (cloud && mode === "invite") return apiError(c, 409, "signup.public", "Orbit Cloud signup is open");
+      if (!cloud && mode === "open" && config.HOST_COMPUTER_TOKEN) {
         return apiError(
           c,
           409,
@@ -184,7 +169,7 @@ export function registerOperatorAccess(api: OpenAPIHono, { db, config, emails, p
       tags,
       summary: "The next confirmed entries still waiting: Founding Orbis first, then the rest, each oldest first",
       description:
-        "A read: invite exactly these (`POST /early-access/invitations`), so a retry never invites more than you saw. An address with an account is among them: inviting it allows the account. Skips addresses sign-up wouldn't take and those of blocked accounts; they still count as waiting. `founding=only` keeps the Founding Orbis alone.",
+        "Historical entries without a recorded invitation. Skips addresses sign-up wouldn't take and those of blocked accounts; they still count as waiting. `founding=only` keeps the Founding Orbis alone.",
       request: {
         query: z.object({
           limit: z.coerce.number().int().min(1).max(200).default(50),
@@ -365,51 +350,10 @@ export function registerOperatorAccess(api: OpenAPIHono, { db, config, emails, p
 
   api.openapi(
     createRoute({
-      method: "post",
-      path: "/early-access/invitations",
-      tags,
-      summary: "Invite addresses to create an account and make workspaces",
-      description: `Each address, up to ${EARLY_ACCESS_INVITE_MAX}, gets an email with a link to sign up with that address only, valid ${EARLY_ACCESS_TTL_DAYS} days, in the language of its invitation, else of its waiting-list entry, else \`locale\`, else English. An address that has an account gets no link: the account is allowed at once, and an email in its language says so (none to a blocked account). An allowed account makes workspaces once its address is confirmed. One invitation per address: inviting it again sends the same invitation a new link (the old one stops working), unless \`resend\` is false. Answers come in the request's order, once per address. Outcomes: \`invalid_email\`, \`signed_up\` (its invitation made an account or allowed one already, so nothing went out), \`allowed\`, \`already_invited\` (with \`resend: false\`), \`recent\` (sent in the last 2 minutes, so nothing went out), \`resent\`, \`invited\`. Refused (409 \`early_access.no_email\`) on a server that sends no email.`,
-      request: {
-        body: body(
-          z.object({
-            emails: z.array(z.string().max(320)).min(1).max(EARLY_ACCESS_INVITE_MAX),
-            locale: Locale.optional(),
-            resend: z.boolean().default(true),
-          }),
-        ),
-      },
-      responses: {
-        200: json(
-          z
-            .object({
-              results: z.array(
-                z.object({
-                  email: z.string(),
-                  outcome: z.enum(EARLY_ACCESS_OUTCOMES),
-                  invitationId: z.uuid().optional(),
-                }),
-              ),
-            })
-            .openapi("OperatorInvitationResults"),
-        ),
-        ...errors,
-        409: errorResponse("This server sends no email (`early_access.no_email`)"),
-      },
-    }),
-    async (c) => {
-      if (!emails) return noEmail(c);
-      const input = c.req.valid("json");
-      return c.json({ results: await inviteEarlyAccess(db, { ...input, publicUrl: config.PUBLIC_URL }) }, 200);
-    },
-  );
-
-  api.openapi(
-    createRoute({
       method: "get",
       path: "/early-access/invitations",
       tags,
-      summary: "The invitations, newest first",
+      summary: "Historical invitations, newest first",
       description: "`counts` count every invitation by state, whatever `state` and `q` say.",
       request: {
         query: z.object({
@@ -443,50 +387,4 @@ export function registerOperatorAccess(api: OpenAPIHono, { db, config, emails, p
       return c.json({ ...page, invitations: page.invitations.map(invitationJson) }, 200);
     },
   );
-
-  api.openapi(
-    createRoute({
-      method: "post",
-      path: "/early-access/invitations/{invitationId}/resend",
-      tags,
-      summary: "Send an invitation again, with a new link",
-      description: `The old link stops working, the invitation is no longer revoked and runs ${EARLY_ACCESS_TTL_DAYS} days from now. Within 2 minutes of the previous send nothing goes out (\`sent: false\`). When the address has an account by now, no link goes: the account is allowed at once and an email says so (none to a blocked account), and the answer is the invitation, now \`signed_up\`, with \`sent: false\`. Refused (409) once it was used (\`early_access.used\`), and on a server that sends no email (\`early_access.no_email\`).`,
-      request: { params: InvitationParams },
-      responses: {
-        200: json(z.object({ invitation: Invitation, sent: z.boolean() }).openapi("OperatorInvitationResend")),
-        ...errors,
-        ...notFound,
-        409: errorResponse("Used, or no email (`early_access.*`)"),
-      },
-    }),
-    async (c) => {
-      if (!emails) return noEmail(c);
-      const { invitation, sent } = await resendEarlyAccess(db, c.req.valid("param").invitationId, config.PUBLIC_URL);
-      return c.json({ invitation: invitationJson(invitation), sent }, 200);
-    },
-  );
-
-  api.openapi(
-    createRoute({
-      method: "post",
-      path: "/early-access/invitations/{invitationId}/revoke",
-      tags,
-      summary: "Revoke an invitation",
-      description:
-        "Its link stops working, and its account can make no more workspaces while sign-up is by invitation. The workspaces it made stay. Revoking again answers the same.",
-      request: { params: InvitationParams },
-      responses: {
-        200: json(z.object({ invitation: Invitation }).openapi("OperatorInvitationRevoke")),
-        ...errors,
-        ...notFound,
-      },
-    }),
-    async (c) => {
-      const invitation = await revokeEarlyAccess(db, c.req.valid("param").invitationId);
-      return c.json({ invitation: invitationJson(invitation) }, 200);
-    },
-  );
 }
-
-const noEmail = (c: Parameters<typeof apiError>[0]) =>
-  apiError(c, 409, "early_access.no_email", "This server sends no email, so no invitation can go out");

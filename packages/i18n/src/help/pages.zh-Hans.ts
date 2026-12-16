@@ -65,7 +65,7 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "从手机和团队访问",
         blocks: [
-          "**从你的手机和队友那里访问** 会把 Orbit 接入 Tailscale，一个连接你各台设备的私有网络：你的手机和你邀请的人可以加入，其他人都无法访问 Orbit。Tailscale 是免费的：https://tailscale.com/download 。关闭这个选项时，Orbit 只能在这台电脑上使用。",
+          "**从你的手机和队友那里访问** 会把 Orbit 接入 Tailscale，一个连接你各台设备的私有网络：你的手机和你授权的人可以加入，其他人都无法访问 Orbit。Tailscale 是免费的：https://tailscale.com/download 。关闭这个选项时，Orbit 只能在这台电脑上使用。",
           "如果这台电脑已经在 Tailscale 的 443 端口上共享了别的东西，Orbit 会改用 8443，地址以 `:8443` 结尾。",
         ],
       },
@@ -803,15 +803,15 @@ export const helpZhHans: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "你的账号",
         blocks: [
-          "打开服务器的地址并注册：第一个账号就是所有者。之后注册会关闭，其他人通过邀请加入，邀请在 **设置\u00a0›\u00a0成员和邀请** 里发出。",
-          "在 Tailscale 上，你邀请的人也需要加入你的 tailnet。先在 https://console.tailscale.com/admin/users 邀请他们，再在 Orbit 里邀请。",
+          "打开服务器的地址并注册：第一个账号就是所有者。之后公开注册会关闭。请在 **设置\u00a0›\u00a0成员** 中为团队成员授予访问权限。",
+          "在 Tailscale 上，你授权的人也需要加入你的 tailnet。先在 https://console.tailscale.com/admin/users 添加他们，再到 Orbit 中添加。",
         ],
       },
       {
         id: "email",
         heading: "邮件",
         blocks: [
-          "没有配置邮件时，Orbit 会把每封邮件写进日志而不是发出去，所以邀请链接可以从日志里复制。重置密码不可用，账号换新邮箱会立即生效，无需验证码或链接。",
+          "没有配置邮件时，Orbit 会把每封邮件写进日志而不是发出去，所以访问链接可以从日志里复制。重置密码不可用，账号换新邮箱会立即生效，无需验证码或链接。",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

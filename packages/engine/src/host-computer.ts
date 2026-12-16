@@ -71,6 +71,8 @@ export interface HostDeps {
   pubsub?: PubSub;
   /** `hostKey` of `HOST_COMPUTER_TOKEN`: the tokens issued now are under it. */
   hostKey: string;
+  /** In external mode, only refresh existing owner bindings. */
+  existingOnly?: boolean;
   now?: () => Date;
 }
 
@@ -134,24 +136,25 @@ export async function syncHostComputer(deps: HostDeps, input: HostSyncInput): Pr
 
   const hostname = (input.hostname ?? "").slice(0, 200);
   const name = cleanMachineName(input.name) || cleanMachineName(hostname);
-  await db
-    .insert(machines)
-    .values(
-      served.map((o) => ({
-        orgId: o.id,
-        kind: "host" as const,
-        name,
-        audienceMode: "everyone" as const,
-        pairedByUserId: ownerId,
-        hostname,
-        os: OSES.has(input.os ?? "") ? (input.os as string) : "other",
-        arch: (input.arch ?? "").slice(0, 40),
-        runnerVersion: (input.runnerVersion ?? "").slice(0, 40),
-        createdAt: now,
-        updatedAt: now,
-      })),
-    )
-    .onConflictDoNothing();
+  if (!deps.existingOnly)
+    await db
+      .insert(machines)
+      .values(
+        served.map((o) => ({
+          orgId: o.id,
+          kind: "host" as const,
+          name,
+          audienceMode: "everyone" as const,
+          pairedByUserId: ownerId,
+          hostname,
+          os: OSES.has(input.os ?? "") ? (input.os as string) : "other",
+          arch: (input.arch ?? "").slice(0, 40),
+          runnerVersion: (input.runnerVersion ?? "").slice(0, 40),
+          createdAt: now,
+          updatedAt: now,
+        })),
+      )
+      .onConflictDoNothing();
   const rows = await db
     .select()
     .from(machines)

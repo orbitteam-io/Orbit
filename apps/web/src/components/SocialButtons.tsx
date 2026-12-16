@@ -65,18 +65,15 @@ export function LastUsed({ id }: { id: string }) {
 /**
  * "Continuar com Google/GitHub/Apple": the brand's mark and the words centred, as on every button, "Último usado" on
  * the corner of the one used last. `onSocial` takes over the redirect (the Mac app signs in through the browser).
- * `earlyAccess`: the early-access link's token, for the sign-up it opens.
  */
 export function SocialButtons({
   callbackURL,
   providers,
   onSocial,
-  earlyAccess,
 }: {
   callbackURL: string;
   providers: SignInProvider[];
   onSocial?: (provider: SignInProvider) => void;
-  earlyAccess?: string;
 }) {
   const { t } = useTranslation();
   const auth = useAuth();
@@ -100,7 +97,7 @@ export function SocialButtons({
             onClick={() => {
               rememberSignIn(p);
               if (onSocial) onSocial(p);
-              else void auth.signInSocial(p, callbackURL, earlyAccess);
+              else void auth.signInSocial(p, callbackURL);
             }}
           >
             {BRAND[p]}

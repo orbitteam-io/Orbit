@@ -1,5 +1,5 @@
 import { afterEach, expect, test } from "bun:test";
-import { eq, schema, sql } from "@cyryx-orbit/db";
+import { schema } from "@cyryx-orbit/db";
 import { setSignupMode } from "@cyryx-orbit/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
@@ -12,7 +12,6 @@ import {
   googleSignIn,
   signUp,
   type TestServer,
-  unconfirm,
 } from "./harness";
 
 const TOKEN = "operator-test-token-".padEnd(48, "x");
@@ -43,41 +42,6 @@ function operator(t: TestServer, emails = true) {
     });
 }
 
-/** The token in the latest early-access link queued for `email`. */
-async function accessFor(t: TestServer, email: string) {
-  const rows = await t.db
-    .select({ payload: schema.outbox.payload })
-    .from(schema.outbox)
-    .where(eq(schema.outbox.kind, "email.send"));
-  const urls = rows
-    .map((r) => r.payload as { to: string[]; template: { kind: string; url: string } })
-    .filter((p) => p.template.kind === "early_access" && p.to[0] === email)
-    .map((p) => new URL(p.template.url));
-  const url = urls.at(-1);
-  if (!url) throw new Error(`no link for ${email}`);
-  expect(url.href.split("?")[0]).toBe(new URL("/signup", t.config.PUBLIC_URL).href);
-  expect(url.searchParams.get("email")).toBe(email);
-  return url.searchParams.get("access") ?? "";
-}
-
-/** The early-access emails queued for `email`, oldest first: their kind and link. */
-async function mailed(t: TestServer, email: string) {
-  const rows = await t.db
-    .select({ payload: schema.outbox.payload })
-    .from(schema.outbox)
-    .where(eq(schema.outbox.kind, "email.send"));
-  return rows
-    .map((r) => r.payload as { to: string[]; template: { kind: string; url: string } })
-    .filter((p) => p.to[0] === email && p.template.kind.startsWith("early_access"))
-    .map((p) => ({ kind: p.template.kind, url: p.template.url }));
-}
-
-async function invite(t: TestServer, email: string) {
-  const res = await operator(t)("POST", "/early-access/invitations", { emails: [email] });
-  expect(res.status).toBe(200);
-  return accessFor(t, email);
-}
-
 const signUpWith = (b: Browser, email: string, access?: string) =>
   b("/api/auth/sign-up/email", {
     json: { email, password: PASSWORD, name: email.split("@")[0] },
@@ -89,17 +53,6 @@ const lookUp = async (b: Browser, email: string, access?: string) => {
   expect(res.status).toBe(200);
   return res.json();
 };
-
-const invitation = async (t: TestServer, email: string) => {
-  const [row] = await t.db
-    .select()
-    .from(schema.earlyAccessInvitations)
-    .where(eq(schema.earlyAccessInvitations.email, email));
-  return row;
-};
-
-const userId = async (t: TestServer, email: string) =>
-  (await t.db.select({ id: schema.users.id }).from(schema.users).where(eq(schema.users.email, email)))[0]?.id;
 
 async function me(b: Browser) {
   const res = await b("/api/app/me");
@@ -141,131 +94,6 @@ async function makeWorkspace(b: Browser, name: string) {
   return res;
 }
 
-test("an invitation's link: sign-up for its address, then workspaces (Orbit Cloud)", async () => {
-  const t = await server({ MACHINE_PROVISIONING: "external", PUBLIC_URL: CLOUD });
-  const owner = cloudBrowser(t);
-  await signUp(owner, "owner@acme.test");
-  // The first account runs the installation: no invitation needed for its workspaces.
-  expect((await me(owner)).canCreateWorkspace).toBe(true);
-  for (const name of ["Acme", "Acme Labs"]) expect((await makeWorkspace(owner, name)).status).toBe(201);
-
-  const access = await invite(t, "ana@acme.test");
-  const anon = cloudBrowser(t);
-  expect(await lookUp(anon, "ana@acme.test", access)).toEqual({
-    account: false,
-    password: false,
-    providers: [],
-    canSignUp: true,
-  });
-  // Without the token, exactly like an address nobody invited, there and at sign-up.
-  expect(await lookUp(anon, "ana@acme.test")).toEqual(await lookUp(anon, "nobody@acme.test"));
-  const without = await signUpWith(anon, "ana@acme.test");
-  const stranger = await signUpWith(anon, "nobody@acme.test");
-  expect(without.status).toBe(403);
-  expect(stranger.status).toBe(403);
-  expect(await without.json()).toEqual(await stranger.json());
-
-  const ana = cloudBrowser(t);
-  expect((await signUpWith(ana, "Ana@Acme.test", access)).status).toBe(200);
-  expect(await invitation(t, "ana@acme.test")).toMatchObject({
-    userId: await userId(t, "ana@acme.test"),
-    tokenHash: null,
-  });
-  expect((await invitation(t, "ana@acme.test"))?.usedAt).toBeInstanceOf(Date);
-  // The link is spent: it signs nobody else up.
-  expect((await signUpWith(cloudBrowser(t), "ana@acme.test", access)).status).not.toBe(200);
-
-  // The link reached her mailbox: her address counts as confirmed.
-  expect(await me(ana)).toMatchObject({ canCreateWorkspace: true, emailVerified: true });
-  const first = await makeWorkspace(ana, "Ana's");
-  expect(first.status).toBe(201);
-  const { organization } = (await first.json()) as { organization: { id: string } };
-  // As many as she likes: the first is the one recorded.
-  expect((await makeWorkspace(ana, "Another")).status).toBe(201);
-  expect((await invitation(t, "ana@acme.test"))?.workspaceId).toBe(organization.id);
-  expect((await me(ana)).canCreateWorkspace).toBe(true);
-});
-
-test("Orbit Cloud: a member makes no workspace until the address is allowed and confirmed, then as many as it likes, until revoked", async () => {
-  const t = await server({ MACHINE_PROVISIONING: "external", PUBLIC_URL: CLOUD });
-  const owner = cloudBrowser(t);
-  await signUp(owner, "owner@acme.test");
-  const created = await owner("/api/app/organizations", { json: { name: "Acme" } });
-  const { organization } = (await created.json()) as { organization: { id: string } };
-  const asked = await owner(`/api/app/organizations/${organization.id}/invitations`, {
-    json: { email: "bianca@acme.test", role: "member" },
-  });
-  expect(asked.status).toBe(201);
-  const token = ((await asked.json()) as { url: string }).url.split("/invite/")[1] ?? "";
-  const bianca = cloudBrowser(t);
-  expect((await signUpWith(bianca, "bianca@acme.test")).status).toBe(200);
-  await unconfirm(t, "bianca@acme.test");
-  expect((await bianca(`/api/app/invitations/${token}/accept`, { json: {} })).status).toBe(200);
-  expect((await me(bianca)).canCreateWorkspace).toBe(false);
-  const refused = await bianca("/api/app/organizations", { json: { name: "Bianca's" } });
-  expect(refused.status).toBe(403);
-  expect(((await refused.json()) as { error: { code: string } }).error.code).toBe("org.create_invite_only");
-
-  const op = operator(t);
-  const outcome = async (email: string) => {
-    const res = await op("POST", "/early-access/invitations", { emails: [email] });
-    return ((await res.json()) as { results: { email: string; outcome: string; invitationId: string }[] }).results[0];
-  };
-  const allowed = await outcome("bianca@acme.test");
-  expect(allowed?.outcome).toBe("allowed");
-  expect(await mailed(t, "bianca@acme.test")).toEqual([{ kind: "early_access_allowed", url: `${CLOUD}/onboarding` }]);
-  // A workspace invitation let her sign up unconfirmed, as it would anyone typing her address: confirming comes first.
-  expect(await me(bianca)).toMatchObject({ canCreateWorkspace: false, emailVerified: false });
-  expect((await bianca("/api/app/organizations", { json: { name: "Bianca's" } })).status).toBe(403);
-  expect((await bianca(await confirmationLink(t, "bianca@acme.test"))).status).toBe(302);
-  expect((await me(bianca)).canCreateWorkspace).toBe(true);
-  for (const name of ["Bianca's", "Bianca Labs"]) {
-    expect((await makeWorkspace(bianca, name)).status).toBe(201);
-  }
-  // Allowing again sends nothing.
-  expect(await outcome("bianca@acme.test")).toEqual({
-    email: "bianca@acme.test",
-    outcome: "signed_up",
-    invitationId: allowed?.invitationId ?? "",
-  });
-  expect(await mailed(t, "bianca@acme.test")).toHaveLength(1);
-
-  // Revoked: no more workspaces, and the ones made stay.
-  expect((await op("POST", `/early-access/invitations/${allowed?.invitationId}/revoke`)).status).toBe(200);
-  expect((await me(bianca)).canCreateWorkspace).toBe(false);
-  expect((await bianca("/api/app/organizations", { json: { name: "More" } })).status).toBe(403);
-  const mine = (await (await bianca("/api/app/me")).json()) as { organizations: { name: string }[] };
-  expect(mine.organizations.map((o) => o.name).sort()).toEqual(["Acme", "Bianca Labs", "Bianca's"]);
-});
-
-test("a link used for another address is refused with its own code, naming no address", async () => {
-  const t = await server();
-  await signUp(browser(t), "owner@acme.test");
-  const access = await invite(t, "ana@acme.test");
-  const res = await signUpWith(browser(t), "bianca@acme.test", access);
-  expect(res.status).toBe(403);
-  const body = (await res.json()) as { code: string; message: string };
-  expect(body.code).toBe("EARLY_ACCESS_OTHER_EMAIL");
-  expect(body.message).not.toContain("ana");
-  expect(await userId(t, "bianca@acme.test")).toBeUndefined();
-  expect((await invitation(t, "ana@acme.test"))?.usedAt).toBeNull();
-});
-
-test("accessExpired only for the link's own address, once it expired", async () => {
-  const t = await server();
-  await signUp(browser(t), "owner@acme.test");
-  const access = await invite(t, "ana@acme.test");
-  await t.db.update(schema.earlyAccessInvitations).set({ expiresAt: sql`now() - interval '1 second'` });
-  const anon = browser(t);
-  const none = { account: false, password: false, providers: [], canSignUp: false };
-  expect(await lookUp(anon, "ana@acme.test", access)).toEqual({ ...none, accessExpired: true });
-  expect(await lookUp(anon, "bianca@acme.test", access)).toEqual(none);
-  expect(await lookUp(anon, "ana@acme.test")).toEqual(none);
-  // Anything else in `access` counts as none.
-  expect(await lookUp(anon, "ana@acme.test", "x".repeat(65))).toEqual(none);
-  expect((await signUpWith(anon, "ana@acme.test", access)).status).toBe(403);
-});
-
 test("the sign-up mode is live: open lets anyone in at once, and back to invitation only closes it", async () => {
   const t = await server();
   const op = operator(t);
@@ -293,7 +121,7 @@ test("the sign-up mode is live: open lets anyone in at once, and back to invitat
   expect((await signUpWith(browser(t), "late@acme.test")).status).toBe(403);
 });
 
-test("ALLOW_SIGNUP forces it open; a server that is its agents' computer stays by invitation; no email, no invitation", async () => {
+test("ALLOW_SIGNUP forces it open; a server that is its agents' computer stays by invitation", async () => {
   const forced = await server({ ALLOW_SIGNUP: "true" });
   expect(await (await operator(forced)("GET", "/signup")).json()).toMatchObject({ mode: "invite", forcedOpen: true });
   await forced.close();
@@ -308,137 +136,54 @@ test("ALLOW_SIGNUP forces it open; a server that is its agents' computer stays b
   expect(await (await operator(host)("GET", "/signup")).json()).toMatchObject({ mode: "invite" });
   expect(await shown(host)).toEqual({ signupOpen: false, signup: "invite" });
   expect((await signUpWith(browser(host), "stranger@acme.test")).status).toBe(403);
-  await host.close();
-
-  const quiet = await server();
-  const op = operator(quiet, false);
-  expect(await (await op("GET", "/signup")).json()).toMatchObject({ emails: false });
-  const none = await op("POST", "/early-access/invitations", { emails: ["ana@acme.test"] });
-  expect(none.status).toBe(409);
-  expect(((await none.json()) as { error: { code: string } }).error.code).toBe("early_access.no_email");
-  expect(await quiet.db.select().from(schema.earlyAccessInvitations)).toEqual([]);
 });
 
-test("sign-ups that don't carry the link leave the invitation alone, and a self-hosted server never asks for one", async () => {
-  // A self-hosted server with a provisioner of its own isn't held to Orbit Cloud's rule.
-  const t = await server({ MACHINE_PROVISIONING: "external" });
-  const owner = browser(t);
+test("Cloud opens signup and workspace creation without granting membership or skipping confirmation", async () => {
+  const t = await server({ MACHINE_PROVISIONING: "external", PUBLIC_URL: CLOUD }, { unconfirmedSignUps: true });
+  const owner = cloudBrowser(t);
   await signUp(owner, "owner@acme.test");
-  const created = await owner("/api/app/organizations", { json: { name: "Acme" } });
-  const { organization } = (await created.json()) as { organization: { id: string } };
-  await invite(t, "ana@acme.test");
-  // Ana joins through her workspace invitation, without the early-access link.
-  const sent = await owner(`/api/app/organizations/${organization.id}/invitations`, {
-    json: { email: "ana@acme.test", role: "member" },
+  await setSignupMode(t.db, "open");
+  await setSignupMode(t.db, "invite");
+  const b = cloudBrowser(t);
+  expect(await shown(t)).toEqual({ signupOpen: true, signup: "open" });
+  expect(await lookUp(b, "new@acme.test")).toMatchObject({ canSignUp: true });
+  expect((await signUpWith(b, "new@acme.test")).status).toBe(200);
+  expect(await me(b)).toMatchObject({ canCreateWorkspace: true, emailVerified: false });
+  const refused = await makeWorkspace(b, "New");
+  expect(refused.status).toBe(403);
+  expect(await refused.json()).toMatchObject({ error: { code: "org.create_unconfirmed" } });
+  expect(await t.db.select().from(schema.organizationMembers)).toEqual([]);
+  await b(await confirmationLink(t, "new@acme.test"));
+  expect((await makeWorkspace(b, "New")).status).toBe(201);
+  // An omitted billing switch must not create a runnable Cloud workspace.
+  const [org] = await t.db.select().from(schema.organizations);
+  expect(org).toMatchObject({
+    standing: "hold",
+    standingReason: "payment",
+    limitStorageBytes: 0,
+    limitUploadBytesPerDay: 0,
+    limitPlatformNanoUsd: 0,
+    limitConnectorNanoUsd: 0,
   });
-  expect(sent.status).toBe(201);
-  const ana = browser(t);
-  expect((await signUpWith(ana, "ana@acme.test")).status).toBe(200);
-  expect((await invitation(t, "ana@acme.test"))?.usedAt).toBeNull();
-  expect((await me(ana)).canCreateWorkspace).toBe(true);
-  expect((await ana("/api/app/organizations", { json: { name: "Ana's" } })).status).toBe(201);
-});
-
-/** GitHub as the provider: its token and its user, with the address `email`, verified or not. */
-function fakeGithub(email: string, verified: boolean): typeof fetch {
-  const answer = (body: unknown) =>
-    new Response(JSON.stringify(body), { headers: { "content-type": "application/json" } });
-  return (async (input: string | URL | Request) => {
-    const url = input instanceof Request ? input.url : String(input);
-    if (url.startsWith("https://github.com/login/oauth/access_token"))
-      return answer({ access_token: "gho_test", token_type: "bearer", scope: "read:user,user:email" });
-    if (url === "https://api.github.com/user")
-      return answer({ id: 4242, login: "ana", name: "Ana", email: null, avatar_url: "" });
-    if (url === "https://api.github.com/user/emails") return answer([{ email, primary: true, verified }]);
-    throw new Error(`unexpected fetch: ${url}`);
-  }) as typeof fetch;
-}
-
-/**
- * A GitHub sign-in started with `earlyAccess`, as the web does, back through its callback: where it lands, or null
- * when the callback answers without a redirect.
- */
-async function githubSignIn(b: Browser, github: typeof fetch, earlyAccess?: string) {
-  const start = await b("/api/auth/sign-in/social", {
-    json: {
-      provider: "github",
-      callbackURL: "/",
-      errorCallbackURL: "/login",
-      ...(earlyAccess ? { additionalData: { earlyAccess } } : {}),
-    },
-  });
-  expect(start.status).toBe(200);
-  const state = new URL(((await start.json()) as { url: string }).url).searchParams.get("state");
-  const real = globalThis.fetch;
-  globalThis.fetch = github;
-  try {
-    const back = await b(`/api/auth/callback/github?code=c0de&state=${state}`, { origin: null });
-    const location = back.headers.get("location");
-    return back.status === 302 && location ? new URL(location, "http://localhost:3000") : null;
-  } finally {
-    globalThis.fetch = real;
-  }
-}
-
-test("through GitHub: the link signs up only an address the provider verified, and the invitation is used then", async () => {
-  const t = await server({ GITHUB_CLIENT_ID: "gh-client", GITHUB_CLIENT_SECRET: "gh-secret" });
-  await signUp(browser(t), "owner@acme.test");
-  const access = await invite(t, "ana@acme.test");
-
-  const unverified = await githubSignIn(browser(t), fakeGithub("ana@acme.test", false), access);
-  expect(unverified?.pathname).toBe("/login");
-  expect(unverified?.searchParams.get("error")).toBe("EARLY_ACCESS_EMAIL_UNVERIFIED");
-  expect(await userId(t, "ana@acme.test")).toBeUndefined();
-
-  // Without the link, the address is closed like any other, and /login says so.
-  const closed = await githubSignIn(browser(t), fakeGithub("ana@acme.test", true));
-  expect(closed?.pathname).toBe("/login");
-  expect(closed?.searchParams.get("error")).toBe("SIGNUP_CLOSED");
-  expect(await userId(t, "ana@acme.test")).toBeUndefined();
-
-  const other = await githubSignIn(browser(t), fakeGithub("bianca@acme.test", true), access);
-  expect(other?.searchParams.get("error")).toBe("EARLY_ACCESS_OTHER_EMAIL");
-
-  const ana = browser(t);
-  const verified = await githubSignIn(ana, fakeGithub("ana@acme.test", true), access);
-  expect(verified?.pathname).toBe("/");
-  expect(verified?.searchParams.get("error")).toBeNull();
-  expect(await invitation(t, "ana@acme.test")).toMatchObject({ userId: await userId(t, "ana@acme.test") });
-  expect((await ana("/api/app/me")).status).toBe(200);
-});
-
-test("open sign-up through a provider that hasn't verified the address doesn't use the invitation", async () => {
-  const t = await server(
-    { GITHUB_CLIENT_ID: "gh-client", GITHUB_CLIENT_SECRET: "gh-secret" },
-    { unconfirmedSignUps: true },
-  );
-  await signUp(browser(t), "owner@acme.test");
-  const access = await invite(t, "ana@acme.test");
-  expect((await operator(t)("PUT", "/signup", { mode: "open" })).status).toBe(200);
-  const landed = await githubSignIn(browser(t), fakeGithub("ana@acme.test", false), access);
-  expect(landed?.pathname).toBe("/");
-  expect(await userId(t, "ana@acme.test")).toBeString();
-  expect(await invitation(t, "ana@acme.test")).toMatchObject({ usedAt: null, userId: null });
+  const requests = await operator(t)("GET", "/machine-requests");
+  expect(await requests.json()).toMatchObject({ requests: [] });
+  expect((await operator(t)("POST", `/orgs/${org?.id}/machines`, {})).status).toBe(403);
+  expect(await t.db.select().from(schema.earlyAccessInvitations)).toEqual([]);
+  expect((await operator(t)("POST", "/early-access/invitations", { emails: ["new@acme.test"] })).status).toBe(404);
+  expect((await operator(t)("PUT", "/signup", { mode: "invite" })).status).toBe(409);
+  expect((await b("/api/app/account/invites")).status).toBe(404);
 });
 
 for (const app of ["web", "desktop", "phone"] as const) {
-  test(`through Google from the ${app} app: the link's token signs its address up and is used; without it, sign-up is closed`, async () => {
+  test(`Google signup from ${app} follows server policy and ignores legacy access state`, async () => {
     const t = await server(GOOGLE_ENV);
     await signUp(browser(t), "owner@acme.test");
-    const access = await invite(t, "ana@acme.test");
-
-    const closed = new URL((await googleSignIn(t, app, "ana@acme.test")).location, CLOUD);
-    expect([closed.pathname, closed.searchParams.get("error")]).toEqual(["/login", "SIGNUP_CLOSED"]);
-    expect(await userId(t, "ana@acme.test")).toBeUndefined();
-
-    const { location } = await googleSignIn(t, app, "ana@acme.test", { earlyAccess: access });
+    const email = "ana@acme.test";
+    const closed = new URL((await googleSignIn(t, app, email, { earlyAccess: "a".repeat(43) })).location, CLOUD);
+    expect(closed.searchParams.get("error")).toBe("SIGNUP_CLOSED");
+    await setSignupMode(t.db, "open");
+    const { location } = await googleSignIn(t, app, email);
     expect(location.startsWith(GOOGLE_BACK[app])).toBe(true);
-    // The phone's session comes back to the app in the link that closes its browser.
     if (app === "phone") expect(new URL(location).searchParams.get("cookie")).toContain("session_token");
-    expect(await invitation(t, "ana@acme.test")).toMatchObject({
-      userId: await userId(t, "ana@acme.test"),
-      tokenHash: null,
-    });
-    expect((await invitation(t, "ana@acme.test"))?.usedAt).toBeInstanceOf(Date);
   });
 }

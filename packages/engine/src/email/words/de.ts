@@ -32,13 +32,13 @@ export const words: EmailWords = {
     why: "Du erhältst diese E-Mail, weil jemand das Passwort für diese Adresse bei Orbit zurücksetzen wollte.",
   },
   invitation: {
-    subject: "Du bist zu einem Workspace auf Orbit eingeladen",
-    preheader: "Nimm die Einladung innerhalb von 7 Tagen mit dieser E-Mail-Adresse an.",
-    headline: "Du bist zu einem Workspace eingeladen",
+    subject: "Dein Zugang zu einem Workspace auf Orbit",
+    preheader: "Tritt innerhalb von 7 Tagen mit dieser E-Mail-Adresse bei.",
+    headline: "Einem Workspace beitreten",
     body: (inviter, email, org, role) =>
       inviter
-        ? [{ b: inviter }, `${email ? ` (${email})` : ""} lädt dich ein, `, { b: org }, ` als ${role} beizutreten.`]
-        : ["Du bist eingeladen, ", { b: org }, ` als ${role} beizutreten.`],
+        ? [{ b: inviter }, `${email ? ` (${email})` : ""} ermöglicht dir, `, { b: org }, ` als ${role} beizutreten.`]
+        : ["Du hast die Möglichkeit, ", { b: org }, ` als ${role} beizutreten.`],
     starts: (channels, agents) =>
       sentences(
         channels && ["Du bist direkt in ", ...channels, " dabei."],
@@ -49,50 +49,53 @@ export const words: EmailWords = {
     arrive:
       "Beim Beitritt erstellst du deinen eigenen Agenten: Deine KI findet die Aufgabe, die dich am meisten Zeit kostet, und schlägt einen Agenten dafür vor.",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Nachricht: " }, `„${note}“`],
-    button: "Einladung annehmen",
-    small: "Die Einladung gilt 7 Tage lang. Nimm sie mit dieser E-Mail-Adresse an.",
+    button: "Workspace beitreten",
+    small: "Der Link gilt 7 Tage lang. Verwende diese E-Mail-Adresse.",
     why: (org) =>
-      `Du erhältst diese E-Mail, weil jemand bei ${org} diese Adresse eingeladen hat. Wenn du die Person nicht kennst, ignoriere sie einfach. Es passiert nichts, solange du nicht annimmst.`,
+      `Du erhältst diese E-Mail, weil jemand bei ${org} den Zugang mit dieser Adresse geteilt hat. Wenn du die Person nicht kennst, ignoriere sie einfach. Es passiert nichts, solange du nicht annimmst.`,
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} lädt dich in einen persönlichen Workspace auf Orbit ein.`]
-          : "Du bist zu einem persönlichen Workspace auf Orbit eingeladen.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} teilt einen persönlichen Workspace auf Orbit mit dir.`]
+          : "Du kannst einem persönlichen Workspace auf Orbit beitreten.",
       why: () =>
-        "Du erhältst diese E-Mail, weil jemand diese Adresse in einen persönlichen Workspace eingeladen hat. Wenn du die Person nicht kennst, ignoriere sie einfach. Es passiert nichts, solange du nicht annimmst.",
+        "Du erhältst diese E-Mail, weil jemand einen persönlichen Workspace mit dieser Adresse geteilt hat. Wenn du die Person nicht kennst, ignoriere sie einfach. Es passiert nichts, solange du nicht annimmst.",
     },
   },
   inviteRequest: {
-    subject: "Jemand bittet um eine neue Einladung",
-    preheader: "Die Einladung ist abgelaufen. Unter Mitglieder kannst du eine neue senden.",
-    headline: "Jemand bittet um eine neue Einladung",
+    subject: "Jemand bittet um einen neuen Zugangslink",
+    preheader: "Der Link ist abgelaufen. Unter Mitglieder kannst du einen neuen senden.",
+    headline: "Jemand bittet um einen neuen Zugangslink",
     body: (email, org) =>
       email
-        ? [{ b: email }, " hat eine abgelaufene Einladung zu ", { b: org }, " geöffnet und bittet um eine neue."]
-        : ["Jemand mit einem abgelaufenen Einladungslink zu ", { b: org }, " bittet um einen neuen."],
-    next: "Wenn du die Person erwartest, sende unter Mitglieder eine neue Einladung. Wenn nicht, musst du nichts tun.",
+        ? [{ b: email }, " hat einen abgelaufenen Zugangslink zu ", { b: org }, " geöffnet und bittet um einen neuen."]
+        : ["Jemand mit einem abgelaufenen Zugangslink zu ", { b: org }, " bittet um einen neuen."],
+    next: "Wenn du die Person erwartest, sende unter Mitglieder einen neuen Zugangslink. Wenn nicht, musst du nichts tun.",
     button: "Mitglieder öffnen",
     why: (org) =>
-      `Du erhältst diese E-Mail, weil du diese Einladung erstellt hast oder die Mitglieder von ${org} verwaltest.`,
+      `Du erhältst diese E-Mail, weil du diesen Zugangslink erstellt hast oder die Mitglieder von ${org} verwaltest.`,
     personal: {
       body: (email) =>
         email
-          ? [{ b: email }, " hat eine abgelaufene Einladung zu deinem Workspace geöffnet und bittet um eine neue."]
-          : "Jemand mit einem abgelaufenen Einladungslink zu deinem Workspace bittet um einen neuen.",
+          ? [
+              { b: email },
+              " hat einen abgelaufenen Zugangslink zu deinem Workspace geöffnet und bittet um einen neuen.",
+            ]
+          : "Jemand mit einem abgelaufenen Zugangslink zu deinem Workspace bittet um einen neuen.",
       why: () =>
-        "Du erhältst diese E-Mail, weil du diese Einladung erstellt hast oder dich darum kümmerst, wer in deinem Workspace ist.",
+        "Du erhältst diese E-Mail, weil du diesen Zugangslink erstellt hast oder dich darum kümmerst, wer in deinem Workspace ist.",
     },
   },
   calendar: {
-    subject: "Du bist zu einem Termin eingeladen",
+    subject: "Neuer Termin",
     preheader: (when) => `${when}. Sieh ihn dir im Kalender an.`,
-    headline: "Du bist zu einem Termin eingeladen",
-    facts: { event: "Termin", when: "Wann", org: "Workspace", by: "Eingeladen von" },
+    headline: "Neuer Termin",
+    facts: { event: "Termin", when: "Wann", org: "Workspace", by: "Geteilt von" },
     someone: "Jemand",
     button: "Termin ansehen",
-    why: (org) => `Du erhältst diese E-Mail, weil dich jemand bei ${org} zu einem Termin eingeladen hat.`,
+    why: (org) => `Du erhältst diese E-Mail, weil jemand bei ${org} einen Termin mit dir geteilt hat.`,
     personal: {
-      why: () => "Du erhältst diese E-Mail, weil dich jemand in deinem Workspace zu einem Termin eingeladen hat.",
+      why: () => "Du erhältst diese E-Mail, weil jemand in deinem Workspace einen Termin mit dir geteilt hat.",
     },
   },
   waitlist: {
@@ -110,8 +113,8 @@ export const words: EmailWords = {
     why: "Du erhältst diese E-Mail, weil diese Adresse auf der Warteliste von Orbit eingetragen wurde.",
   },
   earlyAccess: {
-    invitedBy: (name) => [{ b: name }, " hat dich zu Orbit eingeladen und dir eine der eigenen Einladungen gegeben."],
-    subject: "Deine Einladung zu Orbit ist da",
+    invitedBy: (name) => [{ b: name }, " hat Orbit mit dir geteilt."],
+    subject: "Erstelle dein Orbit-Konto",
     preheader: (days) => `Erstelle dein Konto innerhalb von ${days} Tagen mit dieser E-Mail-Adresse.`,
     headline: "Dein Zugang ist bereit",
     body: (email) => [{ b: email }, " kann jetzt ein Konto und einen Workspace auf Orbit erstellen."],
@@ -119,7 +122,7 @@ export const words: EmailWords = {
     button: "Mein Konto erstellen",
     small: (days) =>
       `Der Link gilt ${days} Tage lang und nur für diese Adresse. Registriere dich mit einem Passwort oder mit Google, GitHub oder Apple unter derselben Adresse.`,
-    why: "Du erhältst diese E-Mail, weil diese Adresse auf der Warteliste von Orbit steht oder zu Orbit eingeladen wurde. Es passiert nichts, solange du dich nicht registrierst.",
+    why: "Du erhältst diese E-Mail, weil für diese Adresse Zugang zu Orbit angefragt wurde. Es passiert nichts, solange du dich nicht registrierst.",
   },
   earlyAccessAllowed: {
     subject: "Du kannst jetzt deinen eigenen Workspace erstellen",
@@ -236,7 +239,7 @@ export const words: EmailWords = {
     subject: "Jemand möchte deinem Workspace beitreten",
     preheader: "Gib die Anfrage unter Mitglieder frei oder lehne sie ab. Bis du antwortest, passiert nichts.",
     headline: "Eine Beitrittsanfrage wartet",
-    body: (org) => ["Die Person hat den Einladungslink von ", { b: org }, " geöffnet und möchte beitreten."],
+    body: (org) => ["Die Person hat den Zugangslink von ", { b: org }, " geöffnet und möchte beitreten."],
     outside: (by) => [
       "Diese Person arbeitet für ",
       { b: by },
@@ -249,7 +252,7 @@ export const words: EmailWords = {
     why: (org) =>
       `Du erhältst diese E-Mail, weil du Inhaber oder Admin von ${org} bist. Sie kommt höchstens einmal pro Stunde.`,
     personal: {
-      body: () => "Die Person hat den Einladungslink deines Workspace geöffnet und möchte beitreten.",
+      body: () => "Die Person hat den Zugangslink deines Workspace geöffnet und möchte beitreten.",
       why: () =>
         "Du erhältst diese E-Mail, weil du dich darum kümmerst, wer deinem Workspace beitritt. Sie kommt höchstens einmal pro Stunde.",
     },
@@ -269,11 +272,11 @@ export const words: EmailWords = {
     },
     invited: {
       subject: "Deine Beitrittsanfrage wurde freigegeben",
-      preheader: "Nur noch ein Schritt: Nimm die Einladung innerhalb von 7 Tagen an.",
+      preheader: "Nur noch ein Schritt: Tritt innerhalb von 7 Tagen bei.",
       headline: "Freigegeben: nur noch ein Schritt",
       body: (who, org) => [`${who} hat deine Anfrage freigegeben, `, { b: org }, " beizutreten."],
-      next: "Nimm die Einladung innerhalb von 7 Tagen mit dieser E-Mail-Adresse an.",
-      button: "Einladung annehmen",
+      next: "Tritt innerhalb von 7 Tagen mit dieser E-Mail-Adresse bei.",
+      button: "Workspace beitreten",
     },
     denied: {
       subject: "Deine Beitrittsanfrage wurde nicht freigegeben",
@@ -281,7 +284,7 @@ export const words: EmailWords = {
       headline: "Deine Anfrage wurde nicht freigegeben",
       body: (org) => ["Jemand bei ", { b: org }, " hat sich deine Anfrage angesehen und sie nicht freigegeben."],
       reason: (reason) => [{ b: "Begründung: " }, `„${reason}“`],
-      small: "Wenn du denkst, dass das ein Fehler ist, bitte jemanden dort, dich per E-Mail einzuladen.",
+      small: "Wenn du denkst, dass das ein Fehler ist, bitte jemanden dort, dir einen Link per E-Mail zu senden.",
     },
     why: (org) => `Du erhältst diese E-Mail, weil mit dieser Adresse der Beitritt zu ${org} auf Orbit angefragt wurde.`,
     personal: {
@@ -290,7 +293,7 @@ export const words: EmailWords = {
       denied: {
         preheader: "Die Person hat sie sich angesehen und nicht freigegeben.",
         body: () => "Die Person, die du gefragt hast, hat sich deine Anfrage angesehen und sie nicht freigegeben.",
-        small: "Wenn du denkst, dass das ein Fehler ist, bitte sie, dich per E-Mail einzuladen.",
+        small: "Wenn du denkst, dass das ein Fehler ist, bitte sie, dir einen Link per E-Mail zu senden.",
       },
       why: () =>
         "Du erhältst diese E-Mail, weil mit dieser Adresse der Beitritt zu einem persönlichen Workspace auf Orbit angefragt wurde.",

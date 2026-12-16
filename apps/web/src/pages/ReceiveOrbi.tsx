@@ -247,18 +247,11 @@ function Preview({ token }: { token: string }) {
                 </a>
               ) : (
                 config && (
-                  <>
-                    <small>
-                      {pt
-                        ? "Este link não concede acesso. Peça um convite de equipe para entrar no workspace de um colega. Para abrir seu próprio workspace, solicite acesso antecipado."
-                        : "This link does not grant access. Ask a teammate to invite you to their workspace. To start your own workspace, request early access."}
-                    </small>
-                    {config.supportEmail && (
-                      <a href={`mailto:${config.supportEmail}?subject=Orbit%20access`} rel="noreferrer">
-                        {pt ? "Pedir acesso" : "Request access"}
-                      </a>
-                    )}
-                  </>
+                  <small>
+                    {pt
+                      ? "Este link não concede acesso. Peça acesso ao workspace a um colega."
+                      : "This link does not grant access. Ask a teammate for workspace access."}
+                  </small>
                 )
               )}
               <small>{msg.refresh}</small>

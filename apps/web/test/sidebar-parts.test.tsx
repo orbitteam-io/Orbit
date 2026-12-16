@@ -170,10 +170,10 @@ describe("the parts' headers", () => {
     expect(shown(nav().querySelector('a.sidebar__item[title="#general"]') as Element)).toBe(false);
   });
 
-  test("Convidar pessoas and Novo agente close Mensagens diretas for who may; a member who may neither has neither", async () => {
+  test("Adicionar pessoas and Novo agente close Mensagens diretas for who may; a member who may neither has neither", async () => {
     await go();
     const dms = head("Mensagens diretas").closest(".sidebar__section") as HTMLElement;
-    expect(within(dms).getByRole("button", { name: "Convidar pessoas" })).toBeTruthy();
+    expect(within(dms).getByRole("button", { name: "Adicionar pessoas" })).toBeTruthy();
     await click(within(dms).getByRole("button", { name: "Novo agente" }));
     expect(screen().getByRole("dialog", { name: "Novo agente" })).toBeTruthy();
     cleanup();
@@ -221,7 +221,7 @@ describe("the sidebar's own menu, on its empty space", () => {
       "Personalizar a barra lateral",
       "Novo canal",
       "Criar agente",
-      "Convidar pessoas",
+      "Adicionar pessoas",
       "Equipe",
     ]);
     await click(within(appMenu()).getByRole("menuitem", { name: "Personalizar a barra lateral" }));

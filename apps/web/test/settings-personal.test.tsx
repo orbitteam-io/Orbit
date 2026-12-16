@@ -216,46 +216,46 @@ describe("a team's General", () => {
 });
 
 describe("inviting in a personal workspace", () => {
-  const question = () => screen().getByRole("dialog", { name: "Quem você vai convidar?" });
+  const question = () => screen().getByRole("dialog", { name: "Quem você vai adicionar?" });
 
   test("asks who first; family keeps it personal and opens the invite dialog in its words", async () => {
     const state = await go(personal(), "settings/members");
-    await click(screen().getAllByRole("button", { name: "Convidar pessoas" })[0] as HTMLElement);
-    expect(screen().queryByRole("dialog", { name: "Convidar alguém para o seu workspace" })).toBeNull();
+    await click(screen().getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
+    expect(screen().queryByRole("dialog", { name: "Adicionar alguém para o seu workspace" })).toBeNull();
     const family = within(question()).getByRole("radio", { name: /^Família ou amigos/ });
     expect(family.getAttribute("aria-checked")).toBe("true");
     await click(within(question()).getByRole("button", { name: "Continuar" }));
-    expect(screen().getByRole("dialog", { name: "Convidar alguém para o seu workspace" })).toBeTruthy();
-    expect(screen().queryByRole("dialog", { name: "Quem você vai convidar?" })).toBeNull();
+    expect(screen().getByRole("dialog", { name: "Adicionar alguém para o seu workspace" })).toBeTruthy();
+    expect(screen().queryByRole("dialog", { name: "Quem você vai adicionar?" })).toBeNull();
     expect(settingsCalls(state)).toEqual([]);
   });
 
   test("work switches it to a team's first, then the invite dialog opens", async () => {
     const state = await go(personal(), "settings/members");
-    await click(screen().getAllByRole("button", { name: "Convidar pessoas" })[0] as HTMLElement);
+    await click(screen().getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
     await click(within(question()).getByRole("radio", { name: /^Pessoas com quem você trabalha/ }));
     await click(within(question()).getByRole("button", { name: "Continuar" }));
     const dialog = screen().getByRole("dialog", { name: "Mudar para um workspace de time" });
     await click(within(dialog).getByRole("button", { name: "Mudar para time" }));
     await settle(6);
     expect(settingsCalls(state)).toEqual([{ mode: "team" }]);
-    expect(screen().getByRole("dialog", { name: /^Convidar / })).toBeTruthy();
+    expect(screen().getByRole("dialog", { name: /^Adicionar / })).toBeTruthy();
   });
 
   test("Copy invitation link asks too, and copies only once answered", async () => {
     const state = await go(personal(), "settings/members");
-    await click(screen().getByRole("button", { name: "Copiar link de convite" }));
+    await click(screen().getByRole("button", { name: "Copiar link de acesso" }));
     expect(question()).toBeTruthy();
     expect(state.calls.some((c) => c.method === "invites.createLink")).toBe(false);
     await click(within(question()).getByRole("button", { name: "Cancelar" }));
-    expect(screen().queryByRole("dialog", { name: "Quem você vai convidar?" })).toBeNull();
+    expect(screen().queryByRole("dialog", { name: "Quem você vai adicionar?" })).toBeNull();
   });
 
   test("a family member joins with a plain choice, Pode: uses the agents, or helps run it (Admin), each said behind ⓘ", async () => {
     await go(personal(), "settings/members");
-    await click(screen().getAllByRole("button", { name: "Convidar pessoas" })[0] as HTMLElement);
+    await click(screen().getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
     await click(within(question()).getByRole("button", { name: "Continuar" }));
-    const dialog = screen().getByRole("dialog", { name: "Convidar alguém para o seu workspace" });
+    const dialog = screen().getByRole("dialog", { name: "Adicionar alguém para o seu workspace" });
     expect([...dialog.querySelectorAll(".ac-field__label")].map((l) => l.textContent)).toEqual([
       "Para",
       "Pode",
@@ -281,9 +281,9 @@ describe("inviting in a personal workspace", () => {
       everyone,
     ];
     await go(state, "settings/members");
-    await click(screen().getAllByRole("button", { name: "Convidar pessoas" })[0] as HTMLElement);
+    await click(screen().getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
     await click(within(question()).getByRole("button", { name: "Continuar" }));
-    const dialog = screen().getByRole("dialog", { name: "Convidar alguém para o seu workspace" });
+    const dialog = screen().getByRole("dialog", { name: "Adicionar alguém para o seu workspace" });
     const to = within(dialog).getByLabelText("Para");
     await type(to, "nova@exemplo.com.br");
     await act(async () => fireEvent.keyDown(to, { key: "Enter" }));
@@ -297,7 +297,7 @@ describe("inviting in a personal workspace", () => {
     ).toEqual(["Usa os agentes", "Ajuda a cuidar daqui", "Crianças"]);
     await click(screen().getByRole("option", { name: /Ajuda a cuidar daqui/ }));
     await settle(2);
-    await click(within(dialog).getByRole("button", { name: "Convidar 1 pessoa" }));
+    await click(within(dialog).getByRole("button", { name: "Adicionar 1 pessoa" }));
     await settle(6);
     expect(state.calls.find((c) => c.method === "orgs.inviteMany")?.args[1]).toMatchObject({
       emails: ["nova@exemplo.com.br"],
@@ -309,8 +309,8 @@ describe("inviting in a personal workspace", () => {
 describe("inviting in a team's workspace", () => {
   test("opens the invite dialog at once, no question", async () => {
     await go(seedState(), "settings/members");
-    await click(screen().getAllByRole("button", { name: "Convidar pessoas" })[0] as HTMLElement);
-    expect(screen().queryByRole("dialog", { name: "Quem você vai convidar?" })).toBeNull();
-    expect(screen().getByRole("dialog", { name: "Convidar para a Acme" })).toBeTruthy();
+    await click(screen().getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
+    expect(screen().queryByRole("dialog", { name: "Quem você vai adicionar?" })).toBeNull();
+    expect(screen().getByRole("dialog", { name: "Adicionar pessoas à Acme" })).toBeTruthy();
   });
 });

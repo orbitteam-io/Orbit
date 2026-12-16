@@ -41,14 +41,10 @@ export function createFakeAuth(
       calls.push({ method: "sendVerificationEmail", args: [email] });
       return options.verification ?? { ok: true };
     },
-    signInSocial: async (provider, callbackURL, earlyAccess, errorCallbackURL) => {
+    signInSocial: async (provider, callbackURL, errorCallbackURL) => {
       calls.push({
         method: "signInSocial",
-        args: errorCallbackURL
-          ? [provider, callbackURL, earlyAccess, errorCallbackURL]
-          : earlyAccess
-            ? [provider, callbackURL, earlyAccess]
-            : [provider, callbackURL],
+        args: errorCallbackURL ? [provider, callbackURL, errorCallbackURL] : [provider, callbackURL],
       });
       return { ok: true };
     },

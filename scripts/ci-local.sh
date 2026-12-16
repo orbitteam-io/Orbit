@@ -49,7 +49,9 @@ step "test backend 3/3" "bun test apps/server"
 geometry=$(mktemp -d "${TMPDIR:-/tmp}/orbit-geometry.XXXXXX")
 # Each web test file in a process of its own, with CI's workers (three for every four cores). In one process,
 # files that leave timers, mocks or DOM state behind fail the files after them.
-workers=$(( $(getconf _NPROCESSORS_ONLN) * 3 / 4 ))
+# Memory-constrained hosts can cap concurrent browsers without skipping any suite.
+workers=${ORBIT_CI_WEB_WORKERS:-$(( $(getconf _NPROCESSORS_ONLN) * 3 / 4 ))}
+[[ "$workers" =~ ^[0-9]+$ ]] || { echo "ORBIT_CI_WEB_WORKERS must be numeric" >&2; exit 2; }
 [ "$workers" -ge 1 ] || workers=1
 step "test web and design system" "GEOMETRY_OUT=$geometry bun test --parallel=$workers --preload ./scripts/geometry/capture.ts apps/web packages/ui"
 step "geometry" "bun run check:geometry $geometry --text-size xs,xl"

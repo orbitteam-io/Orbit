@@ -285,7 +285,9 @@ if (asAccount) {
 const arrived =
   asAccount && inDesktopApp() ? api.account.switchDeviceAccount(asAccount).catch(() => {}) : Promise.resolve();
 const restored = arrived
-  .then(() => (accountMoved || asAccount ? snapshotStore.remove().then(() => false) : snapshot.restore()))
+  .then(() =>
+    accountMoved || asAccount || confirmation ? snapshotStore.remove().then(() => false) : snapshot.restore(),
+  )
   .catch(() => false)
   .then((found) => {
     // The saved `me` let the app open without asking: ask now (no session: sign-in, and the snapshot goes).

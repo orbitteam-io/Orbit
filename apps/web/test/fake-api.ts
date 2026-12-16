@@ -37,7 +37,6 @@ import type {
   ConsultationConversation,
   Credential,
   DeviceAccount,
-  EarlyInvites,
   Edition,
   EmailChange,
   EndpointCheck,
@@ -421,10 +420,6 @@ export interface FakeState {
   billingLinkError?: ApiError;
   /** What `account.referralsLink` throws (default: a link on refer.example.com). */
   referralsLinkError?: ApiError;
-  /** `account.invites` (ADR 0078 addendum of 2026-12-01); unset: five left, none sent. */
-  earlyInvites?: EarlyInvites;
-  /** What `account.sendInvite` throws; unset: `sent`, one fewer left. */
-  sendInviteError?: ApiError;
   /** A new workspace's standing (`orgs.create`): Orbit Cloud starts it waiting for its first plan. */
   newWorkspaceStanding?: OrgStanding;
   /** `orgs.limits` (ADR 0079); unset = no limits, the members counted from `members`. */
@@ -1844,27 +1839,6 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         log("account.referralsLink", returnTo);
         if (state.referralsLinkError) throw state.referralsLinkError;
         return { url: "https://refer.example.com/link?t=v1", expiresAt: NOW.toISOString() };
-      },
-      invites: async () => state.earlyInvites ?? { closed: null, quota: 5, left: 5, days: 14, invites: [] },
-      sendInvite: async (email) => {
-        log("account.sendInvite", email);
-        if (state.sendInviteError) throw state.sendInviteError;
-        const now = state.earlyInvites ?? { closed: null, quota: 5, left: 5, days: 14, invites: [] };
-        state.earlyInvites = {
-          ...now,
-          left: now.left - 1,
-          invites: [
-            {
-              id: `inv-${now.invites.length + 1}`,
-              email,
-              state: "sent",
-              sentAt: NOW.toISOString(),
-              expiresAt: NOW.toISOString(),
-            },
-            ...now.invites,
-          ],
-        };
-        return { outcome: "sent", left: now.left - 1 };
       },
       signInOptions: async (input, humanCheck) => {
         if (humanCheck !== undefined) state.calls.push({ method: "account.signInOptions", args: [input, humanCheck] });

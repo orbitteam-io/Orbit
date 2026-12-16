@@ -172,6 +172,7 @@ test("sharing a channel call is opt-in and returning to the host does not open a
   await settle(3);
   const opt = room().getByLabelText("Permitir que membros do canal entrem") as HTMLInputElement;
   expect(opt.checked).toBe(false);
+  expect(room().getByText(/A câmera e a tela/)).toBeTruthy();
   await click(opt);
   let streams = 0,
     stops = 0;

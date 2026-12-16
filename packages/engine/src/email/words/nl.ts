@@ -32,18 +32,13 @@ export const words: EmailWords = {
     why: "Je krijgt deze e-mail omdat iemand heeft gevraagd het wachtwoord van dit adres op Orbit opnieuw in te stellen.",
   },
   invitation: {
-    subject: "Je bent uitgenodigd voor een werkruimte op Orbit",
+    subject: "Toegang tot een werkruimte op Orbit",
     preheader: "Accepteer binnen 7 dagen, met dit e-mailadres.",
-    headline: "Je bent uitgenodigd voor een werkruimte",
+    headline: "Toegang tot een werkruimte",
     body: (inviter, email, org, role) =>
       inviter
-        ? [
-            { b: inviter },
-            `${email ? ` (${email})` : ""} nodigt je uit om lid te worden van `,
-            { b: org },
-            ` als ${role}.`,
-          ]
-        : ["Je bent uitgenodigd om lid te worden van ", { b: org }, ` als ${role}.`],
+        ? [{ b: inviter }, `${email ? ` (${email})` : ""} deelt de toegang tot `, { b: org }, ` als ${role}.`]
+        : ["Je kunt lid worden van ", { b: org }, ` als ${role}.`],
     starts: (channels, agents) =>
       sentences(channels && ["Je zit meteen in ", ...channels, "."], agents && ["Je werkt samen met ", ...agents, "."]),
     more: (n) => `nog ${n}`,
@@ -51,48 +46,49 @@ export const words: EmailWords = {
     arrive:
       "Als je lid wordt, maak je je eigen agent: je AI zoekt de taak die je de meeste tijd kost en stelt een agent voor die dat werk overneemt.",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Hun bericht: " }, `‘${note}’`],
-    button: "Uitnodiging accepteren",
-    small: "De uitnodiging werkt 7 dagen. Accepteer haar met dit e-mailadres.",
+    button: "Lid worden",
+    small: "De link werkt 7 dagen. Gebruik hem met dit e-mailadres.",
     why: (org) =>
-      `Je krijgt deze e-mail omdat iemand bij ${org} dit adres heeft uitgenodigd. Ken je diegene niet? Negeer de e-mail dan. Er gebeurt niets tot je accepteert.`,
+      `Je krijgt deze e-mail omdat iemand bij ${org} de toegang met dit adres heeft gedeeld. Ken je diegene niet? Negeer de e-mail dan. Er gebeurt niets tot je accepteert.`,
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} nodigt je uit voor een persoonlijke werkruimte op Orbit.`]
-          : "Je bent uitgenodigd voor een persoonlijke werkruimte op Orbit.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} deelt een persoonlijke werkruimte op Orbit met je.`]
+          : "Je kunt lid worden van een persoonlijke werkruimte op Orbit.",
       why: () =>
-        "Je krijgt deze e-mail omdat iemand dit adres heeft uitgenodigd voor een persoonlijke werkruimte. Ken je diegene niet? Negeer de e-mail dan. Er gebeurt niets tot je accepteert.",
+        "Je krijgt deze e-mail omdat iemand een persoonlijke werkruimte met dit adres heeft gedeeld. Ken je diegene niet? Negeer de e-mail dan. Er gebeurt niets tot je accepteert.",
     },
   },
   inviteRequest: {
-    subject: "Iemand vraagt om een nieuwe uitnodiging",
-    preheader: "De uitnodiging is verlopen. Je kunt een nieuwe sturen vanuit Leden.",
-    headline: "Iemand vraagt om een nieuwe uitnodiging",
+    subject: "Iemand vraagt om een nieuwe toegangslink",
+    preheader: "De toegangslink is verlopen. Je kunt een nieuwe sturen vanuit Leden.",
+    headline: "Iemand vraagt om een nieuwe toegangslink",
     body: (email, org) =>
       email
-        ? [{ b: email }, " opende een verlopen uitnodiging voor ", { b: org }, " en vraagt om een nieuwe."]
-        : ["Iemand met een verlopen uitnodigingslink voor ", { b: org }, " vraagt om een nieuwe."],
-    next: "Verwacht je deze persoon? Stuur dan een nieuwe uitnodiging vanuit Leden. Zo niet, dan hoef je niets te doen.",
+        ? [{ b: email }, " opende een verlopen toegangslink voor ", { b: org }, " en vraagt om een nieuwe."]
+        : ["Iemand met een verlopen toegangslink voor ", { b: org }, " vraagt om een nieuwe."],
+    next: "Verwacht je deze persoon? Stuur dan een nieuwe toegangslink vanuit Leden. Zo niet, dan hoef je niets te doen.",
     button: "Leden openen",
-    why: (org) => `Je krijgt deze e-mail omdat je deze uitnodiging hebt gemaakt of de leden van ${org} beheert.`,
+    why: (org) => `Je krijgt deze e-mail omdat je deze toegangslink hebt gemaakt of de leden van ${org} beheert.`,
     personal: {
       body: (email) =>
         email
-          ? [{ b: email }, " opende een verlopen uitnodiging voor je werkruimte en vraagt om een nieuwe."]
-          : "Iemand met een verlopen uitnodigingslink voor je werkruimte vraagt om een nieuwe.",
-      why: () => "Je krijgt deze e-mail omdat je deze uitnodiging hebt gemaakt of bepaalt wie er in je werkruimte zit.",
+          ? [{ b: email }, " opende een verlopen toegangslink voor je werkruimte en vraagt om een nieuwe."]
+          : "Iemand met een verlopen toegangslink voor je werkruimte vraagt om een nieuwe.",
+      why: () =>
+        "Je krijgt deze e-mail omdat je deze toegangslink hebt gemaakt of bepaalt wie er in je werkruimte zit.",
     },
   },
   calendar: {
-    subject: "Je bent uitgenodigd voor een afspraak",
+    subject: "Nieuwe afspraak",
     preheader: (when) => `${when}. Bekijk het in de agenda.`,
-    headline: "Je bent uitgenodigd voor een afspraak",
-    facts: { event: "Afspraak", when: "Wanneer", org: "Werkruimte", by: "Uitgenodigd door" },
+    headline: "Nieuwe afspraak",
+    facts: { event: "Afspraak", when: "Wanneer", org: "Werkruimte", by: "Gedeeld door" },
     someone: "Iemand",
     button: "Afspraak bekijken",
-    why: (org) => `Je krijgt deze e-mail omdat iemand bij ${org} je heeft uitgenodigd voor een afspraak.`,
+    why: (org) => `Je krijgt deze e-mail omdat iemand bij ${org} een afspraak met je heeft gedeeld.`,
     personal: {
-      why: () => "Je krijgt deze e-mail omdat iemand in je werkruimte je heeft uitgenodigd voor een afspraak.",
+      why: () => "Je krijgt deze e-mail omdat iemand in je werkruimte een afspraak met je heeft gedeeld.",
     },
   },
   waitlist: {
@@ -110,11 +106,8 @@ export const words: EmailWords = {
     why: "Je krijgt deze e-mail omdat dit adres is opgegeven voor de wachtlijst van Orbit.",
   },
   earlyAccess: {
-    invitedBy: (name) => [
-      { b: name },
-      " heeft je uitgenodigd voor Orbit en je een van de eigen uitnodigingen gegeven.",
-    ],
-    subject: "Je uitnodiging voor Orbit is er",
+    invitedBy: (name) => [{ b: name }, " heeft Orbit met je gedeeld."],
+    subject: "Maak je Orbit-account aan",
     preheader: (days) => `Maak binnen ${days} dagen je account aan, met dit e-mailadres.`,
     headline: "Je toegang staat klaar",
     body: (email) => [{ b: email }, " kan nu een account en een werkruimte aanmaken op Orbit."],
@@ -122,7 +115,7 @@ export const words: EmailWords = {
     button: "Mijn account aanmaken",
     small: (days) =>
       `De link werkt ${days} dagen, alleen voor dit adres. Meld je aan met een wachtwoord, of met Google, GitHub of Apple op ditzelfde adres.`,
-    why: "Je krijgt deze e-mail omdat dit adres op de wachtlijst van Orbit staat of is uitgenodigd voor Orbit. Er gebeurt niets tot je je aanmeldt.",
+    why: "Je krijgt deze e-mail omdat er voor dit adres toegang tot Orbit is aangevraagd. Er gebeurt niets tot je je aanmeldt.",
   },
   earlyAccessAllowed: {
     subject: "Je kunt nu je eigen werkruimte aanmaken",
@@ -237,7 +230,7 @@ export const words: EmailWords = {
     subject: "Iemand wil lid worden van je werkruimte",
     preheader: "Keur het goed of weiger het in Leden. Er gebeurt niets tot je antwoordt.",
     headline: "Er wacht een verzoek om lid te worden",
-    body: (org) => ["Diegene opende de uitnodigingslink van ", { b: org }, " en vraagt om lid te worden."],
+    body: (org) => ["Diegene opende de toegangslink van ", { b: org }, " en vraagt om lid te worden."],
     outside: (by) => [
       "Diegene werkt voor ",
       { b: by },
@@ -250,7 +243,7 @@ export const words: EmailWords = {
     why: (org) =>
       `Je krijgt deze e-mail omdat je eigenaar of beheerder bent van ${org}. We sturen hem hooguit één keer per uur.`,
     personal: {
-      body: () => "Diegene opende de uitnodigingslink van je werkruimte en vraagt om lid te worden.",
+      body: () => "Diegene opende de toegangslink van je werkruimte en vraagt om lid te worden.",
       why: () =>
         "Je krijgt deze e-mail omdat jij bepaalt wie er lid wordt van je werkruimte. We sturen hem hooguit één keer per uur.",
     },
@@ -270,11 +263,11 @@ export const words: EmailWords = {
     },
     invited: {
       subject: "Je verzoek om lid te worden is goedgekeurd",
-      preheader: "Nog één stap: accepteer de uitnodiging binnen 7 dagen.",
+      preheader: "Nog één stap: word lid binnen 7 dagen.",
       headline: "Goedgekeurd: nog één stap",
       body: (who, org) => [`${who} heeft je verzoek om lid te worden van `, { b: org }, " goedgekeurd."],
-      next: "Accepteer de uitnodiging binnen 7 dagen met dit e-mailadres.",
-      button: "Uitnodiging accepteren",
+      next: "Word lid binnen 7 dagen met dit e-mailadres.",
+      button: "Lid worden",
     },
     denied: {
       subject: "Je verzoek om lid te worden is niet goedgekeurd",
@@ -282,7 +275,7 @@ export const words: EmailWords = {
       headline: "Je verzoek is niet goedgekeurd",
       body: (org) => ["Iemand bij ", { b: org }, " heeft je verzoek bekeken en niet goedgekeurd."],
       reason: (reason) => [{ b: "Hun bericht: " }, `‘${reason}’`],
-      small: "Denk je dat het een vergissing is? Vraag iemand daar om je per e-mail uit te nodigen.",
+      small: "Denk je dat het een vergissing is? Vraag iemand daar om je per e-mail een link te sturen.",
     },
     why: (org) => `Je krijgt deze e-mail omdat dit adres heeft gevraagd om lid te worden van ${org} op Orbit.`,
     personal: {
@@ -291,7 +284,7 @@ export const words: EmailWords = {
       denied: {
         preheader: "Diegene heeft het bekeken en niet goedgekeurd.",
         body: () => "De persoon aan wie je het vroeg, heeft je verzoek bekeken en niet goedgekeurd.",
-        small: "Denk je dat het een vergissing is? Vraag diegene om je per e-mail uit te nodigen.",
+        small: "Denk je dat het een vergissing is? Vraag diegene om je per e-mail een link te sturen.",
       },
       why: () =>
         "Je krijgt deze e-mail omdat dit adres heeft gevraagd om lid te worden van een persoonlijke werkruimte op Orbit.",

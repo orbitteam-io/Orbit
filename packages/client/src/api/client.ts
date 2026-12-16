@@ -162,7 +162,6 @@ import type {
   DmRead,
   DmTarget,
   DriveFolder,
-  EarlyInvites,
   EmailChange,
   EndpointCheck,
   EndpointModel,
@@ -551,19 +550,8 @@ export interface ApiClient {
      * opened from, where the service sends me back.
      */
     referralsLink(returnTo?: string): Promise<{ url: string; expiresAt: string }>;
-    /** My early-access invitations: how many are left and the ones I sent (ADR 0078 addendum of 2026-12-01). */
-    invites(): Promise<EarlyInvites>;
-    /**
-     * Sends one to `email`: `sent` uses one, `already_invited` none. Errors: `invites.off`, `invites.not_eligible`
-     * (403), `invites.open`, `invites.none_left` (409), `invites.invalid_email`, `invites.own_email` (400), 429.
-     */
-    sendInvite(email: string): Promise<{ outcome: "sent" | "already_invited"; left: number }>;
-    /**
-     * Whether the e-mail has an account and how it signs in (rate limited: `rate_limited` 429). `access`: the
-     * early-access link's token, when the page has one. `humanCheck`: the bot check's token, when the server has one
-     * (`human_check` 403 without it).
-     */
-    signInOptions(input: { email: string; access?: string }, humanCheck?: string): Promise<SignInOptions>;
+    /** Rate-limited email lookup, guarded by the configured bot check. */
+    signInOptions(input: { email: string }, humanCheck?: string): Promise<SignInOptions>;
     /** `null` when signed out. */
     me(): Promise<Me | null>;
     /** Unread and waiting in each workspace, in one call (`GET /me/unread`, ADR 0154); null signed out. */

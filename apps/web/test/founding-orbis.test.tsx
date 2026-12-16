@@ -39,7 +39,7 @@ test("the installation's owner marks Founding Orbis by address and filters the l
   await renderApp(`/org/${ORG_ID}/settings`, { api: createFakeApi(state) });
   await settle(6);
   const card = screen().getByRole("region", { name: "Founding Orbis" });
-  expect(card.textContent).toContain("Primeiros na fila dos convites.");
+  expect(card.textContent).toContain("Primeiros na fila dos links de acesso.");
   await click(within(card).getByRole("button", { name: "Gerenciar" }));
   await settle(3);
   const dialog = screen().getByRole("dialog", { name: "Founding Orbis" });

@@ -49,6 +49,8 @@ export const organizations = pgTable("organizations", {
    */
   standing: text().$type<"active" | "hold" | "suspended">().notNull().default("active"),
   standingReason: text(),
+  /** A review can replace the displayed hold, but only billing clears the first payment requirement. */
+  firstPaymentPending: boolean().notNull().default(false),
   /** The operator's own note: never shown to the workspace. */
   standingNote: text(),
   standingNotice: text().$type<"shown" | "silent">().notNull().default("shown"),

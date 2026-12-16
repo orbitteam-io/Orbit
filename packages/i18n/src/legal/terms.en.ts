@@ -18,7 +18,7 @@ export const termsEn: LegalDocument = {
       heading: "2. The Service",
       blocks: [
         "The Service is a workspace where people and AI agents work together. It includes channels, threads and direct messages, and agents with their own roles, instructions, memory and budgets. It also includes tasks, wiki, Drive, calendar and routines, approvals, connectors to other services, and the option to connect computers on which agents can work.",
-        "The Service is new and still evolving: features may change, be limited or be removed. We may open new accounts only by invitation for a time, or to anyone who signs up. We will tell you in advance before removing something you rely on, where practicable.",
+        "The Service is new and still evolving: features may change, be limited or be removed. We may temporarily limit registration or open it to everyone. We will tell you in advance before removing something you rely on, where practicable.",
       ],
     },
     {

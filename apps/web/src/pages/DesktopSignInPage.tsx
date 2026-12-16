@@ -16,7 +16,6 @@ import { APP_FRONT_LINK, BROWSER_SIGN_IN_PATH } from "@/lib/desktop";
  * that explicit confirmation, so a link that jumps straight here signs no one in.
  * A refusal (`error`, the provider's or the server's) comes back here too: why, and
  * back to the app to try again, never the provider once more.
- * `access`: an early-access link's token the app's window had, for the sign-up this makes.
  * `back`: the app takes its link back (`APP_FRONT_LINK`): once done, the page hands the person back to it.
  */
 export function DesktopSignInPage({
@@ -24,14 +23,12 @@ export function DesktopSignInPage({
   request,
   done,
   error,
-  access,
   back = false,
 }: {
   provider?: SignInProvider;
   request?: string;
   done: boolean;
   error?: string;
-  access?: string;
   back?: boolean;
 }) {
   const { t } = useTranslation();
@@ -58,7 +55,7 @@ export function DesktopSignInPage({
       const keep: Record<string, string> = back ? { back: "1" } : {};
       const after = `${BROWSER_SIGN_IN_PATH}?${new URLSearchParams({ provider, request, done: "1", ...keep })}`;
       const refused = `${BROWSER_SIGN_IN_PATH}?${new URLSearchParams({ provider, request, ...keep })}`;
-      void auth.signInSocial(provider, after, access, refused).then((r) => {
+      void auth.signInSocial(provider, after, refused).then((r) => {
         if (!r.ok) setState("expired");
       });
       return;
@@ -70,7 +67,7 @@ export function DesktopSignInPage({
         setState("confirm");
       }
     });
-  }, [auth, provider, request, done, error, access, back]);
+  }, [auth, provider, request, done, error, back]);
   const toApp = state === "done" && back;
   useBackToApp(toApp ? APP_FRONT_LINK : null);
 

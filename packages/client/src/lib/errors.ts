@@ -22,12 +22,6 @@ export const REAUTH_PASSWORD = "reauth.password";
  */
 const KNOWN = {
   // Early-access invitations a person sends (ADR 0078 addendum of 2026-12-01).
-  "invites.off": "earlyInvites.off",
-  "invites.open": "earlyInvites.signupOpen",
-  "invites.not_eligible": "earlyInvites.notEligible",
-  "invites.none_left": "earlyInvites.errors.noneLeft",
-  "invites.invalid_email": "earlyInvites.errors.invalidEmail",
-  "invites.own_email": "earlyInvites.errors.ownEmail",
   // Only the installation's owner marks Founding Orbis (ADR 0278).
   "founding.not_owner": "settings.founding.notOwner",
   // A saved provider key this server can't open: saved under another ORBIT_SECRET.
@@ -389,7 +383,6 @@ const KNOWN = {
   "email.undo_gone": "emailUndo.goneLead",
   "email.undo_taken": "emailUndo.takenLead",
   "invitation.ask_to_join": "errors.invitation.askToJoin",
-  "org.create_invite_only": "errors.org.createInviteOnly",
   "org.create_unconfirmed": "errors.org.createUnconfirmed",
   "org.not_restorable": "errors.org.notRestorable",
   "account.not_restorable": "errors.account.notRestorable",
@@ -402,8 +395,6 @@ const KNOWN = {
   "issue.audience_empty": "errors.issue.audienceEmpty",
   [REAUTH_PASSWORD]: "errors.reauth.password",
   [REAUTH_SIGN_IN]: "errors.reauth.signIn",
-  EARLY_ACCESS_OTHER_EMAIL: "auth.earlyAccess.otherEmail",
-  EARLY_ACCESS_EMAIL_UNVERIFIED: "auth.earlyAccess.unverified",
   // A provider's sign-up on a closed server comes back to /login with this code.
   SIGNUP_CLOSED: "auth.flow.closedLead",
   // A sign-up whose name is its password (apps/server auth.ts `NAME_IS_PASSWORD`).
@@ -782,9 +773,6 @@ const KNOWN = {
 
 /** Better Auth's code when a blocked account tries to sign in (the server's `session.create.before` hook). */
 export const ACCOUNT_BLOCKED = "ACCOUNT_BLOCKED";
-
-/** Better Auth's code when an early-access link signs up another address than the one it was sent to. */
-export const EARLY_ACCESS_OTHER_EMAIL = "EARLY_ACCESS_OTHER_EMAIL";
 
 /**
  * Better Auth's refusal of a provider sign-in to an address whose password account isn't confirmed yet: it links none,

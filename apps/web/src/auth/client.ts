@@ -22,8 +22,7 @@ export type AuthResult =
 export interface AuthClient {
   signIn(input: { email: string; password: string }, humanCheck?: string): Promise<AuthResult>;
   /**
-   * Creates the account, signed in; a server that sends e-mail sends the address a link that confirms it. `access`:
-   * the early-access link's token, which opens sign-up for the address it was sent to (ADR 0078). `invitation`: the
+   * Creates the account, signed in; a server that sends e-mail sends the address a link that confirms it. `invitation`: the
    * email invitation's token and the proof on its own email's link (`mail`); with both, the address is proved, so no
    * link to confirm it goes (ADR 0090 §6).
    */
@@ -32,7 +31,6 @@ export interface AuthClient {
       name: string;
       email: string;
       password: string;
-      access?: string;
       invitation?: { token: string; mail?: string };
     },
     humanCheck?: string,
@@ -43,13 +41,11 @@ export interface AuthClient {
   sendVerificationEmail(email: string): Promise<AuthResult>;
   /**
    * Redirects the browser to the provider; comes back to `callbackURL`, or to `errorCallbackURL` (`/login` by default)
-   * with `?error=` when the provider or the server refuses. `earlyAccess`: the early-access link's token, carried
-   * through the provider's redirect.
+   * with `?error=` when the provider or the server refuses.
    */
   signInSocial(
     provider: "google" | "github" | "apple",
     callbackURL: string,
-    earlyAccess?: string,
     errorCallbackURL?: string,
   ): Promise<AuthResult>;
   /** E-mails a link to `redirectTo?token=…` (only when the server can send e-mail: `passwordReset`). */

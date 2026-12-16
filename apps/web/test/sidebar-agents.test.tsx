@@ -182,7 +182,7 @@ describe("agents in Mensagens diretas", () => {
     expect(views(state).at(-1)).toMatchObject({ dms: "recent" });
   });
 
-  test("an invitation not accepted yet shows its address with Convite enviado, for who invites", async () => {
+  test("an invitation not accepted yet shows its address with Link de acesso enviado, for who invites", async () => {
     const state = seedState();
     state.invitations = [
       {
@@ -195,7 +195,7 @@ describe("agents in Mensagens diretas", () => {
     ];
     await go(state);
     const invite = within(section("Mensagens diretas")).getByRole("link", { name: /paulo@example.com/ });
-    expect(invite.querySelector(".sidebar__kind")?.textContent).toBe("Convite enviado");
+    expect(invite.querySelector(".sidebar__kind")?.textContent).toBe("Link de acesso enviado");
     cleanup();
     await go(asMember(state));
     expect(within(section("Mensagens diretas")).queryByRole("link", { name: /paulo@example.com/ })).toBeNull();

@@ -66,7 +66,7 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Desde tu teléfono y tu equipo",
         blocks: [
-          "**Accede desde tu teléfono y tu equipo** pone Orbit en Tailscale, una red privada para tus dispositivos: tu teléfono y las personas que invites se unen a ella, y nadie más puede acceder a Orbit. Tailscale es gratis: https://tailscale.com/download. Si está desactivado, Orbit solo funciona en esta computadora.",
+          "**Accede desde tu teléfono y tu equipo** pone Orbit en Tailscale, una red privada para tus dispositivos: tu teléfono y las personas que autorices se unen a ella, y nadie más puede acceder a Orbit. Tailscale es gratis: https://tailscale.com/download. Si está desactivado, Orbit solo funciona en esta computadora.",
           "Si esta computadora ya comparte otra cosa en el puerto 443 de Tailscale, Orbit usa el 8443, y su dirección termina en `:8443`.",
         ],
       },
@@ -825,15 +825,15 @@ export const helpEs: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Tu cuenta",
         blocks: [
-          "Abre la dirección de tu servidor y regístrate: la primera cuenta es la del dueño. Después el registro se cierra y la gente entra por invitación, desde **Configuración\u00a0›\u00a0Miembros e invitaciones**.",
-          "En Tailscale, las personas que invitas también necesitan estar en tu tailnet. Invítalas primero en https://console.tailscale.com/admin/users y luego en Orbit.",
+          "Abre la dirección de tu servidor y regístrate: la primera cuenta es la del dueño. Después se cierra el registro público. Da acceso al equipo desde **Configuración\u00a0›\u00a0Miembros**.",
+          "En Tailscale, los miembros del equipo también deben estar en tu tailnet. Añádelos primero en https://console.tailscale.com/admin/users y luego en Orbit.",
         ],
       },
       {
         id: "email",
         heading: "Correo",
         blocks: [
-          "Sin correo, Orbit escribe cada correo en su registro en vez de enviarlo, así que puedes copiar de ahí un enlace de invitación. Restablecer la contraseña queda desactivado, y un correo nuevo para una cuenta cambia al instante, sin código ni enlace.",
+          "Sin correo, Orbit escribe cada correo en su registro en vez de enviarlo, así que puedes copiar de ahí un enlace de acceso. Restablecer la contraseña queda desactivado, y un correo nuevo para una cuenta cambia al instante, sin código ni enlace.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

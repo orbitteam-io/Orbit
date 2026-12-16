@@ -33,20 +33,20 @@ async function go(path: string, over: Partial<WorkspaceLimits>, billing = true) 
   return { api, state, left, billingLinks, sockets, router };
 }
 /**
- * Members' "Convidar pessoas" opens the invite dialog (ADR 0090, 0184); an address goes in, so the only thing that can
+ * Members' "Adicionar pessoas" opens the invite dialog (ADR 0090, 0184); an address goes in, so the only thing that can
  * keep Convidar waiting is a full workspace.
  */
 async function inviteDialog() {
-  const [open] = screen().getAllByRole("button", { name: "Convidar pessoas" });
+  const [open] = screen().getAllByRole("button", { name: "Adicionar pessoas" });
   await click(open as HTMLElement);
   await settle(2);
-  const dialog = () => screen().getByRole("dialog", { name: "Convidar para a Acme" });
+  const dialog = () => screen().getByRole("dialog", { name: "Adicionar pessoas à Acme" });
   const to = within(dialog()).getByLabelText("Para");
   await act(async () => fireEvent.change(to, { target: { value: "nova@acme.com.br" } }));
   await act(async () => fireEvent.keyDown(to, { key: "Enter" }));
   return dialog;
 }
-const sendButton = (dialog: HTMLElement) => within(dialog).getByRole("button", { name: "Convidar 1 pessoa" });
+const sendButton = (dialog: HTMLElement) => within(dialog).getByRole("button", { name: "Adicionar 1 pessoa" });
 /** Plano e cobrança's card: its address opens IA e uso's page, where the part around the card has the same name. */
 const billingCard = () => screen().getAllByLabelText("Plano e cobrança").at(-1) as HTMLElement;
 
@@ -258,7 +258,7 @@ describe("a workspace's limits (ADR 0079)", () => {
     await click(screen().getByRole("button", { name: "Entrar na Acme" }));
     await settle(4);
     expect(screen().getByRole("alert").textContent).toBe(
-      "Todas as vagas deste workspace estão ocupadas agora. Peça a quem convidou você para abrir uma vaga.",
+      "Todas as vagas deste workspace estão ocupadas agora. Peça a quem enviou o link para abrir uma vaga.",
     );
   });
 });

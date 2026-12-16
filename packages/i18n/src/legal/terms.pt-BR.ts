@@ -18,7 +18,7 @@ export const termsPtBR: LegalDocument = {
       heading: "2. O Serviço",
       blocks: [
         "O Serviço é um workspace onde pessoas e agentes de IA trabalham juntos. Ele inclui canais, threads e mensagens diretas, e agentes com função, instruções, memória e orçamento próprios. Inclui também tarefas, wiki, Drive, calendário e rotinas, aprovações, conectores com outros serviços e a opção de conectar computadores em que os agentes podem trabalhar.",
-        "O Serviço é novo e continua evoluindo: os recursos podem mudar, ser limitados ou removidos. Podemos abrir contas novas só por convite durante um tempo, ou para qualquer pessoa que se cadastrar. Quando possível, avisaremos antes de remover algo de que você dependa.",
+        "O Serviço é novo e continua evoluindo: os recursos podem mudar, ser limitados ou removidos. Podemos limitar o cadastro temporariamente ou abri-lo a todas as pessoas. Quando possível, avisaremos antes de remover algo de que você dependa.",
       ],
     },
     {

@@ -32,18 +32,13 @@ export const words: EmailWords = {
     why: "Vous recevez cet e-mail car quelqu’un a demandé à réinitialiser le mot de passe de cette adresse sur Orbit.",
   },
   invitation: {
-    subject: "Vous êtes invité dans un espace de travail sur Orbit",
+    subject: "Accès à un espace de travail sur Orbit",
     preheader: "Acceptez sous 7 jours, avec cette adresse e-mail.",
-    headline: "Vous êtes invité dans un espace de travail",
+    headline: "Accès à un espace de travail",
     body: (inviter, email, org, role) =>
       inviter
-        ? [
-            { b: inviter },
-            `${email ? ` (${email})` : ""} vous invite à rejoindre `,
-            { b: org },
-            ` en tant que ${role}.`,
-          ]
-        : ["Vous êtes invité à rejoindre ", { b: org }, ` en tant que ${role}.`],
+        ? [{ b: inviter }, `${email ? ` (${email})` : ""} vous donne accès à `, { b: org }, ` en tant que ${role}.`]
+        : ["Vous pouvez rejoindre ", { b: org }, ` en tant que ${role}.`],
     starts: (channels, agents) =>
       sentences(
         channels && ["Vous rejoindrez directement ", ...channels, "."],
@@ -54,52 +49,52 @@ export const words: EmailWords = {
     arrive:
       "En rejoignant l’espace, vous créez votre propre agent : votre IA trouve la tâche qui vous prend le plus de temps et propose un agent pour s’en charger.",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter} : ` : "Son message : " }, `« ${note} »`],
-    button: "Accepter l’invitation",
-    small: "L’invitation est valable 7 jours. Acceptez-la avec cette adresse e-mail.",
+    button: "Rejoindre l’espace",
+    small: "Le lien est valable 7 jours. Utilisez-le avec cette adresse e-mail.",
     why: (org) =>
-      `Vous recevez cet e-mail car quelqu’un de ${org} a invité cette adresse. Si vous ne connaissez pas cette personne, ignorez-le. Rien ne se passe tant que vous n’acceptez pas.`,
+      `Vous recevez cet e-mail car quelqu’un de ${org} a partagé l’accès avec cette adresse. Si vous ne connaissez pas cette personne, ignorez-le. Rien ne se passe tant que vous n’acceptez pas.`,
     personal: {
       body: (inviter, email) =>
         inviter
           ? [
               { b: inviter },
-              `${email ? ` (${email})` : ""} vous invite dans son espace de travail personnel sur Orbit.`,
+              `${email ? ` (${email})` : ""} partage son espace de travail personnel sur Orbit avec vous.`,
             ]
-          : "Vous êtes invité dans un espace de travail personnel sur Orbit.",
+          : "Accès à un espace de travail personnel sur Orbit.",
       why: () =>
-        "Vous recevez cet e-mail car quelqu’un a invité cette adresse dans son espace de travail personnel. Si vous ne connaissez pas cette personne, ignorez-le. Rien ne se passe tant que vous n’acceptez pas.",
+        "Vous recevez cet e-mail car quelqu’un a partagé son espace de travail personnel avec cette adresse. Si vous ne connaissez pas cette personne, ignorez-le. Rien ne se passe tant que vous n’acceptez pas.",
     },
   },
   inviteRequest: {
-    subject: "Quelqu’un demande une nouvelle invitation",
-    preheader: "Son invitation a expiré. Vous pouvez en envoyer une nouvelle depuis Membres.",
-    headline: "Quelqu’un demande une nouvelle invitation",
+    subject: "Quelqu’un demande un nouveau lien d’accès",
+    preheader: "Son lien a expiré. Vous pouvez en envoyer un nouveau depuis Membres.",
+    headline: "Quelqu’un demande un nouveau lien d’accès",
     body: (email, org) =>
       email
-        ? [{ b: email }, " a ouvert une invitation expirée pour ", { b: org }, " et en demande une nouvelle."]
-        : ["Une personne avec un lien d’invitation expiré pour ", { b: org }, " en demande un nouveau."],
-    next: "Si vous attendez cette personne, envoyez-lui une nouvelle invitation depuis Membres. Sinon, il n’y a rien à faire.",
+        ? [{ b: email }, " a ouvert un lien expiré pour ", { b: org }, " et en demande un nouveau."]
+        : ["Une personne avec un lien d’accès expiré pour ", { b: org }, " en demande un nouveau."],
+    next: "Si vous attendez cette personne, envoyez-lui un nouveau lien d’accès depuis Membres. Sinon, il n’y a rien à faire.",
     button: "Ouvrir Membres",
-    why: (org) => `Vous recevez cet e-mail car vous avez créé cette invitation, ou vous gérez les membres de ${org}.`,
+    why: (org) => `Vous recevez cet e-mail car vous avez créé ce lien, ou vous gérez les membres de ${org}.`,
     personal: {
       body: (email) =>
         email
-          ? [{ b: email }, " a ouvert une invitation expirée pour votre espace de travail et en demande une nouvelle."]
-          : "Une personne avec un lien d’invitation expiré pour votre espace de travail en demande un nouveau.",
+          ? [{ b: email }, " a ouvert un lien expiré pour votre espace de travail et en demande un nouveau."]
+          : "Une personne avec un lien d’accès expiré pour votre espace de travail en demande un nouveau.",
       why: () =>
-        "Vous recevez cet e-mail car vous avez créé cette invitation, ou vous gérez qui fait partie de votre espace de travail.",
+        "Vous recevez cet e-mail car vous avez créé ce lien, ou vous gérez qui fait partie de votre espace de travail.",
     },
   },
   calendar: {
-    subject: "Vous êtes invité à un événement",
+    subject: "Nouvel événement",
     preheader: (when) => `${when}. Voir dans l’agenda.`,
-    headline: "Vous êtes invité à un événement",
-    facts: { event: "Événement", when: "Quand", org: "Espace de travail", by: "Invité par" },
+    headline: "Nouvel événement",
+    facts: { event: "Événement", when: "Quand", org: "Espace de travail", by: "Partagé par" },
     someone: "Quelqu’un",
     button: "Voir l’événement",
-    why: (org) => `Vous recevez cet e-mail car quelqu’un de ${org} vous a invité à un événement.`,
+    why: (org) => `Vous recevez cet e-mail car quelqu’un de ${org} a partagé un événement avec vous.`,
     personal: {
-      why: () => "Vous recevez cet e-mail car quelqu’un de votre espace de travail vous a invité à un événement.",
+      why: () => "Vous recevez cet e-mail car quelqu’un de votre espace de travail a partagé un événement avec vous.",
     },
   },
   waitlist: {
@@ -117,8 +112,8 @@ export const words: EmailWords = {
     why: "Vous recevez cet e-mail car cette adresse a été inscrite sur la liste d’attente d’Orbit.",
   },
   earlyAccess: {
-    invitedBy: (name) => [{ b: name }, " vous invite sur Orbit et vous a donné l’une de ses invitations."],
-    subject: "Votre invitation à Orbit est arrivée",
+    invitedBy: (name) => [{ b: name }, " a partagé Orbit avec vous."],
+    subject: "Créez votre compte Orbit",
     preheader: (days) => `Créez votre compte sous ${days} jours, avec cette adresse e-mail.`,
     headline: "Votre accès est prêt",
     body: (email) => [{ b: email }, " peut maintenant créer un compte et un espace de travail sur Orbit."],
@@ -126,7 +121,7 @@ export const words: EmailWords = {
     button: "Créer mon compte",
     small: (days) =>
       `Le lien est valable ${days} jours, pour cette adresse uniquement. Inscrivez-vous avec un mot de passe, ou avec Google, GitHub ou Apple sur cette même adresse.`,
-    why: "Vous recevez cet e-mail car cette adresse est sur la liste d’attente d’Orbit, ou a été invitée sur Orbit. Rien ne se passe tant que vous ne vous inscrivez pas.",
+    why: "Vous recevez cet e-mail car un accès à Orbit a été demandé pour cette adresse. Rien ne se passe tant que vous ne vous inscrivez pas.",
   },
   earlyAccessAllowed: {
     subject: "Vous pouvez maintenant créer votre propre espace de travail",
@@ -248,7 +243,7 @@ export const words: EmailWords = {
     preheader: "Approuvez ou refusez dans Membres. Rien ne se passe tant que vous n’avez pas répondu.",
     headline: "Une demande pour rejoindre vous attend",
     body: (org) => [
-      "Cette personne a ouvert le lien d’invitation de ",
+      "Cette personne a ouvert le lien d’accès de ",
       { b: org },
       " et demande à rejoindre l’espace de travail.",
     ],
@@ -264,7 +259,7 @@ export const words: EmailWords = {
     why: (org) =>
       `Vous recevez cet e-mail car vous êtes propriétaire ou admin de ${org}. Il est envoyé au plus une fois par heure.`,
     personal: {
-      body: () => "Cette personne a ouvert le lien d’invitation de votre espace de travail et demande à le rejoindre.",
+      body: () => "Cette personne a ouvert le lien d’accès de votre espace de travail et demande à le rejoindre.",
       why: () =>
         "Vous recevez cet e-mail car vous gérez qui rejoint votre espace de travail. Il est envoyé au plus une fois par heure.",
     },
@@ -284,11 +279,11 @@ export const words: EmailWords = {
     },
     invited: {
       subject: "Votre demande pour rejoindre a été approuvée",
-      preheader: "Plus qu’une étape : acceptez l’invitation sous 7 jours.",
+      preheader: "Plus qu’une étape : rejoignez l’espace sous 7 jours.",
       headline: "Approuvée : plus qu’une étape",
       body: (who, org) => [`${who} a approuvé votre demande pour rejoindre `, { b: org }, "."],
-      next: "Acceptez l’invitation avec cette adresse e-mail sous 7 jours.",
-      button: "Accepter l’invitation",
+      next: "Rejoignez l’espace avec cette adresse e-mail sous 7 jours.",
+      button: "Rejoindre l’espace",
     },
     denied: {
       subject: "Votre demande pour rejoindre n’a pas été approuvée",
@@ -297,7 +292,7 @@ export const words: EmailWords = {
       body: (org) => ["Quelqu’un de ", { b: org }, " a examiné votre demande et ne l’a pas approuvée."],
       reason: (reason) => [{ b: "Son message : " }, `« ${reason} »`],
       small:
-        "Si vous pensez qu’il s’agit d’une erreur, demandez à quelqu’un de cet espace de travail de vous inviter par e-mail.",
+        "Si vous pensez qu’il s’agit d’une erreur, demandez à quelqu’un de cet espace de travail de vous envoyer un lien par e-mail.",
     },
     why: (org) => `Vous recevez cet e-mail car cette adresse a demandé à rejoindre ${org} sur Orbit.`,
     personal: {
@@ -306,7 +301,7 @@ export const words: EmailWords = {
       denied: {
         preheader: "La personne l’a examinée et ne l’a pas approuvée.",
         body: () => "La personne à qui vous l’avez demandé a examiné votre demande et ne l’a pas approuvée.",
-        small: "Si vous pensez qu’il s’agit d’une erreur, demandez-lui de vous inviter par e-mail.",
+        small: "Si vous pensez qu’il s’agit d’une erreur, demandez-lui de vous envoyer un lien par e-mail.",
       },
       why: () =>
         "Vous recevez cet e-mail car cette adresse a demandé à rejoindre un espace de travail personnel sur Orbit.",

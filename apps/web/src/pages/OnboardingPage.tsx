@@ -31,7 +31,6 @@ import { firstName, toYmd } from "@cyryx-orbit/client/lib/format";
 import { agentGrammar } from "@cyryx-orbit/client/lib/grammar";
 import { settingUp } from "@cyryx-orbit/client/lib/guards";
 import type { ImportCard } from "@cyryx-orbit/client/lib/import/flow";
-import { sendsEmail } from "@cyryx-orbit/client/lib/join-requests";
 
 import { type AiChoice, planLabel, teamThinks } from "@cyryx-orbit/client/lib/no-ai";
 import {
@@ -354,16 +353,12 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
   const nameFor = (mode: WorkspaceMode) =>
     (mode === "personal" ? firstName(personName) : workspaceNameOf(email, personName)) || t("onboarding.personal.name");
 
-  // On Orbit Cloud, while sign-up is by invitation, only accounts early access allowed make workspaces (ADR 0078).
-  const inviteOnly = me.data?.user.canCreateWorkspace === false && orgId === null;
-  const emails = sendsEmail(authConfig);
+  const creationDisabled = me.data?.user.canCreateWorkspace === false && orgId === null;
   // The address this tab's sign-up was emailed a link to confirm: the step says where it went. Read once and
   // forgotten once confirmed or set up, so a later onboarding (another workspace) says nothing of it.
   const [sentTo] = useState(() => sessionStore.get(STORAGE_KEYS.confirmationSent));
   const verified = me.data?.user.emailVerified === true;
   const confirmationSent = email !== "" && sentTo === email && !verified;
-  // Early access counts only for a confirmed address (ADR 0078 §4): held here unconfirmed, a new link is the way on.
-  const confirmFirst = inviteOnly && emails && email !== "" && !verified && !confirmationSent;
   useEffect(() => {
     if (verified) sessionStore.remove(STORAGE_KEYS.confirmationSent);
   }, [verified]);
@@ -677,21 +672,17 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
             billing={Boolean(authConfig?.billingUrl)}
           />
         )}
-        {inviteOnly && (
+        {creationDisabled && (
           <p className="onb__help onb__note ac-iconline" role="status">
             <Icon name="lock" size={14} />
-            <span>
-              {authConfig?.supportEmail
-                ? t("onboarding.workspace.inviteOnlyAsk", { email: authConfig.supportEmail })
-                : t("onboarding.workspace.inviteOnly")}
-            </span>
+            <span>{t("standing.createRefused")}</span>
           </p>
         )}
-        {(confirmationSent || confirmFirst) && (
+        {confirmationSent && (
           <p className="onb__help onb__note ac-iconline" role="status">
             <Icon name="mail" size={14} />
             <span>
-              {confirmationSent ? t("onboarding.confirmation.sent", { email }) : t("onboarding.confirmation.first")}
+              {t("onboarding.confirmation.sent", { email })}
               {!resend.data && (
                 <>
                   <br />
@@ -730,7 +721,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
                 kbd={["↵"]}
                 data-enter=""
                 onClick={() => save.mutate()}
-                disabled={!typed.trim() || inviteOnly || busy}
+                disabled={!typed.trim() || creationDisabled || busy}
                 loading={save.isPending}
               >
                 {t("onboarding.actions.continue")}
@@ -833,7 +824,7 @@ export function OnboardingPage({ returned = null }: { returned?: ConnectReturn |
                   setOrgName((n) => n ?? nameFor("team"));
                   setNaming(true);
                 }}
-                disabled={inviteOnly || busy}
+                disabled={creationDisabled || busy}
                 loading={save.isPending}
               >
                 {t("onboarding.actions.continue")}

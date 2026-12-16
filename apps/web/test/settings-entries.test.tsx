@@ -92,7 +92,7 @@ describe("every old address opens its new home", () => {
     ["media", "Workspace", "GIFs e figurinhas"],
     ["voice", "Workspace", "Voz"],
     ["members", "Pessoas", "Membros"],
-    ["invites", "Pessoas", "Convites"],
+    ["invites", "Pessoas", "Links de acesso"],
     ["roles", "Cargos", undefined],
     ["usage", "Provedores de IA", undefined],
     ["connectors", "Conectores", "Apps e conectores"],

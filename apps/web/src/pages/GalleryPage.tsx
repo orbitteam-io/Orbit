@@ -122,7 +122,7 @@ export function GalleryPage() {
           <Field
             label="E-mail"
             id="g-email"
-            hint={{ name: "Sobre E-mail", text: "O convite vale só para este e-mail." }}
+            hint={{ name: "Sobre E-mail", text: "O link de acesso vale só para este e-mail." }}
           >
             <Input placeholder="nome@empresa.com.br" />
           </Field>

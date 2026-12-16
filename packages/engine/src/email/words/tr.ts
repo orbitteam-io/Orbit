@@ -33,18 +33,18 @@ export const words: EmailWords = {
     why: "Bu e-postayı, biri Orbit'te bu adresin şifresini sıfırlamak istediği için aldınız.",
   },
   invitation: {
-    subject: "Orbit'te bir çalışma alanına davet edildiniz",
+    subject: "Orbit çalışma alanına erişim",
     preheader: "Bu e-posta adresiyle 7 gün içinde kabul edin.",
-    headline: "Bir çalışma alanına davet edildiniz",
+    headline: "Çalışma alanına katılın",
     body: (inviter, email, org, role) =>
       inviter
         ? [
             { b: inviter },
-            `${email ? ` (${email})` : ""} sizi `,
+            `${email ? ` (${email})` : ""} size `,
             { b: org },
-            ` çalışma alanına ${role} olarak davet etti.`,
+            ` çalışma alanına ${role} olarak katılmanız için bir bağlantı gönderdi.`,
           ]
-        : [{ b: org }, ` çalışma alanına ${role} olarak davet edildiniz.`],
+        : [{ b: org }, ` çalışma alanına ${role} olarak katılabilirsiniz.`],
     starts: (channels, agents, count) =>
       sentences(
         channels && ["Doğrudan ", ...channels, ` ${count.channels === 1 ? "kanalına" : "kanallarına"} katılacaksınız.`],
@@ -54,51 +54,51 @@ export const words: EmailWords = {
     what: "Orbit, insanlar ve yapay zeka ajanları için kontrol merkezi.",
     arrive:
       "Katıldığınızda kendi ajanınızı oluşturursunuz: Yapay zekanız en çok vaktinizi alan işi bulur ve onun için bir ajan önerir.",
-    noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Davet notu: " }, `“${note}”`],
-    button: "Daveti kabul et",
-    small: "Davet 7 gün geçerli. Bu e-posta adresiyle kabul edin.",
+    noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Not: " }, `“${note}”`],
+    button: "Çalışma alanına katıl",
+    small: "Bağlantı 7 gün geçerli. Bu e-posta adresiyle katılın.",
     why: (org) =>
-      `Bu e-postayı, ${org} çalışma alanından biri bu adresi davet ettiği için aldınız. Bu kişiyi tanımıyorsanız yok sayın. Siz kabul edene kadar hiçbir şey olmaz.`,
+      `Bu e-postayı, ${org} çalışma alanından biri bu adrese erişim bağlantısı gönderdiği için aldınız. Bu kişiyi tanımıyorsanız yok sayın. Siz kabul edene kadar hiçbir şey olmaz.`,
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} sizi Orbit'teki kişisel çalışma alanına davet etti.`]
-          : "Orbit'te kişisel bir çalışma alanına davet edildiniz.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} Orbit'teki kişisel çalışma alanını sizinle paylaştı.`]
+          : "Orbit'te kişisel bir çalışma alanına katılabilirsiniz.",
       why: () =>
-        "Bu e-postayı, biri bu adresi kendi kişisel çalışma alanına davet ettiği için aldınız. Bu kişiyi tanımıyorsanız yok sayın. Siz kabul edene kadar hiçbir şey olmaz.",
+        "Bu e-postayı, biri bu adrese kişisel çalışma alanının bağlantısını gönderdiği için aldınız. Bu kişiyi tanımıyorsanız yok sayın. Siz kabul edene kadar hiçbir şey olmaz.",
     },
   },
   inviteRequest: {
-    subject: "Biri yeni bir davet istedi",
-    preheader: "Davetin süresi dolmuş. Üyeler sayfasından yenisini gönderebilirsiniz.",
-    headline: "Biri yeni bir davet istedi",
+    subject: "Biri yeni bir erişim bağlantısı istedi",
+    preheader: "Bağlantının süresi dolmuş. Üyeler sayfasından yenisini gönderebilirsiniz.",
+    headline: "Biri yeni bir erişim bağlantısı istedi",
     body: (email, org) =>
       email
-        ? [{ b: email }, " süresi dolmuş bir ", { b: org }, " davetini açtı ve yenisini istedi."]
-        : ["Süresi dolmuş bir ", { b: org }, " davet bağlantısı olan biri yenisini istedi."],
-    next: "Bu kişiyi bekliyorsanız Üyeler sayfasından yeni bir davet gönderin. Beklemiyorsanız yapmanız gereken bir şey yok.",
+        ? [{ b: email }, " süresi dolmuş bir ", { b: org }, " bağlantısını açtı ve yenisini istedi."]
+        : ["Süresi dolmuş bir ", { b: org }, " erişim bağlantısı olan biri yenisini istedi."],
+    next: "Bu kişiyi bekliyorsanız Üyeler sayfasından yeni bir erişim bağlantısı gönderin. Beklemiyorsanız yapmanız gereken bir şey yok.",
     button: "Üyeler sayfasını aç",
     why: (org) =>
-      `Bu e-postayı, bu daveti siz oluşturduğunuz ya da ${org} çalışma alanının üyelerini yönettiğiniz için aldınız.`,
+      `Bu e-postayı, bu bağlantıyı siz oluşturduğunuz ya da ${org} çalışma alanının üyelerini yönettiğiniz için aldınız.`,
     personal: {
       body: (email) =>
         email
-          ? [{ b: email }, " çalışma alanınıza ait süresi dolmuş bir daveti açtı ve yenisini istedi."]
-          : "Çalışma alanınıza ait süresi dolmuş bir davet bağlantısı olan biri yenisini istedi.",
+          ? [{ b: email }, " çalışma alanınıza ait süresi dolmuş bir bağlantıyı açtı ve yenisini istedi."]
+          : "Çalışma alanınıza ait süresi dolmuş bir erişim bağlantısı olan biri yenisini istedi.",
       why: () =>
-        "Bu e-postayı, bu daveti siz oluşturduğunuz ya da çalışma alanınızda kimlerin olacağına siz karar verdiğiniz için aldınız.",
+        "Bu e-postayı, bu bağlantıyı siz oluşturduğunuz ya da çalışma alanınızda kimlerin olacağına siz karar verdiğiniz için aldınız.",
     },
   },
   calendar: {
-    subject: "Bir etkinliğe davet edildiniz",
+    subject: "Yeni etkinlik",
     preheader: (when) => `${when}. Takvimde görün.`,
-    headline: "Bir etkinliğe davet edildiniz",
-    facts: { event: "Etkinlik", when: "Ne zaman", org: "Çalışma alanı", by: "Davet eden" },
+    headline: "Yeni etkinlik",
+    facts: { event: "Etkinlik", when: "Ne zaman", org: "Çalışma alanı", by: "Paylaşan" },
     someone: "Biri",
     button: "Etkinliği gör",
-    why: (org) => `Bu e-postayı, ${org} çalışma alanından biri sizi bir etkinliğe davet ettiği için aldınız.`,
+    why: (org) => `Bu e-postayı, ${org} çalışma alanından biri sizinle bir etkinlik paylaştığı için aldınız.`,
     personal: {
-      why: () => "Bu e-postayı, çalışma alanınızdan biri sizi bir etkinliğe davet ettiği için aldınız.",
+      why: () => "Bu e-postayı, çalışma alanınızdan biri sizinle bir etkinlik paylaştığı için aldınız.",
     },
   },
   waitlist: {
@@ -116,8 +116,8 @@ export const words: EmailWords = {
     why: "Bu e-postayı, bu adres Orbit bekleme listesine yazıldığı için aldınız.",
   },
   earlyAccess: {
-    invitedBy: (name) => [{ b: name }, " sizi Orbit’e davet etti ve davetlerinden birini size ayırdı."],
-    subject: "Orbit davetiniz geldi",
+    invitedBy: (name) => [{ b: name }, " Orbit’i sizinle paylaştı."],
+    subject: "Orbit hesabınızı oluşturun",
     preheader: (days) => `Bu e-posta adresiyle ${days} gün içinde hesabınızı oluşturun.`,
     headline: "Erişiminiz hazır",
     body: (email) => [{ b: email }, " artık Orbit'te bir hesap ve bir çalışma alanı oluşturabilir."],
@@ -125,7 +125,7 @@ export const words: EmailWords = {
     button: "Hesabımı oluştur",
     small: (days) =>
       `Bağlantı ${days} gün boyunca ve yalnızca bu adres için geçerli. Bir şifreyle ya da aynı adresle Google, GitHub veya Apple üzerinden kaydolun.`,
-    why: "Bu e-postayı, bu adres Orbit bekleme listesinde olduğu ya da Orbit'e davet edildiği için aldınız. Siz kaydolana kadar hiçbir şey olmaz.",
+    why: "Bu e-postayı, bu adres için Orbit erişimi istendiği için aldınız. Siz kaydolana kadar hiçbir şey olmaz.",
   },
   earlyAccessAllowed: {
     subject: "Artık kendi çalışma alanınızı oluşturabilirsiniz",
@@ -237,7 +237,7 @@ export const words: EmailWords = {
     subject: "Biri çalışma alanınıza katılmak istiyor",
     preheader: "Üyeler sayfasında onaylayın ya da reddedin. Siz yanıt verene kadar hiçbir şey olmaz.",
     headline: "Bir katılma isteği bekliyor",
-    body: (org) => ["Biri ", { b: org }, " davet bağlantısını açıp katılmak istedi."],
+    body: (org) => ["Biri ", { b: org }, " erişim bağlantısını açıp katılmak istedi."],
     outside: (by) => [
       "Bu kişi ",
       { b: by },
@@ -250,7 +250,7 @@ export const words: EmailWords = {
     why: (org) =>
       `Bu e-postayı, ${org} çalışma alanının sahibi ya da yöneticisi olduğunuz için aldınız. En fazla saatte bir gönderilir.`,
     personal: {
-      body: () => "Biri çalışma alanınızın davet bağlantısını açıp katılmak istedi.",
+      body: () => "Biri çalışma alanınızın erişim bağlantısını açıp katılmak istedi.",
       why: () =>
         "Bu e-postayı, çalışma alanınıza kimlerin katılacağına siz karar verdiğiniz için aldınız. En fazla saatte bir gönderilir.",
     },
@@ -270,11 +270,11 @@ export const words: EmailWords = {
     },
     invited: {
       subject: "Katılma isteğiniz onaylandı",
-      preheader: "Son bir adım kaldı: daveti 7 gün içinde kabul edin.",
+      preheader: "Son bir adım kaldı: 7 gün içinde katılın.",
       headline: "Onaylandı: son bir adım kaldı",
       body: (who, org) => [`${who}, `, { b: org }, " çalışma alanına katılma isteğinizi onayladı."],
-      next: "Daveti bu e-posta adresiyle 7 gün içinde kabul edin.",
-      button: "Daveti kabul et",
+      next: "Bu e-posta adresiyle 7 gün içinde katılın.",
+      button: "Çalışma alanına katıl",
     },
     denied: {
       subject: "Katılma isteğiniz onaylanmadı",
@@ -282,7 +282,7 @@ export const words: EmailWords = {
       headline: "İsteğiniz onaylanmadı",
       body: (org) => [{ b: org }, " çalışma alanından biri isteğinize baktı ve onaylamadı."],
       reason: (reason) => [{ b: "Gerekçe: " }, `“${reason}”`],
-      small: "Bir yanlışlık olduğunu düşünüyorsanız oradan birinden sizi e-postayla davet etmesini isteyin.",
+      small: "Bir yanlışlık olduğunu düşünüyorsanız oradan birinden size e-postayla bağlantı göndermesini isteyin.",
     },
     why: (org) => `Bu e-postayı, bu adresle Orbit'te ${org} çalışma alanına katılma isteği gönderildiği için aldınız.`,
     personal: {
@@ -291,7 +291,7 @@ export const words: EmailWords = {
       denied: {
         preheader: "İsteğinize baktı ve onaylamadı.",
         body: () => "İstek gönderdiğiniz kişi isteğinize baktı ve onaylamadı.",
-        small: "Bir yanlışlık olduğunu düşünüyorsanız bu kişiden sizi e-postayla davet etmesini isteyin.",
+        small: "Bir yanlışlık olduğunu düşünüyorsanız bu kişiden size e-postayla bağlantı göndermesini isteyin.",
       },
       why: () =>
         "Bu e-postayı, bu adresle Orbit'te kişisel bir çalışma alanına katılma isteği gönderildiği için aldınız.",

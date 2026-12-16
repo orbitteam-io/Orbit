@@ -64,7 +64,7 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "reach",
         heading: "From your phone and your team",
         blocks: [
-          "**Reach it from your phone and teammates** puts Orbit on Tailscale, a private network for your devices: your phone and the people you invite join it, and nobody else can reach Orbit. Tailscale is free: https://tailscale.com/download. With it off, Orbit works only on this computer.",
+          "**Reach it from your phone and teammates** puts Orbit on Tailscale, a private network for your devices: your phone and people you authorize join it, and nobody else can reach Orbit. Tailscale is free: https://tailscale.com/download. With it off, Orbit works only on this computer.",
           "If this computer already shares something else on Tailscale's port 443, Orbit takes 8443, and its address ends in `:8443`.",
         ],
       },
@@ -813,15 +813,15 @@ export const helpEn: Record<HelpSlug, HelpDocument> = {
         id: "owner",
         heading: "Your account",
         blocks: [
-          "Open your server's address and sign up: the first account becomes the owner. Sign-up then closes, and people join by invitation, from **Settings\u00a0›\u00a0Members and invitations**.",
-          "On Tailscale, the people you invite need your tailnet too. Invite them first at https://console.tailscale.com/admin/users and then in Orbit.",
+          "Open your server's address and sign up: the first account becomes the owner. Public sign-up then closes. Grant team members access in **Settings\u00a0›\u00a0Members**.",
+          "On Tailscale, people you authorize need your tailnet too. Add them first at https://console.tailscale.com/admin/users and then in Orbit.",
         ],
       },
       {
         id: "email",
         heading: "Email",
         blocks: [
-          "Without email, Orbit writes each email to its log instead of sending it, so an invitation link can still be copied from there. Password resets stay off, and a new email for an account changes at once, with no code or link.",
+          "Without email, Orbit writes each email to its log instead of sending it, so an access link can still be copied from there. Password resets stay off, and a new email for an account changes at once, with no code or link.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

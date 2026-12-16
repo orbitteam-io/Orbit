@@ -367,7 +367,13 @@ export async function setOrgStanding(
 ): Promise<OrgStanding | null> {
   const done = await deps.db.transaction(async (tx) => {
     const [before] = await lockStanding(tx, orgId);
-    return before ? writeStanding(tx, orgId, before, change) : null;
+    if (!before) return null;
+    // Closing an administrative review must never double as payment confirmation.
+    const next: StandingChange =
+      before.firstPaymentPending && change.state === "active"
+        ? { state: "hold", reason: "payment", notice: "shown" }
+        : change;
+    return writeStanding(tx, orgId, before, next);
   });
   if (!done) return null;
   await standingWritten(deps, orgId, done);
@@ -403,7 +409,8 @@ export async function setBillingHold(
   const done = await deps.db.transaction(async (tx) => {
     const [before] = await lockStanding(tx, orgId);
     if (!before) return null;
-    const change = billingChange(before, hold);
+    const { firstPaymentPending, ...standing } = before;
+    const change = billingChange(standing, hold);
     const written = change ? await writeStanding(tx, orgId, before, change) : null;
     if (written && hold === null && before.reason === "payment")
       await enqueue(tx, {
@@ -415,7 +422,9 @@ export async function setBillingHold(
     // The work its people's first deliveries waited for can start now (the first plan, above all): looked at at once,
     // not at the sweep's next turn.
     if (written && hold === null) await enqueue(tx, { orgId, kind: FIRST_DELIVERY_JOB, payload: {}, maxAttempts: 3 });
-    return { before, written };
+    if (written && firstPaymentPending && hold === null)
+      await tx.update(organizations).set({ firstPaymentPending: false }).where(eq(organizations.id, orgId));
+    return { before: standing, written };
   });
   if (!done) return null;
   if (!done.written) return { applied: false, standing: done.before };
@@ -434,7 +443,11 @@ function billingChange(before: OrgStanding, hold: BillingHold | null): StandingC
 }
 
 const lockStanding = (tx: Executor, orgId: string) =>
-  tx.select(OPERATOR_STANDING_COLUMNS).from(organizations).where(eq(organizations.id, orgId)).for("update");
+  tx
+    .select({ ...OPERATOR_STANDING_COLUMNS, firstPaymentPending: organizations.firstPaymentPending })
+    .from(organizations)
+    .where(eq(organizations.id, orgId))
+    .for("update");
 
 /** Writes a standing on the workspace's row, locked by `lockStanding` in the same transaction. */
 async function writeStanding(tx: Executor, orgId: string, before: OrgStanding, change: StandingChange) {

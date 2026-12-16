@@ -32,18 +32,18 @@ export const words: EmailWords = {
     why: "Otrzymujesz tę wiadomość, ponieważ ktoś poprosił o zresetowanie hasła dla tego adresu w Orbit.",
   },
   invitation: {
-    subject: "Masz zaproszenie do przestrzeni roboczej w Orbit",
+    subject: "Możesz dołączyć do przestrzeni roboczej w Orbit",
     preheader: "Przyjmij je w ciągu 7 dni, z tego adresu e-mail.",
-    headline: "Masz zaproszenie do przestrzeni roboczej",
+    headline: "Możesz dołączyć do przestrzeni roboczej",
     body: (inviter, email, org, role) =>
       inviter
         ? [
             { b: inviter },
-            `${email ? ` (${email})` : ""} zaprasza cię do przestrzeni roboczej `,
+            `${email ? ` (${email})` : ""} umożliwia ci dołączenie do przestrzeni roboczej `,
             { b: org },
             ` jako ${role}.`,
           ]
-        : ["Masz zaproszenie do przestrzeni roboczej ", { b: org }, ` jako ${role}.`],
+        : ["Możesz dołączyć do przestrzeni roboczej ", { b: org }, ` jako ${role}.`],
     starts: (channels, agents, count) =>
       sentences(
         channels && ["Od razu dołączysz do ", ...channels, "."],
@@ -54,63 +54,56 @@ export const words: EmailWords = {
     arrive:
       "Po dołączeniu tworzysz własnego agenta: twoja AI znajduje zadanie, które zabiera ci najwięcej czasu, i proponuje agenta, który się nim zajmie.",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Wiadomość: " }, `„${note}”`],
-    button: "Przyjmij zaproszenie",
-    small: "Zaproszenie jest ważne przez 7 dni. Przyjmij je z tego adresu e-mail.",
+    button: "Dołącz do zespołu",
+    small: "Link jest ważny przez 7 dni. Użyj go z tego adresu e-mail.",
     why: (org) =>
-      `Otrzymujesz tę wiadomość, ponieważ ktoś z przestrzeni roboczej ${org} zaprosił ten adres. Jeśli nie znasz tej osoby, zignoruj tę wiadomość. Nic się nie stanie, dopóki nie przyjmiesz zaproszenia.`,
+      `Otrzymujesz tę wiadomość, ponieważ ktoś z przestrzeni roboczej ${org} przesłał link dostępu na ten adres. Jeśli nie znasz tej osoby, zignoruj tę wiadomość. Nic się nie stanie, dopóki nie wyrazisz zgody.`,
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [
-              { b: inviter },
-              `${email ? ` (${email})` : ""} zaprasza cię do swojej osobistej przestrzeni roboczej w Orbit.`,
-            ]
-          : "Masz zaproszenie do osobistej przestrzeni roboczej w Orbit.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} udostępnia ci swoją osobistą przestrzeń roboczą w Orbit.`]
+          : "Możesz dołączyć do osobistej przestrzeni roboczej w Orbit.",
       why: () =>
-        "Otrzymujesz tę wiadomość, ponieważ ktoś zaprosił ten adres do swojej osobistej przestrzeni roboczej. Jeśli nie znasz tej osoby, zignoruj tę wiadomość. Nic się nie stanie, dopóki nie przyjmiesz zaproszenia.",
+        "Otrzymujesz tę wiadomość, ponieważ ktoś udostępnił osobistą przestrzeń roboczą temu adresowi. Jeśli nie znasz tej osoby, zignoruj tę wiadomość. Nic się nie stanie, dopóki nie wyrazisz zgody.",
     },
   },
   inviteRequest: {
-    subject: "Ktoś prosi o nowe zaproszenie",
-    preheader: "Zaproszenie wygasło. Nowe wyślesz w sekcji Członkowie.",
-    headline: "Ktoś prosi o nowe zaproszenie",
+    subject: "Ktoś prosi o nowy link dostępu",
+    preheader: "Link wygasł. Nowy wyślesz w sekcji Członkowie.",
+    headline: "Ktoś prosi o nowy link dostępu",
     body: (email, org) =>
       email
         ? [
             "Z adresu ",
             { b: email },
-            " otwarto wygasłe zaproszenie do przestrzeni roboczej ",
+            " otwarto wygasły link do przestrzeni roboczej ",
             { b: org },
-            " i poproszono o nowe.",
+            " i poproszono o nowy.",
           ]
-        : ["Ktoś z wygasłym linkiem z zaproszeniem do przestrzeni roboczej ", { b: org }, " prosi o nowy."],
-    next: "Jeśli spodziewasz się tej osoby, wyślij nowe zaproszenie w sekcji Członkowie. Jeśli nie, nic nie musisz robić.",
+        : ["Ktoś z wygasłym linkiem dostępu do przestrzeni roboczej ", { b: org }, " prosi o nowy."],
+    next: "Jeśli spodziewasz się tej osoby, wyślij nowy link dostępu w sekcji Członkowie. Jeśli nie, nic nie musisz robić.",
     button: "Otwórz listę członków",
     why: (org) =>
-      `Otrzymujesz tę wiadomość, ponieważ to zaproszenie pochodzi od ciebie albo zarządzasz członkami przestrzeni roboczej ${org}.`,
+      `Otrzymujesz tę wiadomość, ponieważ ten link pochodzi od ciebie albo zarządzasz członkami przestrzeni roboczej ${org}.`,
     personal: {
       body: (email) =>
         email
-          ? [
-              "Z adresu ",
-              { b: email },
-              " otwarto wygasłe zaproszenie do twojej przestrzeni roboczej i poproszono o nowe.",
-            ]
-          : "Ktoś z wygasłym linkiem z zaproszeniem do twojej przestrzeni roboczej prosi o nowy.",
+          ? ["Z adresu ", { b: email }, " otwarto wygasły link do twojej przestrzeni roboczej i poproszono o nowy."]
+          : "Ktoś z wygasłym linkiem dostępu do twojej przestrzeni roboczej prosi o nowy.",
       why: () =>
-        "Otrzymujesz tę wiadomość, ponieważ to zaproszenie pochodzi od ciebie albo decydujesz, kto jest w twojej przestrzeni roboczej.",
+        "Otrzymujesz tę wiadomość, ponieważ ten link pochodzi od ciebie albo decydujesz, kto jest w twojej przestrzeni roboczej.",
     },
   },
   calendar: {
-    subject: "Masz zaproszenie na wydarzenie",
+    subject: "Nowe wydarzenie",
     preheader: (when) => `${when}. Zobacz je w kalendarzu.`,
-    headline: "Masz zaproszenie na wydarzenie",
-    facts: { event: "Wydarzenie", when: "Kiedy", org: "Przestrzeń robocza", by: "Zaprasza" },
+    headline: "Nowe wydarzenie",
+    facts: { event: "Wydarzenie", when: "Kiedy", org: "Przestrzeń robocza", by: "Nadawca" },
     someone: "Ktoś",
     button: "Zobacz wydarzenie",
-    why: (org) => `Otrzymujesz tę wiadomość, ponieważ ktoś z przestrzeni roboczej ${org} zaprosił cię na wydarzenie.`,
+    why: (org) => `Otrzymujesz tę wiadomość, ponieważ ktoś z przestrzeni roboczej ${org} udostępnił ci wydarzenie.`,
     personal: {
-      why: () => "Otrzymujesz tę wiadomość, ponieważ ktoś z twojej przestrzeni roboczej zaprosił cię na wydarzenie.",
+      why: () => "Otrzymujesz tę wiadomość, ponieważ ktoś z twojej przestrzeni roboczej udostępnił ci wydarzenie.",
     },
   },
   waitlist: {
@@ -127,8 +120,8 @@ export const words: EmailWords = {
     why: "Otrzymujesz tę wiadomość, ponieważ ten adres został wpisany na listę oczekujących Orbit.",
   },
   earlyAccess: {
-    invitedBy: (name) => [{ b: name }, " zaprasza cię do Orbit i daje ci jedno ze swoich zaproszeń."],
-    subject: "Twoje zaproszenie do Orbit już jest",
+    invitedBy: (name) => [{ b: name }, " udostępnia ci Orbit."],
+    subject: "Utwórz konto w Orbit",
     preheader: (days) =>
       `Załóż konto w ciągu ${plural("pl", days, { one: `${days} dnia`, few: `${days} dni`, many: `${days} dni`, other: `${days} dnia` })}, z tego adresu e-mail.`,
     headline: "Twój dostęp jest gotowy",
@@ -137,7 +130,7 @@ export const words: EmailWords = {
     button: "Załóż konto",
     small: (days) =>
       `Link działa przez ${plural("pl", days, { one: `${days} dzień`, few: `${days} dni`, many: `${days} dni`, other: `${days} dnia` })}, tylko dla tego adresu. Zarejestruj się hasłem albo przez Google, GitHub lub Apple na ten sam adres.`,
-    why: "Otrzymujesz tę wiadomość, ponieważ ten adres jest na liście oczekujących Orbit albo dostał zaproszenie do Orbit. Nic się nie stanie, dopóki się nie zarejestrujesz.",
+    why: "Otrzymujesz tę wiadomość, ponieważ ktoś poprosił o dostęp do Orbit dla tego adresu. Nic się nie stanie, dopóki się nie zarejestrujesz.",
   },
   earlyAccessAllowed: {
     subject: "Możesz już założyć własną przestrzeń roboczą",
@@ -258,11 +251,7 @@ export const words: EmailWords = {
     subject: "Ktoś prosi o dołączenie do twojej przestrzeni roboczej",
     preheader: "Zatwierdź lub odrzuć w sekcji Członkowie. Nic się nie stanie, dopóki nie odpowiesz.",
     headline: "Prośba o dołączenie czeka",
-    body: (org) => [
-      "Ta osoba otworzyła link z zaproszeniem do przestrzeni roboczej ",
-      { b: org },
-      " i prosi o dołączenie.",
-    ],
+    body: (org) => ["Ta osoba otworzyła link dostępu do przestrzeni roboczej ", { b: org }, " i prosi o dołączenie."],
     outside: (by) => [
       "Ta osoba pracuje dla ",
       { b: by },
@@ -275,7 +264,7 @@ export const words: EmailWords = {
     why: (org) =>
       `Otrzymujesz tę wiadomość, ponieważ jesteś właścicielem lub administratorem przestrzeni roboczej ${org}. Przychodzi najwyżej raz na godzinę.`,
     personal: {
-      body: () => "Ta osoba otworzyła link z zaproszeniem do twojej przestrzeni roboczej i prosi o dołączenie.",
+      body: () => "Ta osoba otworzyła link dostępu do twojej przestrzeni roboczej i prosi o dołączenie.",
       why: () =>
         "Otrzymujesz tę wiadomość, ponieważ decydujesz, kto dołącza do twojej przestrzeni roboczej. Przychodzi najwyżej raz na godzinę.",
     },
@@ -295,11 +284,11 @@ export const words: EmailWords = {
     },
     invited: {
       subject: "Twoja prośba o dołączenie została zatwierdzona",
-      preheader: "Został jeden krok: przyjmij zaproszenie w ciągu 7 dni.",
+      preheader: "Został jeden krok: dołącz w ciągu 7 dni.",
       headline: "Zatwierdzono: został jeden krok",
       body: (who, org) => [`${who} zatwierdza twoją prośbę o dołączenie do przestrzeni roboczej `, { b: org }, "."],
-      next: "Przyjmij zaproszenie z tego adresu e-mail w ciągu 7 dni.",
-      button: "Przyjmij zaproszenie",
+      next: "Dołącz z tego adresu e-mail w ciągu 7 dni.",
+      button: "Dołącz do zespołu",
     },
     denied: {
       subject: "Twoja prośba o dołączenie nie została zatwierdzona",
@@ -307,7 +296,7 @@ export const words: EmailWords = {
       headline: "Twoja prośba nie została zatwierdzona",
       body: (org) => ["Ktoś z przestrzeni roboczej ", { b: org }, " przejrzał twoją prośbę i jej nie zatwierdził."],
       reason: (reason) => [{ b: "Wiadomość: " }, `„${reason}”`],
-      small: "Jeśli to pomyłka, poproś kogoś z tej przestrzeni roboczej o zaproszenie e-mailem.",
+      small: "Jeśli to pomyłka, poproś kogoś z tej przestrzeni roboczej o przesłanie linku e-mailem.",
     },
     why: (org) =>
       `Otrzymujesz tę wiadomość, ponieważ z tego adresu poproszono o dołączenie do przestrzeni roboczej ${org} w Orbit.`,
@@ -317,7 +306,7 @@ export const words: EmailWords = {
       denied: {
         preheader: "Ta osoba ją przejrzała i nie zatwierdziła.",
         body: () => "Osoba, do której trafiła twoja prośba, przejrzała ją i nie zatwierdziła.",
-        small: "Jeśli to pomyłka, poproś tę osobę o zaproszenie e-mailem.",
+        small: "Jeśli to pomyłka, poproś tę osobę o przesłanie linku e-mailem.",
       },
       why: () =>
         "Otrzymujesz tę wiadomość, ponieważ z tego adresu poproszono o dołączenie do osobistej przestrzeni roboczej w Orbit.",

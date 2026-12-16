@@ -52,13 +52,13 @@ export const en = {
     why: "You got this email because someone asked to reset the password for this address on Orbit.",
   },
   invitation: {
-    subject: "You're invited to a workspace on Orbit",
-    preheader: "Accept within 7 days, with this email address.",
-    headline: "You're invited to a workspace",
+    subject: "Your Orbit workspace access",
+    preheader: "Use this email address to join within 7 days.",
+    headline: "Join a workspace",
     body: (inviter: string, email: string | null, org: string, role: string): Text =>
       inviter
-        ? [{ b: inviter }, `${email ? ` (${email})` : ""} invited you to join `, { b: org }, ` as ${role}.`]
-        : ["You're invited to join ", { b: org }, ` as ${role}.`],
+        ? [{ b: inviter }, `${email ? ` (${email})` : ""} shared access to `, { b: org }, ` as ${role}.`]
+        : ["You can join ", { b: org }, ` as ${role}.`],
     /**
      * What the person starts with besides #general and the right hand (ADR 0184): the channels they join and the
      * agents they work with, each list already joined in the language ("#support and #billing", each channel held
@@ -73,49 +73,49 @@ export const en = {
     arrive:
       "When you join, you create your own agent: your AI finds the task that takes most of your time and proposes an agent for it.",
     noteFrom: (inviter: string, note: string): Text => [{ b: inviter ? `${inviter}: ` : "Their note: " }, `“${note}”`],
-    button: "Accept invitation",
-    small: "The invitation works for 7 days. Accept it with this email address.",
+    button: "Join workspace",
+    small: "This link works for 7 days. Use it with this email address.",
     why: (org: string) =>
-      `You got this email because someone at ${org} invited this address. If you don't know them, ignore it. Nothing happens until you accept.`,
+      `You got this email because someone at ${org} shared workspace access with this address. If you don't know them, ignore it. Nothing happens until you accept.`,
     /** A personal workspace's (ADR 0159): someone's family or friends, with no workspace name nor role to read. */
     personal: {
       body: (inviter: string, email: string | null): Text =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} invited you to their personal workspace on Orbit.`]
-          : "You're invited to a personal workspace on Orbit.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} shared their personal workspace on Orbit with you.`]
+          : "You can join a personal workspace on Orbit.",
       why: () =>
-        "You got this email because someone invited this address to their personal workspace. If you don't know them, ignore it. Nothing happens until you accept.",
+        "You got this email because someone shared a personal workspace with this address. If you don't know them, ignore it. Nothing happens until you accept.",
     },
   },
   inviteRequest: {
-    subject: "Someone asked for a new invitation",
-    preheader: "Their invitation expired. You can send a new one from Members.",
-    headline: "Someone asked for a new invitation",
+    subject: "Someone asked for a new access link",
+    preheader: "Their access link expired. You can send a new one from Members.",
+    headline: "Someone asked for a new access link",
     body: (email: string, org: string): Text =>
       email
-        ? [{ b: email }, " opened an expired invitation to ", { b: org }, " and asked for a new one."]
-        : ["Someone with an expired invitation link to ", { b: org }, " asked for a new one."],
-    next: "If you expect them, send a new invitation from Members. If not, there's nothing to do.",
+        ? [{ b: email }, " opened an expired access link to ", { b: org }, " and asked for a new one."]
+        : ["Someone with an expired access link to ", { b: org }, " asked for a new one."],
+    next: "If you expect them, send a new access link from Members. If not, there's nothing to do.",
     button: "Open Members",
-    why: (org: string) => `You got this email because you created this invitation, or manage the members of ${org}.`,
+    why: (org: string) => `You got this email because you created this access link, or manage the members of ${org}.`,
     personal: {
       body: (email: string): Text =>
         email
-          ? [{ b: email }, " opened an expired invitation to your workspace and asked for a new one."]
-          : "Someone with an expired invitation link to your workspace asked for a new one.",
-      why: () => "You got this email because you created this invitation, or look after who is in your workspace.",
+          ? [{ b: email }, " opened an expired access link to your workspace and asked for a new one."]
+          : "Someone with an expired access link to your workspace asked for a new one.",
+      why: () => "You got this email because you created this access link, or look after who is in your workspace.",
     },
   },
   calendar: {
-    subject: "You're invited to an event",
+    subject: "New calendar event",
     preheader: (when: string) => `${when}. See it in the calendar.`,
-    headline: "You're invited to an event",
-    facts: { event: "Event", when: "When", org: "Workspace", by: "Invited by" },
+    headline: "New calendar event",
+    facts: { event: "Event", when: "When", org: "Workspace", by: "Shared by" },
     someone: "Someone",
     button: "See the event",
-    why: (org: string) => `You got this email because someone at ${org} invited you to an event.`,
+    why: (org: string) => `You got this email because someone at ${org} shared an event with you.`,
     personal: {
-      why: () => "You got this email because someone in your workspace invited you to an event.",
+      why: () => "You got this email because someone in your workspace shared an event with you.",
     },
   },
   waitlist: {
@@ -133,8 +133,8 @@ export const en = {
     why: "You got this email because this address was entered on the Orbit waiting list.",
   },
   earlyAccess: {
-    invitedBy: (name: string): Text => [{ b: name }, " invited you to Orbit and gave you one of their invitations."],
-    subject: "Your invitation to Orbit is here",
+    invitedBy: (name: string): Text => [{ b: name }, " shared Orbit with you."],
+    subject: "Create your Orbit account",
     preheader: (days: number) => `Create your account within ${days} days, with this email address.`,
     headline: "Your access is ready",
     body: (email: string): Text => [{ b: email }, " can now create an account and a workspace on Orbit."],
@@ -142,7 +142,7 @@ export const en = {
     button: "Create my account",
     small: (days: number) =>
       `The link works for ${days} days, for this address only. Sign up with a password, or with Google, GitHub or Apple on this same address.`,
-    why: "You got this email because this address is on the Orbit waiting list, or was invited to Orbit. Nothing happens until you sign up.",
+    why: "You got this email because someone requested Orbit access for this address. Nothing happens until you sign up.",
   },
   earlyAccessAllowed: {
     subject: "You can now create your own workspace",
@@ -259,7 +259,7 @@ export const en = {
     subject: "Someone asks to join your workspace",
     preheader: "Approve or deny it in Members. Nothing happens until you answer.",
     headline: "A request to join is waiting",
-    body: (org: string): Text => ["They opened ", { b: org }, "'s invitation link and asked to join."],
+    body: (org: string): Text => ["They opened ", { b: org }, "'s workspace link and asked to join."],
     /** In place of `body` for an outside collaborator's request (ADR 0191): `by`, who they work for. */
     outside: (by: string): Text => [
       "They ask to join as an outside collaborator for ",
@@ -273,7 +273,7 @@ export const en = {
     why: (org: string) =>
       `You got this email because you're an owner or admin of ${org}. It goes out at most once an hour.`,
     personal: {
-      body: (): Text => "They opened your workspace's invitation link and asked to join.",
+      body: (): Text => "They opened your workspace's workspace link and asked to join.",
       why: () =>
         "You got this email because you look after who joins your workspace. It goes out at most once an hour.",
     },
@@ -293,11 +293,11 @@ export const en = {
     },
     invited: {
       subject: "Your request to join was approved",
-      preheader: "One step left: accept the invitation within 7 days.",
+      preheader: "One step left: join within 7 days.",
       headline: "Approved: one step left",
       body: (who: string, org: string): Text => [`${who} approved your request to join `, { b: org }, "."],
-      next: "Accept the invitation with this email address within 7 days.",
-      button: "Accept invitation",
+      next: "Use this email address to join within 7 days.",
+      button: "Join workspace",
     },
     denied: {
       subject: "Your request to join wasn't approved",
@@ -305,7 +305,7 @@ export const en = {
       headline: "Your request wasn't approved",
       body: (org: string): Text => ["Someone at ", { b: org }, " looked at your request and didn't approve it."],
       reason: (reason: string): Text => [{ b: "Their note: " }, `“${reason}”`],
-      small: "If you think it's a mistake, ask someone there to invite you by email.",
+      small: "If you think it's a mistake, ask someone there to email you a new link.",
     },
     why: (org: string) => `You got this email because this address asked to join ${org} on Orbit.`,
     /** Joining someone's personal workspace (ADR 0159): the person who answered, not a company. */
@@ -315,7 +315,7 @@ export const en = {
       denied: {
         preheader: "They looked at it and didn't approve it.",
         body: (): Text => "The person you asked looked at your request and didn't approve it.",
-        small: "If you think it's a mistake, ask them to invite you by email.",
+        small: "If you think it's a mistake, ask them to email you a new link.",
       },
       why: () => "You got this email because this address asked to join a personal workspace on Orbit.",
     },

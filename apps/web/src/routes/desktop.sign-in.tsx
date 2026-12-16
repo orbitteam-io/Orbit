@@ -1,5 +1,4 @@
 import type { SignInProvider } from "@cyryx-orbit/client";
-import { earlyAccessToken } from "@cyryx-orbit/client/lib/guards";
 import { createFileRoute } from "@tanstack/react-router";
 import { DesktopSignInPage } from "@/pages/DesktopSignInPage";
 
@@ -17,7 +16,6 @@ export const Route = createFileRoute("/desktop/sign-in")({
     request?: string;
     done?: string;
     error?: string;
-    access?: string;
     back?: string;
   } => ({
     provider: PROVIDERS.find((p) => p === search.provider),
@@ -25,20 +23,12 @@ export const Route = createFileRoute("/desktop/sign-in")({
       typeof search.request === "string" && /^[A-Za-z0-9_-]{43}$/.test(search.request) ? search.request : undefined,
     done: search.done === "1" || search.done === 1 ? "1" : undefined,
     error: typeof search.error === "string" ? search.error : undefined,
-    access: earlyAccessToken(search.access),
     back: search.back === "1" || search.back === 1 ? "1" : undefined,
   }),
   component: function DesktopSignIn() {
-    const { provider, request, done, error, access, back } = Route.useSearch();
+    const { provider, request, done, error, back } = Route.useSearch();
     return (
-      <DesktopSignInPage
-        provider={provider}
-        request={request}
-        done={done === "1"}
-        error={error}
-        access={access}
-        back={back === "1"}
-      />
+      <DesktopSignInPage provider={provider} request={request} done={done === "1"} error={error} back={back === "1"} />
     );
   },
 });

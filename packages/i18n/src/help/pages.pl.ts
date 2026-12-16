@@ -66,7 +66,7 @@ export const helpPl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Z telefonu i dla zespołu",
         blocks: [
-          "**Dostęp z telefonu i dla zespołu** umieszcza Orbit w Tailscale, prywatnej sieci twoich urządzeń: dołączają do niej twój telefon i zaproszone osoby, a nikt inny nie dotrze do Orbit. Tailscale jest darmowy: https://tailscale.com/download. Gdy ta opcja jest wyłączona, Orbit działa tylko na tym komputerze.",
+          "**Dostęp z telefonu i dla zespołu** umieszcza Orbit w Tailscale, prywatnej sieci twoich urządzeń: dołączają do niej twój telefon i uprawnione osoby, a nikt inny nie dotrze do Orbit. Tailscale jest darmowy: https://tailscale.com/download. Gdy ta opcja jest wyłączona, Orbit działa tylko na tym komputerze.",
           "Jeśli ten komputer udostępnia już coś innego na porcie 443 Tailscale, Orbit bierze port 8443, a jego adres kończy się na `:8443`.",
         ],
       },
@@ -817,15 +817,15 @@ export const helpPl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Twoje konto",
         blocks: [
-          "Otwórz adres serwera i zarejestruj się: pierwsze konto zostaje właścicielem. Potem rejestracja się zamyka, a ludzie dołączają przez zaproszenie, z **Ustawienia\u00a0›\u00a0Członkowie i zaproszenia**.",
-          "W Tailscale osoby, które zapraszasz, też muszą być w twoim tailnecie. Najpierw zaproś je na https://console.tailscale.com/admin/users a potem w Orbit.",
+          "Otwórz adres serwera i zarejestruj się: pierwsze konto zostaje właścicielem. Potem rejestracja publiczna zostaje zamknięta. Przyznaj dostęp zespołowi w sekcji **Ustawienia\u00a0›\u00a0Członkowie**.",
+          "W Tailscale członkowie zespołu też muszą być w twoim tailnecie. Najpierw dodaj ich na https://console.tailscale.com/admin/users a potem w Orbit.",
         ],
       },
       {
         id: "email",
         heading: "E-mail",
         blocks: [
-          "Bez e-maila Orbit zapisuje każdą wiadomość w swoim logu zamiast ją wysłać, więc link z zaproszeniem da się stamtąd skopiować. Resetowanie hasła pozostaje wyłączone, a nowy e-mail konta zmienia się od razu, bez kodu i linku.",
+          "Bez e-maila Orbit zapisuje każdą wiadomość w swoim logu zamiast ją wysłać, więc link dostępu da się stamtąd skopiować. Resetowanie hasła pozostaje wyłączone, a nowy e-mail konta zmienia się od razu, bez kodu i linku.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

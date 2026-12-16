@@ -30,7 +30,7 @@ describe("finding the settings", () => {
     const { router } = await go("issues");
     const menu = await openMenu(screen().getByRole("button", { name: "Menu do workspace Acme" }));
     expect(within(menu).getAllByRole("menuitem").map(itemName)).toEqual([
-      "Convidar pessoas",
+      "Adicionar pessoas",
       "Membros",
       "Apps e conectores",
       "Agentes e acesso",
@@ -107,7 +107,7 @@ describe("finding the settings", () => {
       ["account", "Sua conta", "account"],
       ["general", "Geral", "general"],
       ["members", "Membros", "members"],
-      ["invites", "Convites", "members"],
+      ["invites", "Links de acesso", "members"],
       ["access", "Agentes e acesso", "connectors"],
       ["connectors", "Apps e conectores", "connectors"],
       ["storage", "Armazenamento", "storage"],

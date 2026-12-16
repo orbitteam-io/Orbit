@@ -620,7 +620,7 @@ describe("deleting your account (Configurações › Sua conta)", () => {
     await open(`/org/${ORG_ID}/issues?account=delete`, { state });
     const dialog = screen().getByRole("dialog", { name: "Apagar a sua conta inteira?" });
     expect(dialog.textContent).toContain(
-      "Você é a única pessoa dona de Beta, e as outras pessoas lá são colaboradores externos, que não podem ser donos. Convide um membro e torne essa pessoa dona, ou apague Beta.",
+      "Você é a única pessoa dona de Beta, e as outras pessoas lá são colaboradores externos, que não podem ser donos. Adicione um membro e torne essa pessoa dona, ou apague Beta.",
     );
     expect(within(dialog).getByRole("link", { name: "Abrir Pessoas" })).toBeTruthy();
   });
@@ -779,7 +779,7 @@ describe("deleting your account (Configurações › Sua conta)", () => {
       "Os agentes, as conversas, as DMs, os arquivos, as tarefas, as rotinas e a memória",
     );
     expect(row.textContent).toContain(
-      "As pessoas, os cargos, os convites, as contas de IA, os computadores e os conectores",
+      "As pessoas, os cargos, os links de acesso, as contas de IA, os computadores e os conectores",
     );
     expect(row.textContent).toContain("Acontece na hora e não tem volta.");
     await click(within(row).getByRole("button", { name: "Recomeçar workspace" }));

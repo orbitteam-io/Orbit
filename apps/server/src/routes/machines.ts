@@ -1088,7 +1088,7 @@ export function machineAppRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId } = c.req.valid("param");
       const state = deps.config.HOST_COMPUTER_TOKEN ? await hostComputerState(db, c.get("user").id, orgId) : null;
-      if (!state) return noHost(c);
+      if (!state || (!state.on && deps.config.MACHINE_PROVISIONING === "external")) return noHost(c);
       return c.json(state, 200);
     },
   );
@@ -1106,7 +1106,7 @@ export function machineAppRoutes(deps: AppDeps) {
     }),
     async (c) => {
       const { orgId } = c.req.valid("param");
-      if (!deps.config.HOST_COMPUTER_TOKEN) return noHost(c);
+      if (!deps.config.HOST_COMPUTER_TOKEN || deps.config.MACHINE_PROVISIONING === "external") return noHost(c);
       return c.json(await restoreHostComputer({ db, pubsub }, c.get("user").id, orgId), 200);
     },
   );
@@ -1477,6 +1477,7 @@ export function registerMachinePublicRoutes(api: OpenAPIHono, deps: AppDeps) {
           db,
           pubsub: adapters.pubsub,
           hostKey: hostKey(expected),
+          existingOnly: config.MACHINE_PROVISIONING === "external",
         },
         c.req.valid("json"),
       );

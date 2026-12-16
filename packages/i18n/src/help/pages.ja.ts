@@ -66,7 +66,7 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "スマートフォンやチームから",
         blocks: [
-          "**スマートフォンやチームメイトからアクセスする** をオンにすると、Orbit がデバイス用のプライベートネットワーク Tailscale に参加します。あなたのスマートフォンと招待した人だけが参加でき、ほかの誰も Orbit にはアクセスできません。Tailscale は無料です: https://tailscale.com/download 。オフのままなら、Orbit はこのコンピューターでしか使えません。",
+          "**スマートフォンやチームメイトからアクセスする** をオンにすると、Orbit がデバイス用のプライベートネットワーク Tailscale に参加します。あなたのスマートフォンとアクセスを許可した人だけが参加でき、ほかの誰も Orbit にはアクセスできません。Tailscale は無料です: https://tailscale.com/download 。オフのままなら、Orbit はこのコンピューターでしか使えません。",
           "このコンピューターが Tailscale のポート 443 ですでにほかのものを共有している場合、Orbit は 8443 を使い、アドレスの末尾が `:8443` になります。",
         ],
       },
@@ -820,15 +820,15 @@ export const helpJa: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "あなたのアカウント",
         blocks: [
-          "サーバーのアドレスを開いて登録します。最初のアカウントがオーナーになります。その後は登録が閉じ、ほかの人は **設定\u00a0›\u00a0メンバーと招待** からの招待で参加します。",
-          "Tailscale では、招待する人もあなたの tailnet に入る必要があります。先に https://console.tailscale.com/admin/users で招待し、それから Orbit で招待します。",
+          "サーバーのアドレスを開いて登録します。最初のアカウントがオーナーになります。その後は一般登録が終了します。チームには **設定\u00a0›\u00a0メンバー** からアクセス権を付与します。",
+          "Tailscale では、チームメンバーもあなたの tailnet に入る必要があります。先に https://console.tailscale.com/admin/users で追加してから、Orbit でも追加します。",
         ],
       },
       {
         id: "email",
         heading: "メール",
         blocks: [
-          "メールを設定しないと、Orbit はメールを送らずにログに書き出すので、招待リンクはそこからコピーできます。パスワードの再設定は使えません。アカウントのメールアドレスの変更は、コードもリンクもなくすぐに反映されます。",
+          "メールを設定しないと、Orbit はメールを送らずにログに書き出すので、参加リンクはそこからコピーできます。パスワードの再設定は使えません。アカウントのメールアドレスの変更は、コードもリンクもなくすぐに反映されます。",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

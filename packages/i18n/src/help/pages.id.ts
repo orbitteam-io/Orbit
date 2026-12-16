@@ -66,7 +66,7 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Dari ponselmu dan timmu",
         blocks: [
-          "**Akses dari ponselmu dan rekan tim** menaruh Orbit di Tailscale, jaringan pribadi untuk perangkatmu: ponselmu dan orang yang kamu undang bergabung ke jaringan itu, dan tidak ada orang lain yang bisa menjangkau Orbit. Tailscale gratis: https://tailscale.com/download. Kalau dimatikan, Orbit hanya bisa dipakai di komputer ini.",
+          "**Akses dari ponselmu dan rekan tim** menaruh Orbit di Tailscale, jaringan pribadi untuk perangkatmu: ponselmu dan orang yang kamu beri akses bergabung ke jaringan itu, dan tidak ada orang lain yang bisa menjangkau Orbit. Tailscale gratis: https://tailscale.com/download. Kalau dimatikan, Orbit hanya bisa dipakai di komputer ini.",
           "Kalau komputer ini sudah membagikan hal lain di port 443 Tailscale, Orbit memakai port 8443, dan alamatnya diakhiri `:8443`.",
         ],
       },
@@ -821,15 +821,15 @@ export const helpId: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Akunmu",
         blocks: [
-          "Buka alamat servermu dan daftar: akun pertama menjadi pemilik. Setelah itu pendaftaran ditutup, dan orang masuk lewat undangan, dari **Pengaturan\u00a0›\u00a0Anggota dan undangan**.",
-          "Di Tailscale, orang yang kamu undang juga perlu masuk ke tailnet-mu. Undang mereka dulu di https://console.tailscale.com/admin/users lalu di Orbit.",
+          "Buka alamat servermu dan daftar: akun pertama menjadi pemilik. Setelah itu pendaftaran umum ditutup. Beri timmu akses dari **Pengaturan\u00a0›\u00a0Anggota**.",
+          "Di Tailscale, orang yang kamu beri akses juga perlu masuk ke tailnet-mu. Tambahkan mereka dulu di https://console.tailscale.com/admin/users lalu di Orbit.",
         ],
       },
       {
         id: "email",
         heading: "Email",
         blocks: [
-          "Tanpa email, Orbit menulis setiap email ke log-nya alih-alih mengirimnya, jadi tautan undangan tetap bisa disalin dari sana. Atur ulang kata sandi tetap mati, dan email baru untuk sebuah akun langsung berlaku, tanpa kode atau tautan.",
+          "Tanpa email, Orbit menulis setiap email ke log-nya alih-alih mengirimnya, jadi tautan akses tetap bisa disalin dari sana. Atur ulang kata sandi tetap mati, dan email baru untuk sebuah akun langsung berlaku, tanpa kode atau tautan.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

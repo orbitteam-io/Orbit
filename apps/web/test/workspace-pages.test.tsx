@@ -422,7 +422,7 @@ describe("Membros", () => {
     expect(argoRow?.textContent).not.toMatch(/orçamento|%/);
   });
 
-  test("Convites por e-mail: newest first, who sent each and until when; an expired one renews with the same link", async () => {
+  test("Links de acesso por e-mail: newest first, who sent each and until when; an expired one renews with the same link", async () => {
     const state = seedState();
     state.invitations.push(
       {
@@ -447,11 +447,11 @@ describe("Membros", () => {
       },
     );
     await go("settings/invites", state);
-    const sent = () => screen().getByRole("region", { name: "Convites por e-mail" });
+    const sent = () => screen().getByRole("region", { name: "Links de acesso por e-mail" });
     const rows = within(sent()).getAllByRole("group");
     expect(rows.map((r) => r.getAttribute("aria-label"))).toEqual([
-      "Convite para carla@acme.com.br",
-      "Convite para ravi@acme.com.br",
+      "Link de acesso para carla@acme.com.br",
+      "Link de acesso para ravi@acme.com.br",
     ]);
     const [carla, ravi] = rows as [HTMLElement, HTMLElement];
     // What it gives, who sent it when it isn't you; until when it works, or since when it doesn't.
@@ -466,8 +466,8 @@ describe("Membros", () => {
     await click(within(ravi).getByRole("button", { name: "Renovar" }));
     await settle(4);
     expect(state.calls.find((c) => c.method === "orgs.resendInvitation")?.args).toEqual([ORG_ID, "inv-old"]);
-    expect(document.body.textContent).toContain("Convite renovado e mandado de novo para ravi@acme.com.br.");
-    const renewed = within(sent()).getByRole("group", { name: "Convite para ravi@acme.com.br" });
+    expect(document.body.textContent).toContain("Link de acesso renovado e mandado de novo para ravi@acme.com.br.");
+    const renewed = within(sent()).getByRole("group", { name: "Link de acesso para ravi@acme.com.br" });
     expect(renewed.textContent).toMatch(/Mandado de novo · vale até \d+ \S+/);
     expect(within(renewed).getByRole("button", { name: "Copiar link" })).toBeTruthy();
     expect(state.invitations.find((i) => i.id === "inv-old")?.url).toBe("http://localhost:3000/invite/tok-inv-old");

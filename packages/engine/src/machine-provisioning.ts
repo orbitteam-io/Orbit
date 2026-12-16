@@ -100,6 +100,12 @@ const NO_WAIT = {
 /** What `setupStatus` reads of the workspace, and the size its managed computer's runner reported. */
 type SetupOrg = { createdAt: Date; open: boolean; size?: schema.MachineSizeRecord | null };
 
+/** An existing host binding remains the home of its workspace during the Cloud migration. */
+const hasHost = sql<boolean>`exists (
+  select 1 from ${machines} where ${machines.orgId} = ${organizations.id}
+  and ${machines.kind} = 'host' and ${machines.deletedAt} is null
+)`;
+
 /** The workspace's managed computer, still in it. */
 const managedComputer = and(
   eq(machines.orgId, organizations.id),
@@ -179,6 +185,7 @@ export async function listMachineRequests(
     .where(
       and(
         openOrg,
+        sql`not ${hasHost}`,
         sql`${machineProvisioning.state} is distinct from 'ready'`,
         after
           ? sql`(${orgCreatedAtMs}, ${organizations.id}) > (${after[0]}::timestamptz, ${after[1]}::uuid)`
@@ -671,6 +678,7 @@ export async function computerSetup(
     .select({
       provisioning: machineProvisioning,
       machineId: machines.id,
+      host: hasHost,
       size: machines.size,
       createdAt: organizations.createdAt,
       open: openOrg,
@@ -679,6 +687,7 @@ export async function computerSetup(
     .leftJoin(machineProvisioning, eq(machineProvisioning.orgId, organizations.id))
     .leftJoin(machines, managedComputer)
     .where(eq(organizations.id, orgId));
+  if (row?.host) return { mode: "pair" as const, ...NO_WAIT, notifyByEmail: false, machineId: null };
   return {
     mode: "external" as const,
     ...setupStatus(row?.provisioning ?? null, row ?? { createdAt: new Date(), open: true }, emails),

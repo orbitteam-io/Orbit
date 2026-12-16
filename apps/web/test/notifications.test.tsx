@@ -1351,13 +1351,13 @@ describe("Esperando você: what only points somewhere opens beside the list, wit
     await go(seed([asks(), asks({ id: "n-read", latest: marisa, readAt: ago(1) })]));
     const item = row("n-join");
     expect(item.querySelector(".ib-row__line")?.textContent).toBe("Felipe Ramos pede para entrar");
-    expect(item.querySelector(".ib-row__sub")?.textContent).toBe("Convites");
+    expect(item.querySelector(".ib-row__sub")?.textContent).toBe("Links de acesso");
     expect(item.querySelector(".ib-row__end")?.textContent).toBe("agora");
     // Unread is the headline's weight; read, not.
     expect(item.classList.contains("is-unread")).toBe(true);
     expect(row("n-read").classList.contains("is-unread")).toBe(false);
     const opened = await open("n-join");
-    expect(opened.querySelector(".ib-read__who")?.textContent).toBe("Convites · agora");
+    expect(opened.querySelector(".ib-read__who")?.textContent).toBe("Links de acesso · agora");
     expect(opened.querySelector("h2.ib-read__title")?.textContent).toBe("Felipe Ramos pede para entrar");
     // It only points somewhere: Abrir is its one button, the main one.
     const buttons = within(opened.querySelector(".ib-decide") as HTMLElement).getAllByRole("button");

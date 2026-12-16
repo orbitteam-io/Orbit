@@ -66,7 +66,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Telefonunuzdan ve ekibinizden erişim",
         blocks: [
-          "**Telefonunuzdan ve ekip arkadaşlarınızdan erişin**, Orbit'i cihazlarınız için özel bir ağ olan Tailscale'e koyar: telefonunuz ve davet ettiğiniz kişiler bu ağa katılır, başka hiç kimse Orbit'e ulaşamaz. Tailscale ücretsizdir: https://tailscale.com/download. Bu seçenek kapalıyken Orbit yalnızca bu bilgisayarda çalışır.",
+          "**Telefonunuzdan ve ekip arkadaşlarınızdan erişin**, Orbit'i cihazlarınız için özel bir ağ olan Tailscale'e koyar: telefonunuz ve erişim verdiğiniz kişiler bu ağa katılır, başka hiç kimse Orbit'e ulaşamaz. Tailscale ücretsizdir: https://tailscale.com/download. Bu seçenek kapalıyken Orbit yalnızca bu bilgisayarda çalışır.",
           "Bu bilgisayar Tailscale'in 443 portunda zaten başka bir şey paylaşıyorsa Orbit 8443 portunu kullanır ve adresi `:8443` ile biter.",
         ],
       },
@@ -823,15 +823,15 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Hesabınız",
         blocks: [
-          "Sunucunuzun adresini açın ve kaydolun: ilk hesap sahip olur. Ardından kayıt kapanır ve insanlar **Ayarlar\u00a0›\u00a0Üyeler ve davetler** üzerinden gönderilen davetle katılır.",
-          "Tailscale'de davet ettiğiniz kişilerin de tailnet'inizde olması gerekir. Onları önce https://console.tailscale.com/admin/users sayfasında, sonra Orbit'te davet edin.",
+          "Sunucunuzun adresini açın ve kaydolun: ilk hesap sahip olur. Ardından herkese açık kayıt kapanır. Ekibinize **Ayarlar\u00a0›\u00a0Üyeler** üzerinden erişim verin.",
+          "Tailscale'de erişim verdiğiniz kişilerin de tailnet'inizde olması gerekir. Onları önce https://console.tailscale.com/admin/users sayfasında, sonra Orbit'te ekleyin.",
         ],
       },
       {
         id: "email",
         heading: "E-posta",
         blocks: [
-          "E-posta yoksa Orbit her e-postayı göndermek yerine günlüğüne yazar, böylece bir davet bağlantısını oradan kopyalayabilirsiniz. Parola sıfırlama kapalı kalır ve bir hesabın yeni e-postası kod ya da bağlantı olmadan hemen geçerli olur.",
+          "E-posta yoksa Orbit her e-postayı göndermek yerine günlüğüne yazar, böylece bir erişim bağlantısını oradan kopyalayabilirsiniz. Parola sıfırlama kapalı kalır ve bir hesabın yeni e-postası kod ya da bağlantı olmadan hemen geçerli olur.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

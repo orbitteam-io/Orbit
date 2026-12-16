@@ -65,7 +65,7 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "휴대폰과 팀원에게서 접속",
         blocks: [
-          "**휴대폰과 팀원이 접속할 수 있게 하기**를 켜면 Orbit이 내 기기 전용 사설 네트워크인 Tailscale에 연결돼요. 내 휴대폰과 초대한 사람만 참여할 수 있고, 다른 사람은 Orbit에 접속할 수 없어요. Tailscale은 무료예요: https://tailscale.com/download. 끄면 Orbit은 이 컴퓨터에서만 작동해요.",
+          "**휴대폰과 팀원이 접속할 수 있게 하기**를 켜면 Orbit이 내 기기 전용 사설 네트워크인 Tailscale에 연결돼요. 내 휴대폰과 접근을 허용한 사람만 참여할 수 있고, 다른 사람은 Orbit에 접속할 수 없어요. Tailscale은 무료예요: https://tailscale.com/download. 끄면 Orbit은 이 컴퓨터에서만 작동해요.",
           "이 컴퓨터가 이미 Tailscale의 443 포트로 다른 것을 공유하고 있으면 Orbit은 8443을 쓰고, 주소가 `:8443`으로 끝나요.",
         ],
       },
@@ -815,15 +815,15 @@ export const helpKo: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "내 계정",
         blocks: [
-          "서버 주소를 열고 가입하세요. 첫 계정이 소유자가 됩니다. 그 뒤로는 가입이 닫히고, 다른 사람은 **설정\u00a0›\u00a0멤버와 초대**에서 보낸 초대로 들어옵니다.",
-          "Tailscale에서는 초대하는 사람도 내 tailnet에 있어야 합니다. 먼저 https://console.tailscale.com/admin/users 에서 초대한 다음 Orbit에서 초대하세요.",
+          "서버 주소를 열고 가입하세요. 첫 계정이 소유자가 됩니다. 이후 공개 가입이 종료됩니다. **설정\u00a0›\u00a0멤버**에서 팀원에게 접근 권한을 부여하세요.",
+          "Tailscale에서는 팀원도 내 tailnet에 있어야 합니다. 먼저 https://console.tailscale.com/admin/users 에서 추가한 다음 Orbit에서도 추가하세요.",
         ],
       },
       {
         id: "email",
         heading: "이메일",
         blocks: [
-          "이메일이 없으면 Orbit은 이메일을 보내는 대신 로그에 기록하므로, 초대 링크는 거기서 복사할 수 있습니다. 비밀번호 재설정은 꺼져 있고, 계정의 새 이메일은 코드나 링크 없이 바로 바뀝니다.",
+          "이메일이 없으면 Orbit은 이메일을 보내는 대신 로그에 기록하므로, 참여 링크는 거기서 복사할 수 있습니다. 비밀번호 재설정은 꺼져 있고, 계정의 새 이메일은 코드나 링크 없이 바로 바뀝니다.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

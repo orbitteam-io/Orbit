@@ -513,7 +513,7 @@ export async function googleSignIn(
     ...(app === "phone" ? {} : { errorCallbackURL: "/login" }),
     ...(options.earlyAccess ? { additionalData: { earlyAccess: options.earlyAccess } } : {}),
   };
-  const starter = browser(t);
+  const starter = browser(t, t.config.PUBLIC_URL);
   const phone = { origin: null, headers: { "expo-origin": "orbit://", "x-orbit-client": "mobile" } };
   const start = await starter("/api/auth/sign-in/social", { json: body, ...(app === "phone" ? phone : {}) });
   if (start.status !== 200) throw new Error(`sign-in start: ${start.status} ${await start.text()}`);

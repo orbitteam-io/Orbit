@@ -750,6 +750,14 @@ export default function OrbiCallRoom({
                   {t("Let channel members join", "Permitir que membros do canal entrem")}
                 </label>
               )}
+              {channel && (
+                <p>
+                  {t(
+                    "Camera and screen sharing are available to people in expanded, shared calls. Orbis only receive audio.",
+                    "A câmera e a tela ficam disponíveis para as pessoas na chamada compartilhada e expandida. Os Orbis só recebem áudio.",
+                  )}
+                </p>
+              )}
               {shared ? (
                 <p>
                   {t(

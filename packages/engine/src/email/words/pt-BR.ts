@@ -27,13 +27,18 @@ export const ptBR: Words = {
     why: "Você recebeu este e-mail porque alguém pediu para redefinir a senha deste endereço no Orbit.",
   },
   invitation: {
-    subject: "Você recebeu um convite para um workspace no Orbit",
-    preheader: "Aceite em até 7 dias, com este endereço de e-mail.",
-    headline: "Você recebeu um convite",
+    subject: "Seu acesso ao workspace no Orbit",
+    preheader: "Entre em até 7 dias com este endereço de e-mail.",
+    headline: "Entrar no workspace",
     body: (inviter, email, org, role) =>
       inviter
-        ? [{ b: inviter }, `${email ? ` (${email})` : ""} convidou você para entrar na `, { b: org }, ` como ${role}.`]
-        : ["Você recebeu um convite para entrar na ", { b: org }, ` como ${role}.`],
+        ? [
+            { b: inviter },
+            `${email ? ` (${email})` : ""} compartilhou o acesso à equipe `,
+            { b: org },
+            ` como ${role}.`,
+          ]
+        : ["Você pode entrar na ", { b: org }, ` como ${role}.`],
     starts: (channels, agents) =>
       sentences(channels && ["Você já entra em ", ...channels, "."], agents && ["Vai trabalhar com ", ...agents, "."]),
     more: (n) => `mais ${n}`,
@@ -41,48 +46,48 @@ export const ptBR: Words = {
     arrive:
       "Ao entrar, você cria o seu agente: a sua IA acha a tarefa que mais toma o seu tempo e propõe um agente para ela.",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Recado: " }, `“${note}”`],
-    button: "Aceitar convite",
-    small: "O convite vale por 7 dias. Aceite com este endereço de e-mail.",
+    button: "Entrar no workspace",
+    small: "O link vale por 7 dias. Use este endereço de e-mail para entrar.",
     why: (org) =>
-      `Você recebeu este e-mail porque alguém da ${org} convidou este endereço. Se não conhece essa pessoa, ignore. Nada acontece até você aceitar.`,
+      `Você recebeu este e-mail porque alguém da ${org} compartilhou o acesso com este endereço. Se não conhece essa pessoa, ignore. Nada acontece até você aceitar.`,
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} convidou você para um workspace pessoal no Orbit.`]
-          : "Você recebeu um convite para um workspace pessoal no Orbit.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} compartilhou um workspace pessoal no Orbit com você.`]
+          : "Você pode entrar em um workspace pessoal no Orbit.",
       why: () =>
-        "Você recebeu este e-mail porque alguém convidou este endereço para um workspace pessoal. Se não conhece essa pessoa, ignore. Nada acontece até você aceitar.",
+        "Você recebeu este e-mail porque alguém compartilhou um workspace pessoal com este endereço. Se não conhece essa pessoa, ignore. Nada acontece até você aceitar.",
     },
   },
   inviteRequest: {
-    subject: "Pediram um novo convite",
-    preheader: "O convite expirou. Dá para mandar um novo em Membros.",
-    headline: "Pediram um novo convite",
+    subject: "Pediram um novo link de acesso",
+    preheader: "O link de acesso expirou. Dá para mandar um novo em Membros.",
+    headline: "Pediram um novo link de acesso",
     body: (email, org) =>
       email
-        ? [{ b: email }, " abriu um convite vencido da ", { b: org }, " e pediu um novo."]
-        : ["Alguém com um link de convite vencido da ", { b: org }, " pediu um novo."],
-    next: "Se você espera essa pessoa, mande um novo convite em Membros. Se não, não precisa fazer nada.",
+        ? [{ b: email }, " abriu um link de acesso vencido da ", { b: org }, " e pediu um novo."]
+        : ["Alguém com um link de acesso vencido da ", { b: org }, " pediu um novo."],
+    next: "Se você espera essa pessoa, mande um novo link de acesso em Membros. Se não, não precisa fazer nada.",
     button: "Abrir Membros",
-    why: (org) => `Você recebeu este e-mail porque criou este convite, ou cuida dos membros da ${org}.`,
+    why: (org) => `Você recebeu este e-mail porque criou este link de acesso, ou cuida dos membros da ${org}.`,
     personal: {
       body: (email) =>
         email
-          ? [{ b: email }, " abriu um convite vencido para o seu workspace e pediu um novo."]
-          : "Alguém com um link de convite vencido para o seu workspace pediu um novo.",
-      why: () => "Você recebeu este e-mail porque criou este convite, ou cuida de quem está no seu workspace.",
+          ? [{ b: email }, " abriu um link de acesso vencido para o seu workspace e pediu um novo."]
+          : "Alguém com um link de acesso vencido para o seu workspace pediu um novo.",
+      why: () => "Você recebeu este e-mail porque criou este link de acesso, ou cuida de quem está no seu workspace.",
     },
   },
   calendar: {
-    subject: "Você recebeu um convite para um evento",
+    subject: "Novo evento no calendário",
     preheader: (when) => `${when}. Veja no calendário.`,
-    headline: "Convite para um evento",
-    facts: { event: "Evento", when: "Quando", org: "Workspace", by: "Convite de" },
+    headline: "Novo evento no calendário",
+    facts: { event: "Evento", when: "Quando", org: "Workspace", by: "Compartilhado por" },
     someone: "Alguém",
     button: "Ver o evento",
-    why: (org) => `Você recebeu este e-mail porque alguém da ${org} convidou você para um evento.`,
+    why: (org) => `Você recebeu este e-mail porque alguém da ${org} compartilhou um evento com você.`,
     personal: {
-      why: () => "Você recebeu este e-mail porque alguém do seu workspace convidou você para um evento.",
+      why: () => "Você recebeu este e-mail porque alguém do seu workspace compartilhou um evento com você.",
     },
   },
   waitlist: {
@@ -99,8 +104,8 @@ export const ptBR: Words = {
     why: "Você recebeu este e-mail porque este endereço foi informado na lista de espera do Orbit.",
   },
   earlyAccess: {
-    invitedBy: (name) => [{ b: name }, " convidou você para o Orbit com um dos convites que recebeu."],
-    subject: "Seu convite para o Orbit chegou",
+    invitedBy: (name) => [{ b: name }, " compartilhou o Orbit com você."],
+    subject: "Crie sua conta no Orbit",
     preheader: (days) => `Crie sua conta em até ${days} dias, com este endereço de e-mail.`,
     headline: "Seu acesso está pronto",
     body: (email) => [{ b: email }, " já pode criar uma conta e um workspace no Orbit."],
@@ -108,7 +113,7 @@ export const ptBR: Words = {
     button: "Criar minha conta",
     small: (days) =>
       `O link vale por ${days} dias, só para este endereço. Cadastre-se com uma senha, ou com Google, GitHub ou Apple neste mesmo endereço.`,
-    why: "Você recebeu este e-mail porque este endereço está na lista de espera do Orbit, ou foi convidado para o Orbit. Nada acontece até você se cadastrar.",
+    why: "Você recebeu este e-mail porque alguém solicitou acesso ao Orbit com este endereço. Nada acontece até você se cadastrar.",
   },
   earlyAccessAllowed: {
     subject: "Agora você pode criar o seu workspace",
@@ -216,7 +221,7 @@ export const ptBR: Words = {
     subject: "Alguém pede para entrar no seu workspace",
     preheader: "Aprove ou recuse em Membros. Nada acontece até você responder.",
     headline: "Um pedido para entrar espera por você",
-    body: (org) => ["Essa pessoa abriu o link de convite da ", { b: org }, " e pediu para entrar."],
+    body: (org) => ["Essa pessoa abriu o link de acesso da ", { b: org }, " e pediu para entrar."],
     outside: (by) => [
       "Essa pessoa trabalha para ",
       { b: by },
@@ -228,7 +233,7 @@ export const ptBR: Words = {
     more: ["Todos os pedidos ", { nobr: "em espera estão em Membros." }],
     why: (org) => `Você recebeu este e-mail porque é dono ou admin da ${org}. É enviado no máximo uma vez por hora.`,
     personal: {
-      body: () => "Essa pessoa abriu o link de convite do seu workspace e pediu para entrar.",
+      body: () => "Essa pessoa abriu o link de acesso do seu workspace e pediu para entrar.",
       why: () =>
         "Você recebeu este e-mail porque cuida de quem entra no seu workspace. É enviado no máximo uma vez por hora.",
     },
@@ -244,11 +249,11 @@ export const ptBR: Words = {
     },
     invited: {
       subject: "Seu pedido para entrar foi aprovado",
-      preheader: "Falta um passo: aceite o convite em até 7 dias.",
+      preheader: "Falta um passo: entre em até 7 dias.",
       headline: "Aprovado: falta um passo",
       body: (who, org) => [`${who} aprovou seu pedido para entrar na `, { b: org }, "."],
-      next: "Aceite o convite com este endereço de e-mail em até 7 dias.",
-      button: "Aceitar convite",
+      next: "Use este endereço de e-mail para entrar em até 7 dias.",
+      button: "Entrar no workspace",
     },
     denied: {
       subject: "Seu pedido para entrar não foi aprovado",
@@ -256,7 +261,7 @@ export const ptBR: Words = {
       headline: "Seu pedido não foi aprovado",
       body: (org) => ["Alguém da ", { b: org }, " viu seu pedido e não aprovou."],
       reason: (reason) => [{ b: "Recado: " }, `“${reason}”`],
-      small: "Se acha que foi engano, peça a alguém de lá para convidar você por e-mail.",
+      small: "Se acha que foi engano, peça a alguém de lá para enviar um novo link por e-mail.",
     },
     why: (org) => `Você recebeu este e-mail porque este endereço pediu para entrar na ${org} no Orbit.`,
     personal: {
@@ -265,7 +270,7 @@ export const ptBR: Words = {
       denied: {
         preheader: "A pessoa viu e não aprovou.",
         body: () => "A pessoa para quem você pediu viu seu pedido e não aprovou.",
-        small: "Se acha que foi engano, peça para ela convidar você por e-mail.",
+        small: "Se acha que foi engano, peça para ela enviar um novo link por e-mail.",
       },
       why: () => "Você recebeu este e-mail porque este endereço pediu para entrar num workspace pessoal no Orbit.",
     },

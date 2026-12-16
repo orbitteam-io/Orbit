@@ -177,16 +177,16 @@ describe("an agent's card to connect an app or an MCP server, and to invite peop
     expect((within(flow).getByLabelText("Endereço do servidor MCP") as HTMLInputElement).value).toBe("");
   });
 
-  test("invites: Convidar opens the invite dialog with the addresses in it; done once they're invited", async () => {
+  test("invites: Adicionar opens the invite dialog with the addresses in it; done once they're invited", async () => {
     const state = seedState();
     state.messages.push(
       offer("c-inv", "invite_people", { emails: ["ana@example.com", "bianca@example.com"], why: "O time de design." }),
     );
     await open(state);
-    const row = cardRow("Convidar 2 pessoas");
+    const row = cardRow("Adicionar 2 pessoas");
     expect(row.textContent).toContain("ana@example.com, bianca@example.com");
-    await click(within(row).getByRole("button", { name: "Convidar" }));
-    const invite = dialog("Convidar para a Acme") as HTMLElement;
+    await click(within(row).getByRole("button", { name: "Adicionar" }));
+    const invite = dialog("Adicionar pessoas à Acme") as HTMLElement;
     expect(invite.textContent).toContain("ana@example.com");
     expect(invite.textContent).toContain("bianca@example.com");
     cleanup();
@@ -204,7 +204,7 @@ describe("an agent's card to connect an app or an MCP server, and to invite peop
     await open(sent);
     const done = cardRow("ana@example.com");
     expect(done.querySelector(".rq-open")).toBeNull();
-    expect(done.textContent).toContain("Convite enviado: ana@example.com");
+    expect(done.textContent).toContain("Link de acesso enviado: ana@example.com");
   });
 });
 

@@ -130,12 +130,6 @@ export const MASTHEAD = { file: "crown-v4.jpg", width: 550, height: 184, sky: "#
  * this size: no email shows it now, and its file stays for the emails already sent.
  */
 export const SPACE_BAND = { file: "space-band.png", width: 552, height: 27 } as const;
-/**
- * The card's hero (ADR 0069 addendum of 2026-12-07): the official Orbit picture whole, its planet, red orbit, three
- * Orbis, wordmark and horizon, cut by `docs/design/brand/email-space.mjs` and never redrawn, set in the card as the
- * app sets its crew's night panel. Its cell has the picture's own night, so with the pictures off its alt text reads.
- */
-export const HERO = { file: "hero-v1.jpg", width: 526, height: 286, night: "#02040b", alt: "Orbit" } as const;
 /** The official picture's horizon, the floor the crew floats over in the night panel (`email-space.mjs`). */
 export const HORIZON = { file: "horizon-v1.jpg", width: 486, height: 44 } as const;
 /** The night panel's sky and the page's stars, tiles drawn by `email-space.mjs`, only where a client draws them. */
@@ -149,13 +143,13 @@ export const ORBI_FILES = ["kepler", "argo", "vega", "lyra", "orion", "nova", "c
   (name) => `orbi-${name}-v1.png`,
 );
 const orbiFile = (color = "sky") => `orbi-${color === "amber" ? "gold" : orbiOf(color)}-v1.png`;
-/** The official Orbit icon, signing the footer (`docs/design/brand/email-masthead.mjs`). */
-export const FOOTER_MARK = { file: "icon-v3.png", size: 32 } as const;
+/** The official Orbit icon, beside the live wordmark (`docs/design/brand/email-masthead.mjs`). */
+export const BRAND_MARK = { file: "icon-v3.png", size: 32 } as const;
 /**
  * Every picture an email may show, as the web app serves them (`apps/web/public/email/`). The drawn faces, computer
  * and phones the emails showed before stay there for the emails already sent.
  */
-export const EMAIL_PICTURES = [HERO.file, HORIZON.file, FOOTER_MARK.file, ...ORBI_FILES, STARS.dark, STARS.light];
+export const EMAIL_PICTURES = [BRAND_MARK.file, HORIZON.file, ...ORBI_FILES, STARS.dark, STARS.light];
 const FONT = "geist-latin.woff2";
 /**
  * The site's display face (Unbounded, OFL) for the headline, in the subsets our languages use, each loaded only when
@@ -261,7 +255,7 @@ const DARK = [
   `.bg{background-color:${D.page}!important}`,
   `.card{background:${D.card}!important;border-color:${D.border}!important}`,
   `.pad{background-color:${D.card}!important}`,
-  `.padh{background-color:${D.card}!important}`,
+  `.padh{background-color:${NIGHT.sky}!important}`,
   `.ink{color:${D.ink}!important}`,
   `.tx{color:${D.text}!important}`,
   `.mu{color:${D.muted}!important}`,
@@ -283,9 +277,8 @@ const DARK = [
 const PHONE = [
   ".px{padding-left:16px!important;padding-right:16px!important}",
   ".pad{padding:22px 20px 24px!important}",
-  ".padh{padding:8px 8px 0!important}",
-  ".h1{font-size:20px!important;line-height:28px!important}",
-  ".mast{width:100%!important;height:auto!important}",
+  ".padh{padding-top:22px!important}",
+  ".h1{font-size:22px!important;line-height:30px!important}",
 ];
 
 const esc = (s: string) =>
@@ -447,15 +440,15 @@ function block(b: Block, src: Src, last: boolean): string {
     // fill and its label but leave a gradient as drawn, which would put a darkened label on the light design's ink.
     // The border in the fill's colour is unseen in light; Gmail for Android lightens it as a line, so the button keeps
     // an edge on its darkened card. It takes 1 px of the padding: still 48 tall.
-    const btn = `<a class="btn" href="${esc(b.url)}" target="_blank" style="display:inline-block;background-color:${L.action};border:1px solid ${L.action};border-radius:14px;box-shadow:${LIFT};color:${L.onAction};${PB};font-size:15px;line-height:20px;font-weight:600;text-decoration:none;padding:13px 20px;mso-padding-alt:0;text-underline-color:${L.action}"><!--[if mso]><i style="mso-font-width:133%;mso-text-raise:187%" hidden>&emsp;</i><![endif]--><span style="mso-text-raise:93%;color:${L.onAction}">${esc(b.button)}</span><!--[if mso]><i style="mso-font-width:133%" hidden>&emsp;&#8203;</i><![endif]--></a>`;
+    const btn = `<a class="btn" href="${esc(b.url)}" target="_blank" style="display:${b.also ? "inline-block" : "block"};text-align:center;background-color:${L.action};border:1px solid ${L.action};border-radius:14px;box-shadow:${LIFT};color:${L.onAction};${PB};font-size:15px;line-height:20px;font-weight:600;text-decoration:none;padding:13px 20px;mso-padding-alt:0;text-underline-color:${L.action}"><!--[if mso]><i style="mso-font-width:133%;mso-text-raise:187%" hidden>&emsp;</i><![endif]--><span style="mso-text-raise:93%;color:${L.onAction}">${esc(b.button)}</span><!--[if mso]><i style="mso-font-width:133%" hidden>&emsp;&#8203;</i><![endif]--></a>`;
     // Four spaces too: classic Outlook ignores the span's width. The second label has no colour of its own, so the
     // dark rules reach it through the link, and classic Outlook raises it like the button's.
     const also = b.also
       ? `<span style="display:inline-block;width:16px;font-size:15px;line-height:20px">&nbsp;&nbsp;&nbsp;&nbsp;</span><a class="${b.also.danger ? "ln-d" : "ln"}" href="${esc(b.also.url)}" target="_blank" style="display:inline-block;padding:14px 0;color:${b.also.danger ? L.danger : L.ink};${PB};font-size:15px;line-height:20px;font-weight:600;text-decoration:underline;text-decoration-color:${L.border};text-underline-offset:3px;text-underline-color:${L.border}"><span style="mso-text-raise:93%">${esc(b.also.label)}</span></a>`
       : "";
-    return `<table${last ? ' class="end-btn"' : ""} ${T(`margin:8px 0 ${gap(20, "button")}px`)}><tr><td>${btn}${also}</td></tr></table>`;
+    return `<table${last ? ' class="end-btn"' : ""}${b.also ? "" : ' width="100%"'} ${T(`margin:8px 0 ${gap(20, "button")}px`)}><tr><td>${btn}${also}</td></tr></table>`;
   }
-  return `<p class="mu" style="margin:0 0 ${gap(12)}px;${P};font-size:13px;line-height:19px;color:${L.muted}">${html(b.fallback)}<br><a class="ln-m" href="${esc(b.url)}" target="_blank" style="${LINK_MUTED};word-break:break-all">${esc(b.url)}</a></p>`;
+  return `<p class="mu" style="margin:0 0 ${gap(12)}px;${P};font-size:13px;line-height:19px;color:${L.muted};padding-top:16px;border-top:1px solid ${L.border}">${html(b.fallback)}<br><a class="ln-m" href="${esc(b.url)}" target="_blank" style="${LINK_MUTED};word-break:break-all">${esc(b.url)}</a></p>`;
 }
 
 /**
@@ -552,7 +545,8 @@ export function renderDoc(doc: EmailDoc, art: EmailArt): { html: string; text: s
   const fonts = art.base;
   const lang = doc.lang;
   const body = doc.blocks.map((b, i) => block(b, src, i === doc.blocks.length - 1)).join("\n");
-  const hero = `<img class="mast" src="${esc(src(HERO.file))}" width="${HERO.width}" height="${HERO.height}" alt="${HERO.alt}" style="display:block;border:0;outline:none;width:${HERO.width}px;max-width:100%;height:auto;border-radius:14px;${DISPLAY_P};font-size:28px;line-height:${HERO.height}px;font-weight:600;color:#f4f1ea;text-align:center">`;
+  // Keep the brand legible with remote images blocked and the primary action near the top on phones.
+  const mast = `<a href="${esc(art.home)}" target="_blank" style="display:inline-block;text-decoration:none;${DISPLAY_P};font-size:26px;line-height:36px;font-weight:600;letter-spacing:-0.03em;color:${NIGHT.ink}"><img src="${esc(src(BRAND_MARK.file))}" width="${BRAND_MARK.size}" height="${BRAND_MARK.size}" alt="" style="vertical-align:middle;border:0;outline:none;border-radius:9px">&nbsp;<span style="vertical-align:middle;color:${NIGHT.ink}">Orbit</span></a>`;
   // The page's stars, under the light: a picture of this server's, so only with the pictures linked.
   const stars = src.linked
     ? `<style>
@@ -594,16 +588,17 @@ ${fonts ? `<!--[if !mso]><!--><style>@font-face{font-family:'Geist';font-style:n
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:552px;margin:0 auto">
 <tr><td class="card" style="background:${L.card};border:1px solid ${L.border};border-radius:20px;padding:0;box-shadow:${LIFT_CARD}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
-<tr><td class="padh" style="background:${L.card};border-radius:19px 19px 0 0;padding:12px 12px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="background:${HERO.night};border-radius:14px"><a href="${esc(art.home)}" target="_blank" style="display:block;text-decoration:none">${hero}</a></td></tr></table></td></tr>
-<tr><td class="pad" style="background:${L.card};border-radius:0 0 19px 19px;padding:28px 32px 32px">
-${doc.scene ? scene(doc.scene, src) : ""}<h1 class="h1 ink" style="margin:0 0 16px;${DISPLAY_P};font-size:22px;line-height:30px;font-weight:600;letter-spacing:-0.01em;color:${L.ink}">${html(doc.headline)}</h1>
+<tr><td class="padh" align="center" style="background-color:${NIGHT.sky};${skyArt(src)}border-radius:19px 19px 0 0;padding:26px 0 0">
+${mast}
+<img src="${esc(src(HORIZON.file))}" width="550" height="50" alt="" style="display:block;width:100%;max-width:550px;height:auto;border:0">
+</td></tr>
+<tr><td class="pad" style="background:${L.card};border-radius:0 0 19px 19px;padding:32px 32px 34px">
+${doc.scene ? scene(doc.scene, src) : ""}<h1 class="h1 ink" style="margin:0 0 16px;${DISPLAY_P};font-size:26px;line-height:35px;font-weight:600;letter-spacing:-0.025em;color:${L.ink}">${html(doc.headline)}</h1>
 ${body}
 </td></tr>
 </table>
 </td></tr>
-<tr><td align="center" style="padding:28px 8px 40px">
-<a href="${esc(art.home)}" target="_blank" style="display:inline-block;text-decoration:none"><img src="${esc(src(FOOTER_MARK.file))}" width="${FOOTER_MARK.size}" height="${FOOTER_MARK.size}" alt="" style="display:block;border:0;outline:none;width:${FOOTER_MARK.size}px;height:${FOOTER_MARK.size}px;border-radius:9px;box-shadow:0 8px 24px rgba(229,50,45,.32)"></a>
-<div style="height:12px;line-height:12px;font-size:12px">&nbsp;</div>
+<tr><td align="center" style="padding:22px 16px 36px">
 ${doc.footer.map((f) => `<p class="fa" style="margin:0 0 6px;${PW};font-size:13px;line-height:19px;color:${L.faint};text-align:center">${html(f)}</p>`).join("\n")}
 </td></tr>
 </table>
