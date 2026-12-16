@@ -19,7 +19,7 @@ import { readZip } from "@cyryx-orbit/client/lib/zip";
 import { HOVER_CLOSE_MS, trackInput } from "@cyryx-orbit/ui";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { setMermaidRenderer } from "@/components/artifacts/Mermaid";
-import { graphWidth, layoutGraph, neighborsOf } from "@/components/WikiGraph";
+import { graphWidth, layoutGraph, neighborsOf, zoomGraphCamera } from "@/components/WikiGraph";
 import { headingId, Markdown, parseWikiToken, wikiLinksIn } from "@/lib/markdown";
 import {
   filesFromList,
@@ -149,6 +149,22 @@ describe("wiki rules", () => {
     expect(graphWidth(400, 560)).toBe(560);
     expect(graphWidth(9000, 420)).toBe(2240);
     expect(graphWidth(0, 0)).toBe(960);
+  });
+
+  test("graph zoom keeps its focal point still and stays inside the drawing", () => {
+    const graph = { width: 1000, height: 500 };
+    expect(zoomGraphCamera({ x: 0, y: 0, width: 1000, height: 500 }, 0.5, { x: 250, y: 100 }, graph)).toEqual({
+      x: 125,
+      y: 50,
+      width: 500,
+      height: 250,
+    });
+    expect(zoomGraphCamera({ x: 0, y: 0, width: 250, height: 125 }, 0.01, { x: 0, y: 0 }, graph)).toEqual({
+      x: 0,
+      y: 0,
+      width: 250,
+      height: 125,
+    });
   });
 });
 
@@ -422,8 +438,8 @@ describe("the wiki", () => {
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/wiki/visao-geral`);
   });
 
-  test("Grafo: nodes are links; hover lights the neighbors", async () => {
-    await go("wiki");
+  test("Grafo: nodes select and open; hover lights neighbors; zoom and fit are explicit", async () => {
+    const { router } = await go("wiki");
     await click(screen().getByRole("button", { name: /^Grafo/ }));
     await settle(4);
     const graph = screen().getByRole("region", { name: "Grafo" });
@@ -431,6 +447,16 @@ describe("the wiki", () => {
     await act(async () => fireEvent.pointerEnter(node));
     expect(within(graph).getByRole("link", { name: "Glossário" }).hasAttribute("data-lit")).toBe(true);
     expect(within(graph).getByRole("link", { name: "Onboarding" }).hasAttribute("data-lit")).toBe(true);
+    await click(node);
+    expect(node.hasAttribute("data-selected")).toBe(true);
+    const zoomIn = within(graph).getByRole("button", { name: "Aumentar zoom" });
+    await click(zoomIn);
+    expect(within(graph).getByRole("button", { name: "Ajustar grafo" }).hasAttribute("disabled")).toBe(false);
+    await click(within(graph).getByRole("button", { name: "Ajustar grafo" }));
+    expect(within(graph).getByRole("button", { name: "Ajustar grafo" }).hasAttribute("disabled")).toBe(true);
+    await click(within(graph).getByRole("button", { name: "Abrir página" }));
+    await settle(4);
+    expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/wiki/onboarding`);
   });
 
   test("a link's hover card shows a page's ```mermaid as code: it has only the page's first lines", async () => {

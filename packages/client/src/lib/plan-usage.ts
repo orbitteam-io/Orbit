@@ -714,3 +714,61 @@ export function usageSourcePart(t: TFunction, locale: string, s: AgentUsageSourc
   if (s.removed) return t("usageViews.agent.removedPart", { percent });
   return t("usageViews.agent.oldPart", { percent, brand: brandOf({ kind: s.kind ?? "claude_code", provider: null }) });
 }
+
+/** Extrapolate the observed share of a known fixed window, never provider billing. */
+export function quotaForecast(usage: PlanUsage | null, now = Date.now()) {
+  const hour = 3600000;
+  if (!usage) return [];
+  return usage.windows.flatMap((w) => {
+    const duration = w.kind === "five_hour" ? 5 * hour : w.kind.startsWith("seven_day") ? 168 * hour : 0;
+    const at = Date.parse(w.at ?? usage.at);
+    const reset = Date.parse(w.resetsAt ?? "");
+    const elapsed = duration - (reset - at);
+    if (
+      !duration ||
+      !Number.isFinite(elapsed) ||
+      at > now ||
+      now >= reset ||
+      now - at > Math.min(duration / 10, 6 * hour) ||
+      elapsed < duration / 20 ||
+      !(w.usedPercent > 0 && w.usedPercent < 100)
+    )
+      return [];
+    const atLimit = at + ((100 - w.usedPercent) * elapsed) / w.usedPercent;
+    if (atLimit <= now) return [];
+    return [{ window: w, atLimit: atLimit < reset ? atLimit : null, rate: (w.usedPercent * hour) / elapsed }];
+  });
+}
+
+type ForecastAccount = { signedOut: boolean; usage: PlanUsage | null };
+export function forecastSummary(accounts: readonly ForecastAccount[], now = Date.now()) {
+  let total = 0;
+  let risk = 0;
+  for (const account of accounts) {
+    if (account.signedOut) continue;
+    const windows = quotaForecast(account.usage, now);
+    if (!windows.length) continue;
+    total++;
+    if (windows.some((w) => w.atLimit !== null)) risk++;
+  }
+  return total ? { total, risk } : null;
+}
+
+export function forecastLines(t: TFunction, locale: string, account: ForecastAccount, now = Date.now()) {
+  if (account.signedOut) return [];
+  const text = planMeterText(t, locale);
+  return quotaForecast(account.usage, now).map(({ window: period, atLimit, rate }) => {
+    const when = atLimit
+      ? new Intl.DateTimeFormat(locale, { weekday: "short", hour: "numeric", minute: "2-digit" }).format(atLimit)
+      : null;
+    const pace = rate.toLocaleString(locale, { maximumFractionDigits: 2 });
+    return {
+      key: period.kind + (period.label ?? ""),
+      text: t(when ? "planForecast.limit" : "planForecast.safe", {
+        window: text.window(period),
+        rate: pace,
+        when: when ?? "",
+      }),
+    };
+  });
+}

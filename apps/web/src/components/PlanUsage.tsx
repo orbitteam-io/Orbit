@@ -4,7 +4,7 @@ import { removableLogins } from "@cyryx-orbit/client/lib/ai-accounts";
 import { computerNameOf } from "@cyryx-orbit/client/lib/computer";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { formatPercent, formatTokensShort, formatUsd, joinNames } from "@cyryx-orbit/client/lib/format";
-import { accountKinds } from "@cyryx-orbit/client/lib/plan-usage";
+import { accountKinds, forecastLines, forecastSummary } from "@cyryx-orbit/client/lib/plan-usage";
 import { planName } from "@cyryx-orbit/client/lib/plans";
 import { AUTO, apiProviderOf } from "@cyryx-orbit/client/lib/providers";
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
@@ -126,6 +126,7 @@ export function PlanUsageCards() {
   const { money } = usage.data;
   // The viewer's own logins of one account are one row, as their plans group them.
   const accounts = groupUsageAccounts(usage.data.accounts, mine.data);
+  const forecast = forecastSummary(accounts);
   const several = new Set(accounts.map((a) => a.machineId)).size > 1;
   // One Grok login per agent is what connecting the same account for every agent left behind (issue #319): the batch
   // removal takes them all at once, and only ever the viewer's own.
@@ -156,6 +157,18 @@ export function PlanUsageCards() {
         >
           {t(mayConnect ? "usageViews.accounts.empty" : "aiAccounts.page.emptyViewer")}
         </EmptyState>
+      )}
+      {forecast && (
+        <p className="small muted">
+          {t(
+            forecast.total === 1
+              ? forecast.risk
+                ? "planForecast.oneRisk"
+                : "planForecast.oneSafe"
+              : "planForecast.summary",
+            forecast,
+          )}
+        </p>
       )}
       {accounts.length > 0 && (
         <List className="plan-rows">
@@ -292,6 +305,11 @@ function AccountRow({
                     }
                     text={text}
                   />
+                  {forecastLines(t, i18n.language, account).map((line) => (
+                    <p className="small muted" key={line.key}>
+                      {line.text}
+                    </p>
+                  ))}
                   <PlanModels usage={account.usage} provider={account.provider} />
                 </>
               ) : (
