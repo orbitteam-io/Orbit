@@ -65,7 +65,7 @@ discloses transcription and allows the guest to decline or withdraw it.
 A device grants permission over its existing WebRTC data channel only to
 the selected host connection. No permission message means no transcription.
 The host processes each consenting microphone independently with Orbit
-speech, attributes the question to the authenticated peer and serializes
+speech, attributes the question to the authenticated peer and routes
 replies through the existing plan path. Guest speech cannot opt into API
 billing. Local-only sessions keep the previous host-only behavior.
 
@@ -73,5 +73,13 @@ The outgoing Web Audio mix combines the host microphone with Orbi speech,
 never with incoming audio. Host mic mute and local playback volume do not
 mute the Orbi for other people. The data channel still carries captions,
 marked when speech is already on the audio track to avoid double playback.
-Leaving tears down listeners, the mix and queued turns. Conversations
-remain turn-based and require an active host.
+Leaving tears down listeners and the mix. An active host is required.
+
+Orbit audio keeps capture running during transcription, inference and
+playback. Sustained speech interrupts the current response and cancels
+remaining speakers. Each microphone has an ordered, bounded transcription
+queue. Muting or withdrawing permission discards unfinished input. Speech
+is submitted after a short pause. The signed-in runner returns a complete
+structured answer. Longer replies start with the first sentence while
+synthesizing the remainder. A private two-question voice check uses a
+synthetic input track with the same call admission and billing checks.
