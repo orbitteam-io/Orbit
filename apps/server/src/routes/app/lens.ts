@@ -14,6 +14,7 @@ import {
   security,
 } from "./context";
 
+import { callAudioRoutes } from "./lens-audio";
 import { CallInput, CallResult, lensCalls, recordLiveTurn } from "./lens-calls";
 import { canDelegate, lensWork, Work, WorkResult } from "./lens-work";
 
@@ -85,11 +86,12 @@ export function lensRoutes(deps: AppDeps) {
   const hub = deps.extras?.sandbox?.machines?.hub;
   const allowedProviders = deps.config.ORBIT_MODEL_PROVIDERS;
   const base = "/organizations/:orgId/lens";
-  for (const endpoint of [base + "/live", base + "/calls"])
+  const audio = [base + "/audio", base + "/calls/:callId/transcribe", base + "/calls/:callId/speak"];
+  for (const endpoint of [base + "/live", base + "/calls", ...audio])
     app.use(endpoint, async (c, next) =>
       pilotWorkspace(deps.config, c.req.param("orgId") ?? "") ? next() : c.notFound(),
     );
-  for (const endpoint of [base, base + "/live", base + "/calls"]) {
+  for (const endpoint of [base, base + "/live", base + "/calls", ...audio]) {
     app.use(endpoint, requireSession(deps.auth));
     app.use(endpoint, async (c, next) => {
       if (deps.config.ORBIT_LOCAL_PROFILE === "private")
@@ -273,6 +275,7 @@ export function lensRoutes(deps: AppDeps) {
       );
     },
   );
+  callAudioRoutes(app, deps);
   return app;
 }
 

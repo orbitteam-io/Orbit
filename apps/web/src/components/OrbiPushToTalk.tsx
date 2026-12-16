@@ -1,12 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { listenForTurn } from "@/lib/orbi-call-audio";
+import { type OrbitAudio, recordTurn, unlockAudio } from "@/lib/orbi-call-media";
 
 export function OrbiPushToTalk({
+  orbit,
   language,
   display,
   send,
   warn,
 }: {
+  orbit?: OrbitAudio;
   language: "en" | "pt";
   display: (value: string) => void;
   send: (value: string) => void;
@@ -51,19 +54,18 @@ export function OrbiPushToTalk({
       press(false);
       display("");
     };
-    const stop = listenForTurn(
-      language,
-      display,
-      (text) => {
-        reset();
-        send(text);
-      },
-      () => {
-        reset();
-        warn(pt ? "Sem transcrição final. Segure para tentar novamente." : "No final transcript. Hold to try again.");
-      },
-      true,
-    );
+    const complete = (text: string) => {
+      reset();
+      send(text);
+    };
+    const failed = () => {
+      reset();
+      warn(pt ? "Sem transcrição. Segure até terminar a fala." : "No transcript. Hold until you finish speaking.");
+    };
+    if (orbit) unlockAudio(orbit.context);
+    const stop = orbit
+      ? recordTurn(orbit, display, complete, failed, true)
+      : listenForTurn(language, display, complete, failed, true);
     if (!finished) session.current = stop;
   }
   return (
@@ -78,6 +80,7 @@ export function OrbiPushToTalk({
       }}
       onPointerUp={release}
       onPointerCancel={discard}
+      onContextMenu={(e) => e.preventDefault()}
       onBlur={() => {
         if (held) discard();
       }}

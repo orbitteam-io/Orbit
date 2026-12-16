@@ -158,6 +158,13 @@ export function createAppRouter(deps: AppDeps) {
       return apiError(c, 403, "bad_origin", "Cross-origin request refused");
     }
     const type = c.req.header("content-type") ?? "";
+    // The caller sends one raw MediaRecorder fragment. A browser form cannot submit these MIME types.
+    if (
+      c.req.method === "POST" &&
+      /^audio\/(?:webm|mp4|ogg|wav|x-wav)(?:;|$)/i.test(type) &&
+      /^\/api\/app\/organizations\/[^/]+\/lens\/calls\/[^/]+\/transcribe$/.test(c.req.path)
+    )
+      return next();
     const upload =
       c.req.method === "POST" &&
       type.startsWith("multipart/form-data") &&

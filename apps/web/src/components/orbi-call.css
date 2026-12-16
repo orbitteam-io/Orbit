@@ -238,3 +238,67 @@
     transition: none;
   }
 }
+
+.orbi-call .oc-recover {
+  display: grid;
+  gap: 8px;
+}
+.orbi-call .oc-controls button {
+  touch-action: manipulation;
+}
+.orbi-call .oc-controls .oc-hold {
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+.orbi-call:not([data-compact]) .oc-controls .oc-end {
+  flex-basis: 100%;
+}
+.orbi-call .oc-controls button[aria-pressed="true"]:not(.oc-hold) {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+@media (max-width: 480px) {
+  .orbi-call .oc-controls button {
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: 6px;
+    line-height: 1.2;
+  }
+  .orbi-call .oc-controls {
+    gap: 6px;
+  }
+  .orbi-call .oc-list {
+    flex-shrink: 0;
+    max-height: 24dvh;
+  }
+  .orbi-call .oc-controls,
+  .orbi-call .oc-log {
+    flex-shrink: 0;
+  }
+  .orbi-call .oc-log {
+    max-height: 22dvh;
+  }
+}
+
+.orbi-call .oc-voice-choice {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  cursor: pointer;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--oc-tint);
+}
+.orbi-call .oc-voice-choice small {
+  display: block;
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.orbi-call .oc-voice-choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+.orbi-call .ovc-share {
+  flex-wrap: nowrap;
+}

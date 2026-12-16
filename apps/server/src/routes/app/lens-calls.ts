@@ -77,6 +77,16 @@ const referencesActive = sql`exists (
     and a.archived_at is null and a.deleted_at is null
   )
 )`;
+/** Never take a channel or speaker identity from the audio request. */
+export async function requireLiveCaller(db: Database, org: string, user: string, id: string) {
+  const [call] = await db
+    .select({ channelId: calls.channelId })
+    .from(calls)
+    .where(and(owned(org, user), eq(calls.id, id), isNull(calls.endedAt), sql`not (${expired})`, referencesActive));
+  if (!call) throw new NotFoundError();
+  await access(db, org, user, call.channelId, true);
+}
+
 const summaryFields = {
   id: calls.id,
   startedAt: calls.startedAt,

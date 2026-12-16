@@ -90,6 +90,7 @@ export interface AppExtras {
   /** The helper on this computer its owner may set up (`speech-local.ts`); absent: not offered here. */
   speechLocal?: LocalSpeech | null;
   voice?: VoiceDeps;
+  callSpeechFetch?: typeof fetch;
   /** The voice that reads replies aloud (ADR 0273): a test's; absent, `READ_ALOUD_URL`'s; null, none. */
   readAloud?: ReadAloudVoice | null;
   /** Live files (ADR 0196): the documents this process hosts; absent: their routes answer 500. */

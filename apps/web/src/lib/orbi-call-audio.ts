@@ -164,7 +164,8 @@ export function speakTurn(
     unwatch();
     if (current) {
       current.onend = current.onerror = null;
-      if (!notify) synth.cancel();
+      current.onstart = null;
+      if (notify !== done) synth.cancel();
     }
     notify?.();
   };
@@ -192,6 +193,14 @@ export function speakTurn(
       current.voice = voice;
       current.onend = () => finish(done);
       current.onerror = () => finish(failed);
+      // Some mobile engines accept speak() but never start audio or emit an error.
+      timer = window.setTimeout(() => finish(failed), 4500);
+      current.onstart = () => {
+        if (!closed) {
+          window.clearTimeout(timer);
+          timer = window.setTimeout(() => finish(failed), Math.max(30000, text.length * 180));
+        }
+      };
       synth.speak(current);
     } catch {
       finish(failed);

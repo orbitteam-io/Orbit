@@ -293,7 +293,7 @@ test("one private record per connected call, only spoken turns, no transcript re
 });
 test("a muted call transmits only a finalized push-to-talk turn on release, then stays muted", async () => {
   const { bodies } = await open();
-  await click(button("Microfone ativo"));
+  await click(button("Iniciar sem microfone"));
   await click(button("Iniciar chamada"));
   expect(heard).toBeUndefined();
   const hold = button("Segure para falar");
