@@ -48,3 +48,20 @@ test("Lens rejects disguised image input without dispatch", async () => {
   ).rejects.toThrow("valid PNG");
   expect(f.provider.calls).toHaveLength(0);
 });
+
+test("Live turns enforce the Orbi budget before a paid dispatch even with per-turn consent", async () => {
+  f = await setup({ budgetNanoUsd: 0 });
+  const view = await lensOptions(f.db, f.owner.id, f.org.id);
+  const input = {
+    target: view.agents[0]!.target,
+    participants: ["Deimos"],
+    language: "en" as const,
+    allowApi: true,
+    question: "What is next?",
+    history: [],
+  };
+  await expect(askLens(f.db, f.gateway, f.owner.id, f.org.id, input)).rejects.toMatchObject({
+    name: "BudgetExceededError",
+  });
+  expect(f.provider.calls).toHaveLength(0);
+});

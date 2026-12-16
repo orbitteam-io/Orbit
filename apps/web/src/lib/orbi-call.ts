@@ -1,0 +1,85 @@
+import { readLensStream } from "@/features/master/lens-stream";
+
+export type Caller = {
+  agentId: string;
+  name: string;
+  target: string;
+  model: string;
+  provider: string;
+  billing: "plan" | "api";
+};
+export type Exchange = { question: string; answer: string };
+export type Line = { id: number; speaker?: Caller; text: string };
+
+// Adapted from OpenMausBot b121c5e src/lib/group-call.ts (Apache-2.0).
+// Copyright 2026 Milind Soni and OpenMausBot contributors.
+// Orbit resolves actual participants, handles Portuguese and rejects ambiguous names.
+export function responders(text: string, members: Caller[], fallback: string) {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  if (members.length === 1) return members;
+  if (/(?:^|\s)@(?:everyone|todos|todas)\b/iu.test(trimmed)) return members;
+  const byName = [...members].sort((a, b) => b.name.length - a.name.length);
+  const names = byName.map((m) => m.name.replace(/[.*+?^$()|[\]\\]/g, "\\$&")).join("|");
+  const explicit = new RegExp("(?:^|\\s)@(" + names + ")(?=[\\s,.!?:;]|$)", "giu");
+  const tags = [...trimmed.matchAll(explicit)].map((m) => m[1]?.toLowerCase());
+  if (!tags.length) {
+    if (/^(?:(?:hey|oi|olá)\s+)?(?:everyone|everybody|all|todos|todas|pessoal)(?:[\s,:!-]|$)/iu.test(trimmed))
+      return members;
+    const spoken = new RegExp("^(?:(?:hey|oi|olá)\\s+)?(" + names + ")(?=[\\s,.!?:;-]|$)", "iu").exec(trimmed);
+    if (spoken) tags.push(spoken[1]?.toLowerCase());
+  }
+  if (tags.length) {
+    const matched = members.filter((m) => tags.includes(m.name.toLowerCase()));
+    return matched.length === new Set(tags).size ? matched : [];
+  }
+  if (/(?:^|\s)@/u.test(trimmed)) return [];
+  return fallback === "everyone" ? members : members.filter((m) => m.target === fallback);
+}
+
+export function recent(lines: Line[]): Exchange[] {
+  const exchanges: Exchange[] = [];
+  let question = "";
+  for (const line of lines) {
+    if (!line.speaker) question = line.text;
+    else if (question) exchanges.push({ question, answer: (line.speaker.name + ": " + line.text).slice(0, 8000) });
+  }
+  return exchanges.slice(-3);
+}
+
+export async function reply(
+  path: string,
+  to: Caller,
+  members: Caller[],
+  question: string,
+  history: Exchange[],
+  language: "pt" | "en",
+  signal: AbortSignal,
+  delta: (text: string) => void,
+  spoken?: { callId: string; turnId: string },
+) {
+  const response = await fetch(path + "/live", {
+    method: "POST",
+    cache: "no-store",
+    redirect: "error",
+    signal,
+    headers: { "Content-Type": "application/json", Accept: "text/event-stream" },
+    body: JSON.stringify({
+      ...spoken,
+      target: to.target,
+      question,
+      history,
+      participants: members.map((m) => m.name),
+      language,
+      allowApi: to.billing === "api",
+    }),
+  });
+  if (!response.ok) throw new Error("Call unavailable");
+  const result =
+    response.body && response.headers.get("Content-Type")?.startsWith("text/event-stream")
+      ? await readLensStream(response.body, signal, delta)
+      : await response.json();
+  if (typeof result.answer !== "string" || !result.answer.trim() || result.answer.length > 8000)
+    throw new Error("Incomplete reply");
+  return result.answer.trim() as string;
+}

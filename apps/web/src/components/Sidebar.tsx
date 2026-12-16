@@ -170,6 +170,7 @@ import { AgentWorkLine } from "./AgentWorkLine";
 import { AgoraButton } from "./Agora";
 import { ArchivedChannelsDialog } from "./ArchivedChannelsDialog";
 import { FeedbackMark } from "./arrival/FeedbackDialog";
+import { VoiceRoster } from "./ChannelVoice";
 import { DeleteAgentDialog } from "./DeleteAgentDialog";
 import { MenuEntries } from "./DesktopMenus";
 import { useAgentMenu, useChannelMenu, usePersonMenu } from "./entity-menus";
@@ -1649,6 +1650,7 @@ function useChannelSections({
         ) : (
           <>
             <Icon name="channel" className="sidebar__channel-icon" />
+            <Icon name="volume" className="ovc-volume" />
             <span className="sidebar__channel-abbr" aria-hidden="true">
               {channelInitials(c.name)}
             </span>
@@ -1659,19 +1661,29 @@ function useChannelSections({
       </Link>
     );
     // On hover or focus, like Discord's invite and settings: who manages the channel adds members or opens its details.
-    if (plain) return link;
+    const roster = c.isMember && <VoiceRoster channelId={c.id} />;
+    if (plain)
+      return (
+        <Fragment key={c.id}>
+          {link}
+          {roster}
+        </Fragment>
+      );
     const openIt = (ask: "details" | "add") => () => {
       requestChannelDetails(c.id, ask);
       void navigate({ to: "/org/$orgId/c/$channelId", params: { orgId, channelId: c.id } });
     };
     return (
-      <div key={c.id} className="sidebar__row" data-unread={unread} data-acts={2} {...outer}>
-        {link}
-        <span className="sidebar__row-acts">
-          <RowAction icon="personAdd" label={t("shell.sidebarMenu.addMembers")} onClick={openIt("add")} />
-          <RowAction icon="cog" label={t("shell.sidebarMenu.channelSettings")} onClick={openIt("details")} />
-        </span>
-      </div>
+      <Fragment key={c.id}>
+        <div className="sidebar__row" data-unread={unread} data-acts={2} {...outer}>
+          {link}
+          <span className="sidebar__row-acts">
+            <RowAction icon="personAdd" label={t("shell.sidebarMenu.addMembers")} onClick={openIt("add")} />
+            <RowAction icon="cog" label={t("shell.sidebarMenu.channelSettings")} onClick={openIt("details")} />
+          </span>
+        </div>
+        {roster}
+      </Fragment>
     );
   };
   /** Canais' own rows: a personal workspace's favorite conversations on top, a thin line, the rest. */

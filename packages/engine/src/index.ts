@@ -83,6 +83,7 @@ export * from "./code-suggestions";
 export * from "./codes";
 export * from "./computer-down";
 export * from "./computer-queue";
+export * from "./conference";
 export * from "./confidential";
 export * from "./confidential-prune";
 export * from "./connector-triggers";

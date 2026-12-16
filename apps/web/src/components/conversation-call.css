@@ -1,0 +1,135 @@
+.orbit-call-toggle[data-live="true"] {
+  color: light-dark(#087758, #7be7b9);
+}
+.orbit-call-toggle span {
+  font-size: 11px;
+  font-weight: 650;
+}
+.orbit-call {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(720px, 94vw);
+  max-height: 90dvh;
+  overflow: auto;
+  border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 28px);
+  background: light-dark(#fff, #191a1c);
+  color: var(--ink);
+  box-shadow: 0 30px 120px #0003;
+}
+.orbit-call::backdrop {
+  background: #10121c8f;
+  backdrop-filter: blur(5px);
+}
+.orbit-call h2 {
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  margin: 24px 0 8px;
+}
+.orbit-call header,
+.orbit-call-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+}
+.orbit-call header strong {
+  overflow-wrap: anywhere;
+}
+.orbit-call p {
+  font-size: 14px;
+  line-height: 1.5;
+  opacity: 0.85;
+}
+.orbit-call-actions {
+  justify-content: center;
+  margin: 20px 0;
+}
+.orbit-call :is(button, select, input:not([type="checkbox"]), textarea) {
+  font: inherit;
+  font-size: 14px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border-radius: 10px;
+  padding: 10px 14px;
+  max-width: 100%;
+}
+.orbit-call :is(button, summary) {
+  cursor: pointer;
+}
+.orbit-call button:hover {
+  background: color-mix(in srgb, currentColor 8%, transparent);
+}
+.orbit-call button:disabled {
+  opacity: 0.5;
+}
+.orbit-call button[aria-pressed="true"],
+.orbit-call-actions button:first-child:not([aria-pressed]) {
+  background: light-dark(#086552, #99ebda);
+  color: light-dark(white, #12362e);
+}
+.orbit-call .orbit-hangup {
+  background: #bd323a;
+  color: white;
+}
+.orbit-call-grid {
+  margin-block: 20px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 8px;
+}
+.orbit-call-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #101216;
+  color: #fff;
+}
+.orbit-call-tile video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.orbit-call-tile strong {
+  font-size: 36px;
+  background: #285366;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+}
+.orbit-call-tile span {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  background: #000a;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 12px;
+}
+.orbit-call-tile button {
+  position: absolute;
+}
+.orbit-call-notes {
+  padding-top: 16px;
+  border-top: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+}
+.orbit-call-notes :is(textarea, select, input:not([type="checkbox"])) {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 12px 0;
+}
+.orbit-call-summary {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

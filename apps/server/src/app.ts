@@ -48,6 +48,7 @@ import { charmRoutes } from "./routes/app/charms";
 import { chatRoutes } from "./routes/app/chat";
 import { chromeRoutes } from "./routes/app/chrome";
 import { codeSessionRoutes } from "./routes/app/code-sessions";
+import { conferenceRoutes } from "./routes/app/conference";
 import { connectorRoutes } from "./routes/app/connectors";
 import { customConnectorRoutes } from "./routes/app/connectors-custom";
 import { type AppDeps, agentDetailsGate, readOnlyWhileDeleting } from "./routes/app/context";
@@ -249,6 +250,7 @@ export function createApp(options: AppOptions) {
     api.route("/app", gifRoutes(deps));
     api.route("/app", actionRoutes(deps));
     api.route("/app", channelRoutes(deps));
+    api.route("/app", conferenceRoutes(deps));
     api.route("/app", approvalRoutes(deps));
     api.route("/app", appRoutes(deps));
     api.route("/app", auditRoutes(deps));

@@ -1,9 +1,9 @@
 import { useAuthConfig } from "@cyryx-orbit/client";
-import { Icon } from "@cyryx-orbit/ui";
+import { Icon, Popover } from "@cyryx-orbit/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { inDesktopApp, openWorkspaceLens } from "@/lib/desktop";
+import { desktopPlatform, globalLensMode, inDesktopApp, type LensMode, openWorkspaceLens } from "@/lib/desktop";
 import { lazyDialog } from "@/lib/lazy-dialog";
 import { useToast } from "@/lib/toast";
 import { useNavDrawer } from "./NavDrawer";
@@ -116,6 +116,7 @@ function Launch({ rail }: { rail: boolean }) {
             {!rail && <span>Lens</span>}
           </button>
         )}
+        {lens && <LensGesture orgId={org.id} pt={pt} rail={rail} />}
       </div>
       <Suspense fallback={null}>
         {view === "task" && (
@@ -124,5 +125,97 @@ function Launch({ rail }: { rail: boolean }) {
         {view === "tour" && <Tour replay onDone={close} />}
       </Suspense>
     </>
+  );
+}
+
+function LensGesture({ orgId, pt, rail }: { orgId: string; pt: boolean; rail: boolean }) {
+  const platform = desktopPlatform();
+  const [open, toggle] = useState(false);
+  const [mode, setMode] = useState<LensMode>();
+  const [busy, wait] = useState(false);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    if (open || !platform || platform === "linux") return;
+    let current = true;
+    void globalLensMode(orgId, pt, "read").then((next) => {
+      if (current && next !== "unavailable" && next !== "cancelled") setMode(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [orgId, pt, platform, open]);
+  if (!mode) return null;
+  const keys = platform === "windows" ? "Ctrl + Win" : "⌃ ⌥";
+  const name = pt ? "Lens em todos os aplicativos" : "Lens across apps";
+  const modes = [
+    ["manual", pt ? "Apontar e perguntar" : "Point and ask"],
+    ["auto", pt ? "Automático" : "Automatic"],
+    ["off", pt ? "Desativado" : "Off"],
+  ] as const;
+  async function change(value: LensMode) {
+    if (busy) return;
+    wait(true);
+    setError(false);
+    const next = await globalLensMode(orgId, pt, value);
+    wait(false);
+    if (next === "unavailable") {
+      setError(true);
+      return;
+    }
+    if (next !== "cancelled") {
+      setMode(next);
+      toggle(false);
+    }
+  }
+  return (
+    <Popover
+      open={open}
+      onOpenChange={toggle}
+      label={name}
+      side={rail ? "right" : "bottom"}
+      align="end"
+      className="ow-gesture-panel"
+      trigger={
+        <button type="button" className="ow-gesture" title={name} aria-label={name}>
+          {rail ? (
+            <Icon name="chevronDown" size={14} />
+          ) : (
+            <kbd>{mode === "off" ? (pt ? "Ativar" : "Enable") : keys}</kbd>
+          )}
+        </button>
+      }
+    >
+      <strong>{name}</strong>
+      <p>
+        {pt
+          ? `Segure ${keys}, aponte ou contorne uma área e solte. Revise a seleção antes de perguntar ao Orbi.`
+          : `Hold ${keys}, point or outline an area, then release. Review the selection before asking your Orbi.`}
+      </p>
+      {modes.map(([value, label]) => (
+        <button
+          type="button"
+          className="ac-menu__item"
+          aria-pressed={mode === value}
+          key={value}
+          disabled={busy}
+          onClick={() => void change(value)}
+        >
+          {label}
+          {mode === value && <Icon name="check" size={14} />}
+        </button>
+      ))}
+      <p>
+        {pt
+          ? "No automático, pause e clique no indicador para selecionar. Esc cancela."
+          : "In automatic mode, pause and click the indicator to select. Esc cancels."}
+      </p>
+      {error && (
+        <p role="alert">
+          {pt
+            ? "Não foi possível alterar o atalho. Abra o Lens e tente de novo."
+            : "Could not change the shortcut. Open Lens and try again."}
+        </p>
+      )}
+    </Popover>
   );
 }

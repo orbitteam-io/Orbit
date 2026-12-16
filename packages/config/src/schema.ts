@@ -106,6 +106,27 @@ export const envVars = {
     description: "Port the HTTP and WebSocket server listens on.",
     section: "Server",
   },
+  CALL_ICE_URLS: {
+    schema: z
+      .string()
+      .optional()
+      .refine(
+        (value) =>
+          !value ||
+          value
+            .split(",")
+            .every((url) => /^(stun|turn|turns):[a-zA-Z0-9.\-[\]:]+(\?transport=(tcp|udp))?$/.test(url.trim())),
+      ),
+    description:
+      "Comma-separated STUN and TURN URLs for conversation calls. No third-party discovery server is contacted by default.",
+    section: "Server",
+  },
+  CALL_TURN_SECRET: {
+    schema: z.string().min(24).optional(),
+    description: "Shared TURN REST authentication secret. Only short-lived relay credentials reach a call participant.",
+    section: "Server",
+    secret: true,
+  },
   PUBLIC_URL: {
     schema: z.url().default("http://localhost:3000"),
     description:

@@ -719,3 +719,35 @@
     transform: translateY(5px);
   }
 }
+
+.ow-gesture-panel {
+  width: min(300px, calc(100vw - 24px));
+  padding: 12px;
+  color: var(--ink);
+}
+.ow-gesture-panel p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 6px 0 10px;
+  color: var(--ink);
+  opacity: 0.82;
+}
+.ow-gesture-panel button {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+.ow-gesture-panel button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.ow-gesture kbd {
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.ox-tools[data-mini="false"] .ow-launch:has(.ow-gesture) .ow-start {
+  flex-basis: 100%;
+}
+.ox-tools[data-mini="false"] .ow-launch .ow-lens {
+  flex-grow: 1;
+}

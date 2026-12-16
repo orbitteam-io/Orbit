@@ -36,6 +36,7 @@ import { NoticeIsland } from "@/components/NoticeIsland";
 import { PushOpens } from "@/components/NotificationOpen";
 import { NotMember } from "@/components/NotMember";
 import { NewAgentProvider } from "@/components/new-agent/new-agent-context";
+import { OrbiCallHost } from "@/components/OrbiCallHost";
 import { OrgProvider } from "@/components/org-context";
 import { ReconnectPill } from "@/components/ReconnectPill";
 import { RemoveMemberProvider } from "@/components/RemoveMember";
@@ -216,7 +217,9 @@ function OrgLayout() {
                                 <FirstArrival />
                                 <FeedbackHost />
                                 <ServerUpdateNotice />
-                                <Outlet />
+                                <OrbiCallHost>
+                                  <Outlet />
+                                </OrbiCallHost>
                               </DetailsHost>
                             </ComputerDialogProvider>
                           </div>

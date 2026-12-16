@@ -158,6 +158,8 @@ export interface GatewayCall {
   system: SystemPrompt;
   messages: ModelMessage[];
   maxTokens: number;
+  /** JSON Schema the reply must follow (structured output). */
+  outputSchema?: Record<string, unknown>;
   tools?: ToolSpec[];
   /** How hard the model thinks (set by "Automático"); absent: the provider's default. */
   effort?: ModelRequest["effort"];
@@ -1059,6 +1061,7 @@ export function createModelGateway(deps: ModelGatewayDeps) {
         system: call.system,
         messages: call.messages,
         maxTokens: await capOf(call.maxTokens, info, provider, agent.model, key),
+        outputSchema: call.outputSchema,
         tools: call.tools,
         ...(call.effort ? { effort: call.effort } : {}),
         ...(call.cacheTtl ? { cacheTtl: call.cacheTtl } : {}),
