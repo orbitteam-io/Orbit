@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test";
 import { CLAUDE_SHARED_PROTOCOL, channelTopic } from "@cyryx-orbit/adapters";
 import { and, eq, schema } from "@cyryx-orbit/db";
 import type { ModelRequest } from "@cyryx-orbit/providers";
@@ -33,6 +33,9 @@ import { addMember, type Fixture, setup } from "./fixtures";
 import { fakeRunner, pairMachine, RUNNER } from "./machine-fixtures";
 
 /** ADR 0082: deleting an agent for good, leaving a tombstone that names what it left behind. */
+
+// Multiple runner handshakes and cleanup exceed Bun's 5 s per-file default on Windows.
+if (process.platform === "win32") setDefaultTimeout(30_000);
 
 let f: Fixture;
 afterEach(async () => {
