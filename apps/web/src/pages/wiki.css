@@ -1535,13 +1535,43 @@ p.wiki-rich__raw {
   z-index: 1;
   top: 12px;
   left: 12px;
-  max-width: calc(100% - 24px);
+  max-width: calc(100% - 190px);
+}
+.wiki-graph__zoom {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 0 0 1px var(--line);
+}
+.wiki-graph__zoom-level {
+  min-width: 42px;
+  color: var(--ink2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
 }
 .wiki-graph__svg {
   display: block;
   width: 100%;
   height: calc(100vh - 220px);
   min-height: 420px;
+  touch-action: none;
+  user-select: none;
+}
+.wiki-graph__svg[data-pannable] {
+  cursor: grab;
+}
+.wiki-graph__svg[data-pannable]:active {
+  cursor: grabbing;
 }
 .wiki-graph__edges line {
   stroke: var(--line2);
@@ -1576,6 +1606,10 @@ p.wiki-rich__raw {
 .wiki-graph__node[data-lit] circle {
   stroke: var(--ink);
   stroke-width: 2;
+}
+.wiki-graph__node[data-selected] circle {
+  stroke: var(--accent, var(--ink));
+  stroke-width: 3;
 }
 .wiki-graph__node[data-dim] {
   opacity: 0.3;
@@ -1630,6 +1664,63 @@ html:not([data-pointer]) .wiki-graph__node:focus-visible {
 }
 .wiki-graph__legend span[data-kind="obsidian"]::before {
   background: #7c5cff;
+}
+.wiki-graph__selection {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100% - 32px);
+  padding: 5px 5px 5px 12px;
+  border-radius: 14px;
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    var(--e1),
+    0 0 0 1px var(--line);
+  color: var(--ink);
+  font-size: 13px;
+  transform: translateX(-50%);
+}
+.wiki-graph__selection > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .wiki-graph {
+    gap: 12px;
+  }
+  .wiki-graph__box {
+    border-radius: 18px;
+  }
+  .wiki-graph__filter {
+    max-width: calc(100% - 24px);
+  }
+  .wiki-graph__zoom {
+    top: auto;
+    right: 10px;
+    bottom: 10px;
+  }
+  .wiki-graph__legend {
+    display: none;
+  }
+  .wiki-graph__selection {
+    right: 10px;
+    bottom: 58px;
+    left: 10px;
+    max-width: none;
+    transform: none;
+  }
+  .wiki-graph__svg {
+    height: calc(100dvh - 190px);
+    min-height: 360px;
+  }
 }
 
 @keyframes wiki-in {

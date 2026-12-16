@@ -12448,7 +12448,12 @@
     "topReadsEmpty": "Saat agen memakai basis pengetahuan untuk menjawab, halaman yang paling sering mereka baca muncul di sini.",
     "last7Days": "7 hari terakhir",
     "openGraph": "Lihat grafik",
-    "graphText": "Setiap titik adalah halaman dan setiap garis adalah [[tautan]]. Klik untuk membuka.",
+    "graphZoom": "Perbesaran graf",
+    "graphZoomIn": "Perbesar",
+    "graphZoomOut": "Perkecil",
+    "graphFit": "Sesuaikan graf",
+    "graphOpen": "Buka halaman",
+    "graphText": "Setiap titik adalah halaman dan setiap garis adalah [[tautan]]. Pilih halaman atau seret dan perbesar untuk menjelajah.",
     "graphAgents": "Ditulis oleh agen",
     "legend": {
       "people": "Orang",
@@ -19412,6 +19417,13 @@
       "handoffs": "Sebagian besar berasal dari serah terima antaragen.",
       "message": "Kirim pesan ke {{name}}"
     }
+  },
+  "planForecast": {
+    "oneRisk": "Perkiraan penggunaan · Akun ini mungkin mencapai batas sebelum direset.",
+    "oneSafe": "Perkiraan penggunaan · Kuota akun ini diperkirakan cukup hingga direset.",
+    "summary": "Perkiraan penggunaan · {{risk}} dari {{total}} akun dengan data terbaru mungkin mencapai batas sebelum direset.",
+    "limit": "{{window}} · {{rate}}%/jam · Dengan laju ini, batas diperkirakan tercapai pada {{when}}",
+    "safe": "{{window}} · {{rate}}%/jam · Diperkirakan cukup hingga direset"
   },
   "usageViews": {
     "signedOut": "Sudah keluar",

@@ -85,6 +85,7 @@ export function lensRoutes(deps: AppDeps) {
               z.object({
                 target: z.string(),
                 agentId: z.string().optional(),
+                color: z.string(),
                 name: z.string(),
                 model: z.string(),
                 provider: z.string(),

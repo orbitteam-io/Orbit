@@ -13810,7 +13810,12 @@
     "topReadsEmpty": "Gdy agenci korzystają z bazy wiedzy, żeby odpowiadać, tutaj pojawiają się strony, które czytają najczęściej.",
     "last7Days": "ostatnie 7 dni",
     "openGraph": "Zobacz graf",
-    "graphText": "Każda kropka to strona, a każda linia to [[link]]. Kliknij, aby otworzyć.",
+    "graphZoom": "Powiększenie grafu",
+    "graphZoomIn": "Powiększ",
+    "graphZoomOut": "Pomniejsz",
+    "graphFit": "Dopasuj graf",
+    "graphOpen": "Otwórz stronę",
+    "graphText": "Każda kropka to strona, a każda linia to [[link]]. Wybierz stronę lub przeciągaj widok i zmieniaj powiększenie, aby przeglądać graf.",
     "graphAgents": "Napisane przez agentów",
     "legend": {
       "people": "Osoby",
@@ -21295,6 +21300,13 @@
       "handoffs": "Większość pochodziła z przekazań między agentami.",
       "message": "Napisz do: {{name}}"
     }
+  },
+  "planForecast": {
+    "oneRisk": "Prognoza użycia · To konto może osiągnąć limit przed jego odnowieniem.",
+    "oneSafe": "Prognoza użycia · Przy obecnym tempie limit tego konta powinien wystarczyć do odnowienia.",
+    "summary": "Prognoza użycia · Spośród {{total}} kont z ostatnimi odczytami {{risk}} może osiągnąć limit przed odnowieniem.",
+    "limit": "{{window}} · {{rate}}%/godz. · Przy tym tempie przewidywane osiągnięcie limitu: {{when}}",
+    "safe": "{{window}} · {{rate}}%/godz. · Przy tym tempie limit powinien wystarczyć do odnowienia"
   },
   "usageViews": {
     "signedOut": "Wylogowane",

@@ -12946,7 +12946,12 @@
     "topReadsEmpty": "Als agents de kennisbank gebruiken om te antwoorden, verschijnen hier de pagina's die ze het meest lezen.",
     "last7Days": "laatste 7 dagen",
     "openGraph": "De graaf bekijken",
-    "graphText": "Elke stip is een pagina en elke lijn een [[link]]. Klik om te openen.",
+    "graphZoom": "Zoomniveau van het netwerk",
+    "graphZoomIn": "Inzoomen",
+    "graphZoomOut": "Uitzoomen",
+    "graphFit": "Netwerk passend maken",
+    "graphOpen": "Pagina openen",
+    "graphText": "Elke stip is een pagina en elke lijn een [[koppeling]]. Kies een pagina of sleep en zoom om te verkennen.",
     "graphAgents": "Geschreven door agents",
     "legend": {
       "people": "Mensen",
@@ -20081,6 +20086,13 @@
       "handoffs": "Het meeste kwam van overdrachten tussen agents.",
       "message": "Bericht aan {{name}}"
     }
+  },
+  "planForecast": {
+    "oneRisk": "Gebruiksprognose · Dit account bereikt mogelijk de limiet vóór de nieuwe periode.",
+    "oneSafe": "Gebruiksprognose · Dit account heeft naar verwachting genoeg tot de nieuwe periode.",
+    "summary": "Gebruiksprognose · {{risk}} van de {{total}} accounts met recente metingen bereiken mogelijk hun limiet vóór de nieuwe periode.",
+    "limit": "{{window}} · {{rate}}% per uur · In dit tempo wordt de limiet rond {{when}} bereikt",
+    "safe": "{{window}} · {{rate}}% per uur · Naar verwachting genoeg tot de nieuwe periode"
   },
   "usageViews": {
     "signedOut": "Uitgelogd",

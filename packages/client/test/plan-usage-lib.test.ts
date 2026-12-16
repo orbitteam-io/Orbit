@@ -13,6 +13,8 @@ import {
   accountKinds,
   accountOwner,
   accountShares,
+  forecastLines,
+  forecastSummary,
   groupUsageAccounts,
   loginsText,
   notSharedText,
@@ -665,4 +667,43 @@ describe("an account's use by kind", () => {
     expect(cells.tokens).not.toContain(" ");
     expect(shareCells(t, "en", null, { share: null, tokens: 0 })).toEqual({ share: null, tokens: null });
   });
+});
+
+test("quota estimates suppress stale, short and unknown windows", async () => {
+  const { quotaForecast } = await import("../src/lib/plan-usage");
+  const at = "2026-12-01T01:00:00Z";
+  const reading: PlanUsage = {
+    at,
+    source: "turn",
+    windows: [{ kind: "five_hour", usedPercent: 40, resetsAt: "2026-12-01T05:00:00Z" }],
+  };
+  expect(quotaForecast(reading, Date.parse(at))[0]?.atLimit).toBe(Date.parse("2026-12-01T02:30:00Z"));
+  expect(quotaForecast(reading, Date.parse(at) + 3600000)).toEqual([]);
+  expect(quotaForecast({ ...reading, windows: [{ kind: "monthly", usedPercent: 95 }] }, Date.parse(at))).toEqual([]);
+  expect(quotaForecast({ ...reading, at: "2026-12-01T00:05:00Z" }, Date.parse("2026-12-01T00:05:00Z"))).toEqual([]);
+});
+
+test("quota outlook counts each connected account once and suppresses stale windows on both surfaces", () => {
+  const now = Date.parse("2026-10-30T12:00:00Z");
+  const risk = {
+    signedOut: false,
+    usage: usage([
+      { kind: "five_hour", usedPercent: 50, resetsAt: "2026-10-30T16:00:00Z" },
+      { kind: "seven_day", usedPercent: 90, resetsAt: "2026-11-02T12:00:00Z" },
+    ]),
+  };
+  const safe = {
+    signedOut: false,
+    usage: usage([{ kind: "five_hour", usedPercent: 10, resetsAt: "2026-10-30T16:00:00Z" }]),
+  };
+  const offline = { ...risk, signedOut: true };
+  const t = ((key: string) => key) as TFunction;
+  expect(forecastSummary([risk, safe, offline], now)).toEqual({ total: 2, risk: 1 });
+  expect(forecastSummary([risk, safe, offline], now + 7 * 3600000)).toBeNull();
+  expect(forecastLines(t, "pt-BR", offline, now)).toEqual([]);
+  expect(forecastLines(t, "pt-BR", risk, now).map((row) => row.text)).toEqual([
+    "planForecast.limit",
+    "planForecast.limit",
+  ]);
+  expect(forecastLines(t, "en", safe, now)[0]?.text).toBe("planForecast.safe");
 });
