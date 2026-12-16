@@ -492,6 +492,16 @@ export default function OrbiCallRoom({
   }, [testing, listening, muted, lang, t, assisted, canRecord, audioPath, shared, voice.room]);
   useEffect(() => {
     if (!testing || !live) return;
+    if (muted || document.visibilityState === "hidden") {
+      stopTest.current();
+      warn(
+        t(
+          "Voice test stopped. Keep this tab visible and connected during the test.",
+          "Teste de voz interrompido. Mantenha a aba visível e conectada durante o teste.",
+        ),
+      );
+      return;
+    }
     const timeout = window.setTimeout(() => {
       stopTest.current();
       warn(
@@ -502,7 +512,7 @@ export default function OrbiCallRoom({
       );
     }, 150000);
     return () => window.clearTimeout(timeout);
-  }, [testing, live, t]);
+  }, [testing, live, muted, t]);
   const eligible = shared && live && assisted && canRecord && !api;
   const offerMic = !shared && micFailed && !assisted && canRecord;
   const micLabel = muted ? t("Unmute", "Ativar microfone") : t("Mute", "Silenciar");
@@ -919,8 +929,8 @@ export default function OrbiCallRoom({
                 <summary>{t("Test hands-free calling", "Testar conversa por voz")}</summary>
                 <p>
                   {t(
-                    "Two synthetic questions interrupt a spoken answer. Uses up to two plan replies and saves a private call. Your microphone stays off.",
-                    "Duas perguntas sintéticas testam a interrupção de uma resposta falada. Usa até duas respostas do plano e salva uma chamada privada. Seu microfone fica desligado.",
+                    "Two synthetic questions interrupt a spoken answer. Uses up to two plan replies and saves a private call. Your microphone stays off. Keep this tab visible.",
+                    "Duas perguntas sintéticas testam a interrupção de uma resposta falada. Usa até duas respostas do plano e salva uma chamada privada. Seu microfone fica desligado. Mantenha a aba visível.",
                   )}
                 </p>
                 <button type="button" disabled={session.connecting} onClick={() => connect(true)}>
@@ -928,7 +938,7 @@ export default function OrbiCallRoom({
                 </button>
               </details>
             )}
-          {testing && live && (
+          {testing && live && !muted && (
             <p role="status">
               {t("Testing with synthetic voice · Microphone off", "Teste com voz sintética · Microfone desligado")}
             </p>
