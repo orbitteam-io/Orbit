@@ -85,6 +85,9 @@ export function ConversationCall({
   const [screen, sharing] = useState(false);
   const [peers, list] = useState<Participant[]>([]);
   const [error, warn] = useState("");
+  const [hosts, setHosts] = useState<string[]>([]);
+  const [permit, setPermit] = useState(true);
+  const [authorized, setAuthorized] = useState<string[]>([]);
   const [ring, count] = useState(0);
   const [reply, setReply] = useState("");
   const voice = useRef<(() => void) | undefined>(undefined);
@@ -98,6 +101,7 @@ export function ConversationCall({
     voice.current?.();
     voice.current = undefined;
     setReply("");
+    setAuthorized([]);
     current.current?.stop();
     current.current = undefined;
     joined(false);
@@ -109,17 +113,18 @@ export function ConversationCall({
   }, []);
   useEffect(() => {
     if (!connection) return;
-    const roster = new Map<string, number>();
+    const roster = new Map<string, { seen: number; host: boolean }>();
     const refresh = () => {
-      for (const [id, seen] of roster) if (Date.now() - seen > 25000) roster.delete(id);
+      for (const [id, { seen }] of roster) if (Date.now() - seen > 25000) roster.delete(id);
+      setHosts([...roster].filter(([, v]) => v.host).map(([id]) => id));
       count(roster.size);
     };
     const timer = setInterval(refresh, 8000);
     const presence = connection.subscribe(channelId, (event) => {
       if (event.type !== "call.presence" || event.channelId !== channelId || event.userId === me.user.id) return;
-      const key = event.userId;
+      const key = keyOf(event);
       if (event.state === "leave") roster.delete(key);
-      else roster.set(key, Date.now());
+      else roster.set(key, { seen: Date.now(), host: !!event.orbis?.length });
       refresh();
       current.current?.observe(event);
     });
@@ -183,10 +188,11 @@ export function ConversationCall({
         },
         append,
         undefined,
-        (name, text, index) => {
+        (name, text, index, mixed) => {
           if (token !== serial.current) return;
           setReply(name + " · " + text);
           voice.current?.();
+          if (mixed) return;
           voice.current = speakTurn(
             pt ? "pt" : "en",
             text,
@@ -196,6 +202,10 @@ export function ConversationCall({
           );
         },
       );
+      if (permit) {
+        room.allowOrbis(hosts);
+        setAuthorized(hosts);
+      }
       current.current = room;
       await room.start();
       if (token === serial.current) {
@@ -256,6 +266,24 @@ export function ConversationCall({
                 </button>
               )}
             </header>
+            {hosts.length > 0 && (
+              <label>
+                <input
+                  type="checkbox"
+                  checked={permit && (!active || hosts.every((id) => authorized.includes(id)))}
+                  disabled={joining}
+                  onChange={(e) => {
+                    setPermit(e.target.checked);
+                    setAuthorized(e.target.checked ? hosts : []);
+                    room?.allowOrbis(e.target.checked ? hosts : []);
+                  }}
+                />
+                {t(
+                  "Let Orbis transcribe my voice on Orbit and answer through the host’s plan. The host keeps the transcript.",
+                  "Permitir que os Orbis transcrevam minha voz no Orbit e respondam pelo plano do anfitrião. A transcrição fica com o anfitrião.",
+                )}
+              </label>
+            )}
             {active && room ? (
               <>
                 <div className="orbit-call-grid">

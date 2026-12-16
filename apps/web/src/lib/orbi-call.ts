@@ -9,7 +9,7 @@ export type Caller = {
   billing: "plan" | "api";
 };
 export type Exchange = { question: string; answer: string };
-export type Line = { id: number; speaker?: Caller; text: string };
+export type Line = { id: number; speaker?: Caller; guest?: string; text: string };
 
 // Adapted from OpenMausBot b121c5e src/lib/group-call.ts (Apache-2.0).
 // Copyright 2026 Milind Soni and OpenMausBot contributors.
