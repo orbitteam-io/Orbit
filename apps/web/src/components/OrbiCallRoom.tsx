@@ -4,7 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { callCheck } from "@/lib/call-check";
-import { type Caller, type Line, recent, reply, responders } from "@/lib/orbi-call";
+import { type Caller, callVoice, type Line, recent, reply, responders } from "@/lib/orbi-call";
 import { listenForTurn, speakTurn } from "@/lib/orbi-call-audio";
 import { type CallAudio, playReply, recordTurn, unlockAudio } from "@/lib/orbi-call-media";
 import { useCallSession } from "@/lib/orbi-call-records";
@@ -401,10 +401,11 @@ export default function OrbiCallRoom({
     if (!assisted || !canSpeak || !ctx || !audioPath) return local();
     let fallback: (() => void) | undefined;
     const stopVoice = playReply(
-      { context: ctx, url: audioPath, language: lang },
+      { context: ctx, url: audioPath, language: lang, voiceSlot: callVoice(members, index) },
       text,
       done,
-      () => {
+      (played) => {
+        if (played) return fail();
         if (agentId && voice.output) voice.say(agentId, text, false);
         if (quietRef.current) done();
         else fallback = local();

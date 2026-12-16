@@ -8,7 +8,11 @@ import { requireLiveCaller } from "./lens-calls";
 import { readAloudVoiceOf } from "./read-aloud";
 
 const language = z.enum(["en", "pt"]);
-const spoken = z.strictObject({ language, text: z.string().trim().min(1).max(READ_ALOUD_MAX_CHARS) });
+const spoken = z.strictObject({
+  voiceSlot: z.number().int().min(0).max(7).optional(),
+  language,
+  text: z.string().trim().min(1).max(READ_ALOUD_MAX_CHARS),
+});
 const maxBytes = 2 * 1024 * 1024;
 const rate = { limit: 30, windowMs: 60_000 };
 
@@ -92,6 +96,17 @@ export function callAudioRoutes(app: ReturnType<typeof createAppRouter>, deps: A
     if (!input.success || !voice.speaks(input.data.language))
       return apiError(c, 400, "call.voice", "Invalid speech request.");
     try {
+      if (c.req.header("accept") === "audio/pcm" && voice.streamPcm && voice.model.toLowerCase().startsWith("kokoro")) {
+        const stream = await voice.streamPcm(input.data, c.req.raw.signal);
+        return new Response(stream, {
+          headers: {
+            "content-type": "audio/pcm",
+            "cache-control": "private, no-store, no-transform",
+            "x-accel-buffering": "no",
+            "x-content-type-options": "nosniff",
+          },
+        });
+      }
       const audio = await voice.speak(input.data);
       return new Response(audio, {
         headers: {

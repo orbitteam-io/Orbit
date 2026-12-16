@@ -140,10 +140,18 @@ services:
     # which reaches only the app, so the words never leave this machine.
     image: ghcr.io/remsky/kokoro-fastapi-cpu:v0.2.4@sha256:c8812546d358cbfd6a5c4087a28795b2b001d8e32d7a322eedd246e6bc13cb55
     profiles: ["read-aloud"]
+    environment:
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MALLOC_ARENA_MAX: "2"
+      TARGET_MIN_TOKENS: "16"
+      TARGET_MAX_TOKENS: "34"
+      ABSOLUTE_MAX_TOKENS: "76"
     networks: [speech]
     cpus: "${READ_ALOUD_CPUS:-2}"
-    mem_limit: "${READ_ALOUD_MEMORY:-2g}"
-    memswap_limit: "${READ_ALOUD_MEMORY:-2g}"
+    mem_limit: "${READ_ALOUD_MEMORY:-2304m}"
+    memswap_limit: "${READ_ALOUD_MEMORY:-2304m}"
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8880/health', timeout=4)"]
