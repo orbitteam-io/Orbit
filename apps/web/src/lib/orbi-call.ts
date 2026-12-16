@@ -14,7 +14,11 @@ export type Line = { id: number; speaker?: Caller; guest?: string; text: string 
 // Adapted from OpenMausBot b121c5e src/lib/group-call.ts (Apache-2.0).
 // Copyright 2026 Milind Soni and OpenMausBot contributors.
 // Orbit resolves actual participants, handles Portuguese and rejects ambiguous names.
-export function responders(text: string, members: Caller[], fallback: string) {
+function heardName(name: string) {
+  return name.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replaceAll("y", "i");
+}
+
+export function responders(text: string, members: Caller[], fallback: string, transcribed = false) {
   const trimmed = text.trim();
   if (!trimmed) return [];
   if (members.length === 1) return members;
@@ -34,6 +38,17 @@ export function responders(text: string, members: Caller[], fallback: string) {
     return matched.length === new Set(tags).size ? matched : [];
   }
   if (/(?:^|\s)@/u.test(trimmed)) return [];
+  // Only use a spoken variant in direct address. Never guess a paid recipient.
+  if (transcribed) {
+    const address = trimmed.replace(/^(?:hey|oi|olá)[,，]?\s+/iu, "").match(/^([\p{L}\p{M}]+)(?=[,:!?]|$)/u)?.[1];
+    if (address) {
+      const exact = members.filter((m) => m.name.toLowerCase() === address.toLowerCase());
+      if (exact.length) return exact.length === 1 ? exact : [];
+      const key = heardName(address);
+      const candidates = members.filter((m) => heardName(m.name) === key);
+      if (candidates.length) return candidates.length === 1 && candidates[0]?.billing === "plan" ? candidates : [];
+    }
+  }
   return fallback === "everyone" ? members : members.filter((m) => m.target === fallback);
 }
 

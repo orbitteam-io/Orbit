@@ -296,7 +296,7 @@ export default function OrbiCallRoom({
       : utterance;
     if (!question || !live || document.visibilityState === "hidden") return;
     if (current.current || skip.current) interrupt();
-    const recipients = responders(utterance, members, fallback);
+    const recipients = responders(utterance, members, fallback, spoken);
     if (guest && (!recipients.length || api)) return;
     if (!recipients.length || question.length > 4000) {
       mute(true);
