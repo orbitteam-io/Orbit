@@ -12461,7 +12461,12 @@
     "topReadsEmpty": "当智能体用知识库回答问题时，它们读得最多的页面会显示在这里。",
     "last7Days": "最近 7 天",
     "openGraph": "查看关系图",
-    "graphText": "每个点是一个页面，每条线是一个 [[链接]]。点击即可打开。",
+    "graphZoom": "图谱缩放",
+    "graphZoomIn": "放大",
+    "graphZoomOut": "缩小",
+    "graphFit": "适应窗口",
+    "graphOpen": "打开页面",
+    "graphText": "每个点代表一个页面，每条线代表一个[[链接]]。选择页面，或拖动和缩放以探索图谱。",
     "graphAgents": "由智能体撰写",
     "legend": {
       "people": "成员",
@@ -19421,6 +19426,13 @@
       "handoffs": "大部分来自智能体之间的交接。",
       "message": "给 {{name}} 发消息"
     }
+  },
+  "planForecast": {
+    "oneRisk": "用量预测 · 此账号可能在重置前达到上限。",
+    "oneSafe": "用量预测 · 此账号的额度预计可用到重置。",
+    "summary": "用量预测 · 最近有用量记录的 {{total}} 个账号中，{{risk}} 个可能在重置前达到上限。",
+    "limit": "{{window}} · 每小时 {{rate}}% · 按此速度预计将在 {{when}} 前达到上限",
+    "safe": "{{window}} · 每小时 {{rate}}% · 预计可用到重置"
   },
   "usageViews": {
     "signedOut": "已退出登录",

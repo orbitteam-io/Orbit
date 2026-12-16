@@ -13600,7 +13600,13 @@ export const ptBR = {
       "Quando os agentes usarem a base de conhecimento para responder, as páginas mais consultadas aparecem aqui.",
     last7Days: "últimos 7 dias",
     openGraph: "Ver o grafo",
-    graphText: "Cada ponto é uma página e cada linha, um [[link]]. Clique para abrir.",
+    graphZoom: "Zoom do grafo",
+    graphZoomIn: "Aumentar zoom",
+    graphZoomOut: "Diminuir zoom",
+    graphFit: "Ajustar grafo",
+    graphOpen: "Abrir página",
+    graphText:
+      "Cada ponto é uma página e cada linha, um [[link]]. Selecione uma página ou arraste e use o zoom para explorar.",
     graphAgents: "Escritas por agentes",
     legend: {
       people: "Pessoas",
@@ -20719,6 +20725,14 @@ export const ptBR = {
       handoffs: "A maior parte veio de repasses entre agentes.",
       message: "Mandar mensagem para {{name}}",
     },
+  },
+  planForecast: {
+    oneRisk: "Projeção de uso · Esta conta pode atingir o limite antes da renovação.",
+    oneSafe: "Projeção de uso · A cota desta conta deve durar até a renovação.",
+    summary:
+      "Projeção de uso · {{risk}} de {{total}} contas com dados recentes podem atingir o limite antes da renovação.",
+    limit: "{{window}} · {{rate}}%/h · Limite estimado para {{when}} no ritmo atual",
+    safe: "{{window}} · {{rate}}%/h · Deve durar até a renovação",
   },
   usageViews: {
     signedOut: "Saiu da conta",

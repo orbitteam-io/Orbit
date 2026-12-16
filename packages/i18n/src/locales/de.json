@@ -12878,7 +12878,12 @@
     "topReadsEmpty": "Wenn Agenten die Wissensbasis zum Antworten nutzen, erscheinen hier die Seiten, die sie am meisten lesen.",
     "last7Days": "letzte 7 Tage",
     "openGraph": "Graph ansehen",
-    "graphText": "Jeder Punkt ist eine Seite und jede Linie ein [[Link]]. Klick zum Öffnen.",
+    "graphZoom": "Graph vergrößern oder verkleinern",
+    "graphZoomIn": "Vergrößern",
+    "graphZoomOut": "Verkleinern",
+    "graphFit": "Graph einpassen",
+    "graphOpen": "Seite öffnen",
+    "graphText": "Jeder Punkt ist eine Seite, jede Linie ein [[Link]]. Wähle eine Seite aus oder erkunde das Netz durch Ziehen und Zoomen.",
     "graphAgents": "Von Agenten geschrieben",
     "legend": {
       "people": "Personen",
@@ -20016,6 +20021,13 @@
       "handoffs": "Der Großteil kam von Übergaben zwischen Agenten.",
       "message": "{{name}} schreiben"
     }
+  },
+  "planForecast": {
+    "oneRisk": "Nutzungsprognose · Dieses Konto könnte sein Limit vor dem Zurücksetzen erreichen.",
+    "oneSafe": "Nutzungsprognose · Das Kontingent dieses Kontos reicht voraussichtlich bis zum Zurücksetzen.",
+    "summary": "Nutzungsprognose · {{risk}} von {{total}} Konten mit aktuellen Messwerten könnten das Limit vor dem Zurücksetzen erreichen.",
+    "limit": "{{window}} · {{rate}} %/h · Bei diesem Tempo ist das Limit voraussichtlich um {{when}} erreicht",
+    "safe": "{{window}} · {{rate}} %/h · Reicht voraussichtlich bis zum Zurücksetzen"
   },
   "usageViews": {
     "signedOut": "Abgemeldet",

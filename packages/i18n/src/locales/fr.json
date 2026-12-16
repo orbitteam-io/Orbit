@@ -13360,7 +13360,12 @@
     "topReadsEmpty": "Quand les agents utilisent la base de connaissances pour répondre, les pages qu'ils lisent le plus apparaissent ici.",
     "last7Days": "7 derniers jours",
     "openGraph": "Voir le graphe",
-    "graphText": "Chaque point est une page et chaque trait un [[lien]]. Cliquez pour ouvrir.",
+    "graphZoom": "Zoom du graphe",
+    "graphZoomIn": "Agrandir",
+    "graphZoomOut": "Réduire",
+    "graphFit": "Ajuster le graphe",
+    "graphOpen": "Ouvrir la page",
+    "graphText": "Chaque point représente une page et chaque trait un [[lien]]. Sélectionnez une page ou faites glisser la vue et zoomez pour explorer.",
     "graphAgents": "Écrites par des agents",
     "legend": {
       "people": "Personnes",
@@ -20646,6 +20651,13 @@
       "handoffs": "La plupart vient de transmissions entre agents.",
       "message": "Écrire à {{name}}"
     }
+  },
+  "planForecast": {
+    "oneRisk": "Prévision d’utilisation · Ce compte risque d’atteindre sa limite avant la réinitialisation.",
+    "oneSafe": "Prévision d’utilisation · Au rythme actuel, ce compte devrait tenir jusqu’à la réinitialisation.",
+    "summary": "Prévision d’utilisation · Sur les {{total}} comptes avec des relevés récents, {{risk}} risquent d’atteindre leur limite avant la réinitialisation.",
+    "limit": "{{window}} · {{rate}} %/h · À ce rythme, limite prévue d’ici {{when}}",
+    "safe": "{{window}} · {{rate}} %/h · À ce rythme, le compte devrait tenir jusqu’à la réinitialisation"
   },
   "usageViews": {
     "signedOut": "Déconnecté",

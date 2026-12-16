@@ -12831,7 +12831,12 @@
     "topReadsEmpty": "Ajanlar yanıt vermek için bilgi bankasını kullandıkça en çok okudukları sayfalar burada görünür.",
     "last7Days": "son 7 gün",
     "openGraph": "Grafiği gör",
-    "graphText": "Her nokta bir sayfa, her çizgi bir [[bağlantı]]. Açmak için tıklayın.",
+    "graphZoom": "Grafik yakınlaştırma",
+    "graphZoomIn": "Yakınlaştır",
+    "graphZoomOut": "Uzaklaştır",
+    "graphFit": "Grafiği sığdır",
+    "graphOpen": "Sayfayı aç",
+    "graphText": "Her nokta bir sayfa, her çizgi bir [[bağlantı]]. Bir sayfa seç veya sürükleyip yakınlaştırarak keşfet.",
     "graphAgents": "Ajanların yazdıkları",
     "legend": {
       "people": "Kişiler",
@@ -19963,6 +19968,13 @@
       "handoffs": "Çoğu ajanlar arası devirlerden geldi.",
       "message": "{{name}} ile mesajlaş"
     }
+  },
+  "planForecast": {
+    "oneRisk": "Kullanım tahmini · Bu hesap sıfırlamadan önce sınıra ulaşabilir.",
+    "oneSafe": "Kullanım tahmini · Bu hesabın kotası sıfırlamaya kadar yetecek gibi görünüyor.",
+    "summary": "Kullanım tahmini · Güncel ölçümü olan {{total}} hesaptan {{risk}} tanesi sıfırlamadan önce sınıra ulaşabilir.",
+    "limit": "{{window}} · Saatte %{{rate}} · Bu hızla tahmini sınıra ulaşma zamanı {{when}}",
+    "safe": "{{window}} · Saatte %{{rate}} · Sıfırlamaya kadar yetecek gibi görünüyor"
   },
   "usageViews": {
     "signedOut": "Oturum kapatıldı",

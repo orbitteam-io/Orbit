@@ -13610,7 +13610,12 @@ export const en = {
     topReadsEmpty: "When agents use the knowledge base to answer, the pages they read most show up here.",
     last7Days: "last 7 days",
     openGraph: "See the graph",
-    graphText: "Each dot is a page and each line a [[link]]. Click to open.",
+    graphZoom: "Graph zoom",
+    graphZoomIn: "Zoom in",
+    graphZoomOut: "Zoom out",
+    graphFit: "Fit graph",
+    graphOpen: "Open page",
+    graphText: "Each dot is a page and each line a [[link]]. Select a page, or drag and zoom to explore.",
     graphAgents: "Written by agents",
     legend: {
       people: "People",
@@ -20970,6 +20975,13 @@ export const en = {
       /** Opens the DM with the agent that took most of the handed work. */
       message: "Message {{name}}",
     },
+  },
+  planForecast: {
+    oneRisk: "Usage forecast · This account may reach its limit before reset.",
+    oneSafe: "Usage forecast · This account is on track to last until reset.",
+    summary: "Usage forecast · {{risk}} of {{total}} accounts with recent readings may reach their limit before reset.",
+    limit: "{{window}} · {{rate}}%/h · Estimated limit by {{when}} at this pace",
+    safe: "{{window}} · {{rate}}%/h · On track to last until reset",
   },
   usageViews: {
     signedOut: "Signed out",

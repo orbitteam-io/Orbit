@@ -31337,8 +31337,38 @@
   "wiki.openGraph": {
     "value": "See the graph"
   },
+  "planForecast.oneRisk": {
+    "value": "Usage forecast · This account may reach its limit before reset."
+  },
+  "planForecast.oneSafe": {
+    "value": "Usage forecast · This account is on track to last until reset."
+  },
+  "planForecast.summary": {
+    "value": "Usage forecast · {{risk}} of {{total}} accounts with recent readings may reach their limit before reset."
+  },
+  "planForecast.limit": {
+    "value": "{{window}} · {{rate}}%/h · Estimated limit by {{when}} at this pace"
+  },
+  "planForecast.safe": {
+    "value": "{{window}} · {{rate}}%/h · On track to last until reset"
+  },
+  "wiki.graphZoom": {
+    "value": "Graph zoom"
+  },
+  "wiki.graphZoomIn": {
+    "value": "Zoom in"
+  },
+  "wiki.graphZoomOut": {
+    "value": "Zoom out"
+  },
+  "wiki.graphFit": {
+    "value": "Fit graph"
+  },
+  "wiki.graphOpen": {
+    "value": "Open page"
+  },
   "wiki.graphText": {
-    "value": "Each dot is a page and each line a [[link]]. Click to open."
+    "value": "Each dot is a page and each line a [[link]]. Select a page, or drag and zoom to explore."
   },
   "wiki.graphAgents": {
     "value": "Written by agents"
