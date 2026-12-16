@@ -5,6 +5,7 @@
  */
 
 export interface ReadAloudInput {
+  voiceSlot?: number;
   text: string;
   /** The language of the words (`pt`, `en`…), which picks a voice that speaks it. */
   language: string;
@@ -49,6 +50,22 @@ export const KOKORO_VOICES: Record<string, string> = {
 /** OpenAI's voices speak every language the model reads. */
 const OPENAI_VOICE = "alloy";
 
+// Only fixed, local voice names may reach the speech service. Portuguese has
+// three native speakers. Kokoro can blend them for larger rooms.
+const roomVoices: Record<string, string[]> = {
+  en: ["af_heart", "am_michael", "af_bella", "am_echo", "af_nova", "am_onyx", "af_sarah", "am_fenrir"],
+  pt: [
+    "pf_dora",
+    "pm_alex",
+    "pm_alex+pf_dora",
+    "pm_santa",
+    "pf_dora+pm_santa",
+    "pm_alex+pm_santa",
+    "pf_dora+pm_alex+pm_santa",
+    "pm_alex(0.75)+pf_dora(0.25)",
+  ],
+};
+
 /** The base language of a tag: `pt-BR` → `pt`, `zh-Hans` → `zh`. */
 export const baseLanguage = (tag: string) => tag.trim().toLowerCase().split(/[-_]/)[0] ?? "";
 
@@ -69,8 +86,10 @@ export function createReadAloudVoice(options: {
   const kokoro = model.toLowerCase().startsWith("kokoro");
   const http = options.fetch ?? fetch;
   const voiceOf = (language: string) => (kokoro ? KOKORO_VOICES[baseLanguage(language)] : OPENAI_VOICE);
-  async function request({ text, language }: ReadAloudInput, format: "mp3" | "pcm", signal?: AbortSignal) {
-    const voice = voiceOf(language);
+  async function request({ text, language, voiceSlot }: ReadAloudInput, format: "mp3" | "pcm", signal?: AbortSignal) {
+    const voice =
+      (kokoro && voiceSlot !== undefined ? roomVoices[baseLanguage(language)]?.[voiceSlot] : undefined) ??
+      voiceOf(language);
     if (!voice) throw new ReadAloudError(422, `no voice for ${language}`);
     const res = await http(`${base}/audio/speech`, {
       method: "POST",

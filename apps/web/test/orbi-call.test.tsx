@@ -4,7 +4,7 @@ import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 setupDom();
 
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
-import { type Caller, responders } from "../src/lib/orbi-call";
+import { type Caller, callVoice, responders } from "../src/lib/orbi-call";
 import { ALYA_ID, createFakeApi, ENG_ID, KEPLER_ID, ORG_ID, seedDm, seedState } from "./fake-api";
 import { renderApp, screen, settle } from "./render";
 
@@ -393,4 +393,12 @@ test("API opt-in is required and an interrupted turn cannot speak late or dispat
   expect(bodies.at(-1)?.allowApi).toBe(true);
   cleanup();
   expect(signal?.aborted).toBe(true);
+});
+
+test("eight callers have distinct voice slots, independent of invite order", () => {
+  const members = Array.from({ length: 8 }, (_, i) => ({ ...first, agentId: String(i * 8) }));
+  const slots = members.map((_, i) => callVoice(members, i));
+  expect(new Set(slots).size).toBe(8);
+  const reversed = [...members].reverse();
+  expect(reversed.map((_, i) => callVoice(reversed, i))).toEqual([...slots].reverse());
 });
