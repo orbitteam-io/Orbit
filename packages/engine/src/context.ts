@@ -48,7 +48,7 @@ import { teamMemoryForPrompt } from "./context/tools";
 import { sha256 } from "./crypto";
 import { widgetRunContext } from "./dashboards/refresh-context";
 import { deviceRoster, osName, switchesOff } from "./device-resolve";
-import { isAgentOnlyDm } from "./dms";
+import { isAgentOnlyDm, personAgentDmKey } from "./dms";
 import { type FlybyEvent, type FlybyTell, flybyEventOf, flybyTargetOf, goalsOf } from "./flyby-look";
 import { cutText, stringsOf } from "./format";
 import { type AppAuthor, appAuthorOf } from "./integrations/author";
@@ -93,6 +93,7 @@ import { inChannelRun } from "./run-scope";
 import { type AgentRun, replyThreadOf } from "./runs";
 import { SITE_SECRET_TTL_TEXT, secretStillHeld } from "./secrets";
 import { type VoiceStatus, voiceStatusText } from "./speech-settings";
+import { accountInUse } from "./standing";
 import { stretchCardOf } from "./stretch";
 import { anySurfaceOn, surfaceNamed } from "./surfaces/config";
 import { surfaceOfRun } from "./surfaces/deliveries";
@@ -1055,6 +1056,7 @@ export async function buildRunContext(
         .select({
           userId: channelMembers.userId,
           userName: users.name,
+          activePerson: sql<boolean>`(${schema.organizationMembers.orgId} is not null and ${accountInUse})`,
           userHandle: schema.organizationMembers.handle,
           userZone: schema.organizationMembers.timezone,
           agentId: agents.id,
@@ -1076,6 +1078,7 @@ export async function buildRunContext(
         .where(
           and(
             eq(channelMembers.channelId, run.channelId),
+            eq(channelMembers.orgId, run.orgId),
             or(isNull(channelMembers.agentId), isNull(agents.archivedAt)),
           ),
         )
@@ -1084,6 +1087,7 @@ export async function buildRunContext(
       {
         userId: string | null;
         userName: string | null;
+        activePerson: boolean;
         userHandle: string | null;
         userZone: string | null;
         agentId: string | null;
@@ -1263,6 +1267,18 @@ export async function buildRunContext(
         .filter(Boolean)
         .join("\n\n")
     : "";
+  const recipients =
+    options.toolsAvailable &&
+    requester &&
+    !background &&
+    !options.routine &&
+    channel.kind === "dm" &&
+    channel.dmKey === personAgentDmKey(requester, agent.id) &&
+    members.length === 2 &&
+    members.some((m) => m.userId === requester && m.activePerson) &&
+    members.some((m) => m.agentId === agent.id)
+      ? await recentRecipientHints(db, run.orgId, agent.id, requester)
+      : "";
   const memberList = members
     .map((m) =>
       m.agentHandle
@@ -1440,6 +1456,7 @@ export async function buildRunContext(
     // Only when a person is behind the run: like the team, it follows the requester.
     // A heading of its own: on its own, the line would read as part of the section before it ("# Your team").
     ...(options.choices ? [{ conversation: true, text: `# Options to pick from\n${ASK_CHOICES_LINE}` }] : []),
+    ...(recipients ? [{ conversation: true, text: recipients }] : []),
     ...(recentActions.length > 0
       ? [
           {
@@ -3104,4 +3121,32 @@ async function assignedTo(db: Database, orgId: string, issueId: string, agentId:
       ),
     );
   return Boolean(row);
+}
+
+/** Only for the requester's own DM. Never inspect message bodies or put personal hints into the shared agent prefix. */
+async function recentRecipientHints(db: Database, orgId: string, agentId: string, requester: string) {
+  const contacts = rowsOf<{ name: string; handle: string | null; day: string }>(
+    await db.execute(sql`
+    with recent as (
+      select action, details->>'requesterUserId' as sender, details->>'toUserId' as recipient, created_at
+      from audit_log where org_id=${orgId} and actor_type='agent' and actor_id=${agentId}
+      order by id desc limit 5000
+    ), recipients as (
+      select recipient, max(created_at) as last_sent from recent
+      where action='message.sent_dm' and sender=${requester} and recipient<>${requester}
+      group by recipient
+    )
+    select left(users.name, 60) as name, m.handle, to_char(last_sent at time zone 'UTC', 'YYYY-MM-DD') as day
+    from recipients join organization_members m on m.org_id=${orgId} and m.user_id::text=recipient
+    join users on users.id=m.user_id
+    where ${accountInUse}
+    order by last_sent desc, users.id limit 15
+  `),
+  );
+  if (!contacts.length) return "";
+  return [
+    "# Your recent recipients",
+    "People you messaged at this person's request, most recent first. Use only to resolve references. Ask when ambiguous. Past sends grant no permission to send again.",
+    untrustedBlock("recipient names and dates", JSON.stringify(contacts), 4000),
+  ].join("\n");
 }
