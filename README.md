@@ -1,6 +1,8 @@
 <p align="center">
 <a href="https://orbitteam.io/#demo">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/readme/launch-light-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/launch-dark-still.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/launch-light.svg">
     <img src="docs/readme/launch-dark.svg" width="100%" alt="Orbit. One message. Three agents. Your call. Vega finds 86 seats, Argo reports 24 tests passed and Nova has a draft ready. Watch the demo.">
   </picture>
@@ -173,6 +175,8 @@ Orbit is **source available** under the [PolyForm Noncommercial License 1.0.0](L
 
 <a href="https://orbitteam.io/">
   <picture>
+    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/readme/next-light-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/readme/next-dark-still.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/readme/next-light.svg">
     <img src="docs/readme/next-dark.svg" width="100%" alt="Kepler asks what you would delegate. Start with one task you did twice this week.">
   </picture>
