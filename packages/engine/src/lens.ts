@@ -103,7 +103,11 @@ export async function lensOptions(
 ) {
   const { org, agents } = await destinations(db, userId, orgId, allowedProviders, hub);
   const links = await listChromeLinks(db, userId, orgId);
-  return { org, agents: agents.map((a) => a.view), links: links.map((l) => l.id) };
+  return {
+    org,
+    agents: agents.map(({ view, selected }) => ({ ...view, color: selected.appearance?.color ?? "graphite" })),
+    links: links.map((l) => l.id),
+  };
 }
 
 /** Resolve the opaque workspace fingerprint again before dispatch. Do not expose credentials. */
