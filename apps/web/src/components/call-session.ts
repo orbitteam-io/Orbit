@@ -11,6 +11,11 @@ export async function callRequest<T>(url: string, body?: unknown, signal?: Abort
   if (!response.ok) throw Error(String(response.status));
   return (await response.json()) as T;
 }
+// Only this page knows its local sessions. Other tabs and phones have their own devices.
+const localDevices = new Set<string>();
+export function localCallDevice(device: string) {
+  return localDevices.has(device);
+}
 export class CallSession {
   outgoing?: MediaStream;
   private allowed = new Set<string>();
@@ -98,7 +103,11 @@ export class CallSession {
       });
   };
   async start() {
-    const config = await this.presence("join");
+    localDevices.add(this.device);
+    const config = await this.presence("join").catch((error) => {
+      localDevices.delete(this.device);
+      throw error;
+    });
     if (this.closed) return;
     this.ice = config.iceServers;
     for (const p of this.early.splice(0)) this.observe(p);
@@ -264,6 +273,7 @@ export class CallSession {
   stop() {
     if (this.closed) return;
     this.closed = true;
+    localDevices.delete(this.device);
     clearInterval(this.timer);
     this.controller.abort();
     for (const p of this.peers.values()) p.peer.close();

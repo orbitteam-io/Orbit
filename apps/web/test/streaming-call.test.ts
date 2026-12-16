@@ -1,4 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
+import { callCheck } from "../src/lib/call-check";
 import { playReply, spokenReply } from "../src/lib/orbi-call-media";
 
 const original = globalThis.fetch;
@@ -114,4 +115,39 @@ test("starts the first sentence before completion and never overlaps or repeats 
   release();
   await finished;
   expect(heard).toEqual(["The total is 1.25.", "Next."]);
+});
+
+test("rejected fragments never invalidate a completed interruption or authorize another reply", async () => {
+  const sources: { onended?: () => void }[] = [];
+  const context = {
+    createMediaStreamDestination: () => ({ stream: { getTracks: () => [] } }),
+    createBufferSource: () => {
+      const source = { start: mock(), stop: mock(), connect: mock(), onended: undefined };
+      sources.push(source);
+      return source;
+    },
+    decodeAudioData: async () => ({}),
+  } as unknown as AudioContext;
+  globalThis.fetch = (async () => new Response("audio")) as unknown as typeof fetch;
+  const failed = mock();
+  const check = callCheck({ context, url: "/test", language: "en" }, failed);
+  await Bun.sleep(5);
+  expect(check.playing()).toBe(true);
+  sources[0]?.onended?.();
+  expect(check.playing()).toBe(false);
+  expect(check.accept()).toBe(true);
+  expect(check.accept()).toBe(false);
+  check.playback();
+  check.pause();
+  sources[1]?.onended?.();
+  expect(check.accept()).toBe(true);
+  expect(check.expectingInput()).toBe(false);
+  expect(check.accept()).toBe(false);
+  expect(check.passed()).toBe(false);
+  check.playback();
+  expect(check.passed()).toBe(true);
+  expect(check.accept()).toBe(false);
+  expect(check.passed()).toBe(true);
+  expect(failed).not.toHaveBeenCalled();
+  check.stop();
 });

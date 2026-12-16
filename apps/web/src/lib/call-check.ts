@@ -16,7 +16,7 @@ export function callCheck({ context, url, language }: OrbitAudio, failed: () => 
         ];
   let replies = 0;
   let inputs = 0;
-  let started = 0;
+  let playing = false;
   let interrupted = false;
   let source: AudioBufferSourceNode | undefined;
   let second: AudioBuffer | undefined;
@@ -25,6 +25,11 @@ export function callCheck({ context, url, language }: OrbitAudio, failed: () => 
     source = context.createBufferSource();
     source.buffer = buffer;
     source.connect(bus);
+    const current = source;
+    playing = true;
+    source.onended = () => {
+      if (source === current) playing = false;
+    };
     source.start();
   }
   const stop = () => {
@@ -57,16 +62,21 @@ export function callCheck({ context, url, language }: OrbitAudio, failed: () => 
   return {
     stream: bus.stream,
     stop,
-    accept: () => ++inputs <= 2,
+    playing: () => playing,
+    expectingInput: () => inputs === replies && inputs < 2,
+    accept() {
+      if (abort.signal.aborted || inputs !== replies || inputs >= 2) return false;
+      inputs++;
+      return true;
+    },
     playback() {
       if (replies >= inputs) return;
       if (++replies === 1 && second) {
-        started = performance.now();
         play(second);
       }
     },
     pause() {
-      if (replies === 1 && started) interrupted = true;
+      if (replies === 1 && inputs === 1) interrupted = true;
     },
     passed: () => interrupted && replies === 2 && inputs === 2,
   };

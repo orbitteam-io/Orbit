@@ -74,3 +74,38 @@ test("channel call shows elapsed time, the speaking Orbi in the sidebar and a jo
   expect(document.querySelector(".ovc-banner")).toBeNull();
   expect(document.querySelector(".ovc-roster")).toBeNull();
 });
+
+test("a second device rings only for a shared Orbi host on the same account and starts without transcription consent", async () => {
+  const state = seedState({ authConfig: { pilotSurfaces: ["lens"] } });
+  const app = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+  await settle(6);
+  const socket = app.sockets.last();
+  await act(async () => socket.open());
+  await settle(2);
+  if (!state.me) throw new Error("Missing signed-in test user");
+  const own = { ...event, userId: state.me.user.id };
+  const push = async (orbis: typeof event.orbis) =>
+    act(async () => socket.push({ type: "event", channelId: ENG_ID, event: { ...own, orbis } }));
+  await push([]);
+  expect(document.querySelector(".orbit-call-toggle")?.getAttribute("data-live")).toBe("false");
+  await push(event.orbis);
+  const button = await screen().findByRole("button", { name: "Entrar na chamada · 1" });
+  const show = HTMLDialogElement.prototype.showModal;
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  try {
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    const permit = screen().getByRole("checkbox", { name: /Permitir que os Orbis transcrevam/ }) as HTMLInputElement;
+    expect(permit.checked).toBe(false);
+    await act(async () => {
+      fireEvent.click(permit);
+    });
+    await push(event.orbis);
+    expect(permit.checked).toBe(true);
+  } finally {
+    HTMLDialogElement.prototype.showModal = show;
+  }
+});
