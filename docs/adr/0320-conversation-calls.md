@@ -90,3 +90,9 @@ scheduled sources on interruption. Older clients retain MP3. A bounded
 voice slot selects a server-defined voice or blend per language. The client
 resolves collisions within a room by sorted Orbi ID. No user-supplied
 model path, voice name or separate paid provider is accepted.
+
+Personal Claude Code runners can opt into partial assistant text for text-only live calls.
+Only top-level text deltas are forwarded. Tools stay disabled. The first complete
+sentence can begin synthesis while the reply is being written. The final result
+is authoritative for the transcript and usage. Older runners and shared accounts
+retain whole-response delivery. No additional model request or API fallback is made.

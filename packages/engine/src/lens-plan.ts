@@ -87,13 +87,21 @@ export async function reviewOnPlan(
   agent: Agent,
   userId: string,
   login: PlanSignIn,
-  request: { system: string; prompt: string; images: string[]; actionSchema?: Record<string, unknown> },
+  request: {
+    onDelta?: (text: string) => void;
+    system: string;
+    prompt: string;
+    images: string[];
+    actionSchema?: Record<string, unknown>;
+  },
   signal?: AbortSignal,
 ) {
   if (request.prompt.length > ROUTE_LIMITS.prompt)
     throw new ValidationError("Shorten the selections or start a new Lens conversation.", "lens.too_long");
   const { orgId, id: agentId } = agent;
   const { kind, machineId, accountId } = login;
+  const stream =
+    kind === "claude_code" && !request.images.length && !request.actionSchema ? request.onDelta : undefined;
   await assertCanWork(db, orgId, agentId);
   await assertPersonUnderLimit(db, orgId, userId);
   const budget = await effectiveAgentBudget(db, agent);
@@ -112,10 +120,11 @@ export async function reviewOnPlan(
       account: accountId,
       system: request.system,
       prompt: request.prompt,
-      lens: { images: request.images },
+      lens: { images: request.images, ...(stream ? { live: true as const } : {}) },
       schema: request.actionSchema ?? schemaOfAnswer,
     },
     signal,
+    stream,
   ).catch(() => null);
   if (!result || "busy" in result)
     throw new ConflictError(

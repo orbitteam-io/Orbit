@@ -1,5 +1,5 @@
 import { afterEach, expect, mock, test } from "bun:test";
-import { playReply } from "../src/lib/orbi-call-media";
+import { playReply, spokenReply } from "../src/lib/orbi-call-media";
 
 const original = globalThis.fetch;
 afterEach(() => {
@@ -92,4 +92,26 @@ test("a truncated last sample indicates partial playback to prevent replay", asy
   await Bun.sleep(5);
   expect(c.failed).toHaveBeenCalledWith(true);
   expect(c.done).not.toHaveBeenCalled();
+});
+
+test("starts the first sentence before completion and never overlaps or repeats it", async () => {
+  const heard: string[] = [];
+  let release!: () => void;
+  const speech = spokenReply(async (text) => {
+    heard.push(text);
+    if (heard.length === 1)
+      await new Promise<void>((resolve) => {
+        release = resolve;
+      });
+  });
+  speech.delta("The total is 1.");
+  expect(heard).toEqual([]);
+  speech.delta("25. ");
+  expect(heard).toEqual(["The total is 1.25."]);
+  speech.delta("Next.");
+  const finished = speech.finish("The total is 1.25. Next.");
+  expect(heard).toHaveLength(1);
+  release();
+  await finished;
+  expect(heard).toEqual(["The total is 1.25.", "Next."]);
 });

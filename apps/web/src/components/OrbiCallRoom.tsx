@@ -6,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { callCheck } from "@/lib/call-check";
 import { type Caller, callVoice, type Line, recent, reply, responders } from "@/lib/orbi-call";
 import { listenForTurn, speakTurn } from "@/lib/orbi-call-audio";
-import { type CallAudio, playReply, recordTurn, unlockAudio } from "@/lib/orbi-call-media";
+import { type CallAudio, playReply, recordTurn, spokenReply, unlockAudio } from "@/lib/orbi-call-media";
 import { useCallSession } from "@/lib/orbi-call-records";
 import { AgentAvatar, PersonAvatar } from "./AgentAvatar";
 import { Handset } from "./OrbiCallHost";
@@ -200,6 +200,7 @@ export default function OrbiCallRoom({
 
   const [testing, test] = useState(false);
   const check = useRef<ReturnType<typeof callCheck> | undefined>(undefined);
+  const earlySpeech = useRef(false);
   const [verified, verify] = useState(false);
   const continuous = !!(live && assisted && canRecord && audioPath && audio.current);
   function cancelAnswer() {
@@ -326,6 +327,20 @@ export default function OrbiCallRoom({
         if (signal.aborted) return;
         setPhase("thinking");
         setSpeaker(member);
+        let receivedFinal = false;
+        const speech = spokenReply(async (text) => {
+          if (signal.aborted || (quietRef.current && !voice.output)) return;
+          if (testing && !receivedFinal) earlySpeech.current = true;
+          setPhase("speaking");
+          await new Promise<void>((resolve) => {
+            const cancel = speak(text, members.indexOf(member), resolve, member.agentId);
+            skip.current = () => {
+              cancel();
+              resolve();
+            };
+          });
+          if (current.current === job) skip.current = null;
+        });
         const answer = await reply(
           path,
           member,
@@ -335,36 +350,29 @@ export default function OrbiCallRoom({
           lang,
           signal,
           (chunk) => {
-            if (!signal.aborted) display((old) => (old + chunk).slice(0, 8000));
+            if (signal.aborted) return;
+            display((old) => (old + chunk).slice(0, 8000));
+            if (continuous && canSpeak && (!quietRef.current || voice.output)) speech.delta(chunk);
           },
           correlation,
         );
+        receivedFinal = true;
         if (signal.aborted) return;
         next.push({ id: next.length + 1, speaker: member, text: answer });
         update([...next]);
         voice.say(member.agentId, answer, !!voice.output);
         display("");
-        if (!quietRef.current || voice.output) {
-          setPhase("speaking");
-          await new Promise<void>((resolve) => {
-            const cancel = speak(answer, members.indexOf(member), resolve, member.agentId);
-            skip.current = () => {
-              cancel();
-              resolve();
-            };
-          });
-          if (current.current === job) {
-            skip.current = null;
-            if (testing && check.current?.passed()) {
-              verify(true);
-              end();
-              return;
-            }
-          }
+        await speech.finish(answer);
+        if (current.current === job && testing && check.current?.passed()) {
+          verify(true);
+          end();
+          return;
         }
       }
     } catch {
       if (!signal.aborted) {
+        skip.current?.();
+        skip.current = null;
         if (testing) end();
         mute(true);
         warn(
@@ -501,6 +509,7 @@ export default function OrbiCallRoom({
   const serverAudio = !!(canRecord || canSpeak) && !local;
   function connect(probe = false) {
     test(probe);
+    earlySpeech.current = false;
     verify(false);
     warn("");
     unlock();
@@ -930,6 +939,8 @@ export default function OrbiCallRoom({
                 "Voice test passed · Interruption detected and second reply played",
                 "Teste concluído · Interrupção detectada e segunda resposta reproduzida",
               )}
+              {earlySpeech.current &&
+                t(" · Speech synthesis started before completion", " · Síntese iniciada antes do fim da resposta")}
             </p>
           )}
           {session.failed && (
