@@ -1,4 +1,5 @@
 import type { LiveRoom } from "@cyryx-orbit/client";
+import type { ShapeView } from "@cyryx-orbit/live/canvas";
 import { createContext, useContext } from "react";
 
 /**
@@ -16,6 +17,7 @@ export interface CanvasEnv {
   retry(requestId: string): void;
   /** "Interact" on a page: it takes the pointer and the keys until a press outside it. */
   interact(shapeId: string): void;
+  expandScreen(shape: ShapeView, signal: AbortSignal): Promise<void>;
   /** The text box of a note, a text or a shape is done being typed in. */
   doneEditing(shapeId: string, box?: { h: number }): void;
   /** Esc in a text box: stop typing, keep the shape chosen. */

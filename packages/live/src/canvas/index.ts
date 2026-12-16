@@ -44,6 +44,7 @@ export {
   updateShape,
 } from "./ops";
 export { contentBounds, FRAME_LABEL, frameAt, placeBoxes } from "./place";
+export { placeScreenCopy, screenStillCurrent } from "./screen";
 export {
   ancestorsOf,
   CANVAS_COORD_MAX,

@@ -64,6 +64,7 @@ export interface DockProps {
   onShape(kind: CanvasShapeKind | "line"): void;
   onRoute(route: ArrowRoute): void;
   onImage(): void;
+  onScreen?(): void;
   onAsk(): void;
 }
 
@@ -123,6 +124,18 @@ export function Dock(props: DockProps) {
             tabIndex={-1}
             onClick={props.onImage}
           />
+          {props.onScreen && (
+            <Button
+              variant="ghost"
+              iconOnly
+              icon="code"
+              className="cnv-dock__tool"
+              aria-label={t("screenCode.create")}
+              title={t("screenCode.create")}
+              tabIndex={-1}
+              onClick={props.onScreen}
+            />
+          )}
         </>
       )}
       {props.canComment && (

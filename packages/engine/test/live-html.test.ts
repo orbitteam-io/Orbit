@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { schema } from "@cyryx-orbit/db";
-import { readCanvasGroups, readShapes } from "@cyryx-orbit/live/canvas";
+import { readCanvasGroups, readShapes, updateShape } from "@cyryx-orbit/live/canvas";
 import { readDocument } from "@cyryx-orbit/live/document";
 import { readDeck } from "@cyryx-orbit/live/slides";
 import type * as Y from "yjs";
@@ -263,6 +263,126 @@ describe("add_html on a slide", () => {
 });
 
 describe("add_html on a canvas", () => {
+  test("expand only inline raster bytes and keep repeated copies apart", async () => {
+    const run = await runFor();
+    const { id: file } = artifactOf(await ok(run, "create_canvas", { title: "Embedded pictures" }));
+    const html =
+      '<img width="60" height="60" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=">';
+    await ok(run, "edit_canvas", {
+      file,
+      ops: [
+        { op: "add_screen", html, x: 0, y: 0, w: 390, h: 844, ref: "original" },
+        { op: "expand_screen", shape: "original" },
+        { op: "expand_screen", shape: "original" },
+      ],
+    });
+    const shapes = await headOf(file, (doc) => readShapes(doc));
+    const images = shapes.filter((s) => s.type === "image");
+    expect(images).toHaveLength(2);
+    expect(images[0]?.asset).toBeTruthy();
+    expect(images[0]?.asset).toBe(images[1]?.asset);
+    expect(images[0]?.parent).not.toBe(images[1]?.parent);
+    expect(new Set(images.map((s) => [s.x, s.y].join(","))).size).toBe(2);
+  });
+
+  test("expand a new screen into a sibling editable frame without resolving embedded links", async () => {
+    const run = await runFor();
+    const { id: file } = artifactOf(await ok(run, "create_canvas", { title: "Screen conversion" }));
+    const html = `${CARDS}<script>throw "never"</script><img src="file:123"><img src="https://example.invalid/picture.png">`;
+    const result = await ok(run, "edit_canvas", {
+      file,
+      ops: [
+        { op: "add_screen", name: "Order", html, x: 20, y: 80, w: 1400, h: 800, ref: "screen" },
+        { op: "expand_screen", shape: "screen", ref: "copy" },
+        { op: "rename_frame", frame: "copy", name: "Components" },
+      ],
+    });
+    expect(result.content).toContain("pictures are omitted");
+    const shapes = await headOf(file, (doc) => readShapes(doc));
+    const screen = shapes.find((s) => s.type === "html");
+    const frame = shapes.find((s) => s.type === "frame");
+    expect(screen).toMatchObject({ x: 20, y: 80, w: 1400, h: 800, screenSource: html });
+    expect(frame).toMatchObject({ name: "Components", x: 1468, y: 80, w: 1400, h: 800 });
+    expect(shapes.filter((s) => s.stroke === "#b9d4f7" && s.parent === frame?.id)).toHaveLength(2);
+    expect(shapes.some((s) => s.type === "image")).toBe(false);
+    expect(shapes.some((s) => s.type === "text" && s.style?.font === "martian-mono" && s.x >= 1468)).toBe(true);
+    const read = await ok(run, "read_canvas", { file, screen: screen?.id });
+    expect(read.content).toContain('<external_data source="screen source">');
+    expect(read.content).toContain(html);
+    await ok(run, "edit_canvas", {
+      file,
+      ops: [{ op: "expand_screen", shape: screen?.id, x: -1800, y: 0, name: "Alternate" }],
+    });
+    expect(await headOf(file, (doc) => readShapes(doc).find((s) => s.name === "Alternate"))).toMatchObject({
+      x: -1800,
+      y: 0,
+    });
+  });
+  test("screen edits are literal, unique and reject stale, locked or out-of-bounds operations without changing the file", async () => {
+    const run = await runFor();
+    const { id: file } = artifactOf(await ok(run, "create_canvas", { title: "Revisions" }));
+    await ok(run, "edit_canvas", {
+      file,
+      ops: [
+        { op: "add_screen", ref: "s", html: "<div>aaa draft</div>", w: 350, h: 200 },
+        { op: "replace_screen", shape: "s", find: "draft", replace: "$& final" },
+      ],
+    });
+    const shape = await headOf(file, (doc) => readShapes(doc)[0]);
+    if (!shape) throw new Error("missing screen");
+    expect(shape.screenSource).toBe("<div>aaa $& final</div>");
+    for (const op of [
+      { op: "replace_screen", find: "aa", replace: "x" },
+      { op: "replace_screen", find: "draft", replace: "x" },
+      { op: "expand_screen", x: 10000000 },
+      { op: "expand_screen", shape: "gone" },
+    ]) {
+      const result = await call(run, "edit_canvas", {
+        file,
+        ops: [
+          { op: "add_note", text: "discard" },
+          { shape: shape.id, ...op },
+        ],
+      });
+      expect(result.isError).toBe(true);
+    }
+    const origin = { kind: "system" as const, userId: f.owner.id };
+    await docs.edit(f.org.id, file, origin, (doc) => updateShape(doc, shape.id, { locked: true }, origin));
+    for (const op of [
+      { op: "expand_screen" },
+      { op: "replace_screen", find: "final", replace: "new" },
+      { op: "set_screen", html: "<p>new</p>" },
+    ]) {
+      expect((await call(run, "edit_canvas", { file, ops: [{ shape: shape.id, ...op }] })).isError).toBe(true);
+    }
+    const after = await headOf(file, (doc) => readShapes(doc));
+    expect(after).toHaveLength(1);
+    expect(after[0]?.screenSource).toBe(shape.screenSource);
+  });
+  test("an inline screen retains editable source, geometry and its identity after a revision", async () => {
+    const run = await runFor();
+    const board = artifactOf(await ok(run, "create_canvas", { title: "Screens" }));
+    await ok(run, "edit_canvas", {
+      file: board.id,
+      ops: [
+        { op: "add_screen", name: "Inbox", ref: "screen", x: 10, y: 20, w: 390, h: 844, html: "<main>Draft</main>" },
+        { op: "set_screen", shape: "screen", html: "<main>Final</main>" },
+      ],
+    });
+    await headOf(board.id, (doc) => {
+      const shapes = readShapes(doc);
+      expect(shapes).toHaveLength(1);
+      expect(shapes[0]).toMatchObject({
+        type: "html",
+        name: "Inbox",
+        screenSource: "<main>Final</main>",
+        x: 10,
+        y: 20,
+        w: 390,
+        h: 844,
+      });
+    });
+  });
   test("in a frame: shapes with their looks and labels, texts, and the groups the markup makes", async () => {
     const run = await runFor();
     const board = artifactOf(await ok(run, "create_canvas", { title: "Menu" }));

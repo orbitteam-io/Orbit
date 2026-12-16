@@ -4,6 +4,7 @@ import { iconSvg } from "@cyryx-orbit/ui/icons/data";
 import type * as Y from "yjs";
 import type { ArtifactActor, ArtifactDeps } from "../../artifacts";
 import { TextMeasurer } from "../../fonts/library";
+import { sniffModelImage } from "../../model-pictures";
 import { outboundRefusal } from "../../outbound";
 import type { ToolContext } from "../../tools/types";
 import { copyAssetFrom, type LiveAsset, putAsset } from "../assets";
@@ -31,6 +32,35 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function sizeOf(asset: LiveAsset): PictureSize {
   return asset.width && asset.height ? { w: asset.width, h: asset.height } : { w: 512, h: 512 };
+}
+
+/** Screen HTML is untrusted. Only inline raster bytes may become assets, never URLs or file references. */
+export async function screenPictures(
+  deps: ArtifactDeps,
+  ctx: ToolContext,
+  actor: ArtifactActor,
+  fileId: string,
+  parsed: ParsedHtml,
+  cache: Map<string, LiveAsset>,
+): Promise<HtmlPictures> {
+  const out: HtmlPictures = { assets: new Map(), sizes: new Map(), notes: [] };
+  for (const request of parsed.pictures) {
+    if (request.kind !== "src") continue;
+    const data = /^data:(image\/(?:png|jpeg|gif|webp));base64,([a-z0-9+/]+={0,2})$/i.exec(request.src);
+    if (!data?.[2]) continue;
+    let asset = cache.get(request.src);
+    if (!asset) {
+      const bytes = Buffer.from(data[2], "base64");
+      const contentType = sniffModelImage(bytes);
+      if (!contentType || contentType !== data[1]?.toLowerCase()) continue;
+      if (cache.size >= 32) throw new Error("At most 32 embedded pictures per screen edit");
+      asset = await putAsset(deps, actor, ctx.orgId, fileId, { bytes, contentType, source: "drawn" });
+      cache.set(request.src, asset);
+    }
+    out.assets.set(request.key, asset);
+    out.sizes.set(request.key, sizeOf(asset));
+  }
+  return out;
 }
 
 /**

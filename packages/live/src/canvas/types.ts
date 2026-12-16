@@ -167,6 +167,8 @@ export interface ShapeView {
   tool?: DrawTool;
   crop?: ImageCrop;
   artifact?: string;
+  /** Editable screen markup, rendered only in the isolated page frame. */
+  screenSource?: string;
   request?: string;
   index?: number;
   status?: PendingStatus;
