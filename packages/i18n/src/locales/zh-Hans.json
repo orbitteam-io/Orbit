@@ -1,4 +1,31 @@
 {
+  "screenCode": {
+    "copy": "创建可编辑副本",
+    "copying": "正在创建图层…",
+    "frame": "可编辑屏幕",
+    "copyHint": "创建独立画框，其中的文字、形状和图片均可编辑。原始代码保留在此处。部分 CSS 效果可能有所不同。",
+    "saveFirst": "请先更新屏幕，再创建可编辑副本。",
+    "copyFailed": "无法创建图层。请检查源代码后重试。原始屏幕未更改。",
+    "create": "添加屏幕",
+    "viewport": "视口大小",
+    "hint": "粘贴无需外部文件的 HTML 和 CSS。屏幕将在无法访问网络的隔离框架中运行。所有有权查看画布的人都能阅读源代码。",
+    "source": "屏幕源代码",
+    "apply": "更新屏幕",
+    "changed": "屏幕已更改或无法更新。请复制草稿并重新打开编辑器。"
+  },
+  "webLink": {
+    "show": "预览 {{host}}",
+    "hint": "Orbit 将向该网站请求此页面及其中的图片。",
+    "retry": "无法预览。重试",
+    "loading": "正在加载预览…",
+    "hide": "隐藏预览"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "市场推荐",
+      "reviewHire": "查看聘用详情"
+    }
+  },
   "app": {
     "name": "Orbit",
     "tabTitle": "Orbit · 团队与 AI 智能体的任务控制中心"
@@ -20541,6 +20568,10 @@
       "label": "提议人员变更",
       "description": "发布一张卡片，列出要变更的所有者、角色或移除，由有权限的人逐项应用。"
     },
+    "search_marketplace": {
+      "label": "搜索智能体市场",
+      "description": "查找智能体资料，不会聘用智能体或授予访问权限。"
+    },
     "offer_open_page": {
       "label": "提议打开一个页面",
       "description": "发布一张卡片，点击按钮即可打开应用中的页面，例如账单、角色或某个智能体的页面。"
@@ -22451,6 +22482,9 @@
     "filterRows": "筛选行",
     "printReport": "打印报告",
     "viewData": "查看数据",
+    "searchBoards": "搜索仪表板",
+    "clearSearch": "清除仪表板搜索",
+    "noMatch": "没有符合搜索条件的仪表板。",
     "publishLink": "使用密码发布",
     "revokeLink": "撤销链接",
     "validUntil": "{{date}} 到期",

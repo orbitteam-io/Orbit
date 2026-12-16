@@ -7,6 +7,29 @@ import type { LocaleStrings } from "./plurals";
  * no exclamation marks, buttons start with a verb.
  */
 export const ptBR = {
+  screenCode: {
+    copy: "Criar cópia editável",
+    copying: "Criando camadas…",
+    frame: "Tela editável",
+    copyHint:
+      "Crie um quadro separado com textos, formas e imagens editáveis. O código original fica aqui. Alguns efeitos de CSS podem variar.",
+    saveFirst: "Atualize a tela antes de criar uma cópia editável.",
+    copyFailed: "Não foi possível criar as camadas. Confira o código e tente de novo. A tela original foi preservada.",
+
+    create: "Adicionar tela",
+    viewport: "Dimensões da tela",
+    hint: "Cole o HTML e o CSS completos. A tela é isolada e não acessa a rede. Quem pode ver o canvas também pode ler o código.",
+    source: "Código da tela",
+    apply: "Atualizar tela",
+    changed: "A tela mudou ou não foi possível atualizá-la. Copie o rascunho e reabra o editor.",
+  },
+  webLink: {
+    show: "Prévia de {{host}}",
+    hint: "O Orbit solicitará a página e as imagens ao site.",
+    retry: "Prévia indisponível. Tentar novamente",
+    loading: "Carregando prévia…",
+    hide: "Ocultar prévia",
+  },
   marketplace: { recommendation: { title: "Recomendação do Marketplace", reviewHire: "Revisar contratação" } },
   app: {
     name: "Orbit",

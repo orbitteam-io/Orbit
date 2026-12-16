@@ -7,6 +7,29 @@ import type { Widen } from "./widen";
  * no exclamation marks, buttons start with a verb, "orbit" in lower case.
  */
 export const en = {
+  screenCode: {
+    copy: "Create editable copy",
+    copying: "Creating layers…",
+    frame: "Editable screen",
+    copyHint:
+      "Create a separate frame with editable text, shapes and images. The original code stays here. Some CSS effects may differ.",
+    saveFirst: "Update the screen before creating an editable copy.",
+    copyFailed: "Could not create layers. Check the source and try again. The original screen is unchanged.",
+
+    create: "Add screen",
+    viewport: "Viewport size",
+    hint: "Paste self-contained HTML and CSS. The screen runs in an isolated frame without network access. Anyone who can view the canvas can read the source.",
+    source: "Screen source",
+    apply: "Update screen",
+    changed: "The screen changed or could not be updated. Copy your draft and reopen the editor.",
+  },
+  webLink: {
+    show: "Preview {{host}}",
+    hint: "Orbit will request this page and its images from the website.",
+    retry: "Preview unavailable. Retry",
+    loading: "Loading preview…",
+    hide: "Hide preview",
+  },
   marketplace: { recommendation: { title: "Marketplace recommendation", reviewHire: "Review hire" } },
   app: {
     name: "Orbit",

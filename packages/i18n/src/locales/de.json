@@ -21350,6 +21350,10 @@
     "desktop_screenshot": {
       "label": "Screenshot des Desktops machen",
       "description": "Speichert ein Bild des Desktops des Agenten in seinem Ordner."
+    },
+    "search_marketplace": {
+      "label": "Agentenmarktplatz durchsuchen",
+      "description": "Findet Agentenprofile, ohne Agenten einzustellen oder Zugriff zu gewähren."
     }
   },
   "browser": {
@@ -23035,7 +23039,10 @@
     "excerpt": "Genaues Zitat (optional)",
     "writeComment": "Kommentar für alle sichtbar, die das Dashboard sehen können",
     "addComment": "Kommentar hinzufügen",
-    "retryNotes": "Kommentare erneut laden"
+    "retryNotes": "Kommentare erneut laden",
+    "searchBoards": "Dashboards durchsuchen",
+    "clearSearch": "Dashboard-Suche löschen",
+    "noMatch": "Keine passenden Dashboards gefunden."
   },
   "teamPlan": {
     "start": {
@@ -25372,5 +25379,32 @@
     "help": "Deine Auswahl auf diesem Gerät. Dots ist der ausdrucksstarke Standard. Weltraum behält die klassische kosmische Optik.",
     "space": "Weltraum",
     "dots": "Dots-Stil"
+  },
+  "screenCode": {
+    "copy": "Bearbeitbare Kopie erstellen",
+    "copying": "Ebenen werden erstellt…",
+    "frame": "Bearbeitbarer Bildschirm",
+    "copyHint": "Erstellt einen separaten Rahmen mit bearbeitbarem Text, Formen und Bildern. Der Originalcode bleibt erhalten. Manche CSS-Effekte können abweichen.",
+    "saveFirst": "Aktualisiere den Bildschirm vor dem Erstellen einer bearbeitbaren Kopie.",
+    "copyFailed": "Ebenen konnten nicht erstellt werden. Prüfe den Code und versuche es erneut. Das Original bleibt unverändert.",
+    "create": "Bildschirm hinzufügen",
+    "viewport": "Größe des Anzeigebereichs",
+    "hint": "Füge eigenständiges HTML und CSS ein. Der Bildschirm läuft in einem isolierten Rahmen ohne Netzwerkzugriff. Alle mit Zugriff auf die Zeichenfläche können den Code lesen.",
+    "source": "Bildschirmquellcode",
+    "apply": "Bildschirm aktualisieren",
+    "changed": "Der Bildschirm wurde geändert oder konnte nicht aktualisiert werden. Kopiere den Entwurf und öffne den Editor erneut."
+  },
+  "webLink": {
+    "show": "Vorschau für {{host}}",
+    "hint": "Orbit ruft diese Seite und ihre Bilder von der Website ab.",
+    "retry": "Vorschau nicht verfügbar. Erneut versuchen",
+    "loading": "Vorschau wird geladen…",
+    "hide": "Vorschau ausblenden"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Marktplatzempfehlung",
+      "reviewHire": "Einstellung prüfen"
+    }
   }
 }
