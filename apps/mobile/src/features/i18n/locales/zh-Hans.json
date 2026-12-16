@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Orbit Charm 设备",
     "failed": "操作失败，请重试。",
     "send": "发送"
   },
@@ -912,7 +913,7 @@
       "desktop_handoff_other": "{{names}} 需要你在电脑上操作",
       "org_standing_other": "工作区状态已更改",
       "computer_ready_other": "你的工作区电脑已就绪",
-      "invitation_accepted_other": "{{names}} 接受了你的邀请",
+      "invitation_accepted_other": "新加入团队的成员：{{names}}",
       "composio_limit_other": "此工作区已用完本月的 Composio 调用次数",
       "change_request_other": "{{names}} 请求调整团队",
       "usage_limit_warning": "本月你已用掉额度的 {{percent}}%",
@@ -1018,7 +1019,7 @@
       "general": "名称, 标志, 时区, 上下文",
       "media": "GIF, 贴纸",
       "members": "成员, 团队",
-      "invites": "邀请, 邀请函, 链接",
+      "invites": "添加，链接",
       "roles": "权限, 角色",
       "usage": "费用, 开销, 套餐, token, 预算",
       "connectors": "集成, MCP, 服务",
@@ -2183,19 +2184,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}} 邀请你加入 {{org}}",
-    "invited": "你受邀加入 {{org}}",
+    "invitedBy": "通过 {{name}} 分享的链接加入 {{org}}",
+    "invited": "加入 {{org}}",
     "joinAs": "你将以{{role}}身份加入。",
     "apple": "通过 Apple 继续",
     "signIn": "登录以接受邀请",
     "accept": "加入 {{org}}",
-    "wrongAccount": "此邀请是发给 {{email}} 的。",
+    "wrongAccount": "请使用 {{email}} 加入。",
     "otherAccount": "使用其他账号",
-    "failed": "无法接受邀请，请重试。",
+    "failed": "无法加入，请重试。",
     "askNewOf": "请 {{name}} 再发一个",
     "ask": {
       "called": "{{name}} 叫你加入 {{org}}。",
-      "calledNoName": "这是 {{org}} 的邀请。",
+      "calledNoName": "访问 {{org}}",
       "approves": "{{org}} 会有人批准你加入。",
       "youTitle": "就差你了。",
       "emailConfirmed": "邮箱已确认",
@@ -2228,7 +2229,7 @@
     "ok": "确定",
     "noteHelp": "会和你的名字一起显示在邮件中。最多 {{max}} 个字符。",
     "sendAgain": "重新发送",
-    "cancelTitle": "取消发给 {{email}} 的邀请？",
+    "cancelTitle": "取消 {{email}} 的访问权限？",
     "cancelText": "邀请链接将无法再打开。",
     "send": "发送"
   },
@@ -2395,7 +2396,7 @@
       "plug": "插头",
       "person": "人物"
     },
-    "inviteWith": "用此角色邀请",
+    "inviteWith": "以此角色添加",
     "searchPermission": "搜索权限",
     "everyoneCan": "所有人都可以",
     "only": "仅 {{names}}",
@@ -2868,11 +2869,11 @@
     },
     "people": {
       "title": "在这里和团队一起工作",
-      "text": "邀请成员，在一处和他们以及智能体交流。",
+      "text": "添加成员，与他们和智能体一起聊天。",
       "viewerTitle": "你的团队会显示在这里",
-      "viewerText": "能邀请成员的人把其他同事带来后，他们会显示在这里。",
+      "viewerText": "团队成员将显示在这里。",
       "titlePersonal": "邀请家人或朋友加入",
-      "textPersonal": "邀请他人，在一处和你以及你的智能体交流。",
+      "textPersonal": "添加其他人，与你和智能体一起聊天。",
       "viewerTitlePersonal": "家人和朋友会显示在这里",
       "viewerTextPersonal": "有人加入后，会显示在这里。"
     },

@@ -164,5 +164,3 @@ export function workspacesBeyond(
 
 /** Refer and earn shows only where the server has a referral service (ADR 0192). */
 export const offersReferrals = (server: AuthConfig | undefined) => Boolean(server?.referralsUrl);
-/** Early-access invitations a person sends (ADR 0078 addendum of 2026-12-01): only where this server gives them. */
-export const offersInvites = (server: AuthConfig | undefined) => (server?.memberInvites ?? 0) > 0;

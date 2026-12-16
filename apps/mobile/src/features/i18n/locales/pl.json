@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Urządzenia Orbit Charm",
     "failed": "Nie udało się. Spróbuj ponownie.",
     "send": "Wyślij"
   },
@@ -1089,10 +1090,10 @@
       "computer_ready_few": "Komputer twojej przestrzeni roboczej jest gotowy",
       "computer_ready_many": "Komputer twojej przestrzeni roboczej jest gotowy",
       "computer_ready_other": "Komputer twojej przestrzeni roboczej jest gotowy",
-      "invitation_accepted_one": "{{names}} przyjmuje twoje zaproszenie",
-      "invitation_accepted_few": "{{names}} przyjmują twoje zaproszenie",
-      "invitation_accepted_many": "{{names}} przyjmują twoje zaproszenie",
-      "invitation_accepted_other": "{{names}} przyjmują twoje zaproszenie",
+      "invitation_accepted_one": "Nowe osoby w zespole: {{names}}",
+      "invitation_accepted_few": "Nowe osoby w zespole: {{names}}",
+      "invitation_accepted_many": "Nowe osoby w zespole: {{names}}",
+      "invitation_accepted_other": "Nowe osoby w zespole: {{names}}",
       "composio_limit_one": "Ta przestrzeń robocza wykorzystała miesięczny limit wywołań Composio",
       "composio_limit_few": "Ta przestrzeń robocza wykorzystała miesięczny limit wywołań Composio",
       "composio_limit_many": "Ta przestrzeń robocza wykorzystała miesięczny limit wywołań Composio",
@@ -1255,7 +1256,7 @@
       "general": "nazwa, logo, strefa czasowa, kontekst",
       "media": "GIF-y, naklejki",
       "members": "osoby, zespół",
-      "invites": "zaproś, zaproszenie, link",
+      "invites": "dodaj, link",
       "roles": "uprawnienia, role",
       "usage": "koszty, wydatki, plan, tokeny, budżet",
       "connectors": "integracje, MCP, usługi",
@@ -2513,19 +2514,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}} zaprasza cię do {{org}}",
-    "invited": "Masz zaproszenie do {{org}}",
+    "invitedBy": "Dołącz do {{org}} przez link od {{name}}",
+    "invited": "Dołącz do {{org}}",
     "joinAs": "Dołączasz jako {{role}}.",
     "apple": "Kontynuuj z Apple",
     "signIn": "Zaloguj się, aby przyjąć",
     "accept": "Dołącz do {{org}}",
-    "wrongAccount": "To zaproszenie jest dla {{email}}.",
+    "wrongAccount": "Użyj adresu {{email}}, aby dołączyć.",
     "otherAccount": "Użyj innego konta",
-    "failed": "Nie udało się przyjąć zaproszenia. Spróbuj ponownie.",
+    "failed": "Nie udało się dołączyć. Spróbuj ponownie.",
     "askNewOf": "Poproś o nowe: {{name}}",
     "ask": {
       "called": "{{name}} zaprasza cię do {{org}}.",
-      "calledNoName": "To zaproszenie do {{org}}.",
+      "calledNoName": "Dostęp do {{org}}",
       "approves": "Ktoś z {{org}} zatwierdzi twoje dołączenie.",
       "youTitle": "Brakuje już tylko ciebie.",
       "emailConfirmed": "E-mail potwierdzony",
@@ -2558,7 +2559,7 @@
     "ok": "OK",
     "noteHelp": "Pojawi się w e-mailu z twoim imieniem. Maksymalnie {{max}} znaków.",
     "sendAgain": "Wyślij ponownie",
-    "cancelTitle": "Anulować zaproszenie dla {{email}}?",
+    "cancelTitle": "Anulować dostęp dla {{email}}?",
     "cancelText": "Jego link przestanie działać.",
     "send": "Wyślij"
   },
@@ -2743,7 +2744,7 @@
       "plug": "Wtyczka",
       "person": "Osoba"
     },
-    "inviteWith": "Zaproś z tą rolą",
+    "inviteWith": "Dodaj z tą rolą",
     "searchPermission": "Szukaj uprawnienia",
     "everyoneCan": "Wszyscy mogą",
     "only": "Tylko {{names}}",
@@ -3252,11 +3253,11 @@
     },
     "people": {
       "title": "Pracuj tutaj ze swoim zespołem",
-      "text": "Zaproś osoby, aby rozmawiać z nimi i z agentami w jednym miejscu.",
+      "text": "Dodaj osoby, aby rozmawiać z nimi i agentami.",
       "viewerTitle": "Twój zespół pojawia się tutaj",
-      "viewerText": "Osoba zapraszająca ściągnie resztę zespołu, a oni pojawią się tutaj.",
+      "viewerText": "Tutaj pojawi się Twój zespół.",
       "titlePersonal": "Zaproś rodzinę lub przyjaciół",
-      "textPersonal": "Zaproś kogoś, aby rozmawiać z tobą i z twoimi agentami w jednym miejscu.",
+      "textPersonal": "Dodaj kogoś do rozmowy z Tobą i agentami.",
       "viewerTitlePersonal": "Tutaj pojawiają się rodzina i przyjaciele",
       "viewerTextPersonal": "Gdy ktoś dołączy, pojawi się tutaj."
     },

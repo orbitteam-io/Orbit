@@ -109,9 +109,9 @@ describe("the system's lists", () => {
     const light = appColors("light");
     expect([light.separator, light.label2, light.label3, light.rowLit]).toEqual([
       "rgba(60, 60, 67, 0.29)",
-      "rgba(60, 60, 67, 0.6)",
-      "rgba(60, 60, 67, 0.3)",
-      "#d1d1d6",
+      "#50617b",
+      "#586a84",
+      "#dbe8ff",
     ]);
   });
 });

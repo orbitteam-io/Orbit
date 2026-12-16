@@ -3,9 +3,8 @@ import { signUpLinkTarget } from "@/features/auth/links";
 import { useSession } from "@/providers/session";
 import { LandOn } from "@/ui/navigation";
 
-/** `https://app.orbitteam.io/signup?email=&access=` opened in the app: an early-access email's link (ADR 0078). */
 export default function SignUpLinkRoute() {
-  const params = useLocalSearchParams<{ email?: string; access?: string }>();
+  const params = useLocalSearchParams<{ email?: string }>();
   const target = signUpLinkTarget(useSession(), params);
   // Signed in already: the app under it (never a second copy of it).
   if (target === "/") return <LandOn href="/" />;

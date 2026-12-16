@@ -1,13 +1,11 @@
-import { ApiError, type SignInOptions, type SignInProvider } from "@cyryx-orbit/client";
+import { ApiError, type SignInOptions } from "@cyryx-orbit/client";
 import {
-  EARLY_ACCESS_OTHER_EMAIL,
   knownErrorText,
   passwordTriesText,
   providerRefusalText,
   type RestrictionFacts,
   restrictionLine,
 } from "@cyryx-orbit/client/lib/errors";
-import { earlyAccessHeaders, earlyAccessState } from "@cyryx-orbit/client/lib/guards";
 import {
   type createHumanCheck,
   HUMAN_CHECK_BLOCKED,
@@ -230,43 +228,13 @@ export const socialReturnText = (
 
 /**
  * The step after the e-mail lookup, as the web's sign-in takes it: the account's way in, else a name for a new
- * account, an early-access link that expired, or sign-up closed. `usable`: the account signs in with a provider
- * this server has. `signUp`: this phone makes accounts on this server (`signUpInApp`); where it doesn't, a new e-mail
- * reads as sign-up closed.
+ * account, or sign-up closed. `usable`: the account signs in with a provider
+ * this server has. The server decides whether registration is open on every platform.
  */
-export function lookUpStep(found: SignInOptions, usable: boolean, signUp = true) {
+export function lookUpStep(found: SignInOptions, usable: boolean) {
   if (found.account) return found.password ? "password" : usable ? "social" : "noPassword";
-  return found.canSignUp && signUp ? "name" : found.accessExpired ? "expired" : "closed";
+  return found.canSignUp ? "name" : "closed";
 }
 
-/**
- * A refused sign-up means sign-up is closed only when it is a 403 that isn't the bot check's, nor an early-access
- * link's for another address (said in its own words, as on the web).
- */
 export const signUpClosed = (refusal: { status: number; code?: string | null }) =>
-  refusal.status === 403 &&
-  !isHumanCheckRefusal(refusal.code ?? undefined) &&
-  refusal.code !== EARLY_ACCESS_OTHER_EMAIL;
-
-/**
- * What the phone's sign-in requests carry of an early-access link's token (ADR 0078 §3), as the web's do: the e-mail
- * lookup sends it as `access`, the password sign-up and Apple's native sign-in as the header, a provider's sign-in
- * through the browser in its state. `access` is required, so a screen without a link says `undefined`.
- */
-export function earlyAccessRequests(access: string | undefined) {
-  const headers = earlyAccessHeaders(access);
-  return {
-    lookUp: (email: string) => ({ email, ...(access ? { access } : {}) }),
-    headers,
-    browser: (provider: SignInProvider, callbackURL: string) => ({
-      provider,
-      callbackURL,
-      ...earlyAccessState(access),
-    }),
-    apple: (idToken: string) => ({
-      provider: "apple" as const,
-      idToken: { token: idToken },
-      fetchOptions: { headers },
-    }),
-  };
-}
+  refusal.status === 403 && !isHumanCheckRefusal(refusal.code ?? undefined);

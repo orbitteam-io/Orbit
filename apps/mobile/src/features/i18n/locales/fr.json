@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Appareils Orbit Charm",
     "failed": "Ça n'a pas marché. Réessayez.",
     "send": "Envoyer"
   },
@@ -1030,9 +1031,9 @@
       "computer_ready_one": "L'ordinateur de votre espace de travail est prêt",
       "computer_ready_many": "L'ordinateur de votre espace de travail est prêt",
       "computer_ready_other": "L'ordinateur de votre espace de travail est prêt",
-      "invitation_accepted_one": "{{names}} a accepté votre invitation",
-      "invitation_accepted_many": "{{names}} ont accepté votre invitation",
-      "invitation_accepted_other": "{{names}} ont accepté votre invitation",
+      "invitation_accepted_one": "Nouveaux membres de l’équipe : {{names}}",
+      "invitation_accepted_many": "Nouveaux membres de l’équipe : {{names}}",
+      "invitation_accepted_other": "Nouveaux membres de l’équipe : {{names}}",
       "composio_limit_one": "Cet espace de travail a utilisé ses appels Composio du mois",
       "composio_limit_many": "Cet espace de travail a utilisé ses appels Composio du mois",
       "composio_limit_other": "Cet espace de travail a utilisé ses appels Composio du mois",
@@ -1176,7 +1177,7 @@
       "general": "nom, logo, fuseau horaire, contexte",
       "media": "GIF, stickers",
       "members": "personnes, équipe",
-      "invites": "inviter, invitation, lien",
+      "invites": "ajouter, lien",
       "roles": "autorisations, rôles",
       "usage": "coûts, dépenses, forfait, tokens, budget",
       "connectors": "intégrations, MCP, services",
@@ -2397,19 +2398,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}} vous a invité dans {{org}}",
-    "invited": "Vous avez été invité dans {{org}}",
+    "invitedBy": "Rejoignez {{org}} avec le lien de {{name}}",
+    "invited": "Rejoindre {{org}}",
     "joinAs": "Vous rejoignez en tant que {{role}}.",
     "apple": "Continuer avec Apple",
     "signIn": "Se connecter pour accepter",
     "accept": "Rejoindre {{org}}",
-    "wrongAccount": "Cette invitation est pour {{email}}.",
+    "wrongAccount": "Utilisez {{email}} pour rejoindre cet espace.",
     "otherAccount": "Utiliser un autre compte",
-    "failed": "Impossible d'accepter l'invitation. Réessayez.",
+    "failed": "Échec de la connexion. Réessayez.",
     "askNewOf": "En demander une autre à {{name}}",
     "ask": {
       "called": "{{name}} vous invite dans {{org}}.",
-      "calledNoName": "Voici l'invitation de {{org}}.",
+      "calledNoName": "Accès à {{org}}",
       "approves": "Quelqu'un chez {{org}} approuve votre arrivée.",
       "youTitle": "Il ne manque plus que vous.",
       "emailConfirmed": "E-mail confirmé",
@@ -2442,7 +2443,7 @@
     "ok": "OK",
     "noteHelp": "Il apparaît dans l'e-mail avec votre nom. Jusqu'à {{max}} caractères.",
     "sendAgain": "Renvoyer",
-    "cancelTitle": "Annuler l'invitation de {{email}} ?",
+    "cancelTitle": "Annuler l’accès de {{email}} ?",
     "cancelText": "Son lien ne s'ouvrira plus.",
     "send": "Envoyer"
   },
@@ -2621,7 +2622,7 @@
       "plug": "Prise",
       "person": "Personne"
     },
-    "inviteWith": "Inviter avec ce rôle",
+    "inviteWith": "Ajouter avec ce rôle",
     "searchPermission": "Rechercher une permission",
     "everyoneCan": "Tout le monde peut",
     "only": "Seulement {{names}}",
@@ -3112,11 +3113,11 @@
     },
     "people": {
       "title": "Travaillez avec votre équipe ici",
-      "text": "Invitez des personnes pour leur parler, ainsi qu'à vos agents, au même endroit.",
+      "text": "Ajoutez des membres pour discuter avec eux et vos agents.",
       "viewerTitle": "Votre équipe apparaît ici",
-      "viewerText": "La personne qui invite fait venir le reste de l'équipe, et ces personnes apparaissent ici.",
+      "viewerText": "Votre équipe apparaîtra ici.",
       "titlePersonal": "Faites venir votre famille ou vos amis",
-      "textPersonal": "Invitez quelqu'un pour discuter avec vous et vos agents au même endroit.",
+      "textPersonal": "Ajoutez une personne pour discuter avec vous et vos agents.",
       "viewerTitlePersonal": "La famille et les amis apparaissent ici",
       "viewerTextPersonal": "Quand quelqu'un vous rejoint, cette personne apparaît ici."
     },

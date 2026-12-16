@@ -8,13 +8,7 @@ import {
   useApi,
   useAuthConfig,
 } from "@cyryx-orbit/client";
-import {
-  ACCOUNT_NOT_LINKED,
-  authErrorText,
-  EARLY_ACCESS_OTHER_EMAIL,
-  errorText,
-  signInRefusalText,
-} from "@cyryx-orbit/client/lib/errors";
+import { ACCOUNT_NOT_LINKED, authErrorText, errorText, signInRefusalText } from "@cyryx-orbit/client/lib/errors";
 import { signInFor } from "@cyryx-orbit/client/lib/guards";
 import { type HumanAction, isHumanCheckRefusal, withHumanCheck } from "@cyryx-orbit/client/lib/human-check";
 import { serverHost } from "@cyryx-orbit/client/lib/server";
@@ -70,7 +64,6 @@ type Step =
   | "name"
   | "newPassword"
   | "closed"
-  | "expired"
   | "forgot"
   /** "Forgot password" on a server that sends no email: the way back in, said (ADR 0158). */
   | "forgotHere"
@@ -143,7 +136,6 @@ export function AuthPage({
   start,
   redirect,
   email: initialEmail,
-  access,
   refused,
   adding = false,
   startWith,
@@ -151,8 +143,6 @@ export function AuthPage({
   start: "in" | "up";
   redirect?: string;
   email?: string;
-  /** An early-access link's token (`/signup?access=`): it opens sign-up for the address it was sent to. */
-  access?: string;
   /**
    * The code of a provider sign-in that didn't finish or the server refused (`/login?error=`), said in the person's
    * words. An unconfirmed password account's comes with its address in `email`, to make a new password from here.
@@ -297,12 +287,12 @@ export function AuthPage({
     setError(null);
     try {
       const found = await withHumanCheck(human.check, (token) =>
-        api.account.signInOptions({ email: value.trim(), ...(access ? { access } : {}) }, token),
+        api.account.signInOptions({ email: value.trim() }, token),
       );
       setOptions(found);
       setPassword("");
       if (found.account) go(found.password ? "password" : found.providers.length > 0 ? "social" : "noPassword");
-      else go(found.canSignUp ? "name" : found.accessExpired ? "expired" : "closed");
+      else go(found.canSignUp ? "name" : "closed");
     } catch (e) {
       fail(e);
     } finally {
@@ -353,16 +343,12 @@ export function AuthPage({
     setError(null);
     const result = await withHumanCheck(
       human.check,
-      (token) =>
-        auth.signUp({ name: name.trim(), email: email.trim(), password, ...(access ? { access } : {}) }, token),
+      (token) => auth.signUp({ name: name.trim(), email: email.trim(), password }, token),
       options?.pass,
     );
     setPending(false);
     if (!result.ok) {
-      // The bot check's 403 and an early-access link for another address say so by their codes: only another 403
-      // means sign-up is closed.
-      if (result.status === 403 && !isHumanCheckRefusal(result.code) && result.code !== EARLY_ACCESS_OTHER_EMAIL)
-        return go("closed");
+      if (result.status === 403 && !isHumanCheckRefusal(result.code)) return go("closed");
       setError(authErrorText(t, result));
       return;
     }
@@ -428,10 +414,10 @@ export function AuthPage({
     setBrowserExpired(false);
     setBrowser({ provider, verifier, requestId: opened.requestId, code: opened.code });
     go("browser");
-    window.location.assign(browserSignInUrl(provider, opened.requestId, access));
+    window.location.assign(browserSignInUrl(provider, opened.requestId));
   };
   const reopenBrowser = () => {
-    if (browser) window.location.assign(browserSignInUrl(browser.provider, browser.requestId, access));
+    if (browser) window.location.assign(browserSignInUrl(browser.provider, browser.requestId));
   };
 
   // Asks every 2 s and whenever the window comes back to the front; a full load after, so everything starts signed in.
@@ -503,12 +489,6 @@ export function AuthPage({
     name: [t("auth.flow.name"), t("auth.flow.nameLead")],
     newPassword: [first ? t("auth.flow.newPasswordNamed", { name: first }) : t("auth.flow.newPassword")],
     closed: [t("auth.flow.closed"), t("auth.flow.closedLead")],
-    expired: [
-      t("auth.flow.expired"),
-      config.data?.supportEmail
-        ? t("auth.flow.expiredLead", { email: config.data.supportEmail })
-        : t("auth.flow.expiredLeadAsk"),
-    ],
     forgot: [t("auth.flow.forgot"), t("auth.flow.forgotLead")],
     forgotHere: local
       ? [t("auth.forgotHere.ownerTitle"), t("auth.forgotHere.ownerLead")]
@@ -763,7 +743,6 @@ export function AuthPage({
                     callbackURL={redirect ?? "/"}
                     providers={offeredProviders}
                     onSocial={desktop ? (p) => void signInInBrowser(p) : undefined}
-                    earlyAccess={access}
                   />
                 </>
               )}
@@ -821,7 +800,7 @@ export function AuthPage({
                 </>
               )}
 
-              {(step === "closed" || step === "expired" || step === "noPassword") && (
+              {(step === "closed" || step === "noPassword") && (
                 <Button type="button" size="lg" block onClick={() => go("email")}>
                   {t("auth.flow.otherEmail")}
                 </Button>

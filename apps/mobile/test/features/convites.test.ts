@@ -446,7 +446,10 @@ describe("the choices pushed over a form", () => {
     ).toEqual({ off: true, lines: ["Com esse cargo, a pessoa não conversa com agentes."] });
     expect(
       agentLines(pt, { roles: ROLES, roleIds: ["admin"], agents: AGENTS, agentIds: ["fin"], viewer: VIEWER }).lines,
-    ).toEqual(["Com Admin, a pessoa vê todos os agentes.", "Fin passa a responder a quem entrar por este convite."]);
+    ).toEqual([
+      "Com Admin, a pessoa vê todos os agentes.",
+      "Fin passa a responder a quem entrar por este link de acesso.",
+    ]);
     expect(agentLines(pt, { roles: ROLES, roleIds: [], agents: AGENTS, agentIds: ["alya"], viewer: VIEWER })).toEqual({
       off: false,
       lines: [],
@@ -706,7 +709,7 @@ describe("the worst case (break-ui): long names, one of each, a thousand of them
     const convites = src("features/members/InvitesScreen.tsx");
     expect(convites).toMatch(/label=\{inv\.email\}\s*labelLines=\{3\}/);
     expect(src("features/members/InviteEdit.tsx")).toContain('t("members.invitations.label", { email: inv.email })');
-    expect(pt("members.invitations.label", { email: LONG_EMAIL })).toBe(`Convite para ${LONG_EMAIL}`);
+    expect(pt("members.invitations.label", { email: LONG_EMAIL })).toBe(`Link de acesso para ${LONG_EMAIL}`);
     // In its token the address is cut in its middle (its name and its domain stay), its note and its × whole.
     const token = src("ui/Token.tsx");
     expect(token).toContain('ellipsizeMode="middle"');

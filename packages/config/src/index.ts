@@ -93,7 +93,15 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       throw new ConfigError([`SURFACE_BRIDGE_TOKEN must differ from ${other}`]);
     }
   }
-  if (config.MACHINE_PROVISIONING === "external" && config.HOST_COMPUTER_TOKEN) {
+  // The official paid service can keep existing owner computers during migration.
+  // External mode disables new host bindings and restoration of removed ones.
+  const retainHost =
+    config.PUBLIC_URL === "https://app.orbitteam.io" &&
+    config.BILLING_URL === "https://billing.orbitteam.io" &&
+    config.BILLING_LINK_SECRET &&
+    config.BILLING_HOLD_NEW_WORKSPACES &&
+    config.OPERATOR_API_TOKEN;
+  if (config.MACHINE_PROVISIONING === "external" && config.HOST_COMPUTER_TOKEN && !retainHost) {
     throw new ConfigError([
       "HOST_COMPUTER_TOKEN can't be set with MACHINE_PROVISIONING=external: every workspace gets its own computer, and no other computer joins it",
     ]);

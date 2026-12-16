@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Orbit Charm cihazları",
     "failed": "Olmadı. Tekrar deneyin.",
     "send": "Gönder"
   },
@@ -971,8 +972,8 @@
       "org_standing_other": "Çalışma alanının durumu değişti",
       "computer_ready_one": "Çalışma alanınızın bilgisayarı hazır",
       "computer_ready_other": "Çalışma alanınızın bilgisayarı hazır",
-      "invitation_accepted_one": "{{names}} davetinizi kabul etti",
-      "invitation_accepted_other": "{{names}} davetinizi kabul etti",
+      "invitation_accepted_one": "Ekibe katılanlar: {{names}}",
+      "invitation_accepted_other": "Ekibe katılanlar: {{names}}",
       "composio_limit_one": "Bu çalışma alanı bu ayki Composio çağrılarını kullandı",
       "composio_limit_other": "Bu çalışma alanı bu ayki Composio çağrılarını kullandı",
       "change_request_one": "{{names}} ekipte bir değişiklik istiyor",
@@ -1097,7 +1098,7 @@
       "general": "ad, logo, saat dilimi, bağlam",
       "media": "GIF'ler, çıkartmalar",
       "members": "kişiler, ekip",
-      "invites": "davet et, davet, bağlantı",
+      "invites": "ekle, bağlantı",
       "roles": "izinler, roller",
       "usage": "maliyet, harcama, plan, token, bütçe",
       "connectors": "entegrasyonlar, MCP, hizmetler",
@@ -2293,19 +2294,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}} sizi {{org}} çalışma alanına davet etti",
-    "invited": "{{org}} çalışma alanına davet edildiniz",
+    "invitedBy": "{{name}} tarafından paylaşılan bağlantıyla {{org}} ekibine katılın",
+    "invited": "{{org}} ekibine katıl",
     "joinAs": "{{role}} olarak katılırsınız.",
     "apple": "Apple ile devam et",
     "signIn": "Kabul etmek için giriş yapın",
     "accept": "{{org}} çalışma alanına katıl",
-    "wrongAccount": "Bu davet {{email}} için.",
+    "wrongAccount": "Katılmak için {{email}} adresini kullanın.",
     "otherAccount": "Başka bir hesap kullan",
-    "failed": "Davet kabul edilemedi. Tekrar deneyin.",
+    "failed": "Katılım başarısız. Tekrar deneyin.",
     "askNewOf": "{{name}} kişisinden yenisini iste",
     "ask": {
       "called": "{{name}} sizi {{org}} çalışma alanına çağırdı.",
-      "calledNoName": "Bu, {{org}} çalışma alanının daveti.",
+      "calledNoName": "{{org}} erişimi",
       "approves": "{{org}} çalışma alanından biri katılımınızı onaylar.",
       "youTitle": "Bir tek siz eksiksiniz.",
       "emailConfirmed": "E-posta doğrulandı",
@@ -2338,7 +2339,7 @@
     "ok": "Tamam",
     "noteHelp": "E-postada adınızla birlikte görünür. En fazla {{max}} karakter.",
     "sendAgain": "Yeniden gönder",
-    "cancelTitle": "{{email}} adresine gönderilen davet iptal edilsin mi?",
+    "cancelTitle": "{{email}} için erişim iptal edilsin mi?",
     "cancelText": "Bağlantısı artık açılmaz.",
     "send": "Gönder"
   },
@@ -2511,7 +2512,7 @@
       "plug": "Fiş",
       "person": "Kişi"
     },
-    "inviteWith": "Bu rolle davet et",
+    "inviteWith": "Bu rolle ekle",
     "searchPermission": "İzin ara",
     "everyoneCan": "Herkes yapabilir",
     "only": "Yalnızca {{names}}",
@@ -2996,11 +2997,11 @@
     },
     "people": {
       "title": "Ekibinizle burada çalışın",
-      "text": "Kişileri davet edip onlarla ve ajanlarınızla tek yerde konuşun.",
+      "text": "Ekibiniz ve ajanlarınızla sohbet etmek için kişi ekleyin.",
       "viewerTitle": "Ekibiniz burada görünür",
-      "viewerText": "Kişileri davet eden kişi ekibin geri kalanını getirir ve burada görünürler.",
+      "viewerText": "Ekibiniz burada görünecek.",
       "titlePersonal": "Ailenizi veya arkadaşlarınızı davet edin",
-      "textPersonal": "Sizinle ve ajanlarınızla tek yerde konuşması için birini davet edin.",
+      "textPersonal": "Sizinle ve ajanlarınızla sohbet edecek birini ekleyin.",
       "viewerTitlePersonal": "Aileniz ve arkadaşlarınız burada görünür",
       "viewerTextPersonal": "Biri katıldığında burada görünür."
     },

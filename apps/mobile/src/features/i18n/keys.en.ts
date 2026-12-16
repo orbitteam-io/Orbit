@@ -3,6 +3,7 @@ import type { Widen } from "@cyryx-orbit/i18n/widen";
 /** The screens' strings in English, the source: every other language follows this shape. */
 export const featureKeysEn = {
   app: {
+    charm: "Orbit Charm",
     failed: "That didn't work. Try again.",
     send: "Send",
   },
@@ -1055,8 +1056,8 @@ export const featureKeysEn = {
       org_standing_other: "The workspace's status changed",
       computer_ready_one: "Your workspace's computer is ready",
       computer_ready_other: "Your workspace's computer is ready",
-      invitation_accepted_one: "{{names}} accepted your invitation",
-      invitation_accepted_other: "{{names}} accepted your invitation",
+      invitation_accepted_one: "{{names}} joined the team",
+      invitation_accepted_other: "{{names}} joined the team",
       composio_limit_one: "This workspace used its Composio calls for the month",
       composio_limit_other: "This workspace used its Composio calls for the month",
       change_request_one: "{{names}} asks for a change to the team",
@@ -1187,7 +1188,7 @@ export const featureKeysEn = {
       general: "name, logo, time zone, context",
       media: "GIFs, stickers",
       members: "people, team",
-      invites: "invite, link",
+      invites: "add, link",
       roles: "permissions",
       usage: "costs, spend, plan, tokens, budget",
       connectors: "integrations, MCP, services",
@@ -2521,22 +2522,22 @@ export const featureKeysEn = {
     },
   },
   invite: {
-    invitedBy: "{{name}} invited you to {{org}}",
-    invited: "You were invited to {{org}}",
+    invitedBy: "Join {{org}} with a link from {{name}}",
+    invited: "Join {{org}}",
     joinAs: "You join as {{role}}.",
     apple: "Continue with Apple",
     signIn: "Sign in to accept",
     accept: "Join {{org}}",
-    wrongAccount: "This invitation is for {{email}}.",
+    wrongAccount: "Use {{email}} to join.",
     otherAccount: "Use another account",
-    failed: "Couldn't accept the invitation. Try again.",
+    failed: "Couldn't join. Try again.",
     /** An expired invitation: a new one asked of whoever invited you, by name. */
     askNewOf: "Ask {{name}} for another",
     // Entering through an invitation, what the shared words say another way on a phone (ADR 0090).
     /** Asking through a link: three screens (the e-mail, its code, you), the step named over the title. */
     ask: {
       called: "{{name}} called you to {{org}}.",
-      calledNoName: "This is {{org}}'s invitation.",
+      calledNoName: "Workspace access · {{org}}",
       approves: "Someone at {{org}} approves your joining.",
       youTitle: "Only you are missing.",
       emailConfirmed: "E-mail confirmed",
@@ -2567,7 +2568,7 @@ export const featureKeysEn = {
     ok: "OK",
     noteHelp: "It shows in the email with your name. Up to {{max}} characters.",
     sendAgain: "Send again",
-    cancelTitle: "Cancel the invitation to {{email}}?",
+    cancelTitle: "Cancel access for {{email}}?",
     cancelText: "Its link stops opening.",
     send: "Send",
   },
@@ -2768,7 +2769,7 @@ export const featureKeysEn = {
       plug: "Plug",
       person: "Person",
     },
-    inviteWith: "Invite with this role",
+    inviteWith: "Add with this role",
     searchPermission: "Search permissions",
     /** Under a permission everyone already has. */
     everyoneCan: "Everyone can",
@@ -3273,11 +3274,11 @@ export const featureKeysEn = {
     },
     people: {
       title: "Work with your team here",
-      text: "Invite people to talk to them and to your agents in one place.",
+      text: "Add teammates to chat with them and your agents.",
       viewerTitle: "Your team shows up here",
-      viewerText: "Whoever invites people brings the rest of the team, and they show up here.",
+      viewerText: "Your teammates will appear here.",
       titlePersonal: "Bring your family or friends in",
-      textPersonal: "Invite someone to talk to you and to your agents in one place.",
+      textPersonal: "Add someone to chat with you and your agents.",
       viewerTitlePersonal: "Family and friends show up here",
       viewerTextPersonal: "When someone joins, they show up here.",
     },

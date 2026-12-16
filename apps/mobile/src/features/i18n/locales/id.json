@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Perangkat Orbit Charm",
     "failed": "Itu tidak berhasil. Coba lagi.",
     "send": "Kirim"
   },
@@ -912,7 +913,7 @@
       "desktop_handoff_other": "{{names}} membutuhkanmu di komputer",
       "org_standing_other": "Status ruang kerja berubah",
       "computer_ready_other": "Komputer ruang kerjamu sudah siap",
-      "invitation_accepted_other": "{{names}} menerima undanganmu",
+      "invitation_accepted_other": "Baru bergabung: {{names}}",
       "composio_limit_other": "Ruang kerja ini sudah memakai jatah panggilan Composio bulan ini",
       "change_request_other": "{{names}} meminta perubahan di tim",
       "usage_limit_warning": "Kamu sudah memakai {{percent}}% dari batasmu bulan ini",
@@ -1018,7 +1019,7 @@
       "general": "nama, logo, zona waktu, konteks",
       "media": "GIF, stiker",
       "members": "orang, tim",
-      "invites": "undang, undangan, tautan",
+      "invites": "tambah, tautan",
       "roles": "izin, peran",
       "usage": "biaya, pengeluaran, paket, token, anggaran",
       "connectors": "integrasi, MCP, layanan",
@@ -2183,19 +2184,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}} mengundangmu ke {{org}}",
-    "invited": "Kamu diundang ke {{org}}",
+    "invitedBy": "Gabung ke {{org}} melalui tautan dari {{name}}",
+    "invited": "Gabung ke {{org}}",
     "joinAs": "Kamu bergabung sebagai {{role}}.",
     "apple": "Lanjut dengan Apple",
     "signIn": "Masuk untuk menerima",
     "accept": "Gabung ke {{org}}",
-    "wrongAccount": "Undangan ini untuk {{email}}.",
+    "wrongAccount": "Gunakan {{email}} untuk bergabung.",
     "otherAccount": "Pakai akun lain",
-    "failed": "Tidak bisa menerima undangan. Coba lagi.",
+    "failed": "Gagal bergabung. Coba lagi.",
     "askNewOf": "Minta undangan baru ke {{name}}",
     "ask": {
       "called": "{{name}} mengajakmu ke {{org}}.",
-      "calledNoName": "Ini undangan dari {{org}}.",
+      "calledNoName": "Akses ke {{org}}",
       "approves": "Seseorang di {{org}} menyetujui permintaan bergabungmu.",
       "youTitle": "Tinggal kamu saja.",
       "emailConfirmed": "Email terkonfirmasi",
@@ -2228,7 +2229,7 @@
     "ok": "Oke",
     "noteHelp": "Muncul di email bersama namamu. Maksimal {{max}} karakter.",
     "sendAgain": "Kirim lagi",
-    "cancelTitle": "Batalkan undangan untuk {{email}}?",
+    "cancelTitle": "Batalkan akses untuk {{email}}?",
     "cancelText": "Tautannya tidak akan bisa dibuka lagi.",
     "send": "Kirim"
   },
@@ -2395,7 +2396,7 @@
       "plug": "Steker",
       "person": "Orang"
     },
-    "inviteWith": "Undang dengan peran ini",
+    "inviteWith": "Tambahkan dengan peran ini",
     "searchPermission": "Cari izin",
     "everyoneCan": "Semua orang bisa",
     "only": "Hanya {{names}}",
@@ -2868,11 +2869,11 @@
     },
     "people": {
       "title": "Bekerja bersama timmu di sini",
-      "text": "Undang orang untuk mengobrol dengan mereka dan agenmu di satu tempat.",
+      "text": "Tambahkan anggota untuk mengobrol dengan mereka dan agen Anda.",
       "viewerTitle": "Timmu muncul di sini",
-      "viewerText": "Orang yang mengundang membawa anggota tim lainnya, lalu mereka muncul di sini.",
+      "viewerText": "Tim Anda akan muncul di sini.",
       "titlePersonal": "Ajak keluarga atau temanmu",
-      "textPersonal": "Undang seseorang untuk mengobrol denganmu dan agenmu di satu tempat.",
+      "textPersonal": "Tambahkan seseorang untuk mengobrol dengan Anda dan agen Anda.",
       "viewerTitlePersonal": "Keluarga dan teman muncul di sini",
       "viewerTextPersonal": "Saat seseorang bergabung, mereka muncul di sini."
     },

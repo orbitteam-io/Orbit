@@ -499,10 +499,19 @@ export function useVoiceComposer(
           accessibilityRole="radio"
           accessibilityState={{ checked: take.inputId === input.uid }}
           accessibilityLabel={input.name}
-          style={[
-            styles.capsule,
-            { minHeight: TOUCH, maxWidth: "100%", backgroundColor: take.inputId === input.uid ? c.ink : c.raised },
-          ]}
+          style={{
+            minHeight: TOUCH,
+            maxWidth: "100%",
+            borderRadius: 16,
+            backgroundColor: take.inputId === input.uid ? c.ink : c.raised,
+          }}
+          contentStyle={{
+            paddingLeft: 8,
+            paddingRight: 10,
+            alignItems: "center",
+            justifyContent: "center",
+            minHeight: TOUCH,
+          }}
         >
           <Text variant="footnote" numberOfLines={1} style={{ color: take.inputId === input.uid ? c.bg : c.ink }}>
             {input.name}

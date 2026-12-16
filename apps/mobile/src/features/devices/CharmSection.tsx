@@ -22,7 +22,7 @@ export function CharmSection({ orgId }: { orgId: string }) {
   return (
     <>
       <Gap />
-      <GroupedHeader>Orbit Charm</GroupedHeader>
+      <GroupedHeader>{t("mobile.app.charm")}</GroupedHeader>
       <GroupedList>
         <View style={{ padding: 16, gap: 12 }}>
           <Text>{t("devices.charm.notice")}</Text>

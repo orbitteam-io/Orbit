@@ -305,6 +305,17 @@ describe("creating a workspace while one is held", () => {
     expect(requests.requests.map((r) => r.orgId)).toEqual([f.org.id]);
 
     expect(await refusal(ana.id)).toEqual({ code: "org.create_unpaid", params: { orgId: organization.id } });
+    // A trust review can supersede payment, but clearing that review is not proof of payment.
+    await setOrgStanding({ db: f.db }, organization.id, { state: "suspended", reason: "review", notice: "silent" });
+    const restored = await setOrgStanding({ db: f.db }, organization.id, {
+      state: "active",
+      reason: null,
+      notice: "shown",
+    });
+    expect(restored).toMatchObject({ state: "hold", reason: "payment", notice: "shown" });
+    expect((await listMachineRequests(f.db, "external", { limit: 50 })).requests.map((r) => r.orgId)).toEqual([
+      f.org.id,
+    ]);
     // Paid (the hold lifted), the next one may start.
     await setBillingHold({ db: f.db }, organization.id, null);
     expect((await createOrganization(f.db, ana.id, { name: "Ana 2" })).organization.standing).toBe("active");

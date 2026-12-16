@@ -39,9 +39,6 @@ export function webUrl(value: unknown): string | undefined {
   }
 }
 
-/** The password sign-up's header with an early-access link's token (mirrors `packages/engine/src/early-access.ts`). */
-export const EARLY_ACCESS_HEADER = "x-early-access";
-
 /**
  * The password sign-up's headers from an email invitation's page (mirror `packages/engine/src/organizations.ts`): its
  * token, and the proof on the link of its own email (`?mail=`, `INVITATION_MAIL_PARAM`). With both, the address is
@@ -56,20 +53,6 @@ export const INVITATION_MAIL_PARAM = "mail";
 /** The proof from an invitation link's `?mail=`, only in the shape the server makes: 43 base64url characters. */
 export const invitationMailProof = (value: unknown): string | undefined =>
   typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : undefined;
-
-/** An early-access link's token (`/signup?access=`), only in the shape the server makes: 43 base64url characters. */
-export const earlyAccessToken = (value: unknown): string | undefined =>
-  typeof value === "string" && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : undefined;
-
-/** The token on a request that signs up in place: the password form's, the phone's native Apple sign-in. */
-export const earlyAccessHeaders = (token?: string): Record<string, string> =>
-  token ? { [EARLY_ACCESS_HEADER]: token } : {};
-
-/**
- * The token on a provider sign-in through the browser: in its state, read back on the callback (apps/server auth.ts
- * `accessOf`).
- */
-export const earlyAccessState = (token?: string) => (token ? { additionalData: { earlyAccess: token } } : {});
 
 /** The sign-in page that comes back to `redirect`, with the address the page before already knew filled in. */
 export const signInPath = (redirect: string, email?: string) =>
@@ -104,7 +87,8 @@ export const settingUp = <O extends { role?: string; onboarding?: unknown }>(org
  * address. Null once one is set up, or with none waiting.
  */
 export function joinInstead(me: Me): string | null {
-  if (me.organizations.some((o) => !settingUp(o))) return null;
+  // A pending private link must never replace the user's own onboarding. Explicit links still open directly.
+  if (me.user?.canCreateWorkspace === true || me.organizations.some((o) => !settingUp(o))) return null;
   return me.invitations?.[0]?.token ?? null;
 }
 

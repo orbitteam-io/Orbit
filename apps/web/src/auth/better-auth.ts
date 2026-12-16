@@ -1,9 +1,4 @@
-import {
-  earlyAccessHeaders,
-  earlyAccessState,
-  INVITATION_MAIL_HEADER,
-  INVITATION_TOKEN_HEADER,
-} from "@cyryx-orbit/client/lib/guards";
+import { INVITATION_MAIL_HEADER, INVITATION_TOKEN_HEADER } from "@cyryx-orbit/client/lib/guards";
 import { humanCheckHeaders } from "@cyryx-orbit/client/lib/human-check";
 import { createAuthClient } from "better-auth/client";
 import { announceAccountChange, leaveFor, loadAs } from "@/lib/accounts";
@@ -66,7 +61,7 @@ export function createBetterAuthClient(origin = window.location.origin, language
   return {
     signIn: ({ email, password }, humanCheck) =>
       toResult(client.signIn.email({ email, password, fetchOptions: { headers: humanCheckHeaders(humanCheck) } })),
-    signUp: ({ name, email, password, access, invitation }, humanCheck) =>
+    signUp: ({ name, email, password, invitation }, humanCheck) =>
       toResult(
         client.signUp.email({
           name,
@@ -75,7 +70,6 @@ export function createBetterAuthClient(origin = window.location.origin, language
           fetchOptions: {
             headers: {
               ...humanCheckHeaders(humanCheck),
-              ...earlyAccessHeaders(access),
               ...(invitation ? { [INVITATION_TOKEN_HEADER]: invitation.token } : {}),
               ...(invitation?.mail ? { [INVITATION_MAIL_HEADER]: invitation.mail } : {}),
             },
@@ -84,13 +78,12 @@ export function createBetterAuthClient(origin = window.location.origin, language
       ),
     updateName: (name) => toResult(client.updateUser({ name })),
     sendVerificationEmail: (email) => toResult(client.sendVerificationEmail({ email })),
-    signInSocial: (provider, callbackURL, earlyAccess, errorCallbackURL = "/login") =>
+    signInSocial: (provider, callbackURL, errorCallbackURL = "/login") =>
       toResult(
         client.signIn.social({
           provider,
           callbackURL,
           errorCallbackURL,
-          ...earlyAccessState(earlyAccess),
         }),
       ),
     requestPasswordReset: ({ email, redirectTo }, humanCheck) =>

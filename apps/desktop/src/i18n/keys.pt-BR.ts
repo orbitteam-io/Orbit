@@ -285,7 +285,7 @@ export const desktopPtBR = {
       step: "Rodar neste {{device}} · {{n}} de {{total}}",
       flow: "Rodar neste {{device}}",
       ownerTitle: "Quem vai ser o dono?",
-      ownerLead: "Você entra com este e-mail e convida quem quiser depois. Tudo fica guardado neste {{device}}.",
+      ownerLead: "Você entra com este e-mail e adiciona quem quiser depois. Tudo fica guardado neste {{device}}.",
       usage: "Enviar estatísticas de uso anônimas",
       usageText: "Contagens, nunca mensagens, arquivos ou nomes.",
       whereTitle: "Onde você vai usar?",
@@ -425,7 +425,7 @@ export const desktopPtBR = {
     emailNeeded: "Escreva o seu e-mail, como ana@exemplo.com.",
     reach: "Acessar pelo celular e pela equipe",
     reachText:
-      "Pelo Tailscale, uma rede particular e grátis dos seus aparelhos, ou por um endereço seu: o seu celular e quem você convidar abrem o Orbit de qualquer lugar.",
+      "Pelo Tailscale, uma rede particular e grátis dos seus aparelhos, ou por um endereço seu: o seu celular e quem você adicionar abrem o Orbit de qualquer lugar.",
     /** What turning access on or off is doing while it takes. */
     reachStage: {
       sharing: "Pedindo ao Tailscale para compartilhar…",
@@ -1180,10 +1180,10 @@ export const desktopPtBR = {
       phoneDescAddress: "Instale o app Orbit e aponte a câmera. Entra já logado.",
       phoneSignedOut: "Entre no Orbit deste {{device}} pelo app para mostrar o código.",
       qrLabel: "QR code para entrar no celular",
-      invite: "Chamar alguém da equipe",
-      inviteDesc: "Convide para o workspace e depois compartilhe este {{device}} com a pessoa no Tailscale.",
-      inviteDescAddress: "Convide para o workspace. A pessoa abre pelo seu endereço.",
-      inviteButton: "Convidar",
+      invite: "Adicionar alguém da equipe",
+      inviteDesc: "Adicione a pessoa ao workspace e depois compartilhe este {{device}} com a pessoa no Tailscale.",
+      inviteDescAddress: "Adicione a pessoa ao workspace para que ela entre pelo seu endereço.",
+      inviteButton: "Adicionar",
       share: "Compartilhar no Tailscale",
       everyNight: "Toda noite, às {{at}}",
       copyAlso: "Uma cópia também em",

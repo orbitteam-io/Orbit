@@ -19,7 +19,7 @@ import { goBack, router } from "@/ui/navigation";
 import { LAST_EMAIL, NameHint, Quiet, useSignInPurpose } from "./AuthFlow";
 import { rememberConfirmationSent } from "./confirmation";
 import { useHumanCheck } from "./HumanCheck";
-import { CheckCancelled, earlyAccessRequests, refusalOf, refusalText, signUpClosed } from "./human-check";
+import { CheckCancelled, refusalOf, refusalText, signUpClosed } from "./human-check";
 import { DidYouMean, ErrorLine, InviteTerms } from "./invite-parts";
 import { type SignInStep, signInStepHref, stepDepth, useSignInStepFlow } from "./sign-in-flow";
 
@@ -227,7 +227,6 @@ export function NameStep() {
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const email = flow?.email ?? "";
-  const requests = earlyAccessRequests(flow?.access);
 
   const signUp = async () => {
     setPending(true);
@@ -241,7 +240,7 @@ export function NameStep() {
               name: name.trim(),
               email,
               password,
-              fetchOptions: { headers: { ...humanCheckHeaders(token), ...requests.headers } },
+              fetchOptions: { headers: humanCheckHeaders(token) },
             }),
           ),
         flow?.options?.pass,
@@ -335,22 +334,11 @@ export function NameStep() {
   );
 }
 
-/** No account for this e-mail and none made here: sign-up is closed, or the early-access link that opened it expired. */
-export function ClosedStep({ expired = false }: { expired?: boolean }) {
+export function ClosedStep() {
   const { t } = useTranslation();
   const step = useStep(null);
-  const support = useAuthConfig().data?.supportEmail;
   return (
-    <AuthScaffold
-      title={expired ? t("auth.flow.expired") : t("auth.flow.closed")}
-      subtitle={
-        expired
-          ? support
-            ? t("auth.flow.expiredLead", { email: support })
-            : t("auth.flow.expiredLeadAsk")
-          : t("auth.flow.closedLead")
-      }
-    >
+    <AuthScaffold title={t("auth.flow.closed")} subtitle={t("auth.flow.closedLead")}>
       <Button variant="secondary" wide label={t("auth.flow.otherEmail")} onPress={step.toEmail} />
     </AuthScaffold>
   );

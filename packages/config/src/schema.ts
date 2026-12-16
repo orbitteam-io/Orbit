@@ -161,7 +161,7 @@ export const envVars = {
   LANDING_URL: {
     schema: z.url().optional(),
     description:
-      "Public URL of the Orbit landing page (its own site), without a trailing slash. Turns on the waiting lists, the product's and the partner program's: that origin and its `www.` twin on the same scheme may call them (CORS on `/api/waitlist` and `/api/partners/waitlist` only, never the http page of an https site), and the confirmation email links there. With the bot check on, a token its page makes on this host counts for these lists and nothing else. Unset: no waiting lists.",
+      "Public URL of the Orbit landing page (its own site), without a trailing slash. Enables the partner program waiting list: that origin and its `www.` twin on the same scheme may call `/api/partners/waitlist` over CORS. With the bot check on, a token its page makes on this host counts for that list and nothing else. Unset: no waiting lists.",
     section: "Server",
     example: "https://orbitteam.io",
   },
@@ -358,7 +358,7 @@ export const envVars = {
   ALLOW_SIGNUP: {
     schema: z.stringbool().default(false),
     description:
-      "Forces sign-up open: anyone can create an account. When off (default), the **first** account can sign up (it becomes owner of the installation), and after it sign-up is by invitation only until the operator API's sign-up mode is set to open, live, with no restart (ADR 0078). Keep it off on a self-hosted instance reachable from the internet.",
+      "Forces sign-up open: anyone can create an account. Orbit Cloud is open by default. On private installations when off (default), the **first** account can sign up (it becomes owner of the installation), and after it sign-up is by invitation only until the operator API's sign-up mode is set to open, live, with no restart (ADR 0078). Keep it off on a self-hosted instance reachable from the internet.",
     section: "Sign-in",
   },
   OWNER_CLAIM_SHA256: {
@@ -1665,13 +1665,6 @@ export const envVars = {
     description:
       "New workspaces start on a payment hold: their agents wait until the billing service lifts it. Needs `BILLING_URL`, `BILLING_LINK_SECRET` and `OPERATOR_API_TOKEN`.",
     section: "Operator",
-  },
-  EARLY_ACCESS_MEMBER_INVITES: {
-    schema: z.coerce.number().int().min(0).max(50).default(0),
-    description:
-      "While sign-up is by invitation (ADR 0078), how many early-access invitations each person may send from the app (ADR 0078 addendum of 2026-12-01): one address each, once a workspace they own is active and on no hold, so a paid one where new workspaces wait for payment. An invitation used, or still within its 14 days, counts; one that expired unused comes back. 0 (default): only the operator API invites.",
-    section: "Operator",
-    example: "5",
   },
   SESSION_SCREENING: {
     schema: z.stringbool().default(false),

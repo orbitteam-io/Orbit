@@ -66,7 +66,7 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Dal telefono e dal tuo team",
         blocks: [
-          "**Raggiungilo dal telefono e dai colleghi** mette Orbit su Tailscale, una rete privata per i tuoi dispositivi: il tuo telefono e le persone che inviti ci entrano, e nessun altro può raggiungere Orbit. Tailscale è gratuito: https://tailscale.com/download. Con l’opzione spenta, Orbit funziona solo su questo computer.",
+          "**Raggiungilo dal telefono e dai colleghi** mette Orbit su Tailscale, una rete privata per i tuoi dispositivi: il tuo telefono e le persone che autorizzi ci entrano, e nessun altro può raggiungere Orbit. Tailscale è gratuito: https://tailscale.com/download. Con l’opzione spenta, Orbit funziona solo su questo computer.",
           "Se questo computer condivide già qualcos’altro sulla porta 443 di Tailscale, Orbit usa la 8443, e il suo indirizzo finisce con `:8443`.",
         ],
       },
@@ -823,15 +823,15 @@ export const helpIt: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Il tuo account",
         blocks: [
-          "Apri l'indirizzo del tuo server e registrati: il primo account diventa il proprietario. Poi le registrazioni si chiudono e le persone entrano su invito, da **Impostazioni\u00a0›\u00a0Membri e inviti**.",
-          "Su Tailscale, anche le persone che inviti devono essere nella tua tailnet. Invitale prima su https://console.tailscale.com/admin/users e poi in Orbit.",
+          "Apri l'indirizzo del tuo server e registrati: il primo account diventa il proprietario. Poi le registrazioni pubbliche si chiudono. Concedi l’accesso al team da **Impostazioni\u00a0›\u00a0Membri**.",
+          "Su Tailscale, anche le persone che autorizzi devono essere nella tua tailnet. Aggiungile prima su https://console.tailscale.com/admin/users e poi in Orbit.",
         ],
       },
       {
         id: "email",
         heading: "Email",
         blocks: [
-          "Senza email, Orbit scrive ogni email nel suo log invece di inviarla, così puoi copiare da lì un link di invito. Il ripristino della password resta spento, e una nuova email per un account cambia subito, senza codice né link.",
+          "Senza email, Orbit scrive ogni email nel suo log invece di inviarla, così puoi copiare da lì un link di accesso. Il ripristino della password resta spento, e una nuova email per un account cambia subito, senza codice né link.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

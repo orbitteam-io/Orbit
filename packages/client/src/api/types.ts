@@ -314,11 +314,6 @@ export interface AuthConfig {
   billingUrl?: string | null;
   /** The referral service (ADR 0192): "Refer and earn" opens it (`account.referralsLink`); null or absent: none. */
   referralsUrl?: string | null;
-  /**
-   * Early-access invitations each person may send (ADR 0078 addendum of 2026-12-01): "Invite people" opens them
-   * (`account.invites`); 0 or absent: none.
-   */
-  memberInvites?: number;
   /** Visible pilot pages only. Private installation details and write flags never leave the server. */
   pilotSurfaces?: string[];
   /** One of Orbit's own servers (`Instance.cloud`); absent: a self-hosted server too old to say. */
@@ -405,8 +400,6 @@ export interface SignInOptions {
   providers: SignInProvider[];
   /** No account, and this e-mail may create one. */
   canSignUp: boolean;
-  /** The page's early-access link is for this address, and it expired. */
-  accessExpired?: true;
   /**
    * With the bot check on: what the next step for this address (the password, the new account, the reset link) sends
    * in place of a token, so the person passes the check once (`withHumanCheck`'s `pass`).
@@ -576,12 +569,8 @@ export interface User {
    * Mac is their proof before a deletion (absent from an older server: false).
    */
   confirmsOnThisMac?: boolean;
-  /**
-   * A new workspace would be made for them (false on Orbit Cloud while sign-up is by invitation, unless early
-   * access allowed them; `org.create_refused` and `org.create_unpaid` can still refuse it).
-   */
   canCreateWorkspace?: boolean;
-  /** A Founding Orbi (ADR 0278): first in line for invites, with the badge on their profile. */
+  /** A Founding Orbi (ADR 0278): with the badge on their profile. */
   founding?: boolean;
   /** Whether workspace members see their Founding Orbis badge (`PUT /me/founding`); on by default. */
   showFoundingBadge?: boolean;
@@ -9877,17 +9866,6 @@ export interface IntegrationAppSecrets {
   app: IntegrationApp;
   token?: string;
   webhookSecret?: string | null;
-}
-
-/** A person's early-access invitations (ADR 0078 addendum of 2026-12-01). */
-export interface EarlyInvites {
-  /** Why none can be sent now (`off`: none on this server; `open`: anyone can sign up; `not_eligible`: no workspace of theirs is active yet); null: they can, while some are left. */
-  closed: "off" | "open" | "not_eligible" | null;
-  quota: number;
-  left: number;
-  /** How long each link works. */
-  days: number;
-  invites: { id: string; email: string; state: "sent" | "expired" | "signed_up"; sentAt: string; expiresAt: string }[];
 }
 
 /** An agent's goal (ADR 0276): what it keeps an eye on in its fly-bys, with its last reading. */

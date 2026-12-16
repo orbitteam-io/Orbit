@@ -203,7 +203,6 @@ const AddPasswordDialog = lazyDialog(() => import("./AddPassword").then((m) => m
 const ChangeAvatarDialog = lazyDialog(() => import("./AvatarBuilder").then((m) => m.ChangeAvatarDialog));
 const DeleteAccountDialog = lazyDialog(() => import("./DeleteAccount").then((m) => m.DeleteAccountDialog));
 const OpenOnPhoneDialog = lazyDialog(() => import("./OpenOnPhone").then((m) => m.OpenOnPhoneDialog));
-const InvitesDialog = lazyDialog(() => import("./InvitesDialog").then((m) => m.InvitesDialog));
 
 /** A sidebar list that didn't load: one row that says so and loads it again, never an empty list that reads as none. */
 function SidebarFailed({ onRetry }: { onRetry: () => void }) {
@@ -2598,7 +2597,6 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
     email: useEverTrue(account === "email"),
     password: useEverTrue(account === "password"),
     delete: useEverTrue(account === "delete"),
-    invites: useEverTrue(account === "invites"),
   };
   // The app's "Show QR code" for this server (Settings › Server on this {{device}}, ADR 0265).
   useEffect(() => {
@@ -2629,8 +2627,6 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
   const { signOut } = useSignOut();
   const authConfig = useAuthConfig().data;
   const referrals = authConfig?.referralsUrl;
-  // Early-access invitations (ADR 0078 addendum of 2026-12-01): only where this server gives them.
-  const memberInvites = (authConfig?.memberInvites ?? 0) > 0;
   const openReferrals = useOpenReferrals();
   const newLook = useNewShellLook();
   const openSettings = (section?: SettingsSection) =>
@@ -2777,11 +2773,6 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
               Orbit Labs
             </MenuItem>
           )}
-        {memberInvites && (
-          <MenuItem icon="personAdd" onSelect={openAfter(() => setAccount("invites"))}>
-            {t("earlyInvites.open")}
-          </MenuItem>
-        )}
         {referrals && (
           <MenuItem icon="coin" disabled={openReferrals.isPending} onSelect={() => openReferrals.mutate()}>
             {t("referrals.open")}
@@ -2811,7 +2802,6 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
         {mounted.email && <EmailDialog open={account === "email"} onClose={() => setAccount(null)} />}
         {mounted.password && <AddPasswordDialog open={account === "password"} onClose={() => setAccount(null)} />}
         {mounted.delete && <DeleteAccountDialog open={account === "delete"} onClose={() => setAccount(null)} />}
-        {mounted.invites && <InvitesDialog open={account === "invites"} onClose={() => setAccount(null)} />}
       </Suspense>
     </>
   );

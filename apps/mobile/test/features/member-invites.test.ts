@@ -101,7 +101,9 @@ describe("Membros e convites (ADR 0090)", () => {
     expect(invitationRoles(pt, invitation({ id: "t", roleIds: [ADMIN.id, SALES.id] }), ROLES)).toBe("Admin, Vendas");
     expect(invitationLine(pt, "pt-BR", inv, ROLES, {}, NOW)).toBe("Admin · expira em 6 dias");
     const sender = invitationSender(pt, { invitedBy: "Ana" }, "Ana");
-    expect(invitationLine(pt, "pt-BR", inv, ROLES, { sender }, NOW)).toBe("Admin · convite seu · expira em 6 dias");
+    expect(invitationLine(pt, "pt-BR", inv, ROLES, { sender }, NOW)).toBe(
+      "Admin · link enviado por você · expira em 6 dias",
+    );
     const resent = invitationLine(pt, "pt-BR", inv, ROLES, { resentUntil: later(7) }, NOW);
     expect(resent).toStartWith("Admin · mandado de novo · vale até ");
     // An email that never arrived says why, even over a resend still waiting for its own answer.
@@ -115,7 +117,7 @@ describe("Membros e convites (ADR 0090)", () => {
 
   test("who sent an invitation", async () => {
     const pt = await translator("pt-BR");
-    expect(invitationSender(pt, { invitedBy: "Ana" }, "Rigel")).toBe("convite de Ana");
+    expect(invitationSender(pt, { invitedBy: "Ana" }, "Rigel")).toBe("link de acesso de Ana");
     expect(invitationSender(pt, { invitedBy: null }, "Rigel")).toBeNull();
   });
 
@@ -222,9 +224,9 @@ describe("Convidar pessoas (ADR 0090 §5)", () => {
     const one: BatchInviteResult = { email: "ana@acme.com", status: "invited" };
     const two: BatchInviteResult = { email: "rigel@acme.com", status: "invited" };
     const refused: BatchInviteResult = { email: "joao@acme.com", status: "already_member" };
-    expect(batchNews(pt, [one], [])).toEqual({ title: "Convite enviado para ana@acme.com.", failed: false });
+    expect(batchNews(pt, [one], [])).toEqual({ title: "Link de acesso enviado para ana@acme.com.", failed: false });
     const many = batchNews(pt, [one, two, refused], ["#produto", "#vendas"]);
-    expect(many?.title).toBe("2 convites enviados.");
+    expect(many?.title).toBe("2 links de acesso enviados.");
     expect(many?.subtitle).toContain("#produto");
     expect(many?.subtitle).toContain("#vendas");
     expect(many?.subtitle).toContain("joao@acme.com");

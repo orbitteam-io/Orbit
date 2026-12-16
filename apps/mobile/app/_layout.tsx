@@ -175,7 +175,7 @@ function Gate() {
   useResumeAsk(!signedIn && !session.pending, pathname);
   // An invitation's own screen stays in front of the first run: someone with no workspace yet may be joining one.
   const onInvite = pathname.startsWith("/invite/");
-  // An invitation waiting for someone with no workspace yet opens instead of the first run (unless they asked for a
+  // On restricted servers a pending team link can open before the first run (unless they asked for a
   // new workspace), once per invitation; going back from it opens the first run.
   const [leftInvitation, setLeftInvitation] = useState<string | null>(null);
   const joinFirst = joinFirstOf(

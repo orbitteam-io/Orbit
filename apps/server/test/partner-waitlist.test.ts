@@ -110,7 +110,7 @@ test("a number that can't be a WhatsApp number is refused as invalid_whatsapp, a
   expect(await t.db.select().from(schema.partnerWaitlistEntries)).toEqual([]);
 });
 
-test("too many attempts from one address are throttled, apart from the product's list", async () => {
+test("too many attempts from one address are throttled", async () => {
   const anon = browser(t);
   const headers = { "x-forwarded-for": "203.0.113.7" };
   for (let i = 0; i < 10; i++) {
@@ -119,7 +119,7 @@ test("too many attempts from one address are throttled, apart from the product's
   const limited = await anon(PATH, { json: { ...ana, email: "p10@example.com" }, headers });
   expect(limited.status).toBe(429);
   expect(await errorCode(limited)).toBe("rate_limited");
-  expect((await anon("/api/waitlist", { json: { email: "q@example.com" }, headers })).status).toBe(202);
+  expect((await anon("/api/waitlist", { json: { email: "q@example.com" }, headers })).status).toBe(404);
   const other = await anon(PATH, {
     json: { ...ana, email: "r@example.com" },
     headers: { "x-forwarded-for": "198.51.100.2" },

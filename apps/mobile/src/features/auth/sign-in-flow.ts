@@ -12,8 +12,6 @@ import { useRef, useSyncExternalStore } from "react";
 export interface SignInFlow {
   /** Which screen the e-mail was typed on: Entrar, or Criar conta with its welcome. */
   start: "in" | "up";
-  /** An early-access link's token (ADR 0078), for the sign-up. */
-  access?: string;
   /** The address the steps answer for. */
   email: string;
   /** The server's answer to it: how the account signs in, and the bot check's pass for the next request (ADR 0075). */
@@ -21,7 +19,7 @@ export interface SignInFlow {
 }
 
 /** A step after the e-mail: each is a screen of its own. */
-export type SignInStep = "password" | "social" | "noPassword" | "name" | "closed" | "expired" | "forgot";
+export type SignInStep = "password" | "social" | "noPassword" | "name" | "closed" | "forgot";
 
 /** Where each step's screen lives (`app/(auth)/(pages)/sign-in/*`). */
 export const SIGN_IN_STEP_PATH: Record<SignInStep, string> = {
@@ -30,7 +28,6 @@ export const SIGN_IN_STEP_PATH: Record<SignInStep, string> = {
   noPassword: "/sign-in/no-password",
   name: "/sign-in/name",
   closed: "/sign-in/closed",
-  expired: "/sign-in/expired",
   forgot: "/sign-in/forgot",
 };
 

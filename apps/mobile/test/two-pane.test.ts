@@ -189,7 +189,7 @@ describe("the panes in the app (ADR 0212)", () => {
         if (/\.tsx?$/.test(file) && src(join(dir, file)).includes("<DuoProvider>")) mounts.push(join(dir, file));
       }
     }
-    expect(mounts).toEqual(["src/providers/AppProviders.tsx"]);
+    expect(mounts).toEqual([join("src", "providers", "AppProviders.tsx")]);
     expect(src("src/ui/index.ts")).toContain(
       'export { DuoProvider, TwoPane, useFoldRoom, useWide, useWindowFold } from "./TwoPane";',
     );

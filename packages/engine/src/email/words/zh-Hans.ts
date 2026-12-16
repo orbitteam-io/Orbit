@@ -31,13 +31,13 @@ export const words: EmailWords = {
     why: "你收到这封邮件，是因为有人在 Orbit 上请求重置这个地址的密码。",
   },
   invitation: {
-    subject: "你受邀加入 Orbit 上的一个工作区",
-    preheader: "请在 7 天内用这个邮箱地址接受邀请。",
-    headline: "你受邀加入一个工作区",
+    subject: "你可以加入 Orbit 上的一个工作区",
+    preheader: "请在 7 天内用这个邮箱地址加入工作区。",
+    headline: "你可以加入一个工作区",
     body: (inviter, email, org, role) =>
       inviter
-        ? [{ b: inviter }, `${email ? ` (${email})` : ""} 邀请你以${role}身份加入 `, { b: org }, "。"]
-        : [`你受邀以${role}身份加入 `, { b: org }, "。"],
+        ? [{ b: inviter }, `${email ? ` (${email})` : ""} 分享了工作区链接，你可以以${role}身份加入 `, { b: org }, "。"]
+        : [`你可以以${role}身份加入 `, { b: org }, "。"],
     starts: (channels, agents) => [
       ...(channels ? ["你会直接加入 ", ...channels, "。"] : []),
       ...(agents ? ["你将和 ", ...agents, " 一起工作。"] : []),
@@ -46,48 +46,48 @@ export const words: EmailWords = {
     what: "Orbit 是成员和 AI 智能体的指挥中心。",
     arrive: "加入后，你会创建自己的智能体：你的 AI 会找出最占用你时间的任务，并为它推荐一个智能体。",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}：` : "附言：" }, `“${note}”`],
-    button: "接受邀请",
-    small: "邀请 7 天内有效。请用这个邮箱地址接受。",
+    button: "加入工作区",
+    small: "链接 7 天内有效。请用这个邮箱地址加入。",
     why: (org) =>
-      `你收到这封邮件，是因为 ${org} 的成员邀请了这个地址。如果你不认识对方，忽略即可。在你接受之前，什么都不会发生。`,
+      `你收到这封邮件，是因为 ${org} 的成员向这个地址发送了访问链接。如果你不认识对方，忽略即可。在你接受之前，什么都不会发生。`,
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} 邀请你加入 Orbit 上的个人工作区。`]
-          : "你受邀加入 Orbit 上的一个个人工作区。",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} 与你共享了 Orbit 上的个人工作区。`]
+          : "你可以加入 Orbit 上的一个个人工作区。",
       why: () =>
-        "你收到这封邮件，是因为有人邀请这个地址加入个人工作区。如果你不认识对方，忽略即可。在你接受之前，什么都不会发生。",
+        "你收到这封邮件，是因为有人向这个地址发送了个人工作区的访问链接。如果你不认识对方，忽略即可。在你接受之前，什么都不会发生。",
     },
   },
   inviteRequest: {
-    subject: "有人请求新的邀请",
-    preheader: "对方的邀请已过期。你可以在“成员”中发送新的邀请。",
-    headline: "有人请求新的邀请",
+    subject: "有人请求新的访问链接",
+    preheader: "对方的访问链接已过期。你可以在“成员”中发送新的访问链接。",
+    headline: "有人请求新的访问链接",
     body: (email, org) =>
       email
-        ? [{ b: email }, " 打开了加入 ", { b: org }, " 的过期邀请，并请求一个新的。"]
-        : ["有人用过期的邀请链接尝试加入 ", { b: org }, "，并请求一个新的。"],
-    next: "如果你认识对方，请在“成员”中发送新的邀请。如果不认识，无需任何操作。",
+        ? [{ b: email }, " 打开了加入 ", { b: org }, " 的过期链接，并请求一个新的。"]
+        : ["有人用过期的访问链接尝试加入 ", { b: org }, "，并请求一个新的。"],
+    next: "如果你认识对方，请在“成员”中发送新的访问链接。如果不认识，无需任何操作。",
     button: "打开成员",
-    why: (org) => `你收到这封邮件，是因为你创建了这个邀请，或者负责管理 ${org} 的成员。`,
+    why: (org) => `你收到这封邮件，是因为你创建了这个链接，或者负责管理 ${org} 的成员。`,
     personal: {
       body: (email) =>
         email
-          ? [{ b: email }, " 打开了加入你的工作区的过期邀请，并请求一个新的。"]
-          : "有人用过期的邀请链接尝试加入你的工作区，并请求一个新的。",
-      why: () => "你收到这封邮件，是因为你创建了这个邀请，或者负责管理谁在你的工作区里。",
+          ? [{ b: email }, " 打开了加入你的工作区的过期链接，并请求一个新的。"]
+          : "有人用过期的访问链接尝试加入你的工作区，并请求一个新的。",
+      why: () => "你收到这封邮件，是因为你创建了这个链接，或者负责管理谁在你的工作区里。",
     },
   },
   calendar: {
-    subject: "你受邀参加一个活动",
+    subject: "新的日历活动",
     preheader: (when) => `${when}。在日历中查看。`,
-    headline: "你受邀参加一个活动",
-    facts: { event: "活动", when: "时间", org: "工作区", by: "邀请人" },
+    headline: "新的日历活动",
+    facts: { event: "活动", when: "时间", org: "工作区", by: "分享人" },
     someone: "有人",
     button: "查看活动",
-    why: (org) => `你收到这封邮件，是因为 ${org} 的成员邀请你参加一个活动。`,
+    why: (org) => `你收到这封邮件，是因为 ${org} 的成员与你分享了一个活动。`,
     personal: {
-      why: () => "你收到这封邮件，是因为你的工作区里有人邀请你参加一个活动。",
+      why: () => "你收到这封邮件，是因为你的工作区里有人与你分享了一个活动。",
     },
   },
   waitlist: {
@@ -104,8 +104,8 @@ export const words: EmailWords = {
     why: "你收到这封邮件，是因为有人在 Orbit 候补名单中填写了这个地址。",
   },
   earlyAccess: {
-    invitedBy: (name) => [{ b: name }, " 邀请你加入 Orbit，并把自己的一个邀请名额给了你。"],
-    subject: "你的 Orbit 邀请到了",
+    invitedBy: (name) => [{ b: name }, " 与你分享了 Orbit。"],
+    subject: "创建你的 Orbit 账户",
     preheader: (days) => `请在 ${days} 天内用这个邮箱地址创建账号。`,
     headline: "你的访问权限已就绪",
     body: (email) => [{ b: email }, " 现在可以在 Orbit 上创建账号和工作区了。"],
@@ -113,7 +113,7 @@ export const words: EmailWords = {
     button: "创建我的账号",
     small: (days) =>
       `链接 ${days} 天内有效，仅限这个地址使用。你可以用密码注册，也可以用同一地址的 Google、GitHub 或 Apple 账号注册。`,
-    why: "你收到这封邮件，是因为这个地址在 Orbit 的候补名单上，或者受邀加入了 Orbit。在你注册之前，什么都不会发生。",
+    why: "你收到这封邮件，是因为有人用这个地址申请使用 Orbit。在你注册之前，什么都不会发生。",
   },
   earlyAccessAllowed: {
     subject: "你现在可以创建自己的工作区了",
@@ -202,7 +202,7 @@ export const words: EmailWords = {
     subject: "有人请求加入你的工作区",
     preheader: "在“成员”中批准或拒绝。在你回复之前，什么都不会发生。",
     headline: "有一个加入请求等你处理",
-    body: (org) => ["对方打开了 ", { b: org }, " 的邀请链接，并请求加入。"],
+    body: (org) => ["对方打开了 ", { b: org }, " 的访问链接，并请求加入。"],
     outside: (by) => ["对方为 ", { b: by }, " 工作，申请以外部协作者身份加入。不占用你套餐的席位，你可以随时移除。"],
     note: "只批准你认识的人。除非你在页面上选择其他角色，否则对方会以成员身份加入。",
     approve: "批准",
@@ -210,7 +210,7 @@ export const words: EmailWords = {
     more: "所有待处理的请求都在“成员”中。",
     why: (org) => `你收到这封邮件，是因为你是 ${org} 的所有者或管理员。每小时最多发送一次。`,
     personal: {
-      body: () => "对方打开了你的工作区的邀请链接，并请求加入。",
+      body: () => "对方打开了你的工作区的访问链接，并请求加入。",
       why: () => "你收到这封邮件，是因为你负责管理谁加入你的工作区。每小时最多发送一次。",
     },
   },
@@ -225,11 +225,11 @@ export const words: EmailWords = {
     },
     invited: {
       subject: "你的加入请求已获批准",
-      preheader: "只差一步：请在 7 天内接受邀请。",
+      preheader: "只差一步：请在 7 天内加入工作区。",
       headline: "已批准，只差一步",
       body: (who, org) => [`${who} 批准了你加入 `, { b: org }, " 的请求。"],
-      next: "请在 7 天内用这个邮箱地址接受邀请。",
-      button: "接受邀请",
+      next: "请在 7 天内用这个邮箱地址加入工作区。",
+      button: "加入工作区",
     },
     denied: {
       subject: "你的加入请求未获批准",
@@ -237,7 +237,7 @@ export const words: EmailWords = {
       headline: "你的请求未获批准",
       body: (org) => [{ b: org }, " 的成员查看了你的请求，没有批准。"],
       reason: (reason) => [{ b: "附言：" }, `“${reason}”`],
-      small: "如果你觉得这是个误会，请让那里的人通过邮件邀请你。",
+      small: "如果你觉得这是个误会，请让那里的人通过邮件发送访问链接给你。",
     },
     why: (org) => `你收到这封邮件，是因为这个地址请求加入 Orbit 上的 ${org}。`,
     personal: {
@@ -246,7 +246,7 @@ export const words: EmailWords = {
       denied: {
         preheader: "对方查看后没有批准。",
         body: () => "你请求的那个人查看了你的请求，没有批准。",
-        small: "如果你觉得这是个误会，请让对方通过邮件邀请你。",
+        small: "如果你觉得这是个误会，请让对方通过邮件发送访问链接给你。",
       },
       why: () => "你收到这封邮件，是因为这个地址请求加入 Orbit 上的一个个人工作区。",
     },

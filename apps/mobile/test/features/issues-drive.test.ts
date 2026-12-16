@@ -497,7 +497,7 @@ describe("drive", () => {
   });
 });
 
-const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url).pathname).text();
+const read = (file: string) => Bun.file(new URL(`../../src/features/${file}`, import.meta.url)).text();
 
 describe("a task's number and title on one row; its conversation on the card", () => {
   test("the conversation line: how many, who (three faces), working or when; none before anyone wrote", () => {

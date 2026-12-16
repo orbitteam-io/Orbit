@@ -413,7 +413,7 @@ describe("Settings › This computer › Server on this computer", () => {
         );
         expect(el.querySelector(".dk-sx__qr svg")?.getAttribute("aria-label")).toBe("QR code to sign in on the phone");
         // The site's invite page, with the layer out of the way.
-        await act(async () => buttonIn(rowEl(el, "Invite someone from the team") as HTMLElement, "Invite")?.click());
+        await act(async () => buttonIn(rowEl(el, "Add someone from the team") as HTMLElement, "Add")?.click());
         expect(host.sitePaths).toEqual(["/org/org_acme/settings/invites"]);
       },
       { here: { reach: true } },
@@ -431,8 +431,8 @@ describe("Settings › This computer › Server on this computer", () => {
         expect(row(el, "On your phone")?.line).toBe(
           "Install the Orbit app and point the camera. It signs in by itself.",
         );
-        expect(row(el, "Invite someone from the team")?.line).toBe(
-          "Invite them to the workspace. They open it at your address.",
+        expect(row(el, "Add someone from the team")?.line).toBe(
+          "Add them to the workspace. They open it at your address.",
         );
         expect(buttonIn(el, "Share in Tailscale")).toBeUndefined();
       },
@@ -453,12 +453,12 @@ describe("Settings › This computer › Server on this computer", () => {
         expect(links.map((b) => b.textContent)).toEqual(["Change", "Turn off"]);
         // The phone's code and inviting would lead nowhere while it's down: only the row with its fix.
         expect(rowEl(el, "On your phone")).toBeUndefined();
-        expect(rowEl(el, "Invite someone from the team")).toBeUndefined();
+        expect(rowEl(el, "Add someone from the team")).toBeUndefined();
         await act(async () => check?.click());
         await until(() => row(el, "orbit.example.com")?.line === "Through your address", 5000);
         expect(buttonIn(rowEl(el, "orbit.example.com") as HTMLElement, "Copy")).toBeTruthy();
         // Back: the phone and the team with it.
-        await until(() => rowEl(el, "On your phone") && rowEl(el, "Invite someone from the team"));
+        await until(() => rowEl(el, "On your phone") && rowEl(el, "Add someone from the team"));
       },
       { here: { reach: true, way: "address", health: "address" } },
     ));
@@ -475,7 +475,7 @@ describe("Settings › This computer › Server on this computer", () => {
         );
         // Nothing that leads nowhere until then: no phone code, no invite.
         expect(rowEl(el, "On your phone")).toBeUndefined();
-        expect(rowEl(el, "Invite someone from the team")).toBeUndefined();
+        expect(rowEl(el, "Add someone from the team")).toBeUndefined();
         await act(async () => buttonIn(el, "Open Tailscale's page")?.click());
         await until(() => opened.length > 0);
         expect(opened).toEqual(["https"]);
@@ -501,7 +501,7 @@ describe("Settings › This computer › Server on this computer", () => {
         const links = [...(rowEl(el, "ana-mac.tail1234.ts.net")?.querySelectorAll(".dk-sx__rowlinks button") ?? [])];
         expect(links.map((b) => b.textContent)).toEqual(["Change", "Turn off"]);
         expect(rowEl(el, "On your phone")).toBeUndefined();
-        expect(rowEl(el, "Invite someone from the team")).toBeUndefined();
+        expect(rowEl(el, "Add someone from the team")).toBeUndefined();
         expect(el.querySelector(".dk-sx__qr")).toBeNull();
       },
       { here: { reach: true, health: "down" } },
@@ -907,7 +907,7 @@ describe("Settings › This computer › App settings", () => {
         const reach = () => row(el, "Reach it from your phone and teammates");
         const toggle = () => el.querySelector("#here-reach") as HTMLElement;
         expect(reach()?.hint).toBe(
-          "Through Tailscale, a free private network for your devices, or through an address of your own: your phone and the people you invite open Orbit from anywhere.",
+          "Through Tailscale, a free private network for your devices, or through an address of your own: your phone and the people you add open Orbit from anywhere.",
         );
         // On: the picker opens, the switch stays off until reach is on.
         await act(async () => toggle().click());

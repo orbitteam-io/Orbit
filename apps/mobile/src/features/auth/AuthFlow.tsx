@@ -10,7 +10,6 @@ import { Linking, Platform, Pressable, type TextInput, View } from "react-native
 import { PixelOrbit } from "@/agent/PixelOrbit";
 import { useLaunched } from "@/features/launch/launched";
 import { readValueSync } from "@/lib/storage";
-import { signUpHere } from "@/lib/store";
 import { AuthField } from "@/ui/auth/AuthField";
 import { AuthLink } from "@/ui/auth/AuthLink";
 import { AuthScaffold, CENTER } from "@/ui/auth/AuthScaffold";
@@ -23,8 +22,8 @@ import { Locked } from "@/ui/Locked";
 import { router } from "@/ui/navigation";
 import { Text } from "@/ui/Text";
 import { useHumanCheck } from "./HumanCheck";
-import { CheckCancelled, earlyAccessRequests, lookUpFailureText, lookUpStep } from "./human-check";
-import { pendingInvite } from "./invite";
+import { CheckCancelled, lookUpFailureText, lookUpStep } from "./human-check";
+import { forgetInvite, pendingInvite } from "./invite";
 import { signInPurpose } from "./links";
 import { endSignInFlow, newSignInFlowId, type SignInStep, setSignInFlow, signInStepHref } from "./sign-in-flow";
 
@@ -44,16 +43,7 @@ const OFFLINE_RETRY_MS = 5000;
 /** The no-connection line: the orbit on the first line of its words. */
 const OFFLINE_LINE = { flexDirection: "row", alignItems: "flex-start", justifyContent: "center", gap: 8 } as const;
 
-/** `access`: an early-access link's token, for the sign-up it opens (as the web's `/signup?access=`). */
-export function AuthFlow({
-  start,
-  email: initialEmail,
-  access,
-}: {
-  start: "in" | "up";
-  email?: string;
-  access?: string;
-}) {
+export function AuthFlow({ start, email: initialEmail }: { start: "in" | "up"; email?: string }) {
   const { t } = useTranslation();
   const api = useApi();
   const config = useAuthConfig();
@@ -76,15 +66,18 @@ export function AuthFlow({
   const human = useHumanCheck("email-lookup");
   const allProviders = useSocialProviders();
   const canReset = config.data?.passwordReset === true;
-  const requests = earlyAccessRequests(access);
-  const purpose = useSignInPurpose();
+  // A new public signup must not resume a private link left on this device.
+  useEffect(() => {
+    if (start === "up") forgetInvite();
+  }, [start]);
+  const purpose = useSignInPurpose(start === "in");
   const termsUrl = config.data?.termsUrl;
   const privacyUrl = config.data?.privacyUrl;
 
   /** The next step on a screen of its own, pushed over this one, with what it needs to know. */
   const open = (step: SignInStep, address: string, found: SignInOptions | null) => {
     setError(null);
-    setSignInFlow(flow, { start, ...(access ? { access } : {}), email: address, options: found });
+    setSignInFlow(flow, { start, email: address, options: found });
     router.push(signInStepHref(step, flow, 1) as never);
   };
 
@@ -99,7 +92,7 @@ export function AuthFlow({
     setError(null);
     try {
       const found = await withHumanCheck(human.check, (token) =>
-        api.account.signInOptions(requests.lookUp(value.trim()), token),
+        api.account.signInOptions({ email: value.trim() }, token),
       );
       setOffline(false);
       setOptions(found);
@@ -107,7 +100,7 @@ export function AuthFlow({
       // app): the web's "noPassword" step says where to add one, instead of an empty provider list.
       const on = config.data?.socialProviders as Partial<Record<SignInProvider, boolean>> | undefined;
       const usable = socialProvidersOn(on, Platform.OS, found.providers).length > 0;
-      open(lookUpStep(found, usable, signUpHere(config.data?.cloud)), value.trim(), found);
+      open(lookUpStep(found, usable), value.trim(), found);
     } catch (e) {
       // No connection: the e-mail stays, a quiet line says so, and the lookup tries again by itself (below).
       if (e instanceof TypeError && /network|fetch/i.test(e.message)) setOffline(true);
@@ -241,7 +234,7 @@ export function AuthFlow({
       </LastUsed>
 
       <Locked when={pending} keepKeyboard style={{ paddingTop: 8 }}>
-        <SocialButtons providers={allProviders} onError={socialRefused} earlyAccess={access} />
+        <SocialButtons providers={allProviders} onError={socialRefused} />
       </Locked>
     </AuthScaffold>
   );
@@ -251,10 +244,10 @@ export function AuthFlow({
  * Where this sign-in leads, in place of the general line: the invitation opened before it (its workspace, by its
  * token), as the web's sign-in says it. Null for none.
  */
-export function useSignInPurpose(): string | null {
+export function useSignInPurpose(resume = true): string | null {
   const { t } = useTranslation();
   const api = useApi();
-  const [waiting] = useState(pendingInvite);
+  const [waiting] = useState(() => (resume ? pendingInvite() : null));
   const invitation = useQuery({ ...invitationQuery(api, waiting?.token ?? ""), enabled: waiting !== null });
   const goal = signInPurpose(invitation.data);
   return goal ? t(goal.key, { org: goal.org }) : null;

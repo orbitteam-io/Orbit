@@ -65,7 +65,7 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "reach",
         heading: "Pelo celular e pela equipe",
         blocks: [
-          "**Acessar pelo celular e pela equipe** coloca o Orbit no Tailscale, uma rede particular dos seus aparelhos: o seu celular e quem você convidar entram nela, e mais ninguém chega ao Orbit. O Tailscale é grátis: https://tailscale.com/download. Com isso desligado, o Orbit funciona só neste computador.",
+          "**Acessar pelo celular e pela equipe** coloca o Orbit no Tailscale, uma rede particular dos seus aparelhos: o seu celular e as pessoas que você autorizar entram nela, e mais ninguém chega ao Orbit. O Tailscale é grátis: https://tailscale.com/download. Com isso desligado, o Orbit funciona só neste computador.",
           "Se este computador já compartilha outra coisa na porta 443 do Tailscale, o Orbit usa a 8443, e o endereço dele termina em `:8443`.",
         ],
       },
@@ -817,15 +817,15 @@ export const helpPtBR: Record<HelpSlug, HelpDocument> = {
         id: "owner",
         heading: "A sua conta",
         blocks: [
-          "Abra o endereço do servidor e crie a sua conta: a primeira conta vira a dona. Depois disso o cadastro fecha, e as pessoas entram por convite, em **Configurações\u00a0›\u00a0Membros e convites**.",
-          "No Tailscale, quem você convida também precisa estar na sua tailnet. Convide primeiro em https://console.tailscale.com/admin/users e depois no Orbit.",
+          "Abra o endereço do servidor e crie a sua conta: a primeira conta vira a dona. Depois disso, o cadastro público fecha. Dê acesso à equipe em **Configurações\u00a0›\u00a0Membros**.",
+          "No Tailscale, a equipe também precisa estar na sua tailnet. Adicione as pessoas primeiro em https://console.tailscale.com/admin/users e depois no Orbit.",
         ],
       },
       {
         id: "email",
         heading: "E-mail",
         blocks: [
-          "Sem e-mail, o Orbit escreve cada e-mail no log em vez de enviar, então dá para copiar um link de convite de lá. Redefinir a senha fica desligado, e um e-mail novo para uma conta muda na hora, sem código nem link.",
+          "Sem e-mail, o Orbit escreve cada e-mail no log em vez de enviar, então dá para copiar um link de acesso de lá. Redefinir a senha fica desligado, e um e-mail novo para uma conta muda na hora, sem código nem link.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

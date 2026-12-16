@@ -25,9 +25,6 @@ import {
   clearPassword,
   countUsers,
   deriveSecret,
-  EARLY_ACCESS_HEADER,
-  EARLY_ACCESS_TOKEN,
-  earlyAccessLink,
   emailLocale,
   enqueueAccountContact,
   ForbiddenError,
@@ -57,9 +54,7 @@ import {
   TooManyError,
   UnauthorizedError,
   undoneSince,
-  useEarlyAccess,
   ValidationError,
-  type WorkspacePolicy,
 } from "@cyryx-orbit/engine";
 import { type BetterAuthPlugin, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
@@ -138,10 +133,8 @@ export function createAuth(deps: {
   };
 
   const policy = signupPolicy(config);
-  // An invitation link never opens sign-up (ADR 0068): only an email invitation to that address, or an early-access
-  // link sent to it (ADR 0078), does.
-  const assertSignupAllowed = async (email: string, access: string | null) => {
-    const admission = await signupAdmission(db, email, policy, { access });
+  const assertSignupAllowed = async (email: string) => {
+    const admission = await signupAdmission(db, email, policy);
     if (admission) {
       // An address an account just left stays held for it, so "This wasn't me" can put it back (`email-change.ts`).
       if (await addressHeld(db, email)) {
@@ -155,17 +148,9 @@ export function createAuth(deps: {
         message: "This server waits for its owner: open its owner link.",
       });
     }
-    // Only whoever holds the link learns it is for another address, and never which one.
-    const link = await earlyAccessLink(db, access);
-    if (link && link.expiresAt > new Date() && link.email !== email.trim().toLowerCase()) {
-      throw new APIError("FORBIDDEN", {
-        code: EARLY_ACCESS_OTHER_EMAIL,
-        message: "This invitation is for another address. Sign up with the address it was sent to.",
-      });
-    }
     throw new APIError("FORBIDDEN", {
       code: SIGNUP_CLOSED,
-      message: "Sign-up is closed on this server. If you were invited, open the link in the invitation email.",
+      message: "Sign-up is closed on this server. Contact its administrator for access.",
     });
   };
 
@@ -530,7 +515,7 @@ export function createAuth(deps: {
           throw new APIError("BAD_REQUEST", { code: NAME_IS_PASSWORD, message: NAME_IS_PASSWORD_MESSAGE });
         }
         if (typeof email !== "string") return;
-        await assertSignupAllowed(email, await accessOf(ctx));
+        await assertSignupAllowed(email);
       }),
       // Runs only when the before hook let the sign-in through, so it took its tries.
       after: createAuthMiddleware(async (ctx) => {
@@ -548,21 +533,13 @@ export function createAuth(deps: {
         create: {
           // Social sign-up too (the phone's Apple sign-in from an invitation).
           before: async (user, context) => {
-            const admission = await assertSignupAllowed(user.email, await accessOf(context));
-            // An early-access link opens sign-up for one address: a provider must vouch for it.
-            if (admission === "early_access" && isSocial(context) && user.emailVerified !== true) {
-              throw new APIError("FORBIDDEN", {
-                code: EARLY_ACCESS_EMAIL_UNVERIFIED,
-                message:
-                  "Your sign-in provider hasn't confirmed this address. Confirm it there, or sign up with a password.",
-              });
-            }
+            await assertSignupAllowed(user.email);
             // The sign-up's own language from the start: the confirmation email goes out before any other choice.
             const locale = requestLocale(context?.headers?.get("accept-language"));
             return { data: { ...user, email: user.email.toLowerCase(), ...(locale ? { locale } : {}) } };
           },
           // After the account is committed: a failure is logged and never fails the sign-up.
-          after: async (user, context) => {
+          after: async (user) => {
             try {
               await onUserCreated(db, user.id);
             } catch (error) {
@@ -574,12 +551,6 @@ export function createAuth(deps: {
             await carryFounding(db, user.id, user.email).catch((error) =>
               log.error("founding mark not carried over", { userId: user.id, error }),
             );
-            const access = await accessOf(context);
-            if (access && (!isSocial(context) || user.emailVerified === true)) {
-              await useEarlyAccess(db, { access, email: user.email, userId: user.id }).catch((error) =>
-                log.error("early access not recorded", { userId: user.id, error }),
-              );
-            }
           },
         },
         update: {
@@ -1185,15 +1156,7 @@ export const NAME_IS_PASSWORD = "NAME_IS_PASSWORD";
 export const NAME_IS_PASSWORD_MESSAGE = "Is this your name? It's the same as the password you typed.";
 /** `APIError` code of a sign-up refused because the first account waits for its owner's link or key. */
 export const OWNER_CLAIM_REQUIRED = "OWNER_CLAIM_REQUIRED";
-/**
- * `APIError` code of a sign-up refused because sign-up is closed, the same for an address invited to early access
- * that came without its link. A provider's callback sends a refusal to `/login?error=` only when it has a code.
- */
 export const SIGNUP_CLOSED = "SIGNUP_CLOSED";
-/** An early-access link used to sign up another address than the one it was sent to (ADR 0078). */
-export const EARLY_ACCESS_OTHER_EMAIL = "EARLY_ACCESS_OTHER_EMAIL";
-/** An early-access sign-up through a provider that hasn't confirmed the address (ADR 0078). */
-export const EARLY_ACCESS_EMAIL_UNVERIFIED = "EARLY_ACCESS_EMAIL_UNVERIFIED";
 /**
  * Better Auth's refusal of a provider sign-in to an address whose password account isn't confirmed yet: it links
  * none, since whoever made that account may not own the address (mirrored in packages/client errors.ts).
@@ -1206,21 +1169,6 @@ export const ACCOUNT_NOT_LINKED = "account_not_linked";
 export const PROVIDER_EMAIL_UNVERIFIED = "provider_email_unverified";
 /** A sign-in "This wasn't me" overtook (`undoneMeanwhile`): what it made is gone, and a new one starts over. */
 const SIGN_IN_UNDONE = { code: "UNAUTHORIZED", message: "Sign in again." };
-
-/** Every sign-up but the password form's is through a provider (the redirect's callback, or the phone's id token). */
-const isSocial = (context: { path?: string } | null | undefined) => context?.path !== "/sign-up/email";
-
-/**
- * The early-access link's token on a sign-up (ADR 0078): the password form's header, else what the web put in a
- * provider sign-in's state. Untrusted either way, so only the token's shape is kept, and the rule checks the rest.
- */
-async function accessOf(context: { headers?: Headers | null } | null | undefined): Promise<string | null> {
-  const value =
-    context?.headers?.get(EARLY_ACCESS_HEADER) ??
-    // Outside a request (the adapter called directly) there is no state to read.
-    (await getOAuthState().catch(() => null))?.earlyAccess;
-  return typeof value === "string" && EARLY_ACCESS_TOKEN.test(value) ? value : null;
-}
 
 /** Where a confirmation link lands: the web app says how it went there (apps/web/src/lib/email-confirmation.ts). */
 const CONFIRMATION_LANDING = "/?email_confirmed=1";
@@ -1240,10 +1188,15 @@ function confirmationLanding(verifyUrl: string, base: string): string {
   return url.toString();
 }
 
+/** A private installation never inherits public signup from a custom host or a request header. */
+export function publicCloudSignup(config: Config) {
+  return (!config.HOST_COMPUTER_TOKEN || config.MACHINE_PROVISIONING === "external") && isOrbitCloud(config.PUBLIC_URL);
+}
+
 /** Who may sign up here (ADR 0006; the owner's link or key, ADR 0060 §6). */
 export function signupPolicy(config: Config): SignupPolicy {
   return {
-    allowSignup: config.ALLOW_SIGNUP,
+    allowSignup: config.ALLOW_SIGNUP || publicCloudSignup(config),
     ownerByLink: Boolean(config.OWNER_CLAIM_SHA256 || config.OWNER_KEY_SHA256),
     hostComputer: Boolean(config.HOST_COMPUTER_TOKEN),
   };
@@ -1251,18 +1204,12 @@ export function signupPolicy(config: Config): SignupPolicy {
 
 /**
  * Whether anyone may sign up now (`users`: how many accounts exist): the first account unless the owner's link or key
- * makes it, then `ALLOW_SIGNUP` or the operator's live mode (ADR 0078).
+ * makes it, then public Cloud signup, `ALLOW_SIGNUP` or the private operator mode (ADR 0335).
  */
 export async function signupOpen(db: Database, config: Config, users: number) {
   const policy = signupPolicy(config);
   return users === 0 ? !policy.ownerByLink : signupOpenToAll(db, policy);
 }
-
-/** Whether making a workspace needs an account early access allowed (ADR 0078 §4): only on Orbit Cloud. */
-export const workspacePolicy = (config: Config): WorkspacePolicy => ({
-  paidMachines: config.MACHINE_PROVISIONING === "external" && isOrbitCloud(config.PUBLIC_URL),
-  allowSignup: config.ALLOW_SIGNUP,
-});
 
 /**
  * Sign-in options the login and sign-up pages need to render. On a registered host (`onHost`, ADR 0194) sign-in is by

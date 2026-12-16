@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Orbit Charm 기기",
     "failed": "잘 안 됐어요. 다시 시도해 주세요.",
     "send": "보내기"
   },
@@ -912,7 +913,7 @@
       "desktop_handoff_other": "{{names}}이(가) 컴퓨터에서 나를 찾아요",
       "org_standing_other": "워크스페이스 상태가 바뀌었어요",
       "computer_ready_other": "워크스페이스 컴퓨터가 준비됐어요",
-      "invitation_accepted_other": "{{names}}이(가) 초대를 수락했어요",
+      "invitation_accepted_other": "새 팀원: {{names}}",
       "composio_limit_other": "이 워크스페이스는 이번 달 Composio 호출을 모두 썼어요",
       "change_request_other": "{{names}}이(가) 팀 변경을 요청해요",
       "usage_limit_warning": "이번 달 한도의 {{percent}}%를 사용했어요",
@@ -1018,7 +1019,7 @@
       "general": "이름, 로고, 시간대, 컨텍스트",
       "media": "GIF, 스티커",
       "members": "사람, 팀",
-      "invites": "초대, 초대장, 링크",
+      "invites": "추가, 링크",
       "roles": "권한, 역할",
       "usage": "비용, 지출, 요금제, 토큰, 예산",
       "connectors": "연동, MCP, 서비스",
@@ -2183,19 +2184,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}}님이 {{org}}에 초대했어요",
-    "invited": "{{org}}에 초대받았어요",
+    "invitedBy": "{{name}} 님의 링크로 {{org}} 참여",
+    "invited": "{{org}} 참여",
     "joinAs": "{{role}}(으)로 참여해요.",
     "apple": "Apple로 계속하기",
     "signIn": "로그인하고 수락하기",
     "accept": "{{org}} 참여하기",
-    "wrongAccount": "이 초대는 {{email}}에게 보낸 거예요.",
+    "wrongAccount": "{{email}} 계정으로 참여하세요.",
     "otherAccount": "다른 계정 사용",
-    "failed": "초대를 수락하지 못했어요. 다시 시도해 주세요.",
+    "failed": "참여할 수 없습니다. 다시 시도하세요.",
     "askNewOf": "{{name}}님에게 새 초대 요청",
     "ask": {
       "called": "{{name}}님이 {{org}}에 초대했어요.",
-      "calledNoName": "{{org}}의 초대예요.",
+      "calledNoName": "{{org}} 접근 권한",
       "approves": "{{org}}의 누군가가 참여를 승인해요.",
       "youTitle": "이제 함께하기만 하면 돼요.",
       "emailConfirmed": "이메일 확인됨",
@@ -2228,7 +2229,7 @@
     "ok": "확인",
     "noteHelp": "내 이름과 함께 이메일에 표시돼요. 최대 {{max}}자예요.",
     "sendAgain": "다시 보내기",
-    "cancelTitle": "{{email}}에게 보낸 초대를 취소할까요?",
+    "cancelTitle": "{{email}}의 접근 권한을 취소할까요?",
     "cancelText": "초대 링크가 더 이상 열리지 않아요.",
     "send": "보내기"
   },
@@ -2395,7 +2396,7 @@
       "plug": "플러그",
       "person": "사람"
     },
-    "inviteWith": "이 역할로 초대",
+    "inviteWith": "이 역할로 추가",
     "searchPermission": "권한 검색",
     "everyoneCan": "모든 사람이 할 수 있음",
     "only": "{{names}}만",
@@ -2868,11 +2869,11 @@
     },
     "people": {
       "title": "여기서 팀과 함께 일하세요",
-      "text": "사람을 초대해 그 사람들, 에이전트와 한곳에서 대화하세요.",
+      "text": "팀원을 추가해 팀원 및 에이전트와 대화하세요.",
       "viewerTitle": "팀이 여기에 나타나요",
-      "viewerText": "사람을 초대하는 사람이 나머지 팀원을 데려오면 여기에 나타나요.",
+      "viewerText": "여기에 팀원이 표시됩니다.",
       "titlePersonal": "가족이나 친구를 초대하세요",
-      "textPersonal": "누군가를 초대해 나, 에이전트와 한곳에서 대화하세요.",
+      "textPersonal": "나와 에이전트가 함께 대화할 사람을 추가하세요.",
       "viewerTitlePersonal": "가족과 친구가 여기에 나타나요",
       "viewerTextPersonal": "누군가 참여하면 여기에 나타나요."
     },

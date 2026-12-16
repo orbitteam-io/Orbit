@@ -304,8 +304,7 @@ export const desktopEn = {
       /** Over the setup's and the phone's titles. */
       flow: "Run on this {{device}}",
       ownerTitle: "Who will be the owner?",
-      ownerLead:
-        "You sign in with this email and invite whoever you want later. Everything is kept on this {{device}}.",
+      ownerLead: "You sign in with this email and add whoever you want later. Everything is kept on this {{device}}.",
       usage: "Send anonymous usage statistics",
       usageText: "Counts, never messages, files or names.",
       whereTitle: "Where will you use it?",
@@ -465,7 +464,7 @@ export const desktopEn = {
     emailNeeded: "Write your email, like ana@example.com.",
     reach: "Reach it from your phone and teammates",
     reachText:
-      "Through Tailscale, a free private network for your devices, or through an address of your own: your phone and the people you invite open Orbit from anywhere.",
+      "Through Tailscale, a free private network for your devices, or through an address of your own: your phone and the people you add open Orbit from anywhere.",
     /** What turning access on or off is doing while it takes. */
     reachStage: {
       sharing: "Asking Tailscale to share it…",
@@ -1281,10 +1280,10 @@ export const desktopEn = {
       phoneDescAddress: "Install the Orbit app and point the camera. It signs in by itself.",
       phoneSignedOut: "Sign in to Orbit on this {{device}} in the app to show the code.",
       qrLabel: "QR code to sign in on the phone",
-      invite: "Invite someone from the team",
-      inviteDesc: "Invite them to the workspace, then share this {{device}} with them in Tailscale.",
-      inviteDescAddress: "Invite them to the workspace. They open it at your address.",
-      inviteButton: "Invite",
+      invite: "Add someone from the team",
+      inviteDesc: "Add them to the workspace, then share this {{device}} with them in Tailscale.",
+      inviteDescAddress: "Add them to the workspace. They open it at your address.",
+      inviteButton: "Add",
       share: "Share in Tailscale",
       everyNight: "Every night, at {{at}}",
       copyAlso: "A copy also in",

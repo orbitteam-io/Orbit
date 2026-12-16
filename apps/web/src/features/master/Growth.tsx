@@ -71,22 +71,20 @@ function Catalog({ orgId, locale }: Props) {
             <aside>
               <strong>{pt ? "Acesso de clientes" : "Customer access"}</strong>
               <p>
-                {config?.signupOpen
-                  ? pt
-                    ? "O cadastro está aberto."
-                    : "Sign-up is open."
-                  : (config?.memberInvites ?? 0) > 0
+                {!config
+                  ? null
+                  : config.signupOpen
                     ? pt
-                      ? "Confira a cota disponível em Convites."
-                      : "Check your remaining quota in Invitations."
+                      ? "O cadastro está aberto."
+                      : "Sign-up is open."
                     : pt
-                      ? "O acesso de novos clientes depende de aprovação."
-                      : "New customers need approval."}
+                      ? "O cadastro está fechado neste servidor."
+                      : "Sign-up is closed on this server."}
               </p>
               <p>
                 {pt
-                  ? "Um convite de equipe adiciona um colega a este workspace. Para outro cliente, use um workspace separado."
-                  : "A team invitation adds a colleague to this workspace. For a separate customer, use their own workspace."}
+                  ? "Adicione um colega a este workspace. Para outro cliente, use um workspace separado."
+                  : "Add a colleague to this workspace. For a separate customer, use their own workspace."}
               </p>
             </aside>
           </div>

@@ -280,7 +280,7 @@ describe("what stays out of reach on a hold", () => {
 
   test("Membros offers no invitation link that would open on a refusal", async () => {
     await open(held(seedState()), "members");
-    expect(screen().queryByRole("button", { name: "Copiar link de convite" })).toBeNull();
+    expect(screen().queryByRole("button", { name: "Copiar link de acesso" })).toBeNull();
   });
 
   test("an agent's page says neither Sem IA nor Conectar", async () => {
@@ -332,7 +332,7 @@ describe("Kepler's DM on a hold", () => {
     await open(withRightHand(held(seedState()), { setup: { role: null, done: [] } }), dm);
     const text = document.body.textContent ?? "";
     expect(text).not.toContain("Escolha o que a sua empresa faz");
-    expect(text).toContain("Crio os agentes, conecto os apps e convido as pessoas.");
+    expect(text).toContain("Crio os agentes, conecto os apps e adiciono as pessoas.");
   });
 
   test("the plan leads with the card's one button, the AI row is next, the rest wait; no asks (ADR 0162)", async () => {

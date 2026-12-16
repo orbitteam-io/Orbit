@@ -66,7 +66,7 @@ export const helpFr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Depuis votre téléphone et votre équipe",
         blocks: [
-          "**Y accéder depuis votre téléphone et vos collègues** place Orbit sur Tailscale, un réseau privé pour vos appareils : votre téléphone et les personnes que vous invitez le rejoignent, et personne d’autre ne peut atteindre Orbit. Tailscale est gratuit : https://tailscale.com/download. Quand cette option est désactivée, Orbit ne fonctionne que sur cet ordinateur.",
+          "**Y accéder depuis votre téléphone et vos collègues** place Orbit sur Tailscale, un réseau privé pour vos appareils : votre téléphone et les personnes que vous autorisez le rejoignent, et personne d’autre ne peut atteindre Orbit. Tailscale est gratuit : https://tailscale.com/download. Quand cette option est désactivée, Orbit ne fonctionne que sur cet ordinateur.",
           "Si cet ordinateur partage déjà autre chose sur le port 443 de Tailscale, Orbit prend le 8443, et son adresse se termine par `:8443`.",
         ],
       },
@@ -826,15 +826,15 @@ export const helpFr: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Votre compte",
         blocks: [
-          "Ouvrez l'adresse de votre serveur et inscrivez-vous\u00a0: le premier compte devient le propriétaire. Les inscriptions se ferment ensuite, et les gens entrent sur invitation, depuis **Paramètres\u00a0›\u00a0Membres et invitations**.",
-          "Sur Tailscale, les personnes que vous invitez doivent aussi être dans votre tailnet. Invitez-les d'abord sur https://console.tailscale.com/admin/users puis dans Orbit.",
+          "Ouvrez l'adresse de votre serveur et inscrivez-vous\u00a0: le premier compte devient le propriétaire. Les inscriptions publiques sont ensuite fermées. Accordez l’accès à votre équipe dans **Paramètres\u00a0›\u00a0Membres**.",
+          "Sur Tailscale, les personnes que vous autorisez doivent aussi être dans votre tailnet. Ajoutez-les d'abord sur https://console.tailscale.com/admin/users puis dans Orbit.",
         ],
       },
       {
         id: "email",
         heading: "E-mail",
         blocks: [
-          "Sans e-mail, Orbit écrit chaque e-mail dans son journal au lieu de l'envoyer, vous pouvez donc y copier un lien d'invitation. La réinitialisation du mot de passe reste désactivée, et un nouvel e-mail pour un compte change aussitôt, sans code ni lien.",
+          "Sans e-mail, Orbit écrit chaque e-mail dans son journal au lieu de l'envoyer, vous pouvez donc y copier un lien d’accès. La réinitialisation du mot de passe reste désactivée, et un nouvel e-mail pour un compte change aussitôt, sans code ni lien.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

@@ -4,7 +4,7 @@ import type { Context } from "hono";
 
 /**
  * Links to the website that open the phone app when it is installed (iOS universal links, Android App Links): an
- * invitation, "Esqueci a senha", an early-access sign-up, and a workspace's pages the app has a screen for (a
+ * invitation, "Esqueci a senha", a sign-up, and a workspace's pages the app has a screen for (a
  * conversation and its message `?m=`, a DM, a thread, an agent, tasks, routines, approvals, the inbox, search, Drive,
  * the wiki, people, the task manager, the settings sections the app has). Without the app they stay links to the
  * website. The files
@@ -83,7 +83,7 @@ export const listOf = (value: string | undefined) =>
     .filter(Boolean);
 
 /** `apple-app-site-association`: the iOS apps (team + bundle ids) handle these paths. Null when not configured. */
-export function appleAppSiteAssociation(config: Pick<Config, "APPLE_TEAM_ID" | "APPLE_APP_BUNDLE_ID">) {
+export function appleAppSiteAssociation(config: Pick<Config, "APPLE_TEAM_ID" | "APPLE_APP_BUNDLE_ID">, cloud = false) {
   const bundles = listOf(config.APPLE_APP_BUNDLE_ID);
   if (!config.APPLE_TEAM_ID || bundles.length === 0) return null;
   return {
@@ -94,7 +94,8 @@ export function appleAppSiteAssociation(config: Pick<Config, "APPLE_TEAM_ID" | "
           // Apple takes the first component that matches: the exclusions go first.
           components: [
             ...APP_LINK_WEB_QUERIES.map((key) => ({ "/": "/org/*/settings/*", "?": { [key]: "*" }, exclude: true })),
-            ...APP_LINK_PATHS.map((path) => ({ "/": path })),
+            // On iOS, Cloud account creation belongs in the browser (mobile store-rules.ts).
+            ...APP_LINK_PATHS.filter((path) => !cloud || path !== "/signup").map((path) => ({ "/": path })),
           ],
         },
       ],
@@ -117,9 +118,9 @@ export function androidAssetLinks(config: Pick<Config, "ANDROID_APP_PACKAGE" | "
  * Serves both files as JSON with no redirect, as both platforms require: Apple's at `/.well-known/` and at the root
  * (where older iOS versions look).
  */
-export function registerAppLinks(app: OpenAPIHono, config: Config) {
+export function registerAppLinks(app: OpenAPIHono, config: Config, cloud = false) {
   const apple = (c: Context) => {
-    const body = appleAppSiteAssociation(config);
+    const body = appleAppSiteAssociation(config, cloud);
     return body ? c.json(body) : c.text("Not found", 404);
   };
   app.get("/.well-known/apple-app-site-association", apple);

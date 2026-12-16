@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { featureKeysEn } from "../../src/features/i18n/keys.en";
 import { featureKeysPtBR } from "../../src/features/i18n/keys.pt-BR";
 import { TAB_ROOTS } from "../../src/features/links/landing";
@@ -13,11 +13,11 @@ const APP = join(import.meta.dir, "../../app");
 function routePaths(): Map<string, string[]> {
   const paths = new Map<string, string[]>();
   for (const file of readdirSync(APP, { recursive: true, encoding: "utf8" })) {
-    const name = file.split("/").at(-1) ?? "";
+    const name = file.split(sep).at(-1) ?? "";
     if (!/\.tsx?$/.test(name) || name.startsWith("_layout") || name.startsWith("+")) continue;
     const segments = file
       .replace(/\.tsx?$/, "")
-      .split("/")
+      .split(sep)
       .filter((s) => !/^\(.*\)$/.test(s));
     if (segments.at(-1) === "index") segments.pop();
     const path = `/${segments.join("/")}`.replace(/\[[^\]]+\]/g, "[x]");

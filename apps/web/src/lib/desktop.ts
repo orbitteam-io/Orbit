@@ -207,14 +207,13 @@ export function desktopLinkIn(hash: string): string | null {
 }
 
 /**
- * `access`: an early-access link's token, for the sign-up the browser makes (DesktopSignInPage). `back`: the app takes
+ * `back`: the app takes
  * `APP_FRONT_LINK`, so the browser's page hands the person back to it once done.
  */
-export const browserSignInUrl = (provider: SignInProvider, requestId: string, access?: string) =>
+export const browserSignInUrl = (provider: SignInProvider, requestId: string) =>
   `${BROWSER_SIGN_IN_PATH}?${new URLSearchParams({
     provider,
     request: requestId,
-    ...(access ? { access } : {}),
     ...(takesSignedInLink() ? { back: "1" } : {}),
   })}`;
 

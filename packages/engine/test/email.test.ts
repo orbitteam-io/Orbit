@@ -184,14 +184,18 @@ describe("the look", () => {
     expect(html).toContain("@media (prefers-color-scheme:dark){.bg{background-color:#0b0c11!important}");
     expect(html).toContain("[data-ogsb] .ink{color:#f2f2ef!important}");
     expect(html).toContain(".pad{background-color:#17181d!important}");
-    // The official picture whole as the card's hero, on its own night with the pictures off, linking home.
+    // A live wordmark remains when images are blocked. The horizon fits the card even on a phone.
+    expect(html).toContain('<td class="padh" align="center" style="background-color:#03050c;');
+    expect(html).toContain('href="https://x.test" target="_blank" style="display:inline-block;text-decoration:none;');
+    expect(html).toContain(">Orbit</span></a>");
     expect(html).toContain(
-      '<td style="background:#02040b;border-radius:14px"><a href="https://x.test" target="_blank" style="display:block;text-decoration:none"><img class="mast" src="https://x.test/email/hero-v1.jpg" width="526" height="286" alt="Orbit"',
+      'src="https://x.test/email/horizon-v1.jpg" width="550" height="50" alt="" style="display:block;width:100%;',
     );
+    expect(html).not.toContain("hero-v1.jpg");
     // The page's stars, in both themes, only where the pictures are linked.
     expect(html).toContain("background-image:url('https://x.test/email/stars-light-v1.png')");
     expect(html).toContain("background-image:url('https://x.test/email/stars-dark-v1.png')");
-    // The official icon signs the footer.
+    // The official icon sits alongside the wordmark.
     expect(html).toContain('<img src="https://x.test/email/icon-v3.png" width="32" height="32" alt=""');
     // No crown, logo row or space band of the earlier looks.
     for (const old of ["crown-v", "logo-ink", "logo-bone", "space-band", "masthead"]) expect(html).not.toContain(old);
@@ -519,7 +523,7 @@ describe("the picture over the headline", () => {
 
 describe("where the pictures come from", () => {
   test("every picture an email names is listed, and the web app has each one", () => {
-    expect(EMAIL_PICTURES).toContain("hero-v1.jpg");
+    expect(EMAIL_PICTURES).toContain("icon-v3.png");
     // The drawn faces, computer and phones of the earlier looks stay served for the emails already sent, unnamed.
     expect(EMAIL_PICTURES).not.toContain("server.png");
     for (const file of EMAIL_PICTURES)
@@ -540,9 +544,8 @@ describe("where the pictures come from", () => {
     // A background can't be attached: the night keeps its colour alone.
     expect(html).not.toContain("stars-");
     expect(inline.map((p) => p.filename)).toEqual([
-      "hero-v1.jpg",
-      "horizon-v1.jpg",
       "icon-v3.png",
+      "horizon-v1.jpg",
       "orbi-kepler-v1.png",
       "orbi-nova-v1.png",
     ]);
@@ -550,7 +553,7 @@ describe("where the pictures come from", () => {
 
   test("linked from this server's /email/, with the web font", () => {
     const { html, inline } = renderEmail(EMAIL_SAMPLES["verify_email.en"] as EmailTemplate, art);
-    expect(html).toContain('src="https://x.test/email/hero-v1.jpg"');
+    expect(html).toContain('src="https://x.test/email/icon-v3.png"');
     expect(html).toContain("src:url('https://x.test/email/geist-latin.woff2')");
     expect(html).toContain('<a href="https://x.test" target="_blank"');
     expect(inline).toEqual([]);
@@ -615,12 +618,12 @@ describe("where the pictures come from", () => {
       },
       attached,
     );
-    expect(html).toContain('src="cid:hero-v1@orbitteam.io"');
-    expect(inline.map((p) => p.filename)).toEqual(["hero-v1.jpg", "icon-v3.png", "orbi-nova-v1.png"]);
-    expect(inline[0]).toMatchObject({ cid: "hero-v1@orbitteam.io", contentType: "image/jpeg" });
-    expect([...(inline[0]?.content ?? []).slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
-    expect(inline[1]).toMatchObject({ cid: "icon-v3@orbitteam.io", contentType: "image/png" });
-    expect([...(inline[1]?.content ?? []).slice(1, 4)].map((c) => String.fromCharCode(c)).join("")).toBe("PNG");
+    expect(html).toContain('src="cid:icon-v3@orbitteam.io"');
+    expect(inline.map((p) => p.filename)).toEqual(["icon-v3.png", "horizon-v1.jpg", "orbi-nova-v1.png"]);
+    expect(inline[0]).toMatchObject({ cid: "icon-v3@orbitteam.io", contentType: "image/png" });
+    expect([...(inline[1]?.content ?? []).slice(0, 3)]).toEqual([0xff, 0xd8, 0xff]);
+    expect(inline[1]).toMatchObject({ cid: "horizon-v1@orbitteam.io", contentType: "image/jpeg" });
+    expect([...(inline[0]?.content ?? []).slice(1, 4)].map((c) => String.fromCharCode(c)).join("")).toBe("PNG");
   });
 
   test("EMAIL_ART=attach on a public host; auto attaches for a private, CGNAT or privately resolving one", async () => {
@@ -677,7 +680,7 @@ describe("jobs queued before this look", () => {
       expect(`${r.subject}${r.html}${r.text}`).not.toMatch(/undefined|null|\{\w+\}/);
     }
     const [invitation, budget, digest] = old.map((t) => renderEmail(t, art).text);
-    expect(invitation).toContain("You're invited to join Acme as a member.");
+    expect(invitation).toContain("You can join Acme as a member.");
     // A percentage only: owners who aren't admins never see money.
     expect(budget).toContain("Used 80% of this month's budget · Acme");
     expect(budget).not.toContain("$");
@@ -760,7 +763,7 @@ describe("outbox delivery", () => {
     const sender = createFakeEmailSender();
     const attached: EmailArt = await emailArtFor("http://localhost:3000", WEB_DIR, "attach");
     await sendQueuedEmail(sender, { key: "k", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, attached);
-    expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual(["hero-v1@orbitteam.io", "icon-v3@orbitteam.io"]);
+    expect(sender.sent[0]?.inline?.map((p) => p.cid)).toEqual(["icon-v3@orbitteam.io", "horizon-v1@orbitteam.io"]);
     await sendQueuedEmail(sender, { key: "k2", to: ["a@b.c"], template: EMAIL_SAMPLES["verify_email.en"] }, art);
     expect(sender.sent[1]).not.toHaveProperty("inline");
   });
@@ -861,7 +864,7 @@ describe("outbox delivery", () => {
     expect(job?.payload).toMatchObject({ template: { kind: "invitation", inviterEmail, crew: [{}] } });
     const payload = job?.payload as { template: EmailTemplate } | undefined;
     const text = payload ? renderEmail(payload.template, art).text : "";
-    expect(text).toContain(`(${inviterEmail.replace(/([.@])/g, `$1${BREAK}`)}) convidou você para entrar na`);
+    expect(text).toContain(`(${inviterEmail.replace(/([.@])/g, `$1${BREAK}`)}) compartilhou o acesso à equipe`);
   });
 });
 

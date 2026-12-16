@@ -1,4 +1,7 @@
 {
+  "app.charm": {
+    "value": "Orbit Charm"
+  },
   "app.failed": {
     "value": "That didn't work. Try again."
   },
@@ -2354,8 +2357,8 @@
   },
   "activity.kind.invitation_accepted": {
     "value": {
-      "one": "{{names}} accepted your invitation",
-      "other": "{{names}} accepted your invitation"
+      "one": "{{names}} joined the team",
+      "other": "{{names}} joined the team"
     }
   },
   "activity.kind.composio_limit": {
@@ -2679,7 +2682,7 @@
     "value": "people, team"
   },
   "settingsSearch.words.invites": {
-    "value": "invite, link"
+    "value": "add, link"
   },
   "settingsSearch.words.roles": {
     "value": "permissions"
@@ -5685,10 +5688,10 @@
     "value": "An admin needs to review this server's tools before agents use them."
   },
   "invite.invitedBy": {
-    "value": "{{name}} invited you to {{org}}"
+    "value": "Join {{org}} with a link from {{name}}"
   },
   "invite.invited": {
-    "value": "You were invited to {{org}}"
+    "value": "Join {{org}}"
   },
   "invite.joinAs": {
     "value": "You join as {{role}}."
@@ -5703,13 +5706,13 @@
     "value": "Join {{org}}"
   },
   "invite.wrongAccount": {
-    "value": "This invitation is for {{email}}."
+    "value": "Use {{email}} to join."
   },
   "invite.otherAccount": {
     "value": "Use another account"
   },
   "invite.failed": {
-    "value": "Couldn't accept the invitation. Try again."
+    "value": "Couldn't join. Try again."
   },
   "invite.askNewOf": {
     "value": "Ask {{name}} for another"
@@ -5718,7 +5721,7 @@
     "value": "{{name}} called you to {{org}}."
   },
   "invite.ask.calledNoName": {
-    "value": "This is {{org}}'s invitation."
+    "value": "Workspace access · {{org}}"
   },
   "invite.ask.approves": {
     "value": "Someone at {{org}} approves your joining."
@@ -5784,7 +5787,7 @@
     "value": "Send again"
   },
   "invitePeople.cancelTitle": {
-    "value": "Cancel the invitation to {{email}}?"
+    "value": "Cancel access for {{email}}?"
   },
   "invitePeople.cancelText": {
     "value": "Its link stops opening."
@@ -6194,7 +6197,7 @@
     "value": "Person"
   },
   "roles.inviteWith": {
-    "value": "Invite with this role"
+    "value": "Add with this role"
   },
   "roles.searchPermission": {
     "value": "Search permissions"
@@ -7332,19 +7335,19 @@
     "value": "Work with your team here"
   },
   "empty.people.text": {
-    "value": "Invite people to talk to them and to your agents in one place."
+    "value": "Add teammates to chat with them and your agents."
   },
   "empty.people.viewerTitle": {
     "value": "Your team shows up here"
   },
   "empty.people.viewerText": {
-    "value": "Whoever invites people brings the rest of the team, and they show up here."
+    "value": "Your teammates will appear here."
   },
   "empty.people.titlePersonal": {
     "value": "Bring your family or friends in"
   },
   "empty.people.textPersonal": {
-    "value": "Invite someone to talk to you and to your agents in one place."
+    "value": "Add someone to chat with you and your agents."
   },
   "empty.people.viewerTitlePersonal": {
     "value": "Family and friends show up here"

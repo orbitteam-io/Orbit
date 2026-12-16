@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Orbit Charm-apparaten",
     "failed": "Dat lukte niet. Probeer het opnieuw.",
     "send": "Versturen"
   },
@@ -971,8 +972,8 @@
       "org_standing_other": "De status van de werkruimte is veranderd",
       "computer_ready_one": "De computer van je werkruimte is klaar",
       "computer_ready_other": "De computer van je werkruimte is klaar",
-      "invitation_accepted_one": "{{names}} heeft je uitnodiging aangenomen",
-      "invitation_accepted_other": "{{names}} hebben je uitnodiging aangenomen",
+      "invitation_accepted_one": "Nieuw in het team: {{names}}",
+      "invitation_accepted_other": "Nieuw in het team: {{names}}",
       "composio_limit_one": "Deze werkruimte heeft haar Composio-aanroepen voor de maand opgebruikt",
       "composio_limit_other": "Deze werkruimte heeft haar Composio-aanroepen voor de maand opgebruikt",
       "change_request_one": "{{names}} vraagt om een wijziging in het team",
@@ -1097,7 +1098,7 @@
       "general": "naam, logo, tijdzone, context",
       "media": "GIF's, stickers",
       "members": "mensen, team",
-      "invites": "uitnodigen, uitnodiging, link",
+      "invites": "toevoegen, link",
       "roles": "rechten, rollen",
       "usage": "kosten, uitgaven, abonnement, tokens, budget",
       "connectors": "integraties, MCP, diensten",
@@ -2293,19 +2294,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}} heeft je uitgenodigd voor {{org}}",
-    "invited": "Je bent uitgenodigd voor {{org}}",
+    "invitedBy": "Word lid van {{org}} via de link van {{name}}",
+    "invited": "Lid worden van {{org}}",
     "joinAs": "Je komt erbij als {{role}}.",
     "apple": "Doorgaan met Apple",
     "signIn": "Log in om te accepteren",
     "accept": "Lid worden van {{org}}",
-    "wrongAccount": "Deze uitnodiging is voor {{email}}.",
+    "wrongAccount": "Gebruik {{email}} om lid te worden.",
     "otherAccount": "Een ander account gebruiken",
-    "failed": "De uitnodiging kon niet worden geaccepteerd. Probeer het opnieuw.",
+    "failed": "Deelnemen is mislukt. Probeer het opnieuw.",
     "askNewOf": "Vraag {{name}} om een nieuwe",
     "ask": {
       "called": "{{name}} nodigt je uit voor {{org}}.",
-      "calledNoName": "Dit is de uitnodiging van {{org}}.",
+      "calledNoName": "Toegang tot {{org}}",
       "approves": "Iemand van {{org}} keurt je aanvraag goed.",
       "youTitle": "Alleen jij ontbreekt nog.",
       "emailConfirmed": "E-mail bevestigd",
@@ -2338,7 +2339,7 @@
     "ok": "OK",
     "noteHelp": "Staat in de e-mail met je naam. Maximaal {{max}} tekens.",
     "sendAgain": "Opnieuw versturen",
-    "cancelTitle": "De uitnodiging aan {{email}} intrekken?",
+    "cancelTitle": "Toegang voor {{email}} annuleren?",
     "cancelText": "De link ervan werkt dan niet meer.",
     "send": "Versturen"
   },
@@ -2511,7 +2512,7 @@
       "plug": "Stekker",
       "person": "Persoon"
     },
-    "inviteWith": "Uitnodigen met deze rol",
+    "inviteWith": "Toevoegen met deze rol",
     "searchPermission": "Recht zoeken",
     "everyoneCan": "Iedereen mag het",
     "only": "Alleen {{names}}",
@@ -2996,11 +2997,11 @@
     },
     "people": {
       "title": "Werk hier samen met je team",
-      "text": "Nodig mensen uit om met hen en je agents op één plek te praten.",
+      "text": "Voeg mensen toe om met hen en je agents te chatten.",
       "viewerTitle": "Je team verschijnt hier",
-      "viewerText": "Wie mensen uitnodigt, haalt de rest van het team erbij, en die verschijnen hier.",
+      "viewerText": "Je team verschijnt hier.",
       "titlePersonal": "Haal je familie of vrienden erbij",
-      "textPersonal": "Nodig iemand uit om met jou en je agents op één plek te praten.",
+      "textPersonal": "Voeg iemand toe om met jou en je agents te chatten.",
       "viewerTitlePersonal": "Familie en vrienden verschijnen hier",
       "viewerTextPersonal": "Als iemand meedoet, verschijnt die hier."
     },

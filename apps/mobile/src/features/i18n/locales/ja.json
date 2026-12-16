@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Orbit Charm デバイス",
     "failed": "うまくいきませんでした。もう一度お試しください。",
     "send": "送信"
   },
@@ -912,7 +913,7 @@
       "desktop_handoff_other": "{{names}}がコンピューターであなたを必要としています",
       "org_standing_other": "ワークスペースのステータスが変わりました",
       "computer_ready_other": "ワークスペースのコンピューターの準備ができました",
-      "invitation_accepted_other": "{{names}}が招待を承諾しました",
+      "invitation_accepted_other": "チームに参加しました：{{names}}",
       "composio_limit_other": "このワークスペースは今月のComposio呼び出し回数を使い切りました",
       "change_request_other": "{{names}}がチームの変更を求めています",
       "usage_limit_warning": "今月の上限の{{percent}}%を使いました",
@@ -1018,7 +1019,7 @@
       "general": "名前, ロゴ, タイムゾーン, コンテキスト",
       "media": "GIF, ステッカー",
       "members": "メンバー, チーム",
-      "invites": "招待, 招待状, リンク",
+      "invites": "追加、リンク",
       "roles": "権限, ロール",
       "usage": "費用, 支出, プラン, トークン, 予算",
       "connectors": "連携, MCP, サービス",
@@ -2183,19 +2184,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}}さんから{{org}}に招待されました",
-    "invited": "{{org}}に招待されました",
+    "invitedBy": "{{name}} さんのリンクから {{org}} に参加",
+    "invited": "{{org}} に参加",
     "joinAs": "{{role}}として参加します。",
     "apple": "Appleで続ける",
     "signIn": "ログインして承諾",
     "accept": "{{org}}に参加",
-    "wrongAccount": "この招待は{{email}}宛てです。",
+    "wrongAccount": "{{email}} で参加してください。",
     "otherAccount": "別のアカウントを使う",
-    "failed": "招待を承諾できませんでした。もう一度お試しください。",
+    "failed": "参加できませんでした。もう一度お試しください。",
     "askNewOf": "{{name}}さんに新しい招待を頼む",
     "ask": {
       "called": "{{name}}さんから{{org}}に誘われました。",
-      "calledNoName": "{{org}}からの招待です。",
+      "calledNoName": "{{org}} へのアクセス",
       "approves": "{{org}}の誰かがあなたの参加を承認します。",
       "youTitle": "あとはあなただけです。",
       "emailConfirmed": "メールアドレスを確認しました",
@@ -2228,7 +2229,7 @@
     "ok": "OK",
     "noteHelp": "あなたの名前と一緒にメールに表示されます。最大{{max}}文字。",
     "sendAgain": "再送信",
-    "cancelTitle": "{{email}}への招待を取り消しますか？",
+    "cancelTitle": "{{email}} のアクセスを取り消しますか？",
     "cancelText": "招待リンクが開けなくなります。",
     "send": "送信"
   },
@@ -2395,7 +2396,7 @@
       "plug": "プラグ",
       "person": "人"
     },
-    "inviteWith": "このロールで招待",
+    "inviteWith": "この役割で追加",
     "searchPermission": "権限を検索",
     "everyoneCan": "全員ができます",
     "only": "{{names}}のみ",
@@ -2868,11 +2869,11 @@
     },
     "people": {
       "title": "ここでチームと働きましょう",
-      "text": "人を招待すると、その人やエージェントと一か所で話せます。",
+      "text": "メンバーを追加して、チームやエージェントと話しましょう。",
       "viewerTitle": "チームはここに表示されます",
-      "viewerText": "人を招待できる人がチームのメンバーを呼ぶと、ここに表示されます。",
+      "viewerText": "ここにチームのメンバーが表示されます。",
       "titlePersonal": "家族や友だちを招待しましょう",
-      "textPersonal": "誰かを招待すると、あなたやエージェントと一か所で話せます。",
+      "textPersonal": "一緒にエージェントと話す人を追加しましょう。",
       "viewerTitlePersonal": "家族や友だちはここに表示されます",
       "viewerTextPersonal": "誰かが参加すると、ここに表示されます。"
     },

@@ -1,5 +1,7 @@
 import { describe, expect, test } from "bun:test";
+import type { Me } from "@cyryx-orbit/client";
 import { ApiError } from "@cyryx-orbit/client";
+import { joinInstead } from "@cyryx-orbit/client/lib/guards";
 import { readDeleteResponse } from "../src/features/account/result";
 import { preflightMissing } from "../src/features/me/logic";
 import {
@@ -267,7 +269,18 @@ test("the first run: kept, hidden, under an invitation's screen once mounted; ne
   expect(firstRunMounted(false, false, true)).toBe(false);
 });
 
-test("a waiting invitation opens before the first run; going back from it opens the first run", () => {
+test("public signup reaches onboarding even when a private team link is waiting", () => {
+  const pending = (canCreateWorkspace: boolean) =>
+    joinInstead({
+      user: { canCreateWorkspace },
+      organizations: [],
+      invitations: [{ token: "inv-a" }],
+    } as unknown as Me);
+  expect(joinFirstOf(true, pending(true), null)).toBeNull();
+  expect(joinFirstOf(true, pending(false), null)).toBe("inv-a");
+});
+
+test("restricted servers can show a pending team link before the first run", () => {
   expect(joinFirstOf(true, "inv-a", null)).toBe("inv-a");
   // Back from it: nothing set up is under it, so the first run, not an empty screen.
   expect(joinFirstOf(true, "inv-a", "inv-a")).toBeNull();

@@ -76,7 +76,7 @@ describe("settings found by name (Você's magnifier, the Buscar tab)", () => {
     expect(where("deleteAccount")).toBe("Você › Conta");
     expect(where("vault")).toBe("Configurações › Conectores");
     expect(where("roles")).toBe("Configurações › Pessoas");
-    expect(where("aiAccounts")).toBe("Configurações › IA e uso");
+    expect(where("aiAccounts")).toBe("Configurações › Provedores de IA");
     // A personal workspace (ADR 0159 §3): its short list under Configurações, the rest under Avançado.
     const personal = settingsIndex({ org: org([...ALL, "manage_roles"], { mode: "personal" }), others: 0 });
     expect(personal.find((e) => e.id === "usage")?.path.map(t)).toEqual(["Configurações"]);

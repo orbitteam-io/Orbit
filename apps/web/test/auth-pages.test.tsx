@@ -288,7 +288,9 @@ describe("Entrar (e-mail primeiro)", () => {
       expect(sheet.textContent).toContain("Os agentes param quando ele desliga");
       expect(sheet.textContent).toContain("Com licença");
       // "Ainda não tem um?": a server for a team, or the app on one's own computer.
-      await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Veja como ter o seu" })));
+      await act(async () =>
+        fireEvent.click(within(sheet).getByRole("button", { name: "Veja como ter o seu, grátis" })),
+      );
       await settle(2);
       const get = screen().getByRole("dialog", { name: "Ter o seu próprio servidor" });
       expect(within(get).getByRole("link", { name: "Baixar o app" }).getAttribute("href")).toBe(
@@ -602,17 +604,17 @@ describe("Criar conta (e-mail novo)", () => {
   });
 });
 
-describe("Acesso antecipado (o link do convite)", () => {
+describe("Legacy sign-up links", () => {
   const ACCESS = "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v";
   const lookups = (state: ReturnType<typeof seedState>) =>
     state.calls.filter((c) => c.method === "account.signInOptions").map((c) => c.args[0]);
 
-  test("the address filled in and looked up with the link's token; the sign-up and a provider carry it", async () => {
+  test("only the address is carried into lookup and password sign-up", async () => {
     const { api, state } = authApi(NEW);
     const { auth, calls } = createFakeAuth();
     await renderApp(`/signup?email=ana%40acme.com&access=${ACCESS}`, { api, auth });
     await settle(6);
-    expect(lookups(state)).toEqual([{ email: "ana@acme.com", access: ACCESS }]);
+    expect(lookups(state)).toEqual([{ email: "ana@acme.com" }]);
     expect(heading()).toBe("Prazer. Esse e-mail é novo por aqui.");
     await type("Seu nome", "Ana Lima");
     await press(/^Continuar(?! com)/, 2);
@@ -622,18 +624,17 @@ describe("Acesso antecipado (o link do convite)", () => {
       name: "Ana Lima",
       email: "ana@acme.com",
       password: "senha-longa",
-      access: ACCESS,
     });
   });
 
-  test("a provider's sign-up from the link carries its token too", async () => {
+  test("a provider never receives the legacy token", async () => {
     const { api } = authApi(NEW);
     const { auth, calls } = createFakeAuth();
     await renderApp(`/signup?email=ana%40acme.com&access=${ACCESS}`, { api, auth });
     await settle(6);
     await press("Trocar", 2);
     await press(/Continuar com GitHub/);
-    expect(calls.at(-1)).toEqual({ method: "signInSocial", args: ["github", "/", ACCESS] });
+    expect(calls.at(-1)).toEqual({ method: "signInSocial", args: ["github", "/"] });
   });
 
   test("a token in any other shape is dropped", async () => {
@@ -647,57 +648,11 @@ describe("Acesso antecipado (o link do convite)", () => {
     expect(calls.at(-1)).toEqual({ method: "signInSocial", args: ["github", "/"] });
   });
 
-  test("a link for another address says so in place, never as a closed sign-up", async () => {
-    const { api } = authApi(NEW);
-    const { auth } = createFakeAuth({
-      signUp: {
-        ok: false,
-        status: 403,
-        code: "EARLY_ACCESS_OTHER_EMAIL",
-        message: "This invitation is for another address. Sign up with the address it was sent to.",
-      },
-    });
-    await renderApp(`/signup?email=bianca%40acme.com&access=${ACCESS}`, { api, auth });
-    await settle(6);
-    await type("Seu nome", "Bianca");
-    await press(/^Continuar(?! com)/, 2);
-    await type("Crie uma senha", "senha-longa");
-    await press(/Criar conta/);
-    expect(heading()).toBe("Boa, Bianca. Agora uma senha.");
-    expect(screen().getByRole("alert").textContent).toBe(
-      "Este convite é para outro endereço. Cadastre-se com o endereço que recebeu o convite.",
-    );
-  });
-
-  test("an expired link: says so, and where to ask for a new one", async () => {
-    for (const [supportEmail, says] of [
-      ["contact@orbitteam.io", "Peça um novo em contact@orbitteam.io."],
-      [null, "Peça um novo a quem convidou você."],
-    ] as const) {
-      const { api } = authApi({ ...NEW, canSignUp: false, accessExpired: true });
-      const config = api.account.authConfig;
-      api.account.authConfig = async () => ({ ...(await config()), supportEmail });
-      await renderApp(`/signup?email=ana%40acme.com&access=${ACCESS}`, { api, auth: createFakeAuth().auth });
-      await settle(6);
-      expect([heading(), lead()]).toEqual(["Este convite expirou.", says]);
-      expect(screen().getByRole("button", { name: "Usar outro e-mail" })).toBeTruthy();
-      cleanup();
-    }
-  });
-
   test("a provider's sign-in refused comes back with its reason, in the person's words, whatever its code", async () => {
     const { api } = authApi(NEW);
-    await renderApp("/login?error=EARLY_ACCESS_EMAIL_UNVERIFIED&error_description=x", {
-      api,
-      auth: createFakeAuth().auth,
-    });
-    expect(screen().getByRole("alert").textContent).toBe(
-      "Seu provedor de login não confirmou este endereço. Confirme lá, ou cadastre-se com uma senha.",
-    );
-    cleanup();
     await renderApp("/login?error=SIGNUP_CLOSED&error_description=x", { api, auth: createFakeAuth().auth });
     expect(screen().getByRole("alert").textContent).toBe(
-      "O cadastro está fechado. Peça um convite a quem administra o seu workspace.",
+      "O cadastro está indisponível aqui. Entre com uma conta existente.",
     );
     // Nothing is wrong with a field nobody typed in.
     expect(screen().getByLabelText("E-mail").getAttribute("aria-invalid")).toBeNull();
@@ -820,7 +775,7 @@ describe("Senha nova (link do e-mail)", () => {
   });
 });
 
-describe("Aceitar convite", () => {
+describe("Aceitar link de acesso", () => {
   const INVITED: InvitationPreview = {
     orgName: "Acme",
     email: "ravi@acme.com.br",
@@ -896,7 +851,7 @@ describe("Aceitar convite", () => {
     );
     // The workspace above the host: who invited, and the faces and names of who works there.
     const org = document.querySelector(".invite__org")?.textContent;
-    expect(org).toContain("Convite de Ana Souza");
+    expect(org).toContain("Link de acesso de Ana Souza");
     expect(org).toContain("Alya e Tycho trabalham lá");
     // The host is the workspace's first agent, as it looks there.
     expect(document.querySelector(".auth__ask .ac-avatar")?.getAttribute("data-accessory")).toBe("aurora");
@@ -905,7 +860,7 @@ describe("Aceitar convite", () => {
     // The address can't change: the invitation is for it.
     const who = document.querySelector(".auth__who");
     expect(who?.textContent).toBe("ravi@acme.com.br");
-    expect(who?.getAttribute("title")).toBe("O convite vale só para este e-mail.");
+    expect(who?.getAttribute("title")).toBe("O link de acesso vale só para este e-mail.");
     expect(screen().getByRole("link", { name: "Termos" }).getAttribute("href")).toBe("/termos");
     expect(
       screen()
@@ -957,7 +912,7 @@ describe("Aceitar convite", () => {
     const org = document.querySelector(".invite__org")?.textContent ?? "";
     expect(org).toContain("Workspace de Ana Souza");
     expect(org).not.toContain("Pessoal");
-    expect(org).not.toContain("Convite de");
+    expect(org).not.toContain("Link de acesso de");
     expect(heading()).toBe("Oi. Ana chamou você para entrar.");
     expect(lead()).toBe("Para começar: como os agentes devem te chamar?");
     await type("Seu nome", "Diego Costa");
@@ -1093,8 +1048,8 @@ describe("Aceitar convite", () => {
       { account: { exists: true, password: true, providers: [] } },
       { seed: { me: seedState().me }, auth: () => auth },
     );
-    expect(heading()).toBe("Este convite é para ravi@acme.com.br.");
-    expect(lead()).toBe("Você está como walter@acme.com.br. Entre com o e-mail do convite e você já cai na Acme.");
+    expect(heading()).toBe("Este link de acesso é para ravi@acme.com.br.");
+    expect(lead()).toBe("Você está como walter@acme.com.br. Use o e-mail que recebeu o link para entrar na Acme.");
     await press("Entrar como ravi@acme.com.br");
     expect(calls.map((c) => c.method)).toEqual(["signOut"]);
     expect(heading()).toBe("Bom te ver de novo.");
@@ -1112,7 +1067,7 @@ describe("Aceitar convite", () => {
     await settle(4);
     await press("Entrar na Acme");
     expect(screen().getByRole("alert").textContent).toBe(
-      "Todas as vagas deste workspace estão ocupadas agora. Peça a quem convidou você para abrir uma vaga.",
+      "Todas as vagas deste workspace estão ocupadas agora. Peça a quem enviou o link para abrir uma vaga.",
     );
   });
 
@@ -1120,7 +1075,7 @@ describe("Aceitar convite", () => {
     await openInvite({ full: true });
     expect(heading()).toBe("A Acme está com todas as vagas ocupadas agora.");
     expect(lead()).toBe(
-      "Seu convite continua valendo. Peça a quem convidou você para abrir uma vaga, e você entra por este mesmo link.",
+      "Seu link continua válido. Peça a quem o enviou para liberar uma vaga e use o mesmo link para entrar.",
     );
     expect(document.querySelector(".invite button, .invite input")).toBeNull();
     cleanup();
@@ -1138,7 +1093,7 @@ describe("Aceitar convite", () => {
     });
     await settle(4);
     expect(heading()).toBe("Você já está na Acme.");
-    expect(lead()).toBe("Este convite já foi usado, em 12 out. É só abrir.");
+    expect(lead()).toBe("Este link de acesso já foi usado, em 12 out. É só abrir.");
     await press("Abrir a Acme", 10);
     expect(router.state.location.pathname.startsWith(`/org/${ORG_ID}`)).toBe(true);
     cleanup();
@@ -1167,8 +1122,8 @@ describe("Aceitar convite", () => {
     // Cancelled, or never one: only that it doesn't work.
     await renderApp("/invite/nope", { api: createFakeApi(seedState({ me: null })) });
     await settle(4);
-    expect(heading()).toBe("Este convite não vale mais.");
-    expect(lead()).toBe("Pode ter sido cancelado. Fale com quem te convidou.");
+    expect(heading()).toBe("Este link de acesso não vale mais.");
+    expect(lead()).toBe("Pode ter sido cancelado. Fale com quem enviou o link.");
     expect(document.querySelector(".invite button")).toBeNull();
   });
 
@@ -1176,10 +1131,10 @@ describe("Aceitar convite", () => {
     const state = seedState({ me: null, invitationStates: { old: EXPIRED } });
     await renderApp("/invite/old", { api: createFakeApi(state) });
     await settle(4);
-    expect(heading()).toBe("Este convite expirou em 24 out.");
+    expect(heading()).toBe("Este link de acesso expirou em 24 out.");
     expect(lead()).toBe("Ana pode mandar outro. Quer que eu peça?");
-    expect(document.querySelector(".invite__org")?.textContent).toContain("Convite de Ana Souza");
-    await press("Pedir um novo convite");
+    expect(document.querySelector(".invite__org")?.textContent).toContain("Link de acesso de Ana Souza");
+    await press("Pedir um novo link de acesso");
     expect(state.calls.filter((c) => c.method === "invites.requestNew").map((c) => c.args)).toEqual([["old"]]);
     expect(lead()).toBe("Pronto. Ana recebeu seu pedido por e-mail.");
     expect(screen().getByRole("button", { name: "Pedido enviado" }).hasAttribute("disabled")).toBe(true);
@@ -1199,21 +1154,21 @@ describe("Aceitar convite", () => {
     state.requestNewError = new ApiError(404, "not_found", "Invitation not found");
     await renderApp("/invite/old", { api: createFakeApi(state) });
     await settle(4);
-    await press("Pedir um novo convite");
+    await press("Pedir um novo link de acesso");
     expect(screen().getByRole("alert").textContent).toMatch(
-      /Alguém pode ter cancelado este link ou mandado um convite mais novo/,
+      /Alguém pode ter cancelado este link ou mandado um link de acesso mais novo/,
     );
     expect(screen().queryByRole("button", { name: "Pedido enviado" })).toBeNull();
-    expect(screen().getByRole("button", { name: "Pedir um novo convite" }).hasAttribute("disabled")).toBe(false);
+    expect(screen().getByRole("button", { name: "Pedir um novo link de acesso" }).hasAttribute("disabled")).toBe(false);
   });
 
   test("expired, on a server that sends no email: whom to ask, and no button for a request nobody would get", async () => {
     const state = seedState({ me: null, authConfig: { passwordReset: false }, invitationStates: { old: EXPIRED } });
     await renderApp("/invite/old", { api: createFakeApi(state) });
     await settle(4);
-    expect(heading()).toBe("Este convite expirou em 24 out.");
+    expect(heading()).toBe("Este link de acesso expirou em 24 out.");
     expect(lead()).toBe("Peça um novo a Ana.");
-    expect(screen().queryByRole("button", { name: "Pedir um novo convite" })).toBeNull();
+    expect(screen().queryByRole("button", { name: "Pedir um novo link de acesso" })).toBeNull();
     expect(state.calls.some((c) => c.method === "invites.requestNew")).toBe(false);
   });
 });
@@ -1514,7 +1469,7 @@ describe("Onboarding: the first question, then a team's name, which make the wor
     storage.remove(STORAGE_KEYS.signedOut);
   });
 
-  test("where new workspaces take an invitation: says so, with whom to ask, and doesn't continue", async () => {
+  test("workspace creation unavailable: explains the restriction and stops", async () => {
     const seeded = seedState();
     const user = { ...(seeded.me?.user ?? { id: "u", name: "Ana", email: "ana@acme.com", image: null }) };
     const { state } = await start({
@@ -1522,7 +1477,7 @@ describe("Onboarding: the first question, then a team's name, which make the wor
       authConfig: { supportEmail: "contact@orbitteam.io" },
     });
     expect([...document.querySelectorAll(".onb__note")].map((n) => n.textContent)).toEqual([
-      "Novos workspaces precisam de convite por enquanto. Peça um em contact@orbitteam.io.",
+      "Você não pode criar um workspace agora.",
     ]);
     // It stops at what the workspace is for (ADR 0159): the answer is picked, and Continuar stays off.
     expect(
@@ -1532,24 +1487,6 @@ describe("Onboarding: the first question, then a team's name, which make the wor
     ).toBe("true");
     expect(button(/^Continuar/).hasAttribute("disabled")).toBe(true);
     expect(calls(state, "orgs.create")).toEqual([]);
-  });
-
-  test("held there with the address unconfirmed: early access counts once it is, so a new link is at hand", async () => {
-    const state = seedState();
-    if (!state.me) throw new Error("no me");
-    state.me.organizations = [];
-    state.me.user = { ...state.me.user, canCreateWorkspace: false, emailVerified: false };
-    state.authConfig = { ...state.authConfig, supportEmail: "contact@orbitteam.io" };
-    const { auth, calls: authCalls } = createFakeAuth();
-    await renderApp("/onboarding", { api: createFakeApi(state), auth });
-    await settle(4);
-    expect([...document.querySelectorAll(".onb__note")].map((n) => n.textContent)).toEqual([
-      "Novos workspaces precisam de convite por enquanto. Peça um em contact@orbitteam.io.",
-      "Já tem convite? Confirme seu e-mail primeiro.Mandar outro link",
-    ]);
-    await click(button("Mandar outro link"), 4);
-    expect(authCalls).toEqual([{ method: "sendVerificationEmail", args: ["walter@acme.com.br"] }]);
-    expect(button("Continuar").hasAttribute("disabled")).toBe(true);
   });
 
   test("a workspace refused: why, with how to contest it on Orbit Cloud; elsewhere the plain line", async () => {

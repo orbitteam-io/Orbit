@@ -74,7 +74,7 @@ test("no PressScale lays its content out from `style`: alignment, direction and 
   for (const path of files(SRC)) {
     const s = uncommented(readFileSync(path, "utf8"));
     if (!s.includes("<PressScale")) continue;
-    const file = relative(SRC, path);
+    const file = relative(SRC, path).replaceAll("\\", "/");
     for (const m of s.matchAll(/<PressScale\b/g)) {
       const style = attribute(openingTag(s, m.index ?? 0), "style");
       if (!style) continue;

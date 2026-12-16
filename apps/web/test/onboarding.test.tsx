@@ -1872,7 +1872,7 @@ describe("the first question's other cases (ADR 0162)", () => {
     expect(document.querySelector(".onb__answer .row button")).not.toBeNull();
   });
 
-  test("invite-only: the step says so and Continuar stays off", async () => {
+  test("workspace creation disabled: the step says so and Continuar stays off", async () => {
     const state = newcomer(false);
     if (state.me) state.me.user = { ...state.me.user, canCreateWorkspace: false };
     await open(state, "/onboarding", 10);

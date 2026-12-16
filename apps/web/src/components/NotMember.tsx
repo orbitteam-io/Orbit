@@ -33,7 +33,11 @@ export function NotMember({
         <h1>{removedFrom ? t("members.remove.goneTitle", { org: removedFrom }) : t("empty.noOrgTitle")}</h1>
         <p>{removedFrom ? t("members.remove.goneText") : t("empty.noOrgText")}</p>
         <Button asChild variant="primary" size="lg">
-          <Link to="/">{others.length ? t("empty.noOrgBack") : t("empty.goHome")}</Link>
+          {!others.length && me.user.canCreateWorkspace === true ? (
+            <Link to="/onboarding">{t("shell.newWorkspace")}</Link>
+          ) : (
+            <Link to="/">{others.length ? t("empty.noOrgBack") : t("empty.goHome")}</Link>
+          )}
         </Button>
       </div>
     </AuthShell>

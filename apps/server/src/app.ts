@@ -57,7 +57,6 @@ import { databaseRoutes } from "./routes/app/databases";
 import { desktopRoutes } from "./routes/app/desktop";
 import { deviceWaitRoutes } from "./routes/app/device-waits";
 import { dmRoutes } from "./routes/app/dms";
-import { earlyInviteRoutes } from "./routes/app/early-invites";
 import { feedbackRoutes, registerFeedbackFiles, registerFeedbackInbox } from "./routes/app/feedback";
 import { firstAgentRoutes } from "./routes/app/first-agents";
 import { flybyRoutes } from "./routes/app/flybys";
@@ -173,7 +172,6 @@ export interface AppOptions {
  * - `/api/native/*`       public: the packages that run Orbit without Docker, for the installer (ADR 0060);
  *                         `/api/native/here-id` is answered in front of the app by a native server only (ADR 0265 §4)
  * - `/api/hooks/*`        public: a webhook routine's own address (its chosen methods, ADR 0106)
- * - `/api/waitlist`       public: join the waiting list and confirm the email (the landing page, only with LANDING_URL)
  * - `/api/partners/waitlist` public: join the partner program's waiting list (the landing page, only with LANDING_URL)
  * - `/api/oauth/*`        public: the OAuth 2.1 authorization server for AI apps (ADR 0119)
  * - `/api/v1/*`           public: integration apps' API, `agi_` bearer tokens only (ADR 0251)
@@ -281,7 +279,6 @@ export function createApp(options: AppOptions) {
     api.route("/app", storageRoutes(deps));
     api.route("/app", billingRoutes(deps));
     api.route("/app", referralRoutes(deps));
-    api.route("/app", earlyInviteRoutes(deps));
     api.route("/app", artifactRoutes(deps));
     api.route("/app", thumbRoutes(deps));
     api.route("/app", liveRoutes(deps));
@@ -490,7 +487,7 @@ export function createApp(options: AppOptions) {
   app.route("/api", api);
   if (options.services) {
     registerConnectScripts(app, { log, ...options.services });
-    registerAppLinks(app, options.services.config);
+    registerAppLinks(app, options.services.config, isOrbitCloud(options.services.config.PUBLIC_URL));
     registerAppsRoot(app, { log, ...options.services }, { version, fetchDocument: options.appsFetchDocument });
   }
   app.notFound((c) =>

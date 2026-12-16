@@ -26,7 +26,7 @@ const splitEmails = (text: string) =>
 
 /**
  * Founding Orbis (ADR 0278), for the installation's owner alone (`me.user.grantsFounding`): how many there are, and
- * a dialog to mark or unmark them by address and to read the waiting list in invite order, Founding Orbis first.
+ * a dialog to manage the badge and read historical entries, Founding Orbis first.
  */
 export function FoundingOrbisCard() {
   const { t } = useTranslation();
@@ -46,7 +46,7 @@ export function FoundingOrbisCard() {
           first
             ? t("common.joinSentences", {
                 a: t("settings.founding.subtitle"),
-                b: t("settings.founding.counts", { total: first.total, waiting: first.waiting }),
+                b: t("settings.founding.counts", { total: first.total }),
               })
             : t("settings.founding.subtitle")
         }
@@ -181,7 +181,7 @@ function FoundingDialog({ open, onClose }: { open: boolean; onClose: () => void 
                   <span className="small muted">
                     {[
                       date(e.joinedAt),
-                      e.invited ? t("settings.founding.invited") : t("settings.founding.waiting"),
+                      e.invited ? t("settings.founding.invited") : null,
                       e.hasAccount ? t("settings.founding.account") : null,
                       e.founding && e.grantedBy ? t("settings.founding.by", { name: e.grantedBy }) : null,
                     ]

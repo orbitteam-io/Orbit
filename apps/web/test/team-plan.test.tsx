@@ -193,7 +193,7 @@ describe("the team card", () => {
       "Responder a última mensagem que espera",
     );
     expect(task.querySelector(":scope > .ac-mediarow__end--wrap .ac-btn")?.textContent).toBe("Abrir com a tarefa");
-    expect(within(first).getByRole("button", { name: "Convidar Bruno" })).toBeTruthy();
+    expect(within(first).getByRole("button", { name: "Adicionar Bruno" })).toBeTruthy();
     const ida = state.agents.find((a) => a.name === "Ida");
     await click(within(first).getAllByRole("button", { name: "Abrir com a tarefa" })[0] as HTMLElement, 12);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/dm/agent/${ida?.id}`);

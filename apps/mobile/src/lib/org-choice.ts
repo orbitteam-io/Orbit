@@ -89,10 +89,6 @@ export function serverDownOf(
   return unreachable ? "unreachable" : null;
 }
 
-/**
- * The waiting invitation that opens instead of the first run (pure), when `opens` (signed in, no workspace, none
- * asked for): not the one the person went back from, their way to make a workspace of their own, since the screen
- * under it holds nothing.
- */
+/** The shared guard filters public accounts before this check. Back dismisses each pending link once. */
 export const joinFirstOf = (opens: boolean, waiting: string | null, left: string | null) =>
   opens && waiting !== left ? waiting : null;

@@ -66,7 +66,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "reach",
         heading: "Vanaf je telefoon en voor je team",
         blocks: [
-          "**Bereik het vanaf je telefoon en je teamgenoten** zet Orbit op Tailscale, een privénetwerk voor je apparaten: je telefoon en de mensen die je uitnodigt doen mee, en verder kan niemand Orbit bereiken. Tailscale is gratis: https://tailscale.com/download. Staat het uit, dan werkt Orbit alleen op deze computer.",
+          "**Bereik het vanaf je telefoon en je teamgenoten** zet Orbit op Tailscale, een privénetwerk voor je apparaten: je telefoon en de mensen die je toegang geeft doen mee, en verder kan niemand Orbit bereiken. Tailscale is gratis: https://tailscale.com/download. Staat het uit, dan werkt Orbit alleen op deze computer.",
           "Deelt deze computer al iets anders op poort 443 van Tailscale, dan neemt Orbit 8443, en eindigt het adres op `:8443`.",
         ],
       },
@@ -821,15 +821,15 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
         id: "owner",
         heading: "Je account",
         blocks: [
-          "Open het adres van je server en meld je aan: het eerste account wordt de eigenaar. Daarna gaat aanmelden dicht, en mensen komen erbij via een uitnodiging, vanuit **Instellingen\u00a0›\u00a0Leden en uitnodigingen**.",
-          "Bij Tailscale hebben de mensen die je uitnodigt ook je tailnet nodig. Nodig ze eerst uit op https://console.tailscale.com/admin/users en daarna in Orbit.",
+          "Open het adres van je server en meld je aan: het eerste account wordt de eigenaar. Daarna sluit de openbare registratie. Geef teamleden toegang via **Instellingen\u00a0›\u00a0Leden**.",
+          "Bij Tailscale hebben de mensen die je toegang geeft ook je tailnet nodig. Voeg ze eerst toe op https://console.tailscale.com/admin/users en daarna in Orbit.",
         ],
       },
       {
         id: "email",
         heading: "E-mail",
         blocks: [
-          "Zonder e-mail schrijft Orbit elke e-mail in zijn log in plaats van hem te versturen, dus een uitnodigingslink kun je daar nog kopiëren. Wachtwoord herstellen blijft uit, en een nieuw e-mailadres voor een account geldt meteen, zonder code of link.",
+          "Zonder e-mail schrijft Orbit elke e-mail in zijn log in plaats van hem te versturen, dus een toegangslink kun je daar nog kopiëren. Wachtwoord herstellen blijft uit, en een nieuw e-mailadres voor een account geldt meteen, zonder code of link.",
           {
             code: "docker compose logs orbit | grep 'email (not sent'",
           },

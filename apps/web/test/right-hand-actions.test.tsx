@@ -291,7 +291,7 @@ describe("a change in the workspace that names all it does", () => {
     const c = cardGroup();
     expect(c.textContent).toContain("As duas novas vendedoras.");
     expect(c.querySelector(".rq__wt b")?.textContent).toBe(
-      "Convidar ana@example.com, bianca@example.com para o workspace.",
+      "Adicionar ana@example.com, bianca@example.com para o workspace.",
     );
     // Its role is said in words, and the card says it proposes a change while it still does.
     expect(c.querySelector(".rq__wt small")?.textContent).toBe("Com o cargo Vendas.");
@@ -308,9 +308,9 @@ describe("a change in the workspace that names all it does", () => {
     const over = cardGroup();
     expect(over.textContent).toContain("Aplicado por você");
     // Applied, the card says what happened, and the address left out is a line of its own that points to no button.
-    expect(over.querySelector(".rq__wt b")?.textContent).toBe("Convite enviado para ana@example.com.");
+    expect(over.querySelector(".rq__wt b")?.textContent).toBe("Link de acesso enviado para ana@example.com.");
     expect(over.querySelector(".rq__wt small")?.textContent).toBe(
-      "Com o cargo Vendas.\nbianca@example.com já tinha um convite pendente.",
+      "Com o cargo Vendas.\nbianca@example.com já tinha um link de acesso pendente.",
     );
     expect(within(over).queryByRole("button", { name: "Aplicar" })).toBeNull();
     // Its sentence says what was done: nothing over it still says it proposes a change.
@@ -352,7 +352,7 @@ describe("a change in the workspace that names all it does", () => {
     await settle(2);
     expect(cardGroup().textContent).toContain("Aplicado por você");
     expect(cardGroup().querySelector(".rq__wt small")?.textContent).toBe(
-      "Com o cargo Vendas.\nbianca@example.com já tinha um convite pendente.",
+      "Com o cargo Vendas.\nbianca@example.com já tinha um link de acesso pendente.",
     );
   });
 

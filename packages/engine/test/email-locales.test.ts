@@ -17,6 +17,13 @@ describe("every email in every language (ADR 0122)", () => {
         const all = `${e.subject}\n${e.preheader}\n${e.html}\n${e.text}`;
         expect({ id, bad: all.match(/undefined|NaN|\{\{|\[object Object\]/)?.[0] ?? null }).toEqual({ id, bad: null });
         expect(e.html).toContain(`<html lang="${locale}"`);
+        // Historic routes retain their tokens. Reader-facing copy must never imply gated access.
+        if (/^(invitation|invite_request|join_|calendar_invite|early_access)/.test(id)) {
+          const copy = [e.subject, e.preheader, e.text].join(" ").replace(/https?:\/\/\S+/g, "");
+          expect(copy).not.toMatch(
+            /invit|convit|convid|einlad|eingelad|undang|招待|초대|uitnod|uitgenod|zapro|zapras|пригла|davet|邀请|受邀/iu,
+          );
+        }
         // The chip under the crew says what the phone's picture said (ADR 0069 addendum of 2026-12-07): words in
         // every language, no punctuation a chip can't hold.
         if (id.startsWith("surface_")) {

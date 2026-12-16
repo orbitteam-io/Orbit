@@ -4,7 +4,7 @@ import * as AppleAuthentication from "expo-apple-authentication";
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, StyleSheet, View } from "react-native";
-import { earlyAccessRequests, socialRefusalText, socialReturnText } from "@/features/auth/human-check";
+import { socialRefusalText, socialReturnText } from "@/features/auth/human-check";
 import { authClient, signInWithBrowser } from "@/lib/auth";
 import { readValueSync, writeValue } from "@/lib/storage";
 import { Button } from "../Button";
@@ -91,7 +91,6 @@ export function SocialButtons({
   onError,
   callbackURL = "/",
   onSignedIn,
-  earlyAccess,
 }: {
   providers: SignInProvider[];
   /** A thin "ou" above (off by default: a 8-point gap under the main answer is enough). */
@@ -102,12 +101,9 @@ export function SocialButtons({
   callbackURL?: string;
   /** Signed in, for a screen that asked for a new sign-in while signed in already. */
   onSignedIn?: () => void;
-  /** An early-access link's token, for the sign-up it opens (as the web's). */
-  earlyAccess?: string;
 }) {
   const { t } = useTranslation();
   const emails = useAuthConfig().data?.passwordReset === true;
-  const requests = earlyAccessRequests(earlyAccess);
   const { scheme } = useTheme();
   const [nativeApple, setNativeApple] = useState(false);
   // The provider whose sign-in is out: its button spins, every other one waits.
@@ -130,7 +126,8 @@ export function SocialButtons({
     try {
       // A refusal comes back to the app too, so the browser sheet closes on it.
       const res = await signInWithBrowser({
-        ...requests.browser(provider, callbackURL),
+        provider,
+        callbackURL,
         errorCallbackURL: "/",
       });
       const signedIn = !res.error && Boolean((await authClient().getSession()).data);
@@ -160,7 +157,7 @@ export function SocialButtons({
         ],
       });
       if (!credential.identityToken) return onError(t("mobile.auth.social.failed"));
-      const res = await authClient().signIn.social(requests.apple(credential.identityToken));
+      const res = await authClient().signIn.social({ provider: "apple", idToken: { token: credential.identityToken } });
       if (res.error) onError(socialRefusalText(t, res.error, emails), jwtEmail(credential.identityToken));
       else {
         rememberSignIn("apple");

@@ -60,13 +60,13 @@ function worst() {
 }
 
 const click = (el: Element) => act(async () => fireEvent.click(el));
-const dialogOf = () => screen().getByRole("dialog", { name: `Convidar para a ${ORG}` });
+const dialogOf = () => screen().getByRole("dialog", { name: `Adicionar pessoas à ${ORG}` });
 
 describe("the invite dialog, worst case", () => {
   test("40 addresses pasted, a 64-letter one, a 40-letter cargo and 30 channels: tokens keep their ✕, nothing cut", async () => {
     await renderApp(`/org/${ORG_ID}/settings/invites`, { api: createFakeApi(worst()) });
     await settle(6);
-    const [open] = screen().getAllByRole("button", { name: "Convidar pessoas" });
+    const [open] = screen().getAllByRole("button", { name: "Adicionar pessoas" });
     await click(open as HTMLElement);
     await settle(4);
     const to = within(dialogOf()).getByLabelText("Para");
@@ -76,7 +76,7 @@ describe("the invite dialog, worst case", () => {
     await act(async () => fireEvent.paste(to, { clipboardData: { getData: () => pasted } }));
     const long = within(dialogOf()).getByText(LONG_EMAIL).closest(".ac-token") as HTMLElement;
     expect(within(long).getByRole("button", { name: `Remover ${LONG_EMAIL}` })).toBeTruthy();
-    expect(within(dialogOf()).getByRole("button", { name: "Convidar 40 pessoas" })).toBeTruthy();
+    expect(within(dialogOf()).getByRole("button", { name: "Adicionar 40 pessoas" })).toBeTruthy();
     const cargo = within(dialogOf()).getByRole("button", { name: /^Cargo/ });
     cargo.focus();
     await act(async () => fireEvent.keyDown(cargo, { key: "Enter" }));
@@ -106,7 +106,7 @@ describe("the invite dialog, worst case", () => {
     const state = worst();
     await renderApp(`/org/${ORG_ID}/settings/invites`, { api: createFakeApi(state) });
     await settle(6);
-    const [open] = screen().getAllByRole("button", { name: "Convidar pessoas" });
+    const [open] = screen().getAllByRole("button", { name: "Adicionar pessoas" });
     await click(open as HTMLElement);
     await settle(4);
     await click(within(dialogOf()).getByRole("radio", { name: "Link" }));
@@ -116,7 +116,7 @@ describe("the invite dialog, worst case", () => {
   });
 });
 
-describe("People › Convites, worst case", () => {
+describe("People › Links de acesso, worst case", () => {
   test("a long name and note, a link with three cargos, a 64-letter address, a cargo above yours: rows wrap whole", async () => {
     const state = worst();
     state.roles = (state.roles ?? []).map((r) => (r.id === "role-fin" ? { ...r, givable: false } : r));
@@ -180,7 +180,7 @@ describe("People › Convites, worst case", () => {
     const waiting = screen().getByRole("region", { name: "Esperando você" });
     expect(waiting.textContent).toContain("Com o link:");
     expect(waiting.textContent).toContain("Financeiro fica de fora: está acima do seu cargo.");
-    const emails = screen().getByRole("region", { name: "Convites por e-mail" });
+    const emails = screen().getByRole("region", { name: "Links de acesso por e-mail" });
     const long = within(emails).getByRole("group", { name: `Convite para ${LONG_EMAIL}` });
     // Editar convite with its Cargo menu open: the long cargo, and Financeiro checked with why it can only go.
     const more = within(long).getByRole("button", { name: `Mais ações para ${LONG_EMAIL}` });

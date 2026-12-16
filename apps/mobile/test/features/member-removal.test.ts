@@ -56,7 +56,7 @@ test("the confirmation, fact by fact, in Portuguese and English", async () => {
   const en = await translator("en");
   const leaving = { ...preview, heir: { userId: "u-own", name: "Rigel" }, computers: [], routines: 0 };
   expect(removalLines(en, leaving, { name: "Lyra", org: "Orbita", mine: true, meId: "u-lyra" })).toEqual([
-    "Your access ends now, on every device. To come back, someone has to invite you again.",
+    "Your access ends now, on every device. To come back, someone has to add you again.",
     "Your agents will answer to Rigel: Nyx and Orion.",
     "Nyx thought with a plan of yours and loses it.",
     "Your messages stay where they are.",

@@ -24,6 +24,35 @@ afterEach(() => {
 });
 
 describe("route guards", () => {
+  test("a signed-out email confirmation offers both sign-in and account creation", async () => {
+    const { router } = await renderApp("/?email_confirmed=1", { api: createFakeApi(seedState({ me: null })) });
+    expect(router.state.location.pathname).toBe("/login");
+    expect(screen().getByText("Vale para entrar ou para criar uma conta.")).toBeTruthy();
+    expect(document.body.textContent).not.toMatch(/convite|invitation/i);
+  });
+
+  test("a verified new account can start independently of a pending private link", async () => {
+    const state = seedState();
+    if (!state.me) throw new Error("Missing account");
+    state.me.organizations = [];
+    state.me.user.canCreateWorkspace = true;
+    state.me.user.emailVerified = true;
+    state.me.invitations = [{ orgId: "private", orgName: "Private", token: "private-link" }];
+    const { router } = await renderApp("/?email_confirmed=1", { api: createFakeApi(state) });
+    expect(router.state.location.pathname).toBe("/onboarding");
+    expect(document.body.textContent).not.toMatch(/convite|invitation/i);
+  });
+
+  test("a stale private workspace link leaves new users a way to start their own", async () => {
+    const state = seedState();
+    if (!state.me) throw new Error("Missing account");
+    state.me.organizations = [];
+    state.me.user.canCreateWorkspace = true;
+    await renderApp("/org/someone-else/drive", { api: createFakeApi(state) });
+    expect(screen().getByRole("link", { name: "Novo workspace" }).getAttribute("href")).toBe("/onboarding");
+    expect(document.body.textContent).not.toMatch(/convite|invitation/i);
+  });
+
   test("signed out: / goes to sign-in (the landing page is its own site), or to sign-up on first run", async () => {
     const signedOut = (authConfig: { firstRun?: boolean }) => createFakeApi(seedState({ me: null, authConfig }));
     const { router } = await renderApp("/", { api: signedOut({}) });

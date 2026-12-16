@@ -11,7 +11,6 @@ import {
   avatarFile,
   CODE_LENGTH,
   can,
-  canCreateWorkspace,
   changeMemberRole,
   clearPassword,
   closedRefusal,
@@ -42,7 +41,6 @@ import {
   memberPasswordLink,
   myAccount,
   NotFoundError,
-  needsWorkspaceAllowance,
   noticeInvitationAccepted,
   notificationCountsByOrg,
   ONBOARDING_STEPS,
@@ -108,7 +106,6 @@ import {
   signupOpen,
   signupPolicy,
   switchDeviceAccount,
-  workspacePolicy,
 } from "../../auth";
 import { requestLimitIp } from "../../http/client-ip";
 import { apiError, errorResponse } from "../../http/errors";
@@ -213,7 +210,7 @@ const Me = z
           "The person's own area (`PUT /me/work-area`), asked once during the onboarding, or `skipped`; null until asked.",
       }),
       founding: z.boolean().openapi({
-        description: "A Founding Orbi (ADR 0278): first in line for invites, with the badge on their profile.",
+        description: "A Founding Orbi (ADR 0278): with the badge on their profile.",
       }),
       showFoundingBadge: z.boolean().openapi({
         description: "Whether workspace members see their Founding Orbis badge (`PUT /me/founding`); on by default.",
@@ -223,7 +220,7 @@ const Me = z
       }),
       canCreateWorkspace: z.boolean().openapi({
         description:
-          "`POST /organizations` would make a workspace for them. False on Orbit Cloud while sign-up is by invitation, unless early access allowed their account and its address is confirmed (ADR 0078). `org.create_refused` and `org.create_unpaid` (ADR 0079) can still refuse it.",
+          "`POST /organizations` would make a workspace for them. False while account deletion is pending. `org.create_refused` and `org.create_unpaid` (ADR 0079) can still refuse it.",
       }),
       deletion: z
         .object({
@@ -269,12 +266,11 @@ export function accountRoutes(deps: AppDeps) {
   });
   /** `GET /me`'s body; null once the account is deleted. */
   const meBody = async (user: { id: string; name: string; email: string }): Promise<z.infer<typeof Me> | null> => {
-    const [memberships, password, verified, creates, unfinished, account, onThisMac, invited, founding, owner] =
+    const [memberships, password, verified, unfinished, account, onThisMac, invited, founding, owner] =
       await Promise.all([
         listMemberships(db, user.id),
         hasPassword(db, user.id),
         isEmailVerified(db, user.id),
-        canCreateWorkspace(db, user.id, workspacePolicy(config)),
         unfinishedWorkspaces(db, user.id),
         myAccount(db, user.id),
         confirmsOnThisMac(proofDeps(), user.id),
@@ -310,7 +306,7 @@ export function accountRoutes(deps: AppDeps) {
         founding: founding.founding,
         showFoundingBadge: founding.showFoundingBadge,
         grantsFounding: owner === user.id,
-        canCreateWorkspace: creates && !account.deletionDueAt,
+        canCreateWorkspace: !account.deletionDueAt,
         ...(account.deletionDueAt
           ? {
               deletion: {
@@ -461,10 +457,6 @@ export function accountRoutes(deps: AppDeps) {
                 "Languages whose agents' replies the server reads aloud (READ_ALOUD_URL, ADR 0273): a message shows Listen when the app's language is one of them. Empty: off.",
             }),
             pilotSurfaces: z.array(z.string()).optional(),
-            memberInvites: z.number().int().min(0).openapi({
-              description:
-                "Early-access invitations each person may send from the app (EARLY_ACCESS_MEMBER_INVITES, ADR 0078 addendum of 2026-12-01): `GET /api/app/account/invites` says how many are left. 0: none, also on a server that sends no email.",
-            }),
             cloud: z.boolean().openapi({
               description:
                 "One of Orbit's own servers (`cloud` in `GET /api/instance`): the apps show no About screen there, which every other server shows.",
@@ -545,7 +537,6 @@ export function accountRoutes(deps: AppDeps) {
           referralsUrl: config.REFERRALS_URL ?? null,
           readAloud: readAloudLanguages(readAloudVoiceOf(deps)),
           ...(enabledSurfaces(config).length ? { pilotSurfaces: enabledSurfaces(config) } : {}),
-          memberInvites: deps.adapters.email.delivers ? config.EARLY_ACCESS_MEMBER_INVITES : 0,
           cloud: isOrbitCloud(config.PUBLIC_URL),
           turnstileSiteKey: look ? null : (deps.adapters.humanCheck?.siteKey ?? null),
           errorReports: reportsTo(config.SENTRY_WEB_DSN),
@@ -578,12 +569,6 @@ export function accountRoutes(deps: AppDeps) {
         body: body(
           z.object({
             email: z.email().max(254),
-            access: z.string().max(64).optional().catch(undefined).openapi({
-              type: "string",
-              maxLength: 64,
-              description:
-                "The token of an early-access link (`/signup?access=`, ADR 0078), when the page has one. Any other value counts as absent.",
-            }),
           }),
         ),
       },
@@ -596,9 +581,6 @@ export function accountRoutes(deps: AppDeps) {
               .array(z.enum(["google", "github", "apple"]))
               .openapi({ description: "Social sign-ins linked." }),
             canSignUp: z.boolean().openapi({ description: "No account, and this e-mail may create one." }),
-            accessExpired: z.literal(true).optional().openapi({
-              description: "`access` is the link of an invitation to this same address, and it expired.",
-            }),
             pass: z.string().optional().openapi({
               description:
                 "Only with the bot check on, and never on a registered host: sent as `x-captcha-response` in place of a token, it stands for the check at this address's sign-in, sign-up or password reset, from the same network, for ten minutes and a few calls (ADR 0075).",
@@ -624,8 +606,8 @@ export function accountRoutes(deps: AppDeps) {
       const check = look ? null : (deps.adapters.humanCheck ?? null);
       const refused = await humanCheckRefusal(check, db, c.req.raw.headers, "email-lookup", config.TRUSTED_PROXIES);
       if (refused) return apiError(c, 403, refused.code, refused.message);
-      const { email, access } = c.req.valid("json");
-      const found = await signInOptions(db, email, signupPolicy(config), access);
+      const { email } = c.req.valid("json");
+      const found = await signInOptions(db, email, signupPolicy(config));
       // Checked once: the step after this one, for this address, goes with the pass and no second check.
       if (!check) return c.json(found, 200);
       const pass = humanPassesFor(deriveSecret(config.ORBIT_SECRET, "human-pass")).issue(email, ip);
@@ -1585,7 +1567,7 @@ export function accountRoutes(deps: AppDeps) {
       security,
       summary: "Create an organization (you become its owner)",
       description:
-        "Its owner sets it up in the onboarding, already past its first step (`onboarding` in `GET /me` until `PATCH …/onboarding` says it's finished, or `finished` here). While they have one they haven't finished, that one comes back (200) instead of a new one, so a stale tab or a second press makes no other, even one waiting for its first plan; `timezone`, `memberTimezone` and `finished` apply to it as they would to a new one. The answer says where it opens (`rightHandId`) and carries `GET /me` as it is now, so an app opens it without asking again. 403 `org.create_refused` while your account is blocked or you are in a workspace suspended or on a hold the billing service didn't set; 403 `org.create_unpaid` (`params.orgId`) while you own a workspace waiting for its first plan; 403 `org.create_invite_only` on Orbit Cloud while sign-up is by invitation, unless early access allowed the person's account and its address is confirmed (ADR 0078). 403 `org.create_unconfirmed` on a server that sends email, for an account in no workspace whose address was never confirmed (`emailConfirmation` `required` in `GET /me`, ADR 0006). With BILLING_HOLD_NEW_WORKSPACES it starts on the `payment` hold (ADR 0079). 429 after 10 tries in a day; 401 once your account is deleted.",
+        "Its owner sets it up in the onboarding, already past its first step (`onboarding` in `GET /me` until `PATCH …/onboarding` says it's finished, or `finished` here). While they have one they haven't finished, that one comes back (200) instead of a new one, so a stale tab or a second press makes no other, even one waiting for its first plan; `timezone`, `memberTimezone` and `finished` apply to it as they would to a new one. The answer says where it opens (`rightHandId`) and carries `GET /me` as it is now, so an app opens it without asking again. 403 `org.create_refused` while your account is blocked or you are in a workspace suspended or on a hold the billing service didn't set; 403 `org.create_unpaid` (`params.orgId`) while you own a workspace waiting for its first plan; 403 `org.create_unconfirmed` on a server that sends email, for an account in no workspace whose address was never confirmed (`emailConfirmation` `required` in `GET /me`, ADR 0006). With BILLING_HOLD_NEW_WORKSPACES it starts on the `payment` hold (ADR 0079). 429 after 10 tries in a day; 401 once your account is deleted.",
       request: {
         body: body(
           z.object({
@@ -1632,11 +1614,13 @@ export function accountRoutes(deps: AppDeps) {
       if (!(await deps.adapters.rateLimiter.consume(limitKey, WORKSPACES_PER_DAY)).allowed) {
         return apiError(c, 429, "rate_limited", "Too many new workspaces today. Try again tomorrow.");
       }
-      // Only a workspace made counts against the day's: a refusal (one already waiting for its plan, no allowance) or
+      // Only a workspace made counts against the day's: a refusal (one already waiting for its plan) or
       // the one being set up answered again gives its take back.
       const made = await createOrganization(db, userId, input, {
-        holdForPayment: config.BILLING_HOLD_NEW_WORKSPACES,
-        needsAllowance: await needsWorkspaceAllowance(db, userId, workspacePolicy(config)),
+        holdForPayment:
+          config.BILLING_HOLD_NEW_WORKSPACES ||
+          isOrbitCloud(config.PUBLIC_URL) ||
+          (config.MACHINE_PROVISIONING === "external" && Boolean(config.BILLING_URL)),
         onboarding: true,
       }).catch(async (error: unknown) => {
         await deps.adapters.rateLimiter.release(limitKey);
@@ -1644,7 +1628,8 @@ export function accountRoutes(deps: AppDeps) {
       });
       const { organization, general, existing } = made;
       if (existing) await deps.adapters.rateLimiter.release(limitKey);
-      if (!existing && config.HOST_COMPUTER_TOKEN) await addHostComputer(db, organization.id);
+      if (!existing && config.HOST_COMPUTER_TOKEN && config.MACHINE_PROVISIONING !== "external")
+        await addHostComputer(db, organization.id);
       if (teamSize || (timezone && isValidTimeZone(timezone))) {
         await updateOrgSettings(db, userId, organization.id, {
           ...(teamSize ? { teamSize } : {}),

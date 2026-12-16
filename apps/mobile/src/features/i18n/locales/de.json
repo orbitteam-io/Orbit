@@ -1,5 +1,6 @@
 {
   "app": {
+    "charm": "Orbit Charm-Geräte",
     "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
     "send": "Senden"
   },
@@ -971,8 +972,8 @@
       "org_standing_other": "Der Status des Workspace hat sich geändert",
       "computer_ready_one": "Der Computer deines Workspace ist bereit",
       "computer_ready_other": "Der Computer deines Workspace ist bereit",
-      "invitation_accepted_one": "{{names}} hat deine Einladung angenommen",
-      "invitation_accepted_other": "{{names}} haben deine Einladung angenommen",
+      "invitation_accepted_one": "Neu im Team: {{names}}",
+      "invitation_accepted_other": "Neu im Team: {{names}}",
       "composio_limit_one": "Dieser Workspace hat seine Composio-Aufrufe für den Monat aufgebraucht",
       "composio_limit_other": "Dieser Workspace hat seine Composio-Aufrufe für den Monat aufgebraucht",
       "change_request_one": "{{names}} bittet um eine Änderung im Team",
@@ -1097,7 +1098,7 @@
       "general": "Name, Logo, Zeitzone, Kontext",
       "media": "GIFs, Sticker",
       "members": "Personen, Team",
-      "invites": "einladen, Einladung, Link",
+      "invites": "hinzufügen, Link",
       "roles": "Berechtigungen, Rollen",
       "usage": "Kosten, Ausgaben, Plan, Tokens, Budget",
       "connectors": "Integrationen, MCP, Dienste",
@@ -2293,19 +2294,19 @@
     }
   },
   "invite": {
-    "invitedBy": "{{name}} hat dich zu {{org}} eingeladen",
-    "invited": "Du wurdest zu {{org}} eingeladen",
+    "invitedBy": "Über den Link von {{name}} {{org}} beitreten",
+    "invited": "{{org}} beitreten",
     "joinAs": "Du trittst als {{role}} bei.",
     "apple": "Mit Apple fortfahren",
     "signIn": "Zum Annehmen anmelden",
     "accept": "{{org}} beitreten",
-    "wrongAccount": "Diese Einladung ist für {{email}}.",
+    "wrongAccount": "Verwende {{email}} für den Beitritt.",
     "otherAccount": "Anderes Konto nutzen",
-    "failed": "Die Einladung ließ sich nicht annehmen. Versuch es noch einmal.",
+    "failed": "Beitritt fehlgeschlagen. Versuche es erneut.",
     "askNewOf": "{{name}} um eine neue bitten",
     "ask": {
       "called": "{{name}} hat dich zu {{org}} eingeladen.",
-      "calledNoName": "Das ist die Einladung von {{org}}.",
+      "calledNoName": "Zugang zu {{org}}",
       "approves": "Jemand bei {{org}} stimmt deinem Beitritt zu.",
       "youTitle": "Nur du fehlst noch.",
       "emailConfirmed": "E-Mail bestätigt",
@@ -2338,7 +2339,7 @@
     "ok": "Fertig",
     "noteHelp": "Erscheint in der E-Mail mit deinem Namen. Bis zu {{max}} Zeichen.",
     "sendAgain": "Erneut senden",
-    "cancelTitle": "Einladung an {{email}} zurückziehen?",
+    "cancelTitle": "Zugang für {{email}} abbrechen?",
     "cancelText": "Der Link öffnet sich dann nicht mehr.",
     "send": "Senden"
   },
@@ -2511,7 +2512,7 @@
       "plug": "Stecker",
       "person": "Person"
     },
-    "inviteWith": "Mit dieser Rolle einladen",
+    "inviteWith": "Mit dieser Rolle hinzufügen",
     "searchPermission": "Berechtigung suchen",
     "everyoneCan": "Alle dürfen das",
     "only": "Nur {{names}}",
@@ -2996,11 +2997,11 @@
     },
     "people": {
       "title": "Arbeite hier mit deinem Team",
-      "text": "Lade Personen ein, um mit ihnen und deinen Agenten an einem Ort zu sprechen.",
+      "text": "Füge Personen hinzu und chatte mit ihnen und deinen Agenten.",
       "viewerTitle": "Dein Team erscheint hier",
-      "viewerText": "Wer Personen einlädt, holt den Rest des Teams dazu, und sie erscheinen hier.",
+      "viewerText": "Dein Team erscheint hier.",
       "titlePersonal": "Hol deine Familie oder Freunde dazu",
-      "textPersonal": "Lade jemanden ein, um mit dir und deinen Agenten an einem Ort zu sprechen.",
+      "textPersonal": "Füge jemanden zum Chat mit dir und deinen Agenten hinzu.",
       "viewerTitlePersonal": "Familie und Freunde erscheinen hier",
       "viewerTextPersonal": "Wenn jemand dazukommt, erscheint die Person hier."
     },

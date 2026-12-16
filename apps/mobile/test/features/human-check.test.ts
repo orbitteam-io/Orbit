@@ -6,7 +6,6 @@ import { createHumanCheck, withHumanCheck } from "@cyryx-orbit/client/lib/human-
 import appConfig from "../../app.config";
 import {
   checkEvent,
-  earlyAccessRequests,
   FRESH_PAGE,
   failureText,
   humanCheckEvent,
@@ -267,7 +266,7 @@ describe("refusals in the phone's words", () => {
     );
   });
 
-  test("a social sign-in refused in the web's words: an unconfirmed password account, a closed sign-up, an invitation", async () => {
+  test("a social sign-in refused in the web's words: an unconfirmed password account, a closed sign-up", async () => {
     const pt = await translator("pt-BR");
     const unconfirmed = { status: 401, code: "OAUTH_LINK_ERROR", message: "account not linked" };
     expect(socialRefusalText(pt, unconfirmed, true)).toBe(
@@ -281,17 +280,13 @@ describe("refusals in the phone's words", () => {
       pt("mobile.auth.social.failed"),
     );
     expect(socialRefusalText(pt, { code: "SIGNUP_CLOSED" }, true)).toBe(pt("auth.flow.closedLead"));
-    expect(socialRefusalText(pt, { code: "EARLY_ACCESS_EMAIL_UNVERIFIED" }, true)).toBe(
-      pt("auth.earlyAccess.unverified"),
-    );
   });
 
-  test("a sign-up's 403 is sign-up closed only when it isn't the bot check's or an invitation's for another address", () => {
+  test("a sign-up's 403 is sign-up closed only when it isn't the bot check's", () => {
     expect(signUpClosed({ status: 403 })).toBe(true);
     expect(signUpClosed({ status: 403, code: "FORBIDDEN" })).toBe(true);
     expect(signUpClosed({ status: 403, code: "human_check" })).toBe(false);
     expect(signUpClosed({ status: 403, code: "human_check_blocked" })).toBe(false);
-    expect(signUpClosed({ status: 403, code: "EARLY_ACCESS_OTHER_EMAIL" })).toBe(false);
     expect(signUpClosed({ status: 429 })).toBe(false);
   });
 
@@ -316,34 +311,7 @@ describe("refusals in the phone's words", () => {
   });
 });
 
-describe("an early-access link on the phone", () => {
-  test("its token rides on every sign-in request the phone makes, as the web's; without one, nothing does", () => {
-    const token = "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v";
-    const link = earlyAccessRequests(token);
-    expect(link.lookUp("ana@acme.com")).toEqual({ email: "ana@acme.com", access: token });
-    expect(link.headers).toEqual({ "x-early-access": token });
-    expect(link.browser("google", "/")).toEqual({
-      provider: "google",
-      callbackURL: "/",
-      additionalData: { earlyAccess: token },
-    });
-    expect(link.apple("apple.id.token")).toEqual({
-      provider: "apple",
-      idToken: { token: "apple.id.token" },
-      fetchOptions: { headers: { "x-early-access": token } },
-    });
-
-    const none = earlyAccessRequests(undefined);
-    expect(none.lookUp("ana@acme.com")).toEqual({ email: "ana@acme.com" });
-    expect(none.headers).toEqual({});
-    expect(none.browser("github", "/")).toEqual({ provider: "github", callbackURL: "/" });
-    expect(none.apple("apple.id.token")).toEqual({
-      provider: "apple",
-      idToken: { token: "apple.id.token" },
-      fetchOptions: { headers: {} },
-    });
-  });
-
+describe("public sign-up links on the phone", () => {
   test("Android hands the email's link (/signup) to the app, whose route has it", () => {
     // biome-ignore lint/suspicious/noExplicitAny: the config's own type is loose here.
     const config = appConfig({ config: {} } as any);
@@ -353,26 +321,23 @@ describe("an early-access link on the phone", () => {
     expect(existsSync(join(import.meta.dir, "..", "..", "app", "signup.tsx"))).toBe(true);
   });
 
-  test("the link opens Criar conta with its address and token once the session is known; signed in, the app", () => {
+  test("the link opens Criar conta with only its address once the session is known; signed in, the app", () => {
     const token = "A1b2C3d4E5f6G7h8I9j0K1l2M3n4O5p6Q7r8S9t0U1v";
     const link = { email: "ana@acme.com", access: token };
-    // Before then the root gate would send Criar conta on to Entrar, without the token.
     expect(signUpLinkTarget({ pending: true, signedIn: false }, link)).toBeNull();
     expect(signUpLinkTarget({ pending: false, signedIn: false }, link)).toEqual({
       pathname: "/sign-up",
-      params: { email: "ana@acme.com", access: token },
+      params: { email: "ana@acme.com" },
     });
     expect(signUpLinkTarget({ pending: false, signedIn: true }, link)).toBe("/");
-    // Only a token's shape goes on.
-    expect(signUpLinkTarget({ pending: false, signedIn: false }, { access: "x" })).toEqual({
+    expect(signUpLinkTarget({ pending: false, signedIn: false }, {})).toEqual({
       pathname: "/sign-up",
       params: {},
     });
   });
 
-  test("after the lookup, an expired link says so, as on the web; without one, sign-up is closed", () => {
+  test("lookup respects server and platform sign-up restrictions", () => {
     const none = { account: false, password: false, providers: [], canSignUp: false };
-    expect(lookUpStep({ ...none, accessExpired: true }, false)).toBe("expired");
     expect(lookUpStep(none, false)).toBe("closed");
     expect(lookUpStep({ ...none, canSignUp: true }, false)).toBe("name");
     expect(lookUpStep({ ...none, account: true, password: true }, false)).toBe("password");

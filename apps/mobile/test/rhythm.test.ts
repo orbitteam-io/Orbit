@@ -111,12 +111,14 @@ test("no screen keeps a 20-point side of its own: screens read SCREEN_X and card
   // A button's own padding isn't a screen's side.
   const NOT_A_SIDE = new Set(["ui/Button.tsx"]);
   const offenders = files(SRC)
-    .filter((path) => !NOT_A_SIDE.has(relative(SRC, path)))
+    .filter((path) => !NOT_A_SIDE.has(relative(SRC, path).replaceAll("\\", "/")))
     .flatMap((path) =>
       readFileSync(path, "utf8")
         .split("\n")
         .flatMap((line, i) =>
-          /\b(padding|paddingHorizontal|marginHorizontal): 20\b/.test(line) ? [`${relative(SRC, path)}:${i + 1}`] : [],
+          /\b(padding|paddingHorizontal|marginHorizontal): 20\b/.test(line)
+            ? [`${relative(SRC, path).replaceAll("\\", "/")}:${i + 1}`]
+            : [],
         ),
     );
   expect(offenders).toEqual([]);
@@ -148,11 +150,13 @@ test("no screen keeps a grouped row of its own at the old 50: its rows and field
     "features/new/NewChannelForm.tsx",
   ]);
   const offenders = files(join(SRC, "features"))
-    .filter((path) => !CARD_ROWS.has(relative(SRC, path)))
+    .filter((path) => !CARD_ROWS.has(relative(SRC, path).replaceAll("\\", "/")))
     .flatMap((path) =>
       readFileSync(path, "utf8")
         .split("\n")
-        .flatMap((line, i) => (/\bminHeight: 50\b/.test(line) ? [`${relative(SRC, path)}:${i + 1}`] : [])),
+        .flatMap((line, i) =>
+          /\bminHeight: 50\b/.test(line) ? [`${relative(SRC, path).replaceAll("\\", "/")}:${i + 1}`] : [],
+        ),
     );
   expect(offenders).toEqual([]);
 });

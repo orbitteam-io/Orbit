@@ -31,13 +31,13 @@ export const words: EmailWords = {
     why: "Kamu menerima email ini karena seseorang meminta pengaturan ulang kata sandi alamat ini di Orbit.",
   },
   invitation: {
-    subject: "Kamu diundang ke ruang kerja di Orbit",
+    subject: "Akses ke ruang kerja di Orbit",
     preheader: "Terima dalam 7 hari, dengan alamat email ini.",
-    headline: "Kamu diundang ke ruang kerja",
+    headline: "Akses ke ruang kerja",
     body: (inviter, email, org, role) =>
       inviter
-        ? [{ b: inviter }, `${email ? ` (${email})` : ""} mengundangmu bergabung ke `, { b: org }, ` sebagai ${role}.`]
-        : ["Kamu diundang bergabung ke ", { b: org }, ` sebagai ${role}.`],
+        ? [{ b: inviter }, `${email ? ` (${email})` : ""} membagikan akses ke `, { b: org }, ` sebagai ${role}.`]
+        : ["Kamu bisa bergabung ke ", { b: org }, ` sebagai ${role}.`],
     starts: (channels, agents) =>
       sentences(
         channels && ["Kamu langsung masuk ke ", ...channels, "."],
@@ -48,49 +48,49 @@ export const words: EmailWords = {
     arrive:
       "Saat bergabung, kamu membuat agenmu sendiri: AI-mu menemukan tugas yang paling banyak menyita waktumu dan mengusulkan agen untuk mengerjakannya.",
     noteFrom: (inviter, note) => [{ b: inviter ? `${inviter}: ` : "Pesannya: " }, `“${note}”`],
-    button: "Terima undangan",
-    small: "Undangan berlaku 7 hari. Terima dengan alamat email ini.",
+    button: "Gabung ke ruang kerja",
+    small: "Tautan ini berlaku 7 hari. Gunakan dengan alamat email ini.",
     why: (org) =>
-      `Kamu menerima email ini karena seseorang di ${org} mengundang alamat ini. Kalau kamu tidak mengenal mereka, abaikan saja. Tidak ada yang terjadi sampai kamu menerimanya.`,
+      `Kamu menerima email ini karena seseorang di ${org} membagikan akses ke alamat ini. Kalau kamu tidak mengenal mereka, abaikan saja. Tidak ada yang terjadi sampai kamu menerimanya.`,
     personal: {
       body: (inviter, email) =>
         inviter
-          ? [{ b: inviter }, `${email ? ` (${email})` : ""} mengundangmu ke ruang kerja pribadinya di Orbit.`]
-          : "Kamu diundang ke ruang kerja pribadi di Orbit.",
+          ? [{ b: inviter }, `${email ? ` (${email})` : ""} membagikan ruang kerja pribadinya di Orbit denganmu.`]
+          : "Akses ke ruang kerja pribadi di Orbit.",
       why: () =>
-        "Kamu menerima email ini karena seseorang mengundang alamat ini ke ruang kerja pribadinya. Kalau kamu tidak mengenalnya, abaikan saja. Tidak ada yang terjadi sampai kamu menerimanya.",
+        "Kamu menerima email ini karena seseorang membagikan ruang kerja pribadinya ke alamat ini. Kalau kamu tidak mengenalnya, abaikan saja. Tidak ada yang terjadi sampai kamu menerimanya.",
     },
   },
   inviteRequest: {
-    subject: "Seseorang meminta undangan baru",
-    preheader: "Undangannya sudah kedaluwarsa. Kamu bisa mengirim yang baru dari Anggota.",
-    headline: "Seseorang meminta undangan baru",
+    subject: "Seseorang meminta tautan akses baru",
+    preheader: "Tautan aksesnya sudah kedaluwarsa. Kamu bisa mengirim yang baru dari Anggota.",
+    headline: "Seseorang meminta tautan akses baru",
     body: (email, org) =>
       email
-        ? [{ b: email }, " membuka undangan kedaluwarsa ke ", { b: org }, " dan meminta yang baru."]
-        : ["Seseorang dengan tautan undangan kedaluwarsa ke ", { b: org }, " meminta yang baru."],
-    next: "Kalau kamu memang menunggunya, kirim undangan baru dari Anggota. Kalau tidak, tidak perlu melakukan apa-apa.",
+        ? [{ b: email }, " membuka tautan akses kedaluwarsa ke ", { b: org }, " dan meminta yang baru."]
+        : ["Seseorang dengan tautan akses kedaluwarsa ke ", { b: org }, " meminta yang baru."],
+    next: "Kalau kamu memang menunggunya, kirim tautan akses baru dari Anggota. Kalau tidak, tidak perlu melakukan apa-apa.",
     button: "Buka Anggota",
-    why: (org) => `Kamu menerima email ini karena kamu membuat undangan ini, atau mengelola anggota ${org}.`,
+    why: (org) => `Kamu menerima email ini karena kamu membuat tautan akses ini, atau mengelola anggota ${org}.`,
     personal: {
       body: (email) =>
         email
-          ? [{ b: email }, " membuka undangan kedaluwarsa ke ruang kerjamu dan meminta yang baru."]
-          : "Seseorang dengan tautan undangan kedaluwarsa ke ruang kerjamu meminta yang baru.",
+          ? [{ b: email }, " membuka tautan akses kedaluwarsa ke ruang kerjamu dan meminta yang baru."]
+          : "Seseorang dengan tautan akses kedaluwarsa ke ruang kerjamu meminta yang baru.",
       why: () =>
-        "Kamu menerima email ini karena kamu membuat undangan ini, atau mengurus siapa saja yang ada di ruang kerjamu.",
+        "Kamu menerima email ini karena kamu membuat tautan akses ini, atau mengurus siapa saja yang ada di ruang kerjamu.",
     },
   },
   calendar: {
-    subject: "Kamu diundang ke sebuah acara",
+    subject: "Acara baru",
     preheader: (when) => `${when}. Lihat di kalender.`,
-    headline: "Kamu diundang ke sebuah acara",
-    facts: { event: "Acara", when: "Waktu", org: "Ruang kerja", by: "Diundang oleh" },
+    headline: "Acara baru",
+    facts: { event: "Acara", when: "Waktu", org: "Ruang kerja", by: "Dibagikan oleh" },
     someone: "Seseorang",
     button: "Lihat acaranya",
-    why: (org) => `Kamu menerima email ini karena seseorang di ${org} mengundangmu ke sebuah acara.`,
+    why: (org) => `Kamu menerima email ini karena seseorang di ${org} membagikan acara denganmu.`,
     personal: {
-      why: () => "Kamu menerima email ini karena seseorang di ruang kerjamu mengundangmu ke sebuah acara.",
+      why: () => "Kamu menerima email ini karena seseorang di ruang kerjamu membagikan acara denganmu.",
     },
   },
   waitlist: {
@@ -108,8 +108,8 @@ export const words: EmailWords = {
     why: "Kamu menerima email ini karena alamat ini didaftarkan ke daftar tunggu Orbit.",
   },
   earlyAccess: {
-    invitedBy: (name) => [{ b: name }, " mengundangmu ke Orbit dan memberimu salah satu undangannya."],
-    subject: "Undanganmu ke Orbit sudah tiba",
+    invitedBy: (name) => [{ b: name }, " membagikan Orbit denganmu."],
+    subject: "Buat akun Orbit",
     preheader: (days) => `Buat akunmu dalam ${days} hari, dengan alamat email ini.`,
     headline: "Aksesmu sudah siap",
     body: (email) => [{ b: email }, " sekarang bisa membuat akun dan ruang kerja di Orbit."],
@@ -117,7 +117,7 @@ export const words: EmailWords = {
     button: "Buat akunku",
     small: (days) =>
       `Tautannya berlaku ${days} hari, hanya untuk alamat ini. Daftar dengan kata sandi, atau dengan Google, GitHub, atau Apple di alamat yang sama.`,
-    why: "Kamu menerima email ini karena alamat ini ada di daftar tunggu Orbit, atau diundang ke Orbit. Tidak ada yang terjadi sampai kamu mendaftar.",
+    why: "Kamu menerima email ini karena ada permintaan akses Orbit untuk alamat ini. Tidak ada yang terjadi sampai kamu mendaftar.",
   },
   earlyAccessAllowed: {
     subject: "Sekarang kamu bisa membuat ruang kerjamu sendiri",
@@ -222,7 +222,7 @@ export const words: EmailWords = {
     subject: "Seseorang minta bergabung ke ruang kerjamu",
     preheader: "Setujui atau tolak di Anggota. Tidak ada yang terjadi sampai kamu menjawab.",
     headline: "Ada permintaan bergabung yang menunggu",
-    body: (org) => ["Orang ini membuka tautan undangan ", { b: org }, " dan minta bergabung."],
+    body: (org) => ["Orang ini membuka tautan akses ", { b: org }, " dan minta bergabung."],
     outside: (by) => [
       "Orang ini bekerja untuk ",
       { b: by },
@@ -235,7 +235,7 @@ export const words: EmailWords = {
     why: (org) =>
       `Kamu menerima email ini karena kamu pemilik atau admin di ${org}. Email ini dikirim paling sering sejam sekali.`,
     personal: {
-      body: () => "Orang ini membuka tautan undangan ruang kerjamu dan minta bergabung.",
+      body: () => "Orang ini membuka tautan akses ruang kerjamu dan minta bergabung.",
       why: () =>
         "Kamu menerima email ini karena kamu mengurus siapa yang bergabung ke ruang kerjamu. Email ini dikirim paling sering sejam sekali.",
     },
@@ -251,11 +251,11 @@ export const words: EmailWords = {
     },
     invited: {
       subject: "Permintaanmu untuk bergabung disetujui",
-      preheader: "Tinggal satu langkah: terima undangannya dalam 7 hari.",
+      preheader: "Tinggal satu langkah: bergabunglah dalam 7 hari.",
       headline: "Disetujui: tinggal satu langkah",
       body: (who, org) => [`${who} menyetujui permintaanmu untuk bergabung ke `, { b: org }, "."],
-      next: "Terima undangannya dengan alamat email ini dalam 7 hari.",
-      button: "Terima undangan",
+      next: "Bergabunglah dengan alamat email ini dalam 7 hari.",
+      button: "Gabung ke ruang kerja",
     },
     denied: {
       subject: "Permintaanmu untuk bergabung tidak disetujui",
@@ -263,7 +263,7 @@ export const words: EmailWords = {
       headline: "Permintaanmu tidak disetujui",
       body: (org) => ["Seseorang di ", { b: org }, " sudah melihat permintaanmu dan tidak menyetujuinya."],
       reason: (reason) => [{ b: "Pesannya: " }, `“${reason}”`],
-      small: "Kalau menurutmu ini keliru, minta seseorang di sana mengundangmu lewat email.",
+      small: "Kalau menurutmu ini keliru, minta seseorang di sana mengirim tautan lewat email.",
     },
     why: (org) => `Kamu menerima email ini karena alamat ini minta bergabung ke ${org} di Orbit.`,
     personal: {
@@ -272,7 +272,7 @@ export const words: EmailWords = {
       denied: {
         preheader: "Orang itu sudah melihatnya dan tidak menyetujuinya.",
         body: () => "Orang yang kamu mintai sudah melihat permintaanmu dan tidak menyetujuinya.",
-        small: "Kalau menurutmu ini keliru, minta dia mengundangmu lewat email.",
+        small: "Kalau menurutmu ini keliru, minta dia mengirim tautan lewat email.",
       },
       why: () => "Kamu menerima email ini karena alamat ini minta bergabung ke ruang kerja pribadi di Orbit.",
     },

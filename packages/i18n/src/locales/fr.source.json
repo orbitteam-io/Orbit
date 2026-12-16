@@ -1559,12 +1559,6 @@
   "auth.signOut": {
     "value": "Sign out"
   },
-  "auth.earlyAccess.otherEmail": {
-    "value": "This invitation is for another address. Sign up with the address it was sent to."
-  },
-  "auth.earlyAccess.unverified": {
-    "value": "Your sign-in provider hasn't confirmed this address. Confirm it there, or sign up with a password."
-  },
   "auth.flow.email": {
     "value": "Hi. What's your email?"
   },
@@ -1644,7 +1638,7 @@
     "value": "This email has no account yet."
   },
   "auth.flow.closedLead": {
-    "value": "Sign-up is closed. Ask whoever manages your workspace for an invitation."
+    "value": "Sign-up is unavailable here. Sign in with an existing account."
   },
   "auth.flow.expired": {
     "value": "This invitation expired."
@@ -2618,12 +2612,6 @@
   },
   "onboarding.workspace.timezoneHelp": {
     "value": "For routines and reminders. Detected from your browser."
-  },
-  "onboarding.workspace.inviteOnly": {
-    "value": "New workspaces need an invitation for now."
-  },
-  "onboarding.workspace.inviteOnlyAsk": {
-    "value": "New workspaces need an invitation for now. Ask for one at {{email}}."
   },
   "onboarding.vault.title": {
     "value": "Already documented in Obsidian?"
@@ -4228,7 +4216,7 @@
     "value": "We sent a confirmation link to {{email}}."
   },
   "onboarding.confirmation.first": {
-    "value": "Already invited? Confirm your email first."
+    "value": "Confirm your email to continue."
   },
   "onboarding.ask.title": {
     "value": "Ask for your first agent"
@@ -21012,7 +21000,7 @@
     "value": "You're not part of this workspace"
   },
   "empty.noOrgText": {
-    "value": "Ask someone there for an invitation."
+    "value": "This address opens a private workspace. Your Orbit account works independently."
   },
   "empty.noOrgBack": {
     "value": "Back to your workspaces"
@@ -42213,9 +42201,6 @@
   "errors.invitation.askToJoin": {
     "value": "This link goes through an admin now. Open it again to ask to join."
   },
-  "errors.org.createInviteOnly": {
-    "value": "New workspaces need an invitation for now."
-  },
   "errors.org.createUnconfirmed": {
     "value": "Open the link we sent to your email first. Then create the workspace."
   },
@@ -53455,63 +53440,6 @@
   },
   "billing.shareUsed": {
     "value": "{{share}} used"
-  },
-  "earlyInvites.open": {
-    "value": "Invite people"
-  },
-  "earlyInvites.title": {
-    "value": "Invite people to Orbit"
-  },
-  "earlyInvites.loading": {
-    "value": "Loading your invitations…"
-  },
-  "earlyInvites.left": {
-    "value": "You have {{left}} of {{quota}} invitations. Each one is for one email address, and its link works for {{days}} days."
-  },
-  "earlyInvites.email": {
-    "value": "Email address"
-  },
-  "earlyInvites.placeholder": {
-    "value": "name@company.com"
-  },
-  "earlyInvites.send": {
-    "value": "Send invitation"
-  },
-  "earlyInvites.sent": {
-    "value": "Invitation sent to {{email}}."
-  },
-  "earlyInvites.alreadyInvited": {
-    "value": "{{email}} already has an invitation, so this one stays with you."
-  },
-  "earlyInvites.sentTitle": {
-    "value": "Sent"
-  },
-  "earlyInvites.state.sent": {
-    "value": "Waiting, until {{date}}"
-  },
-  "earlyInvites.state.signedUp": {
-    "value": "Joined"
-  },
-  "earlyInvites.state.expired": {
-    "value": "Expired, back with you"
-  },
-  "earlyInvites.notEligible": {
-    "value": "Your invitations open once your workspace's plan is active."
-  },
-  "earlyInvites.signupOpen": {
-    "value": "Anyone can sign up now, so no invitation is needed."
-  },
-  "earlyInvites.off": {
-    "value": "There are no invitations to give right now."
-  },
-  "earlyInvites.errors.noneLeft": {
-    "value": "You have no invitations left. One that expires unused comes back to you."
-  },
-  "earlyInvites.errors.invalidEmail": {
-    "value": "Type an email address, like name@company.com."
-  },
-  "earlyInvites.errors.ownEmail": {
-    "value": "That's your own address. Invite someone else."
   },
   "referrals.open": {
     "value": "Refer and earn"

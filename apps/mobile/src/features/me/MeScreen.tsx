@@ -51,7 +51,7 @@ import { AppIconPage, AppIconPicture, useAppIconName } from "./AppIconPage";
 import { ApprovalsPage } from "./ApprovalsPage";
 import { useAppIcon } from "./app-icon";
 import { ChatLookPage } from "./ChatLookPage";
-import { offersInvites, offersReferrals, openIssuesWithMe, workspacesBeyond } from "./logic";
+import { offersReferrals, openIssuesWithMe, workspacesBeyond } from "./logic";
 import {
   ActivityPage,
   AgentStylePage,
@@ -620,16 +620,6 @@ function MePage() {
               chevron
               onPress={() => open("/me/language")}
             />
-            {offersInvites(server) ? (
-              <GroupedRow
-                key="invites"
-                icon="members"
-                label={t("earlyInvites.open")}
-                {...lit("/me/invites")}
-                chevron
-                onPress={() => open("/me/invites")}
-              />
-            ) : null}
             {offersReferrals(server) ? (
               <GroupedRow
                 key="referrals"
