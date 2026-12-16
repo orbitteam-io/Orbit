@@ -8,11 +8,17 @@ export function GuestListener({
   url,
   language,
   onTurn,
+  onSpeech,
   onError,
-}: OrbitAudio & { track: MediaStreamTrack; onTurn: (text: string) => void; onError: () => void }) {
-  const callbacks = useRef({ onTurn, onError });
+}: OrbitAudio & {
+  track: MediaStreamTrack;
+  onSpeech: () => void;
+  onTurn: (text: string) => void;
+  onError: () => void;
+}) {
+  const callbacks = useRef({ onSpeech, onTurn, onError });
   useLayoutEffect(() => {
-    callbacks.current = { onTurn, onError };
+    callbacks.current = { onSpeech, onTurn, onError };
   });
   useEffect(() => {
     const input = new MediaStream([track]);
@@ -26,13 +32,13 @@ export function GuestListener({
         (text) => {
           if (closed) return;
           callbacks.current.onTurn(text);
-          listen();
         },
         () => {
           if (!closed) callbacks.current.onError();
         },
         false,
         input,
+        { onSpeech: () => callbacks.current.onSpeech() },
       );
     }
     const close = () => {

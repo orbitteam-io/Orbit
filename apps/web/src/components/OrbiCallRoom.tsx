@@ -3,6 +3,7 @@ import { Icon } from "@cyryx-orbit/ui";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { callCheck } from "@/lib/call-check";
 import { type Caller, type Line, recent, reply, responders } from "@/lib/orbi-call";
 import { listenForTurn, speakTurn } from "@/lib/orbi-call-audio";
 import { type CallAudio, playReply, recordTurn, unlockAudio } from "@/lib/orbi-call-media";
@@ -197,20 +198,27 @@ export default function OrbiCallRoom({
     return () => ctrl.abort();
   }, [ids, path, retry, t]);
 
-  const pending = useRef<{ id: string; text: string }[]>([]);
-  function stop() {
-    pending.current = [];
+  const [testing, test] = useState(false);
+  const check = useRef<ReturnType<typeof callCheck> | undefined>(undefined);
+  const [verified, verify] = useState(false);
+  const continuous = !!(live && assisted && canRecord && audioPath && audio.current);
+  function cancelAnswer() {
     current.current?.abort();
     current.current = null;
-    mic.current?.();
-    mic.current = null;
     skip.current?.();
     skip.current = null;
     setSpeaker(undefined);
     display("");
   }
+  function stop() {
+    check.current?.stop();
+    check.current = undefined;
+    cancelAnswer();
+    mic.current?.();
+    mic.current = null;
+  }
   function interrupt() {
-    stop();
+    cancelAnswer();
     setPhase("ready");
   }
   function end() {
@@ -234,6 +242,8 @@ export default function OrbiCallRoom({
   }
   useLayoutEffect(() => {
     const cancel = () => {
+      check.current?.stop();
+      check.current = undefined;
       current.current?.abort();
       current.current = null;
       mic.current?.();
@@ -283,7 +293,8 @@ export default function OrbiCallRoom({
     const question = guest
       ? ("[" + guest.replace(/[\r\n[\]]/g, " ").slice(0, 80) + "] " + utterance).slice(0, 4000)
       : utterance;
-    if (!question || current.current || phase !== "ready" || document.visibilityState === "hidden") return;
+    if (!question || !live || document.visibilityState === "hidden") return;
+    if (current.current || skip.current) interrupt();
     const recipients = responders(utterance, members, fallback);
     if (guest && (!recipients.length || api)) return;
     if (!recipients.length || question.length > 4000) {
@@ -297,8 +308,10 @@ export default function OrbiCallRoom({
       );
       return;
     }
-    mic.current?.();
-    mic.current = null;
+    if (!continuous) {
+      mic.current?.();
+      mic.current = null;
+    }
     const job = new AbortController();
     current.current = job;
     const signal = job.signal;
@@ -340,12 +353,19 @@ export default function OrbiCallRoom({
               resolve();
             };
           });
-          skip.current = null;
+          if (current.current === job) {
+            skip.current = null;
+            if (testing && check.current?.passed()) {
+              verify(true);
+              end();
+              return;
+            }
+          }
         }
       }
     } catch {
       if (!signal.aborted) {
-        pending.current = [];
+        if (testing) end();
         mute(true);
         warn(
           t(
@@ -391,6 +411,7 @@ export default function OrbiCallRoom({
       },
       agentId ? voice.output : undefined,
       agentId ? monitor : undefined,
+      () => check.current?.playback(),
     );
     return () => {
       stopVoice();
@@ -398,16 +419,28 @@ export default function OrbiCallRoom({
     };
   }
   const quietRef = useRef(false);
+  const barge = useRef(() => {});
+  const stopTest = useRef(end);
   const latest = useRef(send);
   useLayoutEffect(() => {
     latest.current = send;
+    stopTest.current = end;
+    barge.current = () => {
+      if (skip.current) check.current?.pause();
+      if (current.current || skip.current) interrupt();
+    };
   });
+  const listening = continuous || phase === "ready";
   useEffect(() => {
-    if (phase !== "ready" || muted || document.visibilityState === "hidden") return;
+    if (!listening || muted || document.visibilityState === "hidden") return;
     if (shared && assisted && canRecord && !voice.room) return;
-    const complete = (text: string) => void latest.current(text);
+    const complete = (text: string) => {
+      if (testing && !check.current?.accept()) return;
+      void latest.current(text);
+    };
     const failed = (reason?: string) => {
       display("");
+      if (testing) stopTest.current();
       if (!shared) mute(true);
       markMic(true);
       warn(
@@ -424,6 +457,10 @@ export default function OrbiCallRoom({
             : t("On-device dictation is unavailable.", "Ditado local indisponível."),
       );
     };
+    if (testing) {
+      if (!audio.current || !canRecord || !assisted || !audioPath || shared) return;
+      check.current = callCheck({ context: audio.current, url: audioPath, language: lang }, failed);
+    }
     const cancel =
       assisted && canRecord && audio.current && audioPath
         ? recordTurn(
@@ -432,45 +469,44 @@ export default function OrbiCallRoom({
             complete,
             failed,
             false,
-            voice.room?.local,
+            check.current?.stream ?? voice.room?.local,
+            { onSpeech: () => barge.current() },
           )
         : listenForTurn(lang, display, complete, failed);
     mic.current = cancel;
     return () => {
       cancel();
+      check.current?.stop();
+      check.current = undefined;
       if (mic.current === cancel) mic.current = null;
     };
-  }, [phase, muted, lang, t, assisted, canRecord, audioPath, shared, voice.room]);
-  const eligible = shared && live && assisted && canRecord && !api;
-  const enqueue = (id: string, text: string) => {
-    if (!eligible || !session.active.current || document.visibilityState === "hidden") return;
-    if (pending.current.length >= 7) {
-      warn(t("Too many simultaneous turns. Please repeat.", "Muitas falas simultâneas. Repita, por favor."));
-      return;
-    }
-    pending.current.push({ id, text });
-    drain();
-  };
-  function drain() {
-    if (!eligible || phase !== "ready" || current.current) return;
-    while (pending.current.length) {
-      const turn = pending.current.shift();
-      if (!turn) break;
-      const person = voice.people.find((p) => p.listening && p.state === "connected" && keyOf(p.presence) === turn.id);
-      if (!person || !responders(turn.text, members, fallback).length) continue;
-      void latest.current(turn.text, true, person.presence.name);
-      return;
-    }
-  }
+  }, [testing, listening, muted, lang, t, assisted, canRecord, audioPath, shared, voice.room]);
   useEffect(() => {
-    drain();
-  });
+    if (!testing || !live) return;
+    const timeout = window.setTimeout(() => {
+      stopTest.current();
+      warn(
+        t(
+          "Voice test timed out. Check the plan and audio connection.",
+          "O teste expirou. Verifique o plano e o áudio.",
+        ),
+      );
+    }, 150000);
+    return () => window.clearTimeout(timeout);
+  }, [testing, live, t]);
+  const eligible = shared && live && assisted && canRecord && !api;
   const offerMic = !shared && micFailed && !assisted && canRecord;
   const micLabel = muted ? t("Unmute", "Ativar microfone") : t("Mute", "Silenciar");
   const serverAudio = !!(canRecord || canSpeak) && !local;
-  function connect() {
+  function connect(probe = false) {
+    test(probe);
+    verify(false);
     warn("");
     unlock();
+    if (probe && !audio.current) {
+      warn(t("Audio unavailable.", "Áudio indisponível."));
+      return;
+    }
     assist(serverAudio);
     void session.connect(
       members,
@@ -492,12 +528,12 @@ export default function OrbiCallRoom({
   const expand = t("Expand call", "Expandir chamada");
   const footer = live && (
     <>
-      {!offerMic && (
+      {!testing && !offerMic && (
         <button type="button" onClick={toggleMic} aria-pressed={muted}>
           {micLabel}
         </button>
       )}
-      {!offerMic && muted && !busy && !compact && (
+      {!testing && !offerMic && muted && !busy && !compact && (
         <OrbiPushToTalk
           orbit={
             assisted && canRecord && audio.current && audioPath
@@ -513,7 +549,7 @@ export default function OrbiCallRoom({
           }}
         />
       )}
-      {busy && (
+      {busy && !testing && (
         <button type="button" onClick={interrupt}>
           {t("Interrupt", "Interromper")}
         </button>
@@ -543,7 +579,6 @@ export default function OrbiCallRoom({
     >
       {eligible &&
         audio.current &&
-        phase !== "speaking" &&
         voice.people.map((p) => {
           const track = p.stream.getAudioTracks()[0];
           if (
@@ -563,7 +598,8 @@ export default function OrbiCallRoom({
               context={audio.current}
               url={audioPath}
               language={lang}
-              onTurn={(text) => enqueue(key, text)}
+              onSpeech={() => barge.current()}
+              onTurn={(text) => void latest.current(text, true, p.presence.name)}
               onError={() => warn(t("Could not transcribe ", "Não foi possível transcrever ") + p.presence.name)}
             />
           );
@@ -592,6 +628,7 @@ export default function OrbiCallRoom({
               {live ? (
                 <>
                   <span className="oc-dot" /> <Timer start={started} /> · {status}
+                  {continuous && !muted && busy && <span className="oc-live-mic"> · {t("Listening", "Ouvindo")}</span>}
                 </>
               ) : phase === "setup" ? (
                 t("Orbi call", "Chamada com Orbis")
@@ -810,7 +847,7 @@ export default function OrbiCallRoom({
                   </p>
                 )}
               </div>
-              {live && (
+              {live && !testing && (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -831,7 +868,7 @@ export default function OrbiCallRoom({
                   <button
                     type="submit"
                     className="oc-primary"
-                    disabled={busy || !draft.trim()}
+                    disabled={!draft.trim()}
                     aria-label={t("Send", "Enviar")}
                   >
                     <Icon name="arrowUp" size={16} />
@@ -859,6 +896,40 @@ export default function OrbiCallRoom({
                   : t("Use device audio only", "Usar somente áudio local")}
               </button>
             </div>
+          )}
+          {phase === "setup" &&
+            !shared &&
+            !api &&
+            members.length === 1 &&
+            canRecord &&
+            canSpeak &&
+            serverAudio &&
+            !muted && (
+              <details>
+                <summary>{t("Test hands-free calling", "Testar conversa por voz")}</summary>
+                <p>
+                  {t(
+                    "Two synthetic questions interrupt a spoken answer. Uses up to two plan replies and saves a private call. Your microphone stays off.",
+                    "Duas perguntas sintéticas testam a interrupção de uma resposta falada. Usa até duas respostas do plano e salva uma chamada privada. Seu microfone fica desligado.",
+                  )}
+                </p>
+                <button type="button" disabled={session.connecting} onClick={() => connect(true)}>
+                  {t("Run voice test", "Iniciar teste de voz")}
+                </button>
+              </details>
+            )}
+          {testing && live && (
+            <p role="status">
+              {t("Testing with synthetic voice · Microphone off", "Teste com voz sintética · Microfone desligado")}
+            </p>
+          )}
+          {verified && phase === "ended" && (
+            <p role="status">
+              {t(
+                "Voice test passed · Interruption detected and second reply played",
+                "Teste concluído · Interrupção detectada e segunda resposta reproduzida",
+              )}
+            </p>
           )}
           {session.failed && (
             <button type="button" onClick={session.retry}>
@@ -897,7 +968,7 @@ export default function OrbiCallRoom({
               type="button"
               onClick={() => {
                 unlock();
-                mic.current?.();
+                if (!continuous) mic.current?.();
                 warn("");
                 quietRef.current = false;
                 silence(false);
@@ -922,7 +993,7 @@ export default function OrbiCallRoom({
                   type="button"
                   className="oc-primary"
                   disabled={session.connecting || !members.length || (api && !allowApi)}
-                  onClick={connect}
+                  onClick={() => connect()}
                 >
                   {session.connecting
                     ? t("Connecting…", "Conectando…")
@@ -936,6 +1007,7 @@ export default function OrbiCallRoom({
                 {footer}
                 <button
                   type="button"
+                  disabled={testing}
                   aria-pressed={quiet}
                   onClick={() => {
                     if (quiet) unlock();
@@ -991,7 +1063,9 @@ export default function OrbiCallRoom({
                     markHold(false);
                     setRetryVoice(undefined);
                     setPhase("setup");
-                    if (!api && !shared && assisted === serverAudio) connect();
+                    test(false);
+                    verify(false);
+                    if (!testing && !api && !shared && assisted === serverAudio) connect();
                   }}
                 >
                   {t("Call again", "Ligar novamente")}
