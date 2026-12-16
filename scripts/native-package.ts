@@ -110,7 +110,7 @@ function copyPackage(name: string, from: string, into: string, done = new Set<st
 
 /** The npm package a bundled file belongs to (`…/node_modules/<name>/…`), with its folder. */
 function owningPackage(file: string): { name: string; dir: string } | null {
-  const parts = file.split("/");
+  const parts = file.split(/[\\/]/);
   const at = parts.lastIndexOf("node_modules");
   if (at < 0) return null;
   const scoped = parts[at + 1]?.startsWith("@");
