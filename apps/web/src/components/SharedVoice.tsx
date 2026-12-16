@@ -90,6 +90,7 @@ export function useSharedVoice({
 }) {
   const { i18n } = useTranslation();
   const t = (en: string, pt: string) => (i18n.language.startsWith("pt") ? pt : en);
+  const otherDevice = t("You · other device", "Você · outro dispositivo");
   const [room, setRoom] = useState<CallSession | null>(null);
   const [output, setOutput] = useState<MediaStreamAudioDestinationNode>();
   const [camera, setCamera] = useState(false);
@@ -170,19 +171,21 @@ export function useSharedVoice({
       }
       cleanups.push(
         connection.subscribe(channelId, (e) => {
-          if (e.type === "call.presence" && e.channelId === channelId && e.userId !== userId) room.observe(e);
+          if (e.type !== "call.presence" || e.channelId !== channelId) return;
+          if (e.userId !== userId) room.observe(e);
+          else if (!e.orbis?.length || e.state === "leave") room.observe({ ...e, name: otherDevice });
         }),
         connection.onUserEvent((event) => {
           if (event.type !== "call.signal") return;
           const s = event as Signal;
-          if (s.channelId === channelId && s.userId !== userId) room.signal(s);
+          if (s.channelId === channelId) room.signal(s);
         }),
       );
       await room.start();
       if (!closed) setRoom(room);
     })().catch(lost);
     return stop;
-  }, [id, connection, channelId, orgId, userId, context]);
+  }, [id, connection, channelId, orgId, userId, context, otherDevice]);
   useEffect(() => {
     session.current?.mute(!muted);
   }, [muted]);

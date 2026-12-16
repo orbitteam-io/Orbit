@@ -154,7 +154,10 @@ export function recordTurn(
   failed: (reason?: string) => void,
   hold = false,
   input?: MediaStream,
-  continuous?: { onSpeech: (signal: AbortSignal) => undefined | ((text: string) => void) },
+  continuous?: {
+    syntheticPlaying?: () => boolean;
+    onSpeech: (signal: AbortSignal) => undefined | ((text: string) => void);
+  },
 ) {
   const { context, url, language } = audio;
   const controller = new AbortController();
@@ -296,7 +299,9 @@ export function recordTurn(
         if (now - since >= 60000) fail("long");
         return;
       }
-      const pause = voiced >= 3 && (now - last >= (loop ? 500 : 950) || now - since >= 45000);
+      const pause =
+        voiced >= 3 &&
+        ((now - last >= (loop ? 500 : 950) && !(loop && loop.syntheticPlaying?.())) || now - since >= 45000);
       if (pause && !loop) return finish();
       if (pause || (voiced < 3 && now - since >= 7000)) {
         try {

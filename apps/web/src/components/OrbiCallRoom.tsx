@@ -521,7 +521,9 @@ export default function OrbiCallRoom({
             false,
             check.current?.stream ?? voice.room?.local,
             {
+              syntheticPlaying: testing ? () => check.current?.playing() ?? false : undefined,
               onSpeech: (signal) => {
+                if (testing && !check.current?.expectingInput()) return;
                 barge.current();
                 if (shared && !api) return overlap.start(signal);
               },
