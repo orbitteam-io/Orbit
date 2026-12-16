@@ -1,0 +1,66 @@
+import type { OrbitAudio } from "./orbi-call-media";
+
+// Exercise the signed-in call with synthetic input, without opening the physical microphone.
+export function callCheck({ context, url, language }: OrbitAudio, failed: () => void) {
+  const bus = context.createMediaStreamDestination();
+  const abort = new AbortController();
+  const prompts =
+    language === "pt"
+      ? ["Conte de um até dez devagar.", "Pare. Quanto é dois mais três? Responda só o número."]
+      : ["Count slowly from one to ten.", "Stop. What is two plus three? Answer with just the number."];
+  let replies = 0;
+  let inputs = 0;
+  let started = 0;
+  let interrupted = false;
+  let source: AudioBufferSourceNode | undefined;
+  let second: AudioBuffer | undefined;
+  function play(buffer: AudioBuffer) {
+    if (abort.signal.aborted) return;
+    source = context.createBufferSource();
+    source.buffer = buffer;
+    source.connect(bus);
+    source.start();
+  }
+  const stop = () => {
+    abort.abort();
+    source?.stop();
+    for (const track of bus.stream.getTracks()) track.stop();
+  };
+  void Promise.all(
+    prompts.map(async (text) => {
+      const res = await fetch(url + "/speak", {
+        method: "POST",
+        cache: "no-store",
+        redirect: "error",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ language, text }),
+        signal: AbortSignal.any([abort.signal, AbortSignal.timeout(30000)]),
+      });
+      if (!res.ok) throw Error("speech");
+      return context.decodeAudioData(await res.arrayBuffer());
+    }),
+  )
+    .then(([first, next]) => {
+      if (!first || !next) throw Error("speech");
+      second = next;
+      play(first);
+    })
+    .catch(() => {
+      if (!abort.signal.aborted) failed();
+    });
+  return {
+    stream: bus.stream,
+    stop,
+    accept: () => ++inputs <= 2,
+    playback() {
+      if (++replies === 1 && second) {
+        started = performance.now();
+        play(second);
+      }
+    },
+    pause() {
+      if (replies === 1 && started) interrupted = true;
+    },
+    passed: () => interrupted && replies === 2 && inputs === 2,
+  };
+}
