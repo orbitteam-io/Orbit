@@ -1,16 +1,18 @@
 import type { ImageFailure } from "@cyryx-orbit/client";
 import { useArtifact } from "@cyryx-orbit/client";
-import { type Gradient, shadowCss } from "@cyryx-orbit/live";
+import { type Gradient, LOCAL, shadowCss } from "@cyryx-orbit/live";
 import {
   arrowHeadPoints,
   type CanvasTextStyle,
   type Point,
+  readShapeById,
   routeArrow,
   type ShapeView,
   strokePath,
+  updateShape,
 } from "@cyryx-orbit/live/canvas";
-import { Button, Icon, PixelSpinner, Tip } from "@cyryx-orbit/ui";
-import { type CSSProperties, memo, useState } from "react";
+import { Button, Dialog, DialogBody, DialogFooter, Icon, PixelSpinner, Textarea, Tip } from "@cyryx-orbit/ui";
+import { type CSSProperties, memo, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { AgentAvatar, PersonAvatar } from "@/components/AgentAvatar";
 import { ArtifactCard } from "@/components/artifacts/ArtifactCard";
@@ -283,25 +285,194 @@ function DrawShape({ shape }: { shape: ShapeView }) {
   );
 }
 
+export function CreateScreen({
+  onClose,
+  onCreate,
+}: {
+  onClose: () => void;
+  onCreate: (source: string, w: number, h: number) => void;
+}) {
+  const { t } = useTranslation();
+  const [source, set] = useState("");
+  const [viewport, size] = useState("640x480");
+  return (
+    <Dialog
+      open
+      title={t("screenCode.create")}
+      width={780}
+      closeLabel={t("common.close")}
+      unsaved={!!source}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogBody>
+        <p className="small muted">{t("screenCode.hint")}</p>
+        <Textarea
+          rows={14}
+          aria-label={t("screenCode.source")}
+          spellCheck={false}
+          maxLength={200000}
+          value={source}
+          onChange={(e) => set(e.target.value)}
+          style={{ fontFamily: "monospace" }}
+        />
+        <select aria-label={t("screenCode.viewport")} value={viewport} onChange={(e) => size(e.target.value)}>
+          {["390x844", "640x480", "768x1024", "1280x800", "1440x900"].map((v) => (
+            <option key={v} value={v}>
+              {v.replace("x", " × ")}
+            </option>
+          ))}
+        </select>
+      </DialogBody>
+      <DialogFooter>
+        <Button variant="ghost" onClick={onClose}>
+          {t("common.cancel")}
+        </Button>
+        <Button
+          disabled={!source.trim()}
+          onClick={() => {
+            const [w = 640, h = 480] = viewport.split("x").map(Number);
+            onCreate(source, w, h);
+          }}
+        >
+          {t("screenCode.create")}
+        </Button>
+      </DialogFooter>
+    </Dialog>
+  );
+}
+
 /** An agent's page: a still picture of it until Interact, then the page itself (isolated, ADR 0019). */
 function PageShape({ shape, interacting }: { shape: ShapeView; interacting: boolean }) {
   const { t } = useTranslation();
   const env = useCanvasEnv();
   const query = useArtifact(env.orgId, shape.artifact ?? null);
   const a = query.data;
-  const html = a?.content.kind === "html" ? a.content.html : null;
+  const html = shape.artifact ? (a?.content.kind === "html" ? a.content.html : null) : (shape.screenSource ?? null);
+  const [draft, setDraft] = useState<{ base: string; source: string } | null>(null);
+  const changed = draft && shape.screenSource !== draft.base;
+  const active = useRef<AbortController | null>(null);
+  const [copying, setCopying] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
+  useEffect(() => {
+    if (env.readOnly || shape.locked) active.current?.abort();
+    return () => active.current?.abort();
+  }, [env.readOnly, shape.locked]);
+  function closeSource() {
+    active.current?.abort();
+    setDraft(null);
+  }
+  async function expand() {
+    if (!draft || changed || draft.source !== draft.base || copying || env.readOnly || shape.locked) return;
+    const task = new AbortController();
+    active.current = task;
+    setCopying(true);
+    setCopyFailed(false);
+    try {
+      await env.expandScreen(shape, task.signal);
+      if (!task.signal.aborted) setDraft(null);
+    } catch {
+      if (!task.signal.aborted) setCopyFailed(true);
+    } finally {
+      if (active.current === task) {
+        active.current = null;
+        setCopying(false);
+      }
+    }
+  }
+  const [error, setError] = useState(false);
+  function save() {
+    if (!draft || env.readOnly || shape.locked) return;
+    const current = readShapeById(env.room.doc, shape.id);
+    if (!current || current.locked || current.artifact || current.screenSource !== draft.base) {
+      setError(true);
+      return;
+    }
+    try {
+      updateShape(env.room.doc, shape.id, { screenSource: draft.source }, LOCAL);
+      setDraft(null);
+    } catch {
+      setError(true);
+    }
+  }
   return (
     <div className="cnv-page" data-live={interacting || undefined}>
       {html !== null ? (
-        <HtmlFrame html={html} title={a?.title ?? t("live.canvas.kinds.html")} thumbnail={!interacting} />
+        <HtmlFrame html={html} title={a?.title ?? shape.name ?? t("live.canvas.kinds.html")} thumbnail={!interacting} />
       ) : (
         <span className="cnv-page__status small muted">
           {query.isError ? t("live.canvas.fileMissing") : t("live.canvas.loadingFile")}
         </span>
       )}
+      {draft && (
+        <Dialog
+          open
+          width={780}
+          title={t("screenCode.source")}
+          closeLabel={t("common.close")}
+          unsaved={draft.source !== draft.base}
+          onOpenChange={(open) => {
+            if (!open) closeSource();
+          }}
+        >
+          <DialogBody>
+            <Textarea
+              rows={16}
+              aria-label={t("screenCode.source")}
+              spellCheck={false}
+              maxLength={200000}
+              readOnly={env.readOnly || shape.locked || copying}
+              value={draft.source}
+              onChange={(e) => setDraft({ ...draft, source: e.target.value })}
+              style={{ fontFamily: "monospace" }}
+            />
+            {!env.readOnly && !shape.locked && (
+              <p className="small muted">
+                {t(draft.source === draft.base ? "screenCode.copyHint" : "screenCode.saveFirst")}
+              </p>
+            )}
+            {copyFailed && <p role="alert">{t("screenCode.copyFailed")}</p>}
+            {(changed || error) && <p role="alert">{t("screenCode.changed")}</p>}
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="ghost" onClick={closeSource}>
+              {t("common.cancel")}
+            </Button>
+            {!env.readOnly &&
+              !shape.locked &&
+              (draft.source === draft.base ? (
+                <Button
+                  variant="primary"
+                  disabled={!!changed || copying}
+                  onClick={() => void expand()}
+                  aria-busy={copying}
+                >
+                  {t(copying ? "screenCode.copying" : "screenCode.copy")}
+                </Button>
+              ) : (
+                <Button variant="primary" disabled={!!changed || !draft.source.trim() || copying} onClick={save}>
+                  {t("screenCode.apply")}
+                </Button>
+              ))}
+          </DialogFooter>
+        </Dialog>
+      )}
       {html !== null && !interacting && (
         <span className="cnv-page__foot">
-          <span className="cnv-page__title">{a?.title}</span>
+          <span className="cnv-page__title">{a?.title ?? shape.name ?? t("live.canvas.kinds.html")}</span>
+          {shape.screenSource && !shape.artifact && (
+            <Button
+              size="sm"
+              onClick={() => {
+                setError(false);
+                setCopyFailed(false);
+                setDraft({ base: html, source: html });
+              }}
+            >
+              {t("screenCode.source")}
+            </Button>
+          )}
           <Button size="sm" icon="pointer" onClick={() => env.interact(shape.id)}>
             {t("live.canvas.interact")}
           </Button>

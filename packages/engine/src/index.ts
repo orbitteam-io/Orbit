@@ -225,6 +225,7 @@ export * from "./judge";
 export * from "./key-line";
 export { askLens, lensAgentId, lensOptions, lensTaskDestination, lookupLens } from "./lens";
 export * from "./limits";
+export * from "./link-preview";
 export * from "./live";
 export * from "./live-activity";
 export * from "./live-activity-queue";

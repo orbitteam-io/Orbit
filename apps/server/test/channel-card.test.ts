@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
+import { eq, schema } from "@cyryx-orbit/db";
+import { messagePreview } from "@cyryx-orbit/engine";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -115,6 +117,13 @@ test("a message link's pill: where it is and who wrote it, only for who can see 
   const hidden = await asMember(`/messages/${closed}/card`);
   expect(hidden.status).toBe(404);
   expect(await hidden.text()).not.toContain("diretoria");
+  for (const id of [open, closed]) {
+    const denied = await member(`/api/app/organizations/${orgId}/messages/${id}/link-preview`, {
+      json: { url: "https://news.example.org/" },
+    });
+    expect(denied.status).toBe(404);
+    expect(await denied.text()).not.toContain("diretoria");
+  }
   expect((await api(`/messages/${closed}/card`)).status).toBe(200);
 });
 
@@ -150,4 +159,32 @@ test("an id written in a text: what it names, only for who can see it, and nothi
   const hidden = await member(`/api/app/organizations/${orgId}/refs/${closed}`);
   expect(hidden.status).toBe(404);
   expect(await hidden.text()).not.toContain("diretoria");
+});
+
+test("marked reports and sealed roots never trigger a preview request", async () => {
+  const owner = browser(t);
+  const signup = await signUp(owner, "owner@example.com");
+  const { user } = (await signup.json()) as { user: { id: string } };
+  const { orgId, channelId } = await seedOrg(owner);
+  const raw = "https://news.example.org/story";
+  const sent = await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, { json: { body: raw } });
+  const { id } = (await sent.json()) as { id: string };
+  let calls = 0;
+  const preview = () =>
+    messagePreview(t.db, user.id, orgId, id, raw, "https://orbit.example.org", async () => {
+      calls++;
+      return { contentType: "text/html", body: Buffer.from("<head><title>Visible</title></head>") };
+    });
+  expect((await preview())?.title).toBe("Visible");
+  const before = calls;
+  expect(before).toBeGreaterThan(0);
+  await t.db
+    .update(schema.messages)
+    .set({ meta: { confidential: true } })
+    .where(eq(schema.messages.id, id));
+  expect(await preview()).toBeNull();
+  await t.db.update(schema.messages).set({ meta: {} }).where(eq(schema.messages.id, id));
+  await t.db.insert(schema.confidentialThreads).values({ orgId, channelId, rootMessageId: id });
+  expect(await preview()).toBeNull();
+  expect(calls).toBe(before);
 });

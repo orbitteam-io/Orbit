@@ -307,6 +307,7 @@ export async function fetchPublicDocument(
   options: {
     maxBytes: number;
     timeoutMs: number;
+    accept?: "text/html" | "application/json" | "image/png,image/jpeg,image/webp,image/x-icon";
     resolve?: (host: string) => Promise<{ address: string; family: number }[]>;
   },
 ): Promise<PublicDocument> {
@@ -335,7 +336,7 @@ export async function fetchPublicDocument(
         path: `${url.pathname}${url.search}`,
         method: "GET",
         servername: host,
-        headers: { accept: "application/json", "user-agent": "Orbit" },
+        headers: { accept: options.accept ?? "application/json", "user-agent": "Orbit" },
         lookup: pinnedLookup(pinned.address, pinned.family) as never,
       },
       (res) => {

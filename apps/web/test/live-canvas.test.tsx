@@ -206,6 +206,27 @@ const only = (shapes: ShapeView[], type: ShapeView["type"]) => {
 };
 
 describe("the canvas editor", () => {
+  test("add a screen from source and edit it in place", async () => {
+    const { room } = await open();
+    const click = async (name: string) => act(async () => void fireEvent.click(screen().getByRole("button", { name })));
+    await click("Adicionar tela");
+    const dialog = within(screen().getByRole("dialog"));
+    fireEvent.change(dialog.getByRole("textbox"), { target: { value: "<main>Canvas</main>" } });
+    fireEvent.change(dialog.getByRole("combobox"), { target: { value: "390x844" } });
+    await act(async () => void fireEvent.click(dialog.getByRole("button", { name: "Adicionar tela" })));
+    const item = only(readShapes(room().doc), "html");
+    expect(item).toMatchObject({ w: 390, h: 844, screenSource: "<main>Canvas</main>" });
+    await click("Código da tela");
+    const editableCopy = () => screen().queryByRole("button", { name: "Criar cópia editável" });
+    expect(editableCopy()).toBeTruthy();
+    fireEvent.change(within(screen().getByRole("dialog")).getByRole("textbox"), {
+      target: { value: "<main>Revised</main>" },
+    });
+    expect(editableCopy()).toBeNull();
+    expect(only(readShapes(room().doc), "html").screenSource).toBe("<main>Canvas</main>");
+    await click("Atualizar tela");
+    expect(only(readShapes(room().doc), "html")).toMatchObject({ id: item.id, screenSource: "<main>Revised</main>" });
+  });
   test("Note adds a note where the person clicks, open for typing; Esc ends it, still chosen", async () => {
     const { plane, room, selections, onServer } = await open();
     expect(screen().getByText("Quadro em branco")).toBeTruthy();
