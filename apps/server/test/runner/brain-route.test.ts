@@ -12,7 +12,7 @@ import {
   MACHINE_PROTOCOL_VERSION,
   ROUTE_PROTOCOL,
 } from "@cyryx-orbit/adapters/machine-protocol";
-import { BrainManager } from "../../runner/brain";
+import { BrainManager, redactTokenShapes } from "../../runner/brain";
 import {
   CODEX_ROUTE_OFF,
   claudeRouteAnswer,
@@ -512,4 +512,29 @@ test("a signed-in call relays only spoken text across split CLI writes", async (
   });
   expect(received).toEqual(["Olá!"]);
   expect(result).toMatchObject({ json: { answer: "Olá!" } });
+});
+
+test("hosted voice redacts across chunk boundaries before forwarding any text", async () => {
+  const { home, tmp } = folders();
+  const cli = path.join(home, "hosted-call.mjs");
+  writeFileSync(
+    cli,
+    `
+    for (const text of ["Hello team. sk-", "ant-ort01-", "synthetic", " done"]) {
+      console.log(JSON.stringify({type:"stream_event",event:{type:"content_block_delta",delta:{type:"text_delta",text}}}));
+    }
+    console.log(JSON.stringify({type:"result",result:"Hello team. Done."}));
+  `,
+  );
+  const received: string[] = [];
+  await routeWithPlan(request({ lens: { images: [], live: true } }), {
+    shared: {
+      home,
+      dir: tmp,
+      redact: redactTokenShapes,
+      launch: async () => ({ command: [process.execPath, cli], env: {}, cwd: tmp }),
+    },
+    onDelta: (text) => received.push(text),
+  });
+  expect(received).toEqual(["Hello team. ", "[REDACTED] "]);
 });
