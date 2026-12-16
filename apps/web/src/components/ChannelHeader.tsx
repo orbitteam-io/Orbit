@@ -1,18 +1,22 @@
 import type { Agent, Channel, Member } from "@cyryx-orbit/client";
 import { isPersonal } from "@cyryx-orbit/client/lib/workspace-mode";
 import { Icon } from "@cyryx-orbit/ui";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { ChannelPinsButton } from "@/components/ChannelPins";
 import { QueueButton } from "@/components/ComputerQueue";
+import { ConversationCall } from "@/components/ConversationCall";
 import { ConversationMoreMenu, useConversationWallpaperMenu } from "@/components/ConversationMenu";
 import { useChannelMenu } from "@/components/entity-menus";
 import { groupWho } from "@/components/GroupCover";
 import { GroupFace } from "@/components/GroupFace";
 import { NavToggle } from "@/components/NavDrawer";
+import { OrbiCallButton, useSharedRoom } from "@/components/OrbiCallHost";
 import { useOrg } from "@/components/org-context";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
 import { ChannelThreadsButton } from "@/components/threads/ThreadLines";
 import { entityMenu } from "@/lib/entity-menu";
+import { VoiceBanner } from "./ChannelVoice";
 import "./channel-header.css";
 
 /**
@@ -51,6 +55,8 @@ export function ChannelHeader({
 }) {
   const { t } = useTranslation();
   const { org, me } = useOrg();
+  const resume = useSharedRoom(channel.id);
+  const joinRef = useRef<HTMLButtonElement>(null);
   const personal = isPersonal(org);
   const channelEntries = useChannelMenu();
   const wallpaper = useConversationWallpaperMenu({
@@ -62,62 +68,83 @@ export function ChannelHeader({
   const settings = t("shell.sidebarMenu.channelSettings");
   const total = people.length + agents.length;
   return (
-    <header className="channel__header">
-      <NavToggle />
-      <div className="ac-actline channel__line">
-        {personal ? (
-          <div className="dm-who" {...entityMenu(entries)}>
-            <div className="dm-who__text">
-              <GroupFace agentIds={agents.map((a) => a.id)} size={36} />
-              <h1 className="channel__title ac-captop">
-                <span className="channel__name">{channel.name}</span>
-              </h1>
-              <span className="channel__topic channel__topic--line">{groupWho(t, me.user.id, people, agents)}</span>
+    <>
+      <header className="channel__header">
+        <NavToggle />
+        <div className="ac-actline channel__line">
+          {personal ? (
+            <div className="dm-who" {...entityMenu(entries)}>
+              <div className="dm-who__text">
+                <GroupFace agentIds={agents.map((a) => a.id)} size={36} />
+                <h1 className="channel__title ac-captop">
+                  <span className="channel__name">{channel.name}</span>
+                </h1>
+                <span className="channel__topic channel__topic--line">{groupWho(t, me.user.id, people, agents)}</span>
+              </div>
             </div>
-          </div>
-        ) : (
-          <div className="channel__head-text" {...entityMenu(entries)}>
-            <h1 className="channel__title">
-              <Icon name="channel" className="channel__title-hash" />
-              <span>{channel.name}</span>
-            </h1>
-            {channel.topic && (
-              <span className="channel__topic">
-                <span>{channel.topic}</span>
-              </span>
+          ) : (
+            <div className="channel__head-text" {...entityMenu(entries)}>
+              <h1 className="channel__title">
+                <Icon name="channel" className="channel__title-hash" />
+                <span>{channel.name}</span>
+              </h1>
+              {channel.topic && (
+                <span className="channel__topic">
+                  <span>{channel.topic}</span>
+                </span>
+              )}
+            </div>
+          )}
+          <div className="channel__acts">
+            <QueueButton machineId={queueMachine} />
+            {isMember && (
+              <OrbiCallButton channel channelId={channel.id} ids={agents.map((a) => a.id)} name={channel.name} />
             )}
-          </div>
-        )}
-        <div className="channel__acts">
-          <QueueButton machineId={queueMachine} />
-          {isMember && <ChannelThreadsButton channelId={channel.id} channelName={channel.name} />}
-          {isMember && <ChannelPinsButton channelId={channel.id} channelName={channel.name} />}
-          <button
-            type="button"
-            className="ac-btn ac-btn--ghost ac-btn--icon channel__icon channel__cog"
-            aria-label={settings}
-            title={settings}
-            onClick={onDetails}
-          >
-            <Icon name="cog" />
-          </button>
-          {total > 0 && (
+            {isMember && !resume && (
+              <ConversationCall
+                buttonRef={joinRef}
+                key={org.id + channel.id}
+                channelId={channel.id}
+                name={channel.name}
+              />
+            )}
+            {isMember && <ChannelThreadsButton channelId={channel.id} channelName={channel.name} />}
+            {isMember && <ChannelPinsButton channelId={channel.id} channelName={channel.name} />}
             <button
               type="button"
-              className="ac-btn ac-btn--ghost ac-btn--icon channel__icon channel__members-toggle"
-              aria-label={t("channel.membersButton", { count: total })}
-              aria-pressed={membersOpen}
-              title={t(membersOpen ? "channel.header.hideMembers" : "channel.header.showMembers")}
-              onClick={onMembers}
+              className="ac-btn ac-btn--ghost ac-btn--icon channel__icon channel__cog"
+              aria-label={settings}
+              title={settings}
+              onClick={onDetails}
             >
-              <Icon name="members" />
+              <Icon name="cog" />
             </button>
-          )}
-          {isMember && <HeaderSearch channelId={channel.id} onOpen={onSearch} searching={searching} />}
-          <ConversationMoreMenu build={entries} />
+            {total > 0 && (
+              <button
+                type="button"
+                className="ac-btn ac-btn--ghost ac-btn--icon channel__icon channel__members-toggle"
+                aria-label={t("channel.membersButton", { count: total })}
+                aria-pressed={membersOpen}
+                title={t(membersOpen ? "channel.header.hideMembers" : "channel.header.showMembers")}
+                onClick={onMembers}
+              >
+                <Icon name="members" />
+              </button>
+            )}
+            {isMember && <HeaderSearch channelId={channel.id} onOpen={onSearch} searching={searching} />}
+            <ConversationMoreMenu build={entries} />
+          </div>
         </div>
-      </div>
-      {wallpaper.dialog}
-    </header>
+        {wallpaper.dialog}
+      </header>
+      {isMember && (
+        <VoiceBanner
+          key={channel.id}
+          channelId={channel.id}
+          active={!!resume}
+          join={resume ?? (() => joinRef.current?.click())}
+        />
+      )}
+    </>
   );
 }

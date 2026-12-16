@@ -385,6 +385,8 @@ import { FailedRunFix, KeyGuardDialog, NoAiBanner, NoAiCard, useNoAiAutoOpen } f
 import { useNotificationOpener } from "@/components/NotificationOpen";
 import { useNewAgent } from "@/components/new-agent/new-agent-context";
 import { OpensAgent } from "@/components/OpensAgent";
+import { useOrbiCallsEnabled } from "@/components/OrbiCallHost";
+import { OrbiCallRecord } from "@/components/OrbiCallRecord";
 import { useOrg } from "@/components/org-context";
 import { AuthorStatus } from "@/components/Presence";
 import { ProfileTrigger } from "@/components/ProfileCard";
@@ -452,6 +454,7 @@ import { holdOnScreen } from "@/lib/island";
 import { composes, typingInField } from "@/lib/keys";
 import { lookOf } from "@/lib/look";
 import { type AgentPanelPlace, agentPanelSearch, threadSearch, useAgentPanel, useThreadPanel } from "@/lib/open-param";
+import { useCallRecords } from "@/lib/orbi-call-records";
 import { reportPainted } from "@/lib/perf";
 import { useToast } from "@/lib/toast";
 import { useValueStore } from "@/lib/value-store";
@@ -920,6 +923,11 @@ function ChannelView({
   const rightHandLook = useRightHandLook();
   const rightHandId = useMemo(() => dir.agents.find(isRightHand)?.id, [dir.agents]);
   const isMember = channel.isMember;
+  const callsEnabled = useOrbiCallsEnabled();
+  const callLog = useCallRecords(
+    { orgId: org.id, channelId: channel.id, userId: me.user.id },
+    callsEnabled && isMember && !thread && !chrome?.dmPersonId,
+  );
   // An administrator reads every channel without joining it (ADR 0151): only what needs being in it waits for Entrar.
   const readable = isMember || (!chrome && can(org, "administrator"));
   const members = useChannelMembers(org.id, channel.id, readable);
@@ -3106,6 +3114,7 @@ function ChannelView({
                             )}
                             {serverRead &&
                               timeline.length === 0 &&
+                              !callLog.calls.length &&
                               slots.length === 0 &&
                               !thread &&
                               !adjusting &&
@@ -3172,6 +3181,7 @@ function ChannelView({
                             ) : (
                               <>
                                 <Timeline
+                                  callLog={callLog}
                                   items={repliesPending || introPending ? NO_ROWS : timeline}
                                   // Held rows aren't its first load: counted then, they would all enter as new ones.
                                   ready={serverRead && !repliesPending && !introPending}
@@ -3692,6 +3702,7 @@ function Parts({ resetKey, children }: { resetKey: unknown; children: ReactNode 
 const FIRST_ROWS = 30;
 
 const Timeline = memo(function Timeline({
+  callLog,
   items,
   ready,
   slots,
@@ -3705,6 +3716,7 @@ const Timeline = memo(function Timeline({
   progressive = false,
   openThreadId = null,
 }: {
+  callLog: ReturnType<typeof useCallRecords>;
   items: ReturnType<typeof buildTimeline>;
   /** The first page loaded: rows from then on slide in. */
   ready: boolean;
@@ -3848,7 +3860,8 @@ const Timeline = memo(function Timeline({
     [heldPlaces, channelId, runVisible, slots, lastByRun],
   );
   const shownMessages = useMemo(() => items.flatMap((i) => (i.kind === "message" ? [i.message] : [])), [items]);
-  const myId = useOrg().me.user.id;
+  const { org, me } = useOrg();
+  const myId = me.user.id;
   const answers = useMemo(
     () => answerIds(shownMessages.map((m) => ({ id: m.id, mine: m.author.type === "person" && m.author.id === myId }))),
     [shownMessages, myId],
@@ -3870,6 +3883,33 @@ const Timeline = memo(function Timeline({
       />
     );
   };
+  // Private records are presentation rows only. They never enter messages, receipts or model context.
+  let callIndex = 0;
+  const insertCalls = (before?: string) => {
+    if (!ready || !whole) return false;
+    const initialCount = rows.length;
+    while (callIndex < callLog.calls.length) {
+      const call = callLog.calls[callIndex];
+      if (!call || (before && Date.parse(call.endedAt) > Date.parse(before))) break;
+      if (!callIndex && callLog.more)
+        rows.push(
+          <button
+            type="button"
+            className="ocr-older"
+            key="earlier-calls"
+            disabled={callLog.loading}
+            onClick={callLog.older}
+          >
+            {i18n.language.startsWith("pt") ? "Chamadas anteriores" : "Earlier calls"}
+          </button>,
+        );
+      rows.push(
+        <OrbiCallRecord key={"call-" + call.id} scope={{ orgId: org.id, userId: myId, channelId }} call={call} />,
+      );
+      callIndex++;
+    }
+    return rows.length !== initialCount;
+  };
   // A row after a consulted agent's words folded into its asker's quote doesn't group under them.
   let afterRelayed = false;
   for (const [at, item] of items.entries()) {
@@ -3879,7 +3919,8 @@ const Timeline = memo(function Timeline({
       afterRelayed = true;
       continue;
     }
-    const grouped = item.kind === "message" && item.grouped && !afterUnshown() && !afterRelayed;
+    const afterCall = item.kind === "message" && insertCalls(item.message.createdAt);
+    const grouped = item.kind === "message" && item.grouped && !afterCall && !afterUnshown() && !afterRelayed;
     afterRelayed = false;
     const after = items[at + 1];
     // Where it sits in its author's run: my own rows' bubbles square the corners they share.
@@ -3943,6 +3984,7 @@ const Timeline = memo(function Timeline({
       ),
     );
   }
+  insertCalls();
   rows.push(<QueueWaitTurns key="queue-waits" channelId={channelId} messages={shownMessages} />);
   for (const slot of drawn) rows.push(blockRow(slot));
   for (const place of held) rows.push(<HeldBrowserRow key={`held-${place.runId}`} place={place} />);

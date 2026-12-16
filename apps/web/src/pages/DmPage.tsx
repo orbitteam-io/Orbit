@@ -14,10 +14,12 @@ import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentSetupIntro, useSetupSettled, useSetupSteps } from "@/components/AgentSetup";
 import { useAgentPanelShown, useOpenAgentPanel } from "@/components/agent-panel-context";
 import { ModelPickerButton } from "@/components/ai/ModelPicker";
+import { ConversationCall } from "@/components/ConversationCall";
 import { DmMoreMenu } from "@/components/ConversationMenu";
 import { ComputerButton } from "@/components/computer/ComputerDialog";
 import { ErrorState } from "@/components/Loading";
 import { NavToggle } from "@/components/NavDrawer";
+import { OrbiCallButton } from "@/components/OrbiCallHost";
 import { useOrg } from "@/components/org-context";
 import { ProfileTrigger } from "@/components/ProfileCard";
 import { LetMeTalkButton, WorksForNote } from "@/components/ReachLines";
@@ -145,6 +147,8 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
           {agent && <ComputerButton agent={agent} queueOnly={side?.docked && seesDetails(agent)} />}
           {/* The same field as a channel's, held to this DM. */}
           <HeaderSearch channelId={dm.data.channelId} onOpen={onSearch} searching={searching} dm />
+          {agent && <OrbiCallButton channelId={dm.data.channelId} ids={[agent.id]} name={agent.name} />}
+          {person && <ConversationCall key={org.id + dm.data.channelId} channelId={dm.data.channelId} name={name} />}
           {/* Its own list, as its right click elsewhere, with this conversation's background. */}
           <DmMoreMenu channelId={dm.data.channelId} name={name} agent={agent} person={person} />
           {side && (

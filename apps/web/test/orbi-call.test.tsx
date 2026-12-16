@@ -1,0 +1,338 @@
+import { afterEach, expect, test } from "bun:test";
+import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+
+setupDom();
+
+import { act, cleanup, fireEvent, within } from "@testing-library/react";
+import { type Caller, responders } from "../src/lib/orbi-call";
+import { ALYA_ID, createFakeApi, ENG_ID, KEPLER_ID, ORG_ID, seedDm, seedState } from "./fake-api";
+import { renderApp, screen, settle } from "./render";
+
+const first: Caller = {
+  agentId: ALYA_ID,
+  name: "Alya",
+  target: "one",
+  provider: "ChatGPT",
+  billing: "plan",
+  model: "Codex",
+};
+const second: Caller = { ...first, agentId: KEPLER_ID, name: "Kepler", target: "two" };
+const paid: Caller = { ...first, agentId: "paid", name: "Echo", target: "three", billing: "api" };
+const original = globalThis.fetch;
+const restore: (() => void)[] = [];
+afterEach(() => {
+  cleanup();
+  globalThis.fetch = original;
+  for (const undo of restore.splice(0)) undo();
+});
+function install(key: string, value: unknown) {
+  const prev = Object.getOwnPropertyDescriptor(window, key);
+  Object.defineProperty(window, key, { configurable: true, value });
+  restore.push(() => {
+    if (prev) Object.defineProperty(window, key, prev);
+    else Reflect.deleteProperty(window, key);
+  });
+}
+
+test("group routing handles spoken names, multi-mentions, Portuguese, ambiguity and a private default", () => {
+  const junior = { ...paid, name: "Alya Jr." };
+  const group = [first, second, junior];
+  expect(responders("Hey Alya Jr., hello", group, "one")).toEqual([junior]);
+  expect(responders("@Alya and @Kepler?", group, "mentions")).toEqual([first, second]);
+  expect(responders("Oi todos, vamos?", group, "one")).toEqual(group);
+  expect(responders("olá, qual o plano?", group, "one")).toEqual([first]);
+  expect(responders("anyone?", group, "mentions")).toEqual([]);
+  expect(responders("@someone, hi", group, "everyone")).toEqual([]);
+  expect(responders("Alya, hi", [first, { ...second, name: "Alya" }], "one")).toEqual([]);
+});
+
+type Turn = {
+  callId?: string;
+  turnId?: string;
+  target: string;
+  allowApi: boolean;
+  question: string;
+  history: unknown[];
+};
+let heard: Speech | undefined;
+class Speech {
+  static async available() {
+    return "available";
+  }
+  processLocally = false;
+  onresult?: (event: unknown) => void;
+  start() {
+    heard = this;
+  }
+  abort() {
+    if (heard === this) heard = undefined;
+  }
+}
+const room = () => within(screen().getByRole("region", { name: "Chamada com Orbis" }));
+const click = async (el: Element) => {
+  await act(async () => fireEvent.click(el));
+  await settle(4);
+};
+const button = (name: string) => room().getByRole("button", { name });
+async function open(run?: (signal: AbortSignal) => Promise<Response>, admission?: Promise<void>, channel = false) {
+  const bodies: Turn[] = [];
+  const operations: { op: string; id?: string; channelId: string; targets?: string[] }[] = [];
+  let saved = false;
+  const record = {
+    id: "",
+    startedAt: "2026-12-15T10:00:00.000Z",
+    endedAt: "2026-12-15T10:01:05.000Z",
+    participants: [first, second],
+    turnCount: 1,
+  };
+  const spoken: string[] = [];
+  install("SpeechRecognition", Speech);
+  install(
+    "SpeechSynthesisUtterance",
+    class {
+      constructor(public text: string) {}
+    },
+  );
+  install("speechSynthesis", {
+    getVoices: () => [{ lang: "pt-BR", localService: true }],
+    addEventListener() {},
+    removeEventListener() {},
+    cancel() {},
+    speak(u: { text: string; onend: () => void }) {
+      spoken.push(u.text);
+      queueMicrotask(() => u.onend?.());
+    },
+  });
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (String(input).endsWith("/lens")) return Response.json({ agents: [first, second, paid] });
+    if (String(input).endsWith("/lens/calls")) {
+      const data = JSON.parse(String(init?.body));
+      operations.push(data);
+      if (data.op === "start") {
+        record.id = data.id;
+        await admission;
+      }
+      if (data.op === "end" && record.id === data.id) saved = true;
+      if (data.op === "delete") saved = false;
+      if (data.op === "list") return Response.json({ calls: saved ? [record] : [], next: null });
+      if (data.op === "read")
+        return Response.json({
+          call: record,
+          turns: bodies
+            .filter((b) => b.callId === record.id)
+            .map((b) => ({
+              turnId: b.turnId,
+              question: b.question,
+              agentId: b.target === first.target ? first.agentId : second.agentId,
+              createdAt: record.startedAt,
+              status: "answered",
+              answer: "Reply " + b.target,
+            })),
+        });
+      return Response.json({ ok: true });
+    }
+    if (!String(input).endsWith("/lens/live")) throw new Error("Unexpected request");
+    const body = JSON.parse(String(init?.body));
+    bodies.push(body);
+    return run ? run(init?.signal as AbortSignal) : Response.json({ answer: "Reply " + body.target });
+  }) as typeof fetch;
+  const state = seedState({ authConfig: { pilotSurfaces: ["lens"] } });
+  seedDm(state, { type: "agent", id: ALYA_ID });
+  const app = await renderApp(channel ? `/org/${ORG_ID}/c/${ENG_ID}` : `/org/${ORG_ID}/dm/agent/${ALYA_ID}`, {
+    api: createFakeApi(state),
+  });
+  await settle(9);
+  await click(screen().getByRole("button", { name: "Chamar Orbis por voz" }));
+  await screen().findByRole("region", { name: "Chamada com Orbis" });
+  await room().findByLabelText("Alya");
+  return { bodies, spoken, operations, ...app };
+}
+async function say(text: string) {
+  expect(heard?.processLocally).toBe(true);
+  await act(async () => heard?.onresult?.({ results: [{ isFinal: true, 0: { transcript: text } }] }));
+  await settle(6);
+}
+test("sharing a channel call is opt-in and returning to the host does not open another microphone", async () => {
+  const app = await open(undefined, undefined, true);
+  const socket = app.sockets.last();
+  await act(async () => socket.open());
+  await settle(3);
+  const opt = room().getByLabelText("Permitir que membros do canal entrem") as HTMLInputElement;
+  expect(opt.checked).toBe(false);
+  await click(opt);
+  let streams = 0,
+    stops = 0;
+  const track = { enabled: true, stop: () => stops++ };
+  const saved = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+  Object.defineProperty(navigator, "mediaDevices", {
+    configurable: true,
+    value: {
+      getUserMedia: async () => {
+        streams++;
+        return { getAudioTracks: () => [track], getTracks: () => [track], getVideoTracks: () => [] };
+      },
+    },
+  });
+  restore.push(() => {
+    if (saved) Object.defineProperty(navigator, "mediaDevices", saved);
+    else Reflect.deleteProperty(navigator, "mediaDevices");
+  });
+  const base = globalThis.fetch;
+  const states: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    if (!String(input).endsWith("/call")) return base(input, init);
+    const data = JSON.parse(String(init?.body));
+    states.push(data.state);
+    socket.push({
+      type: "event",
+      channelId: ENG_ID,
+      event: {
+        ...data,
+        type: "call.presence",
+        channelId: ENG_ID,
+        userId: "u-walter",
+        name: "Walter",
+        orbis: [{ agentId: ALYA_ID, name: "Alya" }],
+      },
+    });
+    return Response.json({ iceServers: [] });
+  }) as typeof fetch;
+  await click(button("Iniciar chamada"));
+  await settle(6);
+  expect(states[0]).toBe("join");
+  await click(button("Minimizar chamada"));
+  await click(within(document.querySelector(".ovc-banner") as HTMLElement).getByRole("button", { name: "Voltar" }));
+  expect(button("Minimizar chamada")).toBeTruthy();
+  expect(streams).toBe(1);
+  await click(button("Silenciar"));
+  expect(track.enabled).toBe(false);
+  await click(button("Encerrar chamada"));
+  expect(stops).toBe(1);
+  expect(states.at(-1)).toBe("leave");
+});
+test("group calls resume listening, keep recent context and stop capture after hanging up", async () => {
+  const { bodies, spoken } = await open();
+  await click(room().getByLabelText("Kepler"));
+  await click(button("Iniciar chamada"));
+  await say("Todos, vamos?");
+  expect(bodies.map((b) => b.target)).toEqual(["one", "two"]);
+  expect(bodies[1]?.history).toHaveLength(1);
+  expect(spoken).toEqual(["Reply one", "Reply two"]);
+  await click(button("Minimizar chamada"));
+  await say("Kepler, continue");
+  expect(bodies.map((b) => b.target)).toEqual(["one", "two", "two"]);
+  expect(bodies.every((b) => !b.allowApi)).toBe(true);
+  await click(button("Silenciar"));
+  expect(heard).toBeUndefined();
+  await click(button("Encerrar chamada"));
+  expect(room().getByText("Chamada encerrada")).toBeTruthy();
+  expect(room().getByText("Kepler, continue")).toBeTruthy();
+  await click(button("Concluir"));
+  expect(screen().queryByRole("region", { name: "Chamada com Orbis" })).toBeNull();
+});
+test("closing a connecting room discards the unaccepted call without starting the microphone", async () => {
+  const admission = Promise.withResolvers<void>();
+  const { operations } = await open(undefined, admission.promise);
+  await click(button("Iniciar chamada"));
+  await click(button("Fechar"));
+  await act(async () => admission.resolve());
+  await settle(6);
+  expect(operations.filter((o) => o.op === "end")).toHaveLength(0);
+  expect(operations.find((o) => o.op === "delete")?.id).toBe(operations.find((o) => o.op === "start")?.id);
+  expect(heard).toBeUndefined();
+});
+test("page suspension ends the live session once and restoration cannot silently send", async () => {
+  const { operations, bodies } = await open();
+  await click(button("Iniciar chamada"));
+  expect(heard).toBeDefined();
+  await act(async () => window.dispatchEvent(new window.Event("pagehide")));
+  await act(async () => window.dispatchEvent(new window.Event("pageshow")));
+  await settle(4);
+  expect(heard).toBeUndefined();
+  expect(operations.filter((o) => o.op === "end")).toHaveLength(1);
+  expect(room().getByText("Chamada encerrada")).toBeTruthy();
+  expect(bodies).toHaveLength(0);
+});
+test("one private record per connected call, only spoken turns, no transcript replay and confirmed deletion", async () => {
+  const { bodies, operations } = await open();
+  expect(operations.filter((o) => o.op === "start")).toHaveLength(0);
+  await click(room().getByLabelText("Kepler"));
+  await click(button("Iniciar chamada"));
+  await say("Todos, bom dia");
+  const start = operations.find((o) => o.op === "start");
+  expect(start?.targets).toEqual(["one", "two"]);
+  expect(bodies[0]?.callId).toBe(start?.id);
+  expect(bodies[0]?.turnId).toBeTruthy();
+  expect(bodies[0]?.turnId).toBe(bodies[1]?.turnId);
+  await click(button("Silenciar"));
+  const field = room().getByLabelText("Sua fala");
+  await act(async () => fireEvent.change(field, { target: { value: "Typed only" } }));
+  await click(button("Enviar"));
+  expect(bodies.at(-1)?.callId).toBeUndefined();
+  expect(bodies.at(-1)?.turnId).toBeUndefined();
+  await click(button("Encerrar chamada"));
+  await click(button("Concluir"));
+  expect(operations.filter((o) => o.op === "end")).toHaveLength(1);
+  const row = await screen().findByRole("button", { name: /Chamada com Alya, Kepler.*1:05/ });
+  await click(row);
+  const dialog = within(screen().getByRole("dialog", { name: "Chamada com Alya, Kepler" }));
+  expect(dialog.getAllByText("Todos, bom dia")).toHaveLength(1);
+  expect(dialog.queryByText("Typed only")).toBeNull();
+  expect(dialog.getByText("Reply two")).toBeTruthy();
+  await click(dialog.getByRole("button", { name: "Excluir registro" }));
+  expect(operations.some((o) => o.op === "delete")).toBe(false);
+  await click(dialog.getByRole("button", { name: "Excluir" }));
+  expect(operations.find((o) => o.op === "delete")?.id).toBe(start?.id);
+  expect(screen().queryByText("Chamada com Alya, Kepler")).toBeNull();
+  await click(screen().getByRole("button", { name: "Chamar Orbis por voz" }));
+  await room().findByLabelText("Alya");
+  await click(button("Iniciar chamada"));
+  await say("Outra conversa");
+  expect(bodies.at(-1)?.history).toEqual([]);
+  expect(bodies.at(-1)?.callId).not.toBe(start?.id);
+});
+test("a muted call transmits only a finalized push-to-talk turn on release, then stays muted", async () => {
+  const { bodies } = await open();
+  await click(button("Microfone ativo"));
+  await click(button("Iniciar chamada"));
+  expect(heard).toBeUndefined();
+  const hold = button("Segure para falar");
+  await act(async () => fireEvent.keyDown(hold, { key: " " }));
+  await say("Alya, olá");
+  expect(bodies).toHaveLength(0);
+  await act(async () => fireEvent.keyUp(hold, { key: " " }));
+  await settle(4);
+  expect(bodies.map((b) => b.question)).toEqual(["Alya, olá"]);
+  expect(heard).toBeUndefined();
+  await act(async () => fireEvent.keyDown(button("Segure para falar"), { key: " " }));
+  await say("Descartar");
+  await act(async () => fireEvent.keyDown(button("Solte para enviar"), { key: "Escape" }));
+  expect(bodies).toHaveLength(1);
+  expect(heard).toBeUndefined();
+});
+test("API opt-in is required and an interrupted turn cannot speak late or dispatch another responder", async () => {
+  let signal: AbortSignal | undefined;
+  let finish: ((r: Response) => void) | undefined;
+  const { bodies, spoken } = await open((s) => {
+    signal = s;
+    return new Promise((resolve) => {
+      finish = resolve;
+    });
+  });
+  await click(room().getByLabelText("Echo"));
+  expect(button("Iniciar chamada").hasAttribute("disabled")).toBe(true);
+  await click(room().getByLabelText(/Permitir cobranças/));
+  await click(button("Iniciar chamada"));
+  await say("Todos, olá");
+  expect(bodies).toHaveLength(1);
+  await click(button("Interromper"));
+  expect(signal?.aborted).toBe(true);
+  await act(async () => finish?.(Response.json({ answer: "Late" })));
+  await settle(5);
+  expect(spoken).toEqual([]);
+  expect(bodies).toHaveLength(1);
+  await say("Echo, agora");
+  expect(bodies.at(-1)?.allowApi).toBe(true);
+  cleanup();
+  expect(signal?.aborted).toBe(true);
+});

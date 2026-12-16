@@ -1,0 +1,141 @@
+.ovc-roster {
+  display: grid;
+  gap: 5px;
+  margin: 3px 0 8px;
+  padding: 0 8px 0 30px;
+  list-style: none;
+  color: var(--ink);
+  font-size: 13px;
+}
+.ovc-roster li,
+.ovc-banner,
+.ovc-banner > div,
+.ovc-stack,
+.ovc-banner button,
+.ovc-face {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ovc-roster li > span:last-child,
+.ovc-banner strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ovc-face {
+  flex: none;
+  border-radius: 50%;
+  position: relative;
+}
+.ovc-face[data-speaking] {
+  outline: 2px solid #27b584;
+  outline-offset: 2px;
+}
+.ovc-roster li[data-speaking] {
+  font-weight: 650;
+}
+.ovc-banner {
+  margin: 8px 14px 2px;
+  padding: 10px 12px;
+  flex: none;
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  color: var(--ink);
+  gap: 14px;
+  container-type: inline-size;
+  font-size: 14px;
+}
+.ovc-banner time {
+  font-variant-numeric: tabular-nums;
+  opacity: 0.72;
+}
+.ovc-banner button {
+  background: var(--ink);
+  color: var(--surface, #fff);
+  border: 0;
+  font: inherit;
+  font-weight: 600;
+  border-radius: 10px;
+  cursor: pointer;
+  padding: 8px 13px;
+  margin-inline-start: auto;
+  flex: none;
+}
+.ovc-banner button:hover {
+  opacity: 0.85;
+}
+.ovc-stack {
+  gap: 3px;
+}
+@container (max-width: 510px) {
+  .ovc-banner > div {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+  .ovc-banner time {
+    font-size: 12px;
+  }
+  .ovc-stack .ovc-face:nth-child(n + 4) {
+    display: none;
+  }
+  .ovc-stack {
+    gap: 0;
+  }
+  .ovc-stack .ovc-face + .ovc-face {
+    margin-left: -8px;
+  }
+}
+.ovc-volume,
+.sidebar__item:has(+ .ovc-roster) .sidebar__channel-icon,
+.sidebar__row:has(+ .ovc-roster) .sidebar__channel-icon {
+  display: none;
+}
+.sidebar:not([data-rail="true"]) :is(.sidebar__item, .sidebar__row):has(+ .ovc-roster) .ovc-volume {
+  display: block;
+  flex: none;
+}
+.ovc-answer {
+  max-height: 7em;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.45;
+}
+@container (max-width: 360px) {
+  .ovc-stack {
+    display: none;
+  }
+  .ovc-banner button {
+    padding: 8px;
+  }
+  .ovc-banner strong {
+    font-size: 13px;
+  }
+}
+.sidebar[data-rail="true"] .ovc-roster {
+  display: none;
+}
+.ovc-share,
+.ovc-guest,
+.ovc-guests {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink);
+}
+.ovc-guests small {
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+.orbi-call[data-compact] .ovc-guests {
+  display: none;
+}
+.ovc-share input {
+  accent-color: var(--ink);
+}

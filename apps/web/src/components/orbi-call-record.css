@@ -1,0 +1,156 @@
+.ocr-row {
+  display: flex;
+  justify-content: center;
+  padding: 12px 16px;
+}
+.ocr-open,
+.ocr-detail {
+  color: var(--ink);
+  background: light-dark(#fff, #1c1d23);
+  border: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+}
+.ocr-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: min(100%, 480px);
+  text-align: start;
+  font: inherit;
+  border-radius: 18px;
+  padding: 10px 14px;
+  cursor: pointer;
+  box-shadow: 0 2px 6px #13162808;
+}
+.ocr-open:hover {
+  background: light-dark(#f5f5ff, #252630);
+}
+.ocr-faces {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.ocr-faces .ac-avatar + .ac-avatar {
+  margin-inline-start: -8px;
+}
+.ocr-time,
+.ocr-detail time {
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+}
+.ocr-info {
+  min-width: 0;
+}
+.ocr-info strong,
+.ocr-info small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ocr-info strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.ocr-info small,
+.ocr-detail time,
+.ocr-detail h2 + p {
+  font-size: 12px;
+  color: color-mix(in srgb, currentColor 68%, transparent);
+}
+.ocr-older {
+  align-self: center;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  padding: 10px;
+}
+.ocr-detail {
+  margin: auto;
+  box-sizing: border-box;
+  width: min(470px, calc(100vw - 32px));
+  max-height: calc(100dvh - 60px);
+  padding: 22px;
+  border-radius: 24px;
+  box-shadow: 0 18px 60px #10122630;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.ocr-detail::backdrop {
+  background: #15172c65;
+  backdrop-filter: blur(4px);
+}
+.ocr-detail header,
+.ocr-detail footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ocr-detail h2 {
+  font-size: 21px;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  margin: 14px 0 4px;
+}
+.ocr-detail p {
+  margin: 0 0 12px;
+  white-space: pre-wrap;
+}
+.ocr-detail button.ocr-again {
+  background: light-dark(#4337bc, #c2bdff);
+  color: light-dark(white, #231e44);
+}
+.ocr-detail button {
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 10px 14px;
+  min-height: 40px;
+  min-width: 40px;
+  background: light-dark(#eeeff6, #30313a);
+  color: inherit;
+  border-radius: 12px;
+}
+.ocr-detail button.ocr-delete {
+  background: light-dark(#b92f41, #ff9aab);
+  color: light-dark(white, #3d0714);
+}
+.ocr-detail footer {
+  padding-top: 12px;
+}
+.ocr-detail header button,
+.ocr-detail footer .channel__icon {
+  padding: 8px;
+  border-radius: 50%;
+}
+.ocr-transcript {
+  max-height: 48dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.ocr-transcript section {
+  border-top: 1px solid color-mix(in srgb, currentColor 13%, transparent);
+  padding-top: 12px;
+}
+.ocr-transcript time {
+  margin-inline-start: 6px;
+  font-weight: 400;
+}
+.ocr-transcript section div {
+  border-inline-start: 2px solid light-dark(#beafff, #735fe0);
+  padding-inline-start: 12px;
+}
+.ocr-open:focus-visible,
+.ocr-detail button:focus-visible,
+.ocr-older:focus-visible {
+  outline: 2px solid #8973ef;
+  outline-offset: 2px;
+}
