@@ -37,10 +37,11 @@ test("conversation calls scope signaling to members and require separate paid re
     expect(updates.at(-1)?.type).toBe("call.presence");
     expect(updates.at(-1)).toMatchObject({ orbis: [] });
     const [host] = await t.db.select().from(schema.users).where(eq(schema.users.email, "host@example.com"));
+    if (!host) throw new Error("Missing call host");
     const id = crypto.randomUUID();
     await t.db
       .insert(schema.orbiCalls)
-      .values({ id, orgId, channelId, userId: host!.id, participants: [{ agentId, name: "Alya" }] });
+      .values({ id, orgId, channelId, userId: host.id, participants: [{ agentId, name: "Alya" }] });
     const shared = { ...presence, orbiCallId: id, speakerId: agentId };
     expect((await guest(path, { json: shared })).status).toBe(403);
     expect((await owner(path, { json: shared })).status).toBe(200);
@@ -60,6 +61,17 @@ test("conversation calls scope signaling to members and require separate paid re
     expect((await owner(path, { json: signal })).status).toBe(200);
     expect(packets.length).toBeGreaterThan(1);
     expect(Buffer.from(packets.map((p) => p.data).join(""), "base64").toString()).toBe(payload);
+    const ownPackets: RealtimeEvent[] = [];
+    t.adapters.pubsub.subscribe(userTopic(orgId, host.id), (e) => ownPackets.push(e));
+    const beforeSelf = packets.length;
+    expect((await owner(path, { json: { ...signal, recipient: host.id } })).status).toBe(200);
+    expect(ownPackets[0]).toMatchObject({
+      type: "call.signal",
+      userId: host.id,
+      device: presence.device,
+      target: signal.target,
+    });
+    expect(packets).toHaveLength(beforeSelf);
     expect(updates.some((e) => e.type === "call.signal")).toBe(false);
     expect((await guest(path, { json: presence })).ok).toBe(true);
     const recap = { agentId, language: "en", text: "Ship Friday", allowApi: false };

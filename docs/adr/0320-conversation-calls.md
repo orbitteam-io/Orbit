@@ -102,3 +102,8 @@ speaking or being transcribed. Each speaker retains a separate caption. The
 last speaker selects the responder, who receives the contributions in onset
 order. A withdrawn track is excluded before dispatch. The group is capped
 at 16 contributions and the existing 4,000 character request limit.
+
+A shared Orbi call can be joined from a second device on the host account.
+Ignore local device echoes and ordinary same-account presence. Keep one remote
+slot per account and target signaling by device. The companion explicitly opts
+into transcription and the original host retains plan dispatch and call records.

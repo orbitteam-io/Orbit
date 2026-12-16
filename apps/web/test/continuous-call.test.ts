@@ -16,7 +16,7 @@ function patch(obj: object, key: string, value: unknown) {
     else Reflect.deleteProperty(obj, key);
   });
 }
-function capture() {
+function capture(syntheticPlaying?: () => boolean) {
   let clock = 0,
     level = 0,
     started = 0;
@@ -77,6 +77,7 @@ function capture() {
     failed = mock();
   const stop = recordTurn({ context, url: "/call", language: "en" }, () => {}, complete, failed, false, stream, {
     onSpeech,
+    syntheticPlaying,
   });
   reset.push(stop);
   function advance(n: number, volume: number) {
@@ -182,4 +183,17 @@ test("a prolonged overlap is bounded and stale speech cannot trigger a new reply
   expect(deliver).not.toHaveBeenCalled();
   next("new");
   expect(deliver).toHaveBeenCalledTimes(1);
+});
+
+test("a pause inside a synthetic question cannot create a third transcription", async () => {
+  let playing = true;
+  const c = capture(() => playing);
+  await c.phrase();
+  expect(c.requests).toHaveLength(0);
+  c.advance(6, 0.1);
+  playing = false;
+  c.advance(10, 0);
+  await Bun.sleep(1);
+  expect(c.requests).toHaveLength(1);
+  expect(c.onSpeech).toHaveBeenCalledTimes(1);
 });

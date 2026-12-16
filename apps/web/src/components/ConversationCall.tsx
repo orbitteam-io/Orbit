@@ -6,7 +6,7 @@ import { speakTurn } from "@/lib/orbi-call-audio";
 import { useRealtimeConnection } from "@/realtime/context";
 import { CallNotes } from "./CallNotes";
 import { keyOf, type Participant, type Signal } from "./call-peer";
-import { CallSession } from "./call-session";
+import { CallSession, localCallDevice } from "./call-session";
 import { Handset, OrbiCallButton, useOrbiCallsEnabled } from "./OrbiCallHost";
 import { useOrg } from "./org-context";
 import "./conversation-call.css";
@@ -102,6 +102,7 @@ export function ConversationCall({
     voice.current = undefined;
     setReply("");
     setAuthorized([]);
+    setPermit(false);
     current.current?.stop();
     current.current = undefined;
     joined(false);
@@ -121,17 +122,25 @@ export function ConversationCall({
     };
     const timer = setInterval(refresh, 8000);
     const presence = connection.subscribe(channelId, (event) => {
-      if (event.type !== "call.presence" || event.channelId !== channelId || event.userId === me.user.id) return;
+      if (event.type !== "call.presence" || event.channelId !== channelId) return;
       const key = keyOf(event);
+      const own = event.userId === me.user.id;
+      if (own) {
+        // A second device may join an explicit Orbi host, never an ordinary self-call.
+        if (localCallDevice(event.device) || (!event.orbis?.length && !roster.has(key))) return;
+        if (!roster.has(key) && event.state !== "leave") setPermit(false);
+      }
       if (event.state === "leave") roster.delete(key);
       else roster.set(key, { seen: Date.now(), host: !!event.orbis?.length });
       refresh();
-      current.current?.observe(event);
+      current.current?.observe(
+        own ? { ...event, name: pt ? "Você · outro dispositivo" : "You · other device" } : event,
+      );
     });
     const signals = connection.onUserEvent((event) => {
       if (event.type !== "call.signal") return;
       const s = event as Signal;
-      if (s.channelId === channelId && s.userId !== me.user.id) current.current?.signal(s);
+      if (s.channelId === channelId) current.current?.signal(s);
     });
     const status = connection.onStatus((value) => {
       if (value !== "open" && current.current) {
