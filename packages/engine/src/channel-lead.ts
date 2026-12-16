@@ -1,6 +1,6 @@
 import type { PubSub } from "@cyryx-orbit/adapters";
 import { and, type Database, type Executor, eq, gte, isNull, schema, sql } from "@cyryx-orbit/db";
-import { threadIsConfidential } from "./confidential";
+import { isConfidential, threadIsConfidential } from "./confidential";
 import { deliverNotice, publishDelivery } from "./delivery";
 import { cutText } from "./format";
 import type { Judge } from "./judge";
@@ -108,7 +108,7 @@ export async function tellChannelLead(
   };
   if (await alreadyDelivered(db)) return null;
   // What a confidential thread says stays with the run that thinks with it (ADR 0190).
-  if (result.threadId && (await threadIsConfidential(db, orgId, result.threadId))) return null;
+  if (isConfidential(result.meta) || (await threadIsConfidential(db, orgId, result.threadId ?? result.id))) return null;
   const goesOn = await leadGoesOn(judge, {
     orgId,
     // The judgment reads the ending run's report: its usage goes with that run.
@@ -147,7 +147,8 @@ export async function tellChannelLead(
       latest.channelId !== work.channelId
     )
       return null;
-    if (result.threadId && (await threadIsConfidential(tx, orgId, result.threadId))) return null;
+    if (isConfidential(latest.meta) || (await threadIsConfidential(tx, orgId, latest.threadId ?? latest.id)))
+      return null;
     return deliverNotice(tx, {
       orgId,
       agentId: leadId,

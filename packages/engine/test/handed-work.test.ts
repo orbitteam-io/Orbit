@@ -695,6 +695,36 @@ describe("the channel's responsible agent gets the turn when work a person asked
     expect(called).toBe(true);
   });
 
+  for (const mode of ["marked", "sealed root", "marked during judgment"]) {
+    test(`a confidential report stays private when ${mode}`, async () => {
+      f = await setup({ judge: judging(0.9) });
+      const { work, run, said } = await ownWorkEnds();
+      const mark = () =>
+        f.db
+          .update(schema.messages)
+          .set({ meta: { ...said.meta, confidential: true } })
+          .where(eq(schema.messages.id, said.id));
+      if (mode === "marked") await mark();
+      if (mode === "sealed root") {
+        await f.db.update(schema.messages).set({ threadId: null }).where(eq(schema.messages.id, said.id));
+        await f.db
+          .insert(schema.confidentialThreads)
+          .values({ orgId: f.org.id, channelId: f.general.id, rootMessageId: said.id });
+      }
+      let calls = 0;
+      const judge = {
+        name: "seal",
+        async ask() {
+          calls++;
+          await mark();
+          return { goesOn: { noul: 1 } };
+        },
+      };
+      expect(await tellChannelLead({ ...leadDeps(), judge }, f.org.id, { workId: work.id, runId: run.id })).toBeNull();
+      expect(calls).toBe(mode === "marked during judgment" ? 1 : 0);
+    });
+  }
+
   test("a deleted report never wakes the lead", async () => {
     f = await setup({ judge: judging(0.9) });
     const { work, run, said } = await ownWorkEnds();
