@@ -154,7 +154,7 @@ export function recordTurn(
   failed: (reason?: string) => void,
   hold = false,
   input?: MediaStream,
-  continuous?: { onSpeech: () => void },
+  continuous?: { onSpeech: (signal: AbortSignal) => undefined | ((text: string) => void) },
 ) {
   const { context, url, language } = audio;
   const controller = new AbortController();
@@ -165,6 +165,7 @@ export function recordTurn(
   let finishing = false;
   const loop = !hold && continuous;
   const sealed = new WeakSet<MediaRecorder>();
+  const contributions = new WeakMap<MediaRecorder, (text: string) => void>();
   let queued = 0;
   let transcription = Promise.resolve();
   const release = () => {
@@ -191,7 +192,7 @@ export function recordTurn(
     partial(language === "pt" ? "Transcrevendo…" : "Transcribing…");
     release();
   };
-  async function submit(blob: Blob) {
+  async function submit(blob: Blob, contribution?: (text: string) => void) {
     if (controller.signal.aborted) return;
     if (!blob.size || blob.size > 2097152) throw Error("audio size");
     const res = await fetch(url + "/transcribe?lang=" + language, {
@@ -205,6 +206,11 @@ export function recordTurn(
     const result = await res.json();
     if (controller.signal.aborted) return;
     const text = typeof result.text === "string" ? result.text.trim() : "";
+    if (contribution) {
+      partial("");
+      contribution(text);
+      return;
+    }
     if (text) {
       if (!loop) cancel();
       complete(text);
@@ -259,7 +265,7 @@ export function recordTurn(
         if (++queued > 4) return fail("backlog");
         const blob = new Blob(chunks, { type: rec.mimeType.split(";")[0] });
         transcription = transcription
-          .then(() => submit(blob))
+          .then(() => submit(blob, contributions.get(rec)))
           .catch(() => fail())
           .finally(() => {
             queued--;
@@ -277,7 +283,10 @@ export function recordTurn(
       if (Math.sqrt(power / samples.length) > 0.018) {
         last = now;
         if (++voiced === 3) {
-          if (loop) loop.onSpeech();
+          if (loop && recorder) {
+            const settle = loop.onSpeech(controller.signal);
+            if (settle) contributions.set(recorder, settle);
+          }
           if (!controller.signal.aborted) partial(language === "pt" ? "Falando…" : "Speaking…");
         }
       } else if (loop && voiced < 3) {
