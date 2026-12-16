@@ -46,6 +46,19 @@ test("group routing handles spoken names, multi-mentions, Portuguese, ambiguity 
   expect(responders("Alya, hi", [first, { ...second, name: "Alya" }], "one")).toEqual([]);
 });
 
+test("only speech resolves unambiguous transcription variants before the default Orbi", () => {
+  const group = [first, second];
+  expect(responders("Alia, how many days are in a week?", group, "two", true)).toEqual([first]);
+  expect(responders("Oi, Ália, vamos?", group, "two", true)).toEqual([first]);
+  expect(responders("Alia, hi", group, "two")).toEqual([second]);
+  expect(responders("@Alia, hi", group, "one", true)).toEqual([]);
+  expect(responders("Alia, hi", [first, { ...second, name: "Alia" }], "one", true)).toEqual([
+    { ...second, name: "Alia" },
+  ]);
+  expect(responders("Alia, hi", [first, { ...second, name: "Ália" }], "one", true)).toEqual([]);
+  expect(responders("Alia, hi", [{ ...first, billing: "api" }, second], "two", true)).toEqual([]);
+});
+
 type Turn = {
   callId?: string;
   turnId?: string;
