@@ -500,6 +500,18 @@ export function useDocumentTitle(title: string | undefined) {
 }
 
 // The site may only ask to open a local, OS-confirmed selector. No pixels or native result come back.
+export type LensMode = "auto" | "manual" | "off";
+export async function globalLensMode(orgId: string, pt: boolean, mode: LensMode | "read", color?: string) {
+  try {
+    const result = await invoke<{ status?: string }>({ kind: "lensMode", orgId, pt, mode, color });
+    const status = result?.status;
+    if (status === "auto" || status === "manual" || status === "off" || status === "cancelled") return status;
+  } catch {
+    // Older shells only support in-workspace activation.
+  }
+  return "unavailable";
+}
+
 export async function openWorkspaceLens(orgId: string, pt: boolean): Promise<"opened" | "cancelled" | "unavailable"> {
   try {
     const result = await invoke<{ status?: string }>({ kind: "openLens", orgId, pt });

@@ -1,4 +1,17 @@
-import { bigint, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+  bigint,
+  foreignKey,
+  index,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from "drizzle-orm/pg-core";
+import { agents } from "./agents";
 import { users } from "./auth";
 import { channels } from "./chat";
 import { organizations } from "./tenancy";
@@ -56,5 +69,56 @@ export const voiceClips = pgTable(
     index().on(t.orgId, t.createdAt),
     index().on(t.userId, t.createdAt),
     index().on(t.createdAt),
+  ],
+);
+
+/** A private call record in the caller's conversation, never a channel message or model context. */
+export const orbiCalls = pgTable(
+  "orbi_calls",
+  {
+    id: uuid().primaryKey(),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    channelId: uuid().notNull(),
+    userId: text()
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    participants: jsonb().$type<{ agentId: string; name: string; target?: string }[]>().notNull(),
+    startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    lastActiveAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+    endedAt: timestamp({ withTimezone: true }),
+  },
+  (t) => [
+    unique().on(t.orgId, t.id),
+    foreignKey({ columns: [t.orgId, t.channelId], foreignColumns: [channels.orgId, channels.id] }).onDelete("cascade"),
+    index().on(t.orgId, t.userId, t.channelId, t.startedAt),
+    index().on(t.channelId),
+    index().on(t.userId),
+  ],
+);
+
+/** One user utterance can yield one answer per addressed Orbi. */
+export const orbiCallTurns = pgTable(
+  "orbi_call_turns",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orgId: uuid()
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    callId: uuid().notNull(),
+    turnId: uuid().notNull(),
+    agentId: uuid().notNull(),
+    question: text().notNull(),
+    answer: text(),
+    status: text().$type<"pending" | "answered" | "interrupted">().notNull().default("pending"),
+    createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    foreignKey({ columns: [t.orgId, t.callId], foreignColumns: [orbiCalls.orgId, orbiCalls.id] }).onDelete("cascade"),
+    foreignKey({ columns: [t.orgId, t.agentId], foreignColumns: [agents.orgId, agents.id] }).onDelete("cascade"),
+    uniqueIndex().on(t.callId, t.turnId, t.agentId),
+    index().on(t.orgId, t.callId, t.createdAt),
+    index().on(t.agentId),
   ],
 );

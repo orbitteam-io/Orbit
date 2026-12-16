@@ -1,9 +1,23 @@
 import { askLens, deriveSecret, lensOptions, lookupLens } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
+import type { Context } from "hono";
 import { apiError, errorResponse } from "../../http/errors";
-import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
+import {
+  type AppDeps,
+  type AppEnv,
+  body,
+  createAppRouter,
+  errors,
+  json,
+  OrgParams,
+  requireSession,
+  security,
+} from "./context";
 
+import { CallInput, CallResult, lensCalls, recordLiveTurn } from "./lens-calls";
 import { canDelegate, lensWork, Work, WorkResult } from "./lens-work";
+
+import { pilotWorkspace } from "./master-flags";
 
 const path = "/organizations/{orgId}/lens";
 const tags = ["Lens"];
@@ -42,6 +56,19 @@ const Input = z.strictObject({
     .max(6),
 });
 
+const Live = z
+  .strictObject({
+    target: Input.shape.target,
+    question: z.string().trim().min(1).max(4000),
+    history: z.array(z.strictObject({ question: z.string().max(4000), answer: z.string().max(8000) })).max(3),
+    participants: z.array(z.string().trim().min(1).max(120)).min(1).max(8),
+    language: z.enum(["en", "pt"]),
+    allowApi: z.boolean(),
+    callId: z.uuid().optional(),
+    turnId: z.uuid().optional(),
+  })
+  .refine((input) => !!input.callId === !!input.turnId, "Supply both call and turn IDs.");
+
 const ComputerStep = z.strictObject({
   mode: z.literal("computer"),
   target: z.string().regex(/^[a-f0-9]{64}$/),
@@ -57,13 +84,19 @@ export function lensRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
   const hub = deps.extras?.sandbox?.machines?.hub;
   const allowedProviders = deps.config.ORBIT_MODEL_PROVIDERS;
-  app.use("/organizations/:orgId/lens", requireSession(deps.auth));
-  // No provider fallback when the local profile prohibits egress.
-  app.use("/organizations/:orgId/lens", async (c, next) => {
-    if (deps.config.ORBIT_LOCAL_PROFILE === "private")
-      return apiError(c, 403, "lens.private", "External models are disabled in private mode.");
-    await next();
-  });
+  const base = "/organizations/:orgId/lens";
+  for (const endpoint of [base + "/live", base + "/calls"])
+    app.use(endpoint, async (c, next) =>
+      pilotWorkspace(deps.config, c.req.param("orgId") ?? "") ? next() : c.notFound(),
+    );
+  for (const endpoint of [base, base + "/live", base + "/calls"]) {
+    app.use(endpoint, requireSession(deps.auth));
+    app.use(endpoint, async (c, next) => {
+      if (deps.config.ORBIT_LOCAL_PROFILE === "private")
+        return apiError(c, 403, "lens.private", "External models are disabled in private mode.");
+      await next();
+    });
+  }
   app.openapi(
     createRoute({
       method: "get",
@@ -84,7 +117,7 @@ export function lensRoutes(deps: AppDeps) {
             agents: z.array(
               z.object({
                 target: z.string(),
-                agentId: z.string().optional(),
+                agentId: z.string(),
                 color: z.string(),
                 name: z.string(),
                 model: z.string(),
@@ -172,71 +205,128 @@ export function lensRoutes(deps: AppDeps) {
       if ("mode" in input && input.mode !== "lookup") return c.json(await lensWork(deps, userId, orgId, input), 200);
       if ("mode" in input)
         return c.json(await lookupLens(deps.db, userId, orgId, input, evidenceKey, allowedProviders, hub), 200);
-      const gateway = deps.extras?.context?.gateway;
-      if (c.req.header("accept") !== "text/event-stream") {
-        return c.json(
-          await askLens(deps.db, gateway, userId, orgId, input, c.req.raw.signal, {
-            evidenceKey,
+      return answer(c, (signal, onDelta) =>
+        askLens(deps.db, deps.extras?.context?.gateway, userId, orgId, input, signal, {
+          evidenceKey,
+          allowedProviders,
+          hub,
+          onDelta,
+        }),
+      );
+    },
+  );
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/lens/calls",
+      tags,
+      security,
+      summary: "Manage the caller's private spoken conversation records",
+      request: { params: OrgParams, body: body(CallInput) },
+      responses: { 200: json(CallResult), 429: errorResponse("Too many call requests"), ...errors },
+    }),
+    async (c) => {
+      const user = c.get("user").id;
+      const input = c.req.valid("json");
+      if (!(await deps.adapters.rateLimiter.consume("lens-calls:" + user, { limit: 60, windowMs: 60_000 })).allowed)
+        return apiError(c, 429, "rate_limited", "Too many call requests.");
+      c.header("Cache-Control", "private, no-store");
+      return c.json(await lensCalls(deps, c.req.valid("param").orgId, user, input), 200);
+    },
+  );
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/lens/live",
+      tags,
+      security,
+      summary: "Ask one selected Orbi for a text-only live call reply",
+      request: { params: OrgParams, body: body(Live) },
+      responses: {
+        200: {
+          description: "A spoken reply as text. Event streams finish with one result or interruption.",
+          content: {
+            "application/json": { schema: Answer },
+            "text/event-stream": { schema: z.string() },
+          },
+        },
+        429: errorResponse("Too many reviews"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const userId = c.get("user").id;
+      const { orgId } = c.req.valid("param");
+      const input = c.req.valid("json");
+      if (!(await deps.adapters.rateLimiter.consume("lens:" + userId, { limit: 30, windowMs: 60_000 })).allowed)
+        return apiError(c, 429, "rate_limited", "Too many reviews.");
+      c.header("Cache-Control", "no-store");
+      return answer(c, (signal, onDelta) =>
+        recordLiveTurn(deps.db, orgId, userId, input, (claimLiveTurn) =>
+          askLens(deps.db, deps.extras?.context?.gateway, userId, orgId, input, signal, {
             allowedProviders,
             hub,
+            onDelta,
+            claimLiveTurn,
           }),
-          200,
-        );
-      }
-      const controller = new AbortController();
-      const signal = AbortSignal.any([c.req.raw.signal, controller.signal]);
-      const encoder = new TextEncoder();
-      let output: ReadableStreamDefaultController<Uint8Array>;
-      let cancelled = false;
-      const stream = new ReadableStream<Uint8Array>({
-        start(writer) {
-          output = writer;
-        },
-        cancel() {
-          cancelled = true;
-          controller.abort();
-        },
-      });
-      let sent = 0;
-      const send = (frame: unknown) => {
-        if (!cancelled) output.enqueue(encoder.encode("data: " + JSON.stringify(frame) + "\n\n"));
-      };
-      // Delay headers until the first answer token or final result. Permission and validation errors
-      // still get their ordinary HTTP status. After the first token, an error only discards the draft.
-      let begin!: () => void;
-      const ready = new Promise<void>((resolve) => {
-        begin = resolve;
-      });
-      const dispatch = askLens(deps.db, gateway, userId, orgId, input, signal, {
-        evidenceKey,
-        hub,
-        allowedProviders,
-        onDelta: (text) => {
-          const delta = text.slice(0, 8000 - sent);
-          if (!delta) return;
-          sent += delta.length;
-          send({ delta });
-          begin();
-        },
-      })
-        .then(
-          (result) => {
-            send({ result });
-          },
-          (error: unknown) => {
-            if (!sent) throw error;
-            send({ error: "interrupted" });
-          },
-        )
-        .finally(() => {
-          if (!cancelled) output.close();
-        });
-      await Promise.race([ready, dispatch]);
-      c.header("Content-Type", "text/event-stream; charset=utf-8");
-      c.header("Cache-Control", "private, no-store, no-transform");
-      c.header("X-Accel-Buffering", "no");
-      return c.body(stream, 200);
+        ),
+      );
     },
   );
   return app;
+}
+
+async function answer(
+  c: Context<AppEnv>,
+  run: (signal: AbortSignal, onDelta?: (text: string) => void) => ReturnType<typeof askLens>,
+) {
+  if (c.req.header("accept") !== "text/event-stream") return c.json(await run(c.req.raw.signal), 200);
+  const controller = new AbortController();
+  const signal = AbortSignal.any([c.req.raw.signal, controller.signal]);
+  const encoder = new TextEncoder();
+  let output: ReadableStreamDefaultController<Uint8Array>;
+  let cancelled = false;
+  const stream = new ReadableStream<Uint8Array>({
+    start(writer) {
+      output = writer;
+    },
+    cancel() {
+      cancelled = true;
+      controller.abort();
+    },
+  });
+  let sent = 0;
+  const send = (frame: unknown) => {
+    if (!cancelled) output.enqueue(encoder.encode("data: " + JSON.stringify(frame) + "\n\n"));
+  };
+  // Delay headers until the first answer token or final result. Permission and validation errors
+  // still get their ordinary HTTP status. After the first token, an error only discards the draft.
+  let begin!: () => void;
+  const ready = new Promise<void>((resolve) => {
+    begin = resolve;
+  });
+  const dispatch = run(signal, (text) => {
+    const delta = text.slice(0, 8000 - sent);
+    if (!delta) return;
+    sent += delta.length;
+    send({ delta });
+    begin();
+  })
+    .then(
+      (result) => {
+        send({ result });
+      },
+      (error: unknown) => {
+        if (!sent) throw error;
+        send({ error: "interrupted" });
+      },
+    )
+    .finally(() => {
+      if (!cancelled) output.close();
+    });
+  await Promise.race([ready, dispatch]);
+  c.header("Content-Type", "text/event-stream; charset=utf-8");
+  c.header("Cache-Control", "private, no-store, no-transform");
+  c.header("X-Accel-Buffering", "no");
+  return c.body(stream, 200);
 }

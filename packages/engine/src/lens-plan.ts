@@ -12,15 +12,15 @@ import { agentBudgetState, effectiveAgentBudget } from "./usage";
 import { PLAN_FULL, planReading } from "./usage-pause";
 
 export type LensHub = Pick<MachineCaller, "status" | "call">;
-type SignIn = { kind: "codex" | "claude_code"; machineId: string; accountId: string };
+export type PlanSignIn = { kind: "codex" | "claude_code"; machineId: string; accountId: string };
 
 const { machineAccounts: accounts, machines } = schema;
 
 // A selection can contain private pixels. Only the signed-in person's own named
 // plan on the agent's computer is eligible, never a borrowed login or an ambient key.
 export async function lensPlans(db: Database, orgId: string, userId: string, hub?: LensHub) {
-  const ready = new Map<string, SignIn>();
-  const shared: SignIn[] = [];
+  const ready = new Map<string, PlanSignIn>();
+  const shared: PlanSignIn[] = [];
   if (!hub) return { ready, shared };
   const rows = await db
     .select({
@@ -65,7 +65,7 @@ export async function lensPlans(db: Database, orgId: string, userId: string, hub
     )
       continue;
     if ((planReading(usage, kind === "codex" ? "gpt-luna" : "claude-haiku", false)?.used ?? 0) >= PLAN_FULL) continue;
-    const login: SignIn = { accountId: id, kind, machineId };
+    const login: PlanSignIn = { accountId: id, kind, machineId };
     ready.set(id, login);
     if (reusable) shared.push(login);
   }
@@ -86,7 +86,7 @@ export async function reviewOnPlan(
   hub: LensHub,
   agent: Agent,
   userId: string,
-  login: SignIn,
+  login: PlanSignIn,
   request: { system: string; prompt: string; images: string[]; actionSchema?: Record<string, unknown> },
   signal?: AbortSignal,
 ) {
@@ -142,4 +142,63 @@ export async function reviewOnPlan(
   if (typeof answer !== "string" || !answer.trim())
     throw new ValidationError("The plan could not read this selection.");
   return { answer: answer.slice(0, 8000), model, costNanoUsd: 0 };
+}
+
+/** One structured, tool-free call through a person's connected plan. */
+export async function structuredOnPlan(
+  db: Database,
+  hub: LensHub,
+  agent: Agent,
+  userId: string,
+  login: PlanSignIn,
+  request: { system: string; prompt: string; schema: Record<string, unknown> },
+  signal?: AbortSignal,
+) {
+  if (request.prompt.length > ROUTE_LIMITS.prompt) throw new ValidationError("Shorten the request.", "studio.too_long");
+  const { orgId, id: agentId } = agent;
+  const { kind, machineId, accountId } = login;
+  await assertCanWork(db, orgId, agentId);
+  await assertPersonUnderLimit(db, orgId, userId);
+  const budget = await effectiveAgentBudget(db, agent);
+  const { spentNanoUsd, reservedNanoUsd } = await agentBudgetState(db, orgId, agentId);
+  if (spentNanoUsd + reservedNanoUsd >= budget)
+    throw new BudgetExceededError(agentId, spentNanoUsd, budget, spentNanoUsd < budget);
+  signal?.throwIfAborted();
+  const result = await dispatchLensPlan(
+    hub,
+    machineId,
+    {
+      op: "brain.route",
+      agent: { id: agentId, handle: agent.handle },
+      kind,
+      account: accountId,
+      system: request.system,
+      prompt: request.prompt,
+      lens: { images: [] },
+      schema: request.schema,
+    },
+    signal,
+  ).catch(() => null);
+  if (!result || "busy" in result)
+    throw new ConflictError(
+      "This plan is busy or unavailable. Try again when it is connected.",
+      "studio.plan_unavailable",
+    );
+  const model = result.model?.slice(0, 100) || kind;
+  await recordPlanUsage(db, {
+    orgId,
+    agentId,
+    kind: "summary",
+    personId: userId,
+    provider: kind,
+    machineId,
+    accountId,
+    model,
+    inputTokens: tokens(result.usage?.input),
+    outputTokens: tokens(result.usage?.output),
+    cacheReadTokens: tokens(result.usage?.cacheRead),
+    cacheWriteTokens: tokens(result.usage?.cacheWrite),
+  });
+  signal?.throwIfAborted();
+  return { json: result.json, model, costNanoUsd: 0 as const };
 }

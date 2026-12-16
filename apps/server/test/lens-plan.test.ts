@@ -212,6 +212,34 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
     expect(calls.at(-1)).toMatchObject({ kind: "claude_code", lens: { images: [] } });
     expect(t.provider.calls).toHaveLength(before);
 
+    const live = {
+      target: claude!.target,
+      question: "Q".repeat(4000),
+      participants: ["Deimos", "Echo"],
+      history: Array(3).fill({ question: "topic".repeat(800), answer: "A".repeat(8000) }),
+      language: "en",
+      allowApi: false,
+    };
+    const reply = await api("/lens/live", { json: live, headers: { accept: "text/event-stream" } });
+    expect(reply.status).toBe(200);
+    expect(await reply.text()).toContain('"result":{"answer":"One pixel"');
+    expect(calls.at(-1)).toMatchObject({
+      op: "brain.route",
+      account: accountId,
+      kind: "claude_code",
+      lens: { images: [] },
+    });
+    const call = calls.at(-1)!;
+    if (call.op !== "brain.route") throw new Error("Unexpected live call");
+    expect(call.system).toContain("English");
+    expect(call.prompt).toContain(live.question);
+    expect(call.prompt).toContain("Deimos");
+    expect(call.prompt).toContain("Echo");
+    busy = true;
+    expect((await api("/lens/live", { json: { ...live, allowApi: true } })).status).toBe(409);
+    busy = false;
+    expect(t.provider.calls).toHaveLength(before);
+
     // Reconfiguring the Orbi between confirmation and execution must not spend an API key.
     const confirmed = { ...task, target: claude!.target, requestId: crypto.randomUUID() };
     const posted = await api("/lens", {
@@ -235,6 +263,8 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
     const keyCalls = t.provider.calls.length;
     const paid = (await list()).find((a) => a.name === "Deimos" && a.billing === "api");
     expect(paid).toBeDefined();
+    expect((await api("/lens/live", { json: { ...live, allowApi: true } })).status).toBe(409);
+    expect((await api("/lens/live", { json: { ...live, target: paid!.target } })).status).toBe(403);
     expect((await api("/lens", { json: { ...computer, target: paid!.target } })).status).toBe(400);
     expect(t.provider.calls).toHaveLength(keyCalls);
     await t.drain();

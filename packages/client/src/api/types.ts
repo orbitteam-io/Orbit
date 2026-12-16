@@ -2251,6 +2251,19 @@ export interface ActiveRun {
 
 /** Real-time channel events (packages/engine/src/events.ts, docs/adr/0010-realtime.md). */
 export type ChannelEvent =
+  | {
+      type: "call.presence";
+      startedAt?: number;
+      orbis?: { agentId: string; name: string }[];
+      speakerId?: string;
+      channelId: string;
+      userId: string;
+      name: string;
+      device: string;
+      state: "join" | "active" | "leave";
+      mic: boolean;
+      camera: boolean;
+    }
   /** `message` is left out when too big for the server's pub/sub (read it over HTTP); its thread and run still come. */
   | {
       type: "message.created";
