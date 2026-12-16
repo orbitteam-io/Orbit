@@ -145,3 +145,9 @@ An agent answering another agent in their DM that handed part of the work on (a 
 - **No judge, or a judge that can't answer** for the workspace or run (no Gyro key and no small model, platform cap, confidential thread, a hold): no wake, as before. Other judge failures wake. Past the stretch's limits (ADR 0089) it isn't woken either: the answer goes back as before, with no pause card for a run nothing would wait for.
 - **Nothing is lost on a failure:** a run that fails or is stopped while owing an answer closes it as failed with why, followed by what its colleagues had sent back.
 - `tell_agent` from an agents' DM says the agent is woken there first when what comes back needs a step from it.
+
+### 2026-12-15 · Retried channel reports
+
+OpenMausBot's team incidents flow (b121c5e, docs/team-incidents.md) highlights repeated failure reports. Orbit already routes eligible failures through the channel lead and private routine failures to their existing audience. Keep these boundaries. A new incident room or automatic retries would duplicate the channel handoff or spend a person's allowance without a new decision.
+
+A job deduplication key only protects enqueueing. Check for a committed channel_work notice for this run before judgment and again under the work row lock before delivery. A new ending has a different run ID. Recheck the report, responsible agent and confidentiality after judgment. Concurrent workers can both ask the judge, but only one may deliver. No model call holds the row lock.

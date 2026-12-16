@@ -1,5 +1,5 @@
 import type { PubSub } from "@cyryx-orbit/adapters";
-import { and, type Database, eq, isNull, schema } from "@cyryx-orbit/db";
+import { and, type Database, type Executor, eq, gte, isNull, schema, sql } from "@cyryx-orbit/db";
 import { threadIsConfidential } from "./confidential";
 import { deliverNotice, publishDelivery } from "./delivery";
 import { cutText } from "./format";
@@ -10,7 +10,7 @@ import { continuableEnd, PERSON_LIMIT } from "./runs";
 import { standingErrorDetail } from "./standing";
 import { runStretchOf } from "./stretch";
 
-const { agentRuns, agentWorks, agents, channelMembers, channels } = schema;
+const { agentRuns, agentWorks, agents, channelMembers, channels, messages } = schema;
 
 /**
  * Work a person asked of an agent ended in a channel that has a responsible agent (`channels.lead_agent_id`, ADR 0095,
@@ -60,20 +60,26 @@ export async function tellChannelLead(
   const leadId = channel?.leadAgentId;
   if (!channel || !leadId || leadId === work.agentId) return null;
   // A lead that answers only when mentioned takes nothing it wasn't called for, as in the router.
-  const [lead] = await db
-    .select({ id: agents.id })
-    .from(agents)
-    .innerJoin(channelMembers, and(eq(channelMembers.agentId, agents.id), eq(channelMembers.channelId, work.channelId)))
-    .where(
-      and(
-        eq(agents.orgId, orgId),
-        eq(agents.id, leadId),
-        eq(channelMembers.autoReply, true),
-        isNull(agents.archivedAt),
-        isNull(agents.operatorHoldAt),
-      ),
-    );
-  if (!lead) return null;
+  const eligibleLead = async (tx: Executor) => {
+    const [eligible] = await tx
+      .select({ id: channels.id })
+      .from(channels)
+      .innerJoin(channelMembers, and(eq(channelMembers.channelId, channels.id), eq(channelMembers.agentId, leadId)))
+      .innerJoin(agents, and(eq(agents.orgId, orgId), eq(agents.id, leadId)))
+      .where(
+        and(
+          eq(channels.orgId, orgId),
+          eq(channels.id, work.channelId),
+          eq(channels.leadAgentId, leadId),
+          isNull(channels.archivedAt),
+          eq(channelMembers.autoReply, true),
+          isNull(agents.archivedAt),
+          isNull(agents.operatorHoldAt),
+        ),
+      );
+    return Boolean(eligible);
+  };
+  if (!(await eligibleLead(db))) return null;
   // Out of office (ADR 0084 §12): it would park until the reset and say so under the report.
   if ((await outOfOfficeIds(db, orgId, [leadId]).catch(() => new Set<string>())).has(leadId)) return null;
   const [[worker], result] = await Promise.all([
@@ -81,7 +87,26 @@ export async function tellChannelLead(
     getMessage(db, orgId, work.resultMessageId),
   ]);
   const said = result?.body.trim() ?? "";
-  if (!worker || !result || !said) return null;
+  if (!worker || !result || result.deletedAt || result.channelId !== work.channelId || !said) return null;
+  if (result.agentRunId && result.agentRunId !== run.id) return null;
+  // The outbox deduplicates scheduling. A worker can still lose its lease after committing delivery.
+  const alreadyDelivered = async (tx: Executor) => {
+    const [prior] = await tx
+      .select({ id: messages.id })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.orgId, orgId),
+          eq(messages.channelId, result.channelId),
+          gte(messages.createdAt, result.createdAt),
+          sql`${messages.meta}->'notice'->>'kind' = 'channel_work'`,
+          sql`${messages.meta}->'notice'->'refs'->>'runId' = ${input.runId}`,
+        ),
+      )
+      .limit(1);
+    return Boolean(prior);
+  };
+  if (await alreadyDelivered(db)) return null;
   // What a confidential thread says stays with the run that thinks with it (ADR 0190).
   if (result.threadId && (await threadIsConfidential(db, orgId, result.threadId))) return null;
   const goesOn = await leadGoesOn(judge, {
@@ -96,8 +121,34 @@ export async function tellChannelLead(
     failed: work.status === "failed",
   }).catch(() => false);
   if (!goesOn) return null;
-  const delivered = await db.transaction((tx) =>
-    deliverNotice(tx, {
+  const delivered = await db.transaction(async (tx) => {
+    // Serialize deliveries for this ending, without holding a lock while the judge runs.
+    const [current] = await tx
+      .select({ id: agentWorks.id })
+      .from(agentWorks)
+      .where(
+        and(
+          eq(agentWorks.orgId, orgId),
+          eq(agentWorks.id, work.id),
+          eq(agentWorks.resultMessageId, result.id),
+          eq(agentWorks.status, work.status),
+        ),
+      )
+      .for("update");
+    if (!current || (await alreadyDelivered(tx))) return null;
+    if (!(await eligibleLead(tx))) return null;
+    const latest = await getMessage(tx, orgId, result.id);
+    if (
+      !latest ||
+      latest.deletedAt ||
+      latest.body !== result.body ||
+      latest.threadId !== result.threadId ||
+      latest.meta.readOutside !== result.meta.readOutside ||
+      latest.channelId !== work.channelId
+    )
+      return null;
+    if (result.threadId && (await threadIsConfidential(tx, orgId, result.threadId))) return null;
+    return deliverNotice(tx, {
       orgId,
       agentId: leadId,
       channelId: work.channelId,
@@ -115,8 +166,9 @@ export async function tellChannelLead(
         from: `@${worker.handle}`,
         refs: { workId: work.id, runId: run.id, title: cutText(work.title, 200), status: work.status },
       },
-    }),
-  );
+    });
+  });
+  if (!delivered) return null;
   await publishDelivery(deps.pubsub, delivered).catch(() => {});
   return delivered;
 }
