@@ -2952,6 +2952,8 @@ export const ROUTE_LIMITS = { system: 8000, prompt: 32_000, schema: 8000 } as co
 export const LENS_PLAN_LIMITS = { images: 6, base64: 4_000_000 } as const;
 
 export interface LensPlanInput {
+  /** Only text-only spoken replies may stream assistant text. */
+  live?: true;
   /** Raw (not data-URL) base64 PNGs, in screen order. */
   images: string[];
 }
@@ -2959,6 +2961,7 @@ export interface LensPlanInput {
 /** Strict enough to reject another media type before the runner decodes or writes it. */
 export function isLensPlanInput(v: unknown): v is LensPlanInput {
   if (!isObject(v) || !Array.isArray(v.images) || v.images.length > LENS_PLAN_LIMITS.images) return false;
+  if (v.live !== undefined && (v.live !== true || v.images.length)) return false;
   let total = 0;
   for (const image of v.images) {
     if (

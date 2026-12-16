@@ -52,9 +52,17 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
       executors: {},
       name: "test",
     });
-    hub.call = (async (id: string, request: MachineRequest) => {
+    hub.call = (async (
+      id: string,
+      request: MachineRequest,
+      options?: { onOutput?: (stream: "stdout" | "stderr", text: string) => void },
+    ) => {
       if (id !== machineId || request.op !== "brain.route") throw Error("unexpected route");
       calls.push(request);
+      if (request.lens?.live && !busy) {
+        options?.onOutput?.("stderr", "diagnostic");
+        options?.onOutput?.("stdout", "One ");
+      }
       return busy
         ? { busy: true }
         : {
@@ -222,12 +230,15 @@ test("Lens asks the owner's signed-in plan without a credential, accounts for it
     };
     const reply = await api("/lens/live", { json: live, headers: { accept: "text/event-stream" } });
     expect(reply.status).toBe(200);
-    expect(await reply.text()).toContain('"result":{"answer":"One pixel"');
+    const events = await reply.text();
+    expect(events).toContain('"result":{"answer":"One pixel"');
+    expect(events).toContain('"delta":"One "');
+    expect(events).not.toContain("diagnostic");
     expect(calls.at(-1)).toMatchObject({
       op: "brain.route",
       account: accountId,
       kind: "claude_code",
-      lens: { images: [] },
+      lens: { images: [], live: true },
     });
     const call = calls.at(-1)!;
     if (call.op !== "brain.route") throw new Error("Unexpected live call");

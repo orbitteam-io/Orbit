@@ -48,7 +48,12 @@ import { cliSpawn, envValue } from "./executors";
  */
 
 /** Claude Code's argv for a route; the prompt goes on standard input. */
-export function claudeRouteArgs(o: { systemFile: string; schema: Record<string, unknown>; lens?: boolean }): string[] {
+export function claudeRouteArgs(o: {
+  systemFile: string;
+  schema: Record<string, unknown>;
+  lens?: boolean;
+  live?: boolean;
+}): string[] {
   const args = [
     "-p",
     "--safe-mode",
@@ -61,8 +66,7 @@ export function claudeRouteArgs(o: { systemFile: string; schema: Record<string, 
     "--no-session-persistence",
     "--system-prompt-file",
     o.systemFile,
-    "--json-schema",
-    JSON.stringify(o.schema),
+    ...(o.live && o.lens ? ["--include-partial-messages"] : ["--json-schema", JSON.stringify(o.schema)]),
   ];
   if (o.lens) args.push("--input-format", "stream-json", "--output-format", "stream-json", "--verbose");
   else args.push("--output-format", "json");
@@ -141,7 +145,7 @@ const tokens = (n: unknown) => (typeof n === "number" && Number.isFinite(n) ? Ma
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 
 /** A result from Claude's single JSON output or Lens JSONL stream: structured answer, model and usage. Null: none. */
-export function claudeRouteAnswer(stdout: string): Exclude<BrainRouteReply, { busy: true }> | null {
+export function claudeRouteAnswer(stdout: string, live = false): Exclude<BrainRouteReply, { busy: true }> | null {
   let out: unknown;
   for (const line of stdout.trim().split("\n").reverse()) {
     try {
@@ -155,7 +159,7 @@ export function claudeRouteAnswer(stdout: string): Exclude<BrainRouteReply, { bu
     }
   }
   if (!isRecord(out) || out.is_error === true) return null;
-  let json: unknown = out.structured_output;
+  let json: unknown = live && typeof out.result === "string" ? { answer: out.result } : out.structured_output;
   if (!isRecord(json) && typeof out.result === "string") {
     try {
       json = JSON.parse(out.result);
@@ -216,6 +220,7 @@ export interface RouteDeps {
     dir: string;
     launch(): Promise<{ command: string[]; env: NodeJS.ProcessEnv; cwd: string }>;
   };
+  onDelta?: (text: string) => void;
   signal?: AbortSignal;
   /** Tests: the CLIs, the time limit and where temporary folders go. */
   claudeCommand?: string[];
@@ -338,17 +343,32 @@ async function claudeRoute(req: BrainRouteRequest, o: RouteDeps & { dir: string;
         },
       })}\n`
     : req.prompt;
-  const run = await runCli(command, claudeRouteArgs({ systemFile, schema: req.schema, lens: lens !== undefined }), {
-    cwd: launched?.cwd ?? o.dir,
-    env,
-    input,
-    timeoutMs: o.timeoutMs ?? (lens ? LENS_ROUTE_TIMEOUT_MS : ROUTE_TIMEOUT_MS),
-    signal: o.signal,
-    ...(token ? { token } : {}),
-    spawn: o.spawn,
-    platform: o.platform,
-  });
-  const answer = claudeRouteAnswer(run.stdout);
+  // Keep shared account replies behind whole-response redaction.
+  const live = lens?.live === true && !o.shared && !!o.onDelta;
+  let remaining = 8000;
+  const run = await runCli(
+    command,
+    claudeRouteArgs({ live, systemFile, schema: req.schema, lens: lens !== undefined }),
+    {
+      cwd: launched?.cwd ?? o.dir,
+      env,
+      input,
+      onLine: live
+        ? (line) => {
+            if (!remaining || o.signal?.aborted) return;
+            const text = spokenDelta(line).slice(0, remaining);
+            remaining -= text.length;
+            if (text) o.onDelta?.(text);
+          }
+        : undefined,
+      timeoutMs: o.timeoutMs ?? (lens ? LENS_ROUTE_TIMEOUT_MS : ROUTE_TIMEOUT_MS),
+      signal: o.signal,
+      ...(token ? { token } : {}),
+      spawn: o.spawn,
+      platform: o.platform,
+    },
+  );
+  const answer = claudeRouteAnswer(run.stdout, live);
   if (!answer) throw new RunnerError("internal", `Claude Code didn't answer${lens ? "" : run.why(started)}`);
   return { ...answer, durationMs: answer.durationMs || Date.now() - started };
 }
@@ -411,6 +431,20 @@ async function codexLuna(o: RouteDeps & { dir: string; key: string }, env: NodeJ
 }
 
 /** Runs a CLI with `input` on its standard input, killed (with what it started) past `timeoutMs` or on abort. */
+/** Never forward CLI output, reasoning, tool arguments or nested sessions. */
+export function spokenDelta(line: string): string {
+  let frame: unknown;
+  try {
+    frame = JSON.parse(line);
+  } catch {
+    return "";
+  }
+  if (!isRecord(frame) || frame.type !== "stream_event" || frame.parent_tool_use_id != null) return "";
+  const event = frame.event;
+  if (!isRecord(event) || event.type !== "content_block_delta" || !isRecord(event.delta)) return "";
+  return event.delta.type === "text_delta" && typeof event.delta.text === "string" ? event.delta.text : "";
+}
+
 function runCli(
   command: string[],
   args: string[],
@@ -419,6 +453,7 @@ function runCli(
     env: NodeJS.ProcessEnv;
     input: string;
     timeoutMs: number;
+    onLine?: (line: string) => void;
     signal?: AbortSignal;
     /** A token root handed over, on its own descriptor (`TOKEN_FD_ENV`). */
     token?: string;
@@ -478,10 +513,17 @@ function runCli(
     timer = setTimeout(() => kill("timeout"), o.timeoutMs);
     if (o.signal?.aborted) onAbort();
     else o.signal?.addEventListener("abort", onAbort, { once: true });
+    let offset = 0;
     const stdoutText = new ConsoleDecoder();
     const stderrText = new ConsoleDecoder();
     child.stdout?.on("data", (chunk: Buffer) => {
-      if (stdout.length < OUTPUT_MAX) stdout += stdoutText.write(chunk);
+      if (stdout.length >= OUTPUT_MAX) return;
+      stdout += stdoutText.write(chunk);
+      if (!o.onLine) return;
+      for (let end = stdout.indexOf("\n", offset); end >= 0; end = stdout.indexOf("\n", offset)) {
+        o.onLine(stdout.slice(offset, end));
+        offset = end + 1;
+      }
     });
     child.stderr?.on("data", (chunk: Buffer) => {
       stderr = (stderr + stderrText.write(chunk)).slice(-2000);
