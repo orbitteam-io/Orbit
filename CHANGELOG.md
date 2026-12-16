@@ -9,10 +9,14 @@ its page under GitHub Releases that repeats its section here. How a version is c
 
 ### Added
 
+- Edit a self-contained HTML screen on the canvas or create a copy with editable layers. The original stays intact. Some CSS effects may differ.
+- Request a preview of a public HTTPS link in chat. Opening a conversation does not fetch the link.
+- In a private conversation, an Orbi can use the names and dates of recent recipients to clarify who you mean. Past messages grant no permission to send again.
 - Create a task from a message or thread reply, preview who can see it and return to the source. Retrying the same conversion reuses the task.
 
 ### Fixed
 
+- Restored missing translations for dashboard search and marketplace recommendations.
 - Channel leads skip duplicate handoff alerts and recheck access before sharing a report.
 
 ### Changed
