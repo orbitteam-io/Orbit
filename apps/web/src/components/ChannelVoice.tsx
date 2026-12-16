@@ -1,9 +1,9 @@
-import { Icon } from "@cyryx-orbit/ui";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRealtimeConnection } from "@/realtime/context";
 import { ActorAvatar } from "./AgentAvatar";
 import { keyOf, type Presence } from "./call-peer";
+import { Handset } from "./OrbiCallHost";
 import "./channel-voice.css";
 
 type Entry = { event: Presence; seen: number };
@@ -124,7 +124,7 @@ export function VoiceBanner({ channelId, join, active }: { channelId: string; jo
         {call.members.length > 6 && <small>+{call.members.length - 6}</small>}
       </span>
       <button type="button" onClick={join}>
-        <Icon name="phone" size={16} />
+        <Handset />
         {active ? (pt ? "Voltar" : "Return") : pt ? "Entrar" : "Join"}
       </button>
     </div>

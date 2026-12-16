@@ -7,6 +7,7 @@ import { useRealtimeConnection } from "@/realtime/context";
 import { CallNotes } from "./CallNotes";
 import { keyOf, type Participant, type Signal } from "./call-peer";
 import { CallSession } from "./call-session";
+import { Handset, OrbiCallButton, useOrbiCallsEnabled } from "./OrbiCallHost";
 import { useOrg } from "./org-context";
 import "./conversation-call.css";
 
@@ -59,10 +60,12 @@ function Tile({
 export function ConversationCall({
   channelId,
   name,
+  agents,
   buttonRef,
 }: {
   channelId: string;
   name: string;
+  agents?: string[];
   buttonRef?: React.Ref<HTMLButtonElement>;
 }) {
   const { org, me } = useOrg();
@@ -209,6 +212,7 @@ export function ConversationCall({
     }
   }
   const room = current.current;
+  const orbis = useOrbiCallsEnabled() && agents?.length && !ring && !open;
   const label = ring
     ? t(`Join call · ${ring}`, `Entrar na chamada · ${ring}`)
     : t("Voice or video call", "Chamada de voz ou vídeo");
@@ -217,15 +221,19 @@ export function ConversationCall({
       <button
         type="button"
         className="ac-btn ac-btn--ghost ac-btn--icon channel__icon orbit-call-toggle"
+        style={orbis ? { display: "none" } : undefined}
         ref={buttonRef}
         data-live={ring > 0}
         title={label}
         aria-label={label}
         onClick={() => show(true)}
       >
-        <Icon name="phone" size={18} />
+        <Handset />
         {ring > 0 && <span>{ring}</span>}
       </button>
+      {orbis && agents ? (
+        <OrbiCallButton channel channelId={channelId} ids={agents} name={name} people={() => show(true)} />
+      ) : null}
       {open &&
         createPortal(
           <dialog

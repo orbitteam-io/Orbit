@@ -1,10 +1,31 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useRealtimeConnection } from "@/realtime/context";
 import { PersonAvatar } from "./AgentAvatar";
 import { keyOf, type Participant, type Signal } from "./call-peer";
 import { CallSession } from "./call-session";
 
+import "./shared-voice.css";
+
+function Preview({ stream, name }: { stream: MediaStream; name: string }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return;
+    video.srcObject = stream;
+    return () => {
+      video.srcObject = null;
+    };
+  }, [stream]);
+  return (
+    <video ref={ref} aria-label={name} autoPlay muted playsInline>
+      <track kind="captions" />
+    </video>
+  );
+}
+
 function Guest({ peer, quiet }: { peer: Participant; quiet: boolean }) {
+  const { i18n } = useTranslation();
   const audio = useRef<HTMLAudioElement>(null);
   const [blocked, set] = useState(false);
   useEffect(() => {
@@ -18,7 +39,11 @@ function Guest({ peer, quiet }: { peer: Participant; quiet: boolean }) {
   }, [peer.stream]);
   return (
     <span className="ovc-guest">
-      <PersonAvatar id={peer.presence.userId} name={peer.presence.name} size="sm" />
+      {peer.presence.camera ? (
+        <Preview stream={peer.stream} name={peer.presence.name} />
+      ) : (
+        <PersonAvatar id={peer.presence.userId} name={peer.presence.name} size="sm" />
+      )}
       {peer.presence.name}
       <audio ref={audio} muted={quiet} autoPlay>
         <track kind="captions" />
@@ -26,6 +51,7 @@ function Guest({ peer, quiet }: { peer: Participant; quiet: boolean }) {
       {blocked && (
         <button
           type="button"
+          aria-label={`${i18n.language.startsWith("pt") ? "Ouvir" : "Play audio for"} ${peer.presence.name}`}
           onClick={() =>
             void audio.current
               ?.play()
@@ -59,6 +85,13 @@ export function useSharedVoice({
   speakerId?: string;
   onError: () => void;
 }) {
+  const { i18n } = useTranslation();
+  const t = (en: string, pt: string) => (i18n.language.startsWith("pt") ? pt : en);
+  const [room, setRoom] = useState<CallSession | null>(null);
+  const [camera, setCamera] = useState(false);
+  const [screen, setScreen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const connection = useRealtimeConnection();
   const [people, list] = useState<Participant[]>([]);
   const [notes, write] = useState<string[]>([]);
@@ -81,6 +114,11 @@ export function useSharedVoice({
       for (const off of cleanups) off();
       session.current?.stop();
       session.current = null;
+      setRoom(null);
+      setCamera(false);
+      setScreen(false);
+      setBusy(false);
+      setError("");
       list([]);
       write([]);
     };
@@ -113,6 +151,7 @@ export function useSharedVoice({
         list,
         (kind) => {
           if (kind === "left") lost();
+          if (!closed && kind === "screen") setScreen(false);
         },
         (text) => write((entries) => [...entries.slice(-4), text]),
         id,
@@ -129,6 +168,7 @@ export function useSharedVoice({
         }),
       );
       await room.start();
+      if (!closed) setRoom(room);
     })().catch(lost);
     return stop;
   }, [id, connection, channelId, orgId, userId]);
@@ -138,11 +178,52 @@ export function useSharedVoice({
   useEffect(() => {
     session.current?.speaker(speakerId);
   }, [speakerId]);
+  async function toggle(kind: "camera" | "screen") {
+    if (!room || busy || room !== session.current) return;
+    setBusy(true);
+    setError("");
+    try {
+      if (kind === "camera") {
+        await room.camera(!camera);
+        if (session.current === room) setCamera(!camera);
+      } else {
+        await room.share(!screen);
+        if (session.current === room) setScreen(!screen);
+      }
+    } catch {
+      if (session.current === room)
+        setError(
+          kind === "camera"
+            ? t("Could not access the camera.", "Não foi possível acessar a câmera.")
+            : t("Screen sharing was canceled or unavailable.", "Compartilhamento cancelado ou indisponível."),
+        );
+    } finally {
+      if (session.current === room) setBusy(false);
+    }
+  }
   return {
     say: (agentId: string, text: string) => session.current?.shareReply(agentId, text),
     guests:
-      id && people.length > 0 ? (
+      id && room ? (
         <div className="ovc-guests">
+          <div className="ovc-media-controls">
+            <button type="button" disabled={busy || screen} aria-pressed={camera} onClick={() => void toggle("camera")}>
+              {camera ? t("Stop video", "Desligar câmera") : t("Start video", "Ligar câmera")}
+            </button>
+            {typeof navigator.mediaDevices?.getDisplayMedia === "function" && (
+              <button type="button" disabled={busy} aria-pressed={screen} onClick={() => void toggle("screen")}>
+                {screen ? t("Stop sharing", "Parar compartilhamento") : t("Share screen", "Compartilhar tela")}
+              </button>
+            )}
+          </div>
+          {error && <small role="alert">{error}</small>}
+          {screen && <small role="status">{t("Sharing your screen", "Compartilhando sua tela")}</small>}
+          {camera && (
+            <span className="ovc-guest">
+              <Preview stream={room.local} name={t("You", "Você")} />
+              {t("You", "Você")}
+            </span>
+          )}
           {people.map((p) => (
             <Guest quiet={quiet} key={keyOf(p.presence)} peer={p} />
           ))}

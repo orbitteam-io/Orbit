@@ -163,14 +163,40 @@ test("sharing a channel call is opt-in and returning to the host does not open a
   let streams = 0,
     stops = 0;
   const track = { enabled: true, stop: () => stops++ };
+  let cameraRequests = 0;
+  let cameraStops = 0;
+  let displayStops = 0;
+  const camera = { enabled: true, stop: () => cameraStops++ };
+  const display = { stop: () => displayStops++, onended: null as null | (() => void) };
+  const video = new Set<typeof camera>();
+  // The DOM shim does not accept synthetic MediaStreams in its native srcObject setter.
+  const prototype = Object.getPrototypeOf(document.createElement("video"));
+  const src = Object.getOwnPropertyDescriptor(prototype, "srcObject");
+  Object.defineProperty(prototype, "srcObject", { configurable: true, writable: true, value: null });
+  restore.push(() => {
+    if (src) Object.defineProperty(prototype, "srcObject", src);
+    else Reflect.deleteProperty(prototype, "srcObject");
+  });
   const saved = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
   Object.defineProperty(navigator, "mediaDevices", {
     configurable: true,
     value: {
-      getUserMedia: async () => {
+      getUserMedia: async ({ video: requested }: MediaStreamConstraints) => {
+        if (requested) {
+          cameraRequests++;
+          if (cameraRequests === 1) throw new Error("Permission denied");
+          return { getVideoTracks: () => [camera] };
+        }
         streams++;
-        return { getAudioTracks: () => [track], getTracks: () => [track], getVideoTracks: () => [] };
+        return {
+          getAudioTracks: () => [track],
+          getTracks: () => [track, ...video],
+          getVideoTracks: () => [...video],
+          addTrack: (item: typeof camera) => video.add(item),
+          removeTrack: (item: typeof camera) => video.delete(item),
+        };
       },
+      getDisplayMedia: async () => ({ getVideoTracks: () => [display] }),
     },
   });
   restore.push(() => {
@@ -206,7 +232,23 @@ test("sharing a channel call is opt-in and returning to the host does not open a
   expect(streams).toBe(1);
   await click(button("Silenciar"));
   expect(track.enabled).toBe(false);
+  expect(cameraRequests).toBe(0);
+  await click(button("Ligar câmera"));
+  expect(room().getByText("Não foi possível acessar a câmera.")).toBeTruthy();
+  await click(button("Ligar câmera"));
+  expect(document.querySelector(".ovc-guest video")).toBeTruthy();
+  await click(button("Compartilhar tela"));
+  expect(button("Desligar câmera").hasAttribute("disabled")).toBe(true);
+  await act(async () => display.onended?.());
+  expect(button("Desligar câmera").hasAttribute("disabled")).toBe(false);
+  await click(button("Desligar câmera"));
+  expect(cameraStops).toBe(1);
+  expect(document.querySelector(".ovc-guest video")).toBeNull();
+  await click(button("Compartilhar tela"));
+  expect(track.enabled).toBe(false);
+  expect(streams).toBe(1);
   await click(button("Encerrar chamada"));
+  expect(displayStops).toBe(2);
   expect(stops).toBe(1);
   expect(states.at(-1)).toBe("leave");
 });
@@ -229,6 +271,22 @@ test("group calls resume listening, keep recent context and stop capture after h
   expect(room().getByText("Kepler, continue")).toBeTruthy();
   await click(button("Concluir"));
   expect(screen().queryByRole("region", { name: "Chamada com Orbis" })).toBeNull();
+});
+test("one channel phone, inline captions and private plan redial with fresh context", async () => {
+  const { operations, bodies } = await open(undefined, undefined, true);
+  expect(screen().queryByRole("button", { name: "Chamada de voz ou vídeo" })).toBeNull();
+  await click(button("Iniciar chamada"));
+  expect(document.querySelector(".oc-surface .orbi-call[data-live]")).toBeTruthy();
+  await click(button("Legendas"));
+  expect(room().queryByRole("log")).toBeNull();
+  await click(button("Legendas"));
+  await say("Alya, vamos?");
+  await click(button("Encerrar chamada"));
+  await click(button("Ligar novamente"));
+  await say("Alya, oi");
+  expect(operations.filter((o) => o.op === "start")).toHaveLength(2);
+  expect(bodies.at(-1)?.history).toEqual([]);
+  await click(button("Encerrar chamada"));
 });
 test("closing a connecting room discards the unaccepted call without starting the microphone", async () => {
   const admission = Promise.withResolvers<void>();
