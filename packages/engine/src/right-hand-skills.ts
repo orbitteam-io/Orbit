@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { and, type Database, type Executor, eq, isNull, schema, sql } from "@cyryx-orbit/db";
-import { RIGHT_HAND } from "./right-hand";
 
 const { agents, agentSkills, skills } = schema;
 
@@ -279,6 +278,7 @@ export async function ensureRightHandSkills(db: Executor, orgId: string, agentId
  * a workspace being deleted.
  */
 export async function ensureRightHandsSkills(db: Database, batch = 200): Promise<number> {
+  const { RIGHT_HAND } = await import("./right-hand");
   const ids = RIGHT_HAND_SKILLS.map((s) => s.id);
   let added = 0;
   for (;;) {
