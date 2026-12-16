@@ -10,7 +10,7 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-const styles = (name: string) => Bun.file(new URL(`../src/styles/${name}`, import.meta.url).pathname).text();
+const styles = (name: string) => Bun.file(new URL(`../src/styles/${name}`, import.meta.url)).text();
 
 describe("focus rings only for the keys", () => {
   test("a key that moves the focus turns them on, one that moves nothing doesn't; a press turns them off", () => {

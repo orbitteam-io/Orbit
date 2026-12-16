@@ -8,7 +8,6 @@ import {
   ForbiddenError,
   foundingCounts,
   foundingOf,
-  inviteEarlyAccess,
   listFounding,
   listMembers,
   requireFoundingGranter,
@@ -82,7 +81,7 @@ describe("invite order", () => {
   test("an invited Founding Orbi leaves the line like anyone", async () => {
     await waiting("a@acme.com", "b@acme.com");
     await changeFounding(db, "grant", ["b@acme.com"], null, T);
-    await inviteEarlyAccess(db, { emails: ["b@acme.com"], resend: true, publicUrl: "https://app.test" });
+    await db.insert(schema.earlyAccessInvitations).values({ email: "b@acme.com", expiresAt: T, sentAt: T });
     expect((await waitlistNext(db, 10)).map((e) => e.email)).toEqual(["a@acme.com"]);
     expect(await foundingCounts(db)).toEqual({ total: 1, waiting: 0 });
   });

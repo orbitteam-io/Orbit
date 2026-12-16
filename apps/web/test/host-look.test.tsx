@@ -57,7 +57,7 @@ describe("the sign-in page", () => {
     await signInPage(NORTHWIND, false);
     expect(screen().getByRole("img", { name: "Northwind Studio" }).hasAttribute("data-ink")).toBe(false);
     // The plate, as a workspace's `.org-mark`: dark behind light ink on light, white behind dark ink on dark.
-    const css = await Bun.file(new URL("../src/components/auth.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/components/auth.css", import.meta.url)).text();
     const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
     expect(rule('.auth__host-logo[data-ink="light"]')).toContain(`background: ${LOGO_PLATES.lightInk};`);
     expect(rule('[data-theme="dark"] .auth__host-logo')).toContain(`background: ${LOGO_PLATES.darkInk};`);

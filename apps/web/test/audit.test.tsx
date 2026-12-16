@@ -140,7 +140,7 @@ describe("Configurações → Auditoria", () => {
     expect(change.textContent).toContain("Walter criou uma rotina");
     // An empty box in the outcome's place takes the time's cell on a phone's three columns.
     expect([...change.children].filter((c) => c.childElementCount === 0 && !c.textContent?.trim())).toHaveLength(0);
-    const css = (await Bun.file(new URL("../src/components/audit.css", import.meta.url).pathname).text()).replace(
+    const css = (await Bun.file(new URL("../src/components/audit.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );
@@ -344,7 +344,7 @@ describe("Configurações → Auditoria", () => {
     expect(panel.querySelector(".thread-title__text")?.textContent).toBe(
       "Quem cuida deste servidor respondeu por e-mail",
     );
-    const threads = await Bun.file(new URL("../src/components/threads/threads.css", import.meta.url).pathname).text();
+    const threads = await Bun.file(new URL("../src/components/threads/threads.css", import.meta.url)).text();
     expect(threads.replace(/\/\*[\s\S]*?\*\//g, "")).toMatch(/\.thread-title__text \{\s*display: block;/);
     const details = panel.querySelector(".audit-panel__sent")?.textContent ?? "";
     expect(details).toContain("1840");

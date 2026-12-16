@@ -3,7 +3,7 @@
   "info": {
     "title": "Orbit operator API",
     "version": "test",
-    "description": "Each server process's memory and event loop delay and how long runs wait to be claimed, workspace and account lookups, what a run did and why a message started one or none, what a workspace connected, recorded, asked and scheduled, what a person was notified of and reaches, the messages no run answered, the job queue, the emails queued to an address and what model calls spent, the times a member asked for help, one piece of what a workspace wrote read with a reason and a member's support request answered by email (the reveal door), a workspace told afterwards that its content was read to investigate suspected abuse, workspace standing, billing holds and limits (ADR 0079), a workspace's logo and accent color (ADR 0193), the extra hostnames this server answers on with their look (ADR 0194), outside collaborators (ADR 0191), the events feed and review blocks, the workspaces' computers from an external provisioner, who may sign up (the waiting list and early-access invitations, ADR 0078), how new Claude sign-ins for all agents are made (ADR 0150), and how connectors are used (ADR 0103), for the people who run this instance (ADR 0056)."
+    "description": "Each server process's memory and event loop delay and how long runs wait to be claimed, workspace and account lookups, what a run did and why a message started one or none, what a workspace connected, recorded, asked and scheduled, what a person was notified of and reaches, the messages no run answered, the job queue, the emails queued to an address and what model calls spent, the times a member asked for help, one piece of what a workspace wrote read with a reason and a member's support request answered by email (the reveal door), a workspace told afterwards that its content was read to investigate suspected abuse, workspace standing, billing holds and limits (ADR 0079), a workspace's logo and accent color (ADR 0193), the extra hostnames this server answers on with their look (ADR 0194), outside collaborators (ADR 0191), the events feed and review blocks, the workspaces' computers from an external provisioner, who may sign up (historical signup records, ADR 0078), how new Claude sign-ins for all agents are made (ADR 0150), and how connectors are used (ADR 0103), for the people who run this instance (ADR 0056)."
   },
   "servers": [
     {
@@ -1339,11 +1339,11 @@
           "mode": {
             "type": "string",
             "enum": ["invite", "open"],
-            "description": "`invite`: only people with an invitation sign up (a workspace's, or early access). `open`: anyone. Always `invite` while this server is its agents' computer (`HOST_COMPUTER_TOKEN`)."
+            "description": "`invite`: only people with an invitation sign up to a workspace. `open`: anyone. Always `invite` while this server is its agents' computer (`HOST_COMPUTER_TOKEN`)."
           },
           "forcedOpen": {
             "type": "boolean",
-            "description": "`ALLOW_SIGNUP=true` on this server: sign-up is open whatever `mode` says."
+            "description": "Orbit Cloud or `ALLOW_SIGNUP=true`: sign-up is open whatever `mode` says."
           },
           "changedAt": {
             "type": ["string", "null"],
@@ -1536,32 +1536,6 @@
         },
         "required": ["added", "confirmed", "unchanged", "invalid"]
       },
-      "OperatorInvitationResults": {
-        "type": "object",
-        "properties": {
-          "results": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "email": {
-                  "type": "string"
-                },
-                "outcome": {
-                  "type": "string",
-                  "enum": ["invited", "resent", "recent", "already_invited", "signed_up", "allowed", "invalid_email"]
-                },
-                "invitationId": {
-                  "type": "string",
-                  "format": "uuid"
-                }
-              },
-              "required": ["email", "outcome"]
-            }
-          }
-        },
-        "required": ["results"]
-      },
       "OperatorInvitationPage": {
         "type": "object",
         "properties": {
@@ -1633,7 +1607,7 @@
           },
           "expiresAt": {
             "type": "string",
-            "description": "14 days after the latest send."
+            "description": "Historical expiration date."
           },
           "revokedAt": {
             "type": ["string", "null"]
@@ -1657,7 +1631,7 @@
           },
           "invitedByUserId": {
             "type": ["string", "null"],
-            "description": "The person who sent it from the app (`EARLY_ACCESS_MEMBER_INVITES`); null: sent through this API, or that account is deleted."
+            "description": "The person who sent it from the app; null: sent through this API, or that account is deleted."
           }
         },
         "required": [
@@ -1681,27 +1655,6 @@
         "type": "string",
         "enum": ["sent", "expired", "signed_up", "workspace_created", "revoked"],
         "description": "The first that holds: `revoked`, `workspace_created` (its account made a workspace), `signed_up` (its account exists: made with the link, or allowed), `expired` (the link no longer signs anyone up), else `sent`."
-      },
-      "OperatorInvitationResend": {
-        "type": "object",
-        "properties": {
-          "invitation": {
-            "$ref": "#/components/schemas/OperatorInvitation"
-          },
-          "sent": {
-            "type": "boolean"
-          }
-        },
-        "required": ["invitation", "sent"]
-      },
-      "OperatorInvitationRevoke": {
-        "type": "object",
-        "properties": {
-          "invitation": {
-            "$ref": "#/components/schemas/OperatorInvitation"
-          }
-        },
-        "required": ["invitation"]
       },
       "OperatorAnalytics": {
         "type": "object",
@@ -11837,7 +11790,7 @@
       "put": {
         "tags": ["Operator"],
         "summary": "Open sign-up to everyone, or back to invitation only",
-        "description": "Takes effect at once, with no restart. Setting the current mode changes nothing. On Orbit Cloud, while it is `invite`, only the accounts early access allowed make workspaces, as many as they like; `open` lets every account make workspaces, each with its own computer. Refused (409 `signup.host_computer`) to open while this server is its agents' computer (`HOST_COMPUTER_TOKEN`).",
+        "description": "Private servers can change signup immediately. Orbit Cloud stays open.",
         "requestBody": {
           "required": true,
           "content": {
@@ -11887,7 +11840,7 @@
             }
           },
           "409": {
-            "description": "This server is its agents' computer (`signup.host_computer`)",
+            "description": "Server policy prevents this change (`signup.host_computer` or `signup.public`)",
             "content": {
               "application/json": {
                 "schema": {
@@ -11931,7 +11884,7 @@
       "get": {
         "tags": ["Operator"],
         "summary": "The next confirmed entries still waiting: Founding Orbis first, then the rest, each oldest first",
-        "description": "A read: invite exactly these (`POST /early-access/invitations`), so a retry never invites more than you saw. An address with an account is among them: inviting it allows the account. Skips addresses sign-up wouldn't take and those of blocked accounts; they still count as waiting. `founding=only` keeps the Founding Orbis alone.",
+        "description": "Historical entries without a recorded invitation. Skips addresses sign-up wouldn't take and those of blocked accounts; they still count as waiting. `founding=only` keeps the Founding Orbis alone.",
         "parameters": [
           {
             "schema": {
@@ -12216,85 +12169,9 @@
       }
     },
     "/early-access/invitations": {
-      "post": {
-        "tags": ["Operator"],
-        "summary": "Invite addresses to create an account and make workspaces",
-        "description": "Each address, up to 200, gets an email with a link to sign up with that address only, valid 14 days, in the language of its invitation, else of its waiting-list entry, else `locale`, else English. An address that has an account gets no link: the account is allowed at once, and an email in its language says so (none to a blocked account). An allowed account makes workspaces once its address is confirmed. One invitation per address: inviting it again sends the same invitation a new link (the old one stops working), unless `resend` is false. Answers come in the request's order, once per address. Outcomes: `invalid_email`, `signed_up` (its invitation made an account or allowed one already, so nothing went out), `allowed`, `already_invited` (with `resend: false`), `recent` (sent in the last 2 minutes, so nothing went out), `resent`, `invited`. Refused (409 `early_access.no_email`) on a server that sends no email.",
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "type": "object",
-                "properties": {
-                  "emails": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "maxLength": 320
-                    },
-                    "minItems": 1,
-                    "maxItems": 200
-                  },
-                  "locale": {
-                    "$ref": "#/components/schemas/OperatorLocale"
-                  },
-                  "resend": {
-                    "type": "boolean",
-                    "default": true
-                  }
-                },
-                "required": ["emails"]
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperatorInvitationResults"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or wrong token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "This server sends no email (`early_access.no_email`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
       "get": {
         "tags": ["Operator"],
-        "summary": "The invitations, newest first",
+        "summary": "Historical invitations, newest first",
         "description": "`counts` count every invitation by state, whatever `state` and `q` say.",
         "parameters": [
           {
@@ -12361,136 +12238,6 @@
           },
           "401": {
             "description": "Missing or wrong token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/early-access/invitations/{invitationId}/resend": {
-      "post": {
-        "tags": ["Operator"],
-        "summary": "Send an invitation again, with a new link",
-        "description": "The old link stops working, the invitation is no longer revoked and runs 14 days from now. Within 2 minutes of the previous send nothing goes out (`sent: false`). When the address has an account by now, no link goes: the account is allowed at once and an email says so (none to a blocked account), and the answer is the invitation, now `signed_up`, with `sent: false`. Refused (409) once it was used (`early_access.used`), and on a server that sends no email (`early_access.no_email`).",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "invitationId",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperatorInvitationResend"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or wrong token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No invitation with this id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Used, or no email (`early_access.*`)",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/early-access/invitations/{invitationId}/revoke": {
-      "post": {
-        "tags": ["Operator"],
-        "summary": "Revoke an invitation",
-        "description": "Its link stops working, and its account can make no more workspaces while sign-up is by invitation. The workspaces it made stay. Revoking again answers the same.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "required": true,
-            "name": "invitationId",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/OperatorInvitationRevoke"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or wrong token",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No invitation with this id",
             "content": {
               "application/json": {
                 "schema": {

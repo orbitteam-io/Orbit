@@ -20,7 +20,7 @@ const LISTS: [file: string, busy: string][] = [
 describe("tabbed and filtered lists", () => {
   for (const [file, busy] of LISTS)
     test(`${file} keeps its list dimmed under a running bar while the next one loads`, async () => {
-      const src = await Bun.file(new URL(`../src/${file}`, import.meta.url).pathname).text();
+      const src = await Bun.file(new URL(`../src/${file}`, import.meta.url)).text();
       expect(src).toContain(`<Refreshing busy={${busy}} label={t("common.loading")}>`);
     });
 });

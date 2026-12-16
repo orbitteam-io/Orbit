@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-const css = (await Bun.file(new URL("../src/styles/components.css", import.meta.url).pathname).text()).replace(
+const css = (await Bun.file(new URL("../src/styles/components.css", import.meta.url)).text()).replace(
   /\/\*[\s\S]*?\*\//g,
   "",
 );

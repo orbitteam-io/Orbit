@@ -1,6 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { createFakeComposioClient, createFakeErrorReporter, createFakeMailConnector } from "@cyryx-orbit/adapters";
 import { and, eq, schema } from "@cyryx-orbit/db";
 import { desktopBackLink, type McpConnect, mcpPreset } from "@cyryx-orbit/engine";
@@ -350,7 +351,7 @@ test("catalog: one list of our connectors and the one-click MCP servers, one ent
   expect(byId("paypal")).toMatchObject({ iconUrl: "/brands/paypal.svg", brandColor: null });
   expect(byId("canva")).toMatchObject({ iconUrl: "/brands/canva.svg", brandColor: null });
   // Every connector in the catalog has its mark, a file in the web app: none is left a monogram.
-  const publicDir = new URL("../../web/public", import.meta.url).pathname;
+  const publicDir = fileURLToPath(new URL("../../web/public", import.meta.url));
   for (const c of connectors) {
     expect([c.id, c.iconUrl !== null && existsSync(`${publicDir}${c.iconUrl}`)]).toEqual([c.id, true]);
   }
