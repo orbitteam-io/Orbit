@@ -200,7 +200,7 @@ export const TYPE_PROPS: Record<ShapeType, readonly string[]> = {
   shape: ["kind", "fill", "gradient", "stroke", "strokeWidth", "dash", "radius", "shadow", "style"],
   arrow: ["from", "to", "label", "dashed", "route", "heads", "stroke", "strokeWidth"],
   draw: ["points", "stroke", "strokeWidth", "tool"],
-  html: ["artifact"],
+  html: ["artifact", "screenSource", "name"],
   file: ["artifact"],
   pending: ["request", "index", "status", "error", "prompt"],
 };
@@ -211,6 +211,8 @@ export const TEXT_TYPES: readonly ShapeType[] = ["note", "text", "shape"];
 /** A prop's value as stored, or undefined when it isn't one this key may hold. */
 export function cleanProp(key: string, value: unknown): unknown {
   switch (key) {
+    case "screenSource":
+      return typeof value === "string" && value.trim() && value.length <= 200000 ? value : undefined;
     case "x":
     case "y":
       return finite(value);

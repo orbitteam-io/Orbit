@@ -17,12 +17,14 @@ import {
   moveShapes,
   type NewShape,
   type Point,
+  placeScreenCopy,
   readCanvasGroups,
   rectsIntersect,
   resizeShape,
   SHAPE_TYPES,
   type ShapePatch,
   type ShapeView,
+  screenStillCurrent,
   setCanvasBackground,
   setParent,
   shapeBounds,
@@ -118,7 +120,7 @@ import { type Draft, Overlay } from "./overlay";
 import { strokeStyle } from "./palette";
 import { CommentPins } from "./pins";
 import { selectionOf } from "./selection";
-import { ArrowShape, ShapeBody } from "./shapes";
+import { ArrowShape, CreateScreen, ShapeBody } from "./shapes";
 import { useCanvasShapes } from "./store";
 import {
   ASK_KEY,
@@ -319,6 +321,7 @@ function CanvasEditor({
   const [shapeKind, setShapeKind] = useState<CanvasShapeKind>("rect");
   const [route, setRoute] = useState<ArrowRoute>("straight");
   const [pen, setPen] = useState<PenStyle>(DEFAULT_PEN);
+  const [screenOpen, showScreen] = useState(false);
   const [layersOpen, setLayersOpen] = useState(false);
   /** A picture being cropped, its window in world units. */
   const [cropping, setCropping] = useState<{ id: string; rect: Box } | null>(null);
@@ -1036,6 +1039,45 @@ function CanvasEditor({
       readOnly,
       assetUrl,
       retry: (requestId) => retryImages(requestId),
+      expandScreen: async (shape, signal) => {
+        const check = () => {
+          if (readOnly || signal.aborted || !screenStillCurrent(doc, shape)) throw new Error("Screen changed");
+        };
+        check();
+        const { measureScreen } = await import("./screen-layout");
+        check();
+        const pieces = await measureScreen(
+          shape.screenSource ?? "",
+          shape.w,
+          shape.h,
+          planeRef.current ? getComputedStyle(planeRef.current).fontFamily : undefined,
+        );
+        check();
+        // Resolve embedded images only into the current file. No markup-supplied URL is fetched.
+        const assets = new Map<string, string>();
+        for (const piece of pieces) {
+          if (piece.type !== "image") continue;
+          const data = piece.asset ?? "";
+          const match = /^data:(image\/(?:png|jpeg|webp|gif));base64,/i.exec(data);
+          if (!match?.[1]) throw new Error("Unsupported screen image");
+          let id = assets.get(data);
+          if (!id) {
+            if (assets.size >= 32) throw new Error("Too many screen images");
+            const mime = match[1].toLowerCase();
+            const bytes = Uint8Array.from(atob(data.slice(match[0].length)), (char) => char.charCodeAt(0));
+            const file = new File([bytes], `screen-${assets.size}.${mime.slice(6)}`, { type: mime });
+            id = (await api.live.uploadAsset(orgId, fileId, file)).id;
+            check();
+            assets.set(data, id);
+          }
+          piece.asset = id;
+        }
+        room.undo.stopCapturing();
+        const copy = placeScreenCopy(doc, shape, pieces, shape.name || t("screenCode.frame"), me);
+        room.undo.stopCapturing();
+        setSelected(stageRef.current.w < 600 ? [] : [copy.id]);
+        glideTo(fitCamera(copy.box, stageRef.current, FIT_PADDING, 2), { user: true });
+      },
       interact: (id) => {
         setInteracting(id);
         setSelected([id]);
@@ -1063,7 +1105,7 @@ function CanvasEditor({
       },
       openFile: (id) => viewer?.open(id),
     }),
-    [room, orgId, fileId, readOnly, assetUrl, store, doc, viewer, retryImages],
+    [room, orgId, fileId, readOnly, assetUrl, store, doc, viewer, retryImages, api, t, me, glideTo],
   );
 
   // ── Pointer ─────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -2449,6 +2491,31 @@ function CanvasEditor({
             )}
             <div className="cnv__bottom">
               {tool === "draw" && <PenBar pen={pen} onPen={setPen} />}
+              {screenOpen && !readOnly && (
+                <CreateScreen
+                  onClose={() => showScreen(false)}
+                  onCreate={(source, w, h) => {
+                    const center = viewCenter();
+                    const id = safely(() =>
+                      addShape(
+                        doc,
+                        { type: "html", screenSource: source, w, h, x: center.x - w / 2, y: center.y - h / 2, by: me },
+                        LOCAL,
+                      ),
+                    );
+                    if (id) {
+                      endStep();
+                      setSelected([id]);
+                      showScreen(false);
+                      // Keep the source button above the floating dock, including on a phone-sized canvas.
+                      const stage = stageRef.current;
+                      const available = { w: stage.w, h: Math.max(1, stage.h - 100) };
+                      const camera = fitCamera({ x: center.x - w / 2, y: center.y - h / 2, w, h }, available, 24, 1);
+                      glideTo({ ...camera, y: camera.y + 20 }, { user: true });
+                    }
+                  }}
+                />
+              )}
               <Dock
                 tool={tool}
                 shapeKind={shapeKind}
@@ -2460,6 +2527,7 @@ function CanvasEditor({
                 onShape={pickShape}
                 onRoute={pickRoute}
                 onImage={() => fileInput.current?.click()}
+                onScreen={() => showScreen(true)}
                 onAsk={() => onAsk?.()}
               />
             </div>

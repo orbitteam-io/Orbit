@@ -444,7 +444,8 @@ html:not([data-pointer]) .cnv__plane:focus-visible {
 [data-theme="dark"] .cnv-geo[data-stroke="custom"] .cnv-geo__svg :is(rect, ellipse, polygon) {
   stroke: var(--stroke-dark);
 }
-.cnv-geo[data-stroke="none"] .cnv-geo__svg :is(rect, ellipse, polygon) {
+.cnv-geo[data-stroke="none"] .cnv-geo__svg :is(rect, ellipse, polygon),
+[data-theme="dark"] .cnv-geo[data-stroke="none"] .cnv-geo__svg :is(rect, ellipse, polygon) {
   stroke: none;
 }
 .cnv-geo[data-stroke-width] .cnv-geo__svg :is(rect, ellipse, polygon) {
