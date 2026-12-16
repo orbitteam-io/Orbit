@@ -1630,6 +1630,15 @@ export function dispatchLensPlan(
   machineId: string,
   request: Extract<MachineRequest, { op: "brain.route" }>,
   signal?: AbortSignal,
+  onDelta?: (text: string) => void,
 ) {
-  return hub.call<"brain.route">(machineId, request, { timeoutMs: LENS_ROUTE_TIMEOUT_MS + 5_000, signal });
+  return hub.call<"brain.route">(machineId, request, {
+    timeoutMs: LENS_ROUTE_TIMEOUT_MS + 5_000,
+    signal,
+    onOutput: onDelta
+      ? (stream, text) => {
+          if (stream === "stdout" && !signal?.aborted) onDelta(text);
+        }
+      : undefined,
+  });
 }

@@ -6,8 +6,14 @@ export function callCheck({ context, url, language }: OrbitAudio, failed: () => 
   const abort = new AbortController();
   const prompts =
     language === "pt"
-      ? ["Conte de um até dez devagar.", "Pare. Quanto é dois mais três? Responda só o número."]
-      : ["Count slowly from one to ten.", "Stop. What is two plus three? Answer with just the number."];
+      ? [
+          "Cumprimente a equipe. Depois conte de um a dez devagar em uma segunda frase.",
+          "Pare. Quanto é dois mais três? Responda só o número.",
+        ]
+      : [
+          "Say hello to the team. Then count slowly from one to ten in a second sentence.",
+          "Stop. What is two plus three? Answer with just the number.",
+        ];
   let replies = 0;
   let inputs = 0;
   let started = 0;
@@ -53,6 +59,7 @@ export function callCheck({ context, url, language }: OrbitAudio, failed: () => 
     stop,
     accept: () => ++inputs <= 2,
     playback() {
+      if (replies >= inputs) return;
       if (++replies === 1 && second) {
         started = performance.now();
         play(second);

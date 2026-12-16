@@ -988,6 +988,7 @@ async function routeRequest(ctx: HandlerContext, req: MachineRequest, scope: Req
         codexApp: ctx.codex?.app,
         tasks: ctx.tasks,
         signal: scope.signal,
+        onDelta: (text) => scope.output("stdout", text),
       });
     case "git.sync":
       // The runner's own git in the agent's folder (not the agent's shell): no "commands" switch needed,

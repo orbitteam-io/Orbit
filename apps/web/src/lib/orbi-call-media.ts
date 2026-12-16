@@ -311,3 +311,27 @@ export function recordTurn(
   void start().catch((err) => fail(err?.name === "NotAllowedError" ? "permission" : "input"));
   return Object.assign(cancel, { finish });
 }
+
+/** Start one complete sentence early. Only the final result supplies the remainder. */
+export function spokenReply(play: (text: string) => Promise<void>) {
+  let pending = "";
+  let prefix = "";
+  let first: Promise<void> | undefined;
+  return {
+    delta(chunk: string) {
+      if (first) return;
+      pending += chunk;
+      const sentence = pending.trimStart().match(/^(.{8,}?[.!?])(?=\s)/u)?.[1];
+      if (!sentence) return;
+      prefix = sentence;
+      first = play(sentence);
+    },
+    async finish(answer: string) {
+      if (first) await first;
+      // A corrected final result stays visible. Never replay an inconsistent prefix.
+      if (!answer.startsWith(prefix)) return;
+      const rest = answer.slice(prefix.length).trim();
+      if (rest) await play(rest);
+    },
+  };
+}

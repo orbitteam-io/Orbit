@@ -299,6 +299,7 @@ export async function askLens(
       {
         system: options?.computer ? (options.advancedClicks ? extendedComputerSystem : computerSystem) : answerSystem,
         ...(options?.computer ? { actionSchema: computerActionSchema(options.advancedClicks === true) } : {}),
+        ...(live && options.onDelta ? { onDelta: options.onDelta } : {}),
         prompt: prompt + labels,
         images: images.map((i) => i.data),
       },

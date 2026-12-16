@@ -20,6 +20,7 @@ import {
   codexRouteArgs,
   newestLuna,
   routeWithPlan,
+  spokenDelta,
 } from "../../runner/brain-route";
 import { windowsShell } from "../../runner/executors";
 import { handleRequest, NEW_WORK_OPS, OP_ROUTES } from "../../runner/handlers";
@@ -467,4 +468,48 @@ test("the handler: the machine's Claude Code switch decides, and a route needs i
   expect(await errorCode(() => handleRequest(off, req, scope))).toBe("not_allowed");
   const on = { workspaceReal: ws, exec: true, token: "t" };
   expect(await errorCode(() => handleRequest(on, { ...req, agent: undefined }, scope))).toBe("bad_request");
+});
+
+test("spoken routes only stream top-level assistant text and keep final usage", () => {
+  const args = claudeRouteArgs({ systemFile: "prompt", schema: {}, lens: true, live: true });
+  expect(args).toContain("--include-partial-messages");
+  expect(args).not.toContain("--json-schema");
+  const frame = (type: string, parent: string | null = null) =>
+    JSON.stringify({
+      type: "stream_event",
+      parent_tool_use_id: parent,
+      event: { type: "content_block_delta", delta: { type, text: "Hello." } },
+    });
+  expect(spokenDelta(frame("text_delta"))).toBe("Hello.");
+  for (const input of ["invalid", frame("thinking_delta"), frame("input_json_delta"), frame("text_delta", "tool")])
+    expect(spokenDelta(input)).toBe("");
+  expect(
+    claudeRouteAnswer(JSON.stringify({ type: "result", result: "5", usage: { output_tokens: 1 } }), true),
+  ).toMatchObject({ json: { answer: "5" }, usage: { output: 1 } });
+});
+
+test("a signed-in call relays only spoken text across split CLI writes", async () => {
+  const { home, deps } = folders();
+  const cli = path.join(home, "call.mjs");
+  writeFileSync(
+    cli,
+    `
+    if (!process.argv.includes("--include-partial-messages") || process.argv.includes("--json-schema")) process.exit(2);
+    const line = JSON.stringify({type:"stream_event",event:{type:"content_block_delta",delta:{type:"text_delta",text:"Olá!"}}});
+    process.stdout.write(line.slice(0,24));
+    setTimeout(() => {
+      console.log(line.slice(24));
+      console.error("ignore");
+      console.log(JSON.stringify({type:"result",result:"Olá!"}));
+    }, 20);
+  `,
+  );
+  const received: string[] = [];
+  const result = await routeWithPlan(request({ lens: { images: [], live: true } }), {
+    ...deps,
+    claudeCommand: [process.execPath, cli],
+    onDelta: (text) => received.push(text),
+  });
+  expect(received).toEqual(["Olá!"]);
+  expect(result).toMatchObject({ json: { answer: "Olá!" } });
 });
