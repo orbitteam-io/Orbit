@@ -11,7 +11,14 @@ export function unlockAudio(previous?: AudioContext) {
   }
 }
 
-export function playReply(audio: OrbitAudio, text: string, done: () => void, failed: () => void) {
+export function playReply(
+  audio: OrbitAudio,
+  text: string,
+  done: () => void,
+  failed: () => void,
+  output?: AudioNode,
+  monitor?: AudioNode | null,
+) {
   const controller = new AbortController();
   const { context, url, language } = audio;
   let player: AudioBufferSourceNode | undefined;
@@ -41,7 +48,8 @@ export function playReply(audio: OrbitAudio, text: string, done: () => void, fai
       const source = context.createBufferSource();
       player = source;
       source.buffer = buffer;
-      source.connect(context.destination);
+      if (monitor !== null) source.connect(monitor ?? context.destination);
+      if (output) source.connect(output);
       await new Promise<void>((resolve) => {
         source.onended = () => resolve();
         source.start();
@@ -63,6 +71,7 @@ export function recordTurn(
   complete: (text: string) => void,
   failed: (reason?: string) => void,
   hold = false,
+  input?: MediaStream,
 ) {
   const { context, url, language } = audio;
   const controller = new AbortController();
@@ -75,7 +84,7 @@ export function recordTurn(
     window.clearInterval(timer);
     source?.disconnect();
     if (recorder && recorder.state !== "inactive") recorder.stop();
-    for (const track of stream?.getTracks() ?? []) track.stop();
+    if (!input) for (const track of stream?.getTracks() ?? []) track.stop();
   };
   const cancel = () => {
     controller.abort();
@@ -122,10 +131,12 @@ export function recordTurn(
       MediaRecorder.isTypeSupported(t),
     );
     if (!type) throw Error("format");
-    stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
-      video: false,
-    });
+    stream =
+      input ??
+      (await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        video: false,
+      }));
     if (controller.signal.aborted) {
       release();
       return;

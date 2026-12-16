@@ -222,9 +222,13 @@ test("Orbit playback only plays the active reply and cancels a late decode", asy
     first();
     await Bun.sleep(5);
     expect(start).not.toHaveBeenCalled();
-    const second = playReply(audio, "two", done, failed);
+    const room = { id: "room" } as unknown as AudioNode;
+    const monitor = { id: "local" } as unknown as AudioNode;
+    const second = playReply(audio, "two", done, failed, room, monitor);
+
     await Bun.sleep(5);
     expect(start).toHaveBeenCalledTimes(1);
+    expect(node.connect.mock.calls).toEqual([[monitor], [room]]);
     expect(calls).toEqual(["/lens/calls/test/speak", "/lens/calls/test/speak"]);
     second();
     expect(stop).toHaveBeenCalledTimes(1);
