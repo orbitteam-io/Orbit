@@ -94,5 +94,5 @@ model path, voice name or separate paid provider is accepted.
 Personal Claude Code runners can opt into partial assistant text for text-only live calls.
 Only top-level text deltas are forwarded. Tools stay disabled. The first complete
 sentence can begin synthesis while the reply is being written. The final result
-is authoritative for the transcript and usage. Older runners and shared accounts
-retain whole-response delivery. No additional model request or API fallback is made.
+is authoritative for the transcript and usage. Hosted Claude runners redact complete words before forwarding them and still
+redact the final reply. Older runners retain whole-response delivery. No additional model request or API fallback is made.

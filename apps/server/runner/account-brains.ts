@@ -330,7 +330,11 @@ export class AccountBrains {
   }
 
   /** `brain.route`: the prompt carries other people's messages, and the CLI runs with no tool and nothing of anyone's. */
-  async route(req: BrainRouteRequest, agent: AgentScope, scope: Pick<RequestScope, "signal">) {
+  async route(
+    req: BrainRouteRequest,
+    agent: AgentScope,
+    scope: Pick<RequestScope, "signal"> & Partial<Pick<RequestScope, "output">>,
+  ) {
     const account = String(req.account);
     await this.mustBeReady(account, agent, scope.signal);
     const user = await this.o.workers.agentReady(agent, scope.signal);
@@ -346,7 +350,12 @@ export class AccountBrains {
       chmodSync(room, 0o750);
       const reply = await routeWithPlan(
         { ...req, prompt: neutralizeCliInput(req.prompt) },
-        { brains: this.brains, signal, shared: { home: d.configDir, dir: room, launch: () => d.launch(at.cwd) } },
+        {
+          brains: this.brains,
+          signal,
+          onDelta: scope.output ? (text) => scope.output?.("stdout", text) : undefined,
+          shared: { home: d.configDir, dir: room, redact: redactTokenShapes, launch: () => d.launch(at.cwd) },
+        },
       );
       return redactDeep(reply, redactTokenShapes) as typeof reply;
     } finally {

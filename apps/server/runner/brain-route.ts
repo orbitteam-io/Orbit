@@ -218,6 +218,7 @@ export interface RouteDeps {
   shared?: {
     home: string;
     dir: string;
+    redact?: (text: string) => string;
     launch(): Promise<{ command: string[]; env: NodeJS.ProcessEnv; cwd: string }>;
   };
   onDelta?: (text: string) => void;
@@ -343,8 +344,10 @@ async function claudeRoute(req: BrainRouteRequest, o: RouteDeps & { dir: string;
         },
       })}\n`
     : req.prompt;
-  // Keep shared account replies behind whole-response redaction.
-  const live = lens?.live === true && !o.shared && !!o.onDelta;
+  const live = lens?.live === true && (!o.shared || !!o.shared.redact) && !!o.onDelta;
+  // A credential can straddle arbitrary CLI chunks. Keep the last word until
+  // whitespace, or let the final redacted reply deliver it at completion.
+  let pending = "";
   let remaining = 8000;
   const run = await runCli(
     command,
@@ -358,7 +361,13 @@ async function claudeRoute(req: BrainRouteRequest, o: RouteDeps & { dir: string;
             if (!remaining || o.signal?.aborted) return;
             const text = spokenDelta(line).slice(0, remaining);
             remaining -= text.length;
-            if (text) o.onDelta?.(text);
+            if (!text) return;
+            if (!o.shared) return o.onDelta?.(text);
+            pending += text;
+            const boundary = Math.max(pending.lastIndexOf(" "), pending.lastIndexOf("\n")) + 1;
+            if (!boundary || !o.shared.redact) return;
+            o.onDelta?.(o.shared.redact(pending.slice(0, boundary)));
+            pending = pending.slice(boundary);
           }
         : undefined,
       timeoutMs: o.timeoutMs ?? (lens ? LENS_ROUTE_TIMEOUT_MS : ROUTE_TIMEOUT_MS),
