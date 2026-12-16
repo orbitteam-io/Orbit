@@ -173,6 +173,7 @@ import type {
   JoinClaim,
   JoinRequest,
   LearnedSkill,
+  LinkPreview,
   LocalSpeech,
   Machine,
   MachineAccess,
@@ -1270,6 +1271,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       join: (orgId, channelId) => request<void>(`${org(orgId)}/channels/${enc(channelId)}/join`, { json: {} }),
       leave: (orgId, channelId) => request<void>(`${org(orgId)}/channels/${enc(channelId)}/leave`, { json: {} }),
       card: (orgId, channelId) => request<ChannelCard>(`${org(orgId)}/channels/${enc(channelId)}/card`),
+      linkPreview: (orgId, messageId, url) =>
+        request<LinkPreview>(`${org(orgId)}/messages/${enc(messageId)}/link-preview`, { json: { url } }),
       messageCard: (orgId, messageId) => request<MessageCard>(`${org(orgId)}/messages/${enc(messageId)}/card`),
       idRef: (orgId, id) => request<IdRef>(`${org(orgId)}/refs/${enc(id)}`),
       update: (orgId, channelId, input) =>

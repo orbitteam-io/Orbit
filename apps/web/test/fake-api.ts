@@ -4016,6 +4016,13 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
           agents: members.filter((m) => m.type === "agent").length,
         };
       },
+      linkPreview: async (_org, _id, url) => ({
+        host: new URL(url).hostname,
+        title: "Public page",
+        description: "Preview",
+        icon: null,
+        thumbnail: null,
+      }),
       messageCard: async (_orgId, messageId) => {
         const m = state.messages.find((x) => x.id === messageId);
         const channel = state.channels.find((c) => c.id === m?.channelId);
