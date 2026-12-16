@@ -256,6 +256,7 @@ export async function createTestServer(
       speech: engine.speech,
       speechLocal: engine.speechLocal,
       voice: engine.voice,
+      callSpeechFetch: options.speechFetch,
       ...(options.readAloud !== undefined ? { readAloud: options.readAloud } : {}),
       live: engine.live,
       liveDeps: engine.liveDeps,
