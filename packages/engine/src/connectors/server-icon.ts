@@ -6,6 +6,7 @@ import { caches } from "../cache";
 import { NotFoundError } from "../errors";
 import { assertPublicHttpsUrl, outboundFetch, type ResolveHost } from "../net-guard";
 import { requirePermission } from "../organizations";
+import { homepageIcon } from "../site-icons";
 import type { ConnectorConnection } from "./connections";
 
 const { connectorConnections } = schema;
@@ -194,7 +195,10 @@ const blobKey = (orgId: string, connectionId: string, file: string) =>
 export async function refreshServerIcon(deps: ServerIconDeps, c: ConnectorConnection, info: McpServerInfo | null) {
   const blobs = deps.blobs;
   if (!blobs) return;
-  const listed: unknown[] = info && Array.isArray(info.icons) ? info.icons : [];
+  let listed: unknown[] = info && Array.isArray(info.icons) ? info.icons : [];
+  // No extra request, and a connector's own advertised marks always win.
+  const fallback = listed.length === 0 && homepageIcon(c.orgId, c.serverUrl);
+  if (fallback) listed = [{ src: fallback }];
   let next: { body: Uint8Array; type: IconType } | null = null;
   for (const icon of iconCandidates(c.serverUrl, listed).slice(0, SERVER_ICON_LIMITS.maxTries)) {
     const bytes = await iconBytes(deps, icon);

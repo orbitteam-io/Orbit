@@ -231,6 +231,7 @@ import type {
   JoinClaim,
   JoinRequest,
   LearnedSkill,
+  LinkPreview,
   LiveActivityInput,
   LocalSpeech,
   Machine,
@@ -1209,6 +1210,7 @@ export interface ApiClient {
     /** A `#channel` link's card; 404 for a channel I can't see (private and not mine). Archived ones too. */
     card(orgId: string, channelId: string): Promise<ChannelCard>;
     /** A pasted message link's pill; 404 for a message I can't see (a private channel's, a DM I'm not in). */
+    linkPreview(orgId: string, messageId: string, url: string): Promise<LinkPreview>;
     messageCard(orgId: string, messageId: string): Promise<MessageCard>;
     /** What an internal id in a text names, as its pill; 404 for anything I can't see or that isn't ours. */
     idRef(orgId: string, id: string): Promise<IdRef>;

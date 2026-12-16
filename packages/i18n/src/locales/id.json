@@ -1,4 +1,31 @@
 {
+  "screenCode": {
+    "copy": "Buat salinan yang dapat diedit",
+    "copying": "Membuat lapisan…",
+    "frame": "Layar yang dapat diedit",
+    "copyHint": "Buat bingkai terpisah dengan teks, bentuk, dan gambar yang dapat diedit. Kode asli tetap di sini. Beberapa efek CSS mungkin berbeda.",
+    "saveFirst": "Perbarui layar sebelum membuat salinan yang dapat diedit.",
+    "copyFailed": "Tidak dapat membuat lapisan. Periksa kode sumber dan coba lagi. Layar asli tidak berubah.",
+    "create": "Tambahkan layar",
+    "viewport": "Ukuran area pandang",
+    "hint": "Tempel HTML dan CSS yang tidak memerlukan berkas eksternal. Layar berjalan dalam bingkai terisolasi tanpa akses jaringan. Siapa pun yang dapat melihat kanvas dapat membaca kode sumbernya.",
+    "source": "Kode sumber layar",
+    "apply": "Perbarui layar",
+    "changed": "Layar berubah atau tidak dapat diperbarui. Salin draf Anda dan buka kembali editor."
+  },
+  "webLink": {
+    "show": "Pratinjau {{host}}",
+    "hint": "Orbit akan meminta halaman ini beserta gambarnya dari situs web tersebut.",
+    "retry": "Pratinjau tidak tersedia. Coba lagi",
+    "loading": "Memuat pratinjau…",
+    "hide": "Sembunyikan pratinjau"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Rekomendasi dari lokapasar",
+      "reviewHire": "Tinjau perekrutan"
+    }
+  },
   "app": {
     "name": "Orbit",
     "tabTitle": "Orbit · Pusat kendali untuk timmu dan agen AI-nya"
@@ -20525,6 +20552,10 @@
       "label": "Usulkan perubahan orang",
       "description": "Memposting kartu berisi pemilik, peran, atau penghapusan yang akan diubah. Orang yang berwenang menerapkan masing-masing."
     },
+    "search_marketplace": {
+      "label": "Cari di lokapasar agen",
+      "description": "Mencari profil agen tanpa merekrut atau memberikan akses."
+    },
     "offer_open_page": {
       "label": "Tawarkan membuka sebuah layar",
       "description": "Memposting kartu yang tombolnya membuka layar aplikasi, seperti tagihan, peran, atau halaman agen."
@@ -22374,6 +22405,9 @@
     "filterRows": "Filter baris",
     "printReport": "Cetak laporan",
     "viewData": "Lihat data",
+    "searchBoards": "Cari dasbor",
+    "clearSearch": "Hapus pencarian dasbor",
+    "noMatch": "Tidak ada dasbor yang sesuai dengan pencarian Anda.",
     "publishLink": "Terbitkan dengan kata sandi",
     "revokeLink": "Cabut tautan",
     "validUntil": "Kedaluwarsa pada {{date}}",

@@ -1,4 +1,61 @@
 {
+  "screenCode.copy": {
+    "value": "Create editable copy"
+  },
+  "screenCode.copying": {
+    "value": "Creating layers…"
+  },
+  "screenCode.frame": {
+    "value": "Editable screen"
+  },
+  "screenCode.copyHint": {
+    "value": "Create a separate frame with editable text, shapes and images. The original code stays here. Some CSS effects may differ."
+  },
+  "screenCode.saveFirst": {
+    "value": "Update the screen before creating an editable copy."
+  },
+  "screenCode.copyFailed": {
+    "value": "Could not create layers. Check the source and try again. The original screen is unchanged."
+  },
+  "screenCode.create": {
+    "value": "Add screen"
+  },
+  "screenCode.viewport": {
+    "value": "Viewport size"
+  },
+  "screenCode.hint": {
+    "value": "Paste self-contained HTML and CSS. The screen runs in an isolated frame without network access. Anyone who can view the canvas can read the source."
+  },
+  "screenCode.source": {
+    "value": "Screen source"
+  },
+  "screenCode.apply": {
+    "value": "Update screen"
+  },
+  "screenCode.changed": {
+    "value": "The screen changed or could not be updated. Copy your draft and reopen the editor."
+  },
+  "webLink.show": {
+    "value": "Preview {{host}}"
+  },
+  "webLink.hint": {
+    "value": "Orbit will request this page and its images from the website."
+  },
+  "webLink.retry": {
+    "value": "Preview unavailable. Retry"
+  },
+  "webLink.loading": {
+    "value": "Loading preview…"
+  },
+  "webLink.hide": {
+    "value": "Hide preview"
+  },
+  "marketplace.recommendation.title": {
+    "value": "Marketplace recommendation"
+  },
+  "marketplace.recommendation.reviewHire": {
+    "value": "Review hire"
+  },
   "app.name": {
     "value": "Orbit"
   },
@@ -51760,6 +51817,12 @@
   "builtinTools.propose_member_changes.description": {
     "value": "Posts one card with owners, roles or removals to change. A person who may applies each one."
   },
+  "builtinTools.search_marketplace.label": {
+    "value": "Search the agent marketplace"
+  },
+  "builtinTools.search_marketplace.description": {
+    "value": "Finds agent profiles without hiring or granting access."
+  },
   "builtinTools.offer_open_page.label": {
     "value": "Offer to open a screen"
   },
@@ -61725,6 +61788,15 @@
   },
   "dashboards.viewData": {
     "value": "View data"
+  },
+  "dashboards.searchBoards": {
+    "value": "Search dashboards"
+  },
+  "dashboards.clearSearch": {
+    "value": "Clear dashboard search"
+  },
+  "dashboards.noMatch": {
+    "value": "No dashboards match your search."
   },
   "dashboards.publishLink": {
     "value": "Publish with password"

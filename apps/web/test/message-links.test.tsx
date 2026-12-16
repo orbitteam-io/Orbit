@@ -53,6 +53,26 @@ function withLinks(body: string) {
 
 const at = (path: string) => `${window.location.origin}${path}`;
 
+test("a public page is fetched only after a click and can be collapsed", async () => {
+  const api = createFakeApi(withLinks("News https://news.example.org/item and https://source.example.org"));
+  const original = api.chat.linkPreview;
+  let calls = 0;
+  api.chat.linkPreview = async (...args) => {
+    calls++;
+    return original(...args);
+  };
+  await renderApp(`/org/${ORG_ID}/c/${GENERAL_ID}`, { api });
+  await settle(6);
+  expect(calls).toBe(0);
+  expect(screen().getByRole("button", { name: "Prévia de source.example.org" })).toBeTruthy();
+  await act(async () => fireEvent.click(screen().getByRole("button", { name: "Prévia de news.example.org" })));
+  await settle(3);
+  expect(calls).toBe(1);
+  expect(screen().getByText("Public page")).toBeTruthy();
+  await act(async () => fireEvent.click(screen().getByRole("button", { name: "Ocultar prévia" })));
+  expect(screen().queryByText("Public page")).toBeNull();
+});
+
 describe("a message link in a message is a pill", () => {
   test("# eng › 💬, named for the reader, opening the message in the app", async () => {
     const link = at(messagePath(ORG_ID, { id: TARGET, channelId: ENG_ID }));

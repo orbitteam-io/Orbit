@@ -22010,6 +22010,10 @@
     "desktop_screenshot": {
       "label": "Prendre une capture du bureau",
       "description": "Enregistre une image du bureau de l'agent dans son dossier."
+    },
+    "search_marketplace": {
+      "label": "Rechercher dans le Marketplace des agents",
+      "description": "Recherche des profils sans recruter ni accorder d’accès."
     }
   },
   "browser": {
@@ -23841,7 +23845,10 @@
     "excerpt": "Citation exacte (facultatif)",
     "writeComment": "Commentaire visible par les lecteurs du tableau de bord",
     "addComment": "Ajouter un commentaire",
-    "retryNotes": "Réessayer de charger les commentaires"
+    "retryNotes": "Réessayer de charger les commentaires",
+    "searchBoards": "Rechercher des tableaux de bord",
+    "clearSearch": "Effacer la recherche de tableaux de bord",
+    "noMatch": "Aucun tableau de bord ne correspond à votre recherche."
   },
   "teamPlan": {
     "start": {
@@ -26203,5 +26210,32 @@
     "help": "Votre choix sur cet appareil. Dots est le style expressif par défaut. Spatial conserve le fini cosmique classique.",
     "space": "Spatial",
     "dots": "Style Dots"
+  },
+  "screenCode": {
+    "copy": "Créer une copie modifiable",
+    "copying": "Création des calques…",
+    "frame": "Écran modifiable",
+    "copyHint": "Créez un cadre distinct avec du texte, des formes et des images modifiables. Le code original est conservé. Certains effets CSS peuvent varier.",
+    "saveFirst": "Mettez à jour l’écran avant de créer une copie modifiable.",
+    "copyFailed": "Création des calques impossible. Vérifiez le code et réessayez. L’écran original reste intact.",
+    "create": "Ajouter un écran",
+    "viewport": "Taille de la zone visible",
+    "hint": "Collez du HTML et du CSS autonomes. L’écran est isolé du réseau. Toute personne ayant accès au canevas peut lire le code.",
+    "source": "Code de l’écran",
+    "apply": "Mettre à jour l’écran",
+    "changed": "L’écran a changé ou la mise à jour a échoué. Copiez le brouillon et rouvrez l’éditeur."
+  },
+  "webLink": {
+    "show": "Aperçu de {{host}}",
+    "hint": "Orbit demandera cette page et ses images au site.",
+    "retry": "Aperçu indisponible. Réessayer",
+    "loading": "Chargement de l’aperçu…",
+    "hide": "Masquer l’aperçu"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Recommandation du Marketplace",
+      "reviewHire": "Examiner le recrutement"
+    }
   }
 }

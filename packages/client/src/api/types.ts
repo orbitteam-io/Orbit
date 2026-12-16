@@ -9975,3 +9975,11 @@ export interface FoundingChangeResult {
   accounts: number;
   invalid: number[];
 }
+
+export interface LinkPreview {
+  host: string;
+  title: string;
+  description: string;
+  icon: string | null;
+  thumbnail: string | null;
+}

@@ -22675,6 +22675,10 @@
     "desktop_screenshot": {
       "label": "Zrób zrzut ekranu pulpitu",
       "description": "Zapisuje obraz pulpitu agenta w jego folderze."
+    },
+    "search_marketplace": {
+      "label": "Przeszukaj Marketplace agentów",
+      "description": "Wyszukuje profile agentów bez zatrudniania ani przyznawania dostępu."
     }
   },
   "browser": {
@@ -24505,7 +24509,10 @@
       "promptRequired": "Napisz, co ma pokazywać widżet.",
       "notTested": "Najpierw przetestuj: widżet powstaje, gdy test się uda.",
       "needsAi": "{{agentName}} nie może jeszcze zaktualizować tego widżetu. Widżet podaje powód."
-    }
+    },
+    "searchBoards": "Szukaj pulpitów",
+    "clearSearch": "Wyczyść wyszukiwanie pulpitów",
+    "noMatch": "Brak pulpitów pasujących do wyszukiwania."
   },
   "teamPlan": {
     "start": {
@@ -26912,5 +26919,32 @@
     "help": "Twój wybór na tym urządzeniu. Dots to ekspresyjny styl domyślny. Kosmos zachowuje klasyczny kosmiczny wygląd.",
     "space": "Kosmos",
     "dots": "Styl Dots"
+  },
+  "screenCode": {
+    "copy": "Utwórz edytowalną kopię",
+    "copying": "Tworzenie warstw…",
+    "frame": "Edytowalny ekran",
+    "copyHint": "Utwórz osobną ramkę z edytowalnym tekstem, kształtami i obrazami. Oryginalny kod zostanie zachowany. Niektóre efekty CSS mogą się różnić.",
+    "saveFirst": "Zaktualizuj ekran przed utworzeniem edytowalnej kopii.",
+    "copyFailed": "Nie udało się utworzyć warstw. Sprawdź kod i spróbuj ponownie. Oryginał pozostał bez zmian.",
+    "create": "Dodaj ekran",
+    "viewport": "Rozmiar widoku",
+    "hint": "Wklej samodzielny kod HTML i CSS. Ekran działa w odizolowanej ramce bez dostępu do sieci. Każdy, kto widzi obszar roboczy, może odczytać kod.",
+    "source": "Kod źródłowy ekranu",
+    "apply": "Zaktualizuj ekran",
+    "changed": "Ekran uległ zmianie lub aktualizacja się nie powiodła. Skopiuj wersję roboczą i ponownie otwórz edytor."
+  },
+  "webLink": {
+    "show": "Podgląd {{host}}",
+    "hint": "Orbit pobierze tę stronę i jej obrazy z witryny.",
+    "retry": "Podgląd niedostępny. Spróbuj ponownie",
+    "loading": "Ładowanie podglądu…",
+    "hide": "Ukryj podgląd"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Rekomendacja z Marketplace",
+      "reviewHire": "Sprawdź zatrudnienie"
+    }
   }
 }

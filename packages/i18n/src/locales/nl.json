@@ -21422,6 +21422,10 @@
     "desktop_screenshot": {
       "label": "Screenshot van het bureaublad maken",
       "description": "Bewaart een afbeelding van het bureaublad van de agent in diens map."
+    },
+    "search_marketplace": {
+      "label": "Agentenmarktplaats doorzoeken",
+      "description": "Zoekt profielen zonder agenten aan te nemen of toegang te verlenen."
     }
   },
   "browser": {
@@ -23214,7 +23218,10 @@
       "promptRequired": "Zeg wat de widget moet tonen.",
       "notTested": "Test hem eerst: de widget wordt gemaakt zodra de test lukt.",
       "needsAi": "{{agentName}} kan deze widget nog niet bijwerken. De widget zegt waarom."
-    }
+    },
+    "searchBoards": "Dashboards doorzoeken",
+    "clearSearch": "Zoekopdracht voor dashboards wissen",
+    "noMatch": "Geen dashboards gevonden voor je zoekopdracht."
   },
   "teamPlan": {
     "start": {
@@ -25551,5 +25558,32 @@
     "help": "Jouw keuze op dit apparaat. Dots is de expressieve standaard. Ruimte behoudt de klassieke kosmische uitstraling.",
     "space": "Ruimte",
     "dots": "Dots-stijl"
+  },
+  "screenCode": {
+    "copy": "Bewerkbare kopie maken",
+    "copying": "Lagen maken…",
+    "frame": "Bewerkbaar scherm",
+    "copyHint": "Maak een apart kader met bewerkbare tekst, vormen en afbeeldingen. De oorspronkelijke code blijft behouden. Sommige CSS-effecten kunnen afwijken.",
+    "saveFirst": "Werk het scherm bij voordat je een bewerkbare kopie maakt.",
+    "copyFailed": "De lagen konden niet worden gemaakt. Controleer de code en probeer het opnieuw. Het origineel is ongewijzigd.",
+    "create": "Scherm toevoegen",
+    "viewport": "Grootte van het weergavegebied",
+    "hint": "Plak zelfstandige HTML en CSS. Het scherm draait in een geïsoleerd kader zonder netwerktoegang. Iedereen die het canvas kan zien, kan de code lezen.",
+    "source": "Broncode van scherm",
+    "apply": "Scherm bijwerken",
+    "changed": "Het scherm is gewijzigd of kon niet worden bijgewerkt. Kopieer je concept en open de editor opnieuw."
+  },
+  "webLink": {
+    "show": "Voorbeeld van {{host}}",
+    "hint": "Orbit vraagt deze pagina en de afbeeldingen bij de website op.",
+    "retry": "Voorbeeld niet beschikbaar. Opnieuw proberen",
+    "loading": "Voorbeeld laden…",
+    "hide": "Voorbeeld verbergen"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Aanbeveling van de marktplaats",
+      "reviewHire": "Aanwerving controleren"
+    }
   }
 }

@@ -18,6 +18,7 @@ import {
   type Message,
   nowLine,
   openAgentDm,
+  openDm,
   PLAIN_WORDS_LINE,
   postPersonMessage,
   SAY_NOW_LINE,
@@ -26,7 +27,8 @@ import {
   WORK_IN_BACKGROUND_LINE,
   zonesElsewhere,
 } from "../src";
-import { type Fixture, setup } from "./fixtures";
+import { recordAudit } from "../src/audit";
+import { addMember, type Fixture, setup } from "./fixtures";
 
 const msg = (over: Partial<Message>): Message =>
   ({ authorUserId: null, authorAgentId: null, body: "", ...over }) as Message;
@@ -121,6 +123,44 @@ beforeEach(async () => {
   f = await setup();
 });
 afterEach(() => f.close());
+
+test("only the asking person in their own one-to-one DM gets active recipients from that agent's sent audit", async () => {
+  const dm = await openDm(f.db, f.owner.id, f.org.id, { agentId: f.agent.id });
+  const recipient = await addMember(f.db, f.org.id, "member", "mira");
+  const other = await addMember(f.db, f.org.id, "member", "taylor");
+  const send = (toUserId: string, requesterUserId: string, agentId = f.agent.id) =>
+    recordAudit(f.db, {
+      orgId: f.org.id,
+      actor: { type: "agent", id: agentId },
+      action: "message.sent_dm",
+      target: { type: "message", id: crypto.randomUUID() },
+      details: { requesterUserId, toUserId, body: "never expose this" },
+    });
+  await send(recipient.id, f.owner.id);
+  await send(recipient.id, f.owner.id);
+  await send(other.id, recipient.id);
+  await send(other.id, f.owner.id, crypto.randomUUID());
+  const ask = async (channelId: string) => {
+    const trigger = await postPersonMessage({ db: f.db, pubsub: f.pubsub }, f.owner.id, f.org.id, channelId, {
+      body: "@deimos who did I contact?",
+    });
+    const [run] = await f.db.select().from(schema.agentRuns).where(eq(schema.agentRuns.triggerMessageId, trigger.id));
+    if (!run) throw new Error("no run");
+    return run;
+  };
+  const run = await ask(dm.id);
+  const context = (turn: AgentRun) => buildRunContext(f.db, turn, f.agent, { maxMessages: 20, toolsAvailable: true });
+  const result = await context(run);
+  const text = systemText(result.system);
+  expect(text).toContain("# Your recent recipients");
+  expect(text.match(/mira/g)).toHaveLength(1);
+  expect(text).not.toContain("taylor");
+  expect(text).not.toContain("never expose this");
+  expect(agentSystemText(result.system)).not.toContain("mira");
+  expect(systemText((await context(await ask(f.general.id))).system)).not.toContain("# Your recent recipients");
+  await f.db.update(schema.users).set({ blockedAt: new Date() }).where(eq(schema.users.id, recipient.id));
+  expect(systemText((await context(run)).system)).not.toContain("# Your recent recipients");
+});
 
 test("system prompt carries org context, agent instructions and channel; history ends with the trigger", async () => {
   const post = (body: string, threadId?: string) =>

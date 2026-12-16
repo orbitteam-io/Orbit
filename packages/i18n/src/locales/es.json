@@ -21915,6 +21915,10 @@
     "desktop_screenshot": {
       "label": "Tomar una captura del escritorio",
       "description": "Guarda una imagen del escritorio del agente en su carpeta."
+    },
+    "search_marketplace": {
+      "label": "Buscar en el Marketplace de agentes",
+      "description": "Busca perfiles de agentes sin contratarlos ni conceder acceso."
     }
   },
   "browser": {
@@ -23685,7 +23689,10 @@
     "excerpt": "Cita exacta (opcional)",
     "writeComment": "Comentario visible para quienes ven el panel",
     "addComment": "Añadir comentario",
-    "retryNotes": "Volver a cargar los comentarios"
+    "retryNotes": "Volver a cargar los comentarios",
+    "searchBoards": "Buscar paneles",
+    "clearSearch": "Borrar búsqueda de paneles",
+    "noMatch": "Ningún panel coincide con tu búsqueda."
   },
   "teamPlan": {
     "start": {
@@ -26046,5 +26053,32 @@
     "help": "Tu elección en este dispositivo. Dots es la opción expresiva predeterminada. Espacial conserva el acabado cósmico clásico.",
     "space": "Espacial",
     "dots": "Estilo Dots"
+  },
+  "screenCode": {
+    "copy": "Crear copia editable",
+    "copying": "Creando capas…",
+    "frame": "Pantalla editable",
+    "copyHint": "Crea un marco aparte con texto, formas e imágenes editables. Se conserva el código original. Algunos efectos CSS pueden variar.",
+    "saveFirst": "Actualiza la pantalla antes de crear una copia editable.",
+    "copyFailed": "No se pudieron crear las capas. Revisa el código y vuelve a intentarlo. La pantalla original sigue intacta.",
+    "create": "Añadir pantalla",
+    "viewport": "Tamaño de la vista",
+    "hint": "Pega HTML y CSS autónomos. La pantalla se abre en un marco aislado sin acceso a la red. Quien pueda ver el lienzo podrá leer el código.",
+    "source": "Código de la pantalla",
+    "apply": "Actualizar pantalla",
+    "changed": "La pantalla cambió o no pudo actualizarse. Copia el borrador y vuelve a abrir el editor."
+  },
+  "webLink": {
+    "show": "Vista previa de {{host}}",
+    "hint": "Orbit solicitará esta página y sus imágenes al sitio web.",
+    "retry": "Vista previa no disponible. Reintentar",
+    "loading": "Cargando vista previa…",
+    "hide": "Ocultar vista previa"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Recomendación del Marketplace",
+      "reviewHire": "Revisar contratación"
+    }
   }
 }
