@@ -607,7 +607,9 @@ describe("the channel's responsible agent gets the turn when work a person asked
   }
 
   /** A person asked Argo for work in #general; it ends with `report`. */
-  async function ownWorkEnds(report = "The totals by client are in the shared sheet; March is still missing.") {
+  async function ownWorkEnds(
+    report: string | null = "The totals by client are in the shared sheet; March is still missing.",
+  ) {
     const { argo, lyra } = await team();
     const ask = await insertMessage(f.db, {
       orgId: f.org.id,
@@ -646,9 +648,59 @@ describe("the channel's responsible agent gets the turn when work a person asked
       })
       .returning();
     if (!work || !run) throw new Error("no work");
+    if (report === null) {
+      await f.db
+        .update(schema.agentRuns)
+        .set({ status: "failed", error: "brain_stalled" })
+        .where(eq(schema.agentRuns.id, run.id));
+      const ended = await endWork({ db: f.db }, await runOf(run.id), "failed");
+      if (!ended?.resultMessageId) throw new Error("missing failure report");
+      const [said] = await f.db.select().from(schema.messages).where(eq(schema.messages.id, ended.resultMessageId));
+      if (!said) throw new Error("missing failure message");
+      return { argo, lyra, work, run, said };
+    }
     const said = await reports(run, report);
     return { argo, lyra, work, run, said };
   }
+
+  test("a stalled run without a reply reaches its lead once across retries", async () => {
+    f = await setup({ judge: judging(0.9) });
+    const { work, run, lyra } = await ownWorkEnds(null);
+    const input = { workId: work.id, runId: run.id };
+    expect(await tellChannelLead(leadDeps(), Bun.randomUUIDv7(), input)).toBeNull();
+    const deliver = () => tellChannelLead(leadDeps(), f.org.id, input);
+    const deliveries = (await Promise.all([deliver(), deliver()])).filter(Boolean);
+    expect(deliveries).toHaveLength(1);
+    expect(deliveries[0]?.message.authorAgentId).toBe(lyra.id);
+    expect(deliveries[0]?.message.meta.notice).toMatchObject({
+      kind: "channel_work",
+      refs: { status: "failed", runId: run.id },
+    });
+    expect(await deliver()).toBeNull();
+  });
+
+  test("removing the lead during judgment prevents delivery", async () => {
+    f = await setup({ judge: judging(0.9) });
+    const { work, run } = await ownWorkEnds(null);
+    let called = false;
+    const judge = {
+      name: "revoke",
+      async ask() {
+        await f.db.update(schema.channels).set({ leadAgentId: null }).where(eq(schema.channels.id, f.general.id));
+        called = true;
+        return { goesOn: { noul: 1 } };
+      },
+    };
+    expect(await tellChannelLead({ ...leadDeps(), judge }, f.org.id, { workId: work.id, runId: run.id })).toBeNull();
+    expect(called).toBe(true);
+  });
+
+  test("a deleted report never wakes the lead", async () => {
+    f = await setup({ judge: judging(0.9) });
+    const { work, run, said } = await ownWorkEnds();
+    await f.db.update(schema.messages).set({ deletedAt: new Date() }).where(eq(schema.messages.id, said.id));
+    expect(await tellChannelLead(leadDeps(), f.org.id, { workId: work.id, runId: run.id })).toBeNull();
+  });
 
   test("its turn is judged in a job and lands under the report, as data, in a run it may pass", async () => {
     f = await setup({ judge: judging(0.9) });
