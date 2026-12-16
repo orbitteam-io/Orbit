@@ -4,7 +4,7 @@ import { PersonAvatar } from "./AgentAvatar";
 import { keyOf, type Participant, type Signal } from "./call-peer";
 import { CallSession } from "./call-session";
 
-function Guest({ peer }: { peer: Participant }) {
+function Guest({ peer, quiet }: { peer: Participant; quiet: boolean }) {
   const audio = useRef<HTMLAudioElement>(null);
   const [blocked, set] = useState(false);
   useEffect(() => {
@@ -20,7 +20,7 @@ function Guest({ peer }: { peer: Participant }) {
     <span className="ovc-guest">
       <PersonAvatar id={peer.presence.userId} name={peer.presence.name} size="sm" />
       {peer.presence.name}
-      <audio ref={audio} autoPlay>
+      <audio ref={audio} muted={quiet} autoPlay>
         <track kind="captions" />
       </audio>
       {blocked && (
@@ -46,6 +46,7 @@ export function useSharedVoice({
   orgId,
   userId,
   muted,
+  quiet,
   speakerId,
   onError,
 }: {
@@ -54,6 +55,7 @@ export function useSharedVoice({
   orgId: string;
   userId: string;
   muted: boolean;
+  quiet: boolean;
   speakerId?: string;
   onError: () => void;
 }) {
@@ -67,7 +69,7 @@ export function useSharedVoice({
   silent.current = muted;
   useEffect(() => {
     if (!id) return;
-    if (!connection || connection.status !== "open") {
+    if (connection?.status !== "open") {
       fail.current();
       return;
     }
@@ -142,7 +144,7 @@ export function useSharedVoice({
       id && people.length > 0 ? (
         <div className="ovc-guests">
           {people.map((p) => (
-            <Guest key={keyOf(p.presence)} peer={p} />
+            <Guest quiet={quiet} key={keyOf(p.presence)} peer={p} />
           ))}
           {notes.map((n, i) => (
             <small key={n + String(i)}>{n}</small>

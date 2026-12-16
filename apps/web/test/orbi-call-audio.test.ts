@@ -2,6 +2,8 @@ import { afterEach, beforeEach, expect, mock, test } from "bun:test";
 import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 import { listenForTurn, speakTurn } from "../src/lib/orbi-call-audio";
 
+import { playReply } from "../src/lib/orbi-call-media";
+
 setupDom();
 const restore: (() => void)[] = [];
 function replace(key: string, value: unknown) {
@@ -185,4 +187,50 @@ test("cancel silences playback and suppresses both callbacks", () => {
   expect(synth.cancel).toHaveBeenCalledTimes(1);
   expect(done).not.toHaveBeenCalled();
   expect(failed).not.toHaveBeenCalled();
+});
+
+test("a silent speech engine times out and never blocks the next turn", () => {
+  const { synth, voices, done, failed } = playback();
+  voices.push({ localService: true, lang: "pt-BR" });
+  synth.dispatchEvent(new window.Event("voiceschanged"));
+  tick();
+  expect(synth.cancel).toHaveBeenCalledTimes(1);
+  expect(failed).toHaveBeenCalledTimes(1);
+  expect(done).not.toHaveBeenCalled();
+});
+
+test("Orbit playback only plays the active reply and cancels a late decode", async () => {
+  const original = globalThis.fetch;
+  const start = mock(),
+    stop = mock(),
+    failed = mock(),
+    done = mock();
+  const node = { start, stop, disconnect: mock(), connect: mock(), onended: null as null | (() => void) };
+  const context = {
+    state: "running",
+    decodeAudioData: async () => ({ duration: 2 }),
+    createBufferSource: () => node,
+  } as unknown as AudioContext;
+  const calls: string[] = [];
+  globalThis.fetch = (async (input: RequestInfo | URL) => {
+    calls.push(String(input));
+    return new Response(new Uint8Array([1, 2]));
+  }) as typeof fetch;
+  try {
+    const audio = { context, url: "/lens/calls/test", language: "en" as const };
+    const first = playReply(audio, "one", done, failed);
+    first();
+    await Bun.sleep(5);
+    expect(start).not.toHaveBeenCalled();
+    const second = playReply(audio, "two", done, failed);
+    await Bun.sleep(5);
+    expect(start).toHaveBeenCalledTimes(1);
+    expect(calls).toEqual(["/lens/calls/test/speak", "/lens/calls/test/speak"]);
+    second();
+    expect(stop).toHaveBeenCalledTimes(1);
+    expect(done).not.toHaveBeenCalled();
+    expect(failed).not.toHaveBeenCalled();
+  } finally {
+    globalThis.fetch = original;
+  }
 });

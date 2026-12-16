@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { type Caller, type Line, recent, reply, responders } from "@/lib/orbi-call";
 import { listenForTurn, speakTurn } from "@/lib/orbi-call-audio";
+import { type CallAudio, playReply, recordTurn, unlockAudio } from "@/lib/orbi-call-media";
 import { useCallSession } from "@/lib/orbi-call-records";
 import { AgentAvatar } from "./AgentAvatar";
 import { OrbiPushToTalk } from "./OrbiPushToTalk";
@@ -63,6 +64,33 @@ export default function OrbiCallRoom({
   const [fallback, choose] = useState("");
   const [speaker, setSpeaker] = useState<Caller>();
   const [shared, share] = useState(false);
+  const [support, setSupport] = useState<CallAudio>();
+  const [assisted, assist] = useState(false);
+  const [retryVoice, setRetryVoice] = useState<string>();
+  const [holdFailed, markHold] = useState(false);
+  const [micFailed, markMic] = useState(false);
+  const audio = useRef<AudioContext | undefined>(undefined);
+  const unlock = () => {
+    audio.current = unlockAudio(audio.current);
+  };
+  const canSpeak = support?.speak.includes(lang);
+  const canRecord =
+    support?.transcribe && typeof MediaRecorder !== "undefined" && !!navigator.mediaDevices?.getUserMedia;
+  useEffect(() => {
+    const ctrl = new AbortController();
+    void fetch(path + "/audio", { cache: "no-store", signal: ctrl.signal, redirect: "error" })
+      .then(async (res) => {
+        if (!res.ok) return;
+        const caps = await res.json();
+        if (!ctrl.signal.aborted && Array.isArray(caps.speak)) setSupport(caps);
+      })
+      .catch(() => {});
+    return () => {
+      ctrl.abort();
+      void audio.current?.close().catch(() => {});
+      audio.current = undefined;
+    };
+  }, [path]);
   const [muted, mute] = useState(false);
   const [quiet, silence] = useState(false);
   const [partial, display] = useState("");
@@ -82,6 +110,8 @@ export default function OrbiCallRoom({
     end();
     warn(t("Connection lost. The call has ended.", "Conexão perdida. A chamada terminou."));
   });
+  const callId = session.active.current;
+  const audioPath = callId ? path + "/calls/" + encodeURIComponent(callId) : "";
   const live = phase !== "setup" && phase !== "ended";
   useEffect(() => {
     if (!live || !shared) return;
@@ -94,6 +124,7 @@ export default function OrbiCallRoom({
     orgId,
     userId: me.user.id,
     muted,
+    quiet,
     speakerId: speaker?.agentId,
     onError: () => {
       end();
@@ -115,7 +146,9 @@ export default function OrbiCallRoom({
         ? t("Speaking", "Falando")
         : muted
           ? t("Mic off", "Microfone desligado")
-          : t("Listening", "Ouvindo");
+          : micFailed
+            ? t("Channel mic on", "Microfone do canal ativo")
+            : t("Listening", "Ouvindo");
 
   useEffect(() => {
     if (retry) warn("");
@@ -162,6 +195,9 @@ export default function OrbiCallRoom({
     minimize(false);
   }
   function toggleMic() {
+    if (muted) unlock();
+    markHold(false);
+    markMic(false);
     mic.current?.();
     mic.current = null;
     if (!busy) display("");
@@ -234,6 +270,7 @@ export default function OrbiCallRoom({
     current.current = job;
     const signal = job.signal;
     warn("");
+    setRetryVoice(undefined);
     display("");
     write("");
     const next: Line[] = [...lines, { id: lines.length + 1, text: question }];
@@ -264,19 +301,7 @@ export default function OrbiCallRoom({
         if (!quietRef.current) {
           setPhase("speaking");
           await new Promise<void>((resolve) => {
-            const cancel = speakTurn(lang, answer, members.indexOf(member), resolve, () => {
-              if (!signal.aborted) {
-                warn(
-                  t(
-                    "Local voice unavailable. Replies are shown here.",
-                    "Voz local indisponível. Leia as respostas aqui.",
-                  ),
-                );
-                quietRef.current = true;
-                silence(true);
-              }
-              resolve();
-            });
+            const cancel = speak(answer, members.indexOf(member), resolve);
             skip.current = () => {
               cancel();
               resolve();
@@ -306,6 +331,29 @@ export default function OrbiCallRoom({
       }
     }
   }
+  function speak(text: string, index: number, done: () => void) {
+    const fail = () => {
+      setRetryVoice(text);
+      warn(
+        t(
+          "Playback failed. Tap Play reply to try again.",
+          "Não foi possível reproduzir. Toque em Ouvir resposta para tentar de novo.",
+        ),
+      );
+      done();
+    };
+    const ctx = audio.current;
+    const local = () => speakTurn(lang, text, index, done, fail);
+    if (!assisted || !canSpeak || !ctx || !audioPath) return local();
+    let fallback: (() => void) | undefined;
+    const stopVoice = playReply({ context: ctx, url: audioPath, language: lang }, text, done, () => {
+      fallback = local();
+    });
+    return () => {
+      stopVoice();
+      fallback?.();
+    };
+  }
   const quietRef = useRef(false);
   const latest = useRef(send);
   useLayoutEffect(() => {
@@ -313,37 +361,61 @@ export default function OrbiCallRoom({
   });
   useEffect(() => {
     if (phase !== "ready" || muted || document.visibilityState === "hidden") return;
-    const cancel = listenForTurn(
-      lang,
-      display,
-      (text) => void latest.current(text),
-      () => {
-        display("");
-        mute(true);
-        warn(
-          t(
-            "Local dictation unavailable. Type a turn or enable a language pack and unmute.",
-            "Ditado local indisponível. Digite ou habilite o idioma e ative o microfone.",
-          ),
-        );
-      },
-    );
+    const complete = (text: string) => void latest.current(text);
+    const failed = (reason?: string) => {
+      display("");
+      if (!shared) mute(true);
+      markMic(true);
+      warn(
+        reason === "permission"
+          ? t(
+              "Allow microphone access in your browser, then unmute.",
+              "Permita o microfone no navegador e ative-o novamente.",
+            )
+          : assisted && canRecord
+            ? t(
+                "Could not transcribe. Check the microphone and retry.",
+                "Não foi possível transcrever. Confira o microfone e tente novamente.",
+              )
+            : t("On-device dictation is unavailable.", "Ditado local indisponível."),
+      );
+    };
+    const cancel =
+      assisted && canRecord && audio.current && audioPath
+        ? recordTurn({ context: audio.current, url: audioPath, language: lang }, display, complete, failed)
+        : listenForTurn(lang, display, complete, failed);
     mic.current = cancel;
     return () => {
       cancel();
       if (mic.current === cancel) mic.current = null;
     };
-  }, [phase, muted, lang, t]);
+  }, [phase, muted, lang, t, assisted, canRecord, audioPath, shared]);
+  const offerMic = !shared && micFailed && !assisted && canRecord;
   const micLabel = muted ? t("Unmute", "Ativar microfone") : t("Mute", "Silenciar");
   const endLabel = t("End call", "Encerrar chamada");
   const expand = t("Expand call", "Expandir chamada");
   const footer = live && (
     <>
-      <button type="button" onClick={toggleMic} aria-pressed={muted}>
-        {micLabel}
-      </button>
-      {muted && !busy && !compact && (
-        <OrbiPushToTalk language={lang} display={display} send={(text) => void latest.current(text)} warn={warn} />
+      {!offerMic && (
+        <button type="button" onClick={toggleMic} aria-pressed={muted}>
+          {micLabel}
+        </button>
+      )}
+      {!offerMic && muted && !busy && !compact && (
+        <OrbiPushToTalk
+          orbit={
+            assisted && canRecord && audio.current && audioPath
+              ? { context: audio.current, url: audioPath, language: lang }
+              : undefined
+          }
+          language={lang}
+          display={display}
+          send={(text) => void latest.current(text)}
+          warn={(message) => {
+            warn(message);
+            markHold(!!message);
+          }}
+        />
       )}
       {busy && (
         <button type="button" onClick={interrupt}>
@@ -438,10 +510,29 @@ export default function OrbiCallRoom({
               ) : (
                 <p>
                   {t(
-                    "Only selected Orbis receive your words and the last three exchanges. Spoken turns are saved privately in this chat. Audio stays on this device.",
-                    "Só os Orbis escolhidos recebem suas falas e as três últimas trocas. O histórico de voz fica salvo só para você nesta conversa. O áudio fica neste dispositivo.",
+                    "Only selected Orbis receive your words and the last three exchanges. Spoken turns are saved privately in this chat. Audio is local by default.",
+                    "Só os Orbis escolhidos recebem suas falas e as três últimas trocas. O histórico de voz fica salvo só para você nesta conversa. O áudio local é o padrão.",
                   )}
                 </p>
+              )}
+              {(canRecord || canSpeak) && (
+                <label className="oc-voice-choice">
+                  <input
+                    type="checkbox"
+                    disabled={session.connecting}
+                    checked={assisted}
+                    onChange={(e) => assist(e.target.checked)}
+                  />
+                  <span>
+                    <strong>{t("Use Orbit audio", "Usar áudio do Orbit")}</strong>
+                    <small>
+                      {t(
+                        "Send speech and replies to this Orbit server. No device language pack needed.",
+                        "Envie falas e respostas a este servidor Orbit, sem instalar pacotes de idioma.",
+                      )}
+                    </small>
+                  </span>
+                </label>
               )}
               {!options && !notice && (
                 <p role="status">{t("Looking for connected Orbis…", "Buscando Orbis conectados…")}</p>
@@ -568,6 +659,7 @@ export default function OrbiCallRoom({
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
+                    unlock();
                     void send(draft, false);
                   }}
                 >
@@ -599,11 +691,57 @@ export default function OrbiCallRoom({
             </button>
           )}
           {notice && <p role="alert">{notice}</p>}
+          {live && !assisted && (((micFailed || holdFailed) && canRecord) || (retryVoice && canSpeak)) && (
+            <div className="oc-recover">
+              <p>
+                {t(
+                  "Orbit can process speech and replies on this server.",
+                  "O Orbit pode processar falas e respostas neste servidor.",
+                )}
+              </p>
+              <button
+                type="button"
+                className="oc-primary"
+                onClick={() => {
+                  unlock();
+                  assist(true);
+                  if (shared) markMic(false);
+                  warn("");
+                  if (micFailed && !holdFailed && canRecord && !shared) {
+                    markMic(false);
+                    mute(false);
+                  }
+                }}
+              >
+                {t("Use Orbit audio", "Usar áudio do Orbit")}
+              </button>
+            </div>
+          )}
+          {live && retryVoice && !busy && (
+            <button
+              type="button"
+              onClick={() => {
+                unlock();
+                mic.current?.();
+                warn("");
+                quietRef.current = false;
+                silence(false);
+                setPhase("speaking");
+                setRetryVoice(undefined);
+                skip.current = speak(retryVoice, 0, () => {
+                  skip.current = null;
+                  setPhase("ready");
+                });
+              }}
+            >
+              {t("Play reply", "Ouvir resposta")}
+            </button>
+          )}
           <div className="oc-controls">
             {phase === "setup" ? (
               <>
                 <button type="button" onClick={toggleMic}>
-                  {muted ? t("Start muted", "Iniciar sem microfone") : t("Mic on", "Microfone ativo")}
+                  {muted ? t("Unmute", "Ativar microfone") : t("Start muted", "Iniciar sem microfone")}
                 </button>
                 <button
                   type="button"
@@ -611,6 +749,7 @@ export default function OrbiCallRoom({
                   disabled={session.connecting || !members.length || (api && !allowApi)}
                   onClick={() => {
                     warn("");
+                    unlock();
                     void session.connect(
                       members,
                       allowApi,
@@ -638,12 +777,13 @@ export default function OrbiCallRoom({
                   type="button"
                   aria-pressed={quiet}
                   onClick={() => {
+                    if (quiet) unlock();
                     quietRef.current = !quiet;
                     silence(!quiet);
                     if (!quiet) skip.current?.();
                   }}
                 >
-                  {quiet ? t("Sound on", "Ativar som") : t("Sound off", "Desativar som")}
+                  {quiet ? t("Enable sound", "Ativar som") : t("Mute sound", "Silenciar som")}
                 </button>
               </>
             ) : (
