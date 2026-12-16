@@ -7,7 +7,8 @@ import { type Caller, type Line, recent, reply, responders } from "@/lib/orbi-ca
 import { listenForTurn, speakTurn } from "@/lib/orbi-call-audio";
 import { type CallAudio, playReply, recordTurn, unlockAudio } from "@/lib/orbi-call-media";
 import { useCallSession } from "@/lib/orbi-call-records";
-import { AgentAvatar } from "./AgentAvatar";
+import { AgentAvatar, PersonAvatar } from "./AgentAvatar";
+import { Handset } from "./OrbiCallHost";
 import { OrbiPushToTalk } from "./OrbiPushToTalk";
 import { useOrg } from "./org-context";
 import "./orbi-call.css";
@@ -15,6 +16,8 @@ import "./orbi-call.css";
 import { useSharedVoice } from "./SharedVoice";
 
 type Props = {
+  surface?: HTMLDivElement | null;
+  people?: () => void;
   channel?: boolean;
   orgId: string;
   channelId: string;
@@ -52,6 +55,8 @@ export default function OrbiCallRoom({
   minimize,
   close,
   onShared,
+  surface,
+  people,
 }: Props) {
   const { i18n } = useTranslation();
   const [lang] = useState<"pt" | "en">(() => (i18n.language.startsWith("pt") ? "pt" : "en"));
@@ -65,6 +70,9 @@ export default function OrbiCallRoom({
   const [speaker, setSpeaker] = useState<Caller>();
   const [shared, share] = useState(false);
   const [support, setSupport] = useState<CallAudio>();
+  const [captions, showCaptions] = useState(true);
+  const [local, deviceOnly] = useState(false);
+  const [duration, setDuration] = useState(0);
   const [assisted, assist] = useState(false);
   const [retryVoice, setRetryVoice] = useState<string>();
   const [holdFailed, markHold] = useState(false);
@@ -188,6 +196,7 @@ export default function OrbiCallRoom({
   }
   function end() {
     stop();
+    setDuration(Math.floor((Date.now() - started) / 1000));
     session.finish();
     mute(true);
     warn("");
@@ -239,8 +248,9 @@ export default function OrbiCallRoom({
     };
   }, [t]);
   useEffect(() => {
-    if (!compact && (lines.length || partial) && log.current) log.current.scrollTop = log.current.scrollHeight;
-  }, [lines, partial, compact]);
+    if (captions && !compact && (lines.length || partial) && log.current)
+      log.current.scrollTop = log.current.scrollHeight;
+  }, [lines, partial, compact, captions]);
   useEffect(() => {
     if (!compact) panel.current?.focus();
     else if (!current.current) display("");
@@ -392,6 +402,27 @@ export default function OrbiCallRoom({
   }, [phase, muted, lang, t, assisted, canRecord, audioPath, shared]);
   const offerMic = !shared && micFailed && !assisted && canRecord;
   const micLabel = muted ? t("Unmute", "Ativar microfone") : t("Mute", "Silenciar");
+  const serverAudio = !!(canRecord || canSpeak) && !local;
+  function connect() {
+    warn("");
+    unlock();
+    assist(serverAudio);
+    void session.connect(
+      members,
+      allowApi,
+      () => {
+        start(Date.now());
+        setPhase("ready");
+      },
+      () =>
+        warn(
+          t(
+            "Could not start the call. Check access and try again.",
+            "Não foi possível iniciar. Confira o acesso e tente de novo.",
+          ),
+        ),
+    );
+  }
   const endLabel = t("End call", "Encerrar chamada");
   const expand = t("Expand call", "Expandir chamada");
   const footer = live && (
@@ -422,8 +453,8 @@ export default function OrbiCallRoom({
           {t("Interrupt", "Interromper")}
         </button>
       )}
-      <button type="button" className="oc-end" onClick={end}>
-        {endLabel}
+      <button type="button" className="oc-end" aria-label={endLabel} title={endLabel} onClick={end}>
+        <Handset />
       </button>
     </>
   );
@@ -432,6 +463,8 @@ export default function OrbiCallRoom({
       ref={panel}
       tabIndex={-1}
       className="orbi-call"
+      data-live={live || undefined}
+      data-inline={(!!surface && phase !== "setup") || undefined}
       aria-label={t("Orbi call", "Chamada com Orbis")}
       data-compact={compact || undefined}
       onKeyDown={(e) => {
@@ -484,7 +517,19 @@ export default function OrbiCallRoom({
           </header>
           {phase === "setup" ? (
             <>
-              <h2>{t("Who’s joining?", "Quem vai participar?")}</h2>
+              <h2>{name}</h2>
+              {people && surface && (
+                <button
+                  type="button"
+                  disabled={session.connecting}
+                  onClick={() => {
+                    close();
+                    people();
+                  }}
+                >
+                  {t("Call people only", "Ligar apenas para pessoas")}
+                </button>
+              )}
               {channel && (
                 <label className="ovc-share">
                   <input
@@ -494,7 +539,12 @@ export default function OrbiCallRoom({
                     onChange={(e) => {
                       const next = e.currentTarget.checked;
                       share(next);
-                      if (next) select(members.filter((m) => ids.includes(m.agentId)));
+                      if (next) {
+                        const kept = members.filter((m) => ids.includes(m.agentId));
+                        select(kept);
+                        allow(false);
+                        if (!kept.some((m) => m.target === fallback)) choose(kept[0]?.target ?? "");
+                      }
                     }}
                   />
                   {t("Let channel members join", "Permitir que membros do canal entrem")}
@@ -510,29 +560,10 @@ export default function OrbiCallRoom({
               ) : (
                 <p>
                   {t(
-                    "Only selected Orbis receive your words and the last three exchanges. Spoken turns are saved privately in this chat. Audio is local by default.",
-                    "Só os Orbis escolhidos recebem suas falas e as três últimas trocas. O histórico de voz fica salvo só para você nesta conversa. O áudio local é o padrão.",
+                    "Selected Orbis hear you and get the last three exchanges. Your transcript stays private.",
+                    "Os Orbis escolhidos recebem sua fala e as três últimas trocas. A transcrição é privada.",
                   )}
                 </p>
-              )}
-              {(canRecord || canSpeak) && (
-                <label className="oc-voice-choice">
-                  <input
-                    type="checkbox"
-                    disabled={session.connecting}
-                    checked={assisted}
-                    onChange={(e) => assist(e.target.checked)}
-                  />
-                  <span>
-                    <strong>{t("Use Orbit audio", "Usar áudio do Orbit")}</strong>
-                    <small>
-                      {t(
-                        "Send speech and replies to this Orbit server. No device language pack needed.",
-                        "Envie falas e respostas a este servidor Orbit, sem instalar pacotes de idioma.",
-                      )}
-                    </small>
-                  </span>
-                </label>
               )}
               {!options && !notice && (
                 <p role="status">{t("Looking for connected Orbis…", "Buscando Orbis conectados…")}</p>
@@ -609,29 +640,53 @@ export default function OrbiCallRoom({
             </>
           ) : (
             <>
-              <div className="oc-faces" data-count={members.length}>
-                {members.map((m) => (
-                  <div key={m.target} data-speaking={m === speaker || undefined}>
-                    <AgentAvatar agentId={m.agentId} name={m.name} size="xl" running={speaker === m} />
-                    <strong>{m.name}</strong>
+              {live && (
+                <div className="oc-faces" data-count={members.length + 1}>
+                  <div>
+                    <PersonAvatar id={me.user.id} name={me.user.name} size="xl" />
+                    <strong>{t("You", "Você")}</strong>
                   </div>
-                ))}
-              </div>
-              {live && members.length > 1 && (
-                <label className="oc-route">
-                  {t("Default reply", "Resposta padrão")}
-                  <select value={fallback} onChange={(e) => choose(e.target.value)}>
-                    {members.map((m) => (
-                      <option key={m.target} value={m.target}>
-                        {m.name}
-                      </option>
-                    ))}
-                    <option value="mentions">{t("Names only", "Só por nome")}</option>
-                    <option value="everyone">{t("Everyone", "Todos")}</option>
-                  </select>
-                </label>
+                  {members.map((m) => (
+                    <div key={m.target} data-speaking={m === speaker || undefined}>
+                      <AgentAvatar agentId={m.agentId} name={m.name} size="xl" running={speaker === m} />
+                      <strong>{m.name}</strong>
+                    </div>
+                  ))}
+                </div>
               )}
-              <div className="oc-log" ref={log} role="log" aria-label={t("Transcript", "Transcrição")}>
+              {live && (
+                <div className="oc-tools">
+                  <button type="button" aria-pressed={captions} onClick={() => showCaptions(!captions)}>
+                    {t("Captions", "Legendas")}
+                  </button>
+                  {members.length > 1 && (
+                    <label className="oc-route">
+                      {t("Default reply", "Resposta padrão")}
+                      <select value={fallback} onChange={(e) => choose(e.target.value)}>
+                        {members.map((m) => (
+                          <option key={m.target} value={m.target}>
+                            {m.name}
+                          </option>
+                        ))}
+                        <option value="mentions">{t("Names only", "Só por nome")}</option>
+                        <option value="everyone">{t("Everyone", "Todos")}</option>
+                      </select>
+                    </label>
+                  )}
+                </div>
+              )}
+              {!live && (
+                <strong>
+                  {Math.floor(duration / 60)}:{String(duration % 60).padStart(2, "0")} · {headline}
+                </strong>
+              )}
+              <div
+                hidden={live && !captions}
+                className="oc-log"
+                ref={log}
+                role="log"
+                aria-label={t("Transcript", "Transcrição")}
+              >
                 {!lines.length && !partial && live && (
                   <p>
                     {members.length > 1
@@ -684,6 +739,26 @@ export default function OrbiCallRoom({
                 </form>
               )}
             </>
+          )}
+          {phase === "setup" && (canRecord || canSpeak) && (
+            <div className="oc-audio">
+              <p>
+                {local
+                  ? t(
+                      "Voice processing stays on this device. A language pack may be required.",
+                      "Processamento de voz neste dispositivo. Pode exigir pacote de idioma.",
+                    )
+                  : t(
+                      "Orbit will process speech and replies on this server.",
+                      "O Orbit processará falas e respostas neste servidor.",
+                    )}
+              </p>
+              <button type="button" disabled={session.connecting} onClick={() => deviceOnly(!local)}>
+                {local
+                  ? t("Use Orbit audio", "Usar áudio do Orbit")
+                  : t("Use device audio only", "Usar somente áudio local")}
+              </button>
+            </div>
           )}
           {session.failed && (
             <button type="button" onClick={session.retry}>
@@ -747,27 +822,13 @@ export default function OrbiCallRoom({
                   type="button"
                   className="oc-primary"
                   disabled={session.connecting || !members.length || (api && !allowApi)}
-                  onClick={() => {
-                    warn("");
-                    unlock();
-                    void session.connect(
-                      members,
-                      allowApi,
-                      () => {
-                        start(Date.now());
-                        setPhase("ready");
-                      },
-                      () =>
-                        warn(
-                          t(
-                            "Could not start the call. Check access and try again.",
-                            "Não foi possível iniciar. Confira o acesso e tente de novo.",
-                          ),
-                        ),
-                    );
-                  }}
+                  onClick={connect}
                 >
-                  {session.connecting ? t("Connecting…", "Conectando…") : t("Start call", "Iniciar chamada")}
+                  {session.connecting
+                    ? t("Connecting…", "Conectando…")
+                    : serverAudio
+                      ? t("Start with Orbit audio", "Iniciar com áudio do Orbit")
+                      : t("Start call", "Iniciar chamada")}
                 </button>
               </>
             ) : live ? (
@@ -805,7 +866,30 @@ export default function OrbiCallRoom({
                     {copied ? t("Copied", "Copiado") : t("Copy transcript", "Copiar transcrição")}
                   </button>
                 )}
-                <button type="button" className="oc-primary" onClick={close}>
+                <button
+                  type="button"
+                  className="oc-primary"
+                  disabled={session.failed}
+                  onClick={() => {
+                    update([]);
+                    write("");
+                    warn("");
+                    copy(false);
+                    allow(false);
+                    share(false);
+                    mute(false);
+                    silence(false);
+                    quietRef.current = false;
+                    markMic(false);
+                    markHold(false);
+                    setRetryVoice(undefined);
+                    setPhase("setup");
+                    if (!api && !shared && assisted === serverAudio) connect();
+                  }}
+                >
+                  {t("Call again", "Ligar novamente")}
+                </button>
+                <button type="button" onClick={close}>
                   {t("Done", "Concluir")}
                 </button>
               </>
@@ -814,6 +898,6 @@ export default function OrbiCallRoom({
         </>
       )}
     </section>,
-    document.body,
+    phase === "setup" ? document.body : (surface ?? document.body),
   );
 }

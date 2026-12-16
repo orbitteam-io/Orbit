@@ -1,13 +1,34 @@
 import { useAuthConfig } from "@cyryx-orbit/client";
-import { Icon } from "@cyryx-orbit/ui";
+
 import { createContext, lazy, type ReactNode, Suspense, useContext, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "./org-context";
 
 const Room = lazy(() => import("./OrbiCallRoom"));
-type Invite = { channel?: boolean; channelId: string; ids: string[]; name: string };
+type Invite = { people?: () => void; channel?: boolean; channelId: string; ids: string[]; name: string };
 const Call = createContext<((invite: Invite) => void) | null>(null);
 
+const Surface = createContext<((node: HTMLDivElement | null) => void) | null>(null);
+export function CallSurface({ channelId }: { channelId: string }) {
+  const ref = useContext(Surface);
+  return ref ? <div ref={ref} className="oc-surface" data-channel={channelId} /> : null;
+}
+export function Handset() {
+  return (
+    <svg
+      width="19"
+      height="19"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M6 3h2l2 5-2.5 2.5a15 15 0 0 0 6 6L16 14l5 2v2a3 3 0 0 1-3.4 3A18 18 0 0 1 3 6.4 3 3 0 0 1 6 3Z" />
+    </svg>
+  );
+}
 const SharedRoom = createContext<{ channelId?: string; resume: () => void } | null>(null);
 export function useSharedRoom(channelId: string) {
   const room = useContext(SharedRoom);
@@ -28,6 +49,7 @@ export function OrbiCallHost({ children }: { children: ReactNode }) {
 }
 
 function ScopedHost({ orgId, children }: { orgId: string; children: ReactNode }) {
+  const [surface, setSurface] = useState<HTMLDivElement | null>(null);
   const [invite, setInvite] = useState<Invite>();
   const [shared, setShared] = useState(false);
   const [compact, minimize] = useState(false);
@@ -39,11 +61,12 @@ function ScopedHost({ orgId, children }: { orgId: string; children: ReactNode })
       }}
     >
       <SharedRoom.Provider value={{ channelId: shared ? invite?.channelId : undefined, resume: () => minimize(false) }}>
-        {children}
+        <Surface.Provider value={setSurface}>{children}</Surface.Provider>
       </SharedRoom.Provider>
       {invite && (
         <Suspense fallback={null}>
           <Room
+            surface={surface?.dataset.channel === invite.channelId ? surface : null}
             onShared={setShared}
             orgId={orgId}
             {...invite}
@@ -57,7 +80,7 @@ function ScopedHost({ orgId, children }: { orgId: string; children: ReactNode })
   );
 }
 
-export function OrbiCallButton({ ids, name, channelId, channel, onOpen }: Invite & { onOpen?: () => void }) {
+export function OrbiCallButton({ ids, name, channelId, channel, people, onOpen }: Invite & { onOpen?: () => void }) {
   const open = useContext(Call);
   const { i18n } = useTranslation();
   if (!open || !ids.length) return null;
@@ -77,18 +100,10 @@ export function OrbiCallButton({ ids, name, channelId, channel, onOpen }: Invite
       aria-label={label}
       onClick={() => {
         onOpen?.();
-        open({ ids, name, channelId, channel });
+        open({ ids, name, channelId, channel, people });
       }}
     >
-      {onOpen ? (
-        label
-      ) : ids.length === 1 ? (
-        <Icon name="phone" size={18} />
-      ) : (
-        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="M2 9v2m4-6v10m4-13v16m4-12v8m4-6v4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-        </svg>
-      )}
+      {onOpen ? label : <Handset />}
     </button>
   );
 }
