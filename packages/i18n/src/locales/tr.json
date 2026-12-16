@@ -1,4 +1,31 @@
 {
+  "screenCode": {
+    "copy": "Düzenlenebilir kopya oluştur",
+    "copying": "Katmanlar oluşturuluyor…",
+    "frame": "Düzenlenebilir ekran",
+    "copyHint": "Metinleri, şekilleri ve görselleri düzenleyebileceğiniz ayrı bir çerçeve oluşturun. Özgün kod burada kalır. Bazı CSS efektleri farklı görünebilir.",
+    "saveFirst": "Düzenlenebilir bir kopya oluşturmadan önce ekranı güncelleyin.",
+    "copyFailed": "Katmanlar oluşturulamadı. Kaynak kodu kontrol edip tekrar deneyin. Özgün ekran değişmedi.",
+    "create": "Ekran ekle",
+    "viewport": "Görüntü alanı boyutu",
+    "hint": "Harici dosya gerektirmeyen HTML ve CSS kodunu yapıştırın. Ekran, ağ erişimi olmayan yalıtılmış bir çerçevede çalışır. Tuvali görebilen herkes kaynak kodu okuyabilir.",
+    "source": "Ekranın kaynak kodu",
+    "apply": "Ekranı güncelle",
+    "changed": "Ekran değişti veya güncellenemedi. Taslağınızı kopyalayıp düzenleyiciyi yeniden açın."
+  },
+  "webLink": {
+    "show": "{{host}} önizlemesini göster",
+    "hint": "Orbit bu sayfayı ve görsellerini web sitesinden isteyecek.",
+    "retry": "Önizleme kullanılamıyor. Tekrar dene",
+    "loading": "Önizleme yükleniyor…",
+    "hide": "Önizlemeyi gizle"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Pazar yeri önerisi",
+      "reviewHire": "İşe alımı incele"
+    }
+  },
   "app": {
     "name": "Orbit",
     "tabTitle": "Orbit · Ekibin ve yapay zekâ ajanları için görev kontrol merkezi"
@@ -21089,6 +21116,10 @@
       "label": "Kişilerde değişiklik öner",
       "description": "Değiştirilecek sahipleri, rolleri veya çıkarmaları içeren bir kart paylaşır. Yetkili bir kişi her birini uygular."
     },
+    "search_marketplace": {
+      "label": "Ajan pazar yerinde ara",
+      "description": "Ajanları işe almadan veya erişim izni vermeden profillerini bulur."
+    },
     "offer_open_page": {
       "label": "Bir ekran açmayı öner",
       "description": "Düğmesi faturalandırma, roller veya bir ajanın sayfası gibi uygulamanın bir ekranını açan bir kart paylaşır."
@@ -22698,6 +22729,9 @@
     "more": "+{{count}}"
   },
   "dashboards": {
+    "searchBoards": "Panolarda ara",
+    "clearSearch": "Pano aramasını temizle",
+    "noMatch": "Aramanızla eşleşen pano yok.",
     "publishLink": "Parolayla yayımla",
     "revokeLink": "Bağlantıyı iptal et",
     "validUntil": "Son geçerlilik tarihi {{date}}",

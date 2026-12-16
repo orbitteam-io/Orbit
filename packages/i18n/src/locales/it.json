@@ -22021,6 +22021,10 @@
     "desktop_screenshot": {
       "label": "Fai uno screenshot del desktop",
       "description": "Salva un'immagine del desktop dell'agente nella sua cartella."
+    },
+    "search_marketplace": {
+      "label": "Cerca nel Marketplace degli agenti",
+      "description": "Trova profili senza assumere agenti né concedere accesso."
     }
   },
   "browser": {
@@ -23852,7 +23856,10 @@
     "excerpt": "Citazione esatta (facoltativa)",
     "writeComment": "Commento visibile a chi vede il pannello",
     "addComment": "Aggiungi commento",
-    "retryNotes": "Riprova a caricare i commenti"
+    "retryNotes": "Riprova a caricare i commenti",
+    "searchBoards": "Cerca dashboard",
+    "clearSearch": "Cancella ricerca nelle dashboard",
+    "noMatch": "Nessuna dashboard corrisponde alla ricerca."
   },
   "teamPlan": {
     "start": {
@@ -26214,5 +26221,32 @@
     "help": "La tua scelta su questo dispositivo. Dots è lo stile espressivo predefinito. Spaziale mantiene la classica finitura cosmica.",
     "space": "Spaziale",
     "dots": "Stile Dots"
+  },
+  "screenCode": {
+    "copy": "Crea copia modificabile",
+    "copying": "Creazione dei livelli…",
+    "frame": "Schermata modificabile",
+    "copyHint": "Crea una cornice separata con testo, forme e immagini modificabili. Il codice originale viene conservato. Alcuni effetti CSS possono variare.",
+    "saveFirst": "Aggiorna la schermata prima di creare una copia modificabile.",
+    "copyFailed": "Impossibile creare i livelli. Controlla il codice e riprova. La schermata originale è invariata.",
+    "create": "Aggiungi schermata",
+    "viewport": "Dimensioni dell’area visibile",
+    "hint": "Incolla HTML e CSS autonomi. La schermata viene eseguita in un riquadro isolato senza accesso alla rete. Chi vede la tela può leggere il codice.",
+    "source": "Codice della schermata",
+    "apply": "Aggiorna schermata",
+    "changed": "La schermata è cambiata o non è stato possibile aggiornarla. Copia la bozza e riapri l’editor."
+  },
+  "webLink": {
+    "show": "Anteprima di {{host}}",
+    "hint": "Orbit richiederà al sito la pagina e le relative immagini.",
+    "retry": "Anteprima non disponibile. Riprova",
+    "loading": "Caricamento anteprima…",
+    "hide": "Nascondi anteprima"
+  },
+  "marketplace": {
+    "recommendation": {
+      "title": "Suggerimento del Marketplace",
+      "reviewHire": "Verifica assunzione"
+    }
   }
 }
