@@ -38,10 +38,21 @@ export class SignalInbox {
     return new TextDecoder().decode(Uint8Array.from(atob(row.pieces.join("")), (ch) => ch.charCodeAt(0)));
   }
 }
-export type Participant = { presence: Presence; stream: MediaStream; state: RTCPeerConnectionState };
+export type Participant = {
+  listening?: boolean;
+  presence: Presence;
+  stream: MediaStream;
+  state: RTCPeerConnectionState;
+};
 export class CallPeer {
   readonly pc: RTCPeerConnection;
   readonly stream = new MediaStream();
+  listening = false;
+  private permission = false;
+  allowOrbis(value: boolean) {
+    this.permission = value;
+    if (this.notes?.readyState === "open") this.notes.send("orbi.listen:" + Number(value));
+  }
   private video?: RTCRtpSender;
   private requested: MediaStreamTrack | null;
   private pending: RTCIceCandidateInit[] = [];
@@ -56,7 +67,7 @@ export class CallPeer {
     update: () => void,
     line: (text: string) => void,
     fail: () => void,
-    reply?: (id: string, text: string) => void,
+    reply?: (id: string, text: string, mixed: boolean) => void,
   ) {
     const pc = new RTCPeerConnection({ iceServers });
     this.pc = pc;
@@ -85,15 +96,28 @@ export class CallPeer {
       const flush = () => {
         if (channel.readyState === "open") for (const text of this.queued.splice(0)) channel.send(text);
       };
-      channel.onopen = flush;
+      channel.onclose = () => {
+        this.listening = false;
+        update();
+      };
+      channel.onopen = () => {
+        if (this.permission) this.allowOrbis(true);
+        flush();
+      };
+      if (channel.readyState === "open" && this.permission) this.allowOrbis(true);
       flush();
       channel.onmessage = (e) => {
         if (typeof e.data !== "string") return;
+        if (e.data === "orbi.listen:1" || e.data === "orbi.listen:0") {
+          this.listening = e.data === "orbi.listen:1";
+          update();
+          return;
+        }
         if (e.data.startsWith("orbi.reply:") && e.data.length <= 24000) {
           try {
             const data = JSON.parse(e.data.slice(11));
             if (typeof data?.id === "string" && typeof data?.text === "string" && data.text.trim())
-              reply?.(data.id, data.text);
+              reply?.(data.id, data.text, data.mixed === true);
           } catch {
             /* Invalid peer messages are discarded. */
           }
@@ -149,19 +173,24 @@ export class CallPeer {
     this.requested = track;
     return this.video?.replaceTrack(track) ?? Promise.resolve();
   }
-  reply(id: string, text: string) {
-    const packet = "orbi.reply:" + JSON.stringify({ id, text: text.slice(0, 11000) });
+  reply(id: string, text: string, mixed = false) {
+    const packet = "orbi.reply:" + JSON.stringify({ id, mixed, text: text.slice(0, 11000) });
     if (packet.length > 24000) return;
     if (this.notes?.readyState === "open") this.notes.send(packet);
     else if (this.pc.connectionState === "connected" && this.queued.length < 10) this.queued.push(packet);
   }
   caption(text: string) {
+    if (text.startsWith("orbi.")) text = " " + text;
     if (this.notes?.readyState === "open") this.notes.send(text.slice(0, 500));
     else if (this.pc.connectionState === "connected" && this.queued.length < 10) this.queued.push(text.slice(0, 500));
   }
   close() {
     this.queued = [];
-    this.notes?.close();
+    if (this.notes) {
+      this.notes.onclose = null;
+      this.notes.onmessage = null;
+      this.notes.close();
+    }
     this.pc.onconnectionstatechange = null;
     this.pc.close();
   }

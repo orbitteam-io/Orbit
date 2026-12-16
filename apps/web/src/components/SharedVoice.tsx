@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { createRoomMix } from "@/lib/room-mix";
 import { useRealtimeConnection } from "@/realtime/context";
 import { PersonAvatar } from "./AgentAvatar";
 import { keyOf, type Participant, type Signal } from "./call-peer";
@@ -74,6 +75,7 @@ export function useSharedVoice({
   muted,
   quiet,
   speakerId,
+  context,
   onError,
 }: {
   id?: string;
@@ -83,11 +85,13 @@ export function useSharedVoice({
   muted: boolean;
   quiet: boolean;
   speakerId?: string;
+  context?: AudioContext;
   onError: () => void;
 }) {
   const { i18n } = useTranslation();
   const t = (en: string, pt: string) => (i18n.language.startsWith("pt") ? pt : en);
   const [room, setRoom] = useState<CallSession | null>(null);
+  const [output, setOutput] = useState<MediaStreamAudioDestinationNode>();
   const [camera, setCamera] = useState(false);
   const [screen, setScreen] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -115,6 +119,7 @@ export function useSharedVoice({
       session.current?.stop();
       session.current = null;
       setRoom(null);
+      setOutput(undefined);
       setCamera(false);
       setScreen(false);
       setBusy(false);
@@ -157,6 +162,12 @@ export function useSharedVoice({
         id,
       );
       session.current = room;
+      const mix = context && createRoomMix(context, stream);
+      if (mix) {
+        room.outgoing = mix.output.stream;
+        cleanups.push(mix.stop);
+        setOutput(mix.output);
+      }
       cleanups.push(
         connection.subscribe(channelId, (e) => {
           if (e.type === "call.presence" && e.channelId === channelId && e.userId !== userId) room.observe(e);
@@ -171,7 +182,7 @@ export function useSharedVoice({
       if (!closed) setRoom(room);
     })().catch(lost);
     return stop;
-  }, [id, connection, channelId, orgId, userId]);
+  }, [id, connection, channelId, orgId, userId, context]);
   useEffect(() => {
     session.current?.mute(!muted);
   }, [muted]);
@@ -202,7 +213,10 @@ export function useSharedVoice({
     }
   }
   return {
-    say: (agentId: string, text: string) => session.current?.shareReply(agentId, text),
+    room,
+    people,
+    output,
+    say: (agentId: string, text: string, mixed?: boolean) => session.current?.shareReply(agentId, text, mixed),
     guests:
       id && room ? (
         <div className="ovc-guests">

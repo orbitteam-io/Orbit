@@ -57,3 +57,21 @@ expires after two minutes. End, read or list reconciles expired calls.
 Cancelled connection attempts and invalidated active participants do not
 produce completed rows. The header shows a stable participant title and
 elapsed time without spending a separate model request.
+
+## Shared Orbi speech
+
+The host owns call admission, metering and the private transcript. Joining
+discloses transcription and allows the guest to decline or withdraw it.
+A device grants permission over its existing WebRTC data channel only to
+the selected host connection. No permission message means no transcription.
+The host processes each consenting microphone independently with Orbit
+speech, attributes the question to the authenticated peer and serializes
+replies through the existing plan path. Guest speech cannot opt into API
+billing. Local-only sessions keep the previous host-only behavior.
+
+The outgoing Web Audio mix combines the host microphone with Orbi speech,
+never with incoming audio. Host mic mute and local playback volume do not
+mute the Orbi for other people. The data channel still carries captions,
+marked when speech is already on the audio track to avoid double playback.
+Leaving tears down listeners, the mix and queued turns. Conversations
+remain turn-based and require an active host.

@@ -13,6 +13,8 @@ import { OrbiPushToTalk } from "./OrbiPushToTalk";
 import { useOrg } from "./org-context";
 import "./orbi-call.css";
 
+import { keyOf } from "./call-peer";
+import { GuestListener } from "./GuestListener";
 import { useSharedVoice } from "./SharedVoice";
 
 type Props = {
@@ -126,7 +128,22 @@ export default function OrbiCallRoom({
     onShared?.(true);
     return () => onShared?.(false);
   }, [live, shared, onShared]);
+  const [monitor, setMonitor] = useState<GainNode>();
+  useEffect(() => {
+    if (!live || !shared || !assisted || !audio.current?.createGain) return;
+    const gain = audio.current.createGain();
+    gain.connect(audio.current.destination);
+    setMonitor(gain);
+    return () => {
+      gain.disconnect();
+      setMonitor(undefined);
+    };
+  }, [live, shared, assisted]);
+  useLayoutEffect(() => {
+    if (monitor) monitor.gain.value = quiet ? 0 : 1;
+  }, [quiet, monitor]);
   const voice = useSharedVoice({
+    context: assisted && canSpeak ? audio.current : undefined,
     id: live && shared ? (session.active.current ?? undefined) : undefined,
     channelId,
     orgId,
@@ -180,7 +197,9 @@ export default function OrbiCallRoom({
     return () => ctrl.abort();
   }, [ids, path, retry, t]);
 
+  const pending = useRef<{ id: string; text: string }[]>([]);
   function stop() {
+    pending.current = [];
     current.current?.abort();
     current.current = null;
     mic.current?.();
@@ -256,13 +275,17 @@ export default function OrbiCallRoom({
     else if (!current.current) display("");
   }, [compact]);
 
-  async function send(input: string, spoken = true) {
+  async function send(input: string, spoken = true, guest?: string) {
     const callId = session.active.current;
     if (!callId) return;
     const correlation = spoken ? { callId, turnId: newClientId() } : undefined;
-    const question = input.trim();
+    const utterance = input.trim();
+    const question = guest
+      ? ("[" + guest.replace(/[\r\n[\]]/g, " ").slice(0, 80) + "] " + utterance).slice(0, 4000)
+      : utterance;
     if (!question || current.current || phase !== "ready" || document.visibilityState === "hidden") return;
-    const recipients = responders(question, members, fallback);
+    const recipients = responders(utterance, members, fallback);
+    if (guest && (!recipients.length || api)) return;
     if (!recipients.length || question.length > 4000) {
       mute(true);
       display("");
@@ -283,7 +306,7 @@ export default function OrbiCallRoom({
     setRetryVoice(undefined);
     display("");
     write("");
-    const next: Line[] = [...lines, { id: lines.length + 1, text: question }];
+    const next: Line[] = [...lines, { id: lines.length + 1, text: question, guest }];
     update([...next]);
     try {
       for (const member of recipients) {
@@ -306,12 +329,12 @@ export default function OrbiCallRoom({
         if (signal.aborted) return;
         next.push({ id: next.length + 1, speaker: member, text: answer });
         update([...next]);
-        voice.say(member.agentId, answer);
+        voice.say(member.agentId, answer, !!voice.output);
         display("");
-        if (!quietRef.current) {
+        if (!quietRef.current || voice.output) {
           setPhase("speaking");
           await new Promise<void>((resolve) => {
-            const cancel = speak(answer, members.indexOf(member), resolve);
+            const cancel = speak(answer, members.indexOf(member), resolve, member.agentId);
             skip.current = () => {
               cancel();
               resolve();
@@ -322,6 +345,7 @@ export default function OrbiCallRoom({
       }
     } catch {
       if (!signal.aborted) {
+        pending.current = [];
         mute(true);
         warn(
           t(
@@ -341,7 +365,7 @@ export default function OrbiCallRoom({
       }
     }
   }
-  function speak(text: string, index: number, done: () => void) {
+  function speak(text: string, index: number, done: () => void, agentId?: string) {
     const fail = () => {
       setRetryVoice(text);
       warn(
@@ -356,9 +380,18 @@ export default function OrbiCallRoom({
     const local = () => speakTurn(lang, text, index, done, fail);
     if (!assisted || !canSpeak || !ctx || !audioPath) return local();
     let fallback: (() => void) | undefined;
-    const stopVoice = playReply({ context: ctx, url: audioPath, language: lang }, text, done, () => {
-      fallback = local();
-    });
+    const stopVoice = playReply(
+      { context: ctx, url: audioPath, language: lang },
+      text,
+      done,
+      () => {
+        if (agentId && voice.output) voice.say(agentId, text, false);
+        if (quietRef.current) done();
+        else fallback = local();
+      },
+      agentId ? voice.output : undefined,
+      agentId ? monitor : undefined,
+    );
     return () => {
       stopVoice();
       fallback?.();
@@ -371,6 +404,7 @@ export default function OrbiCallRoom({
   });
   useEffect(() => {
     if (phase !== "ready" || muted || document.visibilityState === "hidden") return;
+    if (shared && assisted && canRecord && !voice.room) return;
     const complete = (text: string) => void latest.current(text);
     const failed = (reason?: string) => {
       display("");
@@ -392,14 +426,45 @@ export default function OrbiCallRoom({
     };
     const cancel =
       assisted && canRecord && audio.current && audioPath
-        ? recordTurn({ context: audio.current, url: audioPath, language: lang }, display, complete, failed)
+        ? recordTurn(
+            { context: audio.current, url: audioPath, language: lang },
+            display,
+            complete,
+            failed,
+            false,
+            voice.room?.local,
+          )
         : listenForTurn(lang, display, complete, failed);
     mic.current = cancel;
     return () => {
       cancel();
       if (mic.current === cancel) mic.current = null;
     };
-  }, [phase, muted, lang, t, assisted, canRecord, audioPath, shared]);
+  }, [phase, muted, lang, t, assisted, canRecord, audioPath, shared, voice.room]);
+  const eligible = shared && live && assisted && canRecord && !api;
+  const enqueue = (id: string, text: string) => {
+    if (!eligible || !session.active.current || document.visibilityState === "hidden") return;
+    if (pending.current.length >= 7) {
+      warn(t("Too many simultaneous turns. Please repeat.", "Muitas falas simultâneas. Repita, por favor."));
+      return;
+    }
+    pending.current.push({ id, text });
+    drain();
+  };
+  function drain() {
+    if (!eligible || phase !== "ready" || current.current) return;
+    while (pending.current.length) {
+      const turn = pending.current.shift();
+      if (!turn) break;
+      const person = voice.people.find((p) => p.listening && p.state === "connected" && keyOf(p.presence) === turn.id);
+      if (!person || !responders(turn.text, members, fallback).length) continue;
+      void latest.current(turn.text, true, person.presence.name);
+      return;
+    }
+  }
+  useEffect(() => {
+    drain();
+  });
   const offerMic = !shared && micFailed && !assisted && canRecord;
   const micLabel = muted ? t("Unmute", "Ativar microfone") : t("Mute", "Silenciar");
   const serverAudio = !!(canRecord || canSpeak) && !local;
@@ -476,6 +541,33 @@ export default function OrbiCallRoom({
         }
       }}
     >
+      {eligible &&
+        audio.current &&
+        phase !== "speaking" &&
+        voice.people.map((p) => {
+          const track = p.stream.getAudioTracks()[0];
+          if (
+            !p.listening ||
+            p.state !== "connected" ||
+            !p.presence.mic ||
+            !track ||
+            !audio.current ||
+            p.presence.orbis?.length
+          )
+            return null;
+          const key = keyOf(p.presence);
+          return (
+            <GuestListener
+              key={key}
+              track={track}
+              context={audio.current}
+              url={audioPath}
+              language={lang}
+              onTurn={(text) => enqueue(key, text)}
+              onError={() => warn(t("Could not transcribe ", "Não foi possível transcrever ") + p.presence.name)}
+            />
+          );
+        })}
       {voice.guests}
       {compact && live ? (
         <div className="oc-controls">
@@ -553,8 +645,8 @@ export default function OrbiCallRoom({
               {shared ? (
                 <p>
                   {t(
-                    "Channel members can see who is here and join. They hear your microphone and receive Orbi replies. Only your turns go to your selected Orbis.",
-                    "Membros do canal podem ver quem está aqui e entrar. Eles ouvem seu microfone e recebem as respostas dos Orbis. Apenas suas falas vão para os Orbis selecionados.",
+                    "Channel members can see who is here and join. They hear your microphone and receive Orbi replies. With Orbit audio, consenting participants can speak to Orbis on your plan. You keep the transcript.",
+                    "Membros do canal podem ver quem está aqui e entrar. Eles ouvem seu microfone e recebem as respostas dos Orbis. Com áudio do Orbit, quem aceitar a transcrição pode falar com os Orbis pelo seu plano. A transcrição fica com você.",
                   )}
                 </p>
               ) : (
@@ -603,6 +695,14 @@ export default function OrbiCallRoom({
                     </label>
                   ))}
                 </div>
+              )}
+              {shared && (api || !canRecord || local) && (
+                <p role="status">
+                  {t(
+                    "Only your turns reach Orbis. For group voice, choose plan Orbis and Orbit transcription.",
+                    "Só suas falas chegam aos Orbis. Para voz em grupo, use Orbis do plano e transcrição do Orbit.",
+                  )}
+                </p>
               )}
               {api && (
                 <label>
@@ -699,8 +799,8 @@ export default function OrbiCallRoom({
                 )}
                 {lines.map((line) => (
                   <p key={line.id}>
-                    <strong>{line.speaker?.name ?? t("You", "Você")}</strong>
-                    {line.text}
+                    <strong>{line.speaker?.name ?? line.guest ?? t("You", "Você")}</strong>
+                    {line.guest ? line.text.slice(line.text.indexOf("] ") + 2) : line.text}
                   </p>
                 ))}
                 {partial && (
@@ -841,7 +941,7 @@ export default function OrbiCallRoom({
                     if (quiet) unlock();
                     quietRef.current = !quiet;
                     silence(!quiet);
-                    if (!quiet) skip.current?.();
+                    if (!quiet && !voice.output) skip.current?.();
                   }}
                 >
                   {quiet ? t("Enable sound", "Ativar som") : t("Mute sound", "Silenciar som")}
@@ -855,7 +955,14 @@ export default function OrbiCallRoom({
                     onClick={async () => {
                       try {
                         await navigator.clipboard.writeText(
-                          lines.map((l) => (l.speaker?.name ?? t("You", "Você")) + ": " + l.text).join("\n"),
+                          lines
+                            .map(
+                              (l) =>
+                                (l.speaker?.name ?? l.guest ?? t("You", "Você")) +
+                                ": " +
+                                (l.guest ? l.text.slice(l.text.indexOf("] ") + 2) : l.text),
+                            )
+                            .join("\n"),
                         );
                         copy(true);
                       } catch {

@@ -59,6 +59,14 @@ test("channel call shows elapsed time, the speaking Orbi in the sidebar and a jo
       fireEvent.click(button);
     });
     expect(document.querySelector("dialog[open]")).toBeTruthy();
+    const permission = screen().getByRole("checkbox", {
+      name: /Permitir que os Orbis transcrevam/,
+    }) as HTMLInputElement;
+    expect(permission.checked).toBe(true);
+    await act(async () => {
+      fireEvent.click(permission);
+    });
+    expect(permission.checked).toBe(false);
   } finally {
     HTMLDialogElement.prototype.showModal = show;
   }

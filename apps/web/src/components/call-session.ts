@@ -12,6 +12,13 @@ export async function callRequest<T>(url: string, body?: unknown, signal?: Abort
   return (await response.json()) as T;
 }
 export class CallSession {
+  outgoing?: MediaStream;
+  private allowed = new Set<string>();
+  allowOrbis(ids: string[]) {
+    this.allowed = new Set(ids);
+    for (const [id, { peer, presence }] of this.peers)
+      peer.allowOrbis(this.allowed.has(id) && !!presence.orbis?.length);
+  }
   private device = crypto.randomUUID();
   private startedAt = Date.now();
   private speakerId?: string;
@@ -37,6 +44,7 @@ export class CallSession {
       this.update(
         [...this.peers.values()].map(({ peer, presence }) => ({
           stream: peer.stream,
+          listening: peer.listening,
           presence,
           state: peer.pc.connectionState,
         })),
@@ -49,7 +57,7 @@ export class CallSession {
     private report: (message: "left" | "error" | "screen") => void,
     private line: (text: string) => void,
     private orbiCallId?: string,
-    private reply?: (name: string, text: string, voice: number) => void,
+    private reply?: (name: string, text: string, voice: number, mixed: boolean) => void,
   ) {
     this.cameraTrack = local.getVideoTracks()[0];
   }
@@ -129,7 +137,7 @@ export class CallSession {
       if (!this.closed && this.peers.has(id)) this.report("error");
     };
     const peer = new CallPeer(
-      this.local,
+      this.outgoing ?? this.local,
       this.ice,
       this.device < p.device,
       async (kind, payload) => {
@@ -143,15 +151,17 @@ export class CallSession {
       this.changed,
       (text) => this.line(`${p.name} · ${text}`),
       fail,
-      (agentId, text) => {
+      (agentId, text, mixed) => {
         const orbis = this.peers.get(id)?.presence.orbis;
         const index = orbis?.findIndex((a) => a.agentId === agentId) ?? -1;
         const agent = orbis?.[index];
-        if (!this.closed && agent) this.reply?.(agent.name, text, index);
+        if (!this.closed && agent) this.reply?.(agent.name, text, index, mixed);
       },
     );
+    if (this.allowed.has(id) && p.orbis?.length) peer.allowOrbis(true);
     this.peers.set(id, { peer, presence: p, seen: Date.now() });
     if (this.screen) void peer.camera(this.screen).catch(fail);
+    else if (this.outgoing && this.cameraTrack) void peer.camera(this.cameraTrack).catch(fail);
     for (const item of this.signals.filter((e) => keyOf(e.s) === id)) peer.signal(item.s.kind, item.payload, fail);
     this.signals = this.signals.filter((e) => keyOf(e.s) !== id);
     this.changed();
@@ -244,9 +254,9 @@ export class CallSession {
     if (on && !this.screen) throw new Error("Screen capture ended");
     this.pulse();
   }
-  shareReply(id: string, text: string) {
+  shareReply(id: string, text: string, mixed = false) {
     if (!this.orbiCallId || this.closed) return;
-    for (const { peer } of this.peers.values()) peer.reply(id, text);
+    for (const { peer } of this.peers.values()) peer.reply(id, text, mixed);
   }
   caption(text: string) {
     for (const { peer } of this.peers.values()) peer.caption(text);
