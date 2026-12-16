@@ -1255,7 +1255,7 @@ test("outside collaborators (ADR 0191): asked for here, answered in the workspac
   }
 });
 
-test("early access: every route needs the token, answers in its shape, and refuses with its codes", async () => {
+test("signup and historical reporting: every route needs the token, answers in its shape, and refuses with its codes", async () => {
   const app = createOperatorApp({ ...deps, emails: true }, TOKEN);
   const call = (method: string, path: string, json?: unknown, authorization: string | null = BEARER) =>
     app.request(`/api/operator/v1${path}`, {
@@ -1267,17 +1267,13 @@ test("early access: every route needs the token, answers in its shape, and refus
       body: json === undefined ? undefined : JSON.stringify(json),
     });
   const code = async (res: Response) => ((await res.json()) as { error: { code: string } }).error.code;
-  const unknown = crypto.randomUUID();
   for (const [method, path] of [
     ["GET", "/signup"],
     ["PUT", "/signup"],
     ["GET", "/waitlist"],
     ["GET", "/waitlist/next"],
     ["POST", "/waitlist/import"],
-    ["POST", "/early-access/invitations"],
     ["GET", "/early-access/invitations"],
-    ["POST", `/early-access/invitations/${unknown}/resend`],
-    ["POST", `/early-access/invitations/${unknown}/revoke`],
   ] as const) {
     const res = await call(method, path, method === "GET" ? undefined : {}, null);
     expect({ method, path, status: res.status }).toEqual({ method, path, status: 401 });
@@ -1321,111 +1317,12 @@ test("early access: every route needs the token, answers in its shape, and refus
     expect((await call("GET", `/waitlist/next?limit=${limit}`)).status).toBe(400);
   }
 
-  const invited = await body<{ results: { email: string; outcome: string; invitationId?: string }[] }>(
-    await call("POST", "/early-access/invitations", { emails: ["wl-one@acme.test", "x"] }),
-  );
-  expect(invited.results).toEqual([
-    { email: "wl-one@acme.test", outcome: "invited", invitationId: expect.any(String) },
-    { email: "x", outcome: "invalid_email" },
-  ]);
-  const id = invited.results[0]?.invitationId ?? "";
-  for (const emails of [[], Array(201).fill("a@acme.test")]) {
-    expect(await code(await call("POST", "/early-access/invitations", { emails }))).toBe("invalid_request");
-  }
-
-  const page = await body<{ invitations: Record<string, unknown>[]; counts: unknown; next: unknown }>(
-    await call("GET", "/early-access/invitations?limit=1"),
-  );
-  expect(page).toEqual({
-    invitations: [
-      {
-        id,
-        email: "wl-one@acme.test",
-        locale: "en",
-        state: "sent",
-        createdAt: expect.any(String),
-        sentAt: expect.any(String),
-        sends: 1,
-        expiresAt: expect.any(String),
-        revokedAt: null,
-        usedAt: null,
-        userId: null,
-        invitedByUserId: null,
-        workspaceCreatedAt: null,
-        workspaceId: null,
-      },
-    ],
-    counts: { sent: 1, expired: 0, signedUp: 0, workspaceCreated: 0, revoked: 0 },
-    next: null,
-  });
   for (const query of ["state=gone", "limit=0", "limit=201", "cursor=nope"]) {
     expect({ query, status: (await call("GET", `/early-access/invitations?${query}`)).status }).toEqual({
       query,
       status: 400,
     });
   }
-
-  // Within 2 minutes nothing goes out again.
-  expect(await body(await call("POST", `/early-access/invitations/${id}/resend`))).toMatchObject({
-    sent: false,
-    invitation: { id, sends: 1 },
-  });
-  for (const action of ["resend", "revoke"]) {
-    expect(await code(await call("POST", `/early-access/invitations/${unknown}/${action}`))).toBe("not_found");
-    expect((await call("POST", `/early-access/invitations/nope/${action}`)).status).toBe(400);
-  }
-
-  // Its link makes an account, whose first workspace is recorded on it even here, where sign-up is open.
-  const [queued] = await t.db
-    .select({ payload: schema.outbox.payload })
-    .from(schema.outbox)
-    .where(sql`${schema.outbox.payload}->>'key' like ${`early-access:${id}:%`}`);
-  const link = (queued?.payload as { template?: { url?: string } } | undefined)?.template?.url ?? "";
-  const access = new URL(link).searchParams.get("access");
-  const ana = browser(t);
-  const signedUp = await ana("/api/auth/sign-up/email", {
-    json: { email: "wl-one@acme.test", password: "correct horse battery", name: "Ana" },
-    headers: { "x-early-access": access ?? "" },
-  });
-  expect(signedUp.status).toBe(200);
-  expect(await code(await call("POST", `/early-access/invitations/${id}/resend`))).toBe("early_access.used");
-  expect((await ana("/api/app/organizations", { json: { name: "Ana" } })).status).toBe(201);
-  expect(await body(await call("GET", "/waitlist"))).toMatchObject({ invited: 1, signedUp: 1, workspaceCreated: 1 });
-  // Revoking works once its account made a workspace too.
-  expect(await body(await call("POST", `/early-access/invitations/${id}/revoke`))).toMatchObject({
-    invitation: { id, state: "revoked" },
-  });
-
-  const other = await body<{ results: { invitationId?: string }[] }>(
-    await call("POST", "/early-access/invitations", { emails: ["wl-two@acme.test"], resend: false }),
-  );
-  const otherId = other.results[0]?.invitationId ?? "";
-  await signUp(browser(t), "wl-two@acme.test");
-  // The address has an account now: resending allows that account instead of sending a link.
-  expect(await body(await call("POST", `/early-access/invitations/${otherId}/resend`))).toMatchObject({
-    sent: false,
-    invitation: { id: otherId, state: "signed_up", userId: expect.any(String) },
-  });
-  // So does inviting an address with an account; allowing it again answers signed_up.
-  const allowed = await body<{ results: unknown[] }>(
-    await call("POST", "/early-access/invitations", { emails: ["owner@acme.test", "wl-two@acme.test"] }),
-  );
-  expect(allowed.results).toEqual([
-    { email: "owner@acme.test", outcome: "allowed", invitationId: expect.any(String) },
-    { email: "wl-two@acme.test", outcome: "signed_up", invitationId: otherId },
-  ]);
-  const revoked = await body<{ invitation: { state: string; revokedAt: string } }>(
-    await call("POST", `/early-access/invitations/${otherId}/revoke`),
-  );
-  expect(revoked.invitation.state).toBe("revoked");
-  expect(await body(await call("POST", `/early-access/invitations/${otherId}/revoke`))).toEqual(revoked);
-
-  const quiet = createOperatorApp({ ...deps, emails: false }, TOKEN);
-  const refused = await quiet.request(`/api/operator/v1/early-access/invitations/${otherId}/resend`, {
-    method: "POST",
-    headers: { authorization: BEARER },
-  });
-  expect({ status: refused.status, code: await code(refused) }).toEqual({ status: 409, code: "early_access.no_email" });
 });
 
 test("no answer carries a secret or a field named like one", async () => {

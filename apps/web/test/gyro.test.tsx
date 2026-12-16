@@ -160,7 +160,7 @@ describe("Gyro's key in Configurações › IA e uso", () => {
     expect(head.querySelector(":scope > .ac-mediarow__head .gyro__title")).toBeTruthy();
     expect(head.querySelector(":scope > .ac-mediarow__end > .ac-chip")).toBeTruthy();
     expect(head.querySelector(":scope > .ac-mediarow__body")?.textContent).toBeTruthy();
-    const layout = (await Bun.file(new URL("../src/layout.css", import.meta.url).pathname).text()).replace(
+    const layout = (await Bun.file(new URL("../src/layout.css", import.meta.url)).text()).replace(
       /\/\*[\s\S]*?\*\//g,
       "",
     );

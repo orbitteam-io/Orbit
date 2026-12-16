@@ -181,14 +181,14 @@ describe("People › Links de acesso, worst case", () => {
     expect(waiting.textContent).toContain("Com o link:");
     expect(waiting.textContent).toContain("Financeiro fica de fora: está acima do seu cargo.");
     const emails = screen().getByRole("region", { name: "Links de acesso por e-mail" });
-    const long = within(emails).getByRole("group", { name: `Convite para ${LONG_EMAIL}` });
+    const long = within(emails).getByRole("group", { name: `Link de acesso para ${LONG_EMAIL}` });
     // Editar convite with its Cargo menu open: the long cargo, and Financeiro checked with why it can only go.
     const more = within(long).getByRole("button", { name: `Mais ações para ${LONG_EMAIL}` });
     more.focus();
     await act(async () => fireEvent.keyDown(more, { key: "Enter" }));
     await click(screen().getByRole("menuitem", { name: "Editar" }));
     await settle(4);
-    const edit = screen().getByRole("dialog", { name: `Convite de ${LONG_EMAIL}` });
+    const edit = screen().getByRole("dialog", { name: `Link de acesso de ${LONG_EMAIL}` });
     const cargo = within(edit).getByRole("button", { name: /^Cargo/ });
     cargo.focus();
     await act(async () => fireEvent.keyDown(cargo, { key: "Enter" }));

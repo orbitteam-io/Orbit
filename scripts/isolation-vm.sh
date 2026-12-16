@@ -122,7 +122,7 @@ timeout 40m qemu-system-x86_64 -machine "q35,accel=$accel" -cpu "$cpu" -smp "$cp
   -drive "file=$work/seed.iso,media=cdrom,readonly=on" \
   -netdev user,id=net0 -device virtio-net-pci,netdev=net0 \
   -display none -serial "file:$work/console.log" -serial stdio -no-reboot < /dev/null | tee "$work/out.log" || true
-if ! tr -d '\r' < "$work/out.log" | grep -Eq 'ISOLATION-EXIT 0$'; then
+if ! tr -d '\r' < "$work/out.log" | grep -E 'ISOLATION-EXIT 0$' > /dev/null; then
   echo "== The guest's console"
   tail -n 100 "$work/console.log"
   exit 1

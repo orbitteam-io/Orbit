@@ -107,3 +107,11 @@ A shared Orbi call can be joined from a second device on the host account.
 Ignore local device echoes and ordinary same-account presence. Keep one remote
 slot per account and target signaling by device. The companion explicitly opts
 into transcription and the original host retains plan dispatch and call records.
+
+## Media visibility (2026-12-16)
+
+In an expanded shared channel call, human participants can explicitly enable
+their camera or share their screen. The call setup explains how to find these
+controls before participants opt in. Joining a private Orbi call must never
+enable channel access automatically. Camera and display tracks go to peers.
+No video frames are attached to a model request. The agent tile is an avatar.

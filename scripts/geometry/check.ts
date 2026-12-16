@@ -11,7 +11,8 @@
  * each runner reads every screen, picks the same ones, and measures its slice. Chromium comes from CHROME_BIN, or a Chrome found on the machine, over plain DevTools Protocol: the check
  * needs no browser library.
  */
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 
@@ -137,6 +138,11 @@ export function playwrightChromes() {
 export function findChrome() {
   const known = [
     process.env.CHROME_BIN,
+    ...(process.platform === "win32"
+      ? [process.env.ProgramFiles, process.env.LOCALAPPDATA, process.env["ProgramFiles(x86)"]]
+          .filter((dir): dir is string => Boolean(dir))
+          .map((dir) => join(dir, "Google", "Chrome", "Application", "chrome.exe"))
+      : []),
     "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
     Bun.which("google-chrome"),
     Bun.which("google-chrome-stable"),
@@ -158,6 +164,7 @@ export function cssSheets(order: "app" | "reverse" = "app") {
   const main = readFileSync(join(WEB, "src/styles.css"), "utf8");
   const inMain = (file: string) => main.includes(`"./${file.replace(/^src\//, "")}"`);
   const rest = [...new Bun.Glob("src/**/*.css").scanSync(WEB)]
+    .map((file) => file.replaceAll("\\", "/"))
     .filter((f) => f !== "src/styles.css" && !inMain(f))
     .sort();
   return order === "app" ? ["src/styles.css", ...rest] : [...rest.reverse(), "src/styles.css"];
@@ -176,6 +183,17 @@ export async function bundleCss(out: string, order: "app" | "reverse" = "app") {
     entrypoints: [entry],
     outdir: join(out, `css-${order}`),
     naming: { asset: "[name]-[hash].[ext]" },
+    // Match Vite's public directory for root-relative CSS images in the file-based test frame.
+    plugins: [
+      {
+        name: "workspace-public-images",
+        setup(builder) {
+          builder.onResolve({ filter: /^\/[\w/-]+\.(png|webp|svg|jpg|jpeg|avif)$/ }, ({ path }) => ({
+            path: join(WEB, "public", path.slice(1)),
+          }));
+        },
+      },
+    ],
   });
   if (!built.success) throw new Error(built.logs.join("\n"));
   const css = built.outputs.find((o) => o.path.endsWith(".css"));
@@ -255,7 +273,18 @@ export async function launch(bin: string, profile: string) {
   /** A DevTools event, from any tab (`shifts.ts` counts the requests in flight). */
   const on = (method: string, fn: (params: Record<string, unknown>) => void) =>
     listeners.set(method, [...(listeners.get(method) ?? []), fn]);
-  return { send, on, close: () => chrome.kill() };
+  const close = async () => {
+    const timeout = setTimeout(() => chrome.kill(), 3000);
+    try {
+      if (ws.readyState === WebSocket.OPEN) void send("Browser.close").catch(() => chrome.kill());
+      else chrome.kill();
+      await chrome.exited;
+    } finally {
+      clearTimeout(timeout);
+      ws.close();
+    }
+  };
+  return { send, on, close };
 }
 
 type Send = Awaited<ReturnType<typeof launch>>["send"];
@@ -549,8 +578,8 @@ async function main() {
     }
     process.exitCode = fresh.length ? 1 : 0;
   } finally {
-    for (const b of browsers) b.close();
-    rmSync(out, { recursive: true, force: true });
+    await Promise.all(browsers.map((b) => b.close()));
+    await rm(out, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 

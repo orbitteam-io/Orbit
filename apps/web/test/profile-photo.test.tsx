@@ -88,7 +88,7 @@ describe("profile photo", () => {
 
 describe("workspace logo", () => {
   test("a logo shows whole, on a plate only where the surface would hide its ink (a wordmark arrives uncropped)", async () => {
-    const css = await Bun.file(new URL("../src/layout.css", import.meta.url).pathname).text();
+    const css = await Bun.file(new URL("../src/layout.css", import.meta.url)).text();
     const rule = (selector: string) => {
       const start = css.indexOf(`\n${selector} {`);
       return start < 0 ? "" : css.slice(start, css.indexOf("}", start));

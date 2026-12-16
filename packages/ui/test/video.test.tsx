@@ -9,7 +9,7 @@ import { VideoPlayer, type VideoPlayerProps } from "../src/components/VideoPlaye
 
 afterEach(() => cleanup());
 
-const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url).pathname).text();
+const css = await Bun.file(new URL("../src/styles/components.css", import.meta.url)).text();
 /** The declarations of the first rule written exactly as `selector {`. */
 const rule = (selector: string) => css.split(`\n${selector} {`)[1]?.split("}")[0] ?? "";
 
