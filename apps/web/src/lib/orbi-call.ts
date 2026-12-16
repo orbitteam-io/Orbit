@@ -9,7 +9,7 @@ export type Caller = {
   billing: "plan" | "api";
 };
 export type Exchange = { question: string; answer: string };
-export type Line = { id: number; speaker?: Caller; guest?: string; text: string };
+export type Line = { id: number; speaker?: Caller; guest?: string; text: string; combinedQuestion?: string };
 
 // Adapted from OpenMausBot b121c5e src/lib/group-call.ts (Apache-2.0).
 // Copyright 2026 Milind Soni and OpenMausBot contributors.
@@ -52,11 +52,49 @@ export function responders(text: string, members: Caller[], fallback: string, tr
   return fallback === "everyone" ? members : members.filter((m) => m.target === fallback);
 }
 
+export type Contribution = { text: string; guest?: string };
+/** Keep speech onset order across independent microphones and transcription requests. */
+export function roomSpeech(deliver: (parts: Contribution[]) => void, onOverflow?: () => void) {
+  type Pending = { signal: AbortSignal; guest?: string; text?: string; abort: () => void };
+  const pending = new Set<Pending>();
+  const reset = () => {
+    for (const row of pending) row.signal.removeEventListener("abort", row.abort);
+    pending.clear();
+  };
+  const flush = () => {
+    const parts: Contribution[] = [];
+    for (const row of pending) {
+      if (row.signal.aborted) continue;
+      if (row.text === undefined) return;
+      if (row.text) parts.push({ text: row.text, guest: row.guest });
+    }
+    reset();
+    if (parts.length) deliver(parts);
+  };
+  return {
+    reset,
+    start(signal: AbortSignal, guest?: string) {
+      if (pending.size >= 16) {
+        reset();
+        onOverflow?.();
+      }
+      const row: Pending = { signal, guest, abort: () => queueMicrotask(flush) };
+      pending.add(row);
+      signal.addEventListener("abort", row.abort, { once: true });
+      return (text: string) => {
+        if (!pending.has(row) || signal.aborted) return;
+        row.text = text.trim();
+        flush();
+      };
+    },
+  };
+}
+
 export function recent(lines: Line[]): Exchange[] {
   const exchanges: Exchange[] = [];
   let question = "";
   for (const line of lines) {
-    if (!line.speaker) question = line.text;
+    if (!line.speaker) question = line.combinedQuestion ?? line.text;
     else if (question) exchanges.push({ question, answer: (line.speaker.name + ": " + line.text).slice(0, 8000) });
   }
   return exchanges.slice(-3);

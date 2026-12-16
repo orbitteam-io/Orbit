@@ -12,7 +12,7 @@ export function GuestListener({
   onError,
 }: OrbitAudio & {
   track: MediaStreamTrack;
-  onSpeech: () => void;
+  onSpeech: (signal: AbortSignal) => (text: string) => void;
   onTurn: (text: string) => void;
   onError: () => void;
 }) {
@@ -38,7 +38,7 @@ export function GuestListener({
         },
         false,
         input,
-        { onSpeech: () => callbacks.current.onSpeech() },
+        { onSpeech: (signal) => callbacks.current.onSpeech(signal) },
       );
     }
     const close = () => {

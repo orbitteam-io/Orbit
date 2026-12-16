@@ -1,5 +1,6 @@
 import { afterEach, expect, mock, test } from "bun:test";
 import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+import { roomSpeech } from "../src/lib/orbi-call";
 import { recordTurn } from "../src/lib/orbi-call-media";
 
 setupDom();
@@ -132,4 +133,53 @@ test("overloaded transcription fails closed rather than sending a stale backlog"
   expect(c.failed).toHaveBeenCalledWith("backlog");
   expect(c.requests[0]?.signal.aborted).toBe(true);
   expect(c.requests).toHaveLength(1);
+});
+
+test("overlapping participants are heard in onset order even when transcription finishes in reverse", () => {
+  const deliver = mock();
+  const room = roomSpeech(deliver);
+  const host = room.start(new AbortController().signal);
+  const guest = room.start(new AbortController().signal, "Guest");
+  guest("What about Tuesday?");
+  expect(deliver).not.toHaveBeenCalled();
+  host("We are closed Monday.");
+  expect(deliver.mock.calls).toEqual([
+    [
+      [
+        { text: "We are closed Monday.", guest: undefined },
+        { text: "What about Tuesday?", guest: "Guest" },
+      ],
+    ],
+  ]);
+  guest("late");
+  expect(deliver).toHaveBeenCalledTimes(1);
+});
+
+test("a withdrawn guest cannot contribute buffered text or hold up another speaker", async () => {
+  const deliver = mock();
+  const room = roomSpeech(deliver);
+  const guest = new AbortController();
+  const host = room.start(new AbortController().signal);
+  room.start(guest.signal, "Guest")("withdrawn");
+  guest.abort();
+  host("Still here.");
+  await Promise.resolve();
+  expect(deliver.mock.calls).toEqual([[[{ text: "Still here.", guest: undefined }]]]);
+  const stale = room.start(new AbortController().signal);
+  room.reset();
+  stale("after ending");
+  expect(deliver).toHaveBeenCalledTimes(1);
+});
+
+test("a prolonged overlap is bounded and stale speech cannot trigger a new reply", () => {
+  const deliver = mock();
+  const overflow = mock();
+  const room = roomSpeech(deliver, overflow);
+  const old = Array.from({ length: 16 }, () => room.start(new AbortController().signal));
+  const next = room.start(new AbortController().signal);
+  for (const finish of old) finish("stale");
+  expect(overflow).toHaveBeenCalledTimes(1);
+  expect(deliver).not.toHaveBeenCalled();
+  next("new");
+  expect(deliver).toHaveBeenCalledTimes(1);
 });

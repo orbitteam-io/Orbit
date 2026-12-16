@@ -4,7 +4,16 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { callCheck } from "@/lib/call-check";
-import { type Caller, callVoice, type Line, recent, reply, responders } from "@/lib/orbi-call";
+import {
+  type Caller,
+  type Contribution,
+  callVoice,
+  type Line,
+  recent,
+  reply,
+  responders,
+  roomSpeech,
+} from "@/lib/orbi-call";
 import { listenForTurn, speakTurn } from "@/lib/orbi-call-audio";
 import { type CallAudio, playReply, recordTurn, spokenReply, unlockAudio } from "@/lib/orbi-call-media";
 import { useCallSession } from "@/lib/orbi-call-records";
@@ -198,6 +207,16 @@ export default function OrbiCallRoom({
     return () => ctrl.abort();
   }, [ids, path, retry, t]);
 
+  const [overlap] = useState(() =>
+    roomSpeech(
+      (parts) => {
+        const last = parts.at(-1);
+        if (last) void latest.current(last.text, true, last.guest, parts.length > 1 ? parts : undefined);
+      },
+      () =>
+        warn(t("Too many overlapping voices. Please repeat briefly.", "Muitas falas simultâneas. Repita brevemente.")),
+    ),
+  );
   const [testing, test] = useState(false);
   const check = useRef<ReturnType<typeof callCheck> | undefined>(undefined);
   const earlySpeech = useRef(false);
@@ -212,6 +231,7 @@ export default function OrbiCallRoom({
     display("");
   }
   function stop() {
+    overlap.reset();
     check.current?.stop();
     check.current = undefined;
     cancelAnswer();
@@ -243,6 +263,7 @@ export default function OrbiCallRoom({
   }
   useLayoutEffect(() => {
     const cancel = () => {
+      overlap.reset();
       check.current?.stop();
       check.current = undefined;
       current.current?.abort();
@@ -276,7 +297,7 @@ export default function OrbiCallRoom({
       window.removeEventListener("offline", offline);
       window.removeEventListener("pagehide", cancel);
     };
-  }, [t]);
+  }, [t, overlap]);
   useEffect(() => {
     if (captions && !compact && (lines.length || partial) && log.current)
       log.current.scrollTop = log.current.scrollHeight;
@@ -286,18 +307,30 @@ export default function OrbiCallRoom({
     else if (!current.current) display("");
   }, [compact]);
 
-  async function send(input: string, spoken = true, guest?: string) {
+  async function send(input: string, spoken = true, guest?: string, parts?: Contribution[]) {
     const callId = session.active.current;
     if (!callId) return;
+    if (!spoken) overlap.reset();
     const correlation = spoken ? { callId, turnId: newClientId() } : undefined;
     const utterance = input.trim();
-    const question = guest
-      ? ("[" + guest.replace(/[\r\n[\]]/g, " ").slice(0, 80) + "] " + utterance).slice(0, 4000)
-      : utterance;
+    const label = (name: string) => name.replace(/[\r\n[\]]/g, " ").slice(0, 80);
+    const question = parts
+      ? parts.map((part) => "[" + (part.guest ? label(part.guest) : t("You", "Você")) + "] " + part.text).join("\n")
+      : guest
+        ? "[" + label(guest) + "] " + utterance
+        : utterance;
     if (!question || !live || document.visibilityState === "hidden") return;
     if (current.current || skip.current) interrupt();
     const recipients = responders(utterance, members, fallback, spoken);
-    if (guest && (!recipients.length || api)) return;
+    if ((guest || parts) && (!recipients.length || api || question.length > 4000)) {
+      warn(
+        t(
+          "Overlapping speech or an unclear recipient. Address one Orbi and repeat briefly.",
+          "Falas simultâneas ou destinatário incerto. Diga o nome de um Orbi e repita brevemente.",
+        ),
+      );
+      return;
+    }
     if (!recipients.length || question.length > 4000) {
       mute(true);
       display("");
@@ -320,7 +353,15 @@ export default function OrbiCallRoom({
     setRetryVoice(undefined);
     display("");
     write("");
-    const next: Line[] = [...lines, { id: lines.length + 1, text: question, guest }];
+    const next: Line[] = [...lines];
+    for (const part of parts ?? [{ text: utterance, guest }]) {
+      next.push({
+        id: next.length + 1,
+        text: part.guest ? "[" + label(part.guest) + "] " + part.text : part.text,
+        guest: part.guest,
+        combinedQuestion: parts && part === parts.at(-1) ? question : undefined,
+      });
+    }
     update([...next]);
     try {
       for (const member of recipients) {
@@ -479,7 +520,12 @@ export default function OrbiCallRoom({
             failed,
             false,
             check.current?.stream ?? voice.room?.local,
-            { onSpeech: () => barge.current() },
+            {
+              onSpeech: (signal) => {
+                barge.current();
+                if (shared && !api) return overlap.start(signal);
+              },
+            },
           )
         : listenForTurn(lang, display, complete, failed);
     mic.current = cancel;
@@ -489,7 +535,7 @@ export default function OrbiCallRoom({
       check.current = undefined;
       if (mic.current === cancel) mic.current = null;
     };
-  }, [testing, listening, muted, lang, t, assisted, canRecord, audioPath, shared, voice.room]);
+  }, [testing, listening, muted, lang, t, assisted, canRecord, audioPath, shared, voice.room, api, overlap]);
   useEffect(() => {
     if (!testing || !live) return;
     if (muted || document.visibilityState === "hidden") {
@@ -618,7 +664,10 @@ export default function OrbiCallRoom({
               context={audio.current}
               url={audioPath}
               language={lang}
-              onSpeech={() => barge.current()}
+              onSpeech={(signal) => {
+                barge.current();
+                return overlap.start(signal, p.presence.name);
+              }}
               onTurn={(text) => void latest.current(text, true, p.presence.name)}
               onError={() => warn(t("Could not transcribe ", "Não foi possível transcrever ") + p.presence.name)}
             />

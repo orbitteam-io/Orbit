@@ -96,3 +96,9 @@ Only top-level text deltas are forwarded. Tools stay disabled. The first complet
 sentence can begin synthesis while the reply is being written. The final result
 is authoritative for the transcript and usage. Hosted Claude runners redact complete words before forwarding them and still
 redact the final reply. Older runners retain whole-response delivery. No additional model request or API fallback is made.
+
+Shared plan calls group speech that starts while another microphone is still
+speaking or being transcribed. Each speaker retains a separate caption. The
+last speaker selects the responder, who receives the contributions in onset
+order. A withdrawn track is excluded before dispatch. The group is capped
+at 16 contributions and the existing 4,000 character request limit.
