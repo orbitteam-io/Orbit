@@ -18,8 +18,9 @@ test("Lens HTTP requires a session and exact active destination, rejects injecte
     const result = await owner(path);
     expect(result.status).toBe(200);
     expect(result.headers.get("cache-control")).toContain("no-store");
-    const options = (await result.json()) as { agents: { target: string; name: string }[] };
+    const options = (await result.json()) as { agents: { target: string; name: string; color: string }[] };
     expect(JSON.stringify(options)).not.toContain(credentialId);
+    expect(options.agents.every((a) => typeof a.color === "string" && a.color.length > 0)).toBe(true);
     const target = options.agents.find((a) => a.name === "Deimos")?.target;
     expect(target).toBeTruthy();
     const data = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
