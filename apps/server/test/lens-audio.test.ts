@@ -17,7 +17,16 @@ test("call speech uses only the internal services, for the active caller and wit
       return Response.json({ text: " Hello " });
     }) as typeof fetch,
     readAloud: {
-      model: "test",
+      model: "kokoro",
+      streamPcm: async ({ voiceSlot }) => {
+        seen.push("stream " + voiceSlot);
+        return new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(new Uint8Array([1, 2, 3, 4]));
+            controller.close();
+          },
+        });
+      },
       speaks: (l) => l === "en",
       speak: async ({ text }) => {
         seen.push(text);
@@ -65,6 +74,12 @@ test("call speech uses only the internal services, for the active caller and wit
     expect((await audio("text/plain")).status).toBe(415);
     for (const format of ["audio/webm;codecs=opus", "audio/mp4"])
       expect(await (await audio(format)).json()).toEqual({ text: "Hello" });
+    const request = { headers: { accept: "audio/pcm" }, json: { ...speech.json, voiceSlot: 3 } };
+    expect((await peer(root + "/speak", request)).status).toBe(404);
+    expect((await owner(root + "/speak", { json: { ...speech.json, voiceSlot: 8 } })).status).toBe(400);
+    const pcm = await owner(root + "/speak", request);
+    expect(pcm.headers.get("content-type")).toBe("audio/pcm");
+    expect(new Uint8Array(await pcm.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3, 4]));
     const mp3 = await owner(root + "/speak", speech);
     expect(mp3.headers.get("content-type")).toBe("audio/mpeg");
     expect(mp3.headers.get("cache-control")).toContain("no-store");
@@ -74,6 +89,7 @@ test("call speech uses only the internal services, for the active caller and wit
     expect(seen).toEqual([
       "http://speech:8000/v1/audio/transcriptions audio/webm",
       "http://speech:8000/v1/audio/transcriptions audio/mp4",
+      "stream 3",
       "Hi",
     ]);
   } finally {

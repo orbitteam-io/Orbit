@@ -83,3 +83,18 @@ export async function reply(
     throw new Error("Incomplete reply");
   return result.answer.trim() as string;
 }
+
+// Keep a stable preferred voice per Orbi. Resolve collisions independently
+// of invitation order so all eight participants sound different.
+export function callVoice(members: Caller[], index: number) {
+  const slots = new Map<string, number>();
+  const used = new Set<number>();
+  for (const id of [...new Set(members.map((m) => m.agentId))].sort().slice(0, 8)) {
+    let slot = 0;
+    for (const c of id) slot = (slot * 31 + c.charCodeAt(0)) % 8;
+    while (used.has(slot)) slot = (slot + 1) % 8;
+    used.add(slot);
+    slots.set(id, slot);
+  }
+  return slots.get(members[index]?.agentId ?? "") ?? 0;
+}

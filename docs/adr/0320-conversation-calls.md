@@ -83,3 +83,10 @@ is submitted after a short pause. The signed-in runner returns a complete
 structured answer. Longer replies start with the first sentence while
 synthesizing the remainder. A private two-question voice check uses a
 synthetic input track with the same call admission and billing checks.
+
+For the internal Kokoro service, call clients request signed little-endian
+24 kHz mono PCM. The browser schedules audio as data arrives and stops all
+scheduled sources on interruption. Older clients retain MP3. A bounded
+voice slot selects a server-defined voice or blend per language. The client
+resolves collisions within a room by sorted Orbi ID. No user-supplied
+model path, voice name or separate paid provider is accepted.

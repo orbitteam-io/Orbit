@@ -1,5 +1,5 @@
 export type CallAudio = { transcribe: boolean; speak: string[] };
-export type OrbitAudio = { url: string; context: AudioContext; language: "en" | "pt" };
+export type OrbitAudio = { url: string; context: AudioContext; language: "en" | "pt"; voiceSlot?: number };
 
 export function unlockAudio(previous?: AudioContext) {
   try {
@@ -15,65 +15,134 @@ export function playReply(
   audio: OrbitAudio,
   text: string,
   done: () => void,
-  failed: () => void,
+  failed: (played?: boolean) => void,
   output?: AudioNode,
   monitor?: AudioNode | null,
   onPlaying?: () => void,
 ) {
   const controller = new AbortController();
   const { context, url, language } = audio;
-  let player: AudioBufferSourceNode | undefined;
+  const players = new Set<AudioBufferSourceNode>();
+  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined;
+  let nextAt = 0;
+  let played = false;
+  let wake: (() => void) | undefined;
   const cancel = () => {
     controller.abort();
-    if (player) {
+    void reader?.cancel().catch(() => {});
+    for (const player of players) {
       player.onended = null;
       player.stop();
       player.disconnect();
-      player = undefined;
     }
+    players.clear();
+    wake?.();
   };
+  // Bound the lookahead when synthesis is faster than playback.
+  async function schedule(buffer: AudioBuffer) {
+    while (nextAt - context.currentTime > 2 && players.size) {
+      await new Promise<void>((resolve) => {
+        wake = resolve;
+      });
+      controller.signal.throwIfAborted();
+    }
+    controller.signal.throwIfAborted();
+    if (context.state !== "running") throw Error("blocked");
+    const source = context.createBufferSource();
+    source.buffer = buffer;
+    if (monitor !== null) source.connect(monitor ?? context.destination);
+    if (output) source.connect(output);
+    source.onended = () => {
+      source.disconnect();
+      players.delete(source);
+      wake?.();
+    };
+    const at = Math.max(context.currentTime, nextAt);
+    players.add(source);
+    source.start(at);
+    nextAt = at + buffer.duration;
+    if (!played) {
+      played = true;
+      onPlaying?.();
+    }
+  }
+  async function streamPCM(body: ReadableStream<Uint8Array>, stall: AbortController) {
+    const stream = body.getReader();
+    reader = stream;
+    let low: number | undefined;
+    let samples = 0;
+    try {
+      while (true) {
+        const deadline = setTimeout(() => stall.abort(), 30000);
+        const packet = await stream.read().finally(() => clearTimeout(deadline));
+        controller.signal.throwIfAborted();
+        if (packet.done) break;
+        const bytes = packet.value;
+        const size = Math.floor((bytes.length + (low === undefined ? 0 : 1)) / 2);
+        if (!size) {
+          if (bytes.length) low = bytes[0];
+          continue;
+        }
+        const buffer = context.createBuffer(1, size, 24000);
+        const channel = buffer.getChannelData(0);
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        let pos = 0,
+          frame = 0;
+        if (low !== undefined) {
+          channel[frame++] = (low + view.getInt8(pos++) * 256) / 32768;
+        }
+        for (; pos + 1 < bytes.length; pos += 2) channel[frame++] = view.getInt16(pos, true) / 32768;
+        low = bytes[pos];
+        samples += size;
+        await schedule(buffer);
+      }
+      if (!samples || low !== undefined) throw Error("Incomplete speech");
+    } finally {
+      void stream.cancel().catch(() => {});
+      stream.releaseLock();
+      reader = undefined;
+    }
+  }
   void (async () => {
     // Start speaking the first sentence while the service renders the rest.
     const first = text.match(/^.{20,180}?[.!?](?=\s)/u)?.[0];
     const parts = first && text.length > first.length + 20 ? [first, text.slice(first.length).trimStart()] : [text];
     const chunks = parts.flatMap((part) => part.match(/[\s\S]{1,3900}(?:\s|$)|[\s\S]{1,3900}/gu) ?? []);
-    async function render(chunk: string) {
-      const res = await fetch(url + "/speak", {
-        method: "POST",
-        redirect: "error",
-        cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ language, text: chunk }),
-        signal: AbortSignal.any([controller.signal, AbortSignal.timeout(30000)]),
-      });
-      if (!res.ok) throw Error("speech");
-      return context.decodeAudioData(await res.arrayBuffer());
+    for (const chunk of chunks) {
+      controller.signal.throwIfAborted();
+      const stall = new AbortController();
+      const deadline = setTimeout(() => stall.abort(), 30000);
+      try {
+        const res = await fetch(url + "/speak", {
+          method: "POST",
+          redirect: "error",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json", Accept: "audio/pcm" },
+          body: JSON.stringify({ language, text: chunk, voiceSlot: audio.voiceSlot }),
+          signal: AbortSignal.any([controller.signal, stall.signal]),
+        });
+        if (!res.ok) throw Error("speech");
+        controller.signal.throwIfAborted();
+        if (res.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase() === "audio/pcm") {
+          if (!res.body) throw Error("Missing speech");
+          clearTimeout(deadline);
+          await streamPCM(res.body, stall);
+        } else {
+          await schedule(await context.decodeAudioData(await res.arrayBuffer()));
+        }
+      } finally {
+        clearTimeout(deadline);
+      }
     }
-    let next: Promise<AudioBuffer | null> | undefined;
-    for (const [index, chunk] of chunks.entries()) {
-      const buffer = await (next ?? render(chunk));
-      if (!buffer) throw Error("speech");
-      if (controller.signal.aborted) return;
-      if (context.state !== "running") throw Error("blocked");
-      const source = context.createBufferSource();
-      player = source;
-      source.buffer = buffer;
-      if (monitor !== null) source.connect(monitor ?? context.destination);
-      if (output) source.connect(output);
+    while (players.size)
       await new Promise<void>((resolve) => {
-        source.onended = () => resolve();
-        source.start();
-        if (!index) onPlaying?.();
-        const following = chunks[index + 1];
-        next = following ? render(following).catch(() => null) : undefined;
+        wake = resolve;
       });
-      source.disconnect();
-      player = undefined;
-      if (controller.signal.aborted) return;
-    }
-    done();
+    if (!controller.signal.aborted) done();
   })().catch(() => {
-    if (!controller.signal.aborted) failed();
+    if (controller.signal.aborted) return;
+    cancel();
+    failed(played);
   });
   return cancel;
 }
