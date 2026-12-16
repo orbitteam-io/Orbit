@@ -11,7 +11,7 @@ import { useChannelMenu } from "@/components/entity-menus";
 import { groupWho } from "@/components/GroupCover";
 import { GroupFace } from "@/components/GroupFace";
 import { NavToggle } from "@/components/NavDrawer";
-import { OrbiCallButton, useSharedRoom } from "@/components/OrbiCallHost";
+import { CallSurface, OrbiCallButton, useSharedRoom } from "@/components/OrbiCallHost";
 import { useOrg } from "@/components/org-context";
 import { HeaderSearch } from "@/components/search/HeaderSearch";
 import { ChannelThreadsButton } from "@/components/threads/ThreadLines";
@@ -97,11 +97,12 @@ export function ChannelHeader({
           )}
           <div className="channel__acts">
             <QueueButton machineId={queueMachine} />
-            {isMember && (
+            {isMember && resume && (
               <OrbiCallButton channel channelId={channel.id} ids={agents.map((a) => a.id)} name={channel.name} />
             )}
             {isMember && !resume && (
               <ConversationCall
+                agents={agents.map((a) => a.id)}
                 buttonRef={joinRef}
                 key={org.id + channel.id}
                 channelId={channel.id}
@@ -137,6 +138,7 @@ export function ChannelHeader({
         </div>
         {wallpaper.dialog}
       </header>
+      {isMember && <CallSurface key={"stage-" + channel.id} channelId={channel.id} />}
       {isMember && (
         <VoiceBanner
           key={channel.id}

@@ -279,26 +279,131 @@
   }
 }
 
-.orbi-call .oc-voice-choice {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  cursor: pointer;
-  padding: 12px;
-  border-radius: 14px;
-  background: var(--oc-tint);
+.oc-surface:empty {
+  display: none;
 }
-.orbi-call .oc-voice-choice small {
-  display: block;
-  margin-top: 3px;
-  font-size: 12px;
-  line-height: 1.45;
-}
-.orbi-call .oc-voice-choice input {
+.oc-surface {
   flex: none;
-  width: 18px;
-  height: 18px;
+  min-width: 0;
 }
-.orbi-call .ovc-share {
+.orbi-call[data-inline] {
+  position: relative;
+  inset: auto;
+  z-index: 1;
+  width: 100%;
+  max-width: none;
+  max-height: min(56dvh, 540px);
+  border-radius: 0;
+  border-width: 0 0 1px;
+  box-shadow: none;
+  padding: 10px 16px;
+  gap: 8px;
+}
+.orbi-call[data-inline] > * {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+  flex-shrink: 0;
+}
+.orbi-call[data-inline] .oc-faces {
+  gap: 8px;
+  padding: 4px;
   flex-wrap: nowrap;
+}
+.orbi-call[data-inline] .oc-faces > div {
+  flex: 1 0 72px;
+  min-width: 0;
+  max-width: 146px;
+  background: var(--oc-tint);
+  border-radius: 16px;
+  padding: 10px 0;
+  gap: 4px;
+}
+.orbi-call[data-inline] .oc-faces strong {
+  max-width: 70px;
+}
+.orbi-call[data-inline] .oc-faces[data-count] .ac-avatar {
+  width: 48px;
+  height: 48px;
+}
+.orbi-call[data-inline] [data-speaking] {
+  transform: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.orbi-call[data-inline] .oc-log {
+  min-height: 0;
+  max-height: 10dvh;
+  padding: 6px 0;
+}
+.orbi-call[data-inline] .oc-log:empty {
+  display: none;
+}
+.orbi-call[data-inline] .oc-log strong {
+  display: inline;
+  margin-right: 6px;
+}
+.orbi-call .oc-tools,
+.orbi-call .oc-audio {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.orbi-call .oc-audio button {
+  background: transparent;
+  text-decoration: underline;
+  padding: 0;
+}
+.orbi-call .oc-tools button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+.orbi-call[data-live] .oc-controls {
+  position: sticky;
+  bottom: 0;
+  background: inherit;
+  z-index: 1;
+}
+.orbi-call[data-live] .oc-controls button {
+  min-height: 44px;
+}
+.orbi-call[data-live] .oc-controls .oc-end {
+  order: 5;
+  flex: 0 0 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+}
+.orbi-call .oc-end svg {
+  transform: rotate(135deg);
+}
+.orbi-call[data-compact] .oc-controls .oc-resume {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+.orbi-call .oc-resume span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.orbi-call:not([data-inline]):not([data-live]) {
+  gap: 10px;
+}
+.orbi-call .oc-audio {
+  gap: 2px;
+}
+.orbi-call .oc-audio button {
+  min-height: 32px;
+}
+.orbi-call .oc-tools button,
+.orbi-call .oc-tools select {
+  min-height: 44px;
+}
+.orbi-call .oc-tools .oc-route {
+  min-width: 0;
+}
+.orbi-call .oc-audio p {
+  flex-basis: 100%;
 }

@@ -19,7 +19,7 @@ import { DmMoreMenu } from "@/components/ConversationMenu";
 import { ComputerButton } from "@/components/computer/ComputerDialog";
 import { ErrorState } from "@/components/Loading";
 import { NavToggle } from "@/components/NavDrawer";
-import { OrbiCallButton } from "@/components/OrbiCallHost";
+import { CallSurface, OrbiCallButton } from "@/components/OrbiCallHost";
 import { useOrg } from "@/components/org-context";
 import { ProfileTrigger } from "@/components/ProfileCard";
 import { LetMeTalkButton, WorksForNote } from "@/components/ReachLines";
@@ -115,58 +115,61 @@ export function DmPage({ target, focusMessageId }: { target: DmTarget; focusMess
     side: DmSideControl | null;
     searching: boolean;
   }) => (
-    <header className="channel__header">
-      <NavToggle />
-      {/* Who it is with and the header's glyphs: the glyphs go under a name that can't keep its line beside them. */}
-      <div className="ac-actline channel__line">
-        <DmWho agentId={agent?.id} userId={person?.userId} label={t("profile.of", { name })} tip={agentLine}>
-          <div className="dm-who__text">
-            {agent ? (
-              <AgentAvatar agentId={agent.id} name={agent.name} />
-            ) : (
-              <Avatar name={name} imageUrl={person?.image} />
-            )}
-            <h1 className={agent || person ? "channel__title ac-captop" : "channel__title"}>
-              <span className="channel__name">{name}</span>
-            </h1>
-            {agent && (
-              <span className="channel__topic channel__topic--line" data-right-hand={rightHand || undefined}>
-                {agentLine}
-              </span>
-            )}
-            {person && <span className="channel__topic">{person.email}</span>}
-          </div>
-        </DmWho>
-        <div className="channel__acts">
-          {/* Its tasks (ADR 0128), while it has any: they open in the side panel. */}
-          {agent && <AgentTasksPill />}
-          {/* The sidebar has the computer: only a line of turns waiting for it still shows here. A viewer of its public
+    <>
+      <header className="channel__header">
+        <NavToggle />
+        {/* Who it is with and the header's glyphs: the glyphs go under a name that can't keep its line beside them. */}
+        <div className="ac-actline channel__line">
+          <DmWho agentId={agent?.id} userId={person?.userId} label={t("profile.of", { name })} tip={agentLine}>
+            <div className="dm-who__text">
+              {agent ? (
+                <AgentAvatar agentId={agent.id} name={agent.name} />
+              ) : (
+                <Avatar name={name} imageUrl={person?.image} />
+              )}
+              <h1 className={agent || person ? "channel__title ac-captop" : "channel__title"}>
+                <span className="channel__name">{name}</span>
+              </h1>
+              {agent && (
+                <span className="channel__topic channel__topic--line" data-right-hand={rightHand || undefined}>
+                  {agentLine}
+                </span>
+              )}
+              {person && <span className="channel__topic">{person.email}</span>}
+            </div>
+          </DmWho>
+          <div className="channel__acts">
+            {/* Its tasks (ADR 0128), while it has any: they open in the side panel. */}
+            {agent && <AgentTasksPill />}
+            {/* The sidebar has the computer: only a line of turns waiting for it still shows here. A viewer of its public
               card gets the sidebar's head alone, so the way in stays for one who may still watch the computer. The
               right hand's AI is each person's own ("Sua IA" in the sidebar), so its header has no model button. */}
-          {agent && !rightHand && <ModelPickerButton agent={agent} className="channel__brain" />}
-          {agent && <ComputerButton agent={agent} queueOnly={side?.docked && seesDetails(agent)} />}
-          {/* The same field as a channel's, held to this DM. */}
-          <HeaderSearch channelId={dm.data.channelId} onOpen={onSearch} searching={searching} dm />
-          {agent && <OrbiCallButton channelId={dm.data.channelId} ids={[agent.id]} name={agent.name} />}
-          {person && <ConversationCall key={org.id + dm.data.channelId} channelId={dm.data.channelId} name={name} />}
-          {/* Its own list, as its right click elsewhere, with this conversation's background. */}
-          <DmMoreMenu channelId={dm.data.channelId} name={name} agent={agent} person={person} />
-          {side && (
-            <Button
-              size="sm"
-              variant="ghost"
-              iconOnly
-              icon="sidebar"
-              className="channel__icon dm-side-toggle"
-              aria-label={t("agentSide.label")}
-              aria-pressed={side.open}
-              title={t(side.open ? "agentSide.hide" : "agentSide.show")}
-              onClick={side.toggle}
-            />
-          )}
+            {agent && !rightHand && <ModelPickerButton agent={agent} className="channel__brain" />}
+            {agent && <ComputerButton agent={agent} queueOnly={side?.docked && seesDetails(agent)} />}
+            {/* The same field as a channel's, held to this DM. */}
+            <HeaderSearch channelId={dm.data.channelId} onOpen={onSearch} searching={searching} dm />
+            {agent && <OrbiCallButton channelId={dm.data.channelId} ids={[agent.id]} name={agent.name} />}
+            {person && <ConversationCall key={org.id + dm.data.channelId} channelId={dm.data.channelId} name={name} />}
+            {/* Its own list, as its right click elsewhere, with this conversation's background. */}
+            <DmMoreMenu channelId={dm.data.channelId} name={name} agent={agent} person={person} />
+            {side && (
+              <Button
+                size="sm"
+                variant="ghost"
+                iconOnly
+                icon="sidebar"
+                className="channel__icon dm-side-toggle"
+                aria-label={t("agentSide.label")}
+                aria-pressed={side.open}
+                title={t(side.open ? "agentSide.hide" : "agentSide.show")}
+                onClick={side.toggle}
+              />
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      </header>
+      <CallSurface key={dm.data.channelId} channelId={dm.data.channelId} />
+    </>
   );
   return (
     <ChannelPage
