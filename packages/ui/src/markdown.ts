@@ -475,3 +475,30 @@ export const headingId = (text: string) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+export function previewQueryAllowed(raw: string) {
+  return !raw.includes("?") || /^https:\/\/(?:(?:www|music|m)\.)?youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/.test(raw);
+}
+
+/** Explicit, standalone public links. Never truncate the address to strip credentials or a signed query. */
+export function previewLinks(text: string): string[] {
+  if (!text.includes("https://") || text.includes("```")) return [];
+  const urls = new Set<string>();
+  for (const word of text.split(/\s+/)) {
+    if (
+      !word.startsWith("https://") ||
+      word.length > 1500 ||
+      !previewQueryAllowed(word) ||
+      /[#\\`<>"'\p{Cc}\p{Cf}]/u.test(word) ||
+      /[.,;:!)]$/.test(word)
+    )
+      continue;
+    try {
+      const u = new URL(word);
+      if (!u.hostname.includes(".") || u.username || u.password || u.port || u.protocol !== "https:") continue;
+      urls.add(word);
+      if (urls.size === 3) break;
+    } catch {}
+  }
+  return [...urls];
+}

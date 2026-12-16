@@ -19,6 +19,7 @@ import {
   refreshCustomServer,
   refreshServerIcon,
 } from "../src";
+import { publicPreview } from "../src/link-preview";
 import { addUser, type Fixture, setup } from "./fixtures";
 
 let f: Fixture;
@@ -103,6 +104,47 @@ function iconMcp(icons: McpIcon[]) {
 }
 
 describe("a custom server's own icon", () => {
+  test("a homepage mark fills an empty server listing only in the same workspace", async () => {
+    f = await setup();
+    const blobs = createPostgresBlobStore(f.db);
+    const deps: CustomDeps = {
+      db: f.db,
+      blobs,
+      keyWrappers: [f.keyWrapper],
+      publicUrl: "https://chat.example.com",
+      resolveHost: async () => ["93.184.216.34"],
+      connect: iconMcp([]).connect,
+      http: (async () => {
+        throw new Error("no remote icon lookup");
+      }) as unknown as typeof fetch,
+    };
+    const preview = (orgId: string, path: string) =>
+      publicPreview(
+        new URL(path, SERVER).href,
+        deps.publicUrl,
+        async (url) =>
+          url.pathname === "/icon.png"
+            ? { contentType: "image/png", body: Buffer.from(PNG) }
+            : { contentType: "text/html", body: Buffer.from('<head><link rel="icon" href="/icon.png"></head>') },
+        orgId,
+      );
+    await preview("other", "/");
+    await preview(f.org.id, "/article");
+    const started = await connectCustomServer(deps, f.owner.id, f.org.id, {
+      serverUrl: SERVER,
+      apiKey: "tk_secret_12345",
+      label: "Tickets",
+    });
+    if (started.status !== "connected") throw new Error("Not connected");
+    expect(started.server.iconUrl).toBeNull();
+    const [row] = await f.db.select().from(schema.connectorConnections);
+    if (!row) throw new Error("Missing connection");
+    await preview(f.org.id, "/");
+    await refreshServerIcon(deps, row, { icons: [] });
+    const [updated] = await f.db.select().from(schema.connectorConnections);
+    expect(updated?.icon).toStartWith("/api/app/connector-icons/");
+  }, 60000);
+
   test("concurrent refreshes that fetch different icons leave no orphan blob", async () => {
     f = await setup();
     const blobs = createPostgresBlobStore(f.db);

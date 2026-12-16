@@ -234,6 +234,7 @@ import {
   skeletonOnScreen,
   type VoiceNotice,
 } from "@cyryx-orbit/ui";
+import { previewLinks } from "@cyryx-orbit/ui/markdown";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link, Navigate, useNavigate, useRouter } from "@tanstack/react-router";
 import {
@@ -260,6 +261,7 @@ import { tokenizeBody } from "@/chat/body";
 import { ChatMedia } from "@/chat/ChatMedia";
 import { ChatVoice } from "@/chat/ChatVoice";
 import { ClippedBody } from "@/chat/ClippedBody";
+import { LinkPreviewCard } from "@/chat/LinkPreviewCard";
 import { LongDraftNotice } from "@/chat/LongDraftNotice";
 import { useConversationLook, useConversationWallpaper } from "@/chat/look";
 import { MessageBody } from "@/chat/MessageBody";
@@ -5307,6 +5309,15 @@ export const TimelineMessage = memo(function TimelineMessage({
                 </ClippedBody>
               </MessageText>
             )}
+            {bodyShown &&
+              !m.local &&
+              !meta.confidential &&
+              !meta.secretRequestId &&
+              !meta.approvalId &&
+              !readOnly &&
+              previewLinks(body).map((raw) => (
+                <LinkPreviewCard key={m.id + raw} orgId={org.id} messageId={m.id} raw={raw} />
+              ))}
             {choiceReply && <ChoiceReply body={body} meta={m.meta} />}
             {media && <ChatMedia media={media} />}
             {voice && <ChatVoice message={m} voice={voice} />}

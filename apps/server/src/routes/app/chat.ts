@@ -19,6 +19,7 @@ import {
   type MessageView,
   messageCard,
   messageCards,
+  messagePreview,
   openConsultationsIn,
   pendingReturns,
   postPersonMessage,
@@ -87,6 +88,50 @@ export function chatRoutes(deps: AppDeps) {
   const { db, adapters } = deps;
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
+
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/messages/{messageId}/link-preview",
+      tags,
+      security,
+      summary: "Preview a public link after a reader explicitly requests it",
+      request: {
+        params: OrgParams.extend({ messageId: z.uuid() }),
+        body: body(z.object({ url: z.string().min(1).max(1500) })),
+      },
+      responses: {
+        200: json(
+          z.object({
+            host: z.string(),
+            title: z.string(),
+            description: z.string(),
+            icon: z.string().nullable(),
+            thumbnail: z.string().nullable(),
+          }),
+        ),
+        429: errorResponse("Too many previews"),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, messageId } = c.req.valid("param");
+      const userId = c.get("user").id;
+      const limit = await adapters.rateLimiter.consume(`link-preview:${userId}`, { limit: 15, windowMs: 60000 });
+      if (!limit.allowed) return apiError(c, 429, "rate_limited", "Slow down");
+      const preview = await messagePreview(
+        db,
+        userId,
+        orgId,
+        messageId,
+        c.req.valid("json").url,
+        deps.config.PUBLIC_URL,
+      );
+      if (!preview) return apiError(c, 404, "not_found", "Preview unavailable");
+      c.header("Cache-Control", "private, no-store");
+      return c.json(preview, 200);
+    },
+  );
 
   app.openapi(
     createRoute({
