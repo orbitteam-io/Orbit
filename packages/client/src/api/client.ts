@@ -1857,6 +1857,7 @@ export interface ApiClient {
     /** `projectId`: only that project's tasks, or `none` for the ones with no project. */
     list(orgId: string, filters?: { q?: string; projectId?: string }): Promise<Issue[]>;
     get(orgId: string, number: number): Promise<Issue>;
+    fromMessage(orgId: string, messageId: string, input: { title?: string }): Promise<Issue>;
     create(orgId: string, input: IssueInput): Promise<Issue>;
     update(orgId: string, id: string, patch: IssuePatch): Promise<Issue>;
     /** For good, with its steps and its conversation; what an agent is doing on it stops (`canDeleteIssue`). */

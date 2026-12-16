@@ -1,0 +1,42 @@
+.message-task,
+.message-task label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.message-task label {
+  gap: var(--space-2);
+}
+.message-task input,
+.message-task blockquote {
+  font: inherit;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 11px 12px;
+  min-width: 0;
+}
+.message-task blockquote {
+  margin: var(--space-2) 0 0;
+  max-height: 150px;
+  overflow: auto;
+  white-space: pre-wrap;
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+}
+.message-task p {
+  margin: 0;
+  color: var(--ink2);
+  font-size: 13px;
+}
+.message-task [role="alert"] {
+  color: var(--danger);
+}
+@media (max-width: 760px) {
+  .message-task input {
+    font-size: 16px;
+  }
+}

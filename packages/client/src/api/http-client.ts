@@ -1927,6 +1927,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
           })
         ).issues,
       get: (orgId, number) => request<Issue>(`${org(orgId)}/issues/by-number/${number}`),
+      fromMessage: (orgId, messageId, input) =>
+        request<Issue>(`${org(orgId)}/messages/${enc(messageId)}/issue`, { json: input }),
       create: (orgId, input) => request<Issue>(`${org(orgId)}/issues`, { json: input }),
       update: (orgId, id, patch) => request<Issue>(`${org(orgId)}/issues/${enc(id)}`, { method: "PATCH", json: patch }),
       delete: (orgId, id) => request<void>(`${org(orgId)}/issues/${enc(id)}`, { method: "DELETE" }),

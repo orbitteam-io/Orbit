@@ -2747,8 +2747,21 @@ function ChannelView({
 
   // The rows read these through context: the value stays the same object across renders (a keystroke
   // in the composer must not redraw every message); each call reaches this render's handlers.
+  const channelsForTasks = useChannels(org.id);
+  const issueVisibility =
+    isMember &&
+    !chrome?.task &&
+    !chrome?.dmPersonId &&
+    !chrome?.dmAgentId &&
+    !chrome?.locked &&
+    !chrome?.composerReplacement &&
+    channel.can?.post !== false &&
+    !org.deletion
+      ? (channelsForTasks.data?.find((c) => c.id === channel.id)?.visibility ?? null)
+      : null;
   const latestActions = useRef<Required<ChannelActions>>(null as never);
   latestActions.current = {
+    issueVisibility,
     insertMention: (handle) => {
       setDraft((d) => `${d.trim() ? `${d.trim()} ` : ""}@${handle} `);
       composer.current?.focus();
@@ -2822,6 +2835,7 @@ function ChannelView({
       insertMention: (handle) => now().insertMention(handle),
       retry: (local) => now().retry(local),
       editUnsent: (local) => now().editUnsent(local),
+      issueVisibility,
       resend: (body) => now().resend(body),
       focusComposer: () => now().focusComposer(),
       fillComposer: (text) => now().fillComposer(text),
@@ -2838,7 +2852,7 @@ function ChannelView({
       jumpTo: (messageId) => now().jumpTo(messageId),
       replyToMission: (missionId, label) => now().replyToMission(missionId, label),
     };
-  }, [channelAgents, channel.name, inThread, replies]);
+  }, [channelAgents, channel.name, inThread, replies, issueVisibility]);
 
   // A DM with an agent (not one of its threads): its side column.
   const agentDm = Boolean(chrome?.dmAgentId) && !thread;
