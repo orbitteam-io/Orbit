@@ -535,6 +535,26 @@ export function createMockPlanning(
         if (!i) throw new MockNotFoundError("Issue não encontrada.");
         return clone(i);
       },
+      async fromMessage(orgId, messageId, input) {
+        record("issues.fromMessage", messageId, input);
+        const message = (await ctx.lookup.messages?.(orgId))?.find((m) => m.id === messageId);
+        if (!message) throw new MockNotFoundError("Message not found");
+        const s = await store(orgId);
+        const existing = s.issues.find((i) => i.source.type === "message" && i.source.messageId === messageId);
+        if (existing) return clone(existing);
+        const made = await this.create(orgId, {
+          title: input.title?.trim() || message.body.slice(0, 120),
+          description: message.body,
+        });
+        const issue = await findIssue(orgId, made.id);
+        issue.source = {
+          type: "message",
+          channelId: message.channelId,
+          messageId,
+          ...(message.threadId ? { threadId: message.threadId } : {}),
+        };
+        return clone(issue);
+      },
       create: async (orgId, input) => {
         const s = await store(orgId);
         const at = ctx.now().toISOString();

@@ -20,6 +20,7 @@ import { audienceError, canTalkTo, speakerFor } from "./audience";
 import { recordAudit } from "./audit";
 import { runAuthorityById, runPerson } from "./authority";
 import { requireChannelAccess } from "./channels";
+import { isConfidential, threadIsConfidential } from "./confidential";
 import { ForbiddenError, NotFoundError, ValidationError } from "./errors";
 import {
   publishChannelEvent,
@@ -87,7 +88,7 @@ export interface WorkActor {
 }
 export type IssueSource =
   | { type: "manual" }
-  | { type: "message"; channelId: string; messageId: string }
+  | { type: "message"; channelId: string; messageId: string; threadId?: string }
   | { type: "agent"; agentId: string; workId?: string; channelId?: string; messageId?: string }
   | { type: "webhook"; provider: string };
 
@@ -302,6 +303,7 @@ async function conversationOf(
   orgId: string,
   channelId: string,
   depth = 0,
+  keepPublicOrigin = false,
 ): Promise<{ tiedTo: string | null; scope: TaskScope | null }> {
   const [file] = await db
     .select({
@@ -343,7 +345,7 @@ async function conversationOf(
         audienceUserIds: row.audienceUserIds ?? [],
       },
     };
-  const open = !row?.people || (row.kind === "channel" && row.visibility === "public");
+  const open = !row?.people || (!keepPublicOrigin && row.kind === "channel" && row.visibility === "public");
   return { tiedTo: open ? null : channelId, scope: null };
 }
 
@@ -955,7 +957,11 @@ export async function createIssue(
   const author = actorOf(actor);
   const source: IssueSource =
     input.source ?? (actor.type === "agent" ? { type: "agent", agentId: actor.agentId } : { type: "manual" });
-  const row = await db.transaction(async (tx) => {
+  const { row, reused } = await db.transaction(async (tx) => {
+    if (source.type === "message" && actor.type === "person") {
+      const prior = await existingMessageIssue(tx, orgId, actor.userId, source, input.description ?? "", scope);
+      if (prior) return { row: prior, reused: true };
+    }
     const [counter] = await tx
       .insert(issueCounters)
       .values({ orgId, last: 1 })
@@ -998,8 +1004,9 @@ export async function createIssue(
     if (issue.description.includes("[[")) {
       await syncWikiLinks(tx, orgId, { type: "issue", id: issue.id, channelId: issue.channelId }, issue.description);
     }
-    return issue;
+    return { row: issue, reused: false };
   });
+  if (reused) return one(db, row, readerOf(actor));
   await keepFilesWithTask(
     deps,
     actor,
@@ -1672,6 +1679,84 @@ export async function openTaskConversation(
   return ensureTaskConversation(db, issue.id);
 }
 
+/** Serialize conversions on the source row. A retry must not trigger a second automation,
+ * or reveal an existing task whose audience has since been narrowed. */
+async function existingMessageIssue(
+  tx: Database,
+  orgId: string,
+  userId: string,
+  source: Extract<IssueSource, { type: "message" }>,
+  body: string,
+  scope: TaskScope,
+) {
+  const { messageId, channelId } = source;
+  const m = schema.messages;
+  const [channel] = await tx
+    .select({ id: channels.id, kind: channels.kind, visibility: channels.visibility })
+    .from(channels)
+    .where(
+      and(
+        eq(channels.orgId, orgId),
+        eq(channels.id, channelId),
+        isNull(channels.deletedAt),
+        isNull(channels.archivedAt),
+      ),
+    )
+    .for("share");
+  if (!channel) throw new NotFoundError("Message not found");
+  const [message] = await tx
+    .select()
+    .from(m)
+    .where(and(eq(m.orgId, orgId), eq(m.channelId, channelId), eq(m.id, messageId), isNull(m.deletedAt)))
+    .for("update");
+  if (
+    !message ||
+    message.body !== body ||
+    (message.threadId ?? undefined) !== source.threadId ||
+    isConfidential(message.meta) ||
+    message.meta.secretRequestId ||
+    message.meta.approvalId
+  )
+    throw new NotFoundError("Message not found");
+  if (message.threadId) {
+    const [root] = await tx
+      .select({ meta: m.meta })
+      .from(m)
+      .where(
+        and(
+          eq(m.orgId, orgId),
+          eq(m.channelId, channelId),
+          eq(m.id, message.threadId),
+          isNull(m.threadId),
+          isNull(m.deletedAt),
+        ),
+      )
+      .for("share");
+    if (!root || isConfidential(root.meta)) throw new NotFoundError("Message not found");
+  }
+  if (await threadIsConfidential(tx, orgId, message.threadId ?? message.id))
+    throw new NotFoundError("Message not found");
+  if (channel.kind === "channel" && channel.visibility !== "public" && scope.channelId !== channelId)
+    throw new NotFoundError("Message not found");
+  if (!(await inConversation(tx, userId, orgId, channelId)))
+    await requireChannelAccess(tx, userId, orgId, channelId).catch(() => {
+      throw new NotFoundError("Message not found");
+    });
+  const [existing] = await tx
+    .select()
+    .from(issues)
+    .where(
+      and(
+        eq(issues.orgId, orgId),
+        sql`${issues.source}->>'type' = 'message' and ${issues.source}->>'channelId' = ${channelId} and ${issues.source}->>'messageId' = ${messageId}`,
+        taskSeenSql("issues", sql`${userId}::text`),
+      ),
+    )
+    .orderBy(desc(issues.number))
+    .limit(1);
+  return existing;
+}
+
 /**
  * "Turn into issue": a message becomes an issue that keeps its channel's visibility, with the message's files (they
  * live where it was said, which the task's readers read).
@@ -1684,9 +1769,9 @@ export async function issueFromMessage(
   input: { title?: string } = {},
 ) {
   const message = await getMessage(deps.db, orgId, messageId);
-  if (!message) throw new NotFoundError("Message not found");
+  if (!message || message.deletedAt) throw new NotFoundError("Message not found");
   const actor: IssueActor = { type: "person", userId };
-  const made = await conversationOf(deps.db, orgId, message.channelId);
+  const made = await conversationOf(deps.db, orgId, message.channelId, 0, !!message.threadId);
   // Reading the message, not the task: an administrator reads a private channel, never someone's DM.
   if (!(await inConversation(deps.db, userId, orgId, message.channelId)))
     await requireChannelAccess(deps.db, userId, orgId, message.channelId).catch(() => {
@@ -1696,7 +1781,12 @@ export async function issueFromMessage(
   return createIssue(deps, actor, orgId, {
     title: input.title?.trim() || firstLine.slice(0, 120) || "New issue",
     description: message.body,
-    source: { type: "message", channelId: message.channelId, messageId: message.id },
+    source: {
+      type: "message",
+      channelId: message.channelId,
+      messageId: message.id,
+      ...(message.threadId ? { threadId: message.threadId } : {}),
+    },
     channelId: made.tiedTo,
     ...(made.scope?.restricted ? { audience: { mode: "people", userIds: made.scope.audienceUserIds } } : {}),
     linkFileIds: fileIdsOf(message.meta),

@@ -24,6 +24,7 @@ import { publicOrigin } from "@/lib/public-origin";
 import { listen, stopListening, useListening } from "@/lib/read-aloud";
 import { useToast } from "@/lib/toast";
 import { CorrectionDialog } from "./MessageFeedback";
+import { MessageTaskDialog } from "./MessageTaskDialog";
 import { DOWN, ReactButton, reactionOf, useEmojiLabels, useMessageReactions } from "./Reactions";
 import { SaveToWikiDialog } from "./SaveToWiki";
 
@@ -112,6 +113,7 @@ export function useMessageMenu(
   const listening = useListening() === message.id;
   // What Salvar na wiki saves: the selection when it was asked, else the whole message.
   const [saving, setSaving] = useState<string | null>(null);
+  const [task, showTask] = useState(false);
   const [correcting, setCorrecting] = useState(false);
   const [picking, setPicking] = useState(false);
   const labels = useEmojiLabels();
@@ -234,6 +236,25 @@ export function useMessageMenu(
             },
           ] satisfies MenuEntry[])
         : []),
+      ...(words &&
+      actions?.issueVisibility &&
+      !options.readOnly &&
+      can(org, "post") &&
+      !message.meta?.confidential &&
+      !message.meta?.notice &&
+      !message.meta?.approvalId &&
+      !message.meta?.questionId &&
+      (message.author.type === "person" || options.feedback)
+        ? ([
+            {
+              kind: "item",
+              id: "message-task",
+              icon: "list",
+              label: i18n.language.startsWith("pt") ? "Criar tarefa…" : "Create task…",
+              run: () => showTask(true),
+            },
+          ] satisfies MenuEntry[])
+        : []),
       ...(words ? [wiki(text)] : []),
     ];
   };
@@ -242,6 +263,14 @@ export function useMessageMenu(
   const more = tidy(entries(""));
   const dialog = (
     <>
+      {task && actions?.issueVisibility && (
+        <MessageTaskDialog
+          key={message.id}
+          message={message}
+          visibility={actions.issueVisibility}
+          onClose={() => showTask(false)}
+        />
+      )}
       {saving !== null && (
         <SaveToWikiDialog
           open

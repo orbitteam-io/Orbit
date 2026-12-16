@@ -147,14 +147,30 @@ function useIssueSource(i: Issue) {
   const dms = useDms(org.id);
   switch (i.source.type) {
     case "message": {
-      const { channelId } = i.source;
+      const { channelId, messageId, threadId } = i.source;
       const channel = channels.data?.find((c) => c.id === channelId);
       return (
         <Trans
           i18nKey="issues.fromMessage"
           values={{ channel: channel?.name ?? "" }}
           components={[
-            <Link key="l" to="/org/$orgId/c/$channelId" params={{ orgId: org.id, channelId }} className="ac-link" />,
+            threadId ? (
+              <Link
+                key="l"
+                to="/org/$orgId/threads/$threadId"
+                params={{ orgId: org.id, threadId }}
+                search={{ m: messageId }}
+                className="ac-link"
+              />
+            ) : (
+              <Link
+                key="l"
+                to="/org/$orgId/c/$channelId"
+                params={{ orgId: org.id, channelId }}
+                search={{ m: messageId }}
+                className="ac-link"
+              />
+            ),
           ]}
         />
       );
