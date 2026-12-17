@@ -318,12 +318,12 @@ function windowsPath(cwd: string, p: string): string {
 
 /** `p` made absolute from the scope's folder, as its computer compares paths (`windowsPath` on Windows). */
 const absoluteIn = (scope: CommandScope, p: string) =>
-  windowsScope(scope) ? windowsPath(scope.cwd, p) : path.resolve(scope.cwd, p);
+  windowsScope(scope) ? windowsPath(scope.cwd, p) : path.posix.resolve(scope.cwd, p);
 
 function resolveIn(scope: CommandScope, p: string) {
   const q = windowsScope(scope) ? p.replaceAll("\\", "/") : p;
   const home = scope.home ?? "";
-  const expanded = q === "~" ? home : q.startsWith("~/") ? path.join(home, q.slice(2)) : q;
+  const expanded = q === "~" ? home : q.startsWith("~/") ? path.posix.join(home, q.slice(2)) : q;
   if (expanded.startsWith("~")) return null; // `~other`
   return absoluteIn(scope, expanded);
 }
@@ -483,7 +483,7 @@ function secretPath(scope: CommandScope, p: string) {
     r === null ||
     SECRET_PATH.test(r) ||
     SECRET_PATH.test(p) ||
-    (home !== undefined && HOME_SECRET_DIRS.some((d) => under(r, absoluteIn(scope, path.join(home, d))))) ||
+    (home !== undefined && HOME_SECRET_DIRS.some((d) => under(r, absoluteIn(scope, path.posix.join(home, d))))) ||
     (scope.runnerHome !== undefined && under(r, absoluteIn(scope, scope.runnerHome)))
   );
 }
@@ -958,7 +958,7 @@ function fetchIntoFolders(argv: string[], scope: CommandScope) {
     if (a === "-C") {
       const dir = argv[++i];
       if (!dir) return false;
-      where = where === "." ? dir : path.join(where, dir);
+      where = where === "." ? dir : into(where, dir);
     } else if (a === "--no-pager") continue;
     else break;
   }
@@ -1415,7 +1415,9 @@ function plainWords(
   return plain;
 }
 
-const into = (dir: string, to: string) => (path.isAbsolute(to) ? to : path.join(dir, to));
+// Interpret shell paths on the runner, independently of the OS hosting the policy.
+const into = (dir: string, to: string) =>
+  absolutePath(to) ? to : (WINDOWS_ABSOLUTE.test(dir) ? path.win32 : path.posix).join(dir, to);
 
 function ghMerge(rest: readonly string[]): Pick<LoneMerge, "repo" | "pr"> | null {
   const named: string[] = [];
@@ -1514,8 +1516,8 @@ const mentionsPush = (text: string) => PUSH_MENTION.test(text.replace(/\\?\n/g, 
 /** `cd`'s folder from `dir` (null: git can't tell where that is from here). */
 function cdTo(dir: string | null, to: string | undefined) {
   if (to === undefined || to === "-" || to.startsWith("~")) return null;
-  if (path.isAbsolute(to)) return to;
-  return dir === null ? null : path.join(dir, to);
+  if (absolutePath(to)) return to;
+  return dir === null ? null : into(dir, to);
 }
 
 /** A push refspec's destination: a branch, `HEAD`, null (git can't tell), or `skip` (a tag or another kind of ref). */
@@ -2299,7 +2301,7 @@ const storeSecretPath = (p: string, scope: CommandScope) => {
   const home = scope.home;
   return (
     SECRET_STORE.test(r) ||
-    (home !== undefined && HOME_SECRET_DIRS.some((d) => under(r, absoluteIn(scope, path.join(home, d))))) ||
+    (home !== undefined && HOME_SECRET_DIRS.some((d) => under(r, absoluteIn(scope, path.posix.join(home, d))))) ||
     (scope.runnerHome !== undefined && under(r, absoluteIn(scope, scope.runnerHome)))
   );
 };

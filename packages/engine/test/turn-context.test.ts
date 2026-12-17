@@ -213,7 +213,7 @@ describe("the prompt's rules", () => {
     expect(perTurn).toEqual([
       "# Now",
       "The person's app language: pt-BR, Portuguese (Brazil). Still reply in the language they write in.",
-      'Their app\'s labels (quote these, never your own translation): Undo = "Desfazer"; Download PDF = "Baixar PDF"; Connect = "Conectar"; Settings = "Configurações"; Connectors and MCPs = "Conectores e MCPs"; Daily summary = "Resumo do dia".',
+      'Their app\'s labels (quote these, never your own translation): Undo = "Desfazer"; Download PDF = "Baixar PDF"; Connect = "Conectar"; Settings = "Configurações"; Apps and connectors = "Apps e conectores"; Daily summary = "Resumo do dia".',
       "# Where you are",
     ]);
   });

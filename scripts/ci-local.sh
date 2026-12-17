@@ -43,9 +43,13 @@ step "migrations up to date with the schema" \
   "bun run db:generate ci-drift-check < /dev/null; s=\$(git status --porcelain -- packages/db/migrations); echo \"\$s\"; if [ -n \"\$s\" ]; then git checkout -- packages/db/migrations; git clean -fdq -- packages/db/migrations; exit 1; fi"
 step "migrations keep the running version working" "bun test scripts/check-migrations.test.ts && bun run check:migrations"
 step "deploy and backup scripts" "bun test ./deploy/deploy.test.ts"
-step "test backend 1/3" "bun test packages/engine/test/[a-m]*.test.ts"
-step "test backend 2/3" "bun test packages/engine/test/[!a-m]*.test.ts packages/adapters packages/config packages/db packages/modules packages/providers packages/client packages/i18n packages/tokens packages/setup packages/live"
-step "test backend 3/3" "bun test apps/server"
+# The DB preload applies the 30 s fixture limit only to the first file of a Bun process.
+# Apply it to every backend file on Windows, including those that pair test runners.
+backend_test="bun test"
+if [[ "$OSTYPE" == msys* || "$OSTYPE" == cygwin* ]]; then backend_test+=" --timeout 30000"; fi
+step "test backend 1/3" "$backend_test packages/engine/test/[a-m]*.test.ts"
+step "test backend 2/3" "$backend_test packages/engine/test/[!a-m]*.test.ts packages/adapters packages/config packages/db packages/modules packages/providers packages/client packages/i18n packages/tokens packages/setup packages/live"
+step "test backend 3/3" "$backend_test apps/server"
 geometry=$(mktemp -d "${TMPDIR:-/tmp}/orbit-geometry.XXXXXX")
 # Each web test file in a process of its own, with CI's workers (three for every four cores). In one process,
 # files that leave timers, mocks or DOM state behind fail the files after them.

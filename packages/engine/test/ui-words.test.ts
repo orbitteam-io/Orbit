@@ -49,7 +49,7 @@ test("a person whose app is in another language gets the labels the rules name, 
   const pt = uiGlossLine("pt-BR") ?? "";
   expect(pt).toContain('Undo = "Desfazer"');
   expect(pt).toContain('Download PDF = "Baixar PDF"');
-  expect(pt).toContain('Connectors and MCPs = "Conectores e MCPs"');
+  expect(pt).toContain('Apps and connectors = "Apps e conectores"');
   // It goes with every turn: short.
   expect(pt.length).toBeLessThan(260);
   expect(pt).toContain("never your own translation");
@@ -143,7 +143,7 @@ test("where to get a connector names screens and buttons the app has, never a la
     for (const crumb of crumbs(text).filter((c) => !["Linear", "Composio", "Meta Ads"].includes(c)))
       expect(labels.has(crumb), `"${crumb}" in: ${text}`).toBe(true);
   }
-  expect(HOW_TO_GET.soon("Linear")).toContain("Settings › Connectors and MCPs › Connect by address");
+  expect(HOW_TO_GET.soon("Linear")).toContain("Settings › Apps and connectors › Connect by address");
 });
 
 /** Labels outside the app: the browser extension's own panel, and what a phone's system asks. */
