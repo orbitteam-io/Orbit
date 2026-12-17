@@ -360,7 +360,7 @@
 .kg-delivery:hover {
   border-color: var(--orb-key);
 }
-.kg-delivery:focus-visible {
+:where(html:not([data-pointer])) .kg-delivery:focus-visible {
   outline: 2px solid var(--orb-key);
   outline-offset: 2px;
 }
@@ -377,7 +377,8 @@
   .kg-delivery > .ac-icon {
     transition: translate 0.18s;
   }
-  .kg-delivery:is(:hover, :focus-visible) > .ac-icon {
+  .kg-delivery:hover > .ac-icon,
+  .kg-delivery:focus-visible > .ac-icon {
     translate: 3px 0;
   }
   .kg-delivery[data-state="done"] strong,

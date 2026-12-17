@@ -126,7 +126,7 @@ export function Reports({ orgId, locale }: { orgId: string; locale: string }) {
           ))}
         </select>
         <select
-          aria-label="Orbi"
+          aria-label={t("Filter by Orbi", "Filtrar por Orbi")}
           value={agent}
           onChange={(e) => {
             setAgent(e.target.value);

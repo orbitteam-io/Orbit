@@ -1,6 +1,6 @@
+import { RIGHT_HAND_DEFAULT } from "@cyryx-orbit/client/lib/right-hand";
 import {
   type AgentOrbi,
-  Avatar,
   collectionMembers,
   type FullLook,
   Icon,
@@ -13,6 +13,7 @@ import {
 } from "@cyryx-orbit/ui";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentAvatar } from "./AgentAvatar";
 import "./orbi-collection.css";
 
 type Props = {
@@ -31,8 +32,8 @@ export function OrbiCollection({ look, onPick, onPreview, labelOf }: Props) {
   if (look.navigator)
     return (
       <div className="orbis-lock">
-        <Avatar kind="agent" size="lg" name="Kepler" navigator appearance={look} />
-        Kepler
+        <AgentAvatar size="lg" name={RIGHT_HAND_DEFAULT.name} navigator appearance={look} />
+        {RIGHT_HAND_DEFAULT.name}
       </div>
     );
   return (
@@ -72,7 +73,7 @@ export function OrbiCollection({ look, onPick, onPreview, labelOf }: Props) {
               }}
               onBlur={() => onPreview?.(null)}
             >
-              <Avatar kind="agent" name={label} size="lg" framed={false} appearance={{ ...look, ...patch }} />
+              <AgentAvatar name={label} size="lg" framed={false} appearance={{ ...look, ...patch }} />
               <span>{label}</span>
               {selected && <Icon name="check" size={14} />}
             </button>

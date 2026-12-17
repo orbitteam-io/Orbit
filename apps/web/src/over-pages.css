@@ -1,3 +1,7 @@
+/* Workspace themes override page styles alongside the app-wide rules below. */
+@import "./orbit-experience.css";
+@import "./premium.css";
+
 /*
  * App rules that set a page's own parts on purpose, outranking the page's rule by specificity. Unlayered, as the pages'
  * sheets are: in the app's layer (styles.css) any page rule would beat them. Keep a rule here only when it must win

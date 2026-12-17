@@ -494,7 +494,7 @@ export function InstallSteps({
             </Button>
             <details className="oq-block">
               <summary>
-                Terminal
+                {t("codeSessions.panel.terminal")}
                 <Icon name="chevronDown" size={14} />
               </summary>
               <CommandBlock command={appImageCommand(release.appImage.url)} copied={t("install.copied")} />

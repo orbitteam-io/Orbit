@@ -158,6 +158,7 @@ import { navigateAway } from "@/lib/navigate";
 import { useOpenParam } from "@/lib/open-param";
 import { markOpen } from "@/lib/perf";
 import { ownPlanLines, planNearLimit, planWord } from "@/lib/plan-usage";
+import { productNames } from "@/lib/product-names";
 import { setNewShellLook, useNewShellLook } from "@/lib/shell-look";
 import { STORAGE_KEYS, sessionStore, storage, storedStrings } from "@/lib/storage";
 import { useToast } from "@/lib/toast";
@@ -2770,7 +2771,7 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
               icon="grid"
               onSelect={() => void navigate({ to: "/org/$orgId/pilot", params: { orgId: org.id } })}
             >
-              Orbit Labs
+              {productNames.labs}
             </MenuItem>
           )}
         {referrals && (

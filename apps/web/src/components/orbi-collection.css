@@ -55,8 +55,8 @@
   box-shadow: inset 0 0 0 1px var(--accent-line);
   background: color-mix(in srgb, var(--accent-line) 15%, var(--raised));
 }
-.orbis-selection > button:focus-visible {
-  outline: 2px solid var(--ink);
+:where(html:not([data-pointer])) .orbis-selection > button:focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 1px;
 }
 .orbis-selection > button > svg {

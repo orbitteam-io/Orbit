@@ -1,7 +1,9 @@
 import { charmError, cleanCharmCode, useCharms } from "@cyryx-orbit/client/lib/charms";
-import { Avatar, Button, normalizeAppearance } from "@cyryx-orbit/ui";
+import { Button, normalizeAppearance } from "@cyryx-orbit/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { productNames } from "@/lib/product-names";
+import { AgentAvatar } from "../AgentAvatar";
 import "./charms.css";
 
 type Agent = { id: string; name: string; color: string; orbi?: string | null };
@@ -17,7 +19,7 @@ export function Charms({ orgId }: { orgId: string }) {
   const { t, i18n } = useTranslation();
   const [expanded, show] = useState(false);
   const { all, change, error, refresh } = useCharms(orgId, expanded);
-  const [name, rename] = useState("Orbit Charm");
+  const [name, rename] = useState<string>(productNames.charm);
   const [code, setCode] = useState("");
   const [agents, team] = useState<Agent[]>([]);
   const [index, pick] = useState(0);
@@ -257,7 +259,7 @@ export function Charms({ orgId }: { orgId: string }) {
           show(!expanded);
         }}
       >
-        <span>Orbit Charm</span>
+        <span>{productNames.charm}</span>
         <span aria-hidden="true">{expanded ? "−" : "+"}</span>
       </button>
       {expanded && (
@@ -281,7 +283,6 @@ export function Charms({ orgId }: { orgId: string }) {
                   autoComplete="off"
                   required
                   value={code}
-                  placeholder="ABCDEF"
                   onChange={(e) => setCode(cleanCharmCode(e.target.value))}
                 />
               </label>
@@ -307,7 +308,7 @@ export function Charms({ orgId }: { orgId: string }) {
           <div className="oc-shell">
             <div className="oc-screen" data-phase={state}>
               <div className="oc-brand">
-                ORBIT <span>✦</span> CHARM
+                {productNames.charm.split(" ")[0]} <span>✦</span> {productNames.charm.split(" ")[1]}
               </div>
               <div
                 className="oc-sky"
@@ -322,9 +323,8 @@ export function Charms({ orgId }: { orgId: string }) {
                 {reply ? (
                   <p>{reply}</p>
                 ) : agent ? (
-                  <Avatar
+                  <AgentAvatar
                     name={agent.name}
-                    kind="agent"
                     size="xl"
                     appearance={normalizeAppearance(agent)}
                     navigator={agent.orbi === "kepler"}

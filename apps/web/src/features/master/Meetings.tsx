@@ -99,7 +99,7 @@ function NewMeeting({
             </select>
           </label>
           <label>
-            Orbi
+            {t("Meeting Orbi", "Orbi da reunião")}
             <select required name="agentId">
               {agents.map((agent) => (
                 <option key={agent.id} value={agent.id}>

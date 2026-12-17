@@ -115,7 +115,7 @@
 .orbit-commerce button {
   cursor: pointer;
 }
-.orbit-commerce :is(button, input, select):focus-visible {
+:where(html:not([data-pointer])) .orbit-commerce :is(button, input, select):focus-visible {
   outline: 2px solid var(--agent);
   outline-offset: 3px;
 }

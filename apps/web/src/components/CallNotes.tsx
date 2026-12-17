@@ -192,7 +192,12 @@ export function CallNotes({
       )}
       {agent ? (
         <>
-          <select disabled={!!job} value={agent.id} aria-label="Orbi" onChange={(e) => pick(e.target.value)}>
+          <select
+            disabled={!!job}
+            value={agent.id}
+            aria-label={t("Choose an Orbi", "Escolher um Orbi")}
+            onChange={(e) => pick(e.target.value)}
+          >
             {choices.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.name} · {a.kind === "plan" ? t("Plan", "Plano") : "API"}

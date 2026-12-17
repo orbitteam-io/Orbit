@@ -415,13 +415,6 @@ html:not([data-pointer]) .store-wrap .store-item__open:focus-visible {
   .store-wrap .store-role:nth-child(2n) .store-role__mark {
     animation-delay: -3s;
   }
-  .store-wrap .store-hero:hover,
-  .store-wrap .store-role:hover {
-    translate: 0 -4px;
-  }
-  .store-wrap .store-rows > .store-item--link:hover {
-    translate: 0 -2px;
-  }
   .store-wrap .store-rows > .store-item--link:hover .connector-icon {
     transform: scale(1.06);
   }

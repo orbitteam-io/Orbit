@@ -22,9 +22,6 @@
 @import "./over-pages.css";
 /* The glass look over all of it (unlayered, like the two above). */
 @import "./glass.css";
-@import "./orbit-experience.css";
-/* The launch world's restrained expression inside the workspace. */
-@import "./premium.css";
 
 :root {
   /* The app reads in Geist, titles too; code in Geist Mono. */

@@ -472,7 +472,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
   return (
     <section
       className="orbit-lens-panel"
-      aria-label="Orbit Lens"
+      aria-label={t("Orbit Lens panel", "Painel do Orbit Lens")}
       data-quick={quick || undefined}
       data-point={point || undefined}
       data-chat={point && (latest || pending) ? true : undefined}
@@ -537,7 +537,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
             {t("Range", "Intervalo")}{" "}
             <input
               maxLength={16}
-              placeholder="B2:C5"
+              placeholder={t("Example: B2:C5", "Exemplo: B2:C5")}
               value={range}
               spellCheck={false}
               autoComplete="off"
@@ -709,7 +709,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                         aria-label={t("Remove ", "Remover ") + letter(i)}
                         onClick={() => change(items.filter((x) => x.id !== item.id))}
                       >
-                        ×
+                        <span aria-hidden="true">&times;</span>
                       </button>
                     </span>
                   ),
@@ -843,7 +843,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                     </p>
                     {options.agents.length ? (
                       <select
-                        aria-label="Orbi"
+                        aria-label={t("Choose an Orbi", "Escolher um Orbi")}
                         value={target}
                         onChange={(e) => {
                           dropRecords();
