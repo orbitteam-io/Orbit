@@ -624,6 +624,19 @@ describe("code given inline to an interpreter is never auto-allowed", () => {
   });
 });
 
+test("runner paths follow the remote computer even when the policy host uses another OS", () => {
+  const linux = { cwd: "/work/app", folders: ["/work"], runnerHome: "/srv/orbit" };
+  const windows = { cwd: "C:\\work\\app", folders: ["C:\\work"], runnerHome: "C:\\srv\\orbit" };
+  for (const [remote, protectedPath, safe] of [
+    [linux, "../../srv/orbit/sessions/work.json", "../notes.md"],
+    [windows, "..\\..\\SRV\\Orbit\\sessions\\work.json", "..\\notes.md"],
+  ] as const) {
+    expect(secretRead("Read", { file_path: protectedPath }, remote)).toBe(true);
+    expect(secretRead("Read", { file_path: safe }, remote)).toBe(false);
+    expect(forbiddenReason("Write", { file_path: safe }, remote)).toBeNull();
+  }
+});
+
 describe("writes asked for outside the turn's folders", () => {
   test("refused by code; inside its folders or /tmp they're the judge's (or the server's) call", () => {
     expect(forbiddenReason("Write", { file_path: "/etc/hosts" }, scope)).toBe(

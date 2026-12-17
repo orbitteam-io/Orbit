@@ -48,13 +48,13 @@ export function uiWord(word: UiWord, locale: AppLocale | null | undefined): stri
 /** A label in quotes, as the agent should write it: "Criar o time". */
 export const uiQuote = (word: UiWord, locale: AppLocale | null | undefined) => `"${uiWord(word, locale)}"`;
 
-/** A way through the app's screens, each step as the person's app names it: Settings › Connectors and MCPs. */
+/** A way through the app's screens, each step as the person's app names it: Settings › Apps and connectors. */
 export const uiPath = (words: readonly (UiWord | { text: string })[], locale: AppLocale | null | undefined) =>
   words.map((w) => (typeof w === "string" ? uiWord(w, locale) : w.text)).join(" › ");
 
 /**
  * The labels the agent-wide rules name in English, glossed for a person whose app speaks another language. Kept short:
- * the line goes with every turn. Paths a tool's result names (Settings › Connectors and MCPs…) are built of these.
+ * the line goes with every turn. Paths a tool's result names (Settings › Apps and connectors…) are built of these.
  */
 const GLOSSED: readonly UiWord[] = ["undo", "downloadPdf", "connect", "settings", "connectorsSection", "dailySummary"];
 
