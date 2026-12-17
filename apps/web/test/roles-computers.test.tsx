@@ -114,7 +114,9 @@ describe("Adicionar pessoas to a cargo", () => {
       return saved;
     };
     exitsLast();
-    await click(screen().getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
+    const panel = document.querySelector<HTMLElement>(".roles-tab");
+    if (!panel) throw new Error("Missing role tab");
+    await click(within(panel).getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
     await settle(2);
     const dialog = screen().getByRole("dialog", { name: "Adicionar a Suporte" });
     const rows = () => [...dialog.querySelectorAll(".roles-pick__row")].map((r) => r.textContent);

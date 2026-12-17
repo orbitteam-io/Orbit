@@ -39,7 +39,7 @@ test("the installation's owner marks Founding Orbis by address and filters the l
   await renderApp(`/org/${ORG_ID}/settings`, { api: createFakeApi(state) });
   await settle(6);
   const card = screen().getByRole("region", { name: "Founding Orbis" });
-  expect(card.textContent).toContain("Primeiros na fila dos links de acesso.");
+  expect(card.textContent).toContain("Membros da comunidade original.");
   await click(within(card).getByRole("button", { name: "Gerenciar" }));
   await settle(3);
   const dialog = screen().getByRole("dialog", { name: "Founding Orbis" });
@@ -57,8 +57,8 @@ test("the installation's owner marks Founding Orbis by address and filters the l
   expect(rows.map((r) => r.querySelector(".founding__email")?.textContent)).toEqual(["joao@acme.com.br"]);
   // The badge has its words, never color alone.
   expect(rows[0]?.querySelector(".ac-founding")?.textContent).toBe("Founding Orbis");
-  // Everyone waiting: the Founding Orbi first, then the rest.
-  await click(within(dialog).getByRole("radio", { name: "Todos na espera" }));
+  // All addresses: the Founding Orbi first, then the rest.
+  await click(within(dialog).getByRole("radio", { name: "Todos os endereços" }));
   await settle(3);
   expect(
     [...dialog.querySelectorAll<HTMLElement>(".founding__row .founding__email")].map((e) => e.textContent),

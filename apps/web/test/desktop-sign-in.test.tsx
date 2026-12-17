@@ -90,7 +90,7 @@ describe("in the Mac app's window", () => {
     }
   });
 
-  test("from an early-access link: the browser it opens, and opens again, carries the link's token", async () => {
+  test("legacy links never forward an access token, even when the browser is reopened", async () => {
     app().__orbitDesktop = { version: "0.6.0" };
     const assign = recordAssign();
     const api = createFakeApi(seedState({ me: null }));
@@ -103,8 +103,8 @@ describe("in the Mac app's window", () => {
       await settle(6);
       await act(async () => fireEvent.click(screen().getByRole("button", { name: "Abrir o navegador de novo" })));
       expect(assign.urls.map((u) => new URL(u, "https://app.orbitteam.io").searchParams.get("access"))).toEqual([
-        ACCESS,
-        ACCESS,
+        null,
+        null,
       ]);
     } finally {
       assign.restore();
@@ -262,7 +262,6 @@ describe("in the browser, for the app", () => {
       args: [
         "github",
         `/desktop/sign-in?provider=github&request=${request}&done=1`,
-        undefined,
         `/desktop/sign-in?provider=github&request=${request}`,
       ],
     });
@@ -299,7 +298,7 @@ describe("in the browser, for the app", () => {
     expect(calls).toEqual([]);
   });
 
-  test("an early-access token from the app's window goes on to the provider, for the sign-up it makes", async () => {
+  test("the provider receives only the public sign-up callbacks for legacy links", async () => {
     const { auth, calls } = createFakeAuth();
     await renderApp(`/desktop/sign-in?provider=google&request=${request}&access=${ACCESS}`, {
       api: createFakeApi(seedState({ me: null })),
@@ -311,7 +310,6 @@ describe("in the browser, for the app", () => {
       args: [
         "google",
         `/desktop/sign-in?provider=google&request=${request}&done=1`,
-        ACCESS,
         `/desktop/sign-in?provider=google&request=${request}`,
       ],
     });
@@ -326,7 +324,7 @@ describe("in the browser, for the app", () => {
     await settle(3);
     // The provider's round trip keeps it, both ways.
     expect(first.calls[0]?.args[1]).toBe(`/desktop/sign-in?provider=github&request=${request}&done=1&back=1`);
-    expect(first.calls[0]?.args[3]).toBe(`/desktop/sign-in?provider=github&request=${request}&back=1`);
+    expect(first.calls[0]?.args[2]).toBe(`/desktop/sign-in?provider=github&request=${request}&back=1`);
     cleanup();
 
     const assign = recordAssign();
