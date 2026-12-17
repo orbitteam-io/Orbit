@@ -221,6 +221,10 @@
     border-color 0.18s,
     background-color 0.18s;
 }
+.orbit-lens-panel button.ol-prepare > svg {
+  align-self: start;
+  translate: 0 calc(0.5lh - var(--cap-mid, 1px) - 50%);
+}
 .orbit-lens-panel button.ol-prepare small {
   display: block;
   margin-top: 2px;

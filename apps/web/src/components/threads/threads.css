@@ -1259,3 +1259,10 @@ html:not([data-pointer]) .thread-line:focus-visible {
     padding: 6px 12px;
   }
 }
+
+/* Leave room for the returning agent's name beside the unbroken time on narrow phones. */
+@media (max-width: 360px) {
+  .channel__composer > .ac-typing[data-rest="true"] {
+    gap: 4px;
+  }
+}

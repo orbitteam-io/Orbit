@@ -292,12 +292,15 @@ html:not([data-pointer]) .cnv__plane:focus-visible {
   bottom: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  gap: calc(8px / var(--canvas-zoom, 1));
   padding: var(--space-3) var(--space-4);
   background: linear-gradient(to top, var(--raised) 60%, transparent);
 }
+.cnv-page__foot .ac-btn {
+  gap: calc(8px / var(--canvas-zoom, 1));
+}
 .cnv-page__title {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
   font-weight: 600;

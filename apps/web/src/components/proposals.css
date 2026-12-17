@@ -89,6 +89,10 @@
   white-space: nowrap;
 }
 
+/* Match the request mark's first line while keeping the secondary label compact. */
+.rq-marketplace__profile strong {
+  line-height: 18px;
+}
 .rq-marketplace__profile small {
   color: var(--ink-muted);
   font-size: 11px;

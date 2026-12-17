@@ -1,5 +1,8 @@
 .orbi-copy__status,
 .orbi-copy__notice,
+.orbi-copy__check + .newag__err {
+  margin-top: 0;
+}
 .orbi-copy__check {
   display: flex;
   align-items: flex-start;

@@ -2298,6 +2298,7 @@ function CanvasEditor({
 
   const spacing = dotSpacing(cam.z);
   const planeStyle = {
+    "--canvas-zoom": cam.z,
     "--dot": `${spacing}px`,
     "--dot-x": `${cam.x}px`,
     "--dot-y": `${cam.y}px`,

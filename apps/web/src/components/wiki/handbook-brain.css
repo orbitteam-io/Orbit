@@ -295,6 +295,12 @@ html:not([data-pointer]) .brain__topic:focus-visible {
   border-radius: var(--radius-lg);
   background: var(--raised);
 }
+.brain__answer > .ac-grouphead {
+  margin-bottom: 0;
+}
+.brain__answer > .ac-grouphead + .brain__sources {
+  margin-top: calc(var(--space-2) - var(--space-3));
+}
 .brain__answer-text {
   margin: 0;
   color: var(--ink);

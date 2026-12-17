@@ -1544,7 +1544,7 @@ p.wiki-rich__raw {
   right: 12px;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 8px;
   padding: 3px;
   border-radius: 12px;
   background: var(--glass);
@@ -1674,7 +1674,7 @@ html:not([data-pointer]) .wiki-graph__node:focus-visible {
   align-items: center;
   gap: 10px;
   max-width: calc(100% - 32px);
-  padding: 5px 5px 5px 12px;
+  padding: 12px;
   border-radius: 14px;
   background: var(--glass);
   -webkit-backdrop-filter: blur(10px);
