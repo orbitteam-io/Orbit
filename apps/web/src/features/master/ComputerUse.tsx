@@ -170,7 +170,7 @@ export function ComputerUse({ orgId, agent, text, back, onLens, pt, initialGoal 
   return (
     <section className="orb-main orb-use orb-native">
       <header className="orb-cu-title">
-        <h2>Computer use</h2>
+        <h2>{t("Computer use", "Uso do computador")}</h2>
         {compose && !active && (
           <button type="button" disabled={pending} onClick={() => setTask(false)}>
             {t("Access settings", "Permissões")}

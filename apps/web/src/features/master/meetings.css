@@ -141,7 +141,7 @@
   opacity: 0.57;
   cursor: default;
 }
-.orbit-meetings :is(button, input, select, textarea):focus-visible {
+:where(html:not([data-pointer])) .orbit-meetings :is(button, input, select, textarea):focus-visible {
   outline: 2px solid var(--agent);
   outline-offset: 2px;
 }

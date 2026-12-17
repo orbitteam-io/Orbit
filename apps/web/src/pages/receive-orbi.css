@@ -73,7 +73,7 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.receive-orbi :focus-visible {
+:where(html:not([data-pointer])) .receive-orbi :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }

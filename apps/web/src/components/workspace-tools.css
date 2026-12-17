@@ -422,10 +422,10 @@
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.ox-folder .ox-edit:focus-visible,
-.ox-attention:focus-visible,
-.ox-switch button:focus-visible,
-.ox-remove:focus-visible {
+:where(html:not([data-pointer])) .ox-folder .ox-edit:focus-visible,
+:where(html:not([data-pointer])) .ox-attention:focus-visible,
+:where(html:not([data-pointer])) .ox-switch button:focus-visible,
+:where(html:not([data-pointer])) .ox-remove:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
@@ -470,11 +470,11 @@
 }
 .ox-create .nac__name:focus,
 .ox-create .nac__what:focus,
-.ox-squads input:focus-visible,
-.ox-tools :focus-visible,
-.ox-entry button:focus-visible,
-.ox-answer:focus-visible,
-.ox-acts:focus-visible {
+:where(html:not([data-pointer])) .ox-squads input:focus-visible,
+:where(html:not([data-pointer])) .ox-tools :focus-visible,
+:where(html:not([data-pointer])) .ox-entry button:focus-visible,
+:where(html:not([data-pointer])) .ox-answer:focus-visible,
+:where(html:not([data-pointer])) .ox-acts:focus-visible {
   outline: 2px solid var(--ox-blue);
   outline-offset: 1px;
 }
@@ -540,9 +540,6 @@
       background 0.16s,
       border-color 0.16s,
       transform 0.18s ease;
-  }
-  .ox-entry button:hover {
-    transform: translateY(-2px);
   }
   .ox-entry button:active,
   .ox-tools :is(a, button):active {
@@ -645,9 +642,9 @@
   color: var(--muted);
   opacity: 1;
 }
-.ow-task :is(select, textarea, button):focus-visible,
-.ow-launch button:focus-visible {
-  outline: 2px solid var(--orb-key, var(--ink));
+:where(html:not([data-pointer])) .ow-task :is(select, textarea, button):focus-visible,
+:where(html:not([data-pointer])) .ow-launch button:focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 .ow-task small,

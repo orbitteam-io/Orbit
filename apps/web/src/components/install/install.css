@@ -1504,8 +1504,8 @@
     var(--orb-shine);
   background: var(--orb-select);
 }
-.oq-switch button:focus-visible,
-.oq-block summary:focus-visible {
+:where(html:not([data-pointer])) .oq-switch button:focus-visible,
+:where(html:not([data-pointer])) .oq-block summary:focus-visible {
   outline: 2px solid var(--orb-key);
   outline-offset: 1px;
 }
@@ -1917,7 +1917,7 @@
   border-radius: 16px;
   cursor: pointer;
 }
-.oq-preview:focus-visible {
+:where(html:not([data-pointer])) .oq-preview:focus-visible {
   outline: 2px solid var(--orb-key);
   outline-offset: 1px;
 }

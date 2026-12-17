@@ -427,7 +427,7 @@ function DiningSession({ onBrief, assistantSearch, orgId, locale, initialRequest
                         required
                         maxLength={80}
                         value={query.city}
-                        placeholder="San Francisco"
+                        placeholder={t("Example: San Francisco", "Exemplo: São Francisco")}
                         disabled={!!changes}
                         onChange={(e) => updateQuery({ city: e.target.value })}
                       />

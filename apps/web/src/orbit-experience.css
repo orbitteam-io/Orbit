@@ -522,7 +522,8 @@
   .shell .orb-find input:focus {
     box-shadow: none;
   }
-  .shell
+  :where(html:not([data-pointer]))
+    .shell
     :is(
       .orb-attention-toggle,
       .orb-find button,
@@ -668,7 +669,7 @@
     color: var(--ink);
     box-shadow: inset 0 0 0 1px var(--orb-hair);
   }
-  .ac-details :is(.ac-btn, button[role="tab"]):focus-visible {
+  :where(html:not([data-pointer])) .ac-details :is(.ac-btn, button[role="tab"]):focus-visible {
     outline: 2px solid var(--orb-key);
     outline-offset: -2px;
   }
@@ -676,10 +677,14 @@
     letter-spacing: -0.026em;
     text-wrap: balance;
   }
-  .ac-menu [role^="menuitem"]:not([aria-disabled="true"], [data-disabled], [data-danger]):focus-visible {
+  :where(html:not([data-pointer]))
+    .ac-menu
+    [role^="menuitem"]:not([aria-disabled="true"], [data-disabled], [data-danger]):focus-visible {
     box-shadow: inset 2px 0 var(--orb-key);
   }
-  :is(.shell, .ac-dialog, .ac-menu) :is(.ac-btn, .ac-acts a, .orb-brief-review):focus-visible {
+  :where(html:not([data-pointer]))
+    :is(.shell, .ac-dialog, .ac-menu)
+    :is(.ac-btn, .ac-acts a, .orb-brief-review):focus-visible {
     outline: 2px solid var(--orb-key);
     outline-offset: 2px;
   }
@@ -756,18 +761,22 @@
     scale: 0.975;
   }
   @media (hover: hover) {
-    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__plate:first-child {
+    .onb-start:not(:disabled):hover .onb-start__plate:first-child,
+    .onb-start:not(:disabled):focus-visible .onb-start__plate:first-child {
       translate: -3px -2px;
       rotate: -6deg;
     }
-    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__plate:last-child {
+    .onb-start:not(:disabled):hover .onb-start__plate:last-child,
+    .onb-start:not(:disabled):focus-visible .onb-start__plate:last-child {
       translate: 3px -2px;
       rotate: 6deg;
     }
-    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__go {
+    .onb-start:not(:disabled):hover .onb-start__go,
+    .onb-start:not(:disabled):focus-visible .onb-start__go {
       translate: 3px 0;
     }
-    .ox-entry button:is(:hover, :focus-visible) .ox-entry-icon {
+    .ox-entry button:hover .ox-entry-icon,
+    .ox-entry button:focus-visible .ox-entry-icon {
       translate: 0 -2px;
       rotate: -5deg;
       scale: 1.06;

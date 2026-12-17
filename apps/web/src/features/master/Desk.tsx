@@ -142,7 +142,7 @@ export function Desk(props: Props) {
               <path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" />
               <circle cx="12" cy="12" r="4" />
             </svg>
-            Orbit Lens
+            {t("Open Orbit Lens", "Abrir Orbit Lens")}
           </button>
         )}
         {dining && (
@@ -183,7 +183,7 @@ export function Desk(props: Props) {
             <rect x="2" y="3" width="20" height="14" rx="3" />
             <path d="M12 17v4M7 21h10" />
           </svg>
-          Computer use
+          {t("Computer use", "Uso do computador")}
         </button>
       </aside>
       {mode === "dining" ? (
@@ -535,7 +535,7 @@ function Conversation({
                     onComputer(true, m.body.length <= 1600 ? m.body : "");
                   }}
                 >
-                  Computer use
+                  {t("Computer use", "Uso do computador")}
                 </button>
               </div>
             )}
@@ -700,7 +700,7 @@ function ComputerPanel({
   const ready = !!text?.trim() && text.length <= 8000 && agent.length <= 80 && !/[\p{Cf}]/u.test(agent + text);
   return (
     <div className="orb-main orb-use">
-      <h2>Computer use</h2>
+      <h2>{t("Computer use", "Uso do computador")}</h2>
       <div className="orb-box">
         <div>
           <h3>{t("Control this computer", "Controlar este computador")}</h3>

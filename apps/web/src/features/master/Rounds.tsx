@@ -235,7 +235,7 @@ export function Rounds({ orgId, locale, agents, primary, seed, demo, onDraft }: 
                     )
                   }
                 >
-                  Usar exemplo de lançamento
+                  {t("Use launch example", "Usar exemplo de lançamento")}
                 </button>
               )}
               <div className="or-line">
@@ -523,7 +523,7 @@ function Results({
               disabled={!draft.trim() || draft.length > 8000 || /[\p{Cf}]/u.test(draft)}
               onClick={() => save("Orbit.orbi", handoff("Orbit", draft), "application/json")}
             >
-              Computer use ↓
+              {t("Computer use", "Uso do computador")} ↓
             </button>
             <button type="button" onClick={() => setDraft(undefined)}>
               {t("Discard draft", "Descartar rascunho")}

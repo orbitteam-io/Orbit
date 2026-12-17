@@ -4,6 +4,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useOrg } from "@/components/org-context";
+import { productNames } from "@/lib/product-names";
 import "./pilot.css";
 
 const Desk = lazy(() => import("./Desk").then((m) => ({ default: m.Desk })));
@@ -99,7 +100,7 @@ function Pilot({
           <Link to="/org/$orgId/home" params={{ orgId }}>
             {orgName}
           </Link>
-          <h1>Orbit Labs</h1>
+          <h1>{productNames.labs}</h1>
         </div>
         <span>{pt ? "Piloto" : "Pilot"}</span>
       </header>

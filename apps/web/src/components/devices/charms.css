@@ -94,6 +94,7 @@
   box-shadow: 0 0 0 2px #070a0f;
 }
 .oc-brand {
+  text-transform: uppercase;
   font-size: 10px;
   letter-spacing: 0.24em;
   color: #c0cce4;
@@ -190,9 +191,9 @@
 .oc-screen[data-phase="listening"] .oc-mic {
   background: #93524f;
 }
-.oc-mic:focus-visible,
-.oc-heading:focus-visible,
-.oc-select button:focus-visible {
-  outline: 2px solid #63b7ff;
+:where(html:not([data-pointer])) .oc-mic:focus-visible,
+:where(html:not([data-pointer])) .oc-heading:focus-visible,
+:where(html:not([data-pointer])) .oc-select button:focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 1px;
 }
