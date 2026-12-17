@@ -604,8 +604,8 @@ test("files that change come with a new LOOK_VERSION: desktops that have the loo
   }
   // Changed the look on purpose? Bump LOOK_VERSION and put the new hash here (the fixture agent's name counts too).
   expect({ version: LOOK_VERSION, files: hash.digest("hex").slice(0, 16) }).toEqual({
-    version: 10,
-    files: "6bb3b4b801443c4b",
+    version: 11,
+    files: "31bf95d5de0c6db7",
   });
 });
 

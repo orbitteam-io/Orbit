@@ -195,9 +195,9 @@ describe("what the dialog offers and sends (ADR 0184)", () => {
     );
     const max = refused("invitation.agent", { agentId: "a1", name: "Max", why: "gone" });
     if (max?.kind !== "agent") throw new Error("an agent");
-    expect(inviteRefusalText(t, max)).toBe("O Max saiu do time. Tire do convite para enviar.");
+    expect(inviteRefusalText(t, max)).toBe("O Max saiu do time. Tire do link de acesso para enviar.");
     expect(inviteRefusalText(t, { kind: "agent", id: "a2", name: "Alya", why: "locked" })).toBe(
-      "Você não pode mais liberar a Alya. Tire do convite para enviar.",
+      "Você não pode mais liberar a Alya. Tire do link de acesso para enviar.",
     );
     // An agent gone without a name, never "O  saiu do time.".
     const unnamed = refused("invitation.agent", { agentId: "a3", name: "", why: "gone" });

@@ -97,6 +97,7 @@ export type ActivityKind =
   | "queryingDatabase"
   | "checkingUsage"
   | "findingAgent"
+  | "searchingMarketplace"
   | "searchingWeb"
   | "readingWeb"
   | "preparingCard"
@@ -306,6 +307,7 @@ const BUILTIN: Record<string, ActivityKind> = {
   follow_up: "followingUp",
   get_my_usage: "checkingUsage",
   ignore_usage_limit: "updatingWork",
+  search_marketplace: "searchingMarketplace",
   find_agent: "findingAgent",
   read_agent: "findingAgent",
   // The right hand's look at the team: its tasks, open and stuck, and what waits.

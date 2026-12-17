@@ -60,7 +60,16 @@ test("a personal workspace (ADR 0159): made with its mode, its templates are for
   const gallery = (await (await api("/team-templates?locale=en")).json()) as {
     templates: { id: string; team: { agents: { channel: string }[]; newChannels: string[] } }[];
   };
-  expect(gallery.templates.map((x) => x.id)).toEqual(["life", "health", "studies", "home", "travel", "freelance"]);
+  // ADR 0314 offers the missing standard crew before the personal templates.
+  expect(gallery.templates.map((x) => x.id)).toEqual([
+    "crew",
+    "life",
+    "health",
+    "studies",
+    "home",
+    "travel",
+    "freelance",
+  ]);
   expect(gallery.templates.every((x) => x.team.newChannels.length === 0)).toBe(true);
   expect(gallery.templates.flatMap((x) => x.team.agents.map((a) => a.channel))).not.toContain("support");
 

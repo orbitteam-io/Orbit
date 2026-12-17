@@ -204,8 +204,7 @@ export function createAskAgentToolSource(
 ): ToolSource {
   const tool: ToolDefinition = {
     name: ASK_AGENT_TOOL,
-    description:
-      "Ask another agent of the organization something, e.g. a dev agent asking @infra how staging is deployed. It answers privately, with its own tools and knowledge, acting for the same person you are helping. You never wait for it: the call returns at once and its answer reaches you later as a message in this conversation (you are woken with it even after your turn ended); don't ask again meanwhile. Meanwhile do what you can yourself (read the code, the logs) and tell the person what you asked and what you found so far. Use it when another agent knows or can do something you need for this task (its role says so); don't use it for what you can do yourself, and never to ask a person (use ask_user). Never relay to an agent what the person already asked that agent directly (it got the message too and is answering it): if it is already working on it here, you are told so; wait for its answer in the conversation. Write the question so it stands alone: the other agent doesn't see this conversation. To hand an agent work, use tell_agent.",
+    description: `${ASK_TEAM_EXAMPLE} Ask only for expertise or tools its role supplies and you need but lack. It serves the same person privately with its own tools and knowledge. Include all context: it can't see this conversation. The call returns at once. Its answer wakes you here even after your turn ends. Never repeat a question, including one the person asked it directly. If told it's already working here, await its reply. Meanwhile do your part (read code, logs) and report your question and findings. For people use ask_user. To delegate use tell_agent.`,
     scope: "",
     inputSchema: {
       type: "object",
@@ -347,8 +346,7 @@ async function chainOf(db: Executor, ctx: Pick<ToolContext, "orgId" | "runId">) 
 function createTellAgentTool(deps: { pubsub?: PubSub; ai?: AiCheck; judge?: Judge | null }): ToolDefinition {
   return {
     name: TELL_AGENT_TOOL,
-    description:
-      "Hand another agent of the organization work to do, e.g. @sales to hand its client notes to @support, or @infra that a deploy finished so it watches the metrics. It works on it privately, with its own tools and permissions, for the same person you are helping, and the people here see it's on it. It returns at once; carry on. What comes of it reaches you here by itself, even after your turn ends, with everything else you handed off this turn: don't check on it, send it again or set a follow_up for it. Give the whole job to the one agent that owns it, with everything it needs; it brings in the others. News with nothing to do goes with `heads_up: true`: no work starts and no reply comes. Tell an agent only what changes its work. Write the note so it stands alone: the agent doesn't see this conversation. For an answer you need for the task, use ask_agent. Asked only a question? Answer it and offer the hand-off in one line instead.",
+    description: `${TELL_TEAM_EXAMPLE} Give one responsible agent the whole job and context: it can't see this conversation and brings in others. It works privately for the same person with its own tools and permissions. People here see it's working. Continue immediately: results arrive here together for this turn's handoffs, even after it ends. Never poll, resend or set a follow_up. Share only news affecting its work. For information alone use \`heads_up: true\` (no work or reply). For answers use ask_agent. For questions alone, answer and offer delegation in one line instead.`,
     scope: "",
     inputSchema: {
       type: "object",

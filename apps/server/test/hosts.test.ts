@@ -207,13 +207,13 @@ test("a registered host runs no bot check: no site key, no token, no call to Clo
   // No pass where no check ran: it would stand for the check on the main address.
   const found = await on(browser(s), HOST)("/api/app/sign-in-options", { json: { email: account.email } });
   expect(await found.json()).not.toHaveProperty("pass");
-  // The waiting lists' forms are the landing page's: a request for a registered host still needs a token.
+  // The retired waitlist endpoint stays unavailable on registered hosts too.
   const waitlist = await on(
     browser(s),
     HOST,
     landing.LANDING_URL,
   )("/api/waitlist", { json: { email: "di@example.com" } });
-  expect(waitlist.status).toBe(403);
+  expect(waitlist.status).toBe(404);
   expect(asked).toEqual([]);
 });
 
