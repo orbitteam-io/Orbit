@@ -5,6 +5,7 @@ import {
   holdsSecret,
   managesAgent,
   NotFoundError,
+  openOrg,
   publishAgentsChanged,
   randomToken,
   recordAudit,
@@ -232,15 +233,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
         .from(copies)
         .innerJoin(agents, and(eq(copies.orgId, agents.orgId), eq(copies.agentId, agents.id)))
         .innerJoin(organizations, eq(copies.orgId, organizations.id))
-        .where(
-          and(
-            eq(copies.tokenHash, sha256(token)),
-            gt(copies.expiresAt, new Date()),
-            eq(organizations.standing, "active"),
-            isNull(organizations.deletionDueAt),
-            available(),
-          ),
-        );
+        .where(and(eq(copies.tokenHash, sha256(token)), gt(copies.expiresAt, new Date()), openOrg, available()));
       if (!row) throw noLink();
       const { createdBy, orgId, agentId, name, role, instructions, ref, expiresAt } = row.copy;
       try {
@@ -363,8 +356,7 @@ export function orbiCopyRoutes(deps: AppDeps) {
                 eq(copies.tokenHash, sha256(source.token)),
                 eq(copies.ref, source.ref),
                 gt(copies.expiresAt, new Date()),
-                eq(organizations.standing, "active"),
-                isNull(organizations.deletionDueAt),
+                openOrg,
                 available(),
               ),
             )
