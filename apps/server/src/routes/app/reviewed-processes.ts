@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { and, type Database, eq, isNull, schema } from "@cyryx-orbit/db";
+import { and, type Database, eq, schema } from "@cyryx-orbit/db";
 import {
   ConflictError,
   createAgent,
@@ -7,6 +7,7 @@ import {
   deriveSecret,
   NEW_AGENT_DEFAULTS,
   NotFoundError,
+  openOrg,
   processSource,
   RETIRED_PROCESSES,
   recordAudit,
@@ -142,7 +143,7 @@ export async function installReviewed(
   const [destination] = await tx
     .select({ id: organizations.id })
     .from(organizations)
-    .where(and(eq(organizations.id, orgId), eq(organizations.standing, "active"), isNull(organizations.deletionDueAt)))
+    .where(and(eq(organizations.id, orgId), openOrg))
     .for("update");
   if (!destination) throw new NotFoundError("Destination unavailable");
   if (snapshot.expiresAt !== undefined && snapshot.expiresAt <= Date.now()) throw new NotFoundError("Copy unavailable");

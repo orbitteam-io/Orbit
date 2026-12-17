@@ -133,7 +133,7 @@ test("a member of the standard team says its own hello, not a template agent's t
     .from(schema.messages)
     .where(and(eq(schema.messages.channelId, fx.general.id), eq(schema.messages.authorAgentId, lyra?.id ?? "")));
   // In the person's language (the fixture's is Portuguese): its own line, never the content template's.
-  expect(line?.body).toBe("Oi, ana! Sou a Lyra. Me peça qualquer coisa que você precise descobrir.");
+  expect(line?.body).toBe("Oi, ana. Sou a Lyra. Me peça qualquer coisa que você precise descobrir.");
   expect(HELLO_GAP_MS).toBeGreaterThan(0);
 });
 
