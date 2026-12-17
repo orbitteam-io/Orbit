@@ -21,11 +21,36 @@ test("files live at their key with their content type; listed by prefix; deleted
   expect(await store.get("orgs/o1/artifacts/a1/v1")).toEqual({ body: bytes("%PDF"), contentType: "application/pdf" });
   // A plain file on disk, as uploaded (backups, inspection), readable by the server's user alone.
   expect(await readFile(join(dir, "orgs/o1/artifacts/a1/v1"), "utf8")).toBe("%PDF");
-  const mode = async (path: string) => (await stat(join(dir, path))).mode & 0o777;
-  expect(await mode("orgs")).toBe(0o700);
-  expect(await mode("orgs/o1/artifacts/a1")).toBe(0o700);
-  expect(await mode("orgs/o1/artifacts/a1/v1")).toBe(0o600);
-  expect(await mode("orgs/o1/artifacts/a1/v1.type")).toBe(0o600);
+  const paths = ["orgs", "orgs/o1/artifacts/a1", "orgs/o1/artifacts/a1/v1", "orgs/o1/artifacts/a1/v1.type"];
+  if (process.platform === "win32") {
+    // Windows inherits ACLs from the private data directory. stat's synthetic mode bits do not describe access.
+    const result = Bun.spawnSync(
+      [
+        "powershell.exe",
+        "-NoProfile",
+        "-NonInteractive",
+        "-Command",
+        `
+        $ErrorActionPreference = "Stop"
+        $user = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+        $allowed = @($user, "S-1-5-18", "S-1-5-32-544")
+        foreach ($path in ($env:ORBIT_TEST_PATHS | ConvertFrom-Json)) {
+          $acl = (Get-Item -LiteralPath $path).GetAccessControl()
+          $readers = $acl.GetAccessRules($true, $true, [Security.Principal.SecurityIdentifier]) |
+            Where-Object { $_.AccessControlType -eq "Allow" -and ($_.FileSystemRights -band 1) -and
+              -not ($_.PropagationFlags -band [Security.AccessControl.PropagationFlags]::InheritOnly) } |
+            ForEach-Object { $_.IdentityReference.Value }
+          if ($user -notin $readers) { throw "Current user lacks read access to $path" }
+          if ($readers | Where-Object { $_ -notin $allowed }) { throw "Unexpected read access to $path" }
+        }`,
+      ],
+      { cwd: dir, env: { ...process.env, ORBIT_TEST_PATHS: JSON.stringify(paths) } },
+    );
+    expect(result.exitCode, result.stderr.toString()).toBe(0);
+  } else {
+    const modes = await Promise.all(paths.map(async (path) => (await stat(join(dir, path))).mode & 0o777));
+    expect(modes).toEqual([0o700, 0o700, 0o600, 0o600]);
+  }
   expect(await store.get("orgs/o1/artifacts/a1/v9")).toBeNull();
   expect(await store.signedUrl("avatars/u1/abc.png", { expiresInSeconds: 60 })).toBeNull();
 

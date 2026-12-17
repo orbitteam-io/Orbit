@@ -40,7 +40,7 @@ beforeAll(async () => {
   root = mkdtempSync(join(tmpdir(), "orbit-native-db-"));
   db = join(root, "db");
   // One migrated folder for the whole file: migrating it is the slow part.
-  const first = createDatabase({ url: `pglite://${db}`, poolMax: 1 });
+  const first = createDatabase({ url: pgliteUrl(db), poolMax: 1 });
   await first.migrate();
   await first.db.insert(users).values({ id: "u1", name: "Ana", email: "ana@example.com" });
   await first.close();
@@ -59,7 +59,7 @@ test("a folder's URL and back, on a Mac or Linux and on Windows", () => {
 
 test("a folder keeps its data across a reopen and records what wrote it", async () => {
   expect(folderVersion(db)).toEqual({ pglite: PGLITE_VERSION, pgMajor: PG_MAJOR });
-  const again = createDatabase({ url: `pglite://${db}`, poolMax: 1 });
+  const again = createDatabase({ url: pgliteUrl(db), poolMax: 1 });
   // Already migrated: the guard passes and nothing new runs.
   await again.migrate();
   await again.ping();
@@ -71,7 +71,7 @@ test("a folder written by another Postgres major is refused before anything open
   const old = join(root, "old");
   mkdirSync(old);
   writeFileSync(join(old, FOLDER_FILE), JSON.stringify({ pglite: "0.3.0", pgMajor: PG_MAJOR - 1 }));
-  expect(() => createDatabase({ url: `pglite://${old}`, poolMax: 1 })).toThrow(PgMajorMismatchError);
+  expect(() => createDatabase({ url: pgliteUrl(old), poolMax: 1 })).toThrow(PgMajorMismatchError);
   // Without our file, Postgres's own says the major.
   const bare = join(root, "bare");
   mkdirSync(bare);
@@ -95,7 +95,7 @@ test("a dump restores into a new folder, data and migrations included, and never
   expect(dump).not.toContain("COPY ");
   const copy = join(root, "copy");
   await restorePglite(copy, dump);
-  const restored = createDatabase({ url: `pglite://${copy}`, poolMax: 1 });
+  const restored = createDatabase({ url: pgliteUrl(copy), poolMax: 1 });
   await restored.migrate();
   expect(await restored.db.select({ email: users.email }).from(users)).toEqual([{ email: "ana@example.com" }]);
   await restored.close();
@@ -236,7 +236,9 @@ test("a folder that can't be opened for reading (Windows) still reopens, writes 
   } finally {
     spy.mockRestore();
   }
-  expect(refusals).toBeGreaterThan(0);
+  // Windows never attempts directory fsync. Other systems attempt it and handle EISDIR.
+  if (process.platform === "win32") expect(refusals).toBe(0);
+  else expect(refusals).toBeGreaterThan(0);
 });
 
 /**
