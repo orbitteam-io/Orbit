@@ -726,7 +726,7 @@ export function Preview({ flow, orgId, level }: { flow: ImportFlowState; orgId: 
             {bundle.source.name}
           </Heading>
         </div>
-        <span className="ac-mediarow__end">
+        <span className="ac-mediarow__end ac-mediarow__end--wrap">
           <Button variant="ghost" size="sm" onClick={flow.reset} disabled={applying}>
             {t("onboarding.import.change")}
           </Button>
