@@ -1065,6 +1065,14 @@ fn checked(request: &Value) -> Result<Value, String> {
         // The app's own speed numbers (vitals.rs): the page asks, and says nothing.
         Some("computerUse") => crate::computer::checked(request, org()?),
         Some("openLens") => Ok(json!({ "kind": "openLens", "orgId": org()?, "pt": request["pt"].as_bool().unwrap_or(false) })),
+        // The site probes for global gestures before showing the mode picker. This shell
+        // only opens Lens on request, so it accepts the probe but no permission changes.
+        Some("lensMode") => {
+            if text("mode") != Some("read") {
+                return Err("global Lens modes unavailable".into());
+            }
+            Ok(json!({ "kind": "lensMode", "orgId": org()?, "mode": "read" }))
+        }
         Some("vitals") => Ok(json!({ "kind": "vitals" })),
         // The app icon (ADR 0179): one of the app's own ids, an agent the site drew (who it is and its two PNGs), or
         // none to read the one kept.
@@ -1383,6 +1391,7 @@ pub async fn this_mac(app: AppHandle, webview: tauri::Webview, request: Value) -
             return tauri::async_runtime::spawn_blocking(move || crate::computer::request(app, origin, request))
                 .await.map_err(|_| "computer use unavailable".to_string())?;
         }
+        Some("lensMode") => return Ok(json!({ "status": "unavailable" })),
         Some("openLens") => {
             let org = request["orgId"].as_str().ok_or("missing workspace")?.to_owned();
             let pt = request["pt"].as_bool().unwrap_or(false);
@@ -1728,6 +1737,11 @@ mod tests {
     fn bridge_requests() {
         assert_eq!(checked(&json!({ "kind": "status", "extra": 1 })), Ok(json!({ "kind": "status" })));
         // The app's speed numbers: whatever else the page sends is dropped.
+        assert!(checked(&json!({"kind":"lensMode","mode":"read"})).is_err());
+        assert!(checked(&json!({"kind":"lensMode","orgId":"a/b","mode":"read"})).is_err());
+        assert!(checked(&json!({"kind":"lensMode","orgId":"abc","mode":"auto"})).is_err());
+        assert_eq!(checked(&json!({"kind":"lensMode","orgId":"abc","mode":"read","capture":true})),
+            Ok(json!({"kind":"lensMode","orgId":"abc","mode":"read"})));
         assert!(checked(&json!({"kind":"openLens"})).is_err());
         assert!(checked(&json!({"kind":"openLens","orgId":"a/b"})).is_err());
         assert_eq!(checked(&json!({"kind":"openLens","orgId":"abc","pt":true,"capture":true,"target":"x"})),
