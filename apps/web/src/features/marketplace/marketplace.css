@@ -48,7 +48,7 @@
     radial-gradient(ellipse at 98% 0, #243653, transparent 60%), #141b2a;
   color: #fafaff;
 }
-.om-copy {
+.om-hero > .om-copy {
   padding: clamp(22px, 3.5cqw, 40px);
   width: 65%;
   z-index: 1;
@@ -197,7 +197,7 @@
   color: inherit;
   text-wrap: balance;
 }
-.om-copy p {
+.om-hero > .om-copy p {
   font-size: clamp(14px, 1.6cqw, 17px);
   line-height: 1.5;
   margin: 0;
@@ -499,7 +499,7 @@
   }
 }
 @container (max-width: 680px) {
-  .om-copy {
+  .om-hero > .om-copy {
     width: 100%;
   }
   .om-hero h1 {
@@ -553,7 +553,7 @@
     min-height: 0;
     border-radius: 20px;
   }
-  .om-copy {
+  .om-hero > .om-copy {
     padding: 20px;
   }
   .om-hero h1 {

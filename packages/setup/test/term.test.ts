@@ -130,7 +130,9 @@ describe("the look's pieces", () => {
       [1, 0],
     ] as const) {
       for (const line of logoLines(depth)) expect(visible(line)).toBeLessThanOrEqual(LOGO_WIDTH);
-      const drawn = spawnSync("sh", ["-c", `${TERM_SH}\nt_init 1; T_DEPTH=${sh}; t_style; t_logo`], {
+      // Feed the installer through stdin as in production. Windows truncates long command lines.
+      const drawn = spawnSync("sh", ["-s"], {
+        input: `${TERM_SH}\nt_init 1; T_DEPTH=${sh}; t_style; t_logo\n`,
         encoding: "utf8",
       });
       expect(drawn.stderr).toBe("");
@@ -159,7 +161,8 @@ describe("the look's pieces", () => {
   test("the installers' end and title wrap beside their mark on a narrow terminal", () => {
     // A terminal that draws the frame's lines: on a Linux console (TERM=linux) the frame is ASCII, its own test.
     const run = (call: string) =>
-      spawnSync("sh", ["-c", `${TERM_SH}\nt_init 1; T_FRAME=1 T_COLS=40 T_FOLD=1; ${call}`], {
+      spawnSync("sh", ["-s"], {
+        input: `${TERM_SH}\nt_init 1; T_FRAME=1 T_COLS=40 T_FOLD=1; ${call}\n`,
         encoding: "utf8",
         env: { ...process.env, TERM: "xterm-256color" },
       });
@@ -175,7 +178,8 @@ describe("the look's pieces", () => {
 
   test("the installers' snippet is POSIX sh, and only defines functions", () => {
     expect(spawnSync("sh", ["-n"], { input: TERM_SH }).status).toBe(0);
-    const run = spawnSync("sh", ["-c", TERM_SH], { encoding: "utf8" });
+    const run = spawnSync("sh", ["-s"], { input: TERM_SH, encoding: "utf8" });
+    expect(run.status).toBe(0);
     expect(run.stdout).toBe("");
     expect(run.stderr).toBe("");
   });

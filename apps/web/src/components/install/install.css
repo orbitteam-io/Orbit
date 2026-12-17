@@ -1975,7 +1975,7 @@
 }
 .oq-orbit {
   position: absolute;
-  top: 20%;
+  top: 25%;
   left: 12%;
   width: 76%;
   height: 41%;
@@ -1983,8 +1983,8 @@
   border-radius: 50%;
   rotate: -14deg;
   box-shadow:
-    0 0 0 12px #a2caff07,
-    0 0 0 32px #a2caff05;
+    0 0 0 5px #a2caff07,
+    0 0 0 11px #a2caff05;
 }
 .oq-orbit i {
   display: block;
