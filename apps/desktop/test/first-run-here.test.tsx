@@ -405,7 +405,7 @@ describe("Run on this Mac, in three steps", () => {
         expect(document.querySelector(".dk-track i")?.getAttribute("data-stage")).toBe("current");
         expect(title()).toBe("Who will be the owner?");
         expect(lead()).toBe(
-          "You sign in with this email and invite whoever you want later. Everything is kept on this Mac.",
+          "You sign in with this email and add whoever you want later. Everything is kept on this Mac.",
         );
         expect([...el.querySelectorAll(".ac-field label")].map((l) => l.textContent)).toEqual([
           "Your name",
