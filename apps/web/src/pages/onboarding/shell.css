@@ -5,16 +5,15 @@
  */
 
 /* ---------- the page: the launch stage (components/launch), the question in glass over its horizon ---------- */
+.ls.onbw,
 .onbw {
   --onb-top: 24px;
   --onb-bottom: 32px;
   /* The page grows with its step and scrolls as a document, never sideways. */
   min-height: 100dvh;
+  overflow-x: clip;
   /* Clear the notch (viewport-fit=cover). */
   padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
-}
-.ls.onbw {
-  overflow-x: clip;
 }
 .onbw__top {
   height: 56px;
