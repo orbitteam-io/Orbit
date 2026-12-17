@@ -110,6 +110,7 @@
 }
 .orbi-call .oc-list label {
   padding: 10px 6px;
+  align-items: flex-start;
   gap: 12px;
   cursor: pointer;
   border-bottom: 1px solid var(--oc-line);
@@ -368,7 +369,8 @@
 }
 .orbi-call[data-live] .oc-controls .oc-end {
   order: 5;
-  flex: 0 0 52px;
+  flex: 0 0 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 24px;
@@ -405,4 +407,27 @@
 }
 .orbi-call .oc-audio p {
   flex-basis: 100%;
+}
+
+.orbi-call .oc-list label input {
+  align-self: center;
+}
+.orbi-call form button.oc-primary[type="submit"] {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  padding: 0;
+}
+.orbi-call .oc-resume time {
+  white-space: nowrap;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+.orbi-call .oc-controls .oc-hold {
+  flex-basis: max-content;
+}
+@media (max-width: 480px) {
+  .orbi-call[data-compact] .oc-controls .oc-resume {
+    flex-basis: 100%;
+  }
 }

@@ -1146,6 +1146,19 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
   line-height: 24px;
   letter-spacing: -0.01em;
 }
+@container (max-width: 300px) {
+  :root .rq[data-ask-kind="approval"] > .rq__well {
+    column-gap: 8px;
+  }
+  :root .rq[data-ask-kind="approval"] > .rq__well > .rq__logo {
+    width: 24px;
+    height: 24px;
+  }
+  :root .rq[data-ask-kind="approval"] > .rq__well .rq__wt > b {
+    font-size: 14px;
+    line-height: 22px;
+  }
+}
 :root .rq[data-ask-kind="approval"] > .rq__well + .rq__lead,
 :root .rq[data-ask-kind="approval"] > .rq__well + .rq__lead + * {
   margin-top: 12px;

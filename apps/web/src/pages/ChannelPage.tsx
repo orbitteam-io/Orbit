@@ -3071,7 +3071,9 @@ function ChannelView({
                                 Date.now() - lastUpGesture.current < GESTURE_MS ||
                                 (byPerson && selectingIn(e.currentTarget));
                               if (byPerson) datePill.current?.poke();
-                              const ahead = e.currentTarget.clientHeight * PAGE_AHEAD_SCREENS;
+                              // Without native scroll anchoring, measuring each prepended row takes longer.
+                              const screensAhead = anchorsScroll() ? PAGE_AHEAD_SCREENS : PAGE_AHEAD_SCREENS + 2;
+                              const ahead = e.currentTarget.clientHeight * screensAhead;
                               if (byPerson && e.currentTarget.scrollTop <= ahead) loadOlder();
                               if (upByPerson && previousTop !== null && e.currentTarget.scrollTop < previousTop) {
                                 letGo();

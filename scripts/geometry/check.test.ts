@@ -249,6 +249,11 @@ describe("geometry check", () => {
     expect([...reverse].sort()).toEqual([...app].sort());
     expect(reverse.slice(0, -1)).toEqual(app.slice(1).reverse());
     expect(app.length).toBeGreaterThan(10);
+    expect(app).toContain("src/chat/conversation.css");
+    expect(app).toContain("../../packages/ui/src/lens/lens.css");
+    for (const nested of ["src/chat/looks.css", "src/premium.css", "src/orbit-experience.css"]) {
+      expect(app).not.toContain(nested);
+    }
   });
 
   test("cascadeorder's twin sheets: a tie that flips with the order, and a layered rule that loses either way", () => {

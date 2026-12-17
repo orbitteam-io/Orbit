@@ -200,10 +200,22 @@
   gap: 12px;
 }
 .orb-top .orb-face {
+  align-self: flex-start;
   width: 37px;
 }
 .orb-top > div {
   flex: 1;
+}
+.orb-top > .orb-face + div {
+  align-self: flex-start;
+}
+.orb-top > .orb-face + div > h2 {
+  margin-block-start: calc(var(--cap-top) - 11px);
+}
+@supports (top: 1lh) {
+  .orb-top > .orb-face + div > h2 {
+    margin-block-start: calc(var(--cap-top) - 0.5lh);
+  }
 }
 .orb-main h2 {
   font-size: 20px;

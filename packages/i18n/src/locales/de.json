@@ -17099,7 +17099,7 @@
       "received": "Dieser Orbi hat deine Nachricht bereits erhalten.",
       "pastMeeting": "Nur vergangene Besprechungen können importiert werden.",
       "meetingLink": "Verwende einen Link von Google Meet, Teams oder Zoom.",
-      "providerBlocked": "Dieser Anbieter ist auf diesem Server gesperrt. Wähle einen anderen.",
+      "providerBlocked": "Dieser Anbieter ist gesperrt. Wähle einen anderen.",
       "taskBudget": "Das restliche Aufgabenbudget reicht für diese Anfrage nicht aus.",
       "taskPrice": "Wähle für diese Aufgabe ein Modell mit bekanntem Preis.",
       "splitSlides": "Verteile lange Titel oder Absätze vor dem Export auf weitere Folien.",

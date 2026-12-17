@@ -7,7 +7,9 @@ import {
   createChannel,
   createPassToolSource,
   drainOutbox,
+  JOIN_LINE_DELAY_MS,
   joinChannel,
+  noteJoined,
   removeChannelMember,
   setBillingHold,
 } from "../src";
@@ -110,6 +112,21 @@ describe("an agent added to a channel", () => {
       "Ida and Sirius joined this channel, added by ana",
     ]);
     expect(f.provider.calls.length).toBe(calls);
+  });
+
+  test("two pending join windows for one channel publish one notice and one welcome", async () => {
+    f = await setup();
+    const channel = await room();
+    const ida = await bot("Ida", "ida");
+    await addChannelMember(f.db, f.owner.id, f.org.id, channel.id, { agentId: ida.id });
+    // A worker can claim adjacent five-second buckets together after a delay.
+    await noteJoined(f.db, f.org.id, channel.id, f.owner.id, new Date(Date.now() + JOIN_LINE_DELAY_MS));
+    const jobs = await f.db.select().from(schema.outbox).where(eq(schema.outbox.kind, CHANNEL_JOINED_JOB));
+    expect(jobs).toHaveLength(2);
+    const calls = f.provider.calls.length;
+    await drain(30_000);
+    expect((await notices(channel.id)).map((l) => l.kind)).toEqual(["joined", "joined", "member_joined"]);
+    expect(f.provider.calls.length - calls).toBe(1);
   });
 
   test("on a billing hold the line comes and no model is called", async () => {

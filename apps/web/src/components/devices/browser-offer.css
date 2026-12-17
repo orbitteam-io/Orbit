@@ -39,7 +39,7 @@
   margin-bottom: 0;
 }
 .onbx__body .orbit-setup-option {
-  margin-top: 0;
+  margin-block: 0;
 }
 @media (max-width: 480px) {
   .orbit-setup-option {

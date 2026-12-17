@@ -88,7 +88,7 @@ test("Switching Orbi discards the reviewed draft", async () => {
   const { ui, calls } = fixture({ image: true });
   fireEvent.click(await ui.findByText("Prepare task"));
   await ui.findByLabelText("Context to share");
-  fireEvent.change(ui.getByLabelText("Orbi"), { target: { value: "next" } });
+  fireEvent.change(ui.getByLabelText("Choose an Orbi"), { target: { value: "next" } });
   expect(ui.queryByLabelText("Context to share")).toBeNull();
   expect(calls.length).toBe(1);
 });
@@ -126,7 +126,7 @@ test("An API-only workspace requires a deliberate choice before sharing a crop",
       }}
     />,
   );
-  const choice = (await ui.findByLabelText("Orbi")) as HTMLSelectElement;
+  const choice = (await ui.findByLabelText("Choose an Orbi")) as HTMLSelectElement;
   expect(choice.value).toBe("");
   expect(posts).toHaveLength(0);
   fireEvent.change(choice, { target: { value: "api" } });

@@ -784,9 +784,9 @@ export default function OrbiCallRoom({
               {options && (
                 <div className="oc-list">
                   {options.map((m) => (
-                    <label key={m.target}>
+                    <label key={m.target} className="ac-faceline">
                       <AgentAvatar agentId={m.agentId} name={m.name} size="md" />
-                      <span>
+                      <span className="ac-captop">
                         <strong>{m.name}</strong>
                         <small>
                           {m.provider} · {m.billing === "api" ? "API" : t("Plan", "Plano")} · {m.model}

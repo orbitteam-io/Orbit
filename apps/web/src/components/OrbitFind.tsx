@@ -1,5 +1,6 @@
 import { Icon } from "@cyryx-orbit/ui";
 import { useRef } from "react";
+import "./orbit-find.css";
 
 const folded = (s: string) =>
   s

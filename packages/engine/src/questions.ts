@@ -97,7 +97,7 @@ export function createAskUserToolSource(deps: ResourcefulDeps = {}): ToolSource 
   const tool: ToolDefinition = {
     name: ASK_USER_TOOL,
     description:
-      "Ask one short question and wait only if blocked by ambiguity after checking with tools or a decision only the person can make. Never to approve an action whose own card asks: call it. Put status and optional offers in your reply. Do requested work, handing off necessary human steps with their own requests. Don't ask about reversible tasks (issues, memories, routines, saving an unsubmitted form). Recommend one fix. Give only the question in `question` (at most 300 characters), context above the card before calling, and 2 to 4 short choices when applicable. The card shows the question, its choices and your `why`: never write any of them in your text too. End your turn immediately without further text.",
+      "Ask one short question and wait only if blocked by ambiguity after checking with tools or a decision only the person can make. Never to approve an action whose own card asks: call it. Put status and optional offers in your reply. Do requested work, handing off necessary human steps with their own requests. Don't ask before what you can just do and undo (issues, memories, routines, saving an unsubmitted form). Recommend one fix. Give only the question in `question` (at most 300 characters), context above the card before calling, and 2 to 4 short choices when applicable. The card shows the question, its choices and your `why`: never write any of them in your text too. End your turn immediately without further text.",
     scope: "",
     inputSchema: {
       type: "object",

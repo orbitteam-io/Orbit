@@ -1,4 +1,4 @@
-.orbit-call-toggle[data-live="true"] {
+.channel__acts .orbit-call-toggle[data-live="true"] {
   color: light-dark(#087758, #7be7b9);
 }
 .orbit-call-toggle span {

@@ -1438,6 +1438,12 @@ span.work-line {
     align-items: stretch;
   }
   .channel__next-suggestions {
+    /* The strip scrolls to both edges while its first and last actions line up with the composer. */
+    width: calc(100% + 20px);
+    margin-inline: -10px;
+    padding-inline: 10px;
+    box-sizing: border-box;
+    scroll-padding-inline: 10px;
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
@@ -6882,6 +6888,9 @@ html:not([data-pointer]) .tr-ok:focus-visible {
   flex-direction: column;
   gap: 10px;
   margin-top: 12px;
+}
+.station + .loading-cards {
+  margin-top: 0;
 }
 .channel__skeleton {
   display: flex;

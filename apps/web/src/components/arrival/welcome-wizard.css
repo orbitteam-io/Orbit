@@ -259,10 +259,12 @@
     flex: 1 0 100%;
     min-height: 40px;
   }
+  .wiz .wiz__acts > .ac-btn:not(.ac-btn--ghost) {
+    min-height: 44px;
+  }
   .wiz .wiz__acts > .ac-btn--primary {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
   }
 }
 
@@ -345,13 +347,31 @@
   flex: 1;
   overflow-wrap: anywhere;
 }
+.kg-delivery > .ac-avatar {
+  align-self: flex-start;
+}
 .kg-delivery strong {
+  line-height: 24px;
   font-weight: 600;
   font-size: 15px;
 }
 .kg-delivery [role="status"] > span {
   font-size: 13px;
   color: var(--orb-key);
+}
+/* Keep status updates in one live region and give the summary the full width below the face. */
+@media (max-width: 520px) {
+  .kg-delivery {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .kg-delivery > .ac-avatar,
+  .kg-delivery [role="status"] {
+    grid-area: 1 / 1;
+  }
+  .kg-delivery strong {
+    padding-inline-start: 36px;
+  }
 }
 .kg-delivery[data-state="ask"],
 .wiz-board__delivery[data-state="ask"] {

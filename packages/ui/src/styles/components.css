@@ -3830,6 +3830,7 @@ html:not([data-pointer]) .ac-row:focus-visible {
   display: flex;
   align-items: center;
   gap: var(--space-2);
+  width: max-content;
   max-width: min(480px, calc(100% - 32px));
   min-height: var(--control-h-md);
   padding: 4px 8px 4px 12px;
@@ -3845,6 +3846,13 @@ html:not([data-pointer]) .ac-row:focus-visible {
 }
 .ac-slowload:not(:has(.ac-btn)) {
   padding-right: 16px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+}
+.ac-slowload:not(:has(.ac-btn)) > .ac-pixspin {
+  align-self: start;
+  margin-top: 2px;
 }
 .ac-slowload__text {
   min-width: 0;
@@ -9631,6 +9639,15 @@ html:not([data-pointer]) button.ac-tools__row:focus-visible {
 .ac-tools__label b {
   font-weight: 500;
 }
+@media (max-width: 380px) {
+  .ac-tools__row {
+    gap: 4px;
+    padding-inline: 4px;
+  }
+  .ac-tools__row > .ac-tools__linechev:empty:not(svg) {
+    display: none;
+  }
+}
 /* What a computer's CLI worked on (a file, a pattern, a command): mono, one line, cut at its end; the whole of it on
    hover. */
 .ac-tools__target {
@@ -12364,6 +12381,11 @@ html:not([data-pointer]) .ac-optlinks--flat > .ac-optrow--link:has(.ac-optrow__h
 .ac-optlinks--flat > .ac-optrow--link > .ac-optrow__go {
   grid-area: go;
   margin-top: 3px;
+}
+@media (max-width: 420px) {
+  .ac-optlinks--flat > .ac-optrow--link > .ac-optrow__text > .ac-optrow__desc {
+    grid-column-end: -1;
+  }
 }
 .ac-optrow__more--cards {
   padding: 6px 0 0;

@@ -16548,7 +16548,7 @@
       "received": "此 Orbi 已收到你的消息。",
       "pastMeeting": "只能导入过去的会议。",
       "meetingLink": "请使用 Google Meet、Teams 或 Zoom 链接。",
-      "providerBlocked": "此服务器已屏蔽该提供商。请选择其他提供商。",
+      "providerBlocked": "此提供商已被屏蔽。请选择其他提供商。",
       "taskBudget": "任务剩余预算不足以支付此请求。",
       "taskPrice": "请为此任务选择价格明确的模型。",
       "splitSlides": "请先将长标题或段落分到多张幻灯片上再导出。",

@@ -1108,7 +1108,7 @@
 }
 .ifr__cap {
   display: grid;
-  grid-template-columns: 22px minmax(0, 1fr) auto;
+  grid-template-columns: 22px minmax(0, 1fr);
   gap: 10px;
   align-items: start;
   min-height: 42px;
@@ -1140,16 +1140,17 @@
   line-height: 17px;
 }
 .ifr__nav {
+  grid-column: 1 / -1;
+  justify-self: end;
   display: flex;
   gap: 8px;
   margin-top: -4px;
 }
 .ifr__more {
-  display: inline-flex;
-  align-items: center;
+  display: block;
   align-self: flex-start;
-  gap: 4px;
-  font-size: 13.5px;
+  font-size: 14px;
+  line-height: 20px;
   font-weight: 600;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2175,5 +2176,33 @@
     box-shadow:
       0 0 0 3px #b9e3ffb0,
       0 0 24px #9bd3ff66;
+  }
+}
+
+/* The compact dialog stays narrow even on desktop. */
+.oq-guide[data-compact] .oq-index {
+  flex-basis: 22px;
+  height: 22px;
+  font-size: 13px;
+}
+.oq-guide[data-compact] ol > li:not(:last-child)::after {
+  left: 10.5px;
+  top: 24px;
+}
+
+/* Narrow instructions use a numbered text line and a matching timeline. */
+@media (max-width: 640px) {
+  .oq-guide .oq-index {
+    flex-basis: 22px;
+    height: 22px;
+    font-size: 13px;
+  }
+  .oq-guide ol > li:not(:last-child)::after {
+    left: 10.5px;
+    top: 24px;
+  }
+  .oq-guide:not([data-compact]) ol > li:not(:last-child)::after {
+    left: 22.5px;
+    top: 36px;
   }
 }

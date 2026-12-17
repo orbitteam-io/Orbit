@@ -621,7 +621,7 @@
   border-top: 1px solid var(--line);
 }
 /* The setting's name and its Canais | DMs in an `.ac-actline`: under the name when they don't fit beside it. */
-.chat-look__top {
+.chat-look__top.ac-actline {
   align-items: center;
 }
 .chat-look__cards {

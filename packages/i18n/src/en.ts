@@ -17757,7 +17757,7 @@ export const en = {
       received: "This Orbi already received your message.",
       pastMeeting: "Only past meetings can be imported.",
       meetingLink: "Use a Google Meet, Teams or Zoom link.",
-      providerBlocked: "This provider is blocked on this server. Choose another one.",
+      providerBlocked: "This provider is blocked. Choose another one.",
       taskBudget: "The remaining task budget cannot cover this request.",
       taskPrice: "Choose a model with a known price for this task.",
       splitSlides: "Split long headings or paragraphs across more slides before exporting.",

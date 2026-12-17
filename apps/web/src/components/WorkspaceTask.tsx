@@ -232,7 +232,6 @@ export function WorkspaceTask({
           {canCreate && (
             <Button
               disabled={send.isPending}
-              size="sm"
               onClick={() => {
                 close();
                 create.open();

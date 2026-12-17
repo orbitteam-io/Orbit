@@ -10,8 +10,14 @@
   flex: none;
   margin-top: 2px;
 }
+.orbi-copy__check + .newag__err {
+  margin-top: 0;
+}
 .orbi-copy__check label {
   cursor: pointer;
+}
+.orbi-copy__notice p {
+  margin: 0;
 }
 .orbi-copy__notice p + p {
   margin-top: 4px;

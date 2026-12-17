@@ -22,7 +22,7 @@ const tFor = (lng: string) => {
   return instance.t.bind(instance) as TFunction;
 };
 const pt = tFor("pt-BR");
-const now = new Date("2026-11-03T12:00:00Z");
+const now = new Date(2026, 10, 3, 12);
 
 const row = (over: Partial<UsageQueueRow> = {}): UsageQueueRow => ({
   runId: "r1",
@@ -44,7 +44,7 @@ const queue = (over: Partial<UsageQueue> = {}): UsageQueue => ({
   agentId: "tycho",
   reason: "plan",
   plan: "Claude",
-  resetsAt: "2026-11-03T15:00:00Z",
+  resetsAt: new Date(2026, 10, 3, 15).toISOString(),
   sharedWith: [],
   closed: [],
   rows: [row()],
@@ -56,7 +56,7 @@ const person = (id: string) => ({ ana: "Ana", bruno: "Bruno", me: "você" })[id]
 
 test("the queue's words: one title per phase, short rows, why one was skipped", () => {
   // Before the reset: when it is back. Once it answers the first one: picking up.
-  expect(usageQueueTitle(pt, "pt-BR", "Tycho", queue(), now)).toMatch(/^Tycho volta às \d\d:00$/);
+  expect(usageQueueTitle(pt, "pt-BR", "Tycho", queue(), now)).toBe("Tycho volta às 15:00");
   expect(usageQueueTitle(pt, "pt-BR", "Tycho", queue({ resetsAt: null }), now)).toBe(
     "Tycho volta quando o plano renovar",
   );
