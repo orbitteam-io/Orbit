@@ -58,7 +58,8 @@ export function NeedsYou() {
   const failed = [waitingList, inbox, missionList].filter((q) => q.isLoadingError);
   const loaded = waitingList.isSuccess && inbox.isSuccess && missionList.isSuccess;
   const pref = preferences[key] ?? storage.get(key);
-  const compact = pref ? pref === "folded" : wideCanvas || (loaded && count === 0);
+  // Keep the empty rail folded from first paint. Show actionable rows and retry errors as they arrive.
+  const compact = pref ? pref === "folded" : wideCanvas || (failed.length === 0 && count === 0);
   const toggle = () => {
     const next = compact ? "open" : "folded";
     remember((previous) => ({ ...previous, [key]: next }));

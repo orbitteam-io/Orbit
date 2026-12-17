@@ -1,3 +1,4 @@
+import "@/chat/conversation.css";
 import type { ChatListStyle, ChatStyle, ChatTextSize } from "@cyryx-orbit/client/lib/chat-look";
 import { upperFirst } from "@cyryx-orbit/client/lib/format";
 import { type AgentColor, Avatar, CountBadge, cx, Message, MessageLookContext, MessageText } from "@cyryx-orbit/ui";

@@ -32,9 +32,10 @@ test("emails go through the outbox: invitation (create, batch, resend) and passw
   expect(t.email.sent).toEqual([]); // never inline in the request
   await t.drain();
   expect(t.email.sent.map((m) => [m.to, m.subject])).toEqual([
-    [["ana@example.com"], "Você recebeu um convite para um workspace no Orbit"],
+    [["ana@example.com"], "Seu acesso ao workspace no Orbit"],
   ]);
   expect(t.email.sent[0]?.text).toContain(url);
+  expect(t.email.sent[0]?.html).toContain(url.replaceAll("&", "&amp;"));
 
   await owner(`/api/app/organizations/${orgId}/invitations/batch`, { json: { emails: ["bianca@example.com"] } });
   const all = (await (await owner(`/api/app/organizations/${orgId}/invitations/all`)).json()) as {
@@ -200,11 +201,12 @@ test("a server people outside can't reach attaches the pictures to each email", 
   await t.drain();
   const sent = t.email.sent.at(-1);
   expect(sent?.subject).toBe("Confirme seu e-mail no Orbit");
-  expect(sent?.html).toContain('src="cid:hero-v1@orbitteam.io"');
+  expect(sent?.html).toContain('src="cid:icon-v3@orbitteam.io"');
+  expect(sent?.html).toContain('src="cid:horizon-v1@orbitteam.io"');
   expect(sent?.html).not.toContain(`${ORIGIN}/email/`);
   expect(sent?.inline?.map((p) => [p.cid, p.filename, p.contentType])).toEqual([
-    ["hero-v1@orbitteam.io", "hero-v1.jpg", "image/jpeg"],
     ["icon-v3@orbitteam.io", "icon-v3.png", "image/png"],
+    ["horizon-v1@orbitteam.io", "horizon-v1.jpg", "image/jpeg"],
   ]);
 });
 

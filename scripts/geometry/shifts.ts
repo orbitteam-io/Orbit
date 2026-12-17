@@ -28,6 +28,7 @@
  * with no scroll anchoring (Safari, the desktop app on macOS): no row may change height as it comes into view.
  */
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import type { seed } from "../../apps/server/test/shifts-seed";
@@ -613,8 +614,8 @@ async function main() {
       await t.close();
     }
   } finally {
-    browser.close();
-    rmSync(out, { recursive: true, force: true });
+    await browser.close();
+    await rm(out, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
   }
 }
 

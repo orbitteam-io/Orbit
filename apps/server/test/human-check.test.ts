@@ -44,8 +44,7 @@ const signUpPassing = (b: Browser, email: string) =>
   });
 
 /**
- * The guarded calls, each from a fresh browser with the `headers` for its action: one per action, and the partner
- * list's, which takes the waiting list's.
+ * Each guarded call uses a fresh browser. Only partners retain a waiting list. The former signup list stays absent.
  */
 async function guardedCalls(token: string, headers: (action: HumanAction) => Record<string, string>) {
   const call = (action: HumanAction, path: string, json: unknown) =>
@@ -91,10 +90,13 @@ const THROUGH = {
   "sign-up": 200,
   "password-reset": 200,
   "ask-code": 202,
-  waitlist: 202,
+  waitlist: "not_found",
   partners: 202,
 };
-const REFUSED = Object.fromEntries(Object.keys(THROUGH).map((call) => [call, "human_check"]));
+const REFUSED = {
+  ...Object.fromEntries(Object.keys(THROUGH).map((call) => [call, "human_check"])),
+  waitlist: "not_found",
+};
 
 /** An owner with a workspace and its invitation link, on a server with `check` (none: no keys) and `env`. */
 async function start(check?: HumanCheck | null, env: Record<string, string> = { LANDING_URL: LANDING }) {
@@ -163,7 +165,12 @@ test("the e-mail's lookup answers with a pass that stands for the check at that 
   expect(await outcome(await signIn("other@example.com", withPass))).toBe("human_check");
   expect(await outcome(await lookUp("owner@example.com", withPass))).toBe("human_check");
   expect(
-    await outcome(await browser(t)("/api/waitlist", { json: { email: "owner@example.com" }, headers: withPass })),
+    await outcome(
+      await browser(t)("/api/partners/waitlist", {
+        json: { email: "owner@example.com", name: "Owner", whatsapp: "+5511912345678" },
+        headers: withPass,
+      }),
+    ),
   ).toBe("human_check");
   expect(await outcome(await signIn("owner@example.com", { "x-captcha-response": `${pass}x` }))).toBe("human_check");
   expect(
@@ -206,11 +213,10 @@ test("a pass counts for ten minutes, from the network it was given to", () => {
   expect(passes.accepts(pass, at)).toBe(false);
 });
 
-test("a token made on the landing page counts for its waiting lists only; one made on any other host, for nothing", async () => {
+test("only the partner list accepts a landing-page token, and untrusted hosts never pass", async () => {
   const { token } = await start(turnstile(fakeCloudflare().fetch));
   expect(await outcomes(await guardedCalls(token, madeOn(LANDING_HOST)))).toEqual({
     ...REFUSED,
-    waitlist: 202,
     partners: 202,
   });
   for (const host of ["elsewhere.example", `${LANDING_HOST}.evil.example`, `app.${LANDING_HOST}`]) {
@@ -218,13 +224,15 @@ test("a token made on the landing page counts for its waiting lists only; one ma
   }
   expect(await outcomes(await guardedCalls(token, madeOn(APP_HOST)))).toEqual(THROUGH);
 
+  // Even a correct token cannot register anyone on the retired list.
+  expect(await t.db.select().from(schema.waitlistEntries)).toEqual([]);
   // As the landing page sends it: from its own origin, reading each answer through CORS, a refusal too.
   for (const [action, outcome] of [
     ["sign-in", "human_check"],
     ["waitlist", 202],
   ] as const) {
-    const res = await browser(t)("/api/waitlist", {
-      json: { email: "bianca@example.com" },
+    const res = await browser(t)("/api/partners/waitlist", {
+      json: { email: "bianca@example.com", name: "Bianca", whatsapp: "+5511912345678" },
       origin: LANDING,
       headers: madeOn(LANDING_HOST)(action),
     });

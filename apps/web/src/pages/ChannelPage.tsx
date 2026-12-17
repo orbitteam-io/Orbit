@@ -2,6 +2,8 @@
 // memoization is written by hand).
 "use no memo";
 
+import "@/chat/conversation.css";
+
 import type {
   Agent,
   AgentQuestion,
@@ -805,6 +807,16 @@ export function ChannelPage({
   );
 }
 
+/** Reserve the reply chips' row through both loading stages of an agent DM. */
+function SuggestionSkeleton() {
+  return (
+    <div className="channel__next-suggestions" aria-hidden="true">
+      <Skeleton shape="block" width="36%" height="var(--control-h-sm)" />
+      <Skeleton shape="block" width="44%" height="var(--control-h-sm)" />
+    </div>
+  );
+}
+
 /**
  * The whole conversation loading (header, messages, composer) with the real layout, so nothing jumps when it
  * arrives: the header's one row (a thread's in the panel), the same message rows the conversation shows while its
@@ -892,6 +904,7 @@ export function ChannelSkeleton({
           <SkeletonConversationRows />
         </div>
         <div className="channel__composer">
+          {dm === "agent" && <SuggestionSkeleton />}
           <div className="ac-composer channel__composer-skeleton" aria-hidden="true">
             <span className="channel__composer-skeleton-line" />
             <div className="ac-composer__tools">
@@ -1471,8 +1484,9 @@ function ChannelView({
     const a = anchor.current;
     if (!el || !a) return;
     anchor.current = null;
-    // Scroll anchoring already moved a list that isn't at its very top (Chromium, measured: also when only read here).
-    if (anchorsScroll() && el.scrollTop > 0) return;
+    // Chromium can leave the list at the top with a fractional scroll offset after a wheel gesture.
+    // A native adjustment for a prepended page moves it beyond that first CSS pixel.
+    if (anchorsScroll() && el.scrollTop > 1) return;
     // By what came above, not back to where the list was: the person may have scrolled on since the page was asked for.
     if (a.row.isConnected) el.scrollTop += topInList(el, a.row) - a.top;
   }, [older]);
@@ -3304,6 +3318,7 @@ function ChannelView({
                             </p>
                           ) : (
                             <>
+                              {chrome?.dmAgentId && messages.isLoading && <SuggestionSkeleton />}
                               {nextSuggestions.length > 0 && !busyTarget && (
                                 <fieldset className="channel__next-suggestions">
                                   <legend className="ac-visually-hidden">

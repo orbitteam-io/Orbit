@@ -1,8 +1,9 @@
 import { authConfigQuery, invitationQuery, meQuery } from "@cyryx-orbit/client";
 import { safeRedirect, signInFor } from "@cyryx-orbit/client/lib/guards";
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { type BrowserStartProvider, isBrowserStartProvider } from "@/auth/browser-provider";
 import { fallBackToAccount } from "@/lib/accounts";
-import { AuthPage, type BrowserStartProvider, isBrowserStartProvider } from "@/pages/AuthPage";
+import { AuthPage } from "@/pages/AuthPage";
 
 export const Route = createFileRoute("/login")({
   // `error`: a provider sign-in the server refused comes back here with its code. `add`: another account beside the
