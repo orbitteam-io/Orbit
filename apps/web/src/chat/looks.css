@@ -63,6 +63,7 @@
   /* Quiet rows (an event pill, a thread's line) on the bubbles' column: the row's 8px, the face, the 8px gap. */
   --thread-indent: calc(8px + var(--name-face) + 8px);
 }
+.channel__messages .ac-msg[data-look="bubbles"],
 .ac-msg[data-look="bubbles"] {
   --msg-inline: 8px;
   --own-bubble: color-mix(in srgb, var(--msg-mine) var(--msg-mine-mix), var(--bg));
