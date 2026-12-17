@@ -133,6 +133,17 @@ export const RESET_TOMBSTONES = ["agents", "right_hand_seats"] as const;
  * `MESSAGE_BATCH` at a time and then whatever came meanwhile.
  */
 export const RESET_ERASES = [
+  "brain_note_topics",
+  "brain_briefs",
+  "brain_imports",
+  "brain_notes",
+  "brain_topics",
+  "orbi_call_turns",
+  "orbi_calls",
+  "orbi_copies",
+  "orbit_records",
+  "report_comments",
+  "report_publications",
   "integration_app_channels",
   "agent_actions",
   "agent_budget_periods",

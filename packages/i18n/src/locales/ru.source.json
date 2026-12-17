@@ -41952,6 +41952,63 @@
   "errors.said.alreadyDone": {
     "value": "This was already answered or finished. Refresh to see how it stands."
   },
+  "errors.said.sensitive": {
+    "value": "Remove passwords, keys and hidden characters."
+  },
+  "errors.said.simulationFull": {
+    "value": "The simulation history is full."
+  },
+  "errors.said.next180Days": {
+    "value": "Choose a date in the next 180 days."
+  },
+  "errors.said.reviewPending": {
+    "value": "Check the pending request before continuing."
+  },
+  "errors.said.next90Days": {
+    "value": "Choose a future time within 90 days."
+  },
+  "errors.said.simulationReadOnly": {
+    "value": "You can only view this simulation."
+  },
+  "errors.said.usePlan": {
+    "value": "Select a connected plan to continue."
+  },
+  "errors.said.planBusy": {
+    "value": "This plan is unavailable. Check the connection and try again."
+  },
+  "errors.said.received": {
+    "value": "This Orbi already received your message."
+  },
+  "errors.said.pastMeeting": {
+    "value": "Only past meetings can be imported."
+  },
+  "errors.said.meetingLink": {
+    "value": "Use a Google Meet, Teams or Zoom link."
+  },
+  "errors.said.providerBlocked": {
+    "value": "This provider is blocked on this server. Choose another one."
+  },
+  "errors.said.taskBudget": {
+    "value": "The remaining task budget cannot cover this request."
+  },
+  "errors.said.taskPrice": {
+    "value": "Choose a model with a known price for this task."
+  },
+  "errors.said.splitSlides": {
+    "value": "Split long headings or paragraphs across more slides before exporting."
+  },
+  "errors.said.crewComplete": {
+    "value": "The entire standard team is already here."
+  },
+  "errors.said.apiConsent": {
+    "value": "API billing is off. Choose a connected plan or review your billing settings."
+  },
+  "errors.said.lensOffline": {
+    "value": "Lens could not connect. Check the selected connection."
+  },
+  "errors.said.chooseMode": {
+    "value": "Choose an available mode."
+  },
   "errors.said.changed": {
     "value": "This changed in the meantime. Refresh and try again."
   },
@@ -50485,6 +50542,9 @@
   "chat.work.step.findingAgent": {
     "value": "Looked up a teammate"
   },
+  "chat.work.step.searchingMarketplace": {
+    "value": "Searched the agent marketplace"
+  },
   "chat.work.step.writingWiki": {
     "value": "Wrote in the knowledge base"
   },
@@ -50850,6 +50910,9 @@
   },
   "chat.activity.findingAgent": {
     "value": "looking up a teammate"
+  },
+  "chat.activity.searchingMarketplace": {
+    "value": "searching the agent marketplace"
   },
   "chat.activity.writingWiki": {
     "value": "writing in the knowledge base"

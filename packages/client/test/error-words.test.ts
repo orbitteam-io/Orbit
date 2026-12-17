@@ -545,7 +545,6 @@ const PLAIN_LINE = new Set([
   "database.invalid_column",
   "database.invalid_table",
   "database.timeout",
-  "early_access.used",
   "endpoint.model_id",
   "endpoint.prices",
   "endpoint.style",
@@ -723,6 +722,18 @@ describe("a message past the length limit", () => {
 
 describe("every refusal has words", () => {
   const codes = serverCodes();
+
+  test("Lens refuses API charges and duplicate messages in the person's language", () => {
+    for (const [lng, strings] of [
+      ["en", enStrings],
+      ["pt-BR", ptBR],
+    ] as const) {
+      const instance = i18next.createInstance();
+      void instance.init({ lng, resources, initAsync: false });
+      expect(errorText(instance.t, new ApiError(403, "lens.api_opt_in", "raw"))).toBe(strings.errors.said.apiConsent);
+      expect(errorText(instance.t, new ApiError(409, "lens.duplicate_turn", "raw"))).toBe(strings.errors.said.received);
+    }
+  });
 
   test("the scan finds the server's codes", () => {
     expect(codes.length).toBeGreaterThan(300);

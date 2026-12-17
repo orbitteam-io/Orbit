@@ -654,7 +654,10 @@ export async function seedOrg(b: Browser) {
     organization: { id: string };
     generalChannelId: string;
   };
-  const orgId = created.organization.id;
+  return seedOrgAgent(b, created.organization.id, created.generalChannelId);
+}
+
+export async function seedOrgAgent(b: Browser, orgId: string, channelId: string) {
   const credential = (await (
     await b(`/api/app/organizations/${orgId}/credentials`, {
       json: { provider: "anthropic", label: "main", apiKey: "sk-ant-api-secret-9876" },
@@ -671,8 +674,8 @@ export async function seedOrg(b: Browser) {
       },
     })
   ).json()) as { id: string };
-  await b(`/api/app/organizations/${orgId}/channels/${created.generalChannelId}/members`, {
+  await b(`/api/app/organizations/${orgId}/channels/${channelId}/members`, {
     json: { agentId: agent.id },
   });
-  return { orgId, channelId: created.generalChannelId, credentialId: credential.id, agentId: agent.id };
+  return { orgId, channelId, credentialId: credential.id, agentId: agent.id };
 }

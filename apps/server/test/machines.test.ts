@@ -14,7 +14,13 @@ import {
 } from "@cyryx-orbit/adapters/machine-protocol";
 import { testConfig } from "@cyryx-orbit/config";
 import { eq, schema } from "@cyryx-orbit/db";
-import { ARTIFACT_LIMITS, createUpload, issueManagedMachine, setProvisioning } from "@cyryx-orbit/engine";
+import {
+  ARTIFACT_LIMITS,
+  createUpload,
+  issueManagedMachine,
+  setBillingHold,
+  setProvisioning,
+} from "@cyryx-orbit/engine";
 import { type ModelRequest, systemText } from "@cyryx-orbit/providers";
 import { handleRequest } from "../runner/handlers";
 import { applyBootSwitches } from "../src/start";
@@ -26,6 +32,7 @@ import {
   ORIGIN,
   pairComputer,
   seedOrg,
+  seedOrgAgent,
   signUp,
   type TestServer,
 } from "./harness";
@@ -125,8 +132,33 @@ test("where each workspace gets its own computer the agents read so, and one wit
   });
   const owner = browser(t);
   await signUp(owner, "owner@example.com");
-  const { orgId, channelId } = await seedOrg(owner);
-  await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, { json: { body: "@deimos oi" } });
+  const created = await owner("/api/app/organizations", { json: { name: "Acme", context: "Acme builds rockets." } });
+  const {
+    organization: { id: orgId },
+    generalChannelId: channelId,
+  } = (await created.json()) as { organization: { id: string }; generalChannelId: string };
+  const [org] = await t.db.select().from(schema.organizations).where(eq(schema.organizations.id, orgId));
+  expect(org).toMatchObject({ firstPaymentPending: true, standingReason: "payment", limitPlatformNanoUsd: 0 });
+  await t.drain();
+  expect(asked).toHaveLength(0);
+  expect(await t.db.select().from(schema.machines).where(eq(schema.machines.orgId, orgId))).toHaveLength(0);
+  expect(await setBillingHold({ db: t.db, pubsub: t.adapters.pubsub }, orgId, null)).toMatchObject({ applied: true });
+  await t.db
+    .update(schema.organizations)
+    .set({
+      limitPlatformNanoUsd: 1_000_000_000,
+      limitConnectorNanoUsd: 1_000_000_000,
+      limitStorageBytes: 1_000_000,
+      limitUploadBytesPerDay: 1_000_000,
+    })
+    .where(eq(schema.organizations.id, orgId));
+  const { agentId, credentialId } = await seedOrgAgent(owner, orgId, channelId);
+  expect(credentialId).toBeTruthy();
+  expect(agentId).toBeTruthy();
+  const sent = await owner(`/api/app/organizations/${orgId}/channels/${channelId}/messages`, {
+    json: { body: "@deimos oi" },
+  });
+  expect(sent.ok).toBe(true);
   await t.drain();
   const request = asked.at(-1);
   if (!request) throw new Error("no model call");
