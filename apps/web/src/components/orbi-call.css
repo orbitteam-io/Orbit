@@ -154,6 +154,18 @@
   width: 64px;
   height: 64px;
 }
+.orbi-call .oc-self {
+  width: clamp(84px, 28vw, 144px);
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  transform: scaleX(-1);
+  border-radius: 16px;
+  background: #151624;
+}
+.orbi-call .oc-faces:has(.oc-self) > div {
+  grid-template-rows: 1fr auto;
+  align-items: center;
+}
 .orbi-call .oc-faces strong {
   max-width: 96px;
   white-space: nowrap;
@@ -429,5 +441,173 @@
 @media (max-width: 480px) {
   .orbi-call[data-compact] .oc-controls .oc-resume {
     flex-basis: 100%;
+  }
+}
+
+/* Keep the preflight sheet in the workspace theme. */
+.orbi-call[data-setup] {
+  width: min(448px, calc(100vw - 32px));
+  border-radius: 24px;
+  box-shadow:
+    0 18px 64px #11142726,
+    0 3px 12px #1114270d;
+}
+.orbi-call .oc-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.orbi-call .oc-intro svg {
+  flex: none;
+  color: light-dark(#5143c9, #bbb5ff);
+}
+.orbi-call[data-setup] .oc-list {
+  display: grid;
+  gap: 4px;
+}
+.orbi-call[data-setup] .oc-list label {
+  padding: 12px;
+  border: 1px solid var(--oc-line);
+  border-radius: 14px;
+}
+.orbi-call[data-setup] .oc-list label:has(:checked) {
+  background: light-dark(#f1f1ff, #292642);
+  border-color: light-dark(#9289eb, #9c91fe);
+}
+.orbi-call[data-setup] .oc-controls button {
+  min-height: 46px;
+}
+
+/* Private calls keep the two participants together above the captions and controls. */
+.orbi-call[data-preview] {
+  color-scheme: dark;
+  --oc-line: #383b50;
+  --oc-tint: #282c40;
+  background: #111422;
+  color: #f8f9ff;
+  gap: 10px;
+  padding-block: 12px 16px;
+}
+.orbi-call[data-preview][data-inline] {
+  max-height: min(76dvh, 660px);
+}
+.orbi-call[data-preview] header {
+  color: #d3d8ee;
+  font-weight: 500;
+}
+.orbi-call[data-preview] .oc-faces[data-count="2"] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  padding: 0;
+}
+.orbi-call[data-preview] .oc-faces[data-count="2"] > div {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  max-width: none;
+  height: clamp(144px, 24dvh, 230px);
+  padding: 12px;
+  border-radius: 18px;
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  background: #21263b;
+}
+.orbi-call[data-preview] .oc-faces[data-count="2"] > div:last-child {
+  background: radial-gradient(ellipse at 50% 45%, #3f407b, #252945 78%);
+}
+.orbi-call[data-preview] .oc-faces[data-count="2"] .oc-self {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  z-index: -1;
+}
+.orbi-call[data-preview] .oc-faces[data-count="2"] .ac-avatar {
+  width: clamp(64px, 10dvh, 94px);
+  height: clamp(64px, 10dvh, 94px);
+}
+.orbi-call[data-preview] .oc-faces[data-count="2"] strong {
+  grid-row: 2;
+  max-width: 100%;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 550;
+}
+.orbi-call[data-preview] .oc-self + strong {
+  padding: 3px 9px;
+  background: #090c1ecc;
+  border-radius: 8px;
+}
+.orbi-call[data-preview] .oc-faces [data-speaking] {
+  box-shadow: inset 0 0 0 2px #aea7ff;
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .orbi-call[data-preview] [data-speaking] .ac-avatar {
+    animation: oc-speaking 1.2s ease-in-out infinite alternate;
+  }
+}
+@keyframes oc-speaking {
+  from {
+    transform: scale(0.96);
+  }
+  to {
+    transform: scale(1.05);
+  }
+}
+.orbi-call[data-preview] .oc-tools {
+  justify-content: center;
+}
+.orbi-call[data-preview] .oc-tools button {
+  background: transparent;
+  color: #d9def7;
+  border-radius: 12px;
+}
+.orbi-call[data-preview] .oc-tools button[aria-pressed="true"] {
+  box-shadow: none;
+  color: #efedff;
+  background: #36365e;
+}
+.orbi-call[data-preview] .oc-log {
+  border: 0;
+  padding-block: 4px;
+}
+.orbi-call[data-preview] .oc-log p {
+  color: #d4d9ef;
+}
+.orbi-call[data-preview] .oc-log strong {
+  color: #bcb7ff;
+}
+.orbi-call[data-preview] form input {
+  background: #1c2032;
+  border-color: var(--oc-line);
+  padding-inline: 14px;
+}
+.orbi-call[data-preview] form input::placeholder {
+  color: #aeb6cf;
+}
+.orbi-call[data-preview] .oc-controls {
+  background: #111422;
+  justify-content: center;
+}
+.orbi-call[data-preview] .oc-controls button:not(.oc-end) {
+  border-radius: 14px;
+  max-width: 212px;
+}
+.orbi-call[data-preview] .oc-controls .oc-end {
+  background: #da3449;
+  color: white;
+}
+@media (max-width: 480px) {
+  .orbi-call[data-preview] {
+    padding: 8px 12px 12px;
+  }
+  .orbi-call[data-preview] .oc-tools button {
+    padding-inline: 8px;
+  }
+  .orbi-call[data-preview] .oc-controls button:not(.oc-end) {
+    flex-basis: auto;
   }
 }
