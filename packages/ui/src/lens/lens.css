@@ -223,7 +223,12 @@
 }
 .orbit-lens-panel button.ol-prepare > svg {
   align-self: start;
-  translate: 0 calc(0.5lh - var(--cap-mid, 1px) - 50%);
+  translate: 0 calc(10px - var(--cap-mid, 1px) - 50%);
+}
+@supports (top: 1lh) {
+  .orbit-lens-panel button.ol-prepare > svg {
+    translate: 0 calc(0.5lh - var(--cap-mid, 1px) - 50%);
+  }
 }
 .orbit-lens-panel button.ol-prepare small {
   display: block;
