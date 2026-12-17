@@ -90,8 +90,8 @@ export function OrbiCallButton({ ids, name, channelId, channel, people, onOpen }
       ? "Ligar novamente"
       : "Call again"
     : pt
-      ? "Chamar Orbis por voz"
-      : "Voice call with Orbis";
+      ? "Chamar Orbis por voz ou vídeo"
+      : "Voice or video call with Orbis";
   return (
     <button
       type="button"

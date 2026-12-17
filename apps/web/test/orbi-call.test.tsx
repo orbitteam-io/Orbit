@@ -155,7 +155,7 @@ async function open(run?: (signal: AbortSignal) => Promise<Response>, admission?
     api: createFakeApi(state),
   });
   await settle(9);
-  await click(screen().getByRole("button", { name: "Chamar Orbis por voz" }));
+  await click(screen().getByRole("button", { name: "Chamar Orbis por voz ou vídeo" }));
   await screen().findByRole("region", { name: "Chamada com Orbis" });
   await room().findByLabelText("Alya");
   return { bodies, spoken, operations, ...app };
@@ -165,6 +165,84 @@ async function say(text: string) {
   await act(async () => heard?.onresult?.({ results: [{ isFinal: true, 0: { transcript: text } }] }));
   await settle(6);
 }
+function privateCamera(getUserMedia: (constraints: MediaStreamConstraints) => Promise<unknown>) {
+  const prototype = Object.getPrototypeOf(document.createElement("video"));
+  const src = Object.getOwnPropertyDescriptor(prototype, "srcObject");
+  const saved = Object.getOwnPropertyDescriptor(navigator, "mediaDevices");
+  Object.defineProperty(prototype, "srcObject", { configurable: true, writable: true, value: null });
+  Object.defineProperty(navigator, "mediaDevices", { configurable: true, value: { getUserMedia } });
+  restore.push(() => {
+    if (src) Object.defineProperty(prototype, "srcObject", src);
+    else Reflect.deleteProperty(prototype, "srcObject");
+    if (saved) Object.defineProperty(navigator, "mediaDevices", saved);
+    else Reflect.deleteProperty(navigator, "mediaDevices");
+  });
+}
+
+test("private camera is opt-in, local, muted, independent of audio and released when hidden", async () => {
+  const { bodies, operations } = await open();
+  let stops = 0;
+  const requests: MediaStreamConstraints[] = [];
+  const track = Object.assign(new window.EventTarget(), { stop: () => stops++ });
+  const media = { getTracks: () => [track], getVideoTracks: () => [track] };
+  privateCamera(async (constraints) => {
+    requests.push(constraints);
+    if (requests.length === 1) throw new Error("Permission denied");
+    return media;
+  });
+  await click(button("Iniciar chamada"));
+  expect(requests).toHaveLength(0);
+  const before = operations.length;
+  await click(button("Ligar câmera"));
+  expect(room().getByText(/Câmera indisponível/)).toBeTruthy();
+  await click(button("Ligar câmera"));
+  expect(requests[1]).toEqual({ audio: false, video: { facingMode: "user" } });
+  const video = room().getByLabelText("Seu vídeo local") as HTMLVideoElement;
+  expect(Object.is(video.srcObject, media)).toBe(true);
+  expect(video.muted).toBe(true);
+  expect(operations).toHaveLength(before);
+  expect(bodies).toHaveLength(0);
+  await say("Alya, vamos?");
+  expect(bodies).toHaveLength(1);
+  expect(Object.keys(bodies[0] ?? {})).not.toContain("video");
+  await click(button("Desligar câmera"));
+  expect(stops).toBe(1);
+  expect(video.srcObject).toBeNull();
+  await click(button("Ligar câmera"));
+  await act(async () => track.dispatchEvent(new window.Event("ended")));
+  expect(stops).toBe(2);
+  expect(room().getByText(/Câmera indisponível/)).toBeTruthy();
+  await click(button("Ligar câmera"));
+  await act(async () => window.dispatchEvent(new window.Event("offline")));
+  await act(async () => window.dispatchEvent(new window.Event("online")));
+  expect(stops).toBe(3);
+  expect(document.querySelector(".oc-self")).toBeNull();
+  await click(button("Ligar câmera"));
+  await click(button("Minimizar chamada"));
+  expect(stops).toBe(4);
+  await click(button("Encerrar chamada"));
+});
+
+test("a camera permission arriving after hangup releases the stream immediately", async () => {
+  await open();
+  let resolveCamera!: (value: unknown) => void;
+  privateCamera(
+    () =>
+      new Promise((resolve) => {
+        resolveCamera = resolve;
+      }),
+  );
+  await click(button("Iniciar chamada"));
+  await click(button("Ligar câmera"));
+  await click(button("Encerrar chamada"));
+  let stops = 0;
+  await act(async () =>
+    resolveCamera({ getTracks: () => [Object.assign(new window.EventTarget(), { stop: () => stops++ })] }),
+  );
+  expect(stops).toBe(1);
+  expect(document.querySelector(".oc-self")).toBeNull();
+});
+
 test("sharing a channel call is opt-in and returning to the host does not open another microphone", async () => {
   const app = await open(undefined, undefined, true);
   const socket = app.sockets.last();
@@ -356,7 +434,7 @@ test("one private record per connected call, only spoken turns, no transcript re
   await click(dialog.getByRole("button", { name: "Excluir" }));
   expect(operations.find((o) => o.op === "delete")?.id).toBe(start?.id);
   expect(screen().queryByText("Chamada com Alya, Kepler")).toBeNull();
-  await click(screen().getByRole("button", { name: "Chamar Orbis por voz" }));
+  await click(screen().getByRole("button", { name: "Chamar Orbis por voz ou vídeo" }));
   await room().findByLabelText("Alya");
   await click(button("Iniciar chamada"));
   await say("Outra conversa");

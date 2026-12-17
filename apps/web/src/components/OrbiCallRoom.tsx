@@ -57,6 +57,43 @@ function Timer({ start }: { start: number }) {
   );
 }
 
+// Private video never joins the audio graph, a peer connection or the call transcript.
+function SelfView({ label, unavailable }: { label: string; unavailable: () => void }) {
+  const video = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const el = video.current;
+    if (!el) return;
+    let closed = false;
+    let stream: MediaStream | undefined;
+    const release = (media: MediaStream) => {
+      for (const track of media.getTracks()) {
+        track.removeEventListener("ended", unavailable);
+        track.stop();
+      }
+    };
+    const start = async () => {
+      try {
+        const media = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: "user" } });
+        if (closed) return release(media);
+        stream = media;
+        const track = media.getVideoTracks()[0];
+        if (!track || track.readyState === "ended") return unavailable();
+        track.addEventListener("ended", unavailable);
+        el.srcObject = media;
+      } catch {
+        if (!closed) unavailable();
+      }
+    };
+    void start();
+    return () => {
+      closed = true;
+      el.srcObject = null;
+      if (stream) release(stream);
+    };
+  }, [unavailable]);
+  return <video ref={video} className="oc-self" aria-label={label} autoPlay muted playsInline onError={unavailable} />;
+}
+
 export default function OrbiCallRoom({
   orgId,
   channel,
@@ -218,6 +255,19 @@ export default function OrbiCallRoom({
     ),
   );
   const [testing, test] = useState(false);
+  const privateView = live && !shared && !compact && !testing;
+  const [camera, setCamera] = useState(false);
+  const [cameraError, setCameraError] = useState(false);
+  const cameraUnavailable = useCallback(() => {
+    setCamera(false);
+    setCameraError(true);
+  }, []);
+  useEffect(() => {
+    if (!privateView) {
+      setCamera(false);
+      setCameraError(false);
+    }
+  }, [privateView]);
   const check = useRef<ReturnType<typeof callCheck> | undefined>(undefined);
   const earlySpeech = useRef(false);
   const [verified, verify] = useState(false);
@@ -263,6 +313,7 @@ export default function OrbiCallRoom({
   }
   useLayoutEffect(() => {
     const cancel = () => {
+      setCamera(false);
       overlap.reset();
       check.current?.stop();
       check.current = undefined;
@@ -598,6 +649,21 @@ export default function OrbiCallRoom({
     <>
       {!testing && !offerMic && (
         <button type="button" onClick={toggleMic} aria-pressed={muted}>
+          {privateView && (
+            <svg
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <rect x="9" y="2" width="6" height="13" rx="3" />
+              <path d="M5 11a7 7 0 0 0 14 0M12 18v4m-3 0h6" />
+            </svg>
+          )}
           {micLabel}
         </button>
       )}
@@ -633,6 +699,8 @@ export default function OrbiCallRoom({
       tabIndex={-1}
       className="orbi-call"
       data-live={live || undefined}
+      data-preview={privateView || undefined}
+      data-setup={phase === "setup" || undefined}
       data-inline={(!!surface && phase !== "setup") || undefined}
       aria-label={t("Orbi call", "Chamada com Orbis")}
       data-compact={compact || undefined}
@@ -717,7 +785,10 @@ export default function OrbiCallRoom({
           </header>
           {phase === "setup" ? (
             <>
-              <h2>{name}</h2>
+              <div className="oc-intro">
+                <Handset />
+                <h2>{name}</h2>
+              </div>
               {people && surface && (
                 <button
                   type="button"
@@ -768,8 +839,8 @@ export default function OrbiCallRoom({
               ) : (
                 <p>
                   {t(
-                    "Selected Orbis hear you and get the last three exchanges. Your transcript stays private.",
-                    "Os Orbis escolhidos recebem sua fala e as três últimas trocas. A transcrição é privada.",
+                    "Selected Orbis hear you and get the last three exchanges. Your transcript is private. Camera video stays on this device.",
+                    "Os Orbis escolhidos recebem sua fala e as três últimas trocas. A transcrição é privada. O vídeo da câmera fica neste dispositivo.",
                   )}
                 </p>
               )}
@@ -859,7 +930,11 @@ export default function OrbiCallRoom({
               {live && (
                 <div className="oc-faces" data-count={members.length + 1}>
                   <div>
-                    <PersonAvatar id={me.user.id} name={me.user.name} size="xl" />
+                    {privateView && camera ? (
+                      <SelfView label={t("Your local video", "Seu vídeo local")} unavailable={cameraUnavailable} />
+                    ) : (
+                      <PersonAvatar id={me.user.id} name={me.user.name} size="xl" />
+                    )}
                     <strong>{t("You", "Você")}</strong>
                   </div>
                   {members.map((m) => (
@@ -872,7 +947,47 @@ export default function OrbiCallRoom({
               )}
               {live && (
                 <div className="oc-tools">
+                  {privateView && (
+                    <button
+                      type="button"
+                      aria-pressed={camera}
+                      onClick={() => {
+                        setCameraError(false);
+                        setCamera(!camera);
+                      }}
+                    >
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="2" y="6" width="14" height="12" rx="3" />
+                        <path d="M16 10l6-3v10l-6-3" />
+                      </svg>
+                      {camera ? t("Stop video", "Desligar câmera") : t("Start video", "Ligar câmera")}
+                    </button>
+                  )}
                   <button type="button" aria-pressed={captions} onClick={() => showCaptions(!captions)}>
+                    {privateView && (
+                      <svg
+                        width="18"
+                        height="18"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="1.8"
+                        strokeLinecap="round"
+                        aria-hidden="true"
+                      >
+                        <rect x="2" y="4" width="20" height="16" rx="4" />
+                        <path d="M6 11h4m4 0h4M6 15h12" />
+                      </svg>
+                    )}
                     {t("Captions", "Legendas")}
                   </button>
                   {members.length > 1 && (
@@ -890,6 +1005,14 @@ export default function OrbiCallRoom({
                     </label>
                   )}
                 </div>
+              )}
+              {privateView && cameraError && (
+                <p role="status">
+                  {t(
+                    "Camera unavailable. Check camera permissions and try again.",
+                    "Câmera indisponível. Verifique a permissão e tente novamente.",
+                  )}
+                </p>
               )}
               {!live && (
                 <strong>
@@ -1097,6 +1220,7 @@ export default function OrbiCallRoom({
                     if (!quiet && !voice.output) skip.current?.();
                   }}
                 >
+                  {privateView && <Icon name="volume" size={18} />}
                   {quiet ? t("Enable sound", "Ativar som") : t("Mute sound", "Silenciar som")}
                 </button>
               </>
