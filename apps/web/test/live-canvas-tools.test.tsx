@@ -172,7 +172,7 @@ describe("the canvas's tools", () => {
     const names = dock()
       .getAllByRole("button")
       .map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    expect(names.slice(0, 11)).toEqual([
+    expect(names.slice(0, 12)).toEqual([
       "Selecionar",
       "Mover a tela",
       "Seção",
@@ -182,6 +182,7 @@ describe("the canvas's tools", () => {
       "Texto",
       "Nota",
       "Enviar imagem",
+      "Adicionar tela",
       "Comentar",
       expect.stringMatching(/Pedir (ao|à) Alya$/),
     ]);

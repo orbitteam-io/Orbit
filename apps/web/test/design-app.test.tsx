@@ -326,7 +326,7 @@ describe("⌘K palette", () => {
     const input = screen().getByRole("combobox", { name: "Ir para, ou pedir a um agente" });
     await type(input, "conectores");
     const list = screen().getByRole("listbox", { name: "Resultados" });
-    expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Conectores");
+    expect(within(list).getAllByRole("option")[0]?.textContent).toContain("Apps e conectores");
     await act(async () => fireEvent.keyDown(input, { key: "Enter" }));
     await settle(6);
     expect(router.state.location.pathname).toBe(`/org/${ORG_ID}/settings/connectors`);

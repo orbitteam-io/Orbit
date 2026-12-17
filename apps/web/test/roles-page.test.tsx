@@ -24,6 +24,11 @@ const click = async (el: Element) => {
   await act(async () => fireEvent.click(el));
   await settle(4);
 };
+const addRoleMembers = () => {
+  const tab = document.querySelector<HTMLElement>(".roles-tab");
+  if (!tab) throw new Error("Missing role tab");
+  return click(within(tab).getByRole("button", { name: "Adicionar pessoas" }));
+};
 const last = (state: FakeState, method: string) => state.calls.findLast((c) => c.method === method)?.args;
 /** The permissions the last call to `method` sent: the test fails here if none was made. */
 const sentPermissions = (state: FakeState, method: string) => {
@@ -264,7 +269,7 @@ describe("the worst case, as the geometry check measures it", () => {
     cleanup();
     await open("roles/role-w0?tab=people", worst(seedState()));
     expect(screen().getByRole("searchbox", { name: "Procurar pessoa" })).toBeTruthy();
-    await click(screen().getAllByRole("button", { name: "Adicionar pessoas" })[0] as HTMLElement);
+    await addRoleMembers();
     const add = screen().getByRole("dialog", { name: /^Adicionar a / });
     await click(within(add).getByRole("checkbox", { name: /^Pessoa de Atendimento 7/ }));
     await click(within(add).getByRole("button", { name: "Adicionar 1" }));
@@ -679,7 +684,7 @@ describe("a cargo's Pessoas (W9)", () => {
       };
     });
     await open(`roles/${SUPORTE}?tab=people`, state);
-    await click(screen().getByRole("button", { name: "Adicionar pessoas" }));
+    await addRoleMembers();
     const dialog = screen().getByRole("dialog", { name: "Adicionar a Suporte" });
     await click(within(dialog).getByRole("checkbox", { name: /^Fabio/ }));
     await click(within(dialog).getByRole("button", { name: "Adicionar 1" }));

@@ -159,6 +159,8 @@ describe("an agent", () => {
       "Editar agente",
       "Copiar link",
       "Copiar ID",
+      "Organizar em pasta",
+      "Apagar",
     ]);
     await pick("Copiar @alya");
     expect(copied.at(-1)).toBe("@alya");
