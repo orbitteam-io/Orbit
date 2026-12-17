@@ -95,8 +95,12 @@
 .om-guide__form {
   display: flex;
   gap: 10px;
-  align-items: end;
+  align-items: stretch;
   margin-top: 16px;
+}
+.om-guide__form > button.ac-btn {
+  height: auto;
+  min-height: var(--control-h-md);
 }
 .om-guide__form textarea {
   min-height: 52px;

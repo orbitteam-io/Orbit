@@ -17685,7 +17685,7 @@ export const ptBR = {
       received: "Este Orbi já recebeu sua mensagem.",
       pastMeeting: "Só é possível importar reuniões passadas.",
       meetingLink: "Use um link do Google Meet, Teams ou Zoom.",
-      providerBlocked: "Este servidor bloqueia esse provedor. Escolha outro.",
+      providerBlocked: "Esse provedor está bloqueado. Escolha outro.",
       taskBudget: "O saldo do orçamento da tarefa não cobre esta solicitação.",
       taskPrice: "Escolha um modelo com preço definido para esta tarefa.",
       splitSlides: "Divida títulos ou parágrafos longos em mais slides antes de exportar.",

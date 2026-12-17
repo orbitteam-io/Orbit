@@ -13,7 +13,7 @@
   .onbx:has(.kg-hint) .onb-pass {
     height: clamp(96px, 13vh, 122px);
   }
-  .onbx:has(.kg-hint) .onbx__lede {
+  .onbw .onbx:has(.kg-hint) .onbx__lede {
     padding-top: 14px;
     gap: 4px;
   }
@@ -35,7 +35,6 @@
   background: radial-gradient(ellipse at 0% 40%, var(--orb-select), transparent 75%), var(--orb-quiet);
   color: var(--ink);
   padding: 12px 14px;
-  margin: 0 0 12px;
 }
 .kg-hint[data-state="ready"],
 .kg-hint[data-state="found"] {
@@ -87,9 +86,6 @@
 .kg-sharing {
   font-size: 14px;
   color: var(--ink);
-}
-.kg-sharing {
-  margin-bottom: 14px;
 }
 .kg-task summary,
 .kg-sharing summary {

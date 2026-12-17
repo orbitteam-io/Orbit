@@ -517,3 +517,16 @@ html:not([data-pointer]) .store-wrap .store-item__open:focus-visible {
     background: var(--surface-raised);
   }
 }
+
+@media (max-width: 480px) {
+  .store-wrap .store-foot-card {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    padding-inline: 16px;
+  }
+  .store-wrap .store-foot-card__words {
+    flex: auto;
+    width: 100%;
+  }
+}

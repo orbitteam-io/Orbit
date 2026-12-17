@@ -200,7 +200,7 @@
   .channel__messages .ac-msg:not([data-look="bubbles"], [data-look="compact"]) {
     --msg-lead: calc(var(--name-face) + 10px);
   }
-  .channel__messages .ac-msg {
+  .channel__messages .ac-msg:not(:where([data-look="bubbles"])) {
     --msg-inline: 12px;
     column-gap: 10px;
   }

@@ -17046,7 +17046,7 @@
       "received": "Bu Orbi mesajınızı zaten aldı.",
       "pastMeeting": "Yalnızca geçmiş toplantılar içe aktarılabilir.",
       "meetingLink": "Google Meet, Teams veya Zoom bağlantısı kullanın.",
-      "providerBlocked": "Sunucu bu sağlayıcıyı engelliyor. Başka bir sağlayıcı seçin.",
+      "providerBlocked": "Bu sağlayıcı engellendi. Başka bir sağlayıcı seçin.",
       "taskBudget": "Kalan görev bütçesi bu istek için yetersiz.",
       "taskPrice": "Bu görev için fiyatı belli olan bir model seçin.",
       "splitSlides": "Dışa aktarmadan önce uzun başlıkları veya paragrafları daha fazla slayda bölün.",

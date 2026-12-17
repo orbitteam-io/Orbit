@@ -1623,7 +1623,6 @@ html:not([data-pointer]) .mi-quiet:focus-visible {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
   font-size: 13px;
   color: var(--ink2);
   cursor: pointer;

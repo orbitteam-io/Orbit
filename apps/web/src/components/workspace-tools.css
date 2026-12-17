@@ -587,7 +587,8 @@
   align-items: center;
 }
 .ox-tools[data-mini="true"] .ow-launch button {
-  width: 36px;
+  width: 40px;
+  height: 40px;
   padding: 0;
 }
 .ow-task {
@@ -747,4 +748,42 @@
 }
 .ox-tools[data-mini="false"] .ow-launch .ow-lens {
   flex-grow: 1;
+}
+
+.ox-message > .ac-iconline {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.ox-message > .ac-iconline > span {
+  min-width: 0;
+}
+.ox-message > .ac-btn {
+  margin-inline-start: auto;
+}
+
+/* The full-screen workspace menu uses the kit's roomy rows, including on desktop. */
+.sidebar__workspace-menu > .ac-menu.ac-mo__group {
+  padding-block: var(--menu-pad);
+}
+.sidebar__workspace-menu .ac-menu__item.ac-mo__item {
+  min-height: 40px;
+  padding-block: 10px;
+  line-height: 20px;
+}
+.sidebar__workspace-menu .ac-menu__item.ac-mo__item:has(.ac-menu__desc) {
+  min-height: 58px;
+  padding-block: 10.5px;
+}
+.sidebar__workspace-menu .ac-mo__item .ac-mo__tile {
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  margin-block: -1px;
+}
+.sidebar__workspace-menu .ac-mo__item .ac-mo__leading {
+  margin-block: -5px;
+}
+.sidebar__workspace-menu > .ac-mo__group > .ac-menu__heading.sidebar__menu-server {
+  text-transform: none;
+  letter-spacing: normal;
 }

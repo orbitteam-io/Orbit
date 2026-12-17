@@ -333,6 +333,12 @@ a.dv-row__detail {
   color: var(--ink-muted);
   box-shadow: inset 0 0 0 1.5px var(--line2);
 }
+@media (max-width: 360px) {
+  .dv-step {
+    grid-template-areas: "mark mark" "title title" "text text" "more more";
+    row-gap: var(--space-1);
+  }
+}
 .dv-step__mark:empty::before {
   content: counter(dv-step);
 }

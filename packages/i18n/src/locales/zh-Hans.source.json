@@ -41761,7 +41761,7 @@
     "value": "Use a Google Meet, Teams or Zoom link."
   },
   "errors.said.providerBlocked": {
-    "value": "This provider is blocked on this server. Choose another one."
+    "value": "This provider is blocked. Choose another one."
   },
   "errors.said.taskBudget": {
     "value": "The remaining task budget cannot cover this request."

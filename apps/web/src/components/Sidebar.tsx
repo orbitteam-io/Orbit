@@ -3195,10 +3195,10 @@ function WorkspaceMenuOptions({ onDone }: { onDone: () => void }) {
               <Fragment key={groupKey(g)}>
                 {groups.length > 1 && !g.desktop && (
                   // Outside the app there is one server: each group is one of the browser's accounts (ADR 0183).
-                  <span className="sidebar__menu-server">{g.account?.email ?? g.name}</span>
+                  <span className="sidebar__menu-server ac-menu__heading">{g.account?.email ?? g.name}</span>
                 )}
                 {groups.length > 1 && g.desktop && (
-                  <span className="sidebar__menu-server" data-state={g.state}>
+                  <span className="sidebar__menu-server ac-menu__heading" data-state={g.state}>
                     <Icon name={g.cloud ? "cloud" : g.thisComputer ? "computer" : "globe"} size={14} />
                     {g.thisComputer ? t("shell.serverHere") : g.name}
                     {g.several && g.account && <em>· {g.account.email}</em>}

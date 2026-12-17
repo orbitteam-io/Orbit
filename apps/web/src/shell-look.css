@@ -118,16 +118,15 @@ html:not([data-pointer]) .kepler-pin:focus-visible {
 .kepler-pin__head > :last-child:not(.kepler-pin__kind) {
   align-self: center;
 }
-/* Up to two lines, whole words: the last thing said, or Kepler's offer. */
+/* One line: the last thing said, or Kepler's offer. */
 .kepler-pin__line {
-  display: -webkit-box;
+  display: block;
   overflow: hidden;
   color: var(--muted);
   font-size: var(--text-sm);
   line-height: 18px;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .kepler-pin[data-unread="true"] .kepler-pin__line {
   color: var(--ink);
@@ -225,6 +224,20 @@ html:not([data-pointer]) .shell__tool:focus-visible {
   color: var(--ink2, var(--ink));
   font-size: var(--text-base);
   line-height: 22px;
+}
+/* Let the brief use the full card below the name on narrow screens. */
+@media (max-width: 520px) {
+  .kepler-brief__head {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--space-2);
+  }
+  .kepler-brief__text {
+    display: contents;
+  }
+  .kepler-brief__line {
+    grid-column: 1 / -1;
+  }
 }
 .kepler-brief > .home-ask {
   margin: 0;

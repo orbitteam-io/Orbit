@@ -17606,7 +17606,7 @@
       "received": "Este Orbi ya recibió tu mensaje.",
       "pastMeeting": "Solo se pueden importar reuniones pasadas.",
       "meetingLink": "Usa un enlace de Google Meet, Teams o Zoom.",
-      "providerBlocked": "El servidor bloquea este proveedor. Elige otro.",
+      "providerBlocked": "Este proveedor está bloqueado. Elige otro.",
       "taskBudget": "El presupuesto restante de la tarea no cubre esta solicitud.",
       "taskPrice": "Elige un modelo con precio definido para esta tarea.",
       "splitSlides": "Reparte los títulos o párrafos largos entre más diapositivas antes de exportar.",

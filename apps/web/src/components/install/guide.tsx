@@ -268,8 +268,10 @@ function QuickGuide({
       {!linux && (
         <details className="oq-block">
           <summary>
-            <Icon name="shield" size={16} />
-            {t("install.quick.blocked")}
+            <span className="ac-iconline">
+              <Icon name="shield" size={16} />
+              {t("install.quick.blocked")}
+            </span>
             <Icon name="chevronDown" size={14} />
           </summary>
           <p>{t("install.quick.blockedHint")}</p>
@@ -395,8 +397,7 @@ function LinuxFrames({ build, release }: { build: InstallBuild; release: Desktop
         target="_blank"
         rel="noreferrer"
       >
-        {t("install.fullGuide")}
-        <Icon name="arrowRight" size={14} />
+        {t("install.fullGuide")} <Icon inline name="arrowRight" size={14} />
       </a>
     </section>
   );
@@ -457,8 +458,10 @@ export function InstallSteps({
       <QuickGuide build={build} release={release} requested={requested} />
       <details className="oq-block">
         <summary>
-          <Icon name="computer" size={16} />
-          {t("install.quick.linuxDeb")}
+          <span className="ac-iconline">
+            <Icon name="computer" size={16} />
+            {t("install.quick.linuxDeb")}
+          </span>
           <Icon name="chevronDown" size={14} />
         </summary>
         <ol className="ist">

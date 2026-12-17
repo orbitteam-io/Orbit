@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { CHAT_TEXT_SIZES, DEFAULT_TEXT_SIZE } from "@cyryx-orbit/client/lib/chat-look";
 import { builtCss, declarations, rules } from "./built-css";
 
-const css = await builtCss();
+const css = await builtCss("src/styles.css", "src/chat/conversation.css");
 const last = (selector: string, property: string) =>
   declarations(css, selector)
     .filter(([p]) => p === property)

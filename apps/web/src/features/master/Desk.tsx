@@ -475,7 +475,7 @@ function Conversation({
       <header className="orb-top">
         <Planet index={index} live={!!running && !failed} />
         <div>
-          <h2>{agent.name}</h2>
+          <h2 className="ac-captop">{agent.name}</h2>
           <span role="status">
             {status} {demo ? " · Sem IA externa" : ""}
           </span>

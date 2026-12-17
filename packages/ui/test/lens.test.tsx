@@ -179,7 +179,7 @@ test("Workspace lookups require an explicit search, separate selection and Send.
   finish();
   await ui.findByText("Verified [A]");
   expect(ui.getByText("[A] Orion")).toBeTruthy();
-  fireEvent.change(ui.getByLabelText("Orbi"), { target: { value: "Tycho" } });
+  fireEvent.change(ui.getByLabelText("Choose an Orbi"), { target: { value: "Tycho" } });
   expect(ui.queryByText("150 units approved")).toBeNull();
   expect(ui.queryByText("Verified [A]")).toBeNull();
   expect(ui.queryByText("Workspace evidence sent")).toBeNull();
@@ -276,7 +276,7 @@ test("explicit preference is isolated by account and workspace and never falls t
       />,
     );
     fireEvent.click(ui.getByText("Choose an Orbi"));
-    const field = (await ui.findByLabelText("Orbi")) as HTMLSelectElement;
+    const field = (await ui.findByLabelText("Choose an Orbi")) as HTMLSelectElement;
     return { field, ui };
   };
   const first = await mount("one", "ana");

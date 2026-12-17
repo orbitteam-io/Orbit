@@ -4,7 +4,7 @@
   margin-inline: auto;
   min-width: 0;
   color: var(--ink);
-  padding: clamp(14px, 3vw, 36px);
+  padding: var(--page-top) var(--page-x) var(--space-6);
   box-sizing: border-box;
 }
 .orbit-pilot__title,

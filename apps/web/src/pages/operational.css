@@ -9,7 +9,8 @@
     --op-line: color-mix(in srgb, var(--line) 86%, transparent);
   }
 
-  :is(.tm-table, .tm-list--ended, .nt-wi > .rq, .ib-list, .ib-read, .issues-col, .routines-builder, .routines-horizon) {
+  .tm :is(.tm-table, .tm-list--ended).ac-card,
+  :is(.nt-wi > .rq, .ib-list, .ib-read, .issues-col:where(:not(.is-over)), .routines-builder, .routines-horizon) {
     border-color: var(--op-line);
     background: var(--op-panel);
     box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent);
@@ -20,10 +21,9 @@
     border-bottom: 1px solid var(--op-line);
   }
 
-  .tm-row--head,
+  .tm .tm-row--head,
   .issues-col__head,
-  .routines-horizon__head,
-  .ib-head {
+  .routines-horizon__head {
     background: transparent;
     color: var(--ink-muted);
   }
@@ -42,20 +42,20 @@
     box-shadow: 0 0 0 1px var(--accent);
   }
 
-  .issues-stalled {
+  .issues-now .issues-stalled {
     border-radius: 12px;
     background: var(--op-raised);
     box-shadow:
       inset 3px 0 0 var(--warn),
       inset 0 0 0 1px var(--op-line);
   }
-  .issues-stalled.is-sent {
+  .issues-now .issues-stalled.is-sent {
     box-shadow:
       inset 3px 0 0 var(--agent),
       inset 0 0 0 1px var(--op-line);
   }
 
-  .routines-builder {
+  .routines .routines-builder {
     border-radius: 14px;
   }
   .routines-horizon {

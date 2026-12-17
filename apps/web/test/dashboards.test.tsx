@@ -188,7 +188,7 @@ test("a live report sorts numbers, filters rows, keeps cells literal and returns
 });
 
 describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () => {
-  test("More opens the Dashboards page, which then shows under More, on a board's page too", async () => {
+  test("More opens Dashboards and only the existing shortcut stays active, also on a board", async () => {
     const { router } = await open(`/org/${ORG_ID}/home`, (fake) => {
       fake.addBoard({ id: "dash-m", title: "Metas", audience: "workspace" });
     });
@@ -197,7 +197,7 @@ describe("Dashboards: in the sidebar's More, and the list (ADR 0135 §14)", () =
     );
     expect(tools).not.toContain("Painéis");
     const active = () =>
-      [...nav().querySelectorAll('.sidebar__more-active > [data-status="active"]')].map(
+      [...nav().querySelectorAll('.sidebar__more-active > [data-status="active"], .ox-work[data-status="active"]')].map(
         (l) => l.getAttribute("aria-label") ?? l.textContent,
       );
     expect(active()).toEqual([]);

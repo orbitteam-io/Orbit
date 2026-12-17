@@ -142,12 +142,21 @@ export interface JoinsDeps extends AiStatusDeps {
  * welcome (`welcomeNewcomer`). A join a line already named is never said again, so a retry writes nothing twice.
  */
 export async function announceJoins(deps: JoinsDeps, orgId: string, channelId: string, byUserId: string | null) {
-  const { db } = deps;
+  // Adjacent outbox buckets can run together. Lock the channel through the read and insert,
+  // then publish and start the welcome outside the transaction, only for the worker that wrote it.
+  const result = await deps.db.transaction((tx) => writePendingJoins(tx, orgId, channelId, byUserId));
+  if (!result) return;
+  if (deps.pubsub) await publishMessageCreated(deps.pubsub, messageView(result.message));
+  if (result.welcome) await welcomeNewcomer(deps, orgId, channelId, result.welcome, byUserId);
+}
+
+async function writePendingJoins(db: Executor, orgId: string, channelId: string, byUserId: string | null) {
   const { channelMembers, channels, messages } = schema;
   const [channel] = await db
     .select({ kind: channels.kind, archivedAt: channels.archivedAt })
     .from(channels)
-    .where(and(eq(channels.orgId, orgId), eq(channels.id, channelId)));
+    .where(and(eq(channels.orgId, orgId), eq(channels.id, channelId)))
+    .for("no key update");
   if (channel?.kind !== "channel" || channel.archivedAt) return;
   const since = new Date(Date.now() - 2 * 60_000);
   const [rows, said] = await Promise.all([
@@ -196,12 +205,13 @@ export async function announceJoins(deps: JoinsDeps, orgId: string, channelId: s
     return [];
   });
   if (members.length === 0) return;
-  await writeLine(deps, orgId, channelId, "joined", members, byUserId);
+  const message = await writeLine({ db }, orgId, channelId, "joined", members, byUserId);
+  if (!message) return;
   // A welcome for one agent alone: none when another one joined within the minute (a team, a bulk add).
   const [only] = members;
   const lately = rows.filter((r) => r.agentId && !isRightHand(r) && r.createdAt.getTime() > Date.now() - 60_000);
-  if (members.length === 1 && only?.type === "agent" && lately.length <= 1)
-    await welcomeNewcomer(deps, orgId, channelId, only.id, byUserId);
+  const welcome = members.length === 1 && only?.type === "agent" && lately.length <= 1 ? only.id : null;
+  return { message, welcome };
 }
 
 /**

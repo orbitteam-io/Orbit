@@ -161,12 +161,20 @@ export function findChrome() {
  * (the shared chunks' sheets before the main one, in an order that changes with the routes), for `cascadeorder`.
  */
 export function cssSheets(order: "app" | "reverse" = "app") {
-  const main = readFileSync(join(WEB, "src/styles.css"), "utf8");
-  const inMain = (file: string) => main.includes(`"./${file.replace(/^src\//, "")}"`);
-  const rest = [...new Bun.Glob("src/**/*.css").scanSync(WEB)]
-    .map((file) => file.replaceAll("\\", "/"))
-    .filter((f) => f !== "src/styles.css" && !inMain(f))
-    .sort();
+  // Load CSS entrypoints once. Re-inserting a nested @import as an unlayered page sheet
+  // changes the cascade and makes the checker measure a layout that cannot ship.
+  const sheets = [...new Bun.Glob("src/**/*.css").scanSync(WEB)].map((file) => file.replaceAll("\\", "/"));
+  const nested = new Set<string>();
+  for (const file of sheets) {
+    const source = readFileSync(join(WEB, file), "utf8");
+    for (const match of source.matchAll(/@import\s+["'](\.[^"']+)["']/g)) {
+      if (match[1]) nested.add(join(dirname(file), match[1]).replaceAll("\\", "/"));
+    }
+  }
+  // The Lens page imports the kit's standalone sheet directly from TypeScript.
+  const rest = sheets.filter((file) => file !== "src/styles.css" && !nested.has(file));
+  rest.push("../../packages/ui/src/lens/lens.css");
+  rest.sort();
   return order === "app" ? ["src/styles.css", ...rest] : [...rest.reverse(), "src/styles.css"];
 }
 

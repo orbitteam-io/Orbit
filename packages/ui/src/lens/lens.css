@@ -66,6 +66,11 @@
   opacity: 0.5;
   cursor: default;
 }
+.orbit-lens-panel .ol-pick {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
 .orbit-lens-panel .ol-pick input {
   position: absolute;
   inset: 0;

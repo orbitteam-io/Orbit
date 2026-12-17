@@ -4,6 +4,13 @@
 .or-round .orb-top {
   flex-wrap: wrap;
 }
+.or-round .orb-top > div {
+  flex: 1 1 14rem;
+}
+.or-round .orb-top > select {
+  min-width: 0;
+  max-width: 100%;
+}
 .or-round-body {
   display: grid;
   gap: 16px;
@@ -103,7 +110,7 @@
 .or-piece summary {
   cursor: pointer;
 }
-.or-piece a {
+.or-round .or-piece a {
   font-size: 13px;
   color: var(--agent);
   justify-self: start;
@@ -145,7 +152,7 @@
   .or-round .or-piece {
     padding: 12px;
   }
-  .or-people button {
+  .or-round .or-people button {
     font-size: 13px;
   }
 }
