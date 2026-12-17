@@ -326,7 +326,8 @@
 }
 
 .kg-delivery {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 12px;
   text-align: start;
@@ -360,18 +361,12 @@
   color: var(--orb-key);
 }
 /* Keep status updates in one live region and give the summary the full width below the face. */
-@media (max-width: 520px) {
-  .kg-delivery {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-  .kg-delivery > .ac-avatar,
-  .kg-delivery [role="status"] {
-    grid-area: 1 / 1;
-  }
-  .kg-delivery strong {
-    padding-inline-start: 36px;
-  }
+.kg-delivery > .ac-avatar,
+.kg-delivery [role="status"] {
+  grid-area: 1 / 1;
+}
+.kg-delivery strong {
+  padding-inline-start: 36px;
 }
 .kg-delivery[data-state="ask"],
 .wiz-board__delivery[data-state="ask"] {

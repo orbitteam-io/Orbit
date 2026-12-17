@@ -268,7 +268,7 @@
   background: linear-gradient(155deg, color-mix(in srgb, var(--raised) 96%, var(--orbit-violet-soft)), var(--raised));
 }
 
-.team .team-frame {
+.team .team-frame:not([data-none]) {
   border-width: 1px;
   border-radius: 18px 18px 18px 5px;
   background:
