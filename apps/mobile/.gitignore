@@ -10,3 +10,6 @@
 *.keystore
 *.jks
 credentials.json
+# Gradle output from local Expo modules.
+/modules/*/android/build/
+/modules/*/android/.cxx/
