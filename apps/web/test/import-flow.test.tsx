@@ -1137,6 +1137,7 @@ describe("Configurações → Importar e exportar", () => {
 
       await click(within(sheetOf("Trazer o time do OpenBot")).getByRole("button", { name: /^Com um comando/ }), 4);
       const sheet = sheetOf("Com um comando");
+      await click(within(sheet).getByRole("radio", { name: "Mac ou Linux" }), 2);
       const request = field(sheet, "Pedido para o assistente de código").value;
       expect(request).toContain("Move my OpenBot agents to Orbit.");
       expect(request).toContain("Ask me where to save the export file.");
@@ -1165,11 +1166,14 @@ describe("Configurações → Importar e exportar", () => {
       expect(button("Tenho um arquivo ou link")).toBeTruthy();
       await click(button("Hermes Agent"), 6);
       await click(within(sheetOf("Trazer o time do Hermes")).getByRole("button", { name: /^Com um comando/ }), 4);
-      expect(field(sheetOf("Com um comando"), "Pedido para o assistente de código").value).toContain("--from hermes");
+      const hermes = sheetOf("Com um comando");
+      await click(within(hermes).getByRole("radio", { name: "Mac ou Linux" }), 2);
+      expect(field(hermes, "Pedido para o assistente de código").value).toContain("--from hermes");
       await closeSheet();
       // Paperclip has no chat to ask in nor MCP: the command is its only way, with nothing to go back to.
       await click(button("Paperclip"), 6);
       const paperclip = sheetOf("Trazer o time do Paperclip");
+      await click(within(paperclip).getByRole("radio", { name: "Mac ou Linux" }), 2);
       expect(field(paperclip, "Pedido para o assistente de código").value).toContain("--from paperclip");
       expect(within(paperclip).queryByRole("button", { name: "Voltar" })).toBeNull();
     });
