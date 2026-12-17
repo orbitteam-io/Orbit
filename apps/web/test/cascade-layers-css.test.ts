@@ -33,12 +33,13 @@ test("the kit and the app's base sheets share one cascade layer, so a page sheet
     layer: rest?.match(/layer\((\w+)\)/)?.[1],
   }));
   const layered = imports.filter((i) => i.layer).map((i) => `${i.file} ${i.layer}`);
-  expect(layered).toEqual([
-    "@cyryx-orbit/ui/styles.css base",
-    "./layout.css base",
-    "./responsive.css base",
-    "./chat/looks.css base",
-  ]);
+  expect(layered).toEqual(["@cyryx-orbit/ui/styles.css base", "./layout.css base", "./responsive.css base"]);
+  // Chat and the settings preview load their own stylesheet after the base sheets.
+  const conversation = await Bun.file(join(WEB, "src/chat/conversation.css")).text();
+  expect(conversation.trim()).toBe('@import "./looks.css" layer(base);');
+  for (const file of ["pages/ChannelPage.tsx", "components/ChatSamples.tsx"]) {
+    expect(await Bun.file(join(WEB, "src", file)).text()).toContain('import "@/chat/conversation.css";');
+  }
   // Fonts stay unlayered (they hold only @font-face), and the app rules that must outrank a page sheet's own (the
   // desktop app's, written as `html[data-desktop] …` over the pages', and the glass look, `:root …` over them);
   // nothing else comes in without a layer.

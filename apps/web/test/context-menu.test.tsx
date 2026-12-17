@@ -119,6 +119,7 @@ describe("right click on a message", () => {
       "Copiar texto",
       "Copiar link da mensagem",
       "Fixar mensagem",
+      "Criar tarefa…",
       "Salvar no conhecimento",
     ]);
 

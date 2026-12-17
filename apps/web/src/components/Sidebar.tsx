@@ -935,7 +935,13 @@ export function Sidebar() {
             {toolRow("waiting")}
             {!rail && <ToolList items={listed} row={toolRow} />}
             {!rail && inMore.length > 0 && (
-              <MoreTools items={inMore} row={toolRow} countOf={countOf} onCustomize={() => setCustomizing(true)} />
+              <MoreTools
+                items={inMore}
+                shortcuts={workspaceShortcuts}
+                row={toolRow}
+                countOf={countOf}
+                onCustomize={() => setCustomizing(true)}
+              />
             )}
           </div>
         </div>
@@ -1090,7 +1096,14 @@ export function Sidebar() {
       {/* A personal workspace's end (ADR 0159): one More, holding Início, Go to… and every tool not in sight. */}
       {personal && (
         <div className="sidebar__end">
-          <MoreTools items={inMore} row={toolRow} countOf={countOf} onCustomize={() => setCustomizing(true)} home />
+          <MoreTools
+            items={inMore}
+            shortcuts={workspaceShortcuts}
+            row={toolRow}
+            countOf={countOf}
+            onCustomize={() => setCustomizing(true)}
+            home
+          />
         </div>
       )}
 
@@ -1187,7 +1200,14 @@ export function Sidebar() {
             {areas && toolTile("waiting")}
             {rail && <WorkspaceTools squads={squads} rail shortcuts={workspaceShortcuts} />}
             <ToolList items={listed} row={toolTile} />
-            <MoreTools items={inMore} row={toolTile} countOf={countOf} onCustomize={() => setCustomizing(true)} tile />
+            <MoreTools
+              items={inMore}
+              shortcuts={workspaceShortcuts}
+              row={toolTile}
+              countOf={countOf}
+              onCustomize={() => setCustomizing(true)}
+              tile
+            />
             {railList}
             <span className="sidebar__col-gap" />
             <AgoraButton className="sidebar__agora" align="end" />
@@ -1911,6 +1931,7 @@ const hasPersonalWhat = (id: SidebarItem): id is PersonalWhat =>
  */
 function MoreTools({
   items,
+  shortcuts,
   row,
   countOf,
   onCustomize,
@@ -1918,6 +1939,7 @@ function MoreTools({
   tile = false,
 }: {
   items: SidebarItem[];
+  shortcuts: readonly SidebarItem[];
   row: (id: SidebarItem) => ReactNode;
   countOf: (id: SidebarItem) => ReactNode;
   onCustomize: () => void;
@@ -2022,7 +2044,7 @@ function MoreTools({
           <span className="ac-menu__label">{t("shell.customizeSidebar")}</span>
         </button>
       </Popover>
-      <div className="sidebar__more-active">{items.map(row)}</div>
+      <div className="sidebar__more-active">{items.filter((id) => !shortcuts.includes(id)).map(row)}</div>
     </>
   );
 }

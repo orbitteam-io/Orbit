@@ -36,7 +36,26 @@ export default defineConfig({
   build: {
     outDir: "dist",
     sourcemap: true,
+    // A circular dependency can put the entry itself in its HTML preload list.
+    // The module script already requests it. Keep all other static and dynamic dependencies.
+    modulePreload: {
+      resolveDependencies: (entry, deps, { hostType }) =>
+        hostType === "html" ? deps.filter((file) => file !== entry) : deps,
+    },
     rollupOptions: {
+      // Keep the small eager route definitions together. Otherwise every route repeats
+      // the preload manifest for the same lazy conversation modules.
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "workspace-routes",
+              test: /[\\/]src[\\/]routes[\\/]org\.[^?]+\.tsx$/,
+              includeDependenciesRecursively: false,
+            },
+          ],
+        },
+      },
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         screen: fileURLToPath(new URL("./screen.html", import.meta.url)),

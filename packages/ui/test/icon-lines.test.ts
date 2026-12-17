@@ -6,6 +6,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../../../", import.meta.url));
 const SOURCES = ["apps/web/src", "packages/ui/src", "apps/desktop/src"];
 
+const sourcePath = (file: string) => relative(ROOT, file).replaceAll("\\", "/");
+
 function files(dir: string, ext: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? files(join(dir, e.name), ext) : e.name.endsWith(ext) ? [join(dir, e.name)] : [],
@@ -19,7 +21,7 @@ async function allRules() {
     const css = (await Bun.file(file).text()).replace(/\/\*[\s\S]*?\*\//g, "");
     for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g))
       for (const selector of (m[1] ?? "").split(","))
-        out.push([relative(ROOT, file), selector.replace(/\s+/g, " ").trim(), m[2] ?? ""]);
+        out.push([sourcePath(file), selector.replace(/\s+/g, " ").trim(), m[2] ?? ""]);
   }
   return out;
 }
@@ -92,7 +94,7 @@ async function elements() {
         }
       }
       const line = src.slice(0, start).split("\n").length;
-      out.push({ where: `${relative(ROOT, file)}:${line}`, classes, body });
+      out.push({ where: `${sourcePath(file)}:${line}`, classes, body });
     }
   }
   return out;
@@ -195,7 +197,7 @@ describe("an icon before text sits on the text's first line", () => {
       const css = (await Bun.file(file).text())
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/@supports\s*\(\s*top:\s*1lh\s*\)\s*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, "");
-      for (const m of css.matchAll(/[^;{}]*\dlh\b[^;{}]*/g)) bare.push(`${relative(ROOT, file)}: ${m[0].trim()}`);
+      for (const m of css.matchAll(/[^;{}]*\dlh\b[^;{}]*/g)) bare.push(`${sourcePath(file)}: ${m[0].trim()}`);
     }
     expect(bare).toEqual([]);
   });

@@ -26,6 +26,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { TFunction } from "i18next";
 import { type FormEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { type BrowserStartProvider, isBrowserStartProvider } from "@/auth/browser-provider";
 import { useAuth } from "@/auth/context";
 import { AuthShell } from "@/components/AuthLayout";
 import { HostingSheet } from "@/components/HostingChoice";
@@ -82,10 +83,6 @@ const STEP_ACTIONS: Partial<Record<Step, HumanAction>> = {
 /** How often the Mac app's window asks whether the browser finished, and for how long. */
 const REDEEM_EVERY_MS = 2000;
 export const REDEEM_FOR_MS = 10 * 60_000;
-
-/** The providers the desktop app's first screen starts a sign-in with (`/login?with=`, ADR 0265 §3). */
-export type BrowserStartProvider = "google" | "apple";
-export const isBrowserStartProvider = (v: unknown): v is BrowserStartProvider => v === "google" || v === "apple";
 
 /**
  * Continue on this Mac refused for a reason the page can name (`sign_in_window` in the desktop app): the server's

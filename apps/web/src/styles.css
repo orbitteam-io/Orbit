@@ -15,7 +15,6 @@
 @import "@cyryx-orbit/ui/styles.css" layer(base);
 @import "./layout.css" layer(base);
 @import "./responsive.css" layer(base);
-@import "./chat/looks.css" layer(base);
 /* Unlayered, as the page sheets are: app rules that must win over a page's own, by specificity (the desktop app's
    `html[data-desktop]` ones too). */
 @import "./desktop.css";
