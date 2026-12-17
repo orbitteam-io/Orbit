@@ -1219,14 +1219,14 @@ describe("words", () => {
       "Seu pedido para entrar não foi aprovado",
     ]);
     expect(answer("en", "joined").text).toContain("Marisa approved your request. You joined Acme as a member.");
-    expect(answer("pt-BR", "invited").text).toContain("Aceitar convite: https://a.test/x");
+    expect(answer("pt-BR", "invited").text).toContain("Entrar no workspace: https://a.test/x");
     // The address proved itself before asking: nothing for someone who never asked.
     for (const outcome of outcomes) {
       expect(answer("en", outcome).text).not.toContain("If you didn't ask");
       expect(answer("pt-BR", outcome).text).not.toContain("Se você não pediu");
     }
     expect(answer("en", "denied").text).toContain(
-      "If you think it's a mistake, ask someone there to invite you by email.",
+      "If you think it's a mistake, ask someone there to email you a new link.",
     );
     expect(answer("en", "denied").text).toContain("Their note: “Full <b>team</b>”");
     expect(answer("en", "denied").html).toContain("“Full &lt;b&gt;team&lt;/b&gt;”");
