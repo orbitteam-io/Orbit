@@ -165,10 +165,8 @@ jobs:
       - name: Native project
         working-directory: apps/mobile
         run: bunx expo prebuild --platform android --clean --no-install
-      # Production: an app bundle for the Play Store with the phones' architectures (arm64 and 32-bit ARM; x86 is only
-      # emulators, and x86 Chromebooks run ARM apps). Preview: an APK to install directly, arm64 only (every current
-      # phone). Two workers, so at most two C++ libraries compile at once; Gradle keeps 4 GB of heap for R8 (the
-      # template's 2 GB isn't enough) and Kotlin's daemon, which would otherwise copy Gradle's, gets 2 GB.
+      # Match the Play bundle tested on x86_64 emulators as well as both ARM phone ABIs.
+      # Preview stays arm64-only. Limit concurrent C++ builds and reserve enough heap for R8.
       - name: Build
         working-directory: apps/mobile/android
         env:
@@ -178,7 +176,7 @@ jobs:
         run: |
           if [ "$APP_VARIANT" = production ]; then
             task=bundleRelease
-            architectures=arm64-v8a,armeabi-v7a
+            architectures=arm64-v8a,armeabi-v7a,x86_64
           else
             task=assembleRelease
             architectures=arm64-v8a
