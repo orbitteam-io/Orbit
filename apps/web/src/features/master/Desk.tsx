@@ -164,7 +164,7 @@ export function Desk(props: Props) {
         )}
         <button
           type="button"
-          className="orb-gear"
+          className="orb-gear ac-iconline"
           aria-pressed={mode === "computer"}
           onClick={() => {
             setComputerGoal(undefined);

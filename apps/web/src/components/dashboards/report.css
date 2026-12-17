@@ -180,6 +180,7 @@
   width: fit-content;
 }
 .report-form {
+  gap: 8px;
   margin-top: 12px;
 }
 .report-form :is(input, textarea) {
