@@ -410,6 +410,9 @@
   font-size: 13.5px;
 }
 /* An app's chip is the kit's ChipButton (its plate on hover); "+" keeps its own outline. */
+.nac__app:has(> .connector-icon--initial) {
+  padding-inline-start: var(--space-1);
+}
 .nac__add {
   border: 0;
   font-family: inherit;
@@ -599,6 +602,13 @@
 }
 .nac__keys[data-steps] .ac-dialog__body {
   flex: 1 1 auto;
+}
+/* Keep both panes readable while the dialog switches to its single-step layout. */
+@media (max-width: 959px) {
+  .nac__keys:not([data-steps]) .nac__grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
 }
 .nac__keys[data-steps] .nac__grid {
   grid-template-columns: minmax(0, 1fr);
