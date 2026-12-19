@@ -31,6 +31,11 @@ const BROWSER_SIGN_IN: &str = "/desktop/sign-in";
 const SIGNED_IN: &str = "/desktop/signed-in";
 /// The help pages: background reading opens in the browser, never in place of the conversation.
 const HELP: &str = "/help/";
+/// The server's install scripts (`/i/<code>`, `/install`, `/migrate.sh`, apps/server routes/devices.ts and app.ts):
+/// plain text, never a page of the site. Moved in the page, the site's router answered "Page not found" (#450).
+fn is_script(path: &str) -> bool {
+    path.starts_with("/i/") || matches!(path, "/install" | "/install.sh" | "/migrate.sh" | "/migrate.ps1")
+}
 /// The server's page that posts its GitHub App manifest to github.com (ADR 0156): the window would hand that post to
 /// the browser without its form, so the whole page opens there.
 const GITHUB_APP_MANIFEST: &str = "/api/app/github-app/manifest/start";
@@ -95,7 +100,7 @@ fn route(url: &Url, site: &Url) -> Route {
         "http" | "https" if same_site(url, site) => match url.path() {
             BROWSER_SIGN_IN | GITHUB_APP_MANIFEST => Route::Outside,
             SIGNED_IN => Route::Front,
-            path if path.starts_with(HELP) => Route::Outside,
+            path if path.starts_with(HELP) || is_script(path) => Route::Outside,
             _ => Route::Stay,
         },
         "https" if url.host_str() == Some(BOT_CHECK_HOST) && url.port().is_none() => Route::Stay,
@@ -126,7 +131,9 @@ fn open_outside(app: &AppHandle, url: &Url) {
     // A page of the server here at its address for people (a link the site hands out): this computer opens it at its
     // loopback address, in the window (ADR 0265 §5), never in a browser that may not reach the tailnet. What goes to the
     // browser by design (a provider's sign-in, GitHub's, help) still does.
-    let by_design = matches!(url.path(), BROWSER_SIGN_IN | GITHUB_APP_MANIFEST) || url.path().starts_with(HELP);
+    let by_design = matches!(url.path(), BROWSER_SIGN_IN | GITHUB_APP_MANIFEST)
+        || url.path().starts_with(HELP)
+        || is_script(url.path());
     if !by_design && crate::local_server::is_people_page(app, url) {
         let (app, url) = (app.clone(), url.clone());
         std::thread::spawn(move || {
@@ -1699,6 +1706,12 @@ mod tests {
         let cloud = "https://app.orbitteam.io";
         assert_eq!(r("https://app.orbitteam.io/help/memory?lang=en#learns", cloud), Route::Outside);
         assert_eq!(r("https://app.orbitteam.io/org/x", cloud), Route::Stay);
+        // "Read the script first" (#450): the script opens in the browser, never in the window's router.
+        for script in ["/i/ABCD2345", "/i/ABCD2345/ps", "/install", "/install.sh", "/migrate.sh", "/migrate.ps1"] {
+            assert_eq!(r(&format!("{cloud}{script}"), cloud), Route::Outside, "{script}");
+        }
+        assert_eq!(r("https://app.orbitteam.io/install/docker-compose.yml", cloud), Route::Stay);
+        assert_eq!(r("https://app.orbitteam.io/org/i/x", cloud), Route::Stay);
     }
 
     #[test]
