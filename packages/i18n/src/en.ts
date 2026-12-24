@@ -12383,6 +12383,8 @@ export const en = {
   },
   /** "Contas de IA" (IA e uso's first tab), an account's permissions, the order of use, and the one "Quem pensa" picker. */
   aiHub: {
+    importConnections: "Set up separately after import. Importing grants no access to {{names}}.",
+    autoRespond: "Automatic replies",
     tab: "AI accounts",
     usageTab: "Usage",
     accounts: "Accounts",

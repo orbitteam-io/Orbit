@@ -12334,6 +12334,8 @@ export const ptBR = {
   },
   /** "Contas de IA" (IA e uso's first tab), an account's permissions, the order of use, and the one "Quem pensa" picker. */
   aiHub: {
+    importConnections: "A configurar após a importação, sem conceder acesso a {{names}} nesta etapa.",
+    autoRespond: "Respostas automáticas",
     tab: "Contas de IA",
     usageTab: "Uso",
     accounts: "Contas",

@@ -1386,3 +1386,95 @@ describe("Configurações → Importar e exportar", () => {
     });
   });
 });
+
+test("agent package shows tools, dependencies and channel permissions before cancellation", async () => {
+  const { state } = await go();
+  const base = exportReply("claude", "Minhas automações");
+  const before = state.agents.map(a => a.id);
+  await pasteReply({
+    ...base,
+    agents: base.agents.map(a => ({ ...a, skills: ["weekly"] })),
+    skills: [{ key: "weekly", markdown: "---\nname: weekly\ndescription: Relatório semanal.\n---\nCorpo." }],
+    channels: [{ key: "room", name: "vendas", topic: "Pipeline", agents: [{ key: "news", autoReply: true }] }],
+    todo: [{ kind: "connection", label: "CRM", agents: ["news"] }],
+  });
+  const preview = row("Newsy · Notícias do dia").textContent;
+  expect(preview).toContain("weekly");
+  expect(preview).toContain("#vendas · Respostas automáticas");
+  expect(preview).toContain("CRM");
+  expect(preview).toContain("sem conceder acesso");
+  const reset = document.querySelector(".imp-head button");
+  if (!reset) throw new Error("no reset");
+  await click(reset);
+  expect(applies(state).map(a => a.dryRun)).toEqual([true]);
+  expect(state.agents.map(a => a.id)).toEqual(before);
+  expect(text()).not.toContain("Newsy · Notícias do dia");
+});
+
+test("A35 review follows selected skill dependencies and cancellation creates nothing", async () => {
+  const { state } = await go();
+  const before = state.agents.map((a) => a.id);
+  const base = exportReply("claude", "Teste da revisão");
+  await pasteReply({
+    ...base,
+    agents: base.agents.map((a) => ({ ...a, skills: ["weekly"] })),
+    skills: [{ key: "weekly", markdown: "---\nname: weekly\ndescription: Resumo semanal.\n---\nCorpo." }],
+  });
+  const agent = () => row("Newsy · Notícias do dia").textContent;
+  expect(agent()).toContain("↳ weekly");
+  const skill = () => screen().getByRole("checkbox", { name: /Trazer weekly/i });
+  await click(skill());
+  expect(skill().getAttribute("aria-checked")).toBe("false");
+  expect(agent()).not.toContain("↳ weekly");
+  await click(skill());
+  expect(agent()).toContain("↳ weekly");
+  await click(document.querySelector(".imp-head button")!);
+  expect(applies(state).map((i) => i.dryRun)).toEqual([true]);
+  expect(state.agents.map((a) => a.id)).toEqual(before);
+});
+
+test("B11 channel review uses the assigned mention for an imported profile", async () => {
+  const state = seedState();
+  const api = createFakeApi(state);
+  const apply = api.imports.apply;
+  api.imports.apply = async (orgId, input) => {
+    const plan = await apply(orgId, input);
+    return { ...plan, items: plan.items.map((i) => i.kind === "agent" ? { ...i, renamedTo: "news2" } : i) };
+  };
+  await go(state, api);
+  await pasteReply({
+    ...exportReply("claude", "Teste de perfil"),
+    channels: [{ key: "room", name: "vendas", topic: "Pipeline", agents: [{ key: "news", autoReply: false }] }],
+  });
+  const preview = row("Newsy · Notícias do dia").textContent;
+  expect(preview).toContain("#vendas · @news2");
+  expect(preview).not.toMatch(/#vendas · @news(?!2)/);
+  expect(applies(state).map((i) => i.dryRun)).toEqual([true]);
+});
+
+
+test("B11 OpenBot file preserves the shared group and excludes private conversations through confirmation", async () => {
+  const { state } = await go();
+  const manifest = {
+    format: "openbot-agent-import", version: 1, source: { app: "grok-bot" },
+    agents: [{ key: "scout", name: "Scout", description: "Summarize releases.",
+      credentials: ["excluded-account"], grants: ["excluded-permission"], messages: ["excluded-dm"] }],
+    channels: [
+      { key: "general", name: "General", members: ["scout"] },
+      { key: "direct", name: "excluded-direct", kind: "dm", members: ["scout"] },
+      { key: "personal", name: "excluded-private", private: true, members: ["scout"],
+        memories: ["excluded-memory"] },
+    ],
+  };
+  await pick("Arquivos para importar", [new File([JSON.stringify(manifest)], "openbot-import.json")]);
+  expect(applies(state).map((i) => i.dryRun)).toEqual([true]);
+  expect(text()).toContain("Scout");
+  expect(text()).toContain("#general");
+  expect(text()).not.toContain("excluded-");
+  await click(button("Importar 2 itens"), 24);
+  const confirmed = applies(state).filter((i) => !i.dryRun);
+  expect(confirmed).toHaveLength(1);
+  expect(confirmed[0]?.pick?.slice().sort()).toEqual(["agent:scout", "channel:general"]);
+  expect(JSON.stringify(applies(state))).not.toContain("excluded-");
+  expect(screen().getByRole("heading", { name: "Chegou tudo" })).toBeTruthy();
+});

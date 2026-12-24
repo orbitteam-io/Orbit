@@ -1013,6 +1013,23 @@ function Row({
   if (item.kind === "agent") {
     const a = index.agents.get(item.key);
     if (a) {
+      if(a.model) lines.push(a.model);
+      for (const skill of a.skills ?? []) {
+        if (index.coming("skill", skill)) lines.push("↳ " + skill);
+      }
+      const connections = (flow.planned?.bundle.todo ?? [])
+        .filter(x => (x.kind === "connection" || x.kind === "app") && x.agents.includes(item.key))
+        .map(x => x.label);
+      if (connections.length) lines.push(t("aiHub.importConnections", { names: names([...new Set(connections)]) }));
+      for(const c of index.channels.values()) {
+        const member=c.agents?.find(m=>m.key===item.key);
+        if (member && index.coming("channel", c.key)) {
+          const mention = item.renamedTo ?? a.handle;
+          const mode = member.autoReply ? t("aiHub.autoRespond") : "@" + mention;
+          lines.push("#" + c.name + " · " + mode);
+        }
+      }
+      for(const r of index.routines.values()) if(r.agent===item.key && index.coming("routine",r.key)) lines.push("↻ "+r.name);
       title = a.role ? `${item.label} · ${a.role}` : item.label;
       lead = <AgentAvatar name={a.name} appearance={normalizeAppearance(a.appearance)} size="sm" />;
       // An id another app gave the agent is no handle: only the one it gets shows, and that is no rename.

@@ -152,6 +152,11 @@ export function parse(files: ImportFile[], d: Draft) {
   }
 
   for (const c of list(doc.channels).map(obj)) {
+    // Only shared groups belong in an imported profile. Filter before
+    // importing any associated routines or workspace memories.
+    const visibility = [c.visibility, c.kind, c.type].map((value) => str(value).trim().toLowerCase());
+    if (c.private === true || c.isPrivate === true ||
+        visibility.some((v) => ["private", "dm", "direct", "direct_message"].includes(v))) continue;
     const key = str(c.key);
     const members = list(c.members)
       .map(str)
