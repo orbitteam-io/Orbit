@@ -57,7 +57,8 @@ describe("@cyryx-orbit/client stays platform-neutral", () => {
   test.each([
     ["markdown.ts", ["@cyryx-orbit/i18n/everyone"]],
     ["agent-talk.ts", ["./markdown", "./widgets/spec"]],
-    ["widgets/spec.ts", []],
+    ["widgets/spec.ts", ["./report"]],
+    ["widgets/report.ts", ["./spec"]],
     ["bounded-map.ts", []],
   ])("@cyryx-orbit/ui's %s, shared with it, holds to the same rules", (file, imports) => {
     const source = code(readFileSync(join(SRC, "..", "..", "ui", "src", file), "utf8"));

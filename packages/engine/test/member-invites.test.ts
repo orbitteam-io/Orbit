@@ -166,7 +166,13 @@ describe("sending", () => {
     for (const n of [1, 2, 3, 4]) await send(userId, `p${n}@x.com`);
     const results = await Promise.allSettled([send(userId, "a@x.com"), send(userId, "b@x.com")]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect((await memberInvites(db, userId, FIVE)).left).toBe(0);
+    expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "invites.none_left" } });
+    // send() uses T0. Read the same clock, including the exact boundary for unused invitations.
+    const current = await memberInvites(db, userId, FIVE, T0);
+    expect(current.left).toBe(0);
+    expect(current.invites).toHaveLength(5);
+    expect((await memberInvites(db, userId, FIVE, at(14 * DAY - 1))).left).toBe(0);
+    expect((await memberInvites(db, userId, FIVE, at(14 * DAY))).left).toBe(5);
   });
 
   test("an invitation a person sent signs its address up like the operator's", async () => {
