@@ -1861,6 +1861,8 @@ export interface ApiClient {
   secrets: {
     /** The request as it stands now (only the person asked): what a refused answer reads to end its card. */
     get(orgId: string, requestId: string): Promise<SecretRequest>;
+    saved(orgId: string, requestId: string): Promise<{ id: string; title: string; username: string | null; revision: string }[]>;
+    share(orgId: string, requestId: string, choice: { id: string; revision: string; agentId: string }): Promise<SecretRequest>;
     deliver(orgId: string, requestId: string, box: SecretBox): Promise<SecretRequest>;
     decline(orgId: string, requestId: string): Promise<SecretRequest>;
     /** Names on the agent's computers (its owner or an admin). */

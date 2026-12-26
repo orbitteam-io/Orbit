@@ -817,8 +817,31 @@ export function SecretCard({
     onSuccess: (res) => live.secretAnswered(res),
     onError: failed,
   });
+  const saved = useMutation({
+    gcTime: 0,
+    retry: false,
+    mutationFn: () => api.secrets.saved(org.id, current.id),
+    onError: failed,
+  });
+  const [picked, pick] = useState<string | null>(null);
+  const share = useMutation({
+    gcTime: 0,
+    retry: false,
+    mutationFn: (item: { id: string; revision: string }) =>
+      api.secrets.share(org.id, current.id, { id: item.id, revision: item.revision, agentId: current.agentId }),
+    onSuccess: (res) => {
+      setValue("");
+      live.secretAnswered(res);
+    },
+    onError: failed,
+    onSettled: () => {
+      saved.reset();
+      pick(null);
+    },
+  });
   const savable = mine && savesToVault(current);
   const submit = () => {
+    if (share.isPending) return;
     const problem = secretValueProblem(value);
     if (problem) return setError(t(problem));
     if (codeDigits && value.length !== codeDigits) return setError(t("vault.card.codeShort", { count: codeDigits }));
@@ -834,7 +857,7 @@ export function SecretCard({
   const how: RequestAnswer | undefined = pending
     ? undefined
     : {
-        done: current.status === "delivered",
+        done: current.status === "delivered" || current.endReason === "vault",
         text: (
           <>
             {secretOutcome(t, current, mine, person, agentName)}
@@ -871,6 +894,52 @@ export function SecretCard({
         body={
           mine && pending ? (
             <>
+              {savable && !value && (
+                <div className="rq__field">
+                  <Button
+                    size="sm"
+                    type="button"
+                    disabled={saved.isPending || share.isPending}
+                    onClick={() => {
+                      setError(null);
+                      pick(null);
+                      if (saved.data) saved.reset();
+                      else saved.mutate();
+                    }}
+                  >
+                    {saved.data ? t("common.cancel") : t("shell.useSaved")}
+                  </Button>
+                  {saved.data?.length === 0 && <p role="status">{t("shell.noSaved")}</p>}
+                  {saved.data?.map((item) => {
+                    const name = [item.title, item.username].filter(Boolean).join(" · ");
+                    return picked === item.id ? (
+                      <div
+                        key={item.id}
+                        role="group"
+                        aria-label={t("shell.confirmSaved", { agent: agentName, item: name })}
+                      >
+                        <p>{t("shell.confirmSaved", { agent: agentName, item: name })}</p>
+                        <Button type="button" disabled={share.isPending} onClick={() => pick(null)}>
+                          {t("common.cancel")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="primary"
+                          loading={share.isPending}
+                          disabled={share.isPending || deliver.isPending || decline.isPending}
+                          onClick={() => share.mutate(item)}
+                        >
+                          {t("secret.send")}
+                        </Button>
+                      </div>
+                    ) : (
+                      <Button key={item.id} type="button" disabled={share.isPending} onClick={() => pick(item.id)}>
+                        {name}
+                      </Button>
+                    );
+                  })}
+                </div>
+              )}
               <div className="rq__field">
                 {codeDigits ? (
                   // A verification code (ADR 0144): one box per digit, typed by the agent's browser, never saved.
@@ -948,7 +1017,7 @@ export function SecretCard({
         end={until}
         what={label}
         onSubmit={mine && pending ? submit : undefined}
-        locked={deliver.isPending || decline.isPending}
+        locked={deliver.isPending || decline.isPending || share.isPending}
       />
       {(vaultSave === "failed" || vaultSave === "dropped") && (
         <div className="vlt-save__failed">

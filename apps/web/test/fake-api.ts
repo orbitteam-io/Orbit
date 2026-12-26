@@ -4696,6 +4696,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         return structuredClone(r);
       },
       // Like the server: only the person asked answers, once; the fake keeps the box to check it was sealed.
+      saved: async () => [],
+      share: async () => { throw new Error("No matching vault entry in this fixture"); },
       deliver: async (orgId, requestId, box) => {
         log("secrets.deliver", orgId, requestId, box);
         const msg = state.messages.find((m) => (m.meta?.secretRequest as SecretRequest | undefined)?.id === requestId);

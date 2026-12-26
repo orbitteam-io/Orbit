@@ -2299,6 +2299,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
     },
     secrets: {
       get: (orgId, requestId) => request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}`),
+      saved: (orgId, requestId) => request<{ id: string; title: string; username: string | null; revision: string }[]>(`${org(orgId)}/secret-requests/${enc(requestId)}/saved`),
+      share: (orgId, requestId, choice) => request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}/share`, {json:choice}),
       deliver: (orgId, requestId, box) =>
         request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}/deliver`, { json: { box } }),
       decline: (orgId, requestId) =>

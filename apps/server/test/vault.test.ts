@@ -202,6 +202,92 @@ test("personal items are their owner's alone, the workspace's owner included", a
   expect((await w.ana(`${w.vault}/items/${id}`)).status).toBe(404);
 });
 
+test("personal vault request checks recipient, revision and revocation", async () => {
+  const w = await workspace();
+  const posted = (await (
+    await w.owner(`/api/app/organizations/${w.orgId}/channels/${w.channelId}/messages`, { json: { body: "hello" } })
+  ).json()) as { id: string };
+  const [run] = await t.db
+    .insert(schema.agentRuns)
+    .values({
+      orgId: w.orgId,
+      agentId: w.agentId,
+      channelId: w.channelId,
+      threadRootId: posted.id,
+      triggerMessageId: posted.id,
+      trigger: "router",
+      hop: 1,
+      status: "running",
+    })
+    .returning();
+  const request = async (values: Partial<typeof schema.secretRequests.$inferInsert> & { name: string }) => {
+    const [row] = await t.db
+      .insert(schema.secretRequests)
+      .values({
+        orgId: w.orgId,
+        runId: run?.id ?? "",
+        agentId: w.agentId,
+        channelId: w.channelId,
+        toolUseId: `tool-${values.name}-${values.requestedForUserId ?? ""}`,
+        requestedForUserId: w.ownerId,
+        purpose: "sign in to the Acme portal",
+        targetKind: "env",
+        publicKey: "pk",
+        status: "delivered",
+        deliveredAt: new Date(),
+        expiresAt: new Date(Date.now() + 15 * 60_000),
+        ...values,
+      })
+      .returning();
+    if (!row) throw new Error("no request");
+    return `/api/app/organizations/${w.orgId}/secret-requests/${row.id}/vault`;
+  };
+  // An existing personal item stays sealed and a decision can only be taken once.
+  const existing = await create(w.owner, w.vault, {
+    kind: "key",
+    scope: "personal",
+    title: "Demo",
+    keyName: "TEST_SAVED",
+    secret: KEY_VALUE,
+    access: { everyone: false, userIds: [], roleIds: [], allAgents: false, agentIds: [] },
+  });
+  expect(existing.status).toBe(201);
+  const url = (await request({ name: "TEST_SAVED", status: "pending", deliveredAt: null })).replace(/vault$/, "");
+  expect((await w.ana(url + "saved")).status).toBe(404);
+  const saved = await w.owner(url + "saved");
+  expect(saved.status).toBe(200);
+  const options = (await saved.json()) as { id: string; revision: string }[];
+  expect(JSON.stringify(options)).not.toContain(KEY_VALUE);
+  expect(options).toHaveLength(1);
+  const choice = { id: options[0]?.id, revision: options[0]?.revision, agentId: w.agentId };
+  expect(choice.id).toBe(existing.item?.id);
+  expect((await w.ana(url + "share", { json: choice })).status).toBe(404);
+  expect((await w.owner(url + "share", { json: { ...choice, revision: "stale" } })).status).toBe(404);
+  const shared = await w.owner(url + "share", { json: choice });
+  expect(shared.status).toBe(200);
+  expect(await shared.json()).toMatchObject({ status: "canceled", endReason: "vault", publicKey: null });
+  expect((await overviewOf(w.owner, w.vault)).overview.items.find((i) => i.id === choice.id)?.access.agentIds).toEqual([
+    w.agentId,
+  ]);
+  const revoke = await w.owner(w.vault + "/items/" + choice.id, {
+    method: "PATCH",
+    json: { access: { everyone: false, userIds: [], roleIds: [], allAgents: false, agentIds: [] } },
+  });
+  expect(revoke.status).toBe(200);
+  expect((await w.owner(url + "share", { json: choice })).status).toBe(409);
+  expect((await overviewOf(w.owner, w.vault)).overview.items.find((i) => i.id === choice.id)?.access.agentIds).toEqual(
+    [],
+  );
+  for (const path of ["audit?kind=change", `channels/${w.channelId}/messages`]) {
+    const history = await w.owner(`/api/app/organizations/${w.orgId}/${path}`);
+    expect(history.status).toBe(200);
+    const text = await history.text();
+    expect(text).toContain(path.startsWith("audit") ? "vault" : "hello");
+    expect(text).not.toContain(KEY_VALUE);
+  }
+  expect((await w.owner(w.vault + "/items/" + choice.id, { method: "DELETE" })).status).toBe(204);
+});
+
 test("Save to the Vault from a request's card: the person asked, a delivered password or variable, never a code", async () => {
   const w = await workspace();
   const posted = (await (

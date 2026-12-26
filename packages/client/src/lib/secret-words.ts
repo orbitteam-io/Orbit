@@ -19,6 +19,7 @@ export function secretOutcome(
   if (r.endReason === "superseded" || r.supersededBy) return t("secret.endedSuperseded", { agent });
   if (r.withdrawn || r.endReason === "withdrawn") return t("secret.outcomeWithdrawn", { agent });
   if (r.endReason === "run_stopped") return t("secret.endedRunStopped", { agent });
+  if (r.endReason === "vault") return t("shell.savedGranted", { agent });
   if (r.endReason === "computer_changed") return t("secret.endedComputer", { agent });
   if (r.endReason === "person_left") return t("secret.endedPersonLeft", { person });
   return t("secret.endedClosed", { agent });

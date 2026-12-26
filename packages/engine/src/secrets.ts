@@ -20,7 +20,10 @@ import { recordAudit } from "./audit";
 import { consultedFor } from "./consultations";
 import { isAgentOnlyDm } from "./dms";
 import { ConflictError, NotFoundError, ValidationError } from "./errors";
-import { publishChannelEvent } from "./events";
+import { inSharedSeat } from "./right-hand-seats";
+import { matchesSavedRequest } from "./saved-request";
+import { vaultPersonOfRun } from "./vault/access";
+import { publishChannelEvent, publishVaultChanged } from "./events";
 import { MachineRequestError } from "./machine-hub";
 import { REMOVED_COMPUTER_MESSAGE } from "./machines";
 import { notifySecretRequest, resolveSecretRequestNotifications } from "./notification-producers";
@@ -192,6 +195,12 @@ export function secretResult(row: SecretRequestRow | undefined): { content: stri
         content: `The person declined to give ${row.name}. Don't ask again in this conversation; say what you can do without it.`,
       };
     case "canceled":
+      if (row.endReason === "vault") {
+        return {
+          content:
+            "The person confirmed Vault access for this request. Use vault_list and the existing Vault tools for the requested account or key. Check the site and username or exact key name. If access has been revoked or the match is ambiguous, stop and ask. Never print a secret.",
+        };
+      }
       if (row.endReason === "superseded") {
         return {
           content: `A newer request for ${row.name} took this one's place: the run that asked it goes on with it. Don't ask again here.`,
@@ -699,6 +708,107 @@ export async function activateDeliveredSecret(
     await publishSecret(deps, finalized.finished, "secret.updated");
     for (const replaced of finalized.old) await publishSecret(deps, replaced, "secret.updated");
   }
+}
+
+// Keep the actual value in the vault. The runner still uses the normal, revocable Vault tools.
+async function matchingSavedItems(db: Executor, row: SecretRequestRow, lockId?: string) {
+  const v = schema.vaultItems;
+  const run = { orgId: row.orgId, agentId: row.agentId, runId: row.runId };
+  if ((await vaultPersonOfRun(db, run)).personId !== row.requestedForUserId || (await inSharedSeat(db, run))) return [];
+  const query = db
+    .select({
+      id: v.id,
+      title: v.title,
+      keyName: v.keyName,
+      kind: v.kind,
+      website: v.website,
+      username: v.username,
+      orgId: v.orgId,
+      ownerUserId: v.ownerUserId,
+      connectionId: v.connectionId,
+      missing: v.missing,
+      hasValue: sql<boolean>`${v.secretCiphertext} is not null`,
+      allAgents: v.allAgents,
+      agentIds: v.agentIds,
+      updatedAt: v.updatedAt,
+    })
+    .from(v)
+    .where(
+      and(
+        eq(v.orgId, row.orgId),
+        eq(v.ownerUserId, row.requestedForUserId),
+        isNull(v.connectionId),
+        lockId ? eq(v.id, lockId) : undefined,
+        row.targetKind === "site" ? eq(v.website, row.site ?? "") : eq(v.keyName, row.name),
+      ),
+    );
+  const items = lockId ? await query.for("update") : await query;
+  return items.filter((item) => matchesSavedRequest(row, item));
+}
+
+export async function savedForRequest(db: Database, actorId: string, orgId: string, requestId: string) {
+  const row = await loadForRequester(db, actorId, orgId, requestId);
+  if (statusOf(row) !== "pending") throw closedRequest(row);
+  return (await matchingSavedItems(db, row)).map((item) => ({
+    id: item.id,
+    title: item.title,
+    username: item.username,
+    revision: item.updatedAt.toISOString(),
+  }));
+}
+
+export async function shareForRequest(
+  deps: { db: Database; pubsub?: PubSub },
+  actorId: string,
+  orgId: string,
+  requestId: string,
+  choice: { id: string; revision: string; agentId: string },
+) {
+  const row = await loadForRequester(deps.db, actorId, orgId, requestId);
+  if (row.agentId !== choice.agentId || statusOf(row) !== "pending") throw closedRequest(row);
+  const result = await deps.db.transaction(async (tx) => {
+    const [pending] = await tx
+      .select()
+      .from(secretRequests)
+      .where(
+        and(
+          eq(secretRequests.orgId, orgId),
+          eq(secretRequests.id, requestId),
+          eq(secretRequests.agentId, choice.agentId),
+          eq(secretRequests.requestedForUserId, actorId),
+          eq(secretRequests.status, "pending"),
+          gt(secretRequests.expiresAt, new Date()),
+        ),
+      )
+      .for("update");
+    if (!pending) return null;
+    const [item] = await matchingSavedItems(tx, pending, choice.id);
+    if (!item || item.updatedAt.toISOString() !== choice.revision || statusOf(pending) !== "pending")
+      throw new NotFoundError("Saved item unavailable");
+    if (!item.allAgents && !item.agentIds.includes(pending.agentId)) {
+      const v = schema.vaultItems;
+      await tx
+        .update(v)
+        .set({ agentIds: [...item.agentIds, pending.agentId], updatedAt: new Date() })
+        .where(and(eq(v.id, item.id), eq(v.orgId, orgId), eq(v.ownerUserId, actorId)));
+      await tx
+        .insert(schema.vaultUses)
+        .values({ orgId, itemId: item.id, userId: actorId, action: "edit", createdAt: new Date() });
+    }
+    const closed = await closeInTx(tx, pending, { endReason: "vault" });
+    if (!closed) throw closedRequest(pending);
+    await recordAudit(tx, {
+      orgId,
+      actor: { type: "person", id: actorId },
+      action: "vault.items_changed",
+      target: { type: "vault", id: item.id },
+      details: { requestId, agentId: pending.agentId, fields: ["access"] },
+    });
+    return closed;
+  });
+  if (!result) throw await closedNow(deps.db, row);
+  await Promise.all([publishSecret(deps, result, "secret.updated"), publishVaultChanged(deps.pubsub, orgId)]);
+  return secretRequestView(result);
 }
 
 /** The person says no: the run goes on without it; a durable job removes the runner key. */

@@ -296,3 +296,31 @@ describe("secret requests (ADR 0027)", () => {
     expect(within(card).getByRole("button", { name: "Enviar" })).not.toBeNull();
   });
 });
+
+test("a saved choice names the recipient before sharing, and cancel grants nothing", async () => {
+  const { api, secretRequest } = await withRequest("u-walter", "pk");
+  const sent: unknown[] = [];
+  api.secrets.saved = async () => [{ id: "item", title: "Sample key", username: null, revision: "r1" }];
+  api.secrets.share = async (org, id, choice) => {
+    sent.push([org, id, choice]);
+    return { ...secretRequest, status: "canceled", endReason: "vault", publicKey: null };
+  };
+  const card = screen().getByRole("group", { name: "Pedido de segredo de Alya" });
+  const press = async (name: string) => {
+    await click(within(card).getByRole("button", { name }));
+    await settle(3);
+  };
+  await press("Usar cofre pessoal");
+  await press("Sample key");
+  expect(card.textContent).toContain("Alya");
+  expect(card.textContent).toContain("Sample key");
+  const confirmation = () => within(card).getByRole("group", { name: /Sample key/ });
+  await click(within(confirmation()).getByRole("button", { name: "Cancelar" }));
+  expect(sent).toEqual([]);
+  await press("Sample key");
+  const confirm = within(confirmation()).getByRole("button", { name: "Enviar" });
+  await click(confirm);
+  await settle(3);
+  expect(sent).toEqual([[ORG_ID, secretRequest.id, { id: "item", revision: "r1", agentId: ALYA_ID }]]);
+  expect(card.textContent).not.toContain("Sample key");
+});

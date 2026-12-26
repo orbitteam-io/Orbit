@@ -4333,7 +4333,7 @@ export interface SecretRequest {
   /** The agent took it back: it no longer needs it. */
   withdrawn?: true;
   /** Why it closed with nobody answering. Null or absent: answered, expired, or closed before this was kept. */
-  endReason?: "run_stopped" | "withdrawn" | "person_left" | "superseded" | "computer_changed" | null;
+  endReason?: "run_stopped" | "withdrawn" | "person_left" | "superseded" | "computer_changed" | "vault" | null;
   /** The newer request that took its place. */
   supersededBy?: string | null;
   /** The agent already held this name on this computer: a delivery replaces that value. */

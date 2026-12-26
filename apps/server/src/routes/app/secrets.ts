@@ -6,6 +6,8 @@ import {
   NotFoundError,
   removeAgentSecret,
   saveSecretRequestToVault,
+  savedForRequest,
+  shareForRequest,
 } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import {
@@ -64,7 +66,7 @@ const SecretRequest = z
       .optional()
       .openapi({ description: "The agent took it back (`withdraw_request`): it no longer needs it." }),
     endReason: z
-      .enum(["run_stopped", "withdrawn", "person_left", "superseded", "computer_changed"])
+      .enum(["run_stopped", "withdrawn", "person_left", "superseded", "computer_changed", "vault"])
       .nullable()
       .openapi({ description: "Why it closed with nobody answering; null when answered, expired or unknown." }),
     supersededBy: z.uuid().nullable().openapi({ description: "The newer request that took its place." }),
@@ -137,6 +139,61 @@ export function secretRoutes(deps: AppDeps) {
     async (c) => {
       const { orgId, requestId } = c.req.valid("param");
       return c.json(await getSecretRequest(db, c.get("user").id, orgId, requestId), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "get",
+      path: "/organizations/{orgId}/secret-requests/{requestId}/saved",
+      tags,
+      security,
+      summary: "Matching personal vault entries for the person asked",
+      request: { params: RequestParams },
+      responses: {
+        200: json(
+          z.array(
+            z.object({
+              id: z.uuid(),
+              title: z.string(),
+              username: z.string().nullable(),
+              revision: z.string(),
+            }),
+          ),
+        ),
+        ...errors,
+      },
+    }),
+    async (c) => {
+      const { orgId, requestId } = c.req.valid("param");
+      c.header("Cache-Control", "private, no-store");
+      return c.json(await savedForRequest(db, c.get("user").id, orgId, requestId), 200);
+    },
+  );
+  app.openapi(
+    createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/secret-requests/{requestId}/share",
+      tags,
+      security,
+      summary: "Authorize this agent through the personal vault",
+      request: {
+        params: RequestParams,
+        body: body(z.object({ id: z.uuid(), agentId: z.uuid(), revision: z.string().max(40) })),
+      },
+      responses: { 200: json(SecretRequest), ...errors },
+    }),
+    async (c) => {
+      const { orgId, requestId } = c.req.valid("param");
+      const result = await shareForRequest(
+        { db, pubsub: adapters.pubsub },
+        c.get("user").id,
+        orgId,
+        requestId,
+        c.req.valid("json"),
+      );
+      deps.wakeWorkers?.();
+      return c.json(result, 200);
     },
   );
 
