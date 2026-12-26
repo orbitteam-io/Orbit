@@ -919,8 +919,8 @@ async function boot(
     // their state vectors there. The documents stay here for the agents' tools in the runs still finishing.
     liveSockets.stop();
     // Runs in progress get up to 20 s to finish; the rest are checkpointed and resume on the next instance. The other
-    // jobs running here get as long, 5 s at least, then go back to the queue, due at once, instead of waiting out
-    // their lease. A task's call cut by the stop is sent again to the next instance, which answers it from what is
+    // jobs running here get as long, 5 s at least. If draining times out, leases stay in place until expiry.
+    // A task's call cut by the stop is sent again to the next instance, which answers it from what is
     // stored: the calls still running here get as long too, 5 s at least, to store their answers. All at once, so the
     // whole stop fits the container's stop grace (40 s in docker-compose.yml).
     const runs = drainLocalRuns(RUN_DRAIN_MS);

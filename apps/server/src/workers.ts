@@ -83,6 +83,7 @@ import {
 import { CHANNEL_EXPIRY_BATCH, hasChannelExpiryTables, scrubExpiredChannelText } from "./channel-expiry";
 import { isExpectedError } from "./http/errors";
 import type { Logger } from "./logger";
+import { workerActivity } from "./worker-activity";
 
 /** What each lane's jobs are, as an alarm says it. */
 const LANE_WORDS: Record<Lane, string> = {
@@ -330,7 +331,7 @@ export function startWorkers(deps: WorkerDeps) {
   const workerId = deps.workerId ?? `${process.pid}-${crypto.randomUUID().slice(0, 8)}`;
   const timers: Timer[] = [];
   const ticks = new Map<string, () => Promise<void>>();
-  let stopped = false;
+  const activity = workerActivity();
   // The built-in database's one process has no deploy's reconnects to stay out of, and may not stay up 10 minutes (the
   // desktop app): its sweeps and boot work start at once.
   const bootDelay = deps.builtInDatabase ? 0 : BOOT_WORK_DELAY_MS;
@@ -340,14 +341,14 @@ export function startWorkers(deps: WorkerDeps) {
     let running = false;
     let again = false;
     const tick = async () => {
-      if (stopped) return;
+      if (activity.stopped()) return;
       if (running) {
         again = true;
         return;
       }
       running = true;
       try {
-        await job();
+        await activity.run(job);
       } catch (error) {
         log.error("background job failed", { job: name, error });
       } finally {
@@ -389,7 +390,7 @@ export function startWorkers(deps: WorkerDeps) {
     onTiming: (name, ms, attrs) => log.debug(name, { ms, ...attrs }),
   });
   every("outbox", WORKER_INTERVALS_MS.outbox, async () => {
-    while (!stopped && (await outboxPump.pump()) > 0) {}
+    while (!activity.stopped() && (await outboxPump.pump()) > 0) {}
   });
   // Beats that fired late since the last look at the slots, each beat a long block swallowed included: a busy
   // processor keeps them from growing. A count, so one pause (a full collection) doesn't hold them for a step.
@@ -727,9 +728,9 @@ export function startWorkers(deps: WorkerDeps) {
   ];
   timers.push(
     setTimeout(() => {
-      runBootTasks(deps, bootTasks, () => stopped).catch((error) =>
-        log.error("background job failed", { job: "bootTasks", error }),
-      );
+      activity
+        .run(() => runBootTasks(deps, bootTasks, activity.stopped))
+        .catch((error) => log.error("background job failed", { job: "bootTasks", error }));
     }, bootDelay),
   );
 
@@ -748,18 +749,18 @@ export function startWorkers(deps: WorkerDeps) {
       void deps.pubsub.publish(WAKE_TOPIC, { type: "wake" }).catch(() => {});
     },
     stop() {
-      stopped = true;
+      activity.stop();
       offWake();
       offCancel();
       for (const timer of timers) clearInterval(timer);
       void deps.whatsapp?.stop();
     },
     /**
-     * After `stop`: waits for the jobs running here to finish, until `until` settles, then hands the rest back to
-     * the queue, due at once for the next instance. Returns how many went back.
+     * After stop, release leftover claims only when all local work has settled.
+     * On a deadline or error the leases expire normally, avoiding overlapping delivery.
      */
     async drain(until: Promise<unknown>) {
-      await Promise.race([outboxPump.idle(), until]);
+      await activity.drain(() => outboxPump.idle(), until);
       return releaseJobs(db, workerId);
     },
   };

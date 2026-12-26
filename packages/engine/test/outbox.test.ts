@@ -1017,3 +1017,70 @@ test("drainOutbox follows chains of jobs", async () => {
   const [r] = await db.select().from(schema.outbox).where(eq(schema.outbox.kind, "second"));
   expect(r?.status).toBe("done");
 });
+
+test("idle waits for a claim already sent to the database and the job it starts", async () => {
+  await enqueue(db, job());
+  const ran: string[] = [];
+  let release!: () => void;
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const pump = createOutboxPump(
+    db,
+    {
+      "test.job": async (item) => {
+        ran.push(item.id);
+        await held;
+      },
+    },
+    { workerId: "before-stop", maxInFlight: 1 },
+  );
+
+  const claim = pump.pump();
+  expect(pump.inFlight()).toBe(0);
+  let drained = false;
+  const idle = pump.idle().then(() => {
+    drained = true;
+  });
+  try {
+    expect(await claim).toBe(1);
+    expect(pump.inFlight()).toBe(1);
+    expect((await rows())[0]?.status).toBe("processing");
+    expect(drained).toBe(false);
+    expect(await claimJobs(db, { workerId: "replacement" })).toHaveLength(0);
+  } finally {
+    release();
+    await idle;
+    await pump.idle();
+  }
+  expect(drained).toBe(true);
+  expect(pump.inFlight()).toBe(0);
+  const [finished] = await rows();
+  if (!finished) throw new Error("Missing completed job");
+  expect(finished.status).toBe("done");
+  expect(ran).toEqual([finished.id]);
+});
+
+test("idle does not report success when the second lane fails with a lease outstanding", async () => {
+  await enqueue(db, job());
+  let updates = 0;
+  const failing = new Proxy(db, {
+    get(target, key) {
+      if (key !== "update") return Reflect.get(target, key);
+      return (...args: Parameters<Database["update"]>) => {
+        if (++updates === 2) throw new Error("second lane unavailable");
+        return target.update(...args);
+      };
+    },
+  });
+  const workerId = "interrupted-claim";
+  const pump = createOutboxPump(failing, {}, { workerId, maxInFlight: 2 });
+  const [claim, idle] = await Promise.allSettled([pump.pump(), pump.idle()]);
+  expect(claim.status).toBe("rejected");
+  expect(idle.status).toBe("rejected");
+  if (idle.status === "rejected") expect(String(idle.reason)).toContain("second lane unavailable");
+  expect((await rows())[0]).toMatchObject({ status: "processing", lockedBy: workerId });
+  expect(pump.inFlight()).toBe(0);
+  expect(await releaseJobs(db, workerId)).toBe(1);
+  expect((await rows())[0]?.status).toBe("pending");
+});

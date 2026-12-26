@@ -495,7 +495,7 @@ export interface OutboxPump {
   pump(): Promise<number>;
   /** Jobs running now. */
   inFlight(): number;
-  /** Resolves when every running job has finished. */
+  /** Waits for outstanding claims and the jobs they start. Stop calling pump first when draining. */
   idle(): Promise<void>;
   /**
    * One step of the self-tuning, run every `WORKER_INTERVALS_MS.outboxTune`: what each lane waited since the last
@@ -740,6 +740,7 @@ export function createOutboxPump(
   const base: LaneSlots = { quick: options.quickSlots ?? 0, long: max - (options.quickSlots ?? 0) };
   const limits = options.limits ?? { lanes: { quick: max, long: base.long }, total: max };
   let slots = { ...base };
+  const claims = new Set<Promise<ClaimedJob[]>>();
   const running = new Set<Promise<void>>();
   let longRunning = 0;
   let backgroundRunning = 0;
@@ -757,7 +758,7 @@ export function createOutboxPump(
       // Runs the long lane shed while they ran (`MEMORY_SHED_AT`) hold none of the quick lane's slots.
       const free = slots.quick + slots.long - quickRunning - Math.min(longRunning, slots.long);
       if (free <= 0) return 0;
-      const jobs = await claimJobs(db, {
+      const claim = claimJobs(db, {
         ...options,
         onTiming,
         batchSize: free,
@@ -766,6 +767,14 @@ export function createOutboxPump(
         maxBackground: Math.max(0, backgroundSlotsOf(slots.long) - backgroundRunning),
         keepLong: personSlotsOf(slots.long),
       });
+      // Register the claim before yielding. Between the lease and runJob, running may still be empty.
+      claims.add(claim);
+      let jobs: ClaimedJob[];
+      try {
+        jobs = await claim;
+      } finally {
+        claims.delete(claim);
+      }
       for (const job of jobs) {
         if (job.long) {
           longRunning++;
@@ -786,7 +795,7 @@ export function createOutboxPump(
     },
     inFlight: () => running.size,
     async idle() {
-      while (running.size > 0) await Promise.all(running);
+      while (claims.size || running.size) await Promise.all([...claims, ...running]);
     },
     async tune({ now = new Date(), lateBeats = 0, rssBytes = process.memoryUsage().rss } = {}) {
       const [due, dbMs] = [await oldestDueMs(db, now, laneJobs(options.skipKinds)), await poolMs(db)];
