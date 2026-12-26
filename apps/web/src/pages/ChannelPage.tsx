@@ -256,7 +256,7 @@ import {
 } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useApi } from "@/api/context";
-import { anchorShift, anchorsScroll, type RowResize, topInList } from "@/chat/anchor";
+import { anchorShift, anchorsScroll, prependShift, type RowResize, topInList } from "@/chat/anchor";
 import { tokenizeBody } from "@/chat/body";
 import { ChatMedia } from "@/chat/ChatMedia";
 import { ChatVoice } from "@/chat/ChatVoice";
@@ -1471,10 +1471,11 @@ function ChannelView({
     const a = anchor.current;
     if (!el || !a) return;
     anchor.current = null;
-    // Scroll anchoring already moved a list that isn't at its very top (Chromium, measured: also when only read here).
-    if (anchorsScroll() && el.scrollTop > 0) return;
-    // By what came above, not back to where the list was: the person may have scrolled on since the page was asked for.
-    if (a.row.isConnected) el.scrollTop += topInList(el, a.row) - a.top;
+    if (!a.row.isConnected) return;
+    // Measure the row first, so the browser has applied any native scroll anchoring before we read scrollTop.
+    const growth = topInList(el, a.row) - a.top;
+    const shift = prependShift(growth, a.top, el.scrollTop, anchorsScroll());
+    if (shift) el.scrollTop += shift;
   }, [older]);
 
   // Every thread with replies is one line under its root; its replies live in the panel.

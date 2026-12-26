@@ -1,5 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { anchorShift, topInList } from "@/chat/anchor";
+import { anchorShift, prependShift, topInList } from "@/chat/anchor";
+
+test("prepending older messages preserves the top inset without double scrolling", () => {
+  expect(prependShift(3093, 26, 0, true)).toBe(3093);
+  expect(prependShift(3093, 26, 1, true)).toBe(3093);
+  expect(prependShift(3093, 0, 0.5, true)).toBe(3093);
+  expect(prependShift(3093, 26, 3093, true)).toBe(0);
+  expect(prependShift(3093, 26, 3100, true)).toBe(0);
+  expect(prependShift(3093, 26, 160, true)).toBe(0);
+  expect(prependShift(20.5, 26, 20, true)).toBe(0);
+  expect(prependShift(3093, 26, 3100, false)).toBe(3093);
+});
 
 describe("the list holds its place without scroll anchoring", () => {
   test("a row above the top edge that grows from its placeholder moves the list by as much", () => {

@@ -28,6 +28,14 @@ export function anchorShift(rows: readonly RowResize[], scrollTop: number): numb
   return shift;
 }
 
+/** A prepend can leave a fractional scroll offset above the old first row even in an anchoring browser. */
+export function prependShift(growth: number, firstTop: number, scrollTop: number, native: boolean): number {
+  if (!native || scrollTop <= 0) return growth;
+  // Keep native compensation (including rounding), and leave readers already past the old top inset alone.
+  if (scrollTop + 1 >= growth || scrollTop > Math.max(1, firstTop)) return 0;
+  return growth;
+}
+
 /** The browser keeps the list's place itself (scroll anchoring). */
 export const anchorsScroll = () =>
   typeof CSS !== "undefined" && typeof CSS.supports === "function" && CSS.supports("overflow-anchor", "auto");
