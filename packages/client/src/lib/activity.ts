@@ -55,6 +55,8 @@ export type ActivityKind =
   | "requestingReview"
   | "requestingApproval"
   | "startingTask"
+  | "reviewingPending"
+  | "searchingAgentCatalog"
   | "listingTasks"
   | "checkingTask"
   | "cancelingTask"
@@ -286,6 +288,8 @@ const BUILTIN: Record<string, ActivityKind> = {
   offer_install_skill: "offeringSkill",
   update_skill_from_source: "updatingSkills",
   create_skill: "creatingSkill",
+  proactivity_items: "reviewingPending",
+  search_marketplace: "searchingAgentCatalog",
   propose_agent: "proposingAgent",
   // Another agent of the team (the consultation card says who and what it answered).
   ask_agent: "askingAgent",

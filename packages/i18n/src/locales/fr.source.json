@@ -50377,6 +50377,12 @@
   "chat.work.step.startingTask": {
     "value": "Started a task"
   },
+  "chat.work.step.reviewingPending": {
+    "value": "Reviewed pending items"
+  },
+  "chat.work.step.searchingAgentCatalog": {
+    "value": "Searched the agent marketplace"
+  },
   "chat.work.step.listingTasks": {
     "value": "Looked at the tasks"
   },
@@ -50742,6 +50748,12 @@
   },
   "chat.activity.startingTask": {
     "value": "starting a task"
+  },
+  "chat.activity.reviewingPending": {
+    "value": "reviewing pending items"
+  },
+  "chat.activity.searchingAgentCatalog": {
+    "value": "searching the agent marketplace"
   },
   "chat.activity.listingTasks": {
     "value": "looking at the tasks"

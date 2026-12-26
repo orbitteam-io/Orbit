@@ -41,6 +41,11 @@ describe("the engine's tools and the words for them", () => {
     expect(unworded).toEqual([]);
   });
 
+  test("private pending items and marketplace searches have their own activity without a connector label", () => {
+    expect(toolActivity("proactivity_items")).toEqual({ kind: "reviewingPending" });
+    expect(toolActivity("search_marketplace")).toEqual({ kind: "searchingAgentCatalog" });
+  });
+
   test("each line has words while it runs and once it is done", () => {
     const { activity, work } = en.chat;
     const kinds = new Set(tools.map((name) => toolActivity(name).kind));
