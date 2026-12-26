@@ -328,6 +328,7 @@ export interface RoutineView {
   name: string;
   agentId: string;
   /** Null when the viewer may not see it (a DM, Drive or private-channel routine they don't read). */
+  preflight?: "new(channel.messages)" | "new(channel.posts)" | null;
   prompt: string | null;
   target: RoutineTarget;
   trigger: RoutineTrigger;
@@ -1149,6 +1150,7 @@ async function views(
       id: r.id,
       name: r.name,
       agentId: r.agentId,
+      preflight: right.reads ? r.preflight : null,
       prompt: right.reads || right.publicPrompt ? r.prompt : null,
       target: targetOf(r),
       trigger: triggerOf(
@@ -1749,6 +1751,7 @@ export async function managedWebhookRoutine(db: Database, actorId: string, orgId
 }
 
 export interface RoutinePatch {
+  preflight?: "new(channel.messages)" | "new(channel.posts)" | null;
   name?: string;
   prompt?: string;
   agentId?: string;
@@ -1789,6 +1792,7 @@ export async function updateRoutine(
   if (
     fixed &&
     (patch.name !== undefined ||
+      patch.preflight !== undefined ||
       patch.prompt !== undefined ||
       patch.agentId !== undefined ||
       patch.trigger !== undefined ||
@@ -1821,6 +1825,11 @@ export async function updateRoutine(
     set.prompt = prompt;
   }
   const target = patch.target ?? targetOf(current);
+  const check = patch.preflight === undefined ? current.preflight : patch.preflight;
+  if (check && (target.type !== "channel" || (patch.trigger?.type ?? current.triggerType) !== "schedule")) {
+    throw new ValidationError("Remove the preflight before changing the channel schedule");
+  }
+  if (patch.preflight !== undefined) set.preflight = patch.preflight;
   if (patch.target !== undefined || set.agentId) {
     await checkTarget(db, orgId, agentId, target, current.createdByUserId);
     if (patch.target !== undefined) set.target = target as unknown as Record<string, unknown>;
@@ -2592,6 +2601,11 @@ async function fireClaimedRun(deps: RoutineDeps, run: RunRow) {
     deliverTo = { channelId: (await openDm(db, creator, routine.orgId, { agentId: agent.id })).id, threadId: null };
   }
 
+  // Only the two fixed predicates on the authorized destination. Never evaluate source text.
+  if (routine.preflight && run.trigger === "schedule" && target.type === "channel") {
+    const result = await channelPreflight(db, routine, target.channelId);
+    if (result) return skip(result);
+  }
   const gate = await makeWayForRun(deps, routine, run);
   if (gate === "gathered") {
     // An event run waits for the one working (it may have just ended).
@@ -3070,4 +3084,27 @@ export async function listMyReminders(db: Database, requesterId: string, orgId: 
     .orderBy(routines.nextRunAt)
     .limit(100);
   return rows.map(reminderView);
+}
+
+async function channelPreflight(db: Database, routine: RoutineRow, channelId: string) {
+  const m = schema.messages;
+  try {
+    return await db.transaction(async tx => {
+      await tx.execute(sql`set local statement_timeout = '2s'`);
+      // Skipped or failed checks never consume the interval.
+      const [last] = await tx.select({ at: routineRuns.at }).from(routineRuns)
+        .where(and(eq(routineRuns.routineId, routine.id), inArray(routineRuns.status, ["reported", "silent"])))
+        .orderBy(desc(routineRuns.at)).limit(1);
+      const [found] = await tx.select({ id: m.id }).from(m).where(and(
+        eq(m.orgId, routine.orgId), eq(m.channelId, channelId), eq(m.authorType, "person"),
+        isNull(m.deletedAt), gte(m.createdAt, last?.at ?? routine.createdAt),
+        routine.preflight === "new(channel.posts)" ? isNull(m.threadId) : undefined,
+      )).limit(1);
+      return found ? null : "no_new_messages";
+    });
+  } catch (error) {
+    const cause = error instanceof Error ? error.cause ?? error : error;
+    if ((cause as { code?: string })?.code === "57014") return "preflight_timeout";
+    throw error;
+  }
 }

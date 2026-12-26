@@ -251,6 +251,7 @@ const Routine = z
     id: z.uuid(),
     name: z.string(),
     agentId: z.uuid(),
+    preflight: z.enum(["new(channel.messages)", "new(channel.posts)"]).nullable().optional(),
     prompt: z.string().nullable().openapi({
       description: "Null when you may not see it (a DM, Drive or private-channel routine you don't read).",
     }),
@@ -804,6 +805,7 @@ export function routineRoutes(deps: AppDeps) {
         body: body(
           z.object({
             name: z.string().min(1).max(120).optional(),
+            preflight: z.enum(["new(channel.messages)", "new(channel.posts)"]).nullable().optional(),
             prompt: z.string().min(1).max(ROUTINE_PROMPT_MAX).optional(),
             agentId: z.uuid().optional(),
             trigger: TriggerInput.optional().openapi({

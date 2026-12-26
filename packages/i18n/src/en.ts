@@ -10114,6 +10114,19 @@ export const en = {
     },
   },
   routines: {
+    preflight: {
+      title: "Check before using AI",
+      posts: "Only new posts",
+      replies: "Include replies",
+      hint: "Scheduled runs wait for new messages from people in this channel. Manual runs still use AI.",
+      remove: "Remove check",
+      warn: "The next scheduled run may use AI even without new messages.",
+      keep: "Keep check",
+      confirm: "Confirm removal",
+      last: "Last run",
+      none: "No runs yet",
+      error: "Could not save. Try again.",
+    },
     builder: {
       title: "Build a workflow by chat",
       description: "Describe when it should run, what to do and where to deliver the result.",
@@ -10736,6 +10749,8 @@ export const en = {
       skipped: "Didn't run",
     },
     code: {
+      no_new_messages: "No new messages",
+      preflight_timeout: "Check timed out",
       previous_running: "Skipped: the previous one was still running",
       previous_waiting: "Skipped: the previous one was still waiting for someone",
       waiting_computer: "Skipped: waiting for the agent's computer",

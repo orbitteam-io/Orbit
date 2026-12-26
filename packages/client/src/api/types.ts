@@ -5161,6 +5161,7 @@ export interface Routine {
   name: string;
   agentId: string;
   /** What it does; null when the viewer may not see it (only its outcomes). */
+  preflight?: "new(channel.messages)" | "new(channel.posts)" | null;
   prompt: string | null;
   target: RoutineTarget;
   trigger: RoutineTrigger;
@@ -5316,6 +5317,7 @@ export interface RoutineInput {
 
 /** `PATCH …/routines/{id}`: only what changed (`active: true` also clears a pause reason and a failure streak). */
 export type RoutinePatch = Partial<Omit<RoutineInput, "name">> & {
+  preflight?: "new(channel.messages)" | "new(channel.posts)" | null;
   name?: string;
   active?: boolean;
   /** Replaces its own actions: taking one away is what undoes "Sempre nesta rotina". */

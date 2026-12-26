@@ -15,6 +15,7 @@ import {
   updateRoutine,
   ValidationError,
 } from "../src";
+import { fire, messagesIn } from "./routine-fixtures";
 import { addMember, type Fixture, setup } from "./fixtures";
 
 let f: Fixture;
@@ -139,4 +140,60 @@ describe("editing routines", () => {
     );
     await expect(runRoutineNow(deps(), f.owner.id, f.org.id, routine.id)).rejects.toBeInstanceOf(NotFoundError);
   });
+});
+
+test("channel preflight checks permissions, skips unchanged slots and notices new activity after a script change", async () => {
+  f = await setup();
+  const r = await daily();
+  const other = await addMember(f.db, f.org.id, "member", "bianca");
+  const set = (preflight: "new(channel.messages)" | "new(channel.posts)" | null, who = f.owner.id) =>
+    updateRoutine(deps(), who, f.org.id, r.id, { preflight });
+  await expect(set("new(channel.posts)", other.id)).rejects.toBeInstanceOf(ForbiddenError);
+  expect((await set("new(channel.posts)")).preflight).toBe("new(channel.posts)");
+  const before = await messagesIn(f, f.general.id);
+  const calls = f.provider.calls.length;
+  const slot = Date.now();
+  const first = await fire(f, r.id, new Date(slot), "schedule");
+  expect(first).toMatchObject({ status: "skipped", code: "no_new_messages", agentRunId: null });
+  expect(await messagesIn(f, f.general.id)).toEqual(before);
+  expect(f.provider.calls.length).toBe(calls);
+  await f.db.insert(schema.messages).values({
+    orgId: f.org.id, channelId: f.general.id, authorType: "person", authorUserId: f.owner.id,
+    body: "reply", threadId: Bun.randomUUIDv7(),
+  });
+  expect((await fire(f, r.id, new Date(slot + 1000), "schedule")).code).toBe("no_new_messages");
+  expect((await set("new(channel.messages)")).preflight).toBe("new(channel.messages)");
+  expect((await fire(f, r.id, new Date(slot + 2000), "schedule")).agentRunId).toBeTruthy();
+  expect((await set(null)).preflight).toBeNull();
+});
+
+test("preflight handles a database timeout without calling AI, then retries on the next slot", async () => {
+  f = await setup();
+  const r = await daily();
+  await updateRoutine(deps(), f.owner.id, f.org.id, r.id, { preflight: "new(channel.messages)" });
+  const before = await messagesIn(f, f.general.id);
+  const calls = f.provider.calls.length;
+  const slot = Date.now();
+  // Simulate PostgreSQL query_canceled at the first statement in the preflight transaction.
+  const db = new Proxy(f.db, {
+    get(target, key) {
+      if (key !== "transaction") return Reflect.get(target, key);
+      return (callback: Parameters<typeof target.transaction>[0]) =>
+        target.transaction(tx => callback(new Proxy(tx, {
+          get(inner, name) {
+            if (name === "execute") return async () => {
+              throw Object.assign(new Error("statement timeout"), { code: "57014" });
+            };
+            return Reflect.get(inner, name);
+          },
+        })));
+    },
+  });
+  const skipped = await fire({ ...f, db }, r.id, new Date(slot), "schedule");
+  expect(skipped).toMatchObject({ status: "skipped", code: "preflight_timeout", agentRunId: null });
+  expect(await messagesIn(f, f.general.id)).toEqual(before);
+  expect(f.provider.calls.length).toBe(calls);
+  expect((await fire(f, r.id, new Date(slot + 1000), "schedule")).code).toBe("no_new_messages");
+  await updateRoutine(deps(), f.owner.id, f.org.id, r.id, { preflight: null });
+  expect((await fire(f, r.id, new Date(slot + 2000), "schedule")).agentRunId).toBeTruthy();
 });

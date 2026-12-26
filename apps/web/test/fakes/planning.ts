@@ -925,6 +925,7 @@ export function createMockPlanning(
         if (patch.prompt !== undefined) r.prompt = patch.prompt;
         if (patch.agentId !== undefined) r.agentId = patch.agentId;
         if (patch.target !== undefined) r.target = patch.target;
+        if (patch.preflight !== undefined) r.preflight = patch.preflight;
         if (patch.report !== undefined) r.report = patch.report;
         if (patch.ownActions !== undefined) r.ownActions = patch.ownActions;
         if (patch.active !== undefined) setActive(r, patch.active);

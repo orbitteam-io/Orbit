@@ -351,3 +351,22 @@ describe("routine titles", () => {
     expect(prompt.startsWith(title.slice(0, -1))).toBe(true);
   });
 });
+
+test("channel preflight shows the script, warns before removal and allows backing out", async () => {
+  const { state } = await open();
+  await menu("Resumo da semana", "Editar");
+  const page = within(screen().getByRole("dialog", { name: "Resumo da semana" }));
+  await click(page.getByRole("button", { name: "Incluir respostas" }));
+  await settle(5);
+  expect(page.getByText("new(channel.messages)")).toBeTruthy();
+  await click(page.getByRole("button", { name: "Remover verificação" }));
+  expect(page.getByRole("alert").textContent).toContain("consumir IA");
+  await click(page.getByRole("button", { name: "Manter verificação" }));
+  expect(page.getByText("new(channel.messages)")).toBeTruthy();
+  await click(page.getByRole("button", { name: "Remover verificação" }));
+  await click(page.getByRole("button", { name: "Confirmar remoção" }));
+  await settle(5);
+  expect(state.calls.filter(c => c.method === "routines.update").map(c => c.args[1]))
+    .toEqual([{ preflight: "new(channel.messages)" }, { preflight: null }]);
+  expect(page.queryByText("new(channel.messages)")).toBeNull();
+});

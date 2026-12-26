@@ -10042,6 +10042,19 @@ export const ptBR = {
     },
   },
   routines: {
+    preflight: {
+      title: "Verificar antes de usar IA",
+      posts: "Só publicações novas",
+      replies: "Incluir respostas",
+      hint: "A execução agendada espera novas mensagens de pessoas neste canal. A execução manual continua usando IA.",
+      remove: "Remover verificação",
+      warn: "A próxima rodada agendada pode consumir IA mesmo sem mensagens novas.",
+      keep: "Manter verificação",
+      confirm: "Confirmar remoção",
+      last: "Última execução",
+      none: "Sem execuções",
+      error: "Não foi possível salvar. Tente novamente.",
+    },
     builder: {
       title: "Criar fluxo por conversa",
       description: "Descreva quando executar, o que fazer e onde entregar o resultado.",
@@ -10666,6 +10679,8 @@ export const ptBR = {
       skipped: "Não rodou",
     },
     code: {
+      no_new_messages: "Sem mensagens novas",
+      preflight_timeout: "Tempo da verificação esgotado",
       previous_running: "Pulada: a anterior ainda estava rodando",
       previous_waiting: "Pulada: a anterior ainda esperava alguém",
       waiting_computer: "Pulada: esperando o computador do agente",

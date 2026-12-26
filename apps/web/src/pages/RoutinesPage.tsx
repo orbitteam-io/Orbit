@@ -1629,6 +1629,9 @@ function RoutineDetails({
                 <OwnActions routine={r} />
               </DetailsSection>
             )}
+            {r.canSeeDetails && r.target.type === "channel" && r.trigger.type === "schedule" && (
+              <RoutineChannelCheck key={r.id} routine={r} />
+            )}
             {r.canSeeDetails && <VaultKeys routine={r} />}
             <DetailsSection title={t("routines.panel.nexts")}>
               {mailTrouble(r) && (
@@ -3437,4 +3440,42 @@ function runLabel(locale: string, iso: string, timeZone: string) {
     timeZone,
   }).format(d);
   return `${date} · ${time}`;
+}
+
+function RoutineChannelCheck({ routine }: { routine: Routine }) {
+  const { t, i18n } = useTranslation();
+  const { org } = useOrg();
+  const action = useRoutineAction(org.id);
+  const [confirming, setConfirming] = useState(false);
+  const save = (preflight: Routine["preflight"]) =>
+    action.mutate({ type: "update", id: routine.id, patch: { preflight } }, {
+      onSuccess: () => setConfirming(false),
+    });
+  const last = routine.recentRuns[0];
+  const check = routine.preflight;
+  return (
+    <DetailsSection title={t("routines.preflight.title")}>
+      <p className="small muted">{t("routines.preflight.hint")}</p>
+      {check && <code>{check}</code>}
+      <p className="small">
+        {t("routines.preflight.last")} · {last ? whenAt(t, i18n.language, last.at) : t("routines.preflight.none")}
+        {last?.code === "no_new_messages" && <> · {t("routines.code.no_new_messages")}</>}
+        {last?.code === "preflight_timeout" && <> · {t("routines.code.preflight_timeout")}</>}
+      </p>
+      {routine.canManage && (confirming ? (
+        <>
+          <p role="alert">{t("routines.preflight.warn")}</p>
+          <Button size="sm" disabled={action.isPending} onClick={() => setConfirming(false)}>{t("routines.preflight.keep")}</Button>
+          <Button size="sm" disabled={action.isPending} onClick={() => save(null)}>{t("routines.preflight.confirm")}</Button>
+        </>
+      ) : (
+        <>
+          {check !== "new(channel.posts)" && <Button size="sm" disabled={action.isPending} onClick={() => save("new(channel.posts)")}>{t("routines.preflight.posts")}</Button>}
+          {check !== "new(channel.messages)" && <Button size="sm" disabled={action.isPending} onClick={() => save("new(channel.messages)")}>{t("routines.preflight.replies")}</Button>}
+          {check && <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>{t("routines.preflight.remove")}</Button>}
+        </>
+      ))}
+      {action.isError && <p role="alert">{t("routines.preflight.error")}</p>}
+    </DetailsSection>
+  );
 }

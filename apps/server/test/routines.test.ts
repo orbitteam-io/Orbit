@@ -175,3 +175,21 @@ test("calendar subscription imports only times, updates in place and revokes", a
   expect((await owner(endpoint, { method: "DELETE" })).ok).toBe(true);
   expect((await anon(current)).status).toBe(404);
 });
+
+test("preflight accepts only channel predicates and removes them explicitly", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, channelId, agentId } = await seedOrg(owner);
+  const path = "/api/app/organizations/" + orgId + "/routines";
+  const res = await owner(path, { json: {
+    agentId, prompt: "Resuma o dia", target: { type: "channel", channelId },
+    trigger: { type: "schedule", phrase: "dias úteis às 9h" },
+  } });
+  const { id } = await res.json() as { id: string };
+  const patch = (json: object) => owner(path + "/" + id, { method: "PATCH", json });
+  expect((await patch({ preflight: "invalid()" })).ok).toBe(false);
+  const preflight = "new(channel.posts)";
+  expect(await (await patch({ preflight })).json()).toMatchObject({ preflight });
+  expect((await patch({ target: { type: "dm" } })).ok).toBe(false);
+  expect(await (await patch({ preflight: null })).json()).toMatchObject({ preflight: null });
+});
