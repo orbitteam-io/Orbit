@@ -109,6 +109,7 @@ import {
   Popover,
   PresenceBadge,
   ProviderLogo,
+  productNames,
   Skeleton,
   SkeletonGroup,
   useScrollEdges,
@@ -2774,7 +2775,7 @@ export function AccountMenu({ personal = false }: { personal?: boolean }) {
               icon="grid"
               onSelect={() => void navigate({ to: "/org/$orgId/pilot", params: { orgId: org.id } })}
             >
-              Orbit Labs
+              {productNames.labs}
             </MenuItem>
           )}
         {memberInvites && (

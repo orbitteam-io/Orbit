@@ -1,5 +1,6 @@
 import { useAuthConfig } from "@cyryx-orbit/client";
 import { can } from "@cyryx-orbit/client/lib/permissions";
+import { productNames } from "@cyryx-orbit/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { lazy, Suspense, useLayoutEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -18,7 +19,7 @@ const Reports = lazy(() => import("./Reports").then((m) => ({ default: m.Reports
 
 const names = {
   desk: ["Work with an Orbi", "Trabalhar com Orbi"],
-  lens: ["Lens", "Lens"],
+  lens: [productNames.lens, productNames.lens],
   dining: ["Dining simulator", "Simulador de reservas"],
   team: ["Team", "Equipe"],
   meetings: ["Meetings", "Reuniões"],
@@ -99,7 +100,7 @@ function Pilot({
           <Link to="/org/$orgId/home" params={{ orgId }}>
             {orgName}
           </Link>
-          <h1>Orbit Labs</h1>
+          <h1>{productNames.labs}</h1>
         </div>
         <span>{pt ? "Piloto" : "Pilot"}</span>
       </header>

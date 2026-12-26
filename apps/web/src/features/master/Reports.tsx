@@ -1,3 +1,4 @@
+import { productNames } from "@cyryx-orbit/ui";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { pilotRequest } from "./request";
@@ -126,7 +127,7 @@ export function Reports({ orgId, locale }: { orgId: string; locale: string }) {
           ))}
         </select>
         <select
-          aria-label="Orbi"
+          aria-label={productNames.orbi}
           value={agent}
           onChange={(e) => {
             setAgent(e.target.value);
@@ -203,7 +204,7 @@ export function Reports({ orgId, locale }: { orgId: string; locale: string }) {
                   <tr>
                     {[
                       t("Started", "Início"),
-                      "Orbi",
+                      productNames.orbi,
                       t("Run", "Execução"),
                       t("Status", "Situação"),
                       t("Duration", "Duração"),

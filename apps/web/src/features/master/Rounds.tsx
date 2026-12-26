@@ -231,11 +231,14 @@ export function Rounds({ orgId, locale, agents, primary, seed, demo, onDraft }: 
                   className="orb-link"
                   onClick={() =>
                     write(
-                      "Lançamento do Orbit\nDecisão: abrir o piloto para cinco lojas.\nAção: Marina treina os gerentes até sexta.\nPendente: validar o orçamento.",
+                      t(
+                        "Orbit launch\nDecision: open the pilot to five stores.\nAction: Marina trains the managers by Friday.\nPending: confirm the budget.",
+                        "Lançamento do Orbit\nDecisão: abrir o piloto para cinco lojas.\nAção: Marina treina os gerentes até sexta.\nPendente: validar o orçamento.",
+                      ),
                     )
                   }
                 >
-                  Usar exemplo de lançamento
+                  {t("Use launch example", "Usar exemplo de lançamento")}
                 </button>
               )}
               <div className="or-line">
@@ -523,7 +526,7 @@ function Results({
               disabled={!draft.trim() || draft.length > 8000 || /[\p{Cf}]/u.test(draft)}
               onClick={() => save("Orbit.orbi", handoff("Orbit", draft), "application/json")}
             >
-              Computer use ↓
+              {t("Computer use", "Uso do computador")} ↓
             </button>
             <button type="button" onClick={() => setDraft(undefined)}>
               {t("Discard draft", "Descartar rascunho")}

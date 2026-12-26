@@ -59,6 +59,15 @@ import { type RequestAnswer, RequestCard, RequestFuse, useExpired } from "./Requ
 /** The whole time a request has (24 h when the row doesn't say): the fuse burns down over it. */
 const DAY_MS = 24 * 3_600_000;
 
+// A custom scope embeds an internal connection id. Show the permission category,
+// independently of what this particular call does in the action details.
+function scopeLabel(t: TFunction, scope: string) {
+  if (!scope.startsWith("custom:")) return scope;
+  if (scope.endsWith(":read")) return t("scopes.custom_read.label");
+  if (scope.endsWith(":write")) return t("scopes.custom_write.label");
+  return t("approvals.technical");
+}
+
 /**
  * Who a request waits for by name when nobody was named: the person or the role that answers for it (ADR 0085,
  * addendum of 2026-11-21), the request's own first, else its agent's.
@@ -183,7 +192,7 @@ export function ApprovalAsk({
                   t("approvals.normalRisk")
                 )}
                 {approval.connectorAccount && <span> · {approval.connectorAccount}</span>}
-                {approval.scope && <span> · {approval.scope}</span>}
+                {approval.scope && <span> · {scopeLabel(t, approval.scope)}</span>}
               </p>
             )}
             <EditedLine approval={approval} members={members} meId={me.user.id} />
@@ -618,7 +627,7 @@ function GroupItem({
                 t("approvals.normalRisk")
               )}
               {approval.connectorAccount && <span> · {approval.connectorAccount}</span>}
-              {approval.scope && <span> · {approval.scope}</span>}
+              {approval.scope && <span> · {scopeLabel(t, approval.scope)}</span>}
             </small>
           )}
           {own.why && <small className="rq__item-why">{inlineWords(own.why, "it-w")}</small>}

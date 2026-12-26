@@ -1,4 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { productNames } from "../brand/product-names";
+import { Icon } from "../icons/Icon";
 import { Compare } from "./CellComparison";
 import { Crop, discardCanvas } from "./Crop";
 import { csvRange, csvRows } from "./csv";
@@ -472,13 +474,13 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
   return (
     <section
       className="orbit-lens-panel"
-      aria-label="Orbit Lens"
+      aria-label={productNames.lensFull}
       data-quick={quick || undefined}
       data-point={point || undefined}
       data-chat={point && (latest || pending) ? true : undefined}
     >
       <div className="ol-row" data-tauri-drag-region={direct ? "" : undefined}>
-        <strong data-tauri-drag-region={direct ? "" : undefined}>{point ? agent?.name : "Orbit Lens"}</strong>
+        <strong data-tauri-drag-region={direct ? "" : undefined}>{point ? agent?.name : productNames.lensFull}</strong>
         <span className="ol-chip">
           {options?.work ? t("Ask or delegate", "Perguntar ou delegar") : t("Read only", "Somente leitura")}
         </span>
@@ -537,7 +539,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
             {t("Range", "Intervalo")}{" "}
             <input
               maxLength={16}
-              placeholder="B2:C5"
+              placeholder={t("Example: B2:C5", "Exemplo: B2:C5")}
               value={range}
               spellCheck={false}
               autoComplete="off"
@@ -709,7 +711,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                         aria-label={t("Remove ", "Remover ") + letter(i)}
                         onClick={() => change(items.filter((x) => x.id !== item.id))}
                       >
-                        ×
+                        <Icon name="close" size={14} />
                       </button>
                     </span>
                   ),
@@ -843,7 +845,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                     </p>
                     {options.agents.length ? (
                       <select
-                        aria-label="Orbi"
+                        aria-label={productNames.orbi}
                         value={target}
                         onChange={(e) => {
                           dropRecords();
@@ -1169,13 +1171,13 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                     )}
                     <button
                       className="ol-send ol-submit"
-                      title={t("Send to ", "Enviar para ") + (agent?.name ?? "Orbi")}
+                      title={t("Send to ", "Enviar para ") + (agent?.name ?? productNames.orbi)}
                       type="button"
                       disabled={listening || !agent || !selectionFits(items) || !question.trim()}
                       onClick={() => ask()}
                     >
                       {t("Send to ", "Enviar para ")}
-                      {agent?.name ?? "Orbi"}
+                      {agent?.name ?? productNames.orbi}
                     </button>
                   </div>
                   {!latest && agent && canDelegate && selectionFits(items) && (

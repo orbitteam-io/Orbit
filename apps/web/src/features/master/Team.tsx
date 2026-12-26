@@ -1,5 +1,7 @@
+import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { AskAgentButton } from "@/components/AskAgentButton";
 import { pilotRequest } from "./request";
 import { makeArt, TeamArtwork, type Variant } from "./TeamArtwork";
@@ -78,12 +80,12 @@ type Result = { id: string; version: number; preview?: Preview };
 type Save = (body: Record<string, unknown>) => Promise<Result | undefined>;
 type Who = (id: string) => string;
 type Props = { orgId: string; locale: string };
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
 
 export function Team(props: Props) {
   return <DirectoryView key={props.orgId} {...props} />;
 }
 function DirectoryView({ orgId, locale }: Props) {
+  const { t } = useTranslation();
   const pt = locale.toLowerCase().startsWith("pt");
   const [openInbox, setOpenInbox] = useState(false);
   const [directory, setDirectory] = useState<Directory>();
@@ -100,11 +102,11 @@ function DirectoryView({ orgId, locale }: Props) {
       .catch((e) => {
         if (!controller.signal.aborted) {
           setDirectory(undefined);
-          setError(message(e));
+          setError(errorText(t, e, locale));
         }
       });
     return () => controller.abort();
-  }, [orgId, refresh]);
+  }, [orgId, refresh, locale, t]);
   const agent = directory?.agents.find((a) => a.id === agentId) ?? directory?.agents[0];
   return (
     <section className="ot-board">
@@ -152,7 +154,7 @@ function DirectoryView({ orgId, locale }: Props) {
             <>
               <div className="ot-panel ot-identity">
                 <label>
-                  Orbi
+                  {t("look.orbi")}
                   <select value={agent.id} onChange={(e) => setAgentId(e.target.value)}>
                     {directory.agents.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -237,6 +239,7 @@ function Workspace({
   pt,
   refreshInbox,
 }: Props & { refreshInbox: () => void; userId: string; agent: Agent; pt: boolean }) {
+  const { t } = useTranslation();
   const path = `team/${agent.id}`;
   const [board, setBoard] = useState<Board>();
   const [busy, setBusy] = useState(false);
@@ -256,11 +259,11 @@ function Workspace({
       .catch((e) => {
         if (!controller.signal.aborted) {
           setBoard(undefined);
-          setError(message(e));
+          setError(errorText(t, e, locale));
         }
       });
     return () => controller.abort();
-  }, [orgId, path, reload]);
+  }, [orgId, path, reload, locale, t]);
   const save: Save = async (body) => {
     if (busy) return;
     setBusy(true);
@@ -288,9 +291,11 @@ function Workspace({
           ? pt
             ? "Conflito de versão ou entrega repetida. Copie as alterações e recarregue."
             : "Version conflict or duplicate delivery. Copy your edits before reloading."
-          : (e as { code?: string }).code === "team.pptx_space" && pt
-            ? "Divida títulos ou parágrafos longos em mais slides antes de exportar."
-            : message(e),
+          : (e as { code?: string }).code === "team.pptx_space"
+            ? pt
+              ? "Divida títulos ou parágrafos longos em mais slides antes de exportar."
+              : "Split long headings or paragraphs across more slides before exporting."
+            : errorText(t, e, locale),
       );
     } finally {
       setBusy(false);

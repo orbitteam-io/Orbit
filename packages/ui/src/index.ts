@@ -83,6 +83,7 @@ export {
   type BrainAgentLook,
   drawBrain,
 } from "./brain/portrait.js";
+export { productNames } from "./brand/product-names";
 export { channelQuery, insertChannelRef } from "./channel-refs";
 export {
   type AccessBase,

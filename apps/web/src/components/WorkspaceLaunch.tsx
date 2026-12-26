@@ -1,5 +1,5 @@
 import { useAuthConfig } from "@cyryx-orbit/client";
-import { Icon, Popover } from "@cyryx-orbit/ui";
+import { Icon, Popover, productNames } from "@cyryx-orbit/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -94,7 +94,7 @@ function Launch({ rail }: { rail: boolean }) {
           <button
             type="button"
             className="ow-lens"
-            aria-label="Orbit Lens"
+            aria-label={productNames.lensFull}
             title={pt ? "Orbit Lens · Perguntar sobre a tela" : "Orbit Lens · Ask about the screen"}
             disabled={busy}
             aria-busy={busy}
@@ -113,7 +113,7 @@ function Launch({ rail }: { rail: boolean }) {
               <path d="M2 7V4a2 2 0 012-2h3m6 0h3a2 2 0 012 2v3m0 6v3a2 2 0 01-2 2h-3m-6 0H4a2 2 0 01-2-2v-3" />
               <circle cx="10" cy="10" r="3.3" />
             </svg>
-            {!rail && <span>Lens</span>}
+            {!rail && <span>{productNames.lens}</span>}
           </button>
         )}
         {lens && <LensGesture orgId={org.id} pt={pt} rail={rail} />}

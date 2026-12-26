@@ -1,3 +1,4 @@
+import { productNames } from "@cyryx-orbit/ui";
 import { type FormEvent, useEffect, useState } from "react";
 import { MeetingBrief } from "./MeetingBrief";
 import { type Inbox, MeetingInbox } from "./MeetingInbox";
@@ -99,7 +100,7 @@ function NewMeeting({
             </select>
           </label>
           <label>
-            Orbi
+            {productNames.orbi}
             <select required name="agentId">
               {agents.map((agent) => (
                 <option key={agent.id} value={agent.id}>
@@ -492,7 +493,7 @@ function MeetingsWorkspace({ orgId, locale, onBrief }: Props) {
     ),
   };
   const selected = overview?.meetings.find((item) => item.key === selection);
-  const agentName = (id: string) => overview?.agents.find((a) => a.id === id)?.name ?? "Orbi";
+  const agentName = (id: string) => overview?.agents.find((a) => a.id === id)?.name ?? productNames.orbi;
   const select = (key: string) => {
     setSelection(key);
     setNotice("");
