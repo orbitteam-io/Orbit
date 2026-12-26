@@ -20,10 +20,14 @@
   position: relative;
   min-height: 100dvh;
   isolation: isolate;
-  overflow: hidden;
   color-scheme: dark;
   color: var(--ls-ink);
   background: #03040b;
+}
+
+/* Screens that scroll as a document own both axes, regardless of stylesheet order. */
+:where(.ls) {
+  overflow: hidden;
 }
 
 .ls__sky {
