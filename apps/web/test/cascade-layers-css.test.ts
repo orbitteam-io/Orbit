@@ -39,13 +39,22 @@ test("the kit and the app's base sheets share one cascade layer, so a page sheet
     "./responsive.css base",
     "./chat/looks.css base",
   ]);
-  // Fonts stay unlayered (they hold only @font-face), and the app rules that must outrank a page sheet's own (the
-  // desktop app's, written as `html[data-desktop] …` over the pages', and the glass look, `:root …` over them);
-  // nothing else comes in without a layer.
-  for (const i of imports.filter((i) => !i.layer))
-    expect(i.file).toMatch(
-      /^@fontsource-variable\/|^\.\/fonts\.css$|^\.\/desktop\.css$|^\.\/over-pages\.css$|^\.\/glass\.css$/,
-    );
+  // Pin the full order, including fonts and the final unlayered overrides for Orbit surfaces.
+  expect(imports.map((i) => i.file)).toEqual([
+    "@fontsource-variable/geist/index.css",
+    "@fontsource-variable/geist-mono/index.css",
+    "@fontsource-variable/source-sans-3/index.css",
+    "./fonts.css",
+    "@cyryx-orbit/ui/styles.css",
+    "./layout.css",
+    "./responsive.css",
+    "./chat/looks.css",
+    "./desktop.css",
+    "./over-pages.css",
+    "./glass.css",
+    "./orbit-experience.css",
+    "./premium.css",
+  ]);
 });
 
 test("the build keeps the layer: the kit's card and the base sheets inside it, a page sheet's rule outside", async () => {
@@ -64,6 +73,12 @@ test("the build keeps the layer: the kit's card and the base sheets inside it, a
   expect(inside(".roles-list")).toBeUndefined();
   // The app's rules that outrank a page's own (the split pages' layout) stand outside the layer, as page sheets do.
   expect(inside(".shell__main:has(.page-split)")).toBeUndefined();
+  // These theme properties must remain outside the kit's layer in the production CSS too.
+  for (const property of ["--orb-accent:", "--orbit-coral:"]) {
+    const position = css.indexOf(property);
+    expect(position).toBeGreaterThanOrEqual(0);
+    expect(blocks.some((b) => position > b.start && position < b.end)).toBe(false);
+  }
 });
 
 test("what applies at every width keeps a layer's rules and drops its media blocks", () => {

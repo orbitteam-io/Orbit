@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import {
   bundleCss,
   compare,
@@ -262,7 +262,24 @@ describe("geometry check", () => {
 
   test("the check's CSS keeps the kit and the app's base sheets in their layer, as the build does", async () => {
     const out = mkdtempSync(join(tmpdir(), "geometry-css-"));
-    const css = readFileSync(join(out, await bundleCss(out)), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const file = join(out, await bundleCss(out));
+    const css = readFileSync(file, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    // Check the URLs Chromium actually sees. Leaving a public URL external would look for it at the disk root.
+    const urls = Array.from(css.matchAll(/url\(\s*["']?([^"')\s]+)["']?\s*\)/g), (m) => m[1] ?? "");
+    for (const [name, path, count] of [
+      ["logo-mark", "logo-mark.png", 1],
+      ["orbit-dawn", "launch/orbit-dawn.webp", 2],
+    ] as const) {
+      const expected = readFileSync(join(import.meta.dir, "../../apps/web/public", path));
+      const inline = `data:image/png;base64,${expected.toString("base64")}`;
+      const refs = urls.filter((url) => url.includes(name));
+      const embedded = path.endsWith(".png") ? urls.filter((url) => url === inline) : [];
+      expect([...embedded, ...refs]).toHaveLength(count);
+      for (const ref of refs) {
+        expect(ref).toMatch(/^(?:\.\/)?[\w.-]+$/);
+        expect(readFileSync(join(dirname(file), ref)).equals(expected)).toBe(true);
+      }
+    }
     const blocks: [string, number, number][] = [];
     for (const m of css.matchAll(/@layer\s+([\w-]+)\s*\{/g)) {
       let depth = 0;

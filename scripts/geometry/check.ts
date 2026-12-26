@@ -176,6 +176,17 @@ export async function bundleCss(out: string, order: "app" | "reverse" = "app") {
     entrypoints: [entry],
     outdir: join(out, `css-${order}`),
     naming: { asset: "[name]-[hash].[ext]" },
+    // The frame runs under file://, without Vite's public directory. Bundle the actual images alongside its CSS.
+    plugins: [
+      {
+        name: "geometry-public",
+        setup(build) {
+          build.onResolve({ filter: /^\/(?:logo-mark\.png|launch\/orbit-dawn\.webp)$/ }, ({ path }) => ({
+            path: join(WEB, "public", path.slice(1)),
+          }));
+        },
+      },
+    ],
   });
   if (!built.success) throw new Error(built.logs.join("\n"));
   const css = built.outputs.find((o) => o.path.endsWith(".css"));
