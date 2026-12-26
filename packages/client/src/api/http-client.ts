@@ -746,7 +746,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       deletionCode: () => request<CodeSent>("/api/app/account/deletion/code", { json: {} }),
       delete: (input = {}) => request<void>("/api/app/account", { method: "DELETE", json: input }),
       restore: () => request<void>("/api/app/account/deletion", { method: "DELETE" }),
-      signIns: () => request<{ id: string; device: string; signedInAt: string; current: boolean }[]>("/api/app/me/sign-ins"),
+      signIns: () =>
+        request<{ id: string; device: string; signedInAt: string; current: boolean }[]>("/api/app/me/sign-ins"),
       endSignIn: (id) => request<void>(`/api/app/me/sign-ins/${enc(id)}`, { method: "DELETE" }),
       changeEmail: (input) => request<EmailChange>("/api/app/account/email", { json: input }),
       undoEmailChange: (token) => request<{ email: string }>("/api/app/email-undo", { json: { token } }),
@@ -979,6 +980,12 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         ).mailboxes,
     },
     agentGroups: {
+      merge: async (orgId, groupId, destination) =>
+        (
+          await request<{ groups: AgentGroup[] }>(org(orgId) + "/agent-groups/" + enc(groupId) + "/merge", {
+            json: { destination },
+          })
+        ).groups,
       list: async (orgId) => (await request<{ groups: AgentGroup[] }>(`${org(orgId)}/agent-groups`)).groups,
       create: async (orgId, input) =>
         (await request<{ groups: AgentGroup[] }>(`${org(orgId)}/agent-groups`, { json: input })).groups,
@@ -1843,11 +1850,14 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       migration: (orgId) => request<StorageMigration | null>(`${org(orgId)}/storage/migration`),
     },
     artifacts: {
-      publishFile: async (orgId,id,hours) => {
-        const {token} = await request<{token:string}>(org(orgId)+"/artifacts/"+enc(id)+"/public-link",{json:{hours}});
-        return base+"/api/app/published/"+token;
+      publishFile: async (orgId, id, hours) => {
+        const { token } = await request<{ token: string }>(org(orgId) + "/artifacts/" + enc(id) + "/public-link", {
+          json: { hours },
+        });
+        return base + "/api/app/published/" + token;
       },
-      revokeFile: (orgId,id) => request<{revoked:boolean}>(org(orgId)+"/artifacts/"+enc(id)+"/public-link",{method:"DELETE"}),
+      revokeFile: (orgId, id) =>
+        request<{ revoked: boolean }>(org(orgId) + "/artifacts/" + enc(id) + "/public-link", { method: "DELETE" }),
       list: async (orgId, filters = {}) =>
         (await request<ArtifactPage>(`${org(orgId)}/artifacts`, { query: artifactQuery(filters) })).artifacts,
       page: (orgId, filters = {}, cursor) =>
@@ -2141,7 +2151,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
         const { token } = await request<{ token: string }>(org(orgId) + "/routines/calendar-link", { json: {} });
         return base + "/api/app/routine-calendar/" + token + ".ics";
       },
-      revokeCalendar: (orgId) => request<{ revoked: boolean }>(org(orgId) + "/routines/calendar-link", { method: "DELETE" }),
+      revokeCalendar: (orgId) =>
+        request<{ revoked: boolean }>(org(orgId) + "/routines/calendar-link", { method: "DELETE" }),
       list: async (orgId) => (await request<{ routines: Routine[] }>(`${org(orgId)}/routines`)).routines,
       parseSchedule: (orgId, phrase, timezone) =>
         request<ScheduleParse>(`${org(orgId)}/routines/parse-schedule`, { json: { phrase, timezone } }),
@@ -2299,8 +2310,12 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
     },
     secrets: {
       get: (orgId, requestId) => request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}`),
-      saved: (orgId, requestId) => request<{ id: string; title: string; username: string | null; revision: string }[]>(`${org(orgId)}/secret-requests/${enc(requestId)}/saved`),
-      share: (orgId, requestId, choice) => request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}/share`, {json:choice}),
+      saved: (orgId, requestId) =>
+        request<{ id: string; title: string; username: string | null; revision: string }[]>(
+          `${org(orgId)}/secret-requests/${enc(requestId)}/saved`,
+        ),
+      share: (orgId, requestId, choice) =>
+        request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}/share`, { json: choice }),
       deliver: (orgId, requestId, box) =>
         request<SecretRequest>(`${org(orgId)}/secret-requests/${enc(requestId)}/deliver`, { json: { box } }),
       decline: (orgId, requestId) =>

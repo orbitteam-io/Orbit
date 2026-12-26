@@ -2664,6 +2664,7 @@
     "unreadNotifications_other": "{{count}} ungelesene Benachrichtigungen"
   },
   "agentGroups": {
+    "mergeInto": "Zusammenführen mit",
     "group": "Abteilung",
     "none": "Keine Abteilung",
     "newGroup": "Neue Abteilung",

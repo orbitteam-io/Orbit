@@ -314,9 +314,57 @@ export async function deleteAgentGroup(
   userId: string,
   orgId: string,
   groupId: string,
+  mergeInto?: string,
 ): Promise<AgentGroupView[]> {
   const membership = await requirePermission(deps.db, userId, orgId, "manage_agents");
   await deps.db.transaction(async (tx) => {
+    if (mergeInto) {
+      if (mergeInto === groupId) throw new ValidationError("Choose a different department");
+      // Concurrent merges take both locks in one order. The FK keeps new members out during the move.
+      const ids = [groupId, mergeInto];
+      const pair = await tx
+        .select({ id: agentGroups.id })
+        .from(agentGroups)
+        .where(and(eq(agentGroups.orgId, orgId), inArray(agentGroups.id, ids)))
+        .orderBy(asc(agentGroups.id))
+        .for("update");
+      if (pair.length !== 2) throw groupNotFound();
+      const members = await tx
+        .select({ ...REACH_COLUMNS, id: agents.id, groupId: agents.groupId })
+        .from(agents)
+        .where(and(eq(agents.orgId, orgId), inArray(agents.groupId, ids)))
+        .orderBy(asc(agents.groupPosition), asc(agents.id))
+        .for("update");
+      if (members.some((a) => !managesAgent(a, userId, membership)))
+        throw new ForbiddenError("Cannot manage all agents");
+      // Include archived channels so they retain their department if restored later.
+      const affected = await tx
+        .select()
+        .from(channels)
+        .where(and(eq(channels.orgId, orgId), inArray(channels.groupId, ids)))
+        .orderBy(asc(channels.id))
+        .for("update");
+      for (const channel of affected) {
+        if (
+          channel.groupId === groupId &&
+          !(await managesChannel(tx as unknown as Database, membership, userId, channel))
+        )
+          throw new ForbiddenError("Cannot move a channel in this department");
+      }
+      const ordered = [mergeInto, groupId].flatMap((id) => members.filter((a) => a.groupId === id).map((a) => a.id));
+      await placeAgents(tx, orgId, mergeInto, [...new Set(ordered)]);
+      const incoming = await channelsInSector(tx, orgId, groupId);
+      if (incoming.length) {
+        const current = await channelsInSector(tx, orgId, mergeInto);
+        await writeChannelOrder(tx, orgId, mergeInto, [...new Set([...current, ...incoming])]);
+      }
+      await tx
+        .update(channels)
+        .set({ groupId: mergeInto })
+        .where(and(eq(channels.orgId, orgId), eq(channels.groupId, groupId)));
+      await tx.delete(agentGroups).where(eq(agentGroups.id, groupId));
+      return;
+    }
     // Locked, so no agent joins it between the check and the delete.
     const [group] = await tx
       .select({ id: agentGroups.id })

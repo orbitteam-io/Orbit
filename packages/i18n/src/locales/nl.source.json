@@ -6622,6 +6622,9 @@
       "other": "{{count}} unread notifications"
     }
   },
+  "agentGroups.mergeInto": {
+    "value": "Merge into"
+  },
   "agentGroups.group": {
     "value": "Department"
   },

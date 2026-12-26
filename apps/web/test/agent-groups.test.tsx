@@ -114,7 +114,9 @@ describe("setores on Equipe (ADR 0083, ADR 0148)", () => {
       { name: "APIs", color: "graphite", icon: "person" },
     ]);
 
-    await click(within(await openMenu("Opções de APIs")).getByRole("menuitem", { name: "Excluir setor" }));
+    await click(
+      within(await openMenu("Opções de APIs")).getByRole("menuitem", { name: "Mesclar com / Excluir setor" }),
+    );
     const sure = screen().getByRole("dialog", { name: "Excluir o setor APIs?" });
     expect(sure.textContent).toContain("Os agentes dele voltam para Agentes.");
     await click(within(sure).getByRole("button", { name: "Excluir setor" }));
@@ -252,4 +254,27 @@ describe("the Group field on the agent's page", () => {
     expect(screen().queryByRole("combobox", { name: "Setor" })).toBeNull();
     expect(document.querySelector(".agp-id")?.textContent).toContain("Integrations");
   });
+});
+
+test("merging previews the source channel, can be cancelled and moves each agent just once", async () => {
+  const dest = "00000000-0000-4000-8000-0000000000e2";
+  const state = withGroups([
+    { id: INTEGRATIONS, name: "Integrations", agentIds: [ARGO_ID] },
+    { id: dest, name: "Beta", agentIds: [ALYA_ID] },
+  ]);
+  const channel = state.channels.find((c) => c.id === GENERAL_ID)!;
+  channel.groupId = INTEGRATIONS;
+  await team(state);
+  for (const confirm of [false, true]) {
+    await click(
+      within(await openMenu("Opções de Integrations")).getByRole("menuitem", { name: "Mesclar com / Excluir setor" }),
+    );
+    const dialog = within(screen().getByRole("dialog"));
+    expect(dialog.getByText("#" + channel.name)).toBeTruthy();
+    await type(dialog.getByRole("combobox", { name: "Mesclar com" }), dest);
+    await click(dialog.getByRole("button", { name: confirm ? "Mesclar com" : "Cancelar" }));
+    expect(calls(state, "agentGroups.merge")).toHaveLength(confirm ? 1 : 0);
+  }
+  expect(state.agentGroups?.map((g) => g.agentIds)).toEqual([[ALYA_ID, ARGO_ID]]);
+  expect(channel.groupId).toBe(dest);
 });

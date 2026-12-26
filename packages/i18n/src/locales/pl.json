@@ -2820,6 +2820,7 @@
     "unreadNotifications_other": "{{count}} nieprzeczytane powiadomienia"
   },
   "agentGroups": {
+    "mergeInto": "Scal z",
     "group": "Dział",
     "none": "Bez działu",
     "newGroup": "Nowy dział",

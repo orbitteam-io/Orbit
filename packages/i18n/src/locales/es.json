@@ -2738,6 +2738,7 @@
     "unreadNotifications_other": "{{count}} notificaciones sin leer"
   },
   "agentGroups": {
+    "mergeInto": "Combinar con",
     "group": "Departamento",
     "none": "Sin departamento",
     "newGroup": "Nuevo departamento",

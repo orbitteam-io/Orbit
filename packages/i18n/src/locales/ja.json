@@ -2603,6 +2603,7 @@
     "unreadNotifications_other": "{{count}}件の未読の通知"
   },
   "agentGroups": {
+    "mergeInto": "統合先",
     "group": "部門",
     "none": "部門なし",
     "newGroup": "新しい部門",

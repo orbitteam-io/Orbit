@@ -2006,7 +2006,7 @@ export const useAgentGroups = (orgId: string) => useQuery(agentGroupsQuery(useAp
 export type AgentGroupAction =
   | { type: "create"; name: string; agentIds?: string[]; channelIds?: string[]; color?: string; icon?: string }
   | ({ type: "update"; groupId: string } & AgentGroupPatch)
-  | { type: "remove"; groupId: string }
+  | { type: "remove"; groupId: string; destination?: string }
   | {
       type: "move";
       agentId: string;
@@ -2061,6 +2061,7 @@ export function useAgentGroupAction(orgId: string) {
           return api.agentGroups.update(orgId, groupId, patch);
         }
         case "remove":
+          if (action.destination) return api.agentGroups.merge(orgId, action.groupId, action.destination);
           return api.agentGroups.remove(orgId, action.groupId);
         case "move":
           return api.agentGroups.move(orgId, action.agentId, { groupId: action.groupId, index: action.index });

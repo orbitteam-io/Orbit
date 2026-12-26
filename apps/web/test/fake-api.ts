@@ -2742,6 +2742,16 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
     },
     // Groups of agents (ADR 0083), with the server's order rules; every change answers with all of them.
     agentGroups: {
+      merge: async (orgId, source, destination) => {
+        const a = state.agentGroups?.find((g) => g.id === source);
+        const b = state.agentGroups?.find((g) => g.id === destination);
+        if (!a || !b || source === destination) throw new Error("Invalid group");
+        state.calls.push({ method: "agentGroups.merge", args: [orgId, source, destination] });
+        b.agentIds = [...new Set([...b.agentIds, ...a.agentIds])];
+        state.agentGroups = (state.agentGroups ?? []).filter((g) => g.id !== source);
+        for (const c of state.channels) if (c.groupId === source) c.groupId = destination;
+        return structuredClone(state.agentGroups);
+      },
       list: async () => {
         const all = listsAllAgents(state.me ? withPermissions(state.me).organizations[0] : undefined);
         const ids = new Set(listed().map((a) => a.id));
@@ -4697,7 +4707,9 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
       // Like the server: only the person asked answers, once; the fake keeps the box to check it was sealed.
       saved: async () => [],
-      share: async () => { throw new Error("No matching vault entry in this fixture"); },
+      share: async () => {
+        throw new Error("No matching vault entry in this fixture");
+      },
       deliver: async (orgId, requestId, box) => {
         log("secrets.deliver", orgId, requestId, box);
         const msg = state.messages.find((m) => (m.meta?.secretRequest as SecretRequest | undefined)?.id === requestId);

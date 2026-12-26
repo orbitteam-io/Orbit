@@ -917,6 +917,7 @@ export interface ApiClient {
   /** Groups of agents (ADR 0083): everyone reads them, owners and admins change them; each change answers with all. */
   agentGroups: {
     list(orgId: string): Promise<AgentGroup[]>;
+    merge(orgId: string, groupId: string, destination: string): Promise<AgentGroup[]>;
     /** After the other groups, with `agentIds` in it in that order (out of any group they were in), and `channelIds`. */
     create(
       orgId: string,
@@ -1861,8 +1862,15 @@ export interface ApiClient {
   secrets: {
     /** The request as it stands now (only the person asked): what a refused answer reads to end its card. */
     get(orgId: string, requestId: string): Promise<SecretRequest>;
-    saved(orgId: string, requestId: string): Promise<{ id: string; title: string; username: string | null; revision: string }[]>;
-    share(orgId: string, requestId: string, choice: { id: string; revision: string; agentId: string }): Promise<SecretRequest>;
+    saved(
+      orgId: string,
+      requestId: string,
+    ): Promise<{ id: string; title: string; username: string | null; revision: string }[]>;
+    share(
+      orgId: string,
+      requestId: string,
+      choice: { id: string; revision: string; agentId: string },
+    ): Promise<SecretRequest>;
     deliver(orgId: string, requestId: string, box: SecretBox): Promise<SecretRequest>;
     decline(orgId: string, requestId: string): Promise<SecretRequest>;
     /** Names on the agent's computers (its owner or an admin). */
@@ -2239,7 +2247,7 @@ export interface ApiClient {
   };
   artifacts: {
     publishFile(orgId: string, id: string, hours: 1 | 24 | 168): Promise<string>;
-    revokeFile(orgId: string, id: string): Promise<{revoked:boolean}>;
+    revokeFile(orgId: string, id: string): Promise<{ revoked: boolean }>;
     /** Everything the viewer can see, newest update first: the first page. */
     list(orgId: string, filters?: ArtifactFilters): Promise<Artifact[]>;
     /** One page of what the viewer can see (`cursor`: the page before's `nextCursor`), the first with counts. */

@@ -2743,6 +2743,7 @@
     "unreadNotifications_other": "{{count}} notifications non lues"
   },
   "agentGroups": {
+    "mergeInto": "Fusionner avec",
     "group": "Département",
     "none": "Aucun département",
     "newGroup": "Nouveau département",

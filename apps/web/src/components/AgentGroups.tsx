@@ -1,5 +1,5 @@
 import type { Agent, AgentGroup } from "@cyryx-orbit/client";
-import { useAgentGroupAction, useAgentGroups, useChannelsPick, useRoles } from "@cyryx-orbit/client";
+import { useAgentGroupAction, useAgentGroups, useChannels, useRoles, useRoutines } from "@cyryx-orbit/client";
 import { groupOf, NO_GROUP } from "@cyryx-orbit/client/lib/agent-groups";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import {
@@ -153,34 +153,80 @@ export function DeleteGroupDialog({ group, onClose }: { group: AgentGroup; onClo
   const { t } = useTranslation();
   const { org } = useOrg();
   const action = useAgentGroupAction(org.id);
-  const hasChannels = useChannelsPick(org.id, (list) => list.some((c) => c.groupId === group.id));
+  const destinations = (useAgentGroups(org.id).data ?? []).filter((item) => item.id !== group.id);
+  const [destination, setDestination] = useState("");
+  const channelQuery = useChannels(org.id);
+  const channels = (channelQuery.data ?? []).filter((c) => c.groupId === group.id);
+  const hasChannels = channels.length > 0;
+  const query = useRoutines(org.id);
+  const routines = (query.data ?? []).filter((r) => group.agentIds.includes(r.agentId));
   return (
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title={t("agentGroups.deleteTitle", { name: group.name })}
+      title={
+        destination
+          ? t("agentGroups.mergeInto") + " · " + group.name
+          : t("agentGroups.deleteTitle", { name: group.name })
+      }
       description={
-        [group.agentIds.length > 0 && t("agentGroups.deleteText"), hasChannels && t("agentGroups.deleteChannels")]
-          .filter(Boolean)
-          .join(" ") || undefined
+        destination
+          ? undefined
+          : [group.agentIds.length > 0 && t("agentGroups.deleteText"), hasChannels && t("agentGroups.deleteChannels")]
+              .filter(Boolean)
+              .join(" ") || undefined
       }
       closeLabel={t("common.close")}
       width={440}
     >
+      <DialogBody>
+        {(query.isError || channelQuery.isError) && (
+          <p role="alert">{errorText(t, query.error ?? channelQuery.error)}</p>
+        )}
+        <dl>
+          <dt>{t("team.sectors.channels")}</dt>
+          <dd>{channelQuery.isLoading ? "…" : channels.map((c) => "#" + c.name).join(", ") || "—"}</dd>
+          <dt>{t("team.sectors.routines")}</dt>
+          <dd>{query.isLoading ? "…" : routines.map((r) => r.name).join(", ") || "—"}</dd>
+        </dl>
+      </DialogBody>
       <DialogFooter>
+        {destinations.length > 0 && (
+          <select
+            aria-label={t("agentGroups.mergeInto")}
+            value={destination}
+            onChange={(e) => setDestination(e.target.value)}
+          >
+            <option value="">{t("agentGroups.none")}</option>
+            {destinations.map((item) => (
+              <option value={item.id} key={item.id}>
+                {t("agentGroups.mergeInto")} · {item.name}
+              </option>
+            ))}
+          </select>
+        )}
         <Button type="button" onClick={onClose}>
           {t("common.cancel")}
         </Button>
         <Button
           variant="danger"
           loading={action.isPending}
+          disabled={
+            !query.data ||
+            !channelQuery.data ||
+            query.isError ||
+            channelQuery.isError ||
+            query.isFetching ||
+            channelQuery.isFetching ||
+            (!!destination && !destinations.some((item) => item.id === destination))
+          }
           onClick={() => {
             // It leaves the sidebar at once: the dialog closes now (a refusal brings it back).
-            action.mutate({ type: "remove", groupId: group.id });
+            action.mutate({ type: "remove", groupId: group.id, destination: destination || undefined });
             onClose();
           }}
         >
-          {t("agentGroups.delete")}
+          {destination ? t("agentGroups.mergeInto") : t("agentGroups.delete")}
         </Button>
       </DialogFooter>
     </Dialog>
@@ -226,7 +272,14 @@ export function useGroupEntries() {
           ] satisfies MenuEntry[])
         : []),
       { kind: "separator" },
-      { kind: "item", id: "delete", label: t("agentGroups.delete"), icon: "trash", danger: true, run: onDelete },
+      {
+        kind: "item",
+        id: "delete",
+        label: count > 1 ? t("agentGroups.mergeInto") + " / " + t("agentGroups.delete") : t("agentGroups.delete"),
+        icon: "trash",
+        danger: true,
+        run: onDelete,
+      },
     ];
   };
 }

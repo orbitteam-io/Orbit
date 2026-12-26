@@ -2661,6 +2661,7 @@
     "unreadNotifications_other": "{{count}} ongelezen meldingen"
   },
   "agentGroups": {
+    "mergeInto": "Samenvoegen met",
     "group": "Afdeling",
     "none": "Geen afdeling",
     "newGroup": "Nieuwe afdeling",

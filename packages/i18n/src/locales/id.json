@@ -2603,6 +2603,7 @@
     "unreadNotifications_other": "{{count}} notifikasi belum dibaca"
   },
   "agentGroups": {
+    "mergeInto": "Gabungkan ke",
     "group": "Departemen",
     "none": "Tanpa departemen",
     "newGroup": "Departemen baru",

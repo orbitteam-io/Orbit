@@ -2898,6 +2898,7 @@ export const en = {
     unreadNotifications_other: "{{count}} unread notifications",
   },
   agentGroups: {
+    mergeInto: "Merge into",
     group: "Department",
     none: "No department",
     newGroup: "New department",
@@ -4113,7 +4114,8 @@ export const en = {
     inbox: "My pending items",
     review: "Review",
     collapse: "Collapse",
-    privacy: "Choose individual sources for read-only checks. Alerts are separate. Done and hidden items return after 24 hours if still pending.",
+    privacy:
+      "Choose individual sources for read-only checks. Alerts are separate. Done and hidden items return after 24 hours if still pending.",
     pause: "Pause checks and alerts",
     resume: "Resume checks and alerts",
     check: "Check selected sources",
@@ -4141,7 +4143,10 @@ export const en = {
     flagged: "Flagged",
     title: "Proactive agenda alerts",
     help: "Private meeting alerts 15, 30 or 60 minutes ahead. Normal includes tasks due today at your daily summary hour. High also includes tomorrow.",
-    off: "Off", low: "Low · 15 min", normal: "Normal · 30 min", high: "High · 60 min",
+    off: "Off",
+    low: "Low · 15 min",
+    normal: "Normal · 30 min",
+    high: "High · 60 min",
   },
   teamWeek: {
     title: "Team week",
@@ -10141,7 +10146,8 @@ export const en = {
         "Help me create a routine. Confirm the trigger, steps, output and minimum permissions with me before creating it.",
     },
     subscribe: "Subscribe to calendar",
-    feedHint: "Anyone with the link can see each visible routine’s next run time, without names or content. Creating a link replaces your previous one.",
+    feedHint:
+      "Anyone with the link can see each visible routine’s next run time, without names or content. Creating a link replaces your previous one.",
     feedCreate: "Create link",
     feedRevoke: "Revoke public link",
     feedRevoked: "Calendar link revoked",

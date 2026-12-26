@@ -1857,6 +1857,24 @@ export function agentRoutes(deps: AppDeps) {
 
   app.openapi(
     createRoute({
+      method: "post",
+      path: "/organizations/{orgId}/agent-groups/{groupId}/merge",
+      tags,
+      security,
+      summary: "Merge a department into another, keeping channel history and membership order",
+      request: { params: GroupParams, body: body(z.object({ destination: z.uuid() })) },
+      responses: { 200: json(Groups), ...errors },
+    }),
+    async (c) => {
+      const { orgId, groupId } = c.req.valid("param");
+      const { destination } = c.req.valid("json");
+      const result = await deleteAgentGroup(groups, c.get("user").id, orgId, groupId, destination);
+      return c.json({ groups: result }, 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
       method: "get",
       path: "/organizations/{orgId}/agent-groups",
       tags,

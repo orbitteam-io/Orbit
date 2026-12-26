@@ -54,7 +54,7 @@ import {
   TabPanel,
   Tabs,
 } from "@cyryx-orbit/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useBlocker, useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -248,6 +248,18 @@ function AgentProfile({
   const [edits, setEdits] = useState<Edits>({});
   const [saving, setSaving] = useState(false);
   const [archiving, setArchiving] = useState(false);
+  const impact = useQuery({
+    queryKey: ["archive-impact", org.id, agent.id],
+    enabled: archiving,
+    staleTime: 0,
+    queryFn: async () => {
+      const [routines, item] = await Promise.all([api.routines.list(org.id), api.agents.detail(org.id, agent.id)]);
+      return {
+        routines: routines.filter((x) => x.agentId === agent.id && x.active),
+        channels: item.channels,
+      };
+    },
+  });
   const [deleting, setDeleting] = useState(false);
   /** The dialog of the sentence under the name that is open (who thinks, where it works, the browser). */
   const [work, setWork] = useState<WorkDialog | null>(null);
@@ -1012,11 +1024,30 @@ function AgentProfile({
         closeLabel={t("common.close")}
         width={440}
       >
+        <div style={{ padding: "0 20px", maxHeight: "35vh", overflowY: "auto" }}>
+          {impact.isError ? (
+            <p role="alert">{errorText(t, impact.error)}</p>
+          ) : impact.isFetching ? (
+            <progress />
+          ) : (
+            impact.data && (
+              <>
+                {impact.data.channels.map((channel) => (
+                  <p key={"channel:" + channel.id}>#{channel.name}</p>
+                ))}
+                {impact.data.routines.map((routine) => (
+                  <p key={"routine:" + routine.id}>↻ {routine.name}</p>
+                ))}
+              </>
+            )
+          )}
+        </div>
         <DialogFooter>
           <Button onClick={() => setArchiving(false)}>{t("common.cancel")}</Button>
           <Button
             variant="danger"
             icon="archive"
+            disabled={!impact.isSuccess || impact.isFetching}
             onClick={() => {
               archive.mutate();
               setArchiving(false);

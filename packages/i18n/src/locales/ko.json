@@ -2603,6 +2603,7 @@
     "unreadNotifications_other": "읽지 않은 알림 {{count}}개"
   },
   "agentGroups": {
+    "mergeInto": "병합 대상",
     "group": "부서",
     "none": "부서 없음",
     "newGroup": "새 부서",

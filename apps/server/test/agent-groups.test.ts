@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
+import { eq, schema } from "@cyryx-orbit/db";
+import { insertMessage } from "@cyryx-orbit/engine";
 import {
   type Browser,
   browser,
@@ -34,12 +36,12 @@ type Groups = {
 async function workspace() {
   const owner = browser(t);
   await signUp(owner, "owner@example.com");
-  const { orgId, agentId: dev } = await seedOrg(owner);
+  const { orgId, channelId, agentId: dev } = await seedOrg(owner);
   const api = (b: Browser, path: string, init?: Parameters<Browser>[1]) =>
     b(`/api/app/organizations/${orgId}${path}`, init);
   const ops = (await (await api(owner, "/agents", { json: { name: "Ops", handle: "ops" } })).json()) as { id: string };
   const member = await joinByInvitation(t, owner, orgId, "member@example.com");
-  return { owner, member, orgId, api, dev, ops: ops.id };
+  return { owner, member, orgId, api, dev, ops: ops.id, channelId };
 }
 
 test("agent groups API: owners and admins change them, members read them, agents move in order", async () => {
@@ -108,6 +110,41 @@ test("agent groups API: owners and admins change them, members read them, agents
   expect(gone.status).toBe(404);
   expect(await gone.json()).toMatchObject({ error: { code: "agent_group.not_found" } });
   expect((await api(owner, "/agent-groups", { json: { name: "  " } })).status).toBe(400);
+});
+
+test("merge preserves the destination and moves members once, without partial changes on refusal", async () => {
+  const { owner, member, api, dev, ops, orgId, channelId } = await workspace();
+  const create = async (name: string, id: string) => {
+    const r = await api(owner, "/agent-groups", { json: { name, agentIds: [id] } });
+    return ((await r.json()) as Groups).groups.find((x) => x.name === name)!.id;
+  };
+  const a = await create("Alpha", dev),
+    b = await create("Beta", ops);
+  const actor = ((await (await owner("/api/app/me")).json()) as { user: { id: string } }).user.id;
+  await t.db.update(schema.channels).set({ groupId: a }).where(eq(schema.channels.id, channelId));
+  const msg = await insertMessage(t.db, {
+    orgId,
+    channelId,
+    author: { type: "person", userId: actor },
+    body: "before merge",
+  });
+  const group = async () =>
+    (await t.db.select().from(schema.channels).where(eq(schema.channels.id, channelId)))[0]?.groupId;
+  const merge = (who: Browser, destination: string) =>
+    api(who, "/agent-groups/" + a + "/merge", { json: { destination } });
+  expect((await merge(member, b)).status).toBe(403);
+  expect((await merge(owner, a)).ok).toBe(false);
+  expect((await merge(owner, crypto.randomUUID())).status).toBe(404);
+  expect(await group()).toBe(a);
+  const result = await merge(owner, b);
+  expect(result.status).toBe(200);
+  expect(((await result.json()) as Groups).groups).toMatchObject([{ id: b, name: "Beta", agentIds: [ops, dev] }]);
+  expect((await merge(owner, b)).status).toBe(404);
+  expect(await group()).toBe(b);
+  expect(await t.db.select().from(schema.messages).where(eq(schema.messages.id, msg.id))).toMatchObject([
+    { channelId, body: "before merge" },
+  ]);
+  expect(((await (await api(owner, "/agent-groups")).json()) as Groups).groups[0]?.agentIds).toEqual([ops, dev]);
 });
 
 test("a change reaches every open app of the workspace over its socket", async () => {

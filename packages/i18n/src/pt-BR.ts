@@ -2817,6 +2817,7 @@ export const ptBR = {
     unreadNotifications_other: "{{count}} notificações não lidas",
   },
   agentGroups: {
+    mergeInto: "Mesclar com",
     group: "Setor",
     none: "Sem setor",
     newGroup: "Novo setor",
@@ -3972,7 +3973,8 @@ export const ptBR = {
     inbox: "Minhas pendências",
     review: "Revisar",
     collapse: "Recolher",
-    privacy: "Escolha as fontes para consulta em modo de leitura. Os alertas são configurados à parte. Itens concluídos ou ocultos voltam após 24 horas se ainda estiverem pendentes.",
+    privacy:
+      "Escolha as fontes para consulta em modo de leitura. Os alertas são configurados à parte. Itens concluídos ou ocultos voltam após 24 horas se ainda estiverem pendentes.",
     pause: "Pausar consultas e alertas",
     resume: "Retomar consultas e alertas",
     check: "Consultar fontes selecionadas",
@@ -10072,7 +10074,8 @@ export const ptBR = {
         "Ajude-me a criar uma rotina. Confirme comigo o gatilho, as etapas, o destino do resultado e as permissões mínimas antes de criá-la.",
     },
     subscribe: "Assinar calendário",
-    feedHint: "Quem tiver o link verá o próximo horário de cada rotina visível, sem nomes ou conteúdo. Criar um link substitui o anterior.",
+    feedHint:
+      "Quem tiver o link verá o próximo horário de cada rotina visível, sem nomes ou conteúdo. Criar um link substitui o anterior.",
     feedCreate: "Criar link",
     feedRevoke: "Revogar link público",
     feedRevoked: "Link do calendário revogado",

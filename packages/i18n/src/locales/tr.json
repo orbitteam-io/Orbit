@@ -2683,6 +2683,7 @@
     "unreadNotifications_other": "{{count}} okunmamış bildirim"
   },
   "agentGroups": {
+    "mergeInto": "Birleştir",
     "group": "Departman",
     "none": "Departman yok",
     "newGroup": "Yeni departman",

@@ -2848,6 +2848,7 @@
     "unreadNotifications_other": "{{count}} непрочитанного уведомления"
   },
   "agentGroups": {
+    "mergeInto": "Объединить с",
     "group": "Отдел",
     "none": "Без отдела",
     "newGroup": "Новый отдел",
