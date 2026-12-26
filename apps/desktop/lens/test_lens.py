@@ -81,6 +81,194 @@ class TestHoldGesture(unittest.TestCase):
         self.assertEqual(gesture.update("off", QPoint(0, 0), 1.4 - 1e-12), "released")
 
 
+class TestAutomaticPoint(unittest.TestCase):
+    def test_no_input_before_arm_and_no_indicator_with_a_denied_or_stale_grant(self):
+        with (
+            patch("orbit_lens.QCursor") as cursor,
+            patch("native.point_state", return_value="off") as state,
+            patch("native.mouse_buttons", return_value=False),
+            patch("orbit_lens.HoverPrompt") as prompt,
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 1.8, 3.0, 3.8]),
+            patch("native.emit_selection") as emit,
+        ):
+            daemon = PointDaemon(testing=True, automatic=True)
+            daemon.poll()
+            daemon.answer("resume")
+            daemon.poll()
+            state.assert_not_called()
+            cursor.pos.assert_not_called()
+            emit.assert_not_called()
+            cursor.pos.return_value = QPoint(10, 10)
+            daemon.answer("arm")
+            cursor.pos.return_value = QPoint(50, 50)
+            daemon.poll()
+            daemon.poll()
+            emit.assert_called_once_with(b'{"event":"preview"}\n')
+            daemon.answer("hide")
+            daemon.answer("preview")
+            prompt.assert_not_called()
+            cursor.pos.return_value = QPoint(100, 100)
+            daemon.poll()
+            daemon.poll()
+            self.assertEqual(emit.call_count, 2)
+            cursor.pos.return_value = QPoint(130, 130)
+            daemon.answer("preview")
+            prompt.assert_not_called()
+            self.assertFalse(daemon.awaiting)
+
+    def test_auto_uses_the_dwell_position_and_escape_can_cancel_before_the_frame(self):
+        for escape in (False, True):
+            with (
+                patch("orbit_lens.QCursor") as cursor,
+                patch("native.point_state", return_value="off") as state,
+                patch("native.mouse_buttons", return_value=False),
+                patch("orbit_lens.HoverPrompt") as prompt,
+                patch("orbit_lens.time.monotonic", side_effect=[1.0, 1.8]),
+                patch("native.emit_selection") as emit,
+                patch("orbit_lens.capture_consent", return_value=True),
+                patch("orbit_lens.QTimer.singleShot") as timer,
+            ):
+                cursor.pos.return_value = QPoint(10, 10)
+                daemon = PointDaemon(testing=True, automatic=True)
+                daemon.answer("arm")
+                cursor.pos.return_value = QPoint(90, 100)
+                daemon.poll()
+                daemon.poll()
+                prompt.assert_not_called()
+                emit.assert_called_once_with(b'{"event":"preview"}\n')
+                emit.reset_mock()
+                prompt.return_value.contains_global.return_value = False
+                daemon.answer("preview")
+                cursor.pos.return_value = QPoint(130, 120)
+                prompt.call_args.args[1](prompt.return_value)
+                self.assertEqual(daemon.gesture.points, [QPoint(90, 100)])
+                emit.assert_called_once_with(b'{"event":"release"}\n')
+                with patch.object(daemon, "capture") as capture:
+                    daemon.answer("capture")
+                    capture.assert_not_called()
+                    if escape:
+                        state.return_value = "escape"
+                    timer.call_args.args[1]()
+                    timer.call_args.args[1]()
+                    self.assertEqual(capture.call_count, 0 if escape else 1)
+                    self.assertFalse(daemon.awaiting)
+                    self.assertFalse(daemon.scheduled)
+
+    def test_motion_dwell_and_click_still_require_host_and_native_consent(self):
+        with (
+            patch("orbit_lens.QCursor") as cursor,
+            patch("native.point_state", return_value="off"),
+            patch("native.mouse_buttons", return_value=False),
+            patch("orbit_lens.time.monotonic", return_value=1.0) as clock,
+            patch("orbit_lens.HoverPrompt") as prompt,
+            patch("native.emit_selection") as emit,
+            patch("orbit_lens.capture_consent", return_value=False) as consent,
+        ):
+            cursor.pos.return_value = QPoint(10, 10)
+            daemon = PointDaemon(testing=True, automatic=True)
+            daemon.answer("arm")
+            with patch.object(daemon, "capture") as capture:
+                daemon.poll()
+                clock.return_value = 3.0
+                daemon.poll()
+                prompt.assert_not_called()
+                cursor.pos.return_value = QPoint(120, 100)
+                daemon.poll()
+                clock.return_value = 3.8
+                daemon.poll()
+                emit.assert_called_once_with(b'{"event":"preview"}\n')
+                emit.reset_mock()
+                prompt.return_value.contains_global.return_value = False
+                daemon.answer("preview")
+                prompt.return_value.show.assert_called_once()
+                daemon.answer("capture")
+                emit.assert_not_called()
+                consent.assert_not_called()
+                capture.assert_not_called()
+                callback = prompt.call_args.args[1]
+                callback(prompt.return_value)
+                callback(prompt.return_value)
+                emit.assert_called_once_with(b'{"event":"release"}\n')
+                consent.assert_not_called()
+                capture.assert_not_called()
+                daemon.answer("capture")
+                consent.assert_called_once()
+                capture.assert_not_called()
+                self.assertFalse(daemon.awaiting)
+                self.assertFalse(daemon.scheduled)
+
+    def test_pause_drag_and_escape_cannot_trigger_a_selection(self):
+        with (
+            patch("orbit_lens.QCursor") as cursor,
+            patch("native.point_state", return_value="off") as state,
+            patch("native.mouse_buttons", return_value=False) as buttons,
+            patch("orbit_lens.time.monotonic", return_value=1.0) as clock,
+            patch("orbit_lens.HoverPrompt") as prompt,
+            patch("native.emit_selection") as emit,
+        ):
+            cursor.pos.return_value = QPoint(10, 10)
+            daemon = PointDaemon(testing=True, automatic=True)
+            daemon.answer("arm")
+            daemon.answer("pause")
+            cursor.pos.return_value = QPoint(50, 50)
+            daemon.poll()
+            clock.return_value = 2.0
+            daemon.poll()
+            daemon.answer("resume")
+            buttons.return_value = True
+            cursor.pos.return_value = QPoint(80, 90)
+            daemon.poll()
+            clock.return_value = 3.0
+            daemon.poll()
+            prompt.assert_not_called()
+            buttons.return_value = False
+            cursor.pos.return_value = QPoint(130, 140)
+            daemon.poll()
+            clock.return_value = 4.0
+            daemon.poll()
+            emit.assert_called_once_with(b'{"event":"preview"}\n')
+            emit.reset_mock()
+            prompt.return_value.contains_global.return_value = False
+            daemon.answer("preview")
+            prompt.return_value.show.assert_called_once()
+            state.return_value = "escape"
+            daemon.poll()
+            prompt.return_value.close.assert_called_once()
+            prompt.call_args.args[1](prompt.return_value)
+            daemon.answer("capture")
+            emit.assert_not_called()
+            self.assertFalse(daemon.awaiting)
+
+    def test_auto_keeps_the_manual_hold_and_waits_for_one_approved_reply(self):
+        with (
+            patch("orbit_lens.QCursor") as cursor,
+            patch("native.point_state", side_effect=["held", "off"]),
+            patch("orbit_lens.PointBadge"),
+            patch("orbit_lens.HoverPrompt") as prompt,
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 1.48]),
+            patch("native.emit_selection") as emit,
+            patch("orbit_lens.capture_consent", return_value=True) as consent,
+            patch("orbit_lens.QTimer.singleShot") as timer,
+        ):
+            cursor.pos.return_value = QPoint(50, 50)
+            daemon = PointDaemon(testing=True, automatic=True)
+            daemon.answer("arm")
+            with patch.object(daemon, "capture") as capture:
+                daemon.poll()
+                daemon.poll()
+                prompt.assert_not_called()
+                emit.assert_called_once_with(b'{"event":"release"}\n')
+                capture.assert_not_called()
+                daemon.answer("capture")
+                daemon.answer("capture")
+                consent.assert_called_once()
+                timer.assert_called_once()
+                timer.call_args.args[1]()
+                timer.call_args.args[1]()
+                capture.assert_called_once()
+                self.assertFalse(daemon.awaiting)
+
+
 class TestPointProtocol(unittest.TestCase):
     def test_card_anchor_uses_small_item_trail_or_spot(self):
         end = QPoint(100, 50)

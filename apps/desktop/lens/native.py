@@ -124,6 +124,20 @@ def point_state():
     return "unsupported"
 
 
+def mouse_buttons():
+    """Block hover while dragging, or if the platform cannot confirm a released button."""
+    if sys.platform == "win32":
+        user = c.WinDLL("user32", use_last_error=True)
+        return any(bool(user.GetAsyncKeyState(key) & 0x8000) for key in (0x01, 0x02, 0x04))
+    if sys.platform == "darwin":
+        cg = c.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        if not hasattr(cg, "CGEventSourceButtonState"):
+            return True
+        cg.CGEventSourceButtonState.restype = c.c_bool
+        return any(bool(cg.CGEventSourceButtonState(1, button)) for button in (0, 1, 2))
+    return True
+
+
 class _GUID(c.Structure):
     _fields_ = [
         ("data1", c.c_uint32),

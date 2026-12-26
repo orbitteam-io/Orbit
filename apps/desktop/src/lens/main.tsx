@@ -39,8 +39,11 @@ function NativeLens() {
         if (!prior) {
           setContext(next);
           setConflict(next.conflict);
-          setShortcut(next.shortcut);
           prior = key;
+        }
+        // The main window may have received a native confirmation since the last poll.
+        if (!next.conflict) {
+          setShortcut(next.shortcut);
         }
       } catch {
         if (alive) {
@@ -133,6 +136,11 @@ function NativeLens() {
           }}
         >
           <option value="">{t("Off", "Desativado")}</option>
+          {shortcut === "Auto" && (
+            <option value="Auto" disabled>
+              {t("Automatic · click to select", "Automático · clique para selecionar")}
+            </option>
+          )}
           {[
             "Point",
             "Alt+Shift+L",

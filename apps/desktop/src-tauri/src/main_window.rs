@@ -1062,9 +1062,17 @@ fn checked(request: &Value) -> Result<Value, String> {
         }
         // The folder is the app's to know: the page names none.
         Some("files") => Ok(json!({ "kind": "files" })),
-        // The app's own speed numbers (vitals.rs): the page asks, and says nothing.
+        // Mode requests cannot include a capture, input, shortcut or arbitrary selector argument.
+        Some("lensMode") => {
+            let mode = text("mode").ok_or("missing mode")?;
+            if !matches!(mode, "read" | "manual" | "auto" | "off") {
+                return Err("bad mode".into());
+            }
+            Ok(json!({ "kind": "lensMode", "orgId": org()?, "mode": mode, "pt": request["pt"] == true }))
+        }
         Some("computerUse") => crate::computer::checked(request, org()?),
         Some("openLens") => Ok(json!({ "kind": "openLens", "orgId": org()?, "pt": request["pt"].as_bool().unwrap_or(false) })),
+        // The app's own speed numbers (vitals.rs): the page asks, and says nothing.
         Some("vitals") => Ok(json!({ "kind": "vitals" })),
         // The app icon (ADR 0179): one of the app's own ids, an agent the site drew (who it is and its two PNGs), or
         // none to read the one kept.
@@ -1378,7 +1386,20 @@ pub async fn this_mac(app: AppHandle, webview: tauri::Webview, request: Value) -
     }
     // What the app itself answers (the popover isn't needed).
     match request["kind"].as_str() {
-        // Its opening (once) and its web view's memory, for the site's speed report.
+        Some("lensMode") => {
+            let status = tauri::async_runtime::spawn_blocking(move || {
+                crate::lens::site_mode(
+                    &app,
+                    &origin,
+                    request["orgId"].as_str().unwrap_or_default(),
+                    request["mode"].as_str().unwrap_or_default(),
+                    request["pt"] == true,
+                )
+            })
+            .await
+            .map_err(|_| "lens unavailable".to_owned())?;
+            return Ok(json!({ "status": status }));
+        }
         Some("computerUse") => {
             return tauri::async_runtime::spawn_blocking(move || crate::computer::request(app, origin, request))
                 .await.map_err(|_| "computer use unavailable".to_string())?;
@@ -1386,11 +1407,12 @@ pub async fn this_mac(app: AppHandle, webview: tauri::Webview, request: Value) -
         Some("openLens") => {
             let org = request["orgId"].as_str().ok_or("missing workspace")?.to_owned();
             let pt = request["pt"].as_bool().unwrap_or(false);
-            let status = tauri::async_runtime::spawn_blocking(move || crate::lens::ask_open(&app, &org, pt))
+            let status = tauri::async_runtime::spawn_blocking(move || crate::lens::ask_open(&app, &origin, &org, pt))
                 .await
                 .map_err(|_| "lens unavailable".to_owned())?;
             return Ok(json!({ "status": status }));
         }
+        // Its opening (once) and its web view's memory, for the site's speed report.
         Some("vitals") => {
             let measurer = app.clone();
             let vitals = tauri::async_runtime::spawn_blocking(move || crate::vitals::for_site(&measurer))
@@ -1727,11 +1749,32 @@ mod tests {
     #[test]
     fn bridge_requests() {
         assert_eq!(checked(&json!({ "kind": "status", "extra": 1 })), Ok(json!({ "kind": "status" })));
-        // The app's speed numbers: whatever else the page sends is dropped.
+        for mode in ["read", "manual", "auto", "off"] {
+            assert_eq!(
+                checked(&json!({ "kind": "lensMode", "orgId": "abc", "mode": mode, "pt": true,
+                    "capture": true, "target": "x", "op": "allow", "color": "ignored", "shortcut": "ignored" })),
+                Ok(json!({ "kind": "lensMode", "orgId": "abc", "mode": mode, "pt": true }))
+            );
+        }
+        for invalid in [
+            json!({"kind":"lensMode","orgId":"abc","mode":"capture"}),
+            json!({"kind":"lensMode","orgId":"a/b","mode":"auto"}),
+            json!({"kind":"lensMode","mode":"manual"}),
+            json!({"kind":"lensMode","orgId":"abc"}),
+            json!({"kind":"computerUse","orgId":"abc","op":"click"}),
+            json!({"kind":"computerUse","orgId":"a/b","op":"status"}),
+        ] {
+            assert!(checked(&invalid).is_err());
+        }
+        assert_eq!(
+            checked(&json!({"kind":"computerUse","orgId":"abc","op":"status","capture":true,"x":1})),
+            Ok(json!({"kind":"computerUse","orgId":"abc","op":"status","pt":false}))
+        );
         assert!(checked(&json!({"kind":"openLens"})).is_err());
         assert!(checked(&json!({"kind":"openLens","orgId":"a/b"})).is_err());
         assert_eq!(checked(&json!({"kind":"openLens","orgId":"abc","pt":true,"capture":true,"target":"x"})),
             Ok(json!({"kind":"openLens","orgId":"abc","pt":true})));
+        // The app's speed numbers: whatever else the page sends is dropped.
         assert_eq!(checked(&json!({ "kind": "vitals", "pid": 4 })), Ok(json!({ "kind": "vitals" })));
         // The app icon: an id of the app's, or an agent with its two PNGs (ADR 0179).
         assert_eq!(checked(&json!({ "kind": "appIcon", "icon": "moon" })), Ok(json!({ "kind": "appIcon", "icon": "moon" })));

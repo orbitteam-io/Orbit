@@ -231,14 +231,96 @@ class PointBadge(QWidget):
         painter.drawText(badge, Qt.AlignCenter, "◉  Orbit")
 
 
+class HoverIntent:
+    """Detect a deliberate pause without observing clicks or capturing pixels."""
+
+    def __init__(self, dwell=0.7, motion=6, rearm=12):
+        self.dwell = dwell
+        self.motion = motion
+        self.rearm = rearm
+        self.anchor = None
+        self.started = 0.0
+        self.blocked_at = None
+        self.ready = False
+
+    @staticmethod
+    def distance(a, b):
+        return (a.x() - b.x()) ** 2 + (a.y() - b.y()) ** 2
+
+    def block(self, point):
+        self.anchor = None
+        self.ready = False
+        self.blocked_at = QPoint(point)
+
+    def update(self, point, now, escape=False):
+        point = QPoint(point)
+        if escape:
+            self.block(point)
+            return "cancelled"
+        if self.blocked_at is not None:
+            if self.distance(point, self.blocked_at) < self.rearm**2:
+                return "idle"
+            self.blocked_at = None
+            self.anchor, self.started = point, now
+            return "moved"
+        if self.anchor is None or self.distance(point, self.anchor) >= self.motion**2:
+            was_ready = self.ready
+            self.anchor, self.started, self.ready = point, now, False
+            return "cancelled" if was_ready else "moved"
+        if not self.ready and now - self.started + 1e-9 >= self.dwell:
+            self.ready = True
+            return "ready"
+        return "idle"
+
+
+class HoverPrompt(QWidget):
+    """Small intentional-action surface displayed after an automatic dwell."""
+
+    def __init__(self, point, activate, color="#4668ea"):
+        super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setObjectName("hoverPrompt")
+        self.action = QPushButton(t("Ask Orbit", "Perguntar ao Orbit"), self)
+        self.action.setCursor(Qt.PointingHandCursor)
+        self.action.clicked.connect(lambda _checked=False: activate(self))
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(4, 4, 4, 4)
+        layout.addWidget(self.action)
+        self.setStyleSheet(
+            "QWidget#hoverPrompt{background:#ffffff;border:1px solid #dce0ef;border-radius:18px;}"
+            f"QPushButton{{color:#ffffff;background:{QColor(color).name()};border:0;border-radius:14px;padding:7px 12px;font-weight:600;}}"
+        )
+        self.adjustSize()
+        screen = QApplication.screenAt(point) or QApplication.primaryScreen()
+        geometry = screen.availableGeometry()
+        x, y = point.x() + 16, point.y() + 16
+        if x + self.width() > geometry.right() - 4:
+            x = point.x() - 16 - self.width()
+        if y + self.height() > geometry.bottom() - 4:
+            y = point.y() - 16 - self.height()
+        x = between(x, geometry.left() + 4, geometry.right() - self.width() - 4)
+        y = between(y, geometry.top() + 4, geometry.bottom() - self.height() - 4)
+        self.move(x, y)
+
+    def contains_global(self, point):
+        return self.frameGeometry().contains(point)
+
+
 class PointDaemon(QObject):
     """Persistent modifier watcher. A screenshot is taken only after host approval."""
 
     command = Signal(str)
 
-    def __init__(self, testing=False):
+    def __init__(self, testing=False, automatic=False, staged=False):
         super().__init__()
         self.gesture = HoldGesture()
+        self.hover = HoverIntent() if automatic else None
+        self.prompt = None
+        self.paused = False
+        self.armed = not (automatic or staged)
+        self.preview_wait = False
+        self.from_prompt = False
+        self.scheduled = False
         self.badge = None
         self.awaiting = False
         self.timer = QTimer(self)
@@ -255,11 +337,80 @@ class PointDaemon(QObject):
         finally:
             self.command.emit("quit")
 
+    def dismiss_prompt(self, point):
+        if self.hover:
+            self.hover.block(point)
+        if self.prompt is not None:
+            prompt, self.prompt = self.prompt, None
+            prompt.close()
+            prompt.deleteLater()
+
+    def activate_prompt(self, sender):
+        # A dwell never sends a release. Only the local button may ask the host.
+        if sender is not self.prompt or not self.prompt or self.paused or self.awaiting:
+            return
+        if native.point_state() != "off" or native.mouse_buttons():
+            self.dismiss_prompt(QCursor.pos())
+            return
+        point = QPoint(self.hover.anchor)
+        self.dismiss_prompt(QCursor.pos())
+        self.gesture.points = [point]
+        self.gesture.origin = QPoint(point)
+        self.gesture.bounds = QRect(point, QSize(1, 1))
+        self.gesture.motion_latched = False
+        self.from_prompt = True
+        self.awaiting = True
+        native.emit_selection(b'{"event":"release"}\n')
+
+    def hover_poll(self, point, state, now):
+        if state != "off" or self.paused or self.gesture.active:
+            self.dismiss_prompt(point)
+            return
+        dragging = native.mouse_buttons() or QApplication.mouseButtons() != Qt.NoButton
+        if self.prompt is not None:
+            bounds = self.prompt.frameGeometry()
+            corridor = QRect(self.hover.anchor, bounds.center()).normalized().adjusted(-12, -12, 12, 12)
+            if dragging and self.prompt.contains_global(point):
+                return
+            if dragging or not corridor.united(bounds.adjusted(-6, -6, 6, 6)).contains(point):
+                self.dismiss_prompt(point)
+            return
+        if dragging:
+            self.hover.block(point)
+            return
+        if self.hover.update(point, now) == "ready" and not self.preview_wait:
+            # Send no coordinates or pixels. The host rechecks the workspace.
+            self.preview_wait = True
+            native.emit_selection(b'{"event":"preview"}\n')
+
+    def preview(self, granted):
+        if not self.preview_wait:
+            return
+        self.preview_wait = False
+        point = QCursor.pos()
+        if (not granted or self.paused or self.awaiting or not self.hover.ready
+                or self.hover.distance(point, self.hover.anchor) >= self.hover.motion**2
+                or native.point_state() != "off" or native.mouse_buttons()
+                or QApplication.mouseButtons() != Qt.NoButton):
+            self.dismiss_prompt(point)
+            return
+        self.prompt = HoverPrompt(self.hover.anchor, self.activate_prompt)
+        if self.prompt.contains_global(point):
+            self.dismiss_prompt(point)
+            return
+        self.prompt.show()
+
     def poll(self):
+        if not self.armed:
+            return
         if self.awaiting:
             return
         point = QCursor.pos()
-        outcome = self.gesture.update(native.point_state(), point, time.monotonic())
+        state = native.point_state()
+        now = time.monotonic()
+        if self.hover:
+            self.hover_poll(point, state, now)
+        outcome = self.gesture.update(state, point, now)
         if outcome == "began":
             self.badge = PointBadge()
             self.badge.trace(self.gesture.points)
@@ -267,6 +418,7 @@ class PointDaemon(QObject):
         elif outcome == "moved" and self.badge:
             self.badge.trace(self.gesture.points)
         elif outcome == "released":
+            self.from_prompt = False
             self.hide_badge()
             self.awaiting = True
             native.emit_selection(b'{"event":"release"}\n')
@@ -283,17 +435,48 @@ class PointDaemon(QObject):
         if command == "quit":
             QApplication.quit()
             return
-        if not self.awaiting:
+        if command == "arm":
+            if not self.armed:
+                self.armed = True
+                self.dismiss_prompt(QCursor.pos())
+            return
+        if not self.armed and command not in ("pause", "resume"):
+            return
+        if command in ("preview", "hide"):
+            self.preview(command == "preview")
+            return
+        if command in ("pause", "resume"):
+            if self.hover:
+                self.paused = command == "pause"
+                if self.armed:
+                    self.dismiss_prompt(QCursor.pos())
+            return
+        if not self.awaiting or self.scheduled:
             return
         if command != "capture":
             self.awaiting = False
             return
+        self.scheduled = True
         if not capture_consent():
+            self.scheduled = False
             self.awaiting = False
             native.emit_selection(b'{"event":"error","error":"consent"}\n')
             return
         # Let the click-through badge leave the compositor before grabbing pixels.
-        QTimer.singleShot(32, self.capture)
+        QTimer.singleShot(32, self.finish_selection)
+
+    def finish_selection(self):
+        if not self.awaiting or not self.scheduled:
+            return
+        try:
+            if self.from_prompt and (self.paused or native.point_state() != "off"):
+                native.emit_selection(b'{"event":"error","error":"cancelled"}\n')
+                return
+            self.capture()
+        finally:
+            self.scheduled = False
+            self.awaiting = False
+            self.from_prompt = False
 
     def capture(self):
         end = self.gesture.points[-1]
@@ -1149,7 +1332,13 @@ def main():
 
         return run(app)
     if "--point-daemon" in sys.argv:
-        daemon = PointDaemon()
+        args = sys.argv[1:]
+        if args not in (["--point-daemon"], ["--point-daemon", "--auto"], ["--point-daemon", "--manual"]):
+            return 2
+        automatic, staged = "--auto" in args, len(args) == 2
+        daemon = PointDaemon(automatic=automatic, staged=staged)
+        if staged:
+            native.emit_selection(b'{"event":"auto-ready"}\n' if automatic else b'{"event":"manual-ready"}\n')
         return app.exec()
     panel = Panel("--select" in sys.argv)
     if panel.sidecar:
