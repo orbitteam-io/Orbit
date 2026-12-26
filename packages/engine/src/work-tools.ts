@@ -77,7 +77,7 @@ export async function workMayStart(ctx: ToolContext) {
 export function createWorkToolSource(deps: { pubsub?: PubSub }): ToolSource {
   const move: ToolDefinition = {
     name: WORK_IN_BACKGROUND_TOOL,
-    description: `Move what you are doing to the background, so this conversation is free again and the people can ask you other things meanwhile. Use it first for anything that takes more than ~2 minutes or several rounds of tools; never for a quick answer. \`say\`: one short line in their language that you're on it, without a time: the line under it shows when the next update comes, and when it finished. \`title\`: a few words naming the work. \`card\`: true when it is substantial (likely over ~15 min, a plan of 3 or more steps, or a deliverable someone will look at: a pull request, a document, a report, a migration, a data import): it goes on the Tasks board; \`card_issue\` links an issue you already have instead. Then keep working: post progress with ${POST_UPDATE_TOOL}, and your final message is your report.`,
+    description: `Move work to the background to free the chat. Call first for over ~2 min or several tool rounds; never for quick answers. \`say\`: one short line in their language that you're on it; no time (next update and finish shown below). \`title\`: short task name. \`card\`: true for substantial work (likely over ~15 min, 3+ planned steps or a deliverable to review: pull request, document, report, migration, data import). Adds to Tasks; \`card_issue\` links an existing issue instead. Continue working; post progress with ${POST_UPDATE_TOOL}, report in your final message.`,
     scope: "",
     inputSchema: {
       type: "object",
