@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { signInEndedTopic } from "../src/sign-ins";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp } from "./harness";
 
 test("only another session of the signed-in person can be ended", async () => {
@@ -24,13 +25,26 @@ test("only another session of the signed-in person can be ended", async () => {
     expect(rows).toHaveLength(2);
     for (const row of rows) expect(Object.keys(row).sort()).toEqual(["current", "device", "id", "signedInAt"]);
     const own = list + "/" + rows.find((r) => r.current)?.id;
-    const target = list + "/" + rows.find((r) => !r.current)?.id;
+    const id = rows.find((r) => !r.current)?.id;
+    if (!id) throw new Error("missing second sign-in");
+    const target = list + "/" + id;
+    const notifications: boolean[] = [];
+    const off = t.adapters.pubsub.subscribe(signInEndedTopic(id), (event) => {
+      notifications.push(
+        event.type === "session.revoked" &&
+          typeof event.userId === "string" &&
+          Object.keys(event).sort().join(",") === "type,userId",
+      );
+    });
     expect((await stranger(target, { method: "DELETE" })).status).toBe(404);
     expect((await current(own, { method: "DELETE" })).status).toBe(404);
+    expect(notifications).toHaveLength(0);
     const revoke = () => current(target, { method: "DELETE" });
     const results = await Promise.all([revoke(), revoke()]);
     expect(results.map((r) => r.status).sort()).toEqual([204, 404]);
     expect((await current(target, { method: "DELETE" })).status).toBe(404);
+    off();
+    expect(notifications).toEqual([true]);
     expect((await other(me)).status).toBe(401);
     expect((await current(me)).status).toBe(200);
     expect((await stranger(me)).status).toBe(200);

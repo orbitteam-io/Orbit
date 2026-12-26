@@ -1,6 +1,6 @@
 import { afterEach, expect, test } from "bun:test";
 import { schema } from "@cyryx-orbit/db";
-import { caches, enableCaches } from "@cyryx-orbit/engine";
+import { CACHE_TOPIC, caches, enableCaches, shareCacheInvalidations } from "@cyryx-orbit/engine";
 import { browser, createTestServer, signUp, type TestServer } from "./harness";
 
 let t: TestServer | undefined;
@@ -32,7 +32,22 @@ test("a session read a moment ago isn't read again; signing out ends it everywhe
   expect(signIn.status).toBe(200);
   expect((await again("/api/app/me")).status).toBe(200);
   const cookie = again.cookie();
-  expect((await again("/api/auth/sign-out", { json: {} })).status).toBe(200);
+  const bus = server.adapters.pubsub;
+  const stop = shareCacheInvalidations(bus);
+  const invalidations: boolean[] = [];
+  const off = bus.subscribe(CACHE_TOPIC, (event) => {
+    if (event.cache === "sessions" && event.op === "deletePrefix") {
+      invalidations.push(typeof event.key === "string" && /^[a-f0-9]{64}\.$/.test(event.key));
+    }
+  });
+  try {
+    expect((await again("/api/auth/sign-out", { json: {} })).status).toBe(200);
+    expect(invalidations.length).toBeGreaterThan(0);
+    expect(invalidations.every(Boolean)).toBe(true);
+  } finally {
+    off();
+    stop();
+  }
   const stale = await server.app.request("/api/app/me", { headers: { cookie, origin: "http://localhost:3000" } });
   expect(stale.status).toBe(401);
 });

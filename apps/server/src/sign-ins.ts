@@ -1,6 +1,28 @@
+import { createMemoryPubSub, type PubSub, type RealtimeEvent } from "@cyryx-orbit/adapters";
 import { and, type Database, desc, eq, gt, ne, schema } from "@cyryx-orbit/db";
 
 const { sessions } = schema;
+
+// Server-only. The public row id addresses every tab of one sign-in across workspaces, never the cookie.
+export const signInEndedTopic = (id: string) => `system:sign-in-ended:${id}`;
+// Postgres publication queues a NOTIFY. Here the socket has to close before DELETE returns.
+const local = createMemoryPubSub();
+
+export function watchSignIn(pubsub: PubSub, id: string, userId: string, close: () => void) {
+  const topic = signInEndedTopic(id);
+  let closed = false;
+  const ended = (event: RealtimeEvent) => {
+    if (closed || event.type !== "session.revoked" || event.userId !== userId) return;
+    closed = true;
+    close();
+  };
+  const here = local.subscribe(topic, ended);
+  const shared = pubsub.subscribe(topic, ended);
+  return () => {
+    here();
+    shared();
+  };
+}
 
 // Return a short device description only. The raw user agent can contain private strings.
 function device(ua: string | null) {
@@ -52,6 +74,7 @@ export async function endOtherSession(
   currentId: string,
   target: string,
   forget: (token: string) => void,
+  pubsub: PubSub,
 ) {
   const [ended] = await db
     .delete(sessions)
@@ -63,8 +86,13 @@ export async function endOtherSession(
         gt(sessions.expiresAt, new Date()),
       ),
     )
-    .returning({ token: sessions.token });
+    .returning({ id: sessions.id, token: sessions.token });
   if (!ended) return false;
   forget(ended.token);
+  const topic = signInEndedTopic(ended.id);
+  const event = { type: "session.revoked", userId };
+  await local.publish(topic, event);
+  // The delete has committed. A missed notification still has the durable frame and periodic checks.
+  await pubsub.publish(topic, event).catch(() => {});
   return true;
 }

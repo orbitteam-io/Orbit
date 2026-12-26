@@ -48,6 +48,7 @@ import type { Auth, SessionUser } from "../auth";
 import { busyResponse, MAX_SOCKETS_PER_PERSON, retryAfterSeconds } from "../load-shed";
 import type { Logger } from "../logger";
 import { allowedOrigins, requestOriginAllowed } from "../routes/app/context";
+import { watchSignIn } from "../sign-ins";
 import {
   BROWSER_FRAMES_PATH,
   BROWSER_INPUT_PER_SECOND,
@@ -102,7 +103,8 @@ const DB_RETRY_AFTER_S = 5;
  * - Membership changes normally take effect through pub/sub at once. A
  *   periodic database check also drops subscriptions or closes the socket if
  *   that notification was lost.
- * - A revoked session closes its socket on the next frame or periodic check.
+ * - Ending another sign-in closes its tabs over pub/sub. The next frame and
+ *   periodic check still catch missed signals and other session deletions.
  */
 export interface RealtimeDeps {
   db: Database;
@@ -141,6 +143,7 @@ export interface BrowserSocketData {
   kind: "browser";
   connectionId: string;
   user: SessionUser;
+  sessionId: string;
   sessionToken: string;
   sessionValidatedAt: number;
   sessionCheckInFlight: Promise<boolean> | null;
@@ -152,7 +155,7 @@ export interface BrowserSocketData {
    */
   tab: string | null;
   subscriptions: Map<string, Unsubscribe>;
-  /** Org and user topic listeners. */
+  /** Sign-in, org and user topic listeners. */
   system: Unsubscribe[];
   /** Channels being authorized right now; a revocation during the check marks them. */
   pending: Map<string, { revoked: boolean }>;
@@ -250,7 +253,7 @@ export async function personUpgrade(
   origins: Set<string>,
   req: Request,
   orgId: string,
-): Promise<(SessionUser & { sessionToken: string }) | Response> {
+): Promise<(SessionUser & { sessionId: string; sessionToken: string }) | Response> {
   if (!(await requestOriginAllowed(deps.db, origins, req.headers))) {
     return new Response("Cross-origin WebSocket refused", { status: 403 });
   }
@@ -264,7 +267,7 @@ export async function personUpgrade(
   if (!membership || readRefusal(membership.standing)) {
     return new Response("Not a member of this organization", { status: 403 });
   }
-  return { ...user, sessionToken: session.session.token };
+  return { ...user, sessionId: session.session.id, sessionToken: session.session.token };
 }
 
 export function parseClientFrame(raw: string | Buffer): ClientFrame | null {
@@ -379,6 +382,7 @@ export async function currentSubscriptions(
 export function createRealtime(deps: RealtimeDeps) {
   const origins = allowedOrigins(deps.config);
   const sendText = (ws: BrowserSocket, text: string): void => {
+    if (ws.readyState !== 1) return;
     // 0: Bun dropped it, past its backpressure limit (a frozen tab that stopped reading). The app would never learn
     // what it missed; closed, it reconnects and reads it.
     if (ws.send(text) === 0 && ws.readyState === 1) ws.close(1013, "too far behind");
@@ -886,7 +890,7 @@ export function createRealtime(deps: RealtimeDeps) {
       const tab = params.get("tab");
       const user = await personUpgrade(deps, origins, req, orgId);
       if (user instanceof Response) return user;
-      const { sessionToken, ...person } = user;
+      const { sessionId, sessionToken, ...person } = user;
       const replaces = tab !== null && tabs.has(`${person.id}:${orgId}:${tab}`);
       if (!replaces && (perPerson.get(person.id) ?? 0) >= MAX_SOCKETS_PER_PERSON) {
         return new Response("Too many open connections\n", {
@@ -898,9 +902,10 @@ export function createRealtime(deps: RealtimeDeps) {
         kind: "browser",
         connectionId: crypto.randomUUID(),
         user: person,
+        sessionId,
         sessionToken,
-        // Just read by `personUpgrade`: its socket's open doesn't read it again.
-        sessionValidatedAt: Date.now(),
+        // A revocation may land after the upgrade read but before open installs its listener.
+        sessionValidatedAt: 0,
         sessionCheckInFlight: null,
         sessionTimer: null,
         orgId,
@@ -932,6 +937,11 @@ export function createRealtime(deps: RealtimeDeps) {
         if (isStream(socket)) return deps.streams?.open(socket);
         if (isLive(socket)) return deps.live?.open(socket);
         const ws = socket as BrowserSocket;
+        ws.data.system.push(
+          watchSignIn(deps.pubsub, ws.data.sessionId, ws.data.user.id, () => {
+            if (ws.readyState === 1) ws.close(4401, "session revoked");
+          }),
+        );
         if (!(await liveSession(ws))) return;
         browsers.add(ws);
         sweepSessions(true);

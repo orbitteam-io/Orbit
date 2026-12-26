@@ -908,16 +908,17 @@ async function keptSession(auth: Auth, headers: Headers): ReturnType<Auth["api"]
   const { authCookies } = await auth.$context;
   // The cookie Better Auth verified, signature and all: a token with another signature is read (and refused) anew.
   const signed = parseCookies(headers.get("cookie") ?? "").get(authCookies.sessionToken.name);
-  if (!signed) return auth.api.getSession({ headers });
+  const dot = signed?.lastIndexOf(".") ?? -1;
+  if (!signed || dot < 1) return auth.api.getSession({ headers });
   return caches.sessions.getOrLoad(
-    signed,
+    `${sha256(signed.slice(0, dot))}${signed.slice(dot)}`,
     () => auth.api.getSession({ headers }),
     (found) => found !== null,
   ) as ReturnType<Auth["api"]["getSession"]>;
 }
 
-/** Forgets a kept session (`sessionOf`) by its token, here and in every other process: it ended or changed. */
-export const forgetSession = (token: string) => caches.sessions.deletePrefix(`${token}.`);
+/** Invalidate the same prefix on every replica without putting a session token on the cache bus. */
+export const forgetSession = (token: string) => caches.sessions.deletePrefix(`${sha256(token)}.`);
 const forgetSessionOf = (row: unknown) => {
   const token = (row as { token?: unknown } | null)?.token;
   if (typeof token === "string") forgetSession(token);

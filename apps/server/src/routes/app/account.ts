@@ -964,7 +964,7 @@ export function accountRoutes(deps: AppDeps) {
       const me = await deps.auth.api.getSession({ headers: c.req.raw.headers, query: { disableCookieCache: true } });
       if (!me || me.user.id !== c.get("user").id) return apiError(c, 401, "unauthorized", "Sign in to continue");
       const { sessionId } = c.req.valid("param");
-      if (!(await endOtherSession(db, me.user.id, me.session.id, sessionId, forgetSession))) {
+      if (!(await endOtherSession(db, me.user.id, me.session.id, sessionId, forgetSession, deps.adapters.pubsub))) {
         return apiError(c, 404, "not_found", "Sign-in unavailable");
       }
       return c.body(null, 204);

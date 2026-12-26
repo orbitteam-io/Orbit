@@ -13,6 +13,7 @@ import {
   type SocketData,
   sessionRecheckPeriod,
 } from "../src/realtime/ws";
+import { signInEndedTopic } from "../src/sign-ins";
 import {
   browser,
   createTestServer,
@@ -111,7 +112,7 @@ test("revoked signed cookies cannot open a new realtime socket", async () => {
 test("ending a different sign-in closes only its live connection and rejects its old cookie", async () => {
   const first = browser(t);
   await signUp(first, "sockets@example.com");
-  const { orgId } = await seedOrg(first);
+  const { orgId, channelId } = await seedOrg(first);
   const second = browser(t);
   expect(
     (
@@ -124,21 +125,61 @@ test("ending a different sign-in closes only its live connection and rejects its
   const b = connect(wsUrl(orgId), { origin: ORIGIN, cookie: second.cookie() });
   await Promise.all([a.opened, b.opened]);
   try {
+    for (const tab of [a, b]) {
+      await tab.next((f) => f.type === "ready");
+      tab.send({ type: "subscribe", channelId });
+      await tab.next((f) => f.type === "subscribed" && f.channelId === channelId);
+    }
+    const messages = `/api/app/organizations/${orgId}/channels/${channelId}/messages`;
+    const marker = (body: string) => (f: Record<string, unknown>) =>
+      f.channelId === channelId && (f.event as { message?: { body?: string } })?.message?.body === body;
+    expect((await first(messages, { json: { body: "before" } })).status).toBe(201);
+    await Promise.all([a.next(marker("before")), b.next(marker("before"))]);
     const closed = new Promise<number>((resolve) => b.ws.addEventListener("close", (e) => resolve(e.code)));
     const list = "/api/app/me/sign-ins";
     const rows = (await (await first(list)).json()) as { id: string; current: boolean }[];
     expect(rows).toHaveLength(2);
-    expect((await first(list + "/" + rows.find((r) => !r.current)?.id, { method: "DELETE" })).status).toBe(204);
+    const target = rows.find((r) => !r.current)?.id;
+    expect(target).toBeDefined();
+    expect((await first(list + "/" + target, { method: "DELETE" })).status).toBe(204);
+    // No sleep and no ping: a freshly validated tab used to receive this event until its next session read.
+    expect((await first(messages, { json: { body: "after" } })).status).toBe(201);
+    await a.next(marker("after"));
     expect(await upgradeStatus(wsUrl(orgId), { origin: ORIGIN, cookie: second.cookie() })).toBe(401);
-    await Bun.sleep(2100);
-    if (b.ws.readyState === 1) b.send({ type: "ping" });
+    expect((await second("/api/app/me")).status).toBe(401);
     expect(await Promise.race([closed, Bun.sleep(5000).then(() => -1)])).toBe(4401);
+    expect(b.frames.some(marker("after"))).toBe(false);
     a.send({ type: "ping" });
     await a.next((f) => f.type === "pong");
     expect((await first("/api/app/me")).status).toBe(200);
   } finally {
     a.ws.close();
     b.ws.close();
+  }
+});
+
+test("a shared revocation signal closes only its matching sign-in and owner", async () => {
+  const first = browser(t);
+  await signUp(first, "remote@example.com");
+  const { orgId } = await seedOrg(first);
+  const [row] = (await (await first("/api/app/me/sign-ins")).json()) as { id: string }[];
+  if (!row) throw new Error("missing current sign-in");
+  const tab = connect(wsUrl(orgId), { origin: ORIGIN, cookie: first.cookie() });
+  await tab.opened;
+  try {
+    const { userId } = await tab.next((f) => f.type === "ready");
+    const closed = new Promise<number>((resolve) => tab.ws.addEventListener("close", (e) => resolve(e.code)));
+    const publish = (id: string, owner: unknown) =>
+      t.adapters.pubsub.publish(signInEndedTopic(id), { type: "session.revoked", userId: owner });
+    await publish(row.id, "another user");
+    await publish("another sign-in", userId);
+    tab.send({ type: "ping" });
+    await tab.next((f) => f.type === "pong");
+    await publish(row.id, userId);
+    expect(await Promise.race([closed, Bun.sleep(5000).then(() => -1)])).toBe(4401);
+    expect(tab.frames.some((f) => JSON.stringify(f).includes("session.revoked"))).toBe(false);
+  } finally {
+    tab.ws.close();
   }
 });
 
