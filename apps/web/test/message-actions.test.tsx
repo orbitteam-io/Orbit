@@ -98,8 +98,18 @@ describe("message action bars", () => {
       "Copiar texto",
       "Copiar link da mensagem",
       "Fixar mensagem",
+      "Criar tarefa…",
       "Salvar no conhecimento",
     ]);
+    await click(within(menu).getByRole("menuitem", { name: "Criar tarefa…" }));
+    await settle(4);
+    const dialog = screen().getByRole("dialog", { name: "Criar tarefa" });
+    const field = within(dialog).getByRole("textbox", { name: "Título da tarefa" }) as HTMLInputElement;
+    expect(field.value).toBe("@alya o login está devolvendo 401 desde o deploy das 9h. Consegue olhar?");
+    expect(dialog.querySelector("blockquote")?.textContent).toBe(field.value);
+    expect(dialog.textContent).toContain(
+      "Todos no workspace poderão ver a tarefa, incluindo a mensagem e os arquivos vinculados.",
+    );
   });
 
   test("agents keep 👍 👎 ✏️, get Reagir and Responder, and the same '…'", async () => {
@@ -115,6 +125,7 @@ describe("message action bars", () => {
     // Não ajudou and Corrigir stay on the bar: the "…" is the right click's list.
     expect(within(menu).queryByRole("menuitem", { name: "Não ajudou" })).toBeNull();
     expect(within(menu).getByRole("menuitem", { name: "Fixar mensagem" })).toBeTruthy();
+    expect(within(menu).getByRole("menuitem", { name: "Criar tarefa…" })).toBeTruthy();
   });
 
   test("Copiar link da mensagem copies the message's address", async () => {
@@ -304,6 +315,7 @@ describe("message action bars", () => {
         "Copiar texto",
         "Copiar link da mensagem",
         "Fixar mensagem",
+        "Criar tarefa…",
         "Salvar no conhecimento",
       ]);
       expect(document.querySelector('article[data-message-id="m-1"]')?.getAttribute("data-menu-open")).toBe("true");
@@ -317,6 +329,7 @@ describe("message action bars", () => {
       expect(screen().queryByRole("dialog", { name: "Emojis" })).toBeNull();
       await press("m-file");
       // No words: nothing to copy or to save, as on the phone app.
+      expect(screen().queryByRole("menuitem", { name: /Criar tarefa/ })).toBeNull();
       expect(items(screen().getByRole("menu", { name: "Ações da mensagem de João" }))).toEqual([
         "Responder",
         "Copiar link da mensagem",
@@ -333,6 +346,7 @@ describe("message action bars", () => {
         "Copiar texto",
         "Copiar link da mensagem",
         "Fixar mensagem",
+        "Criar tarefa…",
         "Salvar no conhecimento",
       ]);
       await click(within(agent).getByRole("menuitem", { name: "Corrigir resposta" }));

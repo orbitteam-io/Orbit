@@ -159,9 +159,37 @@ describe("an agent", () => {
       "Editar agente",
       "Copiar link",
       "Copiar ID",
+      "Organizar em pasta",
+      "Apagar",
     ]);
     await pick("Copiar @alya");
     expect(copied.at(-1)).toBe("@alya");
+  });
+
+  test("a manager can cancel deletion from the row without changing the agent", async () => {
+    const { state } = await go(undefined, withDms());
+    await rightClick(within(nav()).getByRole("link", { name: /^Alya/ }));
+    await pick("Apagar");
+    const dialog = screen().getByRole("dialog", { name: "Apagar a Alya de vez?" });
+    expect((within(dialog).getByRole("button", { name: "Apagar" }) as HTMLButtonElement).disabled).toBe(true);
+    await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Cancelar" })));
+    await settle(3);
+    expect(screen().queryByRole("dialog", { name: "Apagar a Alya de vez?" })).toBeNull();
+    expect(
+      state.calls.filter((call) => call.method === "agents.purge" || call.method === "agents.archive"),
+    ).toHaveLength(0);
+    expect(state.agents.filter((a) => a.id === ALYA_ID)).toHaveLength(1);
+  });
+
+  test("personal organization stays available without permission to delete", async () => {
+    const state = withDms();
+    const agent = state.agents.find((a) => a.id === ALYA_ID);
+    if (!agent) throw new Error("Missing agent");
+    agent.canManage = false;
+    await go(undefined, state);
+    await rightClick(within(nav()).getByRole("link", { name: /^Alya/ }));
+    expect(within(menu()).getByRole("menuitem", { name: "Organizar em pasta" })).toBeTruthy();
+    expect(items()).not.toContain("Apagar");
   });
 
   test("the menu key opens it too; Editar agente goes to its settings", async () => {

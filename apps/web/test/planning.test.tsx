@@ -1180,8 +1180,24 @@ describe("Calendário", () => {
 });
 
 describe("sidebar", () => {
-  test("Issues, Rotinas and Calendário are in the workspace navigation", async () => {
+  test("the team finds tasks and routines directly and the calendar in More", async () => {
     await go("issues");
+    const nav = screen().getByRole("navigation", { name: "Navegação do workspace" });
+    expect(within(nav).getByRole("link", { name: "Tarefas" }).getAttribute("href")).toBe(`/org/${ORG_ID}/issues`);
+    const quick = nav.querySelector(".ox-tools") as HTMLElement;
+    expect(within(quick).getByRole("link", { name: "Rotinas" }).getAttribute("href")).toBe(`/org/${ORG_ID}/routines`);
+    await click(within(nav).getByRole("button", { name: "Mais" }));
+    await settle(3);
+    const more = screen().getByRole("dialog", { name: "Mais" });
+    const calendar = within(more).getByRole("link", { name: /^Calendário/ });
+    expect(calendar.querySelector(".ac-menu__label")?.firstChild?.textContent).toBe("Calendário");
+    expect(calendar.getAttribute("href")).toBe(`/org/${ORG_ID}/calendar`);
+  });
+
+  test("Issues, Rotinas and Calendário are direct links when pinned to the workspace navigation", async () => {
+    const state = seedState();
+    state.sidebarItems = { routines: "always", calendar: "always" };
+    await go("issues", createFakeApi(state));
     const nav = screen().getByRole("navigation", { name: "Navegação do workspace" });
     for (const [name, path] of [
       ["Tarefas", "issues"],

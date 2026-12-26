@@ -4,6 +4,7 @@ import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 setupDom();
 
 import type { LiveRun } from "@cyryx-orbit/client";
+import { orbitColors } from "@cyryx-orbit/ui/agent/orbit";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { HOVER_OPEN_MS } from "@/components/ProfileCard";
@@ -33,7 +34,7 @@ const cancels = (state: ReturnType<typeof seedState>) => state.calls.filter((c) 
 const esc = () => act(async () => fireEvent.keyDown(window, { key: "Escape" }));
 
 describe("Parar is immediate", () => {
-  test("the conversation's last row: its face with its rings, name, step and its stop; the composer stops it too", async () => {
+  test("the conversation's last row: its face with its activity dot, name, step and its stop; the composer stops it too", async () => {
     const { state, ev } = await open((s) => {
       const alya = s.agents.find((a) => a.id === ALYA_ID);
       if (alya) (alya as { appearance?: unknown }).appearance = { color: "amber", accessory: "halo" };
@@ -44,7 +45,10 @@ describe("Parar is immediate", () => {
     const tail = document.querySelector(".working-tail") as HTMLElement;
     const orbit = tail.querySelector(".ac-orbit") as HTMLElement;
     expect(orbit.querySelector(".ac-avatar--agent")).not.toBeNull();
-    expect(orbit.style.getPropertyValue("--orbit-l1")).not.toBe("");
+    expect(orbit.querySelectorAll(".ac-orbit__activity")).toHaveLength(1);
+    expect(orbit.querySelector(".ac-orbit__activity")?.getAttribute("aria-hidden")).toBe("true");
+    expect(orbit.style.getPropertyValue("--orbit-lh")).toBe(orbitColors("amber").head);
+    expect(orbit.style.getPropertyValue("--orbit-dh")).toBe(orbitColors("amber", true).head);
     expect(tail.querySelector(".ac-typing__text")?.textContent).toBe("Alya pensando…");
     // It is at the end already: nothing to go back to.
     expect(within(tail).queryByRole("button", { name: "Ver" })).toBeNull();
@@ -56,6 +60,7 @@ describe("Parar is immediate", () => {
     await settle(2);
     expect(screen().queryByRole("dialog")).toBeNull();
     expect(cancels(state)).toHaveLength(1);
+    expect(cancels(state)[0]?.args.slice(0, 2)).toEqual([ORG_ID, ids.runId]);
   });
 
   test("the send button turns into stop with an empty box; one click stops, nothing asked", async () => {

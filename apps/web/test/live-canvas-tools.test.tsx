@@ -46,6 +46,7 @@ function Harness({
   onSearch,
   search = {},
   agent = null,
+  readOnly = false,
 }: {
   file: Artifact;
   socketFactory: Parameters<typeof useLiveRoom>[2]["socketFactory"];
@@ -55,6 +56,7 @@ function Harness({
   onSearch: (patch: Partial<LiveEditorSearch>) => void;
   search?: LiveEditorSearch;
   agent?: Agent | null;
+  readOnly?: boolean;
 }) {
   const live = useLiveRoom(ORG_ID, file.id, { socketFactory, baseUrl: "https://app.example.com", me: ME });
   if (!live.room || !live.loaded) return null;
@@ -65,7 +67,7 @@ function Harness({
         room={live.room}
         orgId={ORG_ID}
         artifact={file}
-        readOnly={false}
+        readOnly={readOnly}
         locale="pt-BR"
         search={search}
         onSearch={onSearch}
@@ -78,7 +80,9 @@ function Harness({
   );
 }
 
-async function open(options: { init?: (doc: Y.Doc) => void; ask?: boolean; agent?: Agent | null } = {}) {
+async function open(
+  options: { init?: (doc: Y.Doc) => void; ask?: boolean; agent?: Agent | null; readOnly?: boolean } = {},
+) {
   const state = seedState();
   const api: ApiClient = createFakeApi(state);
   const live = fakeLiveOf.get(api);
@@ -103,6 +107,7 @@ async function open(options: { init?: (doc: Y.Doc) => void; ask?: boolean; agent
       onAsk={options.ask === false ? undefined : (r) => asks.push(r)}
       onSearch={() => {}}
       agent={options.agent ?? null}
+      readOnly={options.readOnly}
     />,
     { api, org: true },
   );
@@ -167,12 +172,37 @@ const only = (shapes: ShapeView[], type: ShapeView["type"]) => {
 };
 
 describe("the canvas's tools", () => {
+  test("the screen editor requires content and cancelling adds no shape", async () => {
+    const { doc } = await open();
+    const initial = readShapes(doc());
+    await press(dock().getByRole("button", { name: "Adicionar tela" }));
+    const editor = await waitFor(() => screen().getByRole("dialog", { name: "Adicionar tela" }));
+    const controls = within(editor);
+    expect((controls.getByRole("button", { name: "Adicionar tela" }) as HTMLButtonElement).disabled).toBe(true);
+    expect((controls.getByRole("textbox", { name: "Código da tela" }) as HTMLTextAreaElement).value).toBe("");
+    expect((controls.getByRole("combobox", { name: "Dimensões da tela" }) as HTMLSelectElement).value).toBe("640x480");
+    await press(controls.getByRole("button", { name: "Cancelar" }));
+    await settle(3);
+    expect(screen().queryByRole("dialog", { name: "Adicionar tela" })).toBeNull();
+    expect(readShapes(doc())).toEqual(initial);
+  });
+
+  test("a read-only canvas without commenting offers only select and pan", async () => {
+    await open({ readOnly: true, ask: false });
+    expect(
+      dock()
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label")),
+    ).toEqual(["Selecionar", "Mover a tela"]);
+    expect(dock().queryByRole("button", { name: "Adicionar tela" })).toBeNull();
+  });
+
   test("the dock: the tools in order, each by press and by its key; Esc goes back to Select", async () => {
     const { plane } = await open({ agent: ALYA });
     const names = dock()
       .getAllByRole("button")
       .map((b) => b.getAttribute("aria-label") ?? b.textContent);
-    expect(names.slice(0, 11)).toEqual([
+    expect(names).toEqual([
       "Selecionar",
       "Mover a tela",
       "Seção",
@@ -182,6 +212,7 @@ describe("the canvas's tools", () => {
       "Texto",
       "Nota",
       "Enviar imagem",
+      "Adicionar tela",
       "Comentar",
       expect.stringMatching(/Pedir (ao|à) Alya$/),
     ]);

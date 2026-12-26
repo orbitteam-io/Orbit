@@ -286,7 +286,15 @@ describe("Entrar (e-mail primeiro)", () => {
       expect(sheet.querySelector(".ac-optrow__dot")).toBeNull();
       await act(async () => fireEvent.click(within(sheet).getByRole("radio", { name: /No seu servidor/ })));
       expect(sheet.textContent).toContain("Os agentes param quando ele desliga");
-      expect(sheet.textContent).toContain("Com licença");
+      expect(
+        within(sheet)
+          .getByRole("radio", { name: /No seu servidor/ })
+          .getAttribute("aria-checked"),
+      ).toBe("true");
+      expect(sheet.querySelectorAll(".hosting-points__foot")).toHaveLength(1);
+      expect(sheet.querySelector(".hosting-points__foot")?.textContent).toBe(
+        "Grátis para uso não comercial. Empresas precisam de licença",
+      );
       // "Ainda não tem um?": a server for a team, or the app on one's own computer.
       await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Veja como ter o seu" })));
       await settle(2);

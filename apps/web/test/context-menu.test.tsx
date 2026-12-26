@@ -119,6 +119,7 @@ describe("right click on a message", () => {
       "Copiar texto",
       "Copiar link da mensagem",
       "Fixar mensagem",
+      "Criar tarefa…",
       "Salvar no conhecimento",
     ]);
 
@@ -126,6 +127,24 @@ describe("right click on a message", () => {
     await settle(2);
     expect(copied.at(-1)).toBe(messageLink(window.location.origin, ORG_ID, { id: "m-1", channelId: ENG_ID }));
     expect(screen().queryByRole("menu", { name: "Ações" })).toBeNull();
+  });
+
+  test("a channel that denies posting never offers task conversion on right click", async () => {
+    inTheApp();
+    const state = seedState();
+    const channel = state.channels.find((item) => item.id === ENG_ID);
+    if (!channel) throw new Error("Missing channel");
+    channel.can = { post: false, callAgents: true, manage: false };
+    await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api: createFakeApi(state) });
+    await settle(8);
+    expect(screen().getByText("Você não pode enviar mensagens neste canal")).toBeTruthy();
+    const message = messageOf("o login está devolvendo 401");
+    await act(async () => fireEvent.contextMenu(message, { clientX: 40, clientY: 60 }));
+    await settle(2);
+    const menu = within(screen().getByRole("menu", { name: "Ações" }));
+    expect(menu.getByRole("menuitem", { name: "Copiar link da mensagem" })).toBeTruthy();
+    expect(menu.queryByRole("menuitem", { name: /Criar tarefa/ })).toBeNull();
+    expect(state.calls.filter((call) => call.method === "issues.fromMessage")).toHaveLength(0);
   });
 
   test("the last reaction cell opens every emoji for that message, from the right click and from '…'", async () => {
