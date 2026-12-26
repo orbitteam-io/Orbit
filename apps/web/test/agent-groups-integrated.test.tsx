@@ -107,6 +107,13 @@ test("A06 the team previews impact, merges sectors once and archives and restore
         locked: false,
       });
     }, timeout);
+  // A newly registered owner gets the crew's greeting after the directory loads.
+  // Finish that first visit before opening menus, so it cannot take focus between the two archive previews.
+  const greeting = await screen().findByRole("dialog", { name: /^Boas-vindas a bordo/ }, timeout);
+  expect(greeting.classList.contains("first-arrival")).toBe(true);
+  await click(within(greeting).getByRole("button", { name: "Vamos lá" }));
+  await released("after first arrival");
+  expect(changes).toEqual([]);
   const options = () =>
     within(screen().getByRole("region", { name: "Setores" })).getByRole("button", { name: "Opções de Alpha" });
   for (const confirm of [false, true]) {
