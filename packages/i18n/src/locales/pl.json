@@ -6692,6 +6692,7 @@
       "unsent": "Nic nie zostanie wysłane",
       "deletable": "Można usunąć"
     },
+    "normalRisk": "Zwykłe ryzyko",
     "highRisk": "Akcja wysokiego ryzyka",
     "hold": "Przytrzymaj, aby zezwolić",
     "holdLabel": "{{action}}: przytrzymaj, aby potwierdzić",

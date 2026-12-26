@@ -15102,6 +15102,9 @@
   "approvals.trait.deletable": {
     "value": "Can be deleted"
   },
+  "approvals.normalRisk": {
+    "value": "Normal risk"
+  },
   "approvals.highRisk": {
     "value": "High-risk action"
   },

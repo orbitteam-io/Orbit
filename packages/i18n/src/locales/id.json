@@ -5998,6 +5998,7 @@
       "unsent": "Tidak ada yang dikirim",
       "deletable": "Bisa dihapus"
     },
+    "normalRisk": "Risiko normal",
     "highRisk": "Tindakan berisiko tinggi",
     "hold": "Tahan untuk mengizinkan",
     "holdLabel": "{{action}}: tahan untuk mengonfirmasi",

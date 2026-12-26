@@ -6719,6 +6719,7 @@ export const ptBR = {
       unsent: "Nada é enviado",
       deletable: "Dá para apagar",
     },
+    normalRisk: "Risco normal",
     highRisk: "Ação de alto risco",
     hold: "Segure para liberar",
     holdLabel: "{{action}}: segure para confirmar",

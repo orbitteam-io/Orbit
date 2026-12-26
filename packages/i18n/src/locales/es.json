@@ -6430,6 +6430,7 @@
       "unsent": "No se envía nada",
       "deletable": "Se puede eliminar"
     },
+    "normalRisk": "Riesgo normal",
     "highRisk": "Acción de alto riesgo",
     "hold": "Mantén pulsado para autorizar",
     "holdLabel": "{{action}}: mantén presionado para confirmar",

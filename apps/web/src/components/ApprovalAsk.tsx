@@ -18,7 +18,7 @@ import {
   type LinePlace,
   runKeys,
 } from "@cyryx-orbit/client/lib/approval-card";
-import { aheadPhase } from "@cyryx-orbit/client/lib/approval-kind";
+import { aheadPhase, approvalRisk } from "@cyryx-orbit/client/lib/approval-kind";
 import { approvalOriginShort, approvalWords } from "@cyryx-orbit/client/lib/approval-origin";
 import {
   aheadEndLine,
@@ -175,6 +175,17 @@ export function ApprovalAsk({
           <ApprovalEditor agent={agent} draft={draft} onChange={setDraft} />
         ) : (
           <>
+            {pending && (
+              <p className="rq__origin">
+                {approvalRisk(approval) === "high" ? (
+                  <strong>{t("approvals.highRisk")}</strong>
+                ) : (
+                  t("approvals.normalRisk")
+                )}
+                {approval.connectorAccount && <span> · {approval.connectorAccount}</span>}
+                {approval.scope && <span> · {approval.scope}</span>}
+              </p>
+            )}
             <EditedLine approval={approval} members={members} meId={me.user.id} />
             <AheadLine approval={approval} className="ap-ask__ahead" />
           </>
@@ -598,6 +609,17 @@ function GroupItem({
               {approvalLetterTo(t, letter) && <small className="rq-letter__to">{approvalLetterTo(t, letter)}</small>}
               <span className="rq-letter__body">{letter.body}</span>
             </span>
+          )}
+          {pending && (
+            <small className="rq__item-why">
+              {approvalRisk(approval) === "high" ? (
+                <strong>{t("approvals.highRisk")}</strong>
+              ) : (
+                t("approvals.normalRisk")
+              )}
+              {approval.connectorAccount && <span> · {approval.connectorAccount}</span>}
+              {approval.scope && <span> · {approval.scope}</span>}
+            </small>
           )}
           {own.why && <small className="rq__item-why">{inlineWords(own.why, "it-w")}</small>}
           {own.origin && <small className="rq__item-why">{tt(own.origin.key, own.origin.values)}</small>}

@@ -5978,6 +5978,7 @@
       "unsent": "不会发送任何内容",
       "deletable": "可以删除"
     },
+    "normalRisk": "常规风险",
     "highRisk": "高风险操作",
     "hold": "长按放行",
     "holdLabel": "{{action}}：按住以确认",

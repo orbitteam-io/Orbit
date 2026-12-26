@@ -5974,6 +5974,7 @@
       "unsent": "아무것도 보내지 않음",
       "deletable": "삭제 가능"
     },
+    "normalRisk": "일반 위험",
     "highRisk": "고위험 작업",
     "hold": "길게 눌러 허가",
     "holdLabel": "{{action}}: 길게 눌러 확인",

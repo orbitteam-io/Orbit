@@ -6883,6 +6883,7 @@ export const en = {
       unsent: "Nothing is sent",
       deletable: "Can be deleted",
     },
+    normalRisk: "Normal risk",
     highRisk: "High-risk action",
     hold: "Hold to clear it",
     holdLabel: "{{action}}: hold to confirm",

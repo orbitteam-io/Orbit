@@ -5976,6 +5976,7 @@
       "unsent": "何も送信されません",
       "deletable": "削除できます"
     },
+    "normalRisk": "通常のリスク",
     "highRisk": "高リスクの操作",
     "hold": "長押しで許可",
     "holdLabel": "{{action}}: 長押しで確定",

@@ -6221,6 +6221,7 @@
       "unsent": "Er wordt niets verstuurd",
       "deletable": "Kan verwijderd worden"
     },
+    "normalRisk": "Normaal risico",
     "highRisk": "Actie met hoog risico",
     "hold": "Ingedrukt houden om vrij te geven",
     "holdLabel": "{{action}}: vasthouden om te bevestigen",

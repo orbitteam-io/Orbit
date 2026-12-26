@@ -6215,6 +6215,7 @@
       "unsent": "Hiçbir şey gönderilmez",
       "deletable": "Silinebilir"
     },
+    "normalRisk": "Normal risk düzeyi",
     "highRisk": "Yüksek riskli işlem",
     "hold": "Onaylamak için basılı tut",
     "holdLabel": "{{action}}: onaylamak için basılı tutun",

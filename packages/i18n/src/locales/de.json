@@ -6222,6 +6222,7 @@
       "unsent": "Es wird nichts gesendet",
       "deletable": "Kann gelöscht werden"
     },
+    "normalRisk": "Normales Risiko",
     "highRisk": "Riskante Aktion",
     "hold": "Halten zum Freigeben",
     "holdLabel": "{{action}}: zum Bestätigen halten",

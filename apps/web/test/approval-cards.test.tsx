@@ -187,3 +187,16 @@ describe("The inbox: the request beside the list", () => {
     expect(card().querySelector('[data-approve="ap-merge"]')).not.toBeNull();
   });
 });
+
+test("pending approval cards show both normal and high risk with their scope", async () => {
+  const state = inbox(asked("ap-merge"), asked("ap-deploy", ARGO_ID));
+  await renderApp(`/org/${ORG_ID}/notifications`, { api: createFakeApi(state) });
+  await settle(4);
+  await click(row("ap-merge"));
+  expect(card().textContent).toContain("Risco normal");
+  expect(card().textContent).toContain(state.approvals[0]!.scope);
+  await click(row("ap-deploy"));
+  expect(card().textContent).toContain("Ação de alto risco");
+  expect(card().textContent).toContain("github:actions.run");
+  expect(card().textContent).not.toContain("Risco normal");
+});
