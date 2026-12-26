@@ -17056,6 +17056,30 @@
     }
   },
   "errors": {
+    "workflow": {
+      "sensitive": "Parolaları, anahtarları ve görünmez karakterleri kaldırın.",
+      "historyFull": "Simülasyon geçmişi dolu.",
+      "next180": "Önümüzdeki 180 gün içinde bir tarih seçin.",
+      "pending": "Önce bekleyen isteği kontrol edin.",
+      "next90": "Önümüzdeki 90 gün içinde ileri bir saat seçin.",
+      "readOnly": "Bu simülasyonu yalnızca görüntüleyebilirsiniz.",
+      "apiCharges": "API ücretlerine izin verin veya bir plan seçin.",
+      "alreadyReceived": "Bu ajan mesajınızı zaten aldı.",
+      "planRequired": "Bilgisayarı kontrol etmek için bir planla oturum açın.",
+      "planBusy": "Plan meşgul veya çevrimdışı. Daha sonra tekrar deneyin.",
+      "connection": "Seçili bağlantıyı kontrol edin.",
+      "pastOnly": "Yalnızca geçmiş toplantılar içe aktarılabilir.",
+      "meetingLink": "Meet, Teams veya Zoom toplantı bağlantısı kullanın.",
+      "providerBlocked": "Bu sunucu söz konusu yapay zekâ sağlayıcısını engelliyor.",
+      "inactive": "Bu görev artık çalışmıyor.",
+      "budget": "Bekleyen istekler dahil edildiğinde bu görevin kalan bütçesi yetersiz.",
+      "price": "Görev bütçesi için fiyatı bilinen bir model gerekir.",
+      "splitSlides": "Dışa aktarmadan önce uzun metni daha fazla slayda bölün.",
+      "completeTeam": "Standart ekibin tamamı zaten burada.",
+      "reviewAgain": "Devam etmeden önce bu sürümü yeniden inceleyin.",
+      "unavailable": "Bu içerik kullanılamıyor.",
+      "localTime": "San Francisco saat diliminde çakışmayan bir tarih ve saat seçin."
+    },
     "secondBrain": {
       "empty": "Önce bir şey yaz ya da bağlantı yapıştır.",
       "notYours": "Bu notu yalnızca saklayan kişi değiştirebilir.",

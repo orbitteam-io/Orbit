@@ -17109,6 +17109,30 @@
     }
   },
   "errors": {
+    "workflow": {
+      "sensitive": "Entferne Passwörter, Schlüssel und unsichtbare Zeichen.",
+      "historyFull": "Der Simulationsverlauf ist voll.",
+      "next180": "Wähle ein Datum in den nächsten 180 Tagen.",
+      "pending": "Prüfe zuerst die ausstehende Anfrage.",
+      "next90": "Wähle einen zukünftigen Zeitpunkt innerhalb der nächsten 90 Tage.",
+      "readOnly": "Du kannst diese Simulation nur ansehen.",
+      "apiCharges": "Erlaube API-Gebühren oder wähle einen Tarif.",
+      "alreadyReceived": "Dieser Agent hat deine Nachricht bereits erhalten.",
+      "planRequired": "Melde dich mit einem Tarif an, um den Computer zu steuern.",
+      "planBusy": "Der Tarif ist ausgelastet oder offline. Versuche es später erneut.",
+      "connection": "Prüfe die ausgewählte Verbindung.",
+      "pastOnly": "Nur vergangene Besprechungen können importiert werden.",
+      "meetingLink": "Verwende einen Besprechungslink von Meet, Teams oder Zoom.",
+      "providerBlocked": "Dieser Server blockiert diesen KI-Anbieter.",
+      "inactive": "Diese Aufgabe läuft nicht mehr.",
+      "budget": "Unter Berücksichtigung der ausstehenden Anfragen reicht das Restbudget dieser Aufgabe nicht aus.",
+      "price": "Das Aufgabenbudget erfordert ein Modell mit bekanntem Preis.",
+      "splitSlides": "Verteile langen Text vor dem Export auf mehr Folien.",
+      "completeTeam": "Das gesamte Standardteam ist bereits hier.",
+      "reviewAgain": "Prüfe diese Version noch einmal, bevor du fortfährst.",
+      "unavailable": "Dieser Inhalt ist nicht verfügbar.",
+      "localTime": "Wähle ein eindeutiges Datum und eine eindeutige Uhrzeit in der Zeitzone von San Francisco."
+    },
     "secondBrain": {
       "empty": "Schreib zuerst etwas oder füge einen Link ein.",
       "notYours": "Nur wer diese Notiz behalten hat, kann sie ändern.",

@@ -17616,6 +17616,30 @@
     }
   },
   "errors": {
+    "workflow": {
+      "sensitive": "Elimina las contraseñas, las claves y los caracteres invisibles.",
+      "historyFull": "El historial de simulaciones está lleno.",
+      "next180": "Elige una fecha en los próximos 180 días.",
+      "pending": "Consulta primero la solicitud pendiente.",
+      "next90": "Elige una hora futura dentro de los próximos 90 días.",
+      "readOnly": "Solo puedes ver esta simulación.",
+      "apiCharges": "Autoriza los cargos de la API o elige un plan.",
+      "alreadyReceived": "Este agente ya recibió tu mensaje.",
+      "planRequired": "Inicia sesión en un plan para controlar el ordenador.",
+      "planBusy": "El plan está ocupado o sin conexión. Vuelve a intentarlo más tarde.",
+      "connection": "Comprueba la conexión seleccionada.",
+      "pastOnly": "Solo se pueden importar reuniones pasadas.",
+      "meetingLink": "Usa un enlace de reunión de Meet, Teams o Zoom.",
+      "providerBlocked": "Este servidor bloquea ese proveedor de IA.",
+      "inactive": "Esta tarea ya no está en ejecución.",
+      "budget": "El presupuesto restante de esta tarea es insuficiente al incluir las solicitudes pendientes.",
+      "price": "El presupuesto de la tarea requiere un modelo con un precio conocido.",
+      "splitSlides": "Reparte los textos largos entre más diapositivas antes de exportar.",
+      "completeTeam": "Todo el equipo estándar ya está aquí.",
+      "reviewAgain": "Vuelve a revisar esta versión antes de continuar.",
+      "unavailable": "Este contenido no está disponible.",
+      "localTime": "Elige una fecha y una hora inequívocas en la zona horaria de San Francisco."
+    },
     "secondBrain": {
       "empty": "Escribe algo o pega un enlace primero.",
       "notYours": "Solo quien guardó esta nota puede cambiarla.",

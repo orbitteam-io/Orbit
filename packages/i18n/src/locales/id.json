@@ -16549,6 +16549,30 @@
     }
   },
   "errors": {
+    "workflow": {
+      "sensitive": "Hapus kata sandi, kunci, dan karakter tak terlihat.",
+      "historyFull": "Riwayat simulasi penuh.",
+      "next180": "Pilih tanggal dalam 180 hari ke depan.",
+      "pending": "Periksa dulu permintaan yang tertunda.",
+      "next90": "Pilih waktu dalam 90 hari ke depan.",
+      "readOnly": "Simulasi ini hanya bisa dilihat.",
+      "apiCharges": "Izinkan biaya API atau pilih paket.",
+      "alreadyReceived": "Agen ini sudah menerima pesan Anda.",
+      "planRequired": "Masuk ke akun paket untuk mengendalikan komputer.",
+      "planBusy": "Paket sedang sibuk atau offline. Coba lagi nanti.",
+      "connection": "Periksa koneksi yang dipilih.",
+      "pastOnly": "Hanya rapat yang sudah berlalu yang bisa diimpor.",
+      "meetingLink": "Gunakan tautan rapat Meet, Teams, atau Zoom.",
+      "providerBlocked": "Server ini memblokir penyedia AI tersebut.",
+      "inactive": "Tugas ini sudah tidak berjalan.",
+      "budget": "Sisa anggaran tugas ini tidak cukup jika permintaan yang tertunda ikut dihitung.",
+      "price": "Anggaran tugas memerlukan model dengan harga yang diketahui.",
+      "splitSlides": "Bagi teks panjang ke beberapa slide lagi sebelum mengekspor.",
+      "completeTeam": "Seluruh tim standar sudah ada di sini.",
+      "reviewAgain": "Periksa kembali versi ini sebelum melanjutkan.",
+      "unavailable": "Konten ini tidak tersedia.",
+      "localTime": "Pilih tanggal dan waktu yang tidak ambigu di zona waktu San Francisco."
+    },
     "secondBrain": {
       "empty": "Tulis sesuatu atau tempel tautan dulu.",
       "notYours": "Hanya yang menyimpan catatan ini yang bisa mengubahnya.",

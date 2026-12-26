@@ -16558,6 +16558,30 @@
     }
   },
   "errors": {
+    "workflow": {
+      "sensitive": "请移除密码、密钥和不可见字符。",
+      "historyFull": "模拟历史记录已满。",
+      "next180": "请选择未来 180 天内的日期。",
+      "pending": "请先查看待处理的请求。",
+      "next90": "请选择未来 90 天内的时间。",
+      "readOnly": "此模拟仅供查看。",
+      "apiCharges": "请允许 API 计费或选择套餐。",
+      "alreadyReceived": "此智能体已收到你的消息。",
+      "planRequired": "请登录套餐账户以控制电脑。",
+      "planBusy": "套餐正忙或离线。请稍后重试。",
+      "connection": "请检查所选连接。",
+      "pastOnly": "只能导入已结束的会议。",
+      "meetingLink": "请使用 Meet、Teams 或 Zoom 会议链接。",
+      "providerBlocked": "此服务器已阻止该 AI 提供商。",
+      "inactive": "此任务已停止运行。",
+      "budget": "算上待处理的请求后，此任务的剩余预算不足。",
+      "price": "任务预算要求所用模型有明确的价格。",
+      "splitSlides": "请将长文本分到更多幻灯片中再导出。",
+      "completeTeam": "标准团队的所有成员都已加入。",
+      "reviewAgain": "请重新查看此版本后再继续。",
+      "unavailable": "此内容不可用。",
+      "localTime": "请在旧金山时区选择明确无歧义的日期和时间。"
+    },
     "secondBrain": {
       "empty": "请先写点内容或粘贴链接。",
       "notYours": "只有留下这条笔记的人才能修改它。",

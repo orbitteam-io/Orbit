@@ -17174,6 +17174,30 @@
     }
   },
   "errors": {
+    "workflow": {
+      "sensitive": "Verwijder wachtwoorden, sleutels en onzichtbare tekens.",
+      "historyFull": "De simulatiegeschiedenis is vol.",
+      "next180": "Kies een datum binnen de komende 180 dagen.",
+      "pending": "Controleer eerst het openstaande verzoek.",
+      "next90": "Kies een toekomstig tijdstip binnen de komende 90 dagen.",
+      "readOnly": "Je kunt deze simulatie alleen bekijken.",
+      "apiCharges": "Sta API-kosten toe of kies een abonnement.",
+      "alreadyReceived": "Deze agent heeft je bericht al ontvangen.",
+      "planRequired": "Meld je aan met een abonnement om de computer te bedienen.",
+      "planBusy": "Het abonnement is bezet of offline. Probeer het later opnieuw.",
+      "connection": "Controleer de geselecteerde verbinding.",
+      "pastOnly": "Je kunt alleen eerdere vergaderingen importeren.",
+      "meetingLink": "Gebruik een vergaderlink van Meet, Teams of Zoom.",
+      "providerBlocked": "Deze server blokkeert die AI-provider.",
+      "inactive": "Deze taak wordt niet meer uitgevoerd.",
+      "budget": "Met de openstaande verzoeken meegerekend is er te weinig budget over voor deze taak.",
+      "price": "Het taakbudget vereist een model met een bekende prijs.",
+      "splitSlides": "Verdeel lange tekst vóór het exporteren over meer dia’s.",
+      "completeTeam": "Het volledige standaardteam is er al.",
+      "reviewAgain": "Controleer deze versie opnieuw voordat je verdergaat.",
+      "unavailable": "Deze inhoud is niet beschikbaar.",
+      "localTime": "Kies een eenduidige datum en tijd in de tijdzone van San Francisco."
+    },
     "secondBrain": {
       "empty": "Schrijf eerst iets of plak een link.",
       "notYours": "Alleen wie deze notitie bewaarde, kan haar wijzigen.",

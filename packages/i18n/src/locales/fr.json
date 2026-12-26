@@ -17695,6 +17695,30 @@
     }
   },
   "errors": {
+    "workflow": {
+      "sensitive": "Supprimez les mots de passe, les clés et les caractères invisibles.",
+      "historyFull": "L’historique des simulations est plein.",
+      "next180": "Choisissez une date dans les 180 prochains jours.",
+      "pending": "Vérifiez d’abord la demande en attente.",
+      "next90": "Choisissez une heure à venir dans les 90 prochains jours.",
+      "readOnly": "Vous pouvez uniquement consulter cette simulation.",
+      "apiCharges": "Autorisez les frais d’API ou choisissez une offre.",
+      "alreadyReceived": "Cet agent a déjà reçu votre message.",
+      "planRequired": "Connectez-vous à une offre pour contrôler l’ordinateur.",
+      "planBusy": "L’offre est occupée ou hors ligne. Réessayez plus tard.",
+      "connection": "Vérifiez la connexion sélectionnée.",
+      "pastOnly": "Seules les réunions passées peuvent être importées.",
+      "meetingLink": "Utilisez un lien de réunion Meet, Teams ou Zoom.",
+      "providerBlocked": "Ce serveur bloque ce fournisseur d’IA.",
+      "inactive": "Cette tâche n’est plus en cours.",
+      "budget": "Le budget restant de cette tâche est insuffisant compte tenu des demandes en attente.",
+      "price": "Le budget de la tâche exige un modèle dont le prix est connu.",
+      "splitSlides": "Répartissez les textes longs sur davantage de diapositives avant l’exportation.",
+      "completeTeam": "Toute l’équipe standard est déjà là.",
+      "reviewAgain": "Vérifiez à nouveau cette version avant de continuer.",
+      "unavailable": "Ce contenu est indisponible.",
+      "localTime": "Choisissez une date et une heure sans ambiguïté dans le fuseau de San Francisco."
+    },
     "secondBrain": {
       "empty": "Écrivez quelque chose ou collez un lien d'abord.",
       "notYours": "Seule la personne qui a gardé cette note peut la modifier.",

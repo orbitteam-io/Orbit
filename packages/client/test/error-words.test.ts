@@ -724,6 +724,67 @@ describe("a message past the length limit", () => {
 describe("every refusal has words", () => {
   const codes = serverCodes();
 
+  test("workspace actions explain refusals in every locale without falling back to the server's words", () => {
+    const actions = [
+      "catalogue.version",
+      "channel.locked",
+      "channel.sensitive",
+      "channel.stale",
+      "charm.closed",
+      "commerce.capacity",
+      "commerce.date",
+      "commerce.pending",
+      "commerce.stale",
+      "copy.review_expired",
+      "dining.calendar_changed",
+      "dining.date",
+      "dining.range",
+      "dining.read_only",
+      "dining.stale",
+      "flyby.mode",
+      "lens.api_opt_in",
+      "lens.destination_changed",
+      "lens.duplicate_turn",
+      "lens.plan_required",
+      "lens.plan_unavailable",
+      "lens.source_changed",
+      "lens.too_long",
+      "lens.unavailable",
+      "meeting.closed",
+      "meeting.future",
+      "meeting.link",
+      "meeting.sensitive",
+      "meeting.unavailable",
+      "meeting.version",
+      "provider.blocked",
+      "stretch.changed",
+      "stretch.inactive",
+      "stretch.limit",
+      "stretch.unpriced",
+      "studio.plan_unavailable",
+      "studio.too_long",
+      "team.pptx_space",
+      "team_template.crew_complete",
+      "version_conflict",
+    ];
+    for (const lng of Object.keys(resources)) {
+      const instance = i18next.createInstance();
+      void instance.init({ lng, fallbackLng: false, resources, initAsync: false });
+      for (const code of actions) {
+        const refusal = new ApiError(409, code, "raw server detail");
+        const key = errorText(tIn(lng), refusal, lng);
+        expect(instance.exists(key), `${lng}: ${code}`).toBe(true);
+        const message = errorText(instance.t, refusal, lng);
+        expect(message.trim()).not.toBe("");
+        expect(message).not.toBe(key);
+        expect(message).not.toContain("raw server detail");
+        expect(message).not.toContain("{{");
+      }
+    }
+    expect(errorText(pt, new ApiError(403, "lens.api_opt_in", "billing"))).toBe("errors.workflow.apiCharges");
+    expect(errorText(en, new ApiError(409, "channel.stale", "version"))).toBe("errors.said.changed");
+  });
+
   test("the scan finds the server's codes", () => {
     expect(codes.length).toBeGreaterThan(300);
     expect(codes).toContain("mission.tasks_live");
