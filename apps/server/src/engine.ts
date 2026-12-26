@@ -590,6 +590,7 @@ export function buildEngine(o: EngineOptions) {
       createWorkspaceToolSource({ pubsub: adapters.pubsub }),
       // Setting up the workspace from the chat: Connect cards a person clicks, channels with Undo, new agents proposed.
       createSetupToolSource({
+        agendaConnectors: connectorDeps,
         pubsub: adapters.pubsub,
         ai: { gateway },
         context,

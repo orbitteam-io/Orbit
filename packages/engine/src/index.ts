@@ -346,6 +346,7 @@ export * from "./right-hand-follow";
 export * from "./right-hand-lane";
 export * from "./right-hand-lanes";
 export * from "./right-hand-prefs";
+export * from "./right-hand-inbox";
 export * from "./right-hand-proactive";
 export * from "./right-hand-prompt";
 export * from "./right-hand-seats";

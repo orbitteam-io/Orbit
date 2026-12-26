@@ -1,5 +1,7 @@
 import {
   actOnTeamWeek,
+  agendaView,
+  changeAgenda,
   getKeplerPrefs,
   KEPLER_SWITCHES,
   liveKeplerSwitches,
@@ -28,6 +30,7 @@ const legacy = "For app builds from before the day's and the week's cards were t
 
 /** What I let the right hand do for me by itself (`right-hand-prefs.ts`). */
 const TeamWeekSaved = z.object({
+  agendaLevel: z.number().int().min(0).max(3).openapi({ description: "Private agenda alerts, from off to high." }),
   weekOff: z.boolean().openapi({ description: "Semana da equipe, an administrator's weekly card, stopped." }),
   day: z.number().int().min(0).max(6).openapi({ description: "The weekly card's day. 0 = Sunday." }),
   weekHour: hour.openapi({ description: "The weekly card's hour, in `timezone`." }),
@@ -48,7 +51,20 @@ const TeamWeekSaved = z.object({
   hour: hour.openapi({ description: `${legacy} The hour of the card that build shows.` }),
 });
 
+const AgendaPatch = z.object({
+  op: z.enum(["select","remove","check","pause","resume","done","dismiss","snooze","restore","clear","undo"]),
+  rev: z.number().int().nonnegative(), id: z.string().min(1).max(100).optional(), agentId: z.uuid().optional(),
+  hours: z.number().int().min(1).max(168).optional(), olderOnly: z.boolean().optional(),
+}).strict();
 const TeamWeekPrefs = TeamWeekSaved.extend({
+  agendaInbox: z.object({
+    rev: z.number(), paused: z.boolean(), canUndo: z.boolean(), agent: z.string(), agentId: z.string(),
+    sources: z.array(z.object({ id: z.string(), kind: z.enum(["mail", "meeting"]), label: z.string(),
+      agent: z.string(), agentId: z.string(), checked: z.number().nullable(), selected: z.boolean(), unavailable: z.boolean() })),
+    items: z.array(z.object({ id: z.string(), kind: z.enum(["mail", "meeting", "task"]), title: z.string(),
+      at: z.string(), source: z.string(), agentId: z.string(), urgent: z.boolean().optional(), status: z.string(),
+      until: z.number().nullable() })),
+  }).optional(),
   timezone: z.string().openapi({ description: "The workspace's time zone, which `day` and `weekHour` are in." }),
   dayTimezone: z.string().openapi({ description: "My own time zone, else the workspace's: `dayHour` is in it." }),
   switches: z.array(z.enum(KEPLER_SWITCHES)).openapi({
@@ -84,6 +100,11 @@ const TeamWeekAct = z
 export function teamWeekRoutes(deps: AppDeps) {
   const { db, adapters } = deps;
   const app = createAppRouter(deps);
+  const agenda = { db, mail: adapters.mail, connectors: routineConnectorDeps(deps) };
+  const view = async (org: string, user: string) => ({
+    ...(await getKeplerPrefs(db, org, user)), switches: liveKeplerSwitches(),
+    agendaInbox: await agendaView(agenda, org, user),
+  });
   app.use("/organizations/*", requireSession(deps.auth));
   const routines: RoutineDeps = {
     db,
@@ -106,7 +127,7 @@ export function teamWeekRoutes(deps: AppDeps) {
     }),
     async (c) =>
       c.json(
-        { ...(await getKeplerPrefs(db, c.req.valid("param").orgId, c.get("user").id)), switches: liveKeplerSwitches() },
+        await view(c.req.valid("param").orgId, c.get("user").id),
         200,
       ),
   );
@@ -118,17 +139,17 @@ export function teamWeekRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "Move my daily or weekly card, stop it or start it again",
-      request: { params: OrgParams, body: body(TeamWeekSaved.partial()) },
+      request: { params: OrgParams, body: body(z.union([z.object({ agendaChange: AgendaPatch }).strict(), TeamWeekSaved.partial().strict()])) },
       responses: { 200: json(TeamWeekPrefs), ...errors },
     }),
-    async (c) =>
-      c.json(
-        {
-          ...(await setKeplerPrefs(db, c.req.valid("param").orgId, c.get("user").id, c.req.valid("json"))),
-          switches: liveKeplerSwitches(),
-        },
-        200,
-      ),
+    async (c) => {
+      const org = c.req.valid("param").orgId;
+      const user = c.get("user").id;
+      const patch = c.req.valid("json");
+      if ("agendaChange" in patch) await changeAgenda(agenda, org, user, patch.agendaChange);
+      else await setKeplerPrefs(db, org, user, patch);
+      return c.json(await view(org, user), 200);
+    },
   );
 
   app.openapi(

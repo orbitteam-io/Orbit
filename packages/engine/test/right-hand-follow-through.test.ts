@@ -133,11 +133,11 @@ const jobsOf = async (kind: string) => f.db.select().from(schema.outbox).where(e
 const check = (c: { id: string }, n = 1) => checkHandedTask(deps(), f.org.id, { consultationId: c.id, n });
 
 describe("the lane", () => {
-  test("is live: its switch shows, and both jobs have a handler", async () => {
+  test("is live: its switch shows, and the agenda and both task jobs have handlers", async () => {
     f = await setup({ rightHand: true });
     expect(followLane.live).toBe(true);
     expect(liveKeplerSwitches([followLane])).toEqual(["reminders"]);
-    expect(Object.keys(followLane.jobs).sort()).toEqual([TASK_CHECK_JOB, TASK_END_JOB]);
+    expect(Object.keys(followLane.jobs).sort()).toEqual(["right_hand.agenda", TASK_CHECK_JOB, TASK_END_JOB]);
     expect(Object.keys(f.handlers)).toEqual(expect.arrayContaining([TASK_CHECK_JOB, TASK_END_JOB]));
   });
 

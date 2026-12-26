@@ -4847,7 +4847,7 @@ export const useSetTeamWeekPrefs = (orgId: string) => {
     onMutate: async (patch) => {
       await qc.cancelQueries({ queryKey: keys.teamWeek(orgId) });
       const before = qc.getQueryData<KeplerPrefs>(keys.teamWeek(orgId));
-      if (before) qc.setQueryData<KeplerPrefs>(keys.teamWeek(orgId), { ...before, ...patch });
+      if (before && !patch.agendaChange) qc.setQueryData<KeplerPrefs>(keys.teamWeek(orgId), { ...before, ...patch });
       return { before };
     },
     onError: (_error, _patch, context) => {

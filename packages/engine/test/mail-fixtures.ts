@@ -41,6 +41,7 @@ export const PUBLIC_URL = "http://localhost:3000";
  */
 export async function mailSetup(
   options: {
+    rightHand?: boolean;
     composio?: boolean;
     imap?: boolean;
     publicUrl?: string;
@@ -62,6 +63,7 @@ export async function mailSetup(
   const keyWrappers = [createLocalKeyWrapper(SECRET)];
   const toolDeps: MailToolDeps = { keyWrappers, mail, publicUrl: PUBLIC_URL };
   const f = await setup({
+    rightHand: options.rightHand,
     toolSources: [createMailToolSource(toolDeps)],
     ...(options.reply ? { reply: options.reply } : {}),
   });

@@ -28,6 +28,8 @@ export interface KeplerPrefs {
   digestOff: boolean;
   /** Reminders of what they and the right hand agreed on. */
   remindOff: boolean;
+  /** Private agenda alerts, per person and workspace. Zero until explicitly enabled. */
+  agendaLevel: number;
   /** "Learns from your conversations": off, it learns nothing from them on its own (`rightHandLearnsFrom`). */
   learnOff: boolean;
   /**
@@ -45,6 +47,7 @@ export const KEPLER_PREFS_DEFAULTS: KeplerPrefs = {
   dayHour: 9,
   digestOff: false,
   remindOff: false,
+  agendaLevel: 0,
   learnOff: false,
   muted: [],
 };
@@ -86,6 +89,7 @@ export function keplerPrefsOf(raw: unknown): KeplerPrefs {
     dayHour: whole(r.dayHour, 23) ?? (daily ? (hour ?? LEGACY_HOUR) : KEPLER_PREFS_DEFAULTS.dayHour),
     digestOff: flag(r.digestOff) ?? off,
     remindOff: flag(r.remindOff) ?? off,
+    agendaLevel: whole(r.agendaLevel, 3) ?? 0,
     learnOff: flag(r.learnOff) ?? false,
     muted: stringsOf(r.muted).slice(-MUTED_MAX),
   };
@@ -109,7 +113,10 @@ export function patchKeplerPrefs(now: KeplerPrefs, patch: KeplerPrefsPatch, admi
   if (muted) next.muted = [...new Set([...now.muted, ...muted])];
   // Its one switch stops everything the right hand does for them by itself. Its start brings back the one card that
   // build draws: the rest has no control there, so it never starts by a tap on that screen.
-  if (off === true) next.weekOff = next.dayOff = next.digestOff = next.remindOff = true;
+  if (off === true) {
+    next.weekOff = next.dayOff = next.digestOff = next.remindOff = true;
+    next.agendaLevel = 0;
+  }
   else if (off === false) next[admin ? "weekOff" : "dayOff"] = false;
   if (daily === true) {
     next.weekOff = true;
@@ -136,6 +143,7 @@ const wholeSql = (key: string, max: number) =>
  * the two together.
  */
 export const keplerPrefsSql = {
+  agendaLevel: sql.raw(`coalesce(${wholeSql("agendaLevel", 3)}, 0)`) as SQL<number>,
   weekOff: sql.raw(
     `(case when ${isFlag("weekOff")} then ${isTrue("weekOff")} else ${isTrue("off")} or ${isTrue("daily")} end)`,
   ) as SQL<boolean>,

@@ -23,6 +23,7 @@ import { humanBehindRun, issueStatusGroup } from "./notification-producers";
 import { markNotificationRead } from "./notifications";
 import { enqueue } from "./outbox";
 import { RIGHT_HAND } from "./right-hand";
+import { enqueueAgenda, postAgenda } from "./right-hand-agenda";
 import { defineKeplerLane, type KeplerPromptContext } from "./right-hand-lane";
 import { readKeplerPrefs } from "./right-hand-prefs";
 import { keplerFor, saidOnce } from "./right-hand-proactive";
@@ -461,6 +462,7 @@ export async function keepingWordBlock(db: Database, ctx: KeplerPromptContext): 
 export const followLane = defineKeplerLane({
   switch: "reminders",
   live: true,
-  jobs: { [TASK_CHECK_JOB]: checkHandedTask, [TASK_END_JOB]: tellTaskEnd },
+  sweep: enqueueAgenda,
+  jobs: { [TASK_CHECK_JOB]: checkHandedTask, [TASK_END_JOB]: tellTaskEnd, "right_hand.agenda": postAgenda },
   promptBlock: keepingWordBlock,
 });

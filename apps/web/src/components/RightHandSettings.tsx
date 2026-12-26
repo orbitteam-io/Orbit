@@ -33,6 +33,7 @@ import {
 } from "@cyryx-orbit/client/lib/right-hand";
 import {
   type KeplerPrefs,
+  agendaPanel,
   type KeplerPrefsPatch,
   type KeplerSwitch,
   type TeamWeekPeriod,
@@ -53,6 +54,7 @@ import {
   Input,
   normalizeAppearance,
   ProviderLogo,
+  Select,
   Switch,
 } from "@cyryx-orbit/ui";
 
@@ -569,6 +571,9 @@ function OwnRows({ name, agentId, prefs }: { name: string; agentId: string; pref
   const g = agentGrammar(name);
   const failed = (e: unknown) => toast.show(errorText(t, e), "error");
   const save = (patch: KeplerPrefsPatch) => set.mutate(patch, { onError: failed });
+  const [expanded, setExpanded] = useState(false);
+  const [filter, setFilter] = useState("");
+  const [history, setHistory] = useState(false);
   const shows = (s: KeplerSwitch) => prefs.switches.includes(s);
   // One of the two cards: its row's switch stops and starts it, and while it is on its day and hour stand beside its
   // name. A group by the card's name: the two rows hold the same selects, told apart by it when read aloud.
@@ -659,6 +664,45 @@ function OwnRows({ name, agentId, prefs }: { name: string; agentId: string; pref
     <div className="settings-rows">
       {card("day", "rh-day", "clock", t("teamWeek.settings.dayLabel"), t("teamWeek.settings.dayHelp", g))}
       {admin && card("week", "rh-team-week", "calendar", t("teamWeek.settings.label"), t("teamWeek.settings.help", g))}
+      {prefs.agendaLevel !== undefined && (
+        <PrefRow
+          id="rh-agenda"
+          icon="calendar"
+          label={t("agendaAlerts.title")}
+          hint={t("agendaAlerts.help")}
+          control={
+            <Select
+              size="sm"
+              aria-label={t("agendaAlerts.title")}
+              value={String(prefs.agendaLevel)}
+              disabled={set.isPending}
+              options={(["off", "low", "normal", "high"] as const).map((key, i) => ({
+                value: String(i), label: t(`agendaAlerts.${key}`),
+              }))}
+              onValueChange={(v) => save({ agendaLevel: Number(v) })}
+            />
+          }
+        />
+      )}
+      {prefs.agendaInbox && (
+        <PrefRow id="rh-inbox" icon="calendar" label={t("agendaAlerts.inbox")}
+          hint={t("agendaAlerts.privacy")}
+          control={<Button size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            {expanded ? t("agendaAlerts.collapse") : t("agendaAlerts.review")}
+            {" · "}{prefs.agendaInbox.items.filter(i => i.status === "open").length}
+          </Button>} />
+      )}
+      {expanded && agendaPanel(t, i18n.language, prefs.agendaInbox, filter, history, save, setFilter, setHistory)
+        .map(row => (
+          <div key={row.id} role="group" aria-label={row.label} className="rh-set__inbox">
+            <span>{row.label}</span>
+            <div className="rh-set__week">
+              {row.actions.map((a, idx) => (
+                <Button key={idx} size="sm" disabled={set.isPending} onClick={a.run}>{a.label}</Button>
+              ))}
+            </div>
+          </div>
+        ))}
       {mine("digest", "shield", "digestOff")}
       {mine("reminders", "bell", "remindOff")}
       {everyones("teamWatch", "eye", "teamWatch")}

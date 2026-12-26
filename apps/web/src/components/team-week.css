@@ -320,6 +320,21 @@ label.tw__mark {
   }
 }
 /* Settings › Kepler: the card's day and hour beside its name, before the row's switch. */
+.rh-set__inbox {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-block: var(--space-2);
+}
+
+.rh-set__inbox > span {
+  min-width: 0;
+  flex: 1 1 14rem;
+  overflow-wrap: anywhere;
+  unicode-bidi: plaintext;
+}
+
 .rh-set__week {
   display: inline-flex;
   flex-wrap: wrap;

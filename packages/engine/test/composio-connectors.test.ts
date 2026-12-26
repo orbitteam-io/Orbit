@@ -63,8 +63,8 @@ const tool = (slug: string, tags: string[] = []): ComposioTool => ({
 });
 
 /** The fixture plus a fake Composio with Drive's tools, metered (`cap` per month), and deps wired as the server does. */
-async function world(options: { cap?: number } = {}) {
-  f = await setup();
+async function world(options: { cap?: number; rightHand?: boolean } = {}) {
+  f = await setup({ rightHand: options.rightHand });
   const fake = createFakeComposioClient({ beforeToolCall: meterComposio({ db: f.db, cap: options.cap ?? 0 }) });
   fake.addTools("googledrive", VERSION, [
     tool("GOOGLEDRIVE_FIND_FILE", ["readOnlyHint"]),
@@ -785,3 +785,47 @@ describe("tools through Composio", () => {
     expect(w.fake.state.revokedAccounts).toEqual([]);
   });
 });
+
+for (const preset of ["google-calendar"]) {
+  test("private agenda checks an opted-in " + preset + " and hides it after grant removal", async () => {
+    const { agendaView, changeAgenda } = await import("../src/right-hand-inbox");
+    const w = await world({ rightHand: true });
+    const way = mcpPreset(preset)?.composio;
+    if (!way) throw new Error(preset);
+    const outlook = way.toolkit === "outlook";
+    const slug = outlook ? "OUTLOOK_GET_CALENDAR_VIEW" : "GOOGLECALENDAR_EVENTS_LIST";
+    w.fake.addTools(way.toolkit, way.version, [tool(slug, ["readOnlyHint"])]);
+    const started = await connectCustomServer(w.deps, f.owner.id, f.org.id, {
+      serverUrl: composioToolkitUrl(way.toolkit), returnTo: "/settings",
+    });
+    if (started.status !== "oauth") throw new Error("expected oauth");
+    const state = new URL(started.authorizeUrl).searchParams.get("state") ?? "";
+    const code = w.fake.state.links.at(-1)?.connectedAccountId ?? "";
+    w.fake.activate(code, "", null);
+    const { connection } = await completeOAuth(w.deps, { id: f.owner.id }, { state, code });
+    await syncCustomTools(w.deps, connection);
+    await acceptCustomSuggestion(w.deps, f.owner.id, f.org.id, connection.id);
+    const args = [{ db: f.db, connectors: w.deps }, f.org.id, f.owner.id] as const;
+    const before = await agendaView(...args);
+    const source = before?.sources.find(s => s.id === connection.id);
+    expect(source?.selected).toBe(false);
+    await changeAgenda(...args, { rev: 0, op: "select", id: connection.id, agentId: source?.agentId });
+    const now = new Date();
+    const ids = [];
+    for (const offset of [1, 2]) {
+      const at = new Date(+now + offset * 3600000).toISOString();
+      const event = { id: "event", start: { dateTime: at }, attendees: [{ email: "guest@example.org" }],
+        summary: "Review", subject: "Review", body: "never stored" };
+      w.fake.answer(slug, outlook ? { value: [event] } : { items: [event] });
+      await changeAgenda(...args, { rev: offset, op: "check" }, new Date(+now + offset * 60000));
+      const result = await agendaView(...args);
+      expect(result?.sources[0]?.unavailable).toBe(false);
+      expect(result?.items[0]).toMatchObject({ kind: "meeting", at, title: "Review" });
+      expect(JSON.stringify(result)).not.toContain("never stored");
+      ids.push(result?.items[0]?.id);
+    }
+    expect(ids[0]).toBe(ids[1]);
+    await f.db.delete(schema.agentScopes).where(eq(schema.agentScopes.connectionId, connection.id));
+    expect((await agendaView(...args))?.items).toHaveLength(0);
+  });
+}

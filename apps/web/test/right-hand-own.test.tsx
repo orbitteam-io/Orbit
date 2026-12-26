@@ -17,6 +17,20 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+test("private inbox expands on request and snoozes a single item at the displayed revision", async () => {
+  const state = withRightHand(seedState());
+  state.teamWeek = { agendaInbox: { rev: 7, paused: false, canUndo: false, agentId: KEPLER_ID,
+    agent: "Kepler", sources: [], items: [{ id: "one", agentId: KEPLER_ID, kind: "mail", source: "box",
+      title: "Revisão fictícia", at: "2026-12-21T12:00:00Z", status: "open", until: null }] } };
+  const own = await open(state);
+  expect(own.queryByText(/Revisão fictícia/)).toBeNull();
+  await act(async () => fireEvent.click(own.getByRole("button", { name: /Revisar/ })));
+  expect(own.getByText(/Revisão fictícia/)).toBeTruthy();
+  await act(async () => fireEvent.click(own.getByRole("button", { name: "Adiar 1 hora" })));
+  await settle(4);
+  expect(saved(state, "orgs.setTeamWeek").at(-1)).toEqual({ agendaChange: { rev: 7, op: "snooze", id: "one", hours: 1 } });
+});
+
 const open = async (state: FakeState) => {
   await renderApp(`/org/${ORG_ID}/agents/${KEPLER_ID}`, { api: createFakeApi(state) });
   await settle(8);
@@ -75,6 +89,20 @@ test("an admin sets when each card comes and stops either with its row's switch,
   await flip(own, "Semana da equipe");
   expect(saved(state, "orgs.setTeamWeek").at(-1)).toEqual({ weekOff: true });
   expect(on(own, "Semana da equipe")).toBe("false");
+});
+
+test("the agenda picker saves only the private alert level", async () => {
+  const state = withRightHand(seedState());
+  state.teamWeek = { agendaLevel: 0, dayOff: false, weekOff: false };
+  const own = await open(state);
+  const picker = () => own.getByRole("combobox", { name: "Alertas proativos da agenda" });
+  for (const [name, agendaLevel] of [["Normal · 30 min", 2], ["Desativados", 0]] as const) {
+    await act(async () => fireEvent.click(picker()));
+    await settle(2);
+    await act(async () => fireEvent.click(screen().getByRole("option", { name })));
+    await settle(4);
+    expect(saved(state, "orgs.setTeamWeek").at(-1)).toEqual({ agendaLevel });
+  }
 });
 
 test("each feature the server has shows its switch: the person's own, and the workspace's for who configures it", async () => {

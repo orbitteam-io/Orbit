@@ -119,6 +119,9 @@ const SHAPES: Record<string, unknown>[] = [
   { off: false, day: 5, hour: 9, daily: true },
   { off: true, day: 5, hour: 9, daily: true },
   { daily: true },
+  { agendaLevel: 3 },
+  { agendaLevel: "2" },
+  { agendaLevel: 4 },
   { off: "yes", day: 9, hour: -1, dayHour: 7.5 },
   { weekOff: true, dayOff: false, dayHour: 7, weekHour: 8, day: 1, off: false, daily: true, hour: 7 },
   { dayOff: true, digestOff: true, remindOff: true },
@@ -233,7 +236,7 @@ describe("a person's choice", () => {
       const [row] = rowsOf<Record<keyof typeof keplerPrefsSql, unknown>>(
         await f.db.execute(sql`select ${keplerPrefsSql.weekOff} as "weekOff", ${keplerPrefsSql.dayOff} as "dayOff",
             ${keplerPrefsSql.digestOff} as "digestOff", ${keplerPrefsSql.remindOff} as "remindOff",
-            ${keplerPrefsSql.learnOff} as "learnOff",
+            ${keplerPrefsSql.learnOff} as "learnOff", ${keplerPrefsSql.agendaLevel} as "agendaLevel",
             ${keplerPrefsSql.day} as "day", ${keplerPrefsSql.weekHour} as "weekHour", ${keplerPrefsSql.dayHour} as "dayHour"
           from organization_members m where m.org_id = ${f.org.id} and m.user_id = ${f.owner.id}`),
       );
@@ -741,7 +744,7 @@ describe("a built lane's switch", () => {
 });
 
 describe("asked of the right hand", () => {
-  async function tool(fx: Fixture, userId: string) {
+  async function tool(fx: Fixture, userId: string, name: string = SET_TEAM_WEEK_TOOL) {
     const kepler = await keplerOf(fx);
     const dm = await openPersonAgentDm(fx.db, fx.org.id, userId, kepler.id);
     const trigger = await postPersonMessage({ db: fx.db, pubsub: fx.pubsub }, userId, fx.org.id, dm.id, {
@@ -760,13 +763,44 @@ describe("asked of the right hand", () => {
     };
     let n = 0;
     return async (input: Record<string, unknown>) => {
-      const res = await gateway.invoke(ctx, { toolUseId: `tu_${++n}`, name: SET_TEAM_WEEK_TOOL, input });
+      const res = await gateway.invoke(ctx, { toolUseId: `tu_${++n}`, name, input });
       if (res.type !== "result") throw new Error(res.type);
       return res.output as { content: string; isError?: boolean };
     };
   }
   const prefs = async (fx: Fixture, userId: string): Promise<KeplerPrefs> =>
     (await readKeplerPrefs(fx.db, fx.org.id, userId)).prefs;
+
+  test("private proactivity tool redacts titles, rejects stale changes and respects pause", async () => {
+    f = await setup({ rightHand: true });
+    const { createIssue, changeAgenda } = await import("../src");
+    const deps = { db: f.db, pubsub: f.pubsub };
+    await createIssue(deps, { type: "person", userId: f.owner.id }, f.org.id, {
+      title: "private title", dueDate: new Date().toISOString().slice(0, 10),
+      assignees: [{ type: "person", id: f.owner.id }],
+    });
+    const call = await tool(f, f.owner.id, "proactivity_items");
+    const result = await call({ op: "list" });
+    expect(result.isError).toBeFalsy();
+    expect(result.content).not.toContain("private title");
+    const { rev, items } = JSON.parse(result.content);
+    expect(items[0].kind).toBe("task");
+    const input = { op: "snooze", rev, id: items[0].id, hours: 2 };
+    expect((await call(input)).isError).toBeFalsy();
+    expect((await call({ ...input, op: "done" })).isError).toBe(true);
+    expect(JSON.parse((await call({ op: "list" })).content).items[0].status).toBe("snooze");
+    await changeAgenda(deps, f.org.id, f.owner.id, { rev: rev + 1, op: "pause" });
+    expect((await call({ op: "list" })).isError).toBe(true);
+  });
+
+  test("private chat changes only the requesting member's agenda alerts", async () => {
+    f = await setup({ rightHand: true });
+    const call = await tool(f, f.owner.id);
+    expect((await call({ agenda: "high" })).content).toContain("Private agenda alerts: high.");
+    expect(await prefs(f, f.owner.id)).toMatchObject({ agendaLevel: 3, dayOff: false, weekOff: false });
+    await call({ agenda: "off" });
+    expect((await prefs(f, f.owner.id)).agendaLevel).toBe(0);
+  });
 
   test("set_team_week stops, starts and moves each card for the person behind the run", async () => {
     f = await setup({ rightHand: true });
