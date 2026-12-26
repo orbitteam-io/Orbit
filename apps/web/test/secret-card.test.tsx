@@ -315,6 +315,8 @@ test("a saved choice names the recipient before sharing, and cancel grants nothi
   expect(card.textContent).toContain("Alya");
   expect(card.textContent).toContain("Sample key");
   const confirmation = () => within(card).getByRole("group", { name: /Sample key/ });
+  expect(confirmation().textContent).toContain("Alya (@alya)");
+  expect(confirmation().getAttribute("aria-label")).toContain("Alya (@alya)");
   await click(within(confirmation()).getByRole("button", { name: "Cancelar" }));
   expect(sent).toEqual([]);
   await press("Sample key");
@@ -323,4 +325,14 @@ test("a saved choice names the recipient before sharing, and cancel grants nothi
   await settle(3);
   expect(sent).toEqual([[ORG_ID, secretRequest.id, { id: "item", revision: "r1", agentId: ALYA_ID }]]);
   expect(card.textContent).not.toContain("Sample key");
+});
+
+test("a request with an unresolved recipient never offers persistent vault access", async () => {
+  const { secretRequest } = await withRequest("u-walter", "pk", { kind: "env" }, "TEST_REQUEST", undefined, {
+    agentId: "00000000-0000-4000-8000-00000000ffff",
+  });
+  const card = document.querySelector<HTMLElement>(`[data-ask-id="${secretRequest.id}"]`);
+  if (!card) throw new Error("Missing request card");
+  expect(within(card).getByRole("button", { name: "Enviar" })).toBeTruthy();
+  expect(within(card).queryByRole("button", { name: "Usar cofre pessoal" }) === null).toBe(true);
 });

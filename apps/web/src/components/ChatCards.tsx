@@ -725,6 +725,11 @@ export function SecretCard({
   const codeDigits = current.codeDigits ?? null;
   const agent = dir.anyAgent(request.agentId);
   const agentName = agent?.name ?? t("channel.unknownAgent");
+  const recipient = dir.agentById.get(current.agentId);
+  const savedFor =
+    current.agentId === request.agentId && recipient?.name.trim() && recipient.handle.trim()
+      ? `${recipient.name} (@${recipient.handle})`
+      : null;
   const mine = current.requestedForUserId === me.user.id;
   const person = dir.memberById.get(current.requestedForUserId)?.name ?? t("channel.unknownPerson");
   // Past its deadline it closes as expired, even before the server's event says so.
@@ -827,8 +832,10 @@ export function SecretCard({
   const share = useMutation({
     gcTime: 0,
     retry: false,
-    mutationFn: (item: { id: string; revision: string }) =>
-      api.secrets.share(org.id, current.id, { id: item.id, revision: item.revision, agentId: current.agentId }),
+    mutationFn: async (item: { id: string; revision: string }) => {
+      if (!savedFor || !mine || !pending) throw new Error("Missing recipient");
+      return api.secrets.share(org.id, current.id, { id: item.id, revision: item.revision, agentId: current.agentId });
+    },
     onSuccess: (res) => {
       setValue("");
       live.secretAnswered(res);
@@ -894,7 +901,7 @@ export function SecretCard({
         body={
           mine && pending ? (
             <>
-              {savable && !value && (
+              {savable && savedFor && !value && (
                 <div className="rq__field">
                   <Button
                     size="sm"
@@ -913,12 +920,12 @@ export function SecretCard({
                   {saved.data?.map((item) => {
                     const name = [item.title, item.username].filter(Boolean).join(" · ");
                     return picked === item.id ? (
-                      <div
+                      <fieldset
                         key={item.id}
-                        role="group"
-                        aria-label={t("shell.confirmSaved", { agent: agentName, item: name })}
+                        style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}
+                        aria-label={t("shell.confirmSaved", { agent: savedFor, item: name })}
                       >
-                        <p>{t("shell.confirmSaved", { agent: agentName, item: name })}</p>
+                        <p>{t("shell.confirmSaved", { agent: savedFor, item: name })}</p>
                         <Button type="button" disabled={share.isPending} onClick={() => pick(null)}>
                           {t("common.cancel")}
                         </Button>
@@ -931,7 +938,7 @@ export function SecretCard({
                         >
                           {t("secret.send")}
                         </Button>
-                      </div>
+                      </fieldset>
                     ) : (
                       <Button key={item.id} type="button" disabled={share.isPending} onClick={() => pick(item.id)}>
                         {name}
