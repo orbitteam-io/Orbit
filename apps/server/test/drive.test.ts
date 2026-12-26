@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createFakeS3 } from "@cyryx-orbit/adapters";
 import { schema } from "@cyryx-orbit/db";
+import { loggedPath } from "../src/logger";
 import { storagePlatform } from "../src/routes/app/storage";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
@@ -281,4 +282,55 @@ test("Drive API: canDelete and who can see it on each file; the trash deletes fo
   const trash = (await (await api("/artifacts-trash")).json()) as { files: unknown[] };
   expect(trash.files).toEqual([]);
   expect((await api(`/artifacts/${created.id}/restore`, { json: {} })).status).toBe(409);
+});
+
+test("public download only serves the issued version until expiry, replacement or revocation", async () => {
+  const owner = browser(t), anon = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId } = await seedOrg(owner);
+  const base = "/api/app/organizations/" + orgId + "/artifacts";
+  const data = (s:string) => ({kind:"table",columns:["A"],rows:[[s]]});
+  const create = async (title:string) => (await (await owner(base,{json:{title,content:data(title)}})).json() as {id:string}).id;
+  const id = await create("first"), next = await create("private");
+  const endpoint = base+"/"+id+"/public-link";
+  const issue = async (hours = 1) => {
+    const r = await owner(endpoint, { json: { hours } });
+    expect(r.status).toBe(200);
+    return "/api/app/published/" + (await r.json() as {token:string}).token;
+  };
+  expect((await anon(endpoint,{json:{hours:1}})).ok).toBe(false);
+  expect((await owner(endpoint,{json:{hours:0}})).status).toBe(400);
+  const url = await issue();
+  expect(loggedPath(url)).toBe("/api/app/published/…");
+  expect(loggedPath(url + "/folders")).toBe("/api/app/published/…");
+  expect((await anon(endpoint, { method: "DELETE" })).ok).toBe(false);
+  expect(await t.db.select().from(schema.fileLinks)).toMatchObject([{ orgId, artifactId: id }]);
+  await expect(t.db.update(schema.fileLinks).set({ orgId: crypto.randomUUID() }).execute()).rejects.toThrow();
+  const r = await anon(url);
+  expect(r.status).toBe(200);
+  expect(r.headers.get("content-disposition")).toContain("attachment");
+  expect(r.headers.get("cache-control")).toContain("no-store");
+  expect(r.headers.get("referrer-policy")).toBe("no-referrer");
+  expect(r.headers.get("x-content-type-options")).toBe("nosniff");
+  const before = await r.text();
+  expect(before).toContain("first");
+  expect((await owner(base+"/"+id+"/versions",{json:{baseVersion:1,content:data("second")}})).ok).toBe(true);
+  expect(await (await anon(url)).text()).toBe(before);
+  for (const path of [url+"?version=2",url+"?artifactId="+next,url+"/folders",url+"/"+next,base+"/"+next+"/file"])
+    expect((await anon(path)).ok).toBe(false);
+  const newer = await issue(24);
+  expect((await anon(url)).status).toBe(404);
+  await t.db.update(schema.fileLinks).set({expiresAt:new Date(0)});
+  expect((await anon(newer)).status).toBe(404);
+  const last = await issue(168);
+  expect((await owner(endpoint,{method:"DELETE"})).ok).toBe(true);
+  expect((await anon(last)).status).toBe(404);
+  const restored = await issue();
+  expect((await anon(restored)).status).toBe(200);
+  expect((await owner(base + "/" + id, { method: "DELETE" })).status).toBe(204);
+  expect((await anon(restored)).status).toBe(404);
+  expect(await t.db.select().from(schema.fileLinks)).toEqual([]);
+  expect((await owner(base + "/" + id + "/restore", { json: {} })).status).toBe(200);
+  expect((await anon(restored)).status).toBe(404);
+  expect((await anon(await issue())).status).toBe(200);
 });

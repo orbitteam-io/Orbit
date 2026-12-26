@@ -99,6 +99,8 @@ export function createLogger(minLevel: Level, errors: ErrorReporter = noErrorRep
 
 export type Logger = ReturnType<typeof createLogger>;
 
-/** Webhook addresses and calendar subscriptions both grant access to whoever has the URL. */
+/** Webhook, calendar and file URLs grant access to whoever has the address. */
 export const loggedPath = (path: string) =>
-  path.replace(/^\/api\/hooks\/[^/]+/, "/api/hooks/…").replace(/^\/api\/app\/routine-calendar\/.+/, "/api/app/routine-calendar/…");
+  path
+    .replace(/^\/api\/hooks\/[^/]+/, "/api/hooks/…")
+    .replace(/^\/api\/app\/(routine-calendar|published)\/.+/, "/api/app/$1/…");

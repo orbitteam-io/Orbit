@@ -1838,6 +1838,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       migration: (orgId) => request<StorageMigration | null>(`${org(orgId)}/storage/migration`),
     },
     artifacts: {
+      publishFile: async (orgId,id,hours) => {
+        const {token} = await request<{token:string}>(org(orgId)+"/artifacts/"+enc(id)+"/public-link",{json:{hours}});
+        return base+"/api/app/published/"+token;
+      },
+      revokeFile: (orgId,id) => request<{revoked:boolean}>(org(orgId)+"/artifacts/"+enc(id)+"/public-link",{method:"DELETE"}),
       list: async (orgId, filters = {}) =>
         (await request<ArtifactPage>(`${org(orgId)}/artifacts`, { query: artifactQuery(filters) })).artifacts,
       page: (orgId, filters = {}, cursor) =>

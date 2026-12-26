@@ -24324,6 +24324,10 @@ export const ptBR = {
   },
   /** Compartilhar (ADR 0157): quem vê um arquivo além da conversa em que ele está, e o link dele. */
   share: {
+    publicFile: "Link público",
+    publishWarning: "Qualquer pessoa com o link pode baixar esta versão. O link anterior será substituído.",
+    revokeLink: "Revogar link público",
+    revokedLink: "Link público revogado",
     button: "Compartilhar",
     title: "Compartilhar {{name}}",
     everyone: "Todos no workspace",

@@ -262,6 +262,8 @@ export function createMockArtifacts(
   /** The server's page size. */
   const PAGE = 100;
   return {
+    publishFile: async (_orgId, id) => "/api/app/published/" + encodeURIComponent(id),
+    revokeFile: async () => ({revoked:true}),
     list: async (orgId, filters = {}) => (await listed(orgId, filters)).slice(0, PAGE),
     page: async (orgId, filters = {}, cursor) => {
       const all = await listed(orgId, filters);

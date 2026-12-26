@@ -24558,6 +24558,10 @@ export const en = {
   },
   /** Compartilhar (ADR 0157): who sees a file on top of the conversation it lives in, and its link. */
   share: {
+    publicFile: "Public link",
+    publishWarning: "Anyone with the link can download this version. This replaces the previous link.",
+    revokeLink: "Revoke public link",
+    revokedLink: "Public link revoked",
     button: "Share",
     title: "Share {{name}}",
     /** `<key>Personal`: a personal workspace's words (ADR 0159). */

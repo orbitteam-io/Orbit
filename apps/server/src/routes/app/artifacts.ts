@@ -1,4 +1,5 @@
-import { and, eq, schema } from "@cyryx-orbit/db";
+import { createHash, randomBytes } from "node:crypto";
+import { and, eq, isNull, schema } from "@cyryx-orbit/db";
 import {
   ARTIFACT_LIMITS,
   ARTIFACT_PAGE_MAX,
@@ -790,6 +791,69 @@ export function artifactRoutes(deps: AppDeps) {
     await requireLiveFile(artifacts(), person(userId), orgId, artifactId);
     return exportLive(liveDeps(), userId, orgId, artifactId, format);
   };
+
+  const links = schema.fileLinks;
+  const digest = (token: string) => createHash("sha256").update(token).digest("hex");
+  const authorizedFile = async (user: string, org: string, id: string) => {
+    const item = await withFacts(user, org, await getArtifact(artifacts(), person(user), org, id));
+    return item.inDrive && item.canShare && item.myAccess === "edit" ? item : null;
+  };
+  const endpoint = "/organizations/:orgId/artifacts/:artifactId/public-link";
+  app.post(endpoint, async c => {
+    const { orgId, artifactId } = c.req.param();
+    if (!ArtifactParams.safeParse({ orgId, artifactId }).success) return c.notFound();
+    const issuer = c.get("user").id;
+    const body = z.object({ hours: z.union([z.literal(1), z.literal(24), z.literal(168)]) }).strict()
+      .safeParse(await c.req.json().catch(() => null));
+    if (!body.success) return c.body(null, 400);
+    const item = await authorizedFile(issuer, orgId, artifactId);
+    if (!item) return c.body(null, 403);
+    const token = randomBytes(32).toString("hex");
+    const expiresAt = new Date(Date.now() + body.data.hours * 3600000);
+    const values = { issuer, digest: digest(token), version: item.version, expiresAt };
+    // Serialize issuance with trashing this file. Only the version the issuer reviewed may be published.
+    const saved = await db.transaction(async (tx) => {
+      const a = schema.artifacts;
+      const [live] = await tx.select({ id: a.id }).from(a).where(and(
+        eq(a.id, artifactId), eq(a.orgId, orgId), eq(a.inDrive, true),
+        eq(a.currentVersion, item.version), isNull(a.deletedAt),
+      )).for("update");
+      if (!live) return false;
+      await tx.insert(links).values({ orgId, artifactId, ...values })
+        .onConflictDoUpdate({ target: links.artifactId, set: values });
+      return true;
+    });
+    if (!saved) return c.notFound();
+    c.header("cache-control","no-store");
+    return c.json({ token, expiresAt });
+  });
+  app.delete(endpoint, async c => {
+    const { orgId, artifactId } = c.req.param();
+    if (!ArtifactParams.safeParse({ orgId, artifactId }).success) return c.notFound();
+    if (!await authorizedFile(c.get("user").id, orgId, artifactId)) return c.body(null, 403);
+    await db.delete(links).where(and(eq(links.orgId, orgId), eq(links.artifactId, artifactId)));
+    return c.json({ revoked: true });
+  });
+  app.get("/published/:token", async c => {
+    c.header("cache-control", "private, no-store");
+    c.header("referrer-policy", "no-referrer");
+    const token = c.req.param("token");
+    if (!/^[0-9a-f]{64}$/.test(token) || new URL(c.req.url).search) return c.notFound();
+    const [row] = await db.select({ link: links, org: schema.artifacts.orgId, deleted: schema.artifacts.deletedAt })
+      .from(links).innerJoin(schema.artifacts, and(eq(links.orgId, schema.artifacts.orgId), eq(links.artifactId, schema.artifacts.id)))
+      .where(eq(links.digest, digest(token)));
+    if (!row || row.deleted || row.link.expiresAt.getTime() <= Date.now()) return c.notFound();
+    const { issuer, version, artifactId } = row.link;
+    try {
+      if (!await authorizedFile(issuer, row.org, artifactId)) return c.notFound();
+      const file = await artifactFile(artifacts(), issuer, row.org, artifactId, { version });
+      const [current] = await db.select().from(links).where(and(eq(links.orgId, row.org), eq(links.digest, row.link.digest)));
+      if (!current || current.expiresAt.getTime() <= Date.now()) return c.notFound();
+      return rangedResponse(file.body, undefined, {
+        ...attachmentHeaders(file), "cache-control":"private, no-store", "referrer-policy":"no-referrer",
+      });
+    } catch { return c.notFound(); }
+  });
 
   // The bytes, always as an attachment (HTML and uploaded files are never rendered on our origin): a version's stored
   // bytes (`storedFile`), or what is made of it. A live file downloads as an Office file, a CSV or a PDF of how it

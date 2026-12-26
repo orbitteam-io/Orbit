@@ -1,5 +1,5 @@
 import type { AccessLevel, Artifact, ArtifactAccess, ArtifactAccessRow } from "@cyryx-orbit/client";
-import { useRoles, useSetArtifactAccess } from "@cyryx-orbit/client";
+import { useApi, useRoles, useSetArtifactAccess } from "@cyryx-orbit/client";
 import { onlyItsConversation } from "@cyryx-orbit/client/lib/drive";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import { joinNames } from "@cyryx-orbit/client/lib/format";
@@ -86,6 +86,25 @@ export function ShareDialog({ artifact, onClose }: { artifact: Artifact; onClose
   const roles = useRoles(org.id);
   const toast = useToast();
   const authorName = useAuthorName();
+  const api = useApi();
+  const [busy,setBusy] = useState(false);
+  const [link,setLink] = useState("");
+  const manage = async (hours: 0 | 1 | 24 | 168) => {
+    if (busy || !window.confirm(hours ? t("share.publishWarning") + " (" + hours + " h)" : t("share.revokeLink") + "?")) return;
+    setBusy(true);
+    try {
+      if (!hours) {
+        await api.artifacts.revokeFile(org.id,artifact.id);
+        setLink("");
+        toast.show(t("share.revokedLink"));
+      } else {
+        const url = new URL(await api.artifacts.publishFile(org.id,artifact.id,hours),publicOrigin()).href;
+        setLink(url);
+        await copyText(url, () => toast.show(t("share.copied")));
+      }
+    } catch (e) { toast.show(errorText(t,e,i18n.language),"error"); }
+    finally { setBusy(false); }
+  };
   const save = useSetArtifactAccess(org.id);
   const access = artifact.access ?? PLACE_ONLY;
   const [draft, setDraft] = useState<Draft>(() => ({
@@ -248,6 +267,7 @@ export function ShareDialog({ artifact, onClose }: { artifact: Artifact; onClose
         save: t("common.save"),
       }}
       footerStart={
+        <div style={{display:"flex",flexWrap:"wrap",gap:6,maxWidth:"100%"}}>
         <Button
           icon="link"
           onClick={() =>
@@ -256,6 +276,17 @@ export function ShareDialog({ artifact, onClose }: { artifact: Artifact; onClose
         >
           {t("share.copyLink")}
         </Button>
+        {!readOnly && artifact.inDrive && artifact.myAccess === "edit" && <>
+          <select disabled={busy} aria-label={t("share.publicFile")} value="" onChange={e => {
+            if(e.target.value) void manage(Number(e.target.value) as 0 | 1 | 24 | 168);
+          }}>
+            <option value="" disabled>{t("share.publicFile")}</option>
+            {[1,24,168].map(n => <option key={n} value={n}>{n} h</option>)}
+            <option value="0">{t("share.revokeLink")}</option>
+          </select>
+          {link && <input aria-label={t("share.publicFile")} readOnly value={link} onFocus={e=>e.target.select()} />}
+        </>}
+        </div>
       }
       readOnly={readOnly}
       saving={save.isPending}

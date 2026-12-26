@@ -2233,6 +2233,8 @@ export interface ApiClient {
     remove(orgId: string, id: string, series?: { scope: SeriesScope; occurrenceStart: string }): Promise<void>;
   };
   artifacts: {
+    publishFile(orgId: string, id: string, hours: 1 | 24 | 168): Promise<string>;
+    revokeFile(orgId: string, id: string): Promise<{revoked:boolean}>;
     /** Everything the viewer can see, newest update first: the first page. */
     list(orgId: string, filters?: ArtifactFilters): Promise<Artifact[]>;
     /** One page of what the viewer can see (`cursor`: the page before's `nextCursor`), the first with counts. */

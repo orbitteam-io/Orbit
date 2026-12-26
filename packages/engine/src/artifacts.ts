@@ -3320,6 +3320,8 @@ export async function deleteArtifact(deps: ArtifactDeps, userId: string, orgId: 
   }
   await deps.db.transaction(async (tx) => {
     await tx.update(artifacts).set({ deletedAt: new Date() }).where(eq(artifacts.id, a.id));
+    // Restoring from the trash must not reactivate an old public link.
+    await tx.delete(schema.fileLinks).where(and(eq(schema.fileLinks.orgId, orgId), eq(schema.fileLinks.artifactId, a.id)));
     await enqueueIndex(tx, { orgId, kind: "file", sourceId: a.id });
     await recordAudit(tx, {
       orgId,
