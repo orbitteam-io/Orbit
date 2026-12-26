@@ -307,7 +307,7 @@ export function ConnectAiDialog({
       void refreshSetup({ cancelRefetch: false });
     }, 15_000);
     return () => clearInterval(timer);
-  }, [waitingForComputer, refreshSetup, org.id]);
+  }, [waitingForComputer, refreshSetup]);
   // Another dialog in place of this one: the right hand's own Connect from the team's end.
   const connect = useConnectAi();
   const qc = useQueryClient();
