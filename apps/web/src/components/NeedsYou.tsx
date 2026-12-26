@@ -58,7 +58,9 @@ export function NeedsYou() {
   const failed = [waitingList, inbox, missionList].filter((q) => q.isLoadingError);
   const loaded = waitingList.isSuccess && inbox.isSuccess && missionList.isSuccess;
   const pref = preferences[key] ?? storage.get(key);
-  const compact = pref ? pref === "folded" : wideCanvas || (loaded && count === 0);
+  // Reserve the conversation column from the first paint (ADR 0269 §3).
+  // Incoming data changes its contents, never the width of the messages beside it.
+  const compact = pref ? pref === "folded" : wideCanvas;
   const toggle = () => {
     const next = compact ? "open" : "folded";
     remember((previous) => ({ ...previous, [key]: next }));
