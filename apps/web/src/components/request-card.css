@@ -733,7 +733,8 @@ html:not([data-pointer]) .rq__choice:focus-visible {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-/* A request's own why, when it differs from the card's lead: read whole. */
+/* Always show the risk. A distinct explanation is needed only if it differs from the lead. */
+.rq__wt small.rq__item-risk,
 .rq__wt small.rq__item-why {
   white-space: normal;
   color: var(--ink2);

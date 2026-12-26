@@ -392,6 +392,10 @@ describe("Canal", () => {
     await act(async () => fireEvent.click(within(card).getByRole("button", { name: "Ver cada um" })));
     const items = [...card.querySelectorAll(".rq__item")] as HTMLElement[];
     expect(items).toHaveLength(3);
+    for (const item of items) {
+      expect(item.querySelectorAll(".rq__item-risk")).toHaveLength(1);
+      expect(item.querySelector(".rq__item-risk")?.textContent).toMatch(/Risco normal|Ação de alto risco/);
+    }
     // The lead's why is the card's; the one asked for another reason says its own on its line.
     expect(items[1]?.querySelector(".rq__item-why")).toBeNull();
     expect(items[2]?.querySelector(".rq__item-why")?.textContent).toBe("Branch velha, já mergeada.");

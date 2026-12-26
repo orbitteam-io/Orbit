@@ -620,7 +620,7 @@ function GroupItem({
             </span>
           )}
           {pending && (
-            <small className="rq__item-why">
+            <small className="rq__item-risk">
               {approvalRisk(approval) === "high" ? (
                 <strong>{t("approvals.highRisk")}</strong>
               ) : (
