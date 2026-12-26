@@ -2,6 +2,7 @@ import { BILLING_FROM, mintBillingLink, orgLimitsView, PLAN_CLAIM, requestPlanMo
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError } from "../../http/errors";
 import { type AppDeps, body, createAppRouter, errors, json, OrgParams, requireSession, security } from "./context";
+import { registerCrm } from "./crm";
 
 const tags = ["Billing"];
 
@@ -147,5 +148,6 @@ export function billingRoutes(deps: AppDeps) {
     async (c) => c.json(await orgLimitsView(db, c.get("user").id, c.req.valid("param").orgId), 200),
   );
 
+  registerCrm(app, deps);
   return app;
 }

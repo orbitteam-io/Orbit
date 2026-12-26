@@ -457,6 +457,17 @@ export type CopyInstall = {
   decision: { type: "preview" } | { type: "install"; reviewed: true; proof: string };
 };
 
+export interface CrmContact {
+  id: string;
+  version: number;
+  name: string;
+  status: "lead" | "active" | "closed";
+  tags: string[];
+  plan: string;
+  payment: "pending" | "paid" | "overdue";
+  agentIds: string[];
+}
+
 export interface ApiClient {
   system: {
     health(): Promise<Health>;
@@ -684,6 +695,8 @@ export interface ApiClient {
     stale(ids: string[]): Promise<string[]>;
   };
   orgs: {
+    crm(orgId: string): Promise<CrmContact[]>;
+    saveContact(orgId: string, contact: CrmContact): Promise<CrmContact>;
     /**
      * `timezone`: the workspace's; `memberTimezone`: the owner's own in it; `finished`: its onboarding over at once.
      * The answer says where it opens (`rightHandId`) and carries `/me` as it is now; neither from an older server.

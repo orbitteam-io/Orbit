@@ -108,6 +108,7 @@ import { ReportProblem, useProblemReports } from "@/components/ReportProblem";
 import { RolesSection } from "@/components/roles/RolesSection";
 import { StationHero } from "@/components/StationHero";
 import { StorageSection } from "@/components/StorageSettings";
+import { SharedCrm } from "@/components/SharedCrm";
 import { TeamMemoryCard } from "@/components/TeamMemory";
 import { OpenThisMacButton, ThisDeviceSettingsGroup, useLocalServerHere } from "@/components/ThisMac";
 import { VoiceSettingsSection } from "@/components/VoiceSettings";
@@ -733,6 +734,7 @@ function GeneralSection() {
         </>
       )}
 
+      {can(org, "administrator") && !org.deletion && <SharedCrm key={org.id} />}
       <TeamMemoryCard />
 
       <UsageStatisticsCard />

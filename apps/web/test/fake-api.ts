@@ -2174,6 +2174,8 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
       },
     },
     orgs: {
+      crm: async () => [],
+      saveContact: async (_orgId, contact) => ({ ...contact, version: contact.version + 1 }),
       create: async (input) => {
         log("orgs.create", input);
         const me = requireMe();

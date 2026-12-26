@@ -19,7 +19,7 @@ import type {
   VaultKeysImportResult,
   VaultOverview,
 } from "../vault/types";
-import type { CopyReceipt, CopySnapshot, HttpApi, OpenedWorkspace } from "./client";
+import type { CopyReceipt, CopySnapshot, CrmContact, HttpApi, OpenedWorkspace } from "./client";
 import { ApiError, createFileRequester, createRequester, enc, type TransportOptions } from "./http";
 import type {
   AccountDeletionPlan,
@@ -785,6 +785,8 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       stale: async (ids) => (await request<{ stale: string[] }>("/api/app/push/stale", { json: { ids } })).stale,
     },
     orgs: {
+      crm: (orgId) => request<CrmContact[]>(`${org(orgId)}/crm`),
+      saveContact: (orgId, contact) => request<CrmContact>(`${org(orgId)}/crm`, { method: "PUT", json: contact }),
       create: (input) =>
         request<{ organization: Organization; generalChannelId: string } & OpenedWorkspace>("/api/app/organizations", {
           json: input,
