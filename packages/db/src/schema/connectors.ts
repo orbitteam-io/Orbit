@@ -7,6 +7,7 @@ import {
   index,
   integer,
   jsonb,
+  pgSequence,
   pgTable,
   primaryKey,
   text,
@@ -153,6 +154,8 @@ export const oauthStates = pgTable(
     connectionId: uuid(),
     /** A Composio sign-in: the connected account its Connect Link made, the only one the return may complete. */
     composioAccountId: text(),
+    /** Composio account a reconnect was allowed to replace when its link was issued. */
+    previousComposioAccountId: text(),
     /** The connection it makes is its person's own (`user_id`), not the team's. */
     personal: boolean().notNull().default(false),
     /**
@@ -430,6 +433,9 @@ export const composioUsageDays = pgTable(
   (t) => [primaryKey({ columns: [t.day, t.toolkit, t.orgId, t.action] }), index().on(t.orgId)],
 );
 
+/** Request order across workers for edits sharing a Telegram timestamp. */
+export const telegramEditOrder = pgSequence("telegram_edit_order");
+
 /**
  * What a Telegram bot connection heard (ADR 0170 §5): Telegram keeps a bot's updates for a day and has no history
  * method, so its chats and their recent messages are only these rows (30 days). One row per update (`update_id`, by
@@ -452,8 +458,14 @@ export const telegramUpdates = pgTable(
     senderName: text(),
     senderId: text(),
     messageId: bigint({ mode: "number" }),
+    messageThreadId: bigint({ mode: "number" }),
+    /** Telegram's document handle, never a download URL or the file contents. */
+    documentFileId: text(),
+    /** Telegram edit_date in Unix seconds, independent of webhook delivery order. */
+    editDate: bigint({ mode: "number" }),
+    editOrder: bigint({ mode: "number" }),
     text: text(),
-    /** `message`, `edited`, `sent` (the bot's own) or `member` (the bot added, removed or made admin: `status`). */
+    /** `message`, `edited`, `sent` (the bot's own) or `member` (the bot added, removed or made admin: `status`), or `deleted`. */
     kind: text().notNull(),
     status: text(),
     receivedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),

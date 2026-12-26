@@ -2717,6 +2717,20 @@
       "when": 1797395708190,
       "tag": "0404_orbi_calls",
       "breakpoints": true
+    },
+    {
+      "idx": 390,
+      "version": "7",
+      "when": 1797883200000,
+      "tag": "0405_workspace_features",
+      "breakpoints": true
+    },
+    {
+      "idx": 391,
+      "version": "7",
+      "when": 1797883211000,
+      "tag": "0406_telegram_edit_order",
+      "breakpoints": true
     }
   ]
 }

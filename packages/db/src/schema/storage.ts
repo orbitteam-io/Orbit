@@ -282,8 +282,30 @@ export const artifacts = pgTable(
     index().on(t.channelId),
     index().on(t.folderId),
     uniqueIndex().on(t.conversationChannelId),
+    unique("artifacts_org_id_id_unique").on(t.orgId, t.id),
   ],
 );
+
+export const orbiVoices = pgTable("orbi_voices", {
+  orgId: uuid().notNull(),
+  agentId:uuid().notNull().references(()=>agents.id,{onDelete:"cascade"}),
+  language:text().notNull(),
+  speaker:text().notNull(),
+}, t => [
+  primaryKey({ columns: [t.agentId, t.language] }),
+  foreignKey({ name: "orbi_voices_workspace_fk", columns: [t.orgId, t.agentId], foreignColumns: [agents.orgId, agents.id] }).onDelete("cascade"),
+]);
+
+export const fileLinks = pgTable("file_links", {
+  orgId: uuid().notNull(),
+  artifactId: uuid().primaryKey().references(() => artifacts.id, { onDelete: "cascade" }),
+  digest: text().notNull().unique(),
+  issuer: text().notNull(),
+  version: integer().notNull(),
+  expiresAt: timestamp({ withTimezone: true }).notNull(),
+}, t => [
+  foreignKey({ name: "file_links_workspace_fk", columns: [t.orgId, t.artifactId], foreignColumns: [artifacts.orgId, artifacts.id] }).onDelete("cascade"),
+]);
 
 /** One saved version of an artifact: where its bytes are, who made it and why. */
 export const artifactVersions = pgTable(

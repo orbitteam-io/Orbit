@@ -2,6 +2,7 @@ import { sql } from "drizzle-orm";
 import {
   type AnyPgColumn,
   boolean,
+  check,
   date,
   doublePrecision,
   index,
@@ -252,6 +253,7 @@ export const routines = pgTable(
     ownActions: jsonb().$type<string[]>().notNull().default([]),
     /** When it speaks: `when_new` (only when there is news) or `always` (a report every time). */
     report: text().notNull().default("when_new"),
+    preflight: text().$type<"new(channel.messages)" | "new(channel.posts)">(),
     /** Why it paused itself (a coded reason the app translates); cleared when a person resumes it. */
     pausedReason: text(),
     /** Failed runs in a row since its last good one: after a few it pauses itself. */
@@ -264,7 +266,11 @@ export const routines = pgTable(
     /** Deleted: never fires again; its run history stays. */
     deletedAt: timestamp({ withTimezone: true }),
   },
-  (t) => [index().on(t.orgId), index().on(t.active, t.nextRunAt)],
+  (t) => [
+    index().on(t.orgId),
+    index().on(t.active, t.nextRunAt),
+    check("routines_preflight_check", sql`${t.preflight} in ('new(channel.messages)', 'new(channel.posts)')`),
+  ],
 );
 
 /** One firing of a routine; `(routine_id, at)` is unique, so a slot never fires twice. */

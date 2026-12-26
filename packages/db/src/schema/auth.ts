@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   name: text().notNull(),
   email: text().notNull().unique(),
   emailVerified: boolean().notNull().default(false),
+  shareVitals: boolean().notNull().default(true),
   image: text(),
   /** The app's language (a code of `@cyryx-orbit/i18n/locale`): emails and pushes are written in it. */
   locale: text(),
