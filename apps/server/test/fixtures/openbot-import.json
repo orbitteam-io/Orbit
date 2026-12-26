@@ -1,0 +1,20 @@
+{
+  "format": "openbot-agent-import",
+  "version": 1,
+  "source": { "app": "grok-bot" },
+  "agents": [
+    {
+      "key": "scout",
+      "name": "Scout",
+      "description": "Summarize releases.",
+      "credentials": ["excluded-account"],
+      "grants": ["excluded-permission"],
+      "messages": ["excluded-dm"]
+    }
+  ],
+  "channels": [
+    { "key": "team", "name": "release-team", "members": ["scout"], "messages": ["excluded-message"] },
+    { "key": "private", "name": "excluded-private", "private": true, "members": ["scout"], "memories": ["excluded-note"] },
+    { "key": "direct", "name": "excluded-direct", "kind": "dm", "members": ["scout"] }
+  ]
+}
