@@ -118,7 +118,9 @@ test("the agenda picker saves only the private alert level", async () => {
   const own = await open(state);
   const picker = () => own.getByRole("combobox", { name: "Alertas proativos da agenda" });
   for (const [name, agendaLevel] of [
-    ["Normal · 30 min", 2],
+    ["Baixo · 15 minutos", 1],
+    ["Normal · 30 minutos", 2],
+    ["Alto · 60 minutos", 3],
     ["Desativados", 0],
   ] as const) {
     await act(async () => fireEvent.click(picker()));

@@ -2490,6 +2490,15 @@
       "useCode": "使用验证码"
     },
     "openOnPhone": "在手机上打开",
+    "activeSignIns": "已登录的设备",
+    "thisSignIn": "当前会话",
+    "endSignIn": "退出登录",
+    "confirmEndSignIn": "确认退出",
+    "signInProblem": "无法更新会话。请重试。",
+    "useSaved": "使用个人保险库",
+    "confirmSaved": "允许 {{agent}} 使用 {{item}}，直到你在保险库中撤销访问权限吗？",
+    "savedGranted": "已确认 {{agent}} 的保险库访问权限",
+    "noSaved": "没有匹配的个人项目",
     "openOnPhoneHint": "用二维码登录应用",
     "addPassword": "设置密码",
     "addPasswordHint": "用于在其他浏览器和设备上登录",
@@ -3579,6 +3588,43 @@
       "invite_people_sent_other": "已向 <b>{{emails}}</b> 发送邀请。",
       "remove_ai_key": "删除 API 密钥“{{name}}”。"
     }
+  },
+  "agendaAlerts": {
+    "inbox": "我的待办事项",
+    "review": "查看",
+    "collapse": "收起",
+    "privacy": "逐一选择要以只读方式检查的来源。提醒需单独设置。标为完成或隐藏的事项如果在 24 小时后仍待处理，就会再次显示。",
+    "pause": "暂停检查和提醒",
+    "resume": "恢复检查和提醒",
+    "check": "检查所选来源",
+    "undo": "撤销上一步操作",
+    "old": "隐藏超过一天的事项",
+    "clear": "全部隐藏 24 小时",
+    "all": "所有智能体",
+    "open": "待处理",
+    "history": "历史记录和已推迟的事项",
+    "empty": "当前视图没有事项",
+    "select": "启用",
+    "remove": "移除",
+    "unavailable": "不可用",
+    "mail": "邮件",
+    "meeting": "会议",
+    "task": "截止日期",
+    "done": "标为完成",
+    "dismiss": "隐藏",
+    "snooze": "推迟 1 小时",
+    "tomorrow": "推迟 1 天",
+    "restore": "恢复",
+    "actions": "操作",
+    "sources": "来源",
+    "checked": "上次检查",
+    "flagged": "已标记",
+    "title": "日程提前提醒",
+    "help": "会议开始前 15、30 或 60 分钟，你会收到私密提醒。普通级别还会在每日摘要时间提醒你今天到期的任务。高级别也会提醒明天到期的任务。",
+    "off": "关闭",
+    "low": "低 · 15 分钟",
+    "normal": "普通 · 30 分钟",
+    "high": "高 · 60 分钟"
   },
   "teamWeek": {
     "title": "团队周报",
@@ -5772,6 +5818,7 @@
       "question": "<b>{{name}}</b> 提了一个问题",
       "issueAssigned": "<b>{{name}}</b> 给你分配了一个任务",
       "issueComment_other": "<b>{{names}}</b> 评论了你关注的任务",
+      "issueDue": "<b>{{name}}</b> 更改了你关注的一项任务的截止日期",
       "issueStatus": "<b>{{name}}</b> 移动了你关注的任务",
       "issueDone": "<b>{{name}}</b> 完成了你关注的任务",
       "approval": "<b>{{name}}</b> 请求审批",
@@ -9070,6 +9117,24 @@
     }
   },
   "routines": {
+    "preflight": {
+      "title": "使用 AI 前检查",
+      "posts": "仅新帖子",
+      "replies": "包含回复",
+      "hint": "定时运行会等待此频道中的用户发来新消息。手动运行仍会使用 AI。",
+      "remove": "移除检查",
+      "warn": "下次定时运行时，即使没有新消息，也可能使用 AI。",
+      "keep": "保留检查",
+      "confirm": "确认移除",
+      "last": "上次运行",
+      "none": "尚未运行",
+      "error": "无法保存，请重试。"
+    },
+    "subscribe": "订阅日历",
+    "feedHint": "任何获得链接的人都可以看到每项可见例行任务的下次运行时间，但看不到名称或内容。创建新链接会替换旧链接。",
+    "feedCreate": "创建链接",
+    "feedRevoke": "撤销公开链接",
+    "feedRevoked": "已撤销日历链接",
     "filters": "筛选例行工作",
     "agentFilter": "智能体",
     "resume": "恢复",
@@ -9660,6 +9725,8 @@
       "skipped": "未运行"
     },
     "code": {
+      "no_new_messages": "没有新消息",
+      "preflight_timeout": "检查超时",
       "previous_running": "已跳过：上一次仍在运行",
       "previous_waiting": "已跳过：上一次仍在等人回复",
       "waiting_computer": "已跳过：正在等待智能体的电脑",
@@ -11309,6 +11376,8 @@
     }
   },
   "aiHub": {
+    "importConnections": "请在导入后单独设置连接。导入不会授予对 {{names}} 的访问权限。",
+    "autoRespond": "自动回复",
     "tab": "AI 账号",
     "usageTab": "用量",
     "accounts": "账号",
@@ -11921,6 +11990,9 @@
     "defaultText": "这个回答不太对。可以重做一下，或者说明缺了什么吗？"
   },
   "readAloud": {
+    "agent": "Orbi 语音",
+    "language": "示例语言",
+    "speaker": "语音",
     "listen": "收听",
     "stop": "停止收听",
     "failed": "无法朗读这条消息，请重试。"
@@ -20140,6 +20212,10 @@
         "long": "这需要很多步骤，而且没人直接要求。我可以继续吗？"
       },
       "autonomy_digest_other": "{{count}} 条警报看起来是已知的或无害的，所以我没有处理：",
+      "agenda_external": "你的私人列表有新事项。邮件 · {{mail}}。会议 · {{meetings}}。",
+      "agenda_meeting": "你在 {{time}} 有一场会议，需要我帮你准备吗？",
+      "agenda_today": "今天到期的任务包括 {{tasks}}。",
+      "agenda_tomorrow": "明天到期的任务包括 {{tasks}}。",
       "team_week": "团队这一周，{{from}} 至 {{to}}",
       "team_day": "截至 {{day}} 团队这一天的情况",
       "autonomy_loop": "我已主动停止处理这件事。它一天内重复出现了 {{count}} 次（{{title}}）。告诉我你希望怎么处理。",
@@ -21324,6 +21400,30 @@
     "how": "同一张卡和已付的周期一起移过去。不会再次扣费，也不退款。",
     "button": "把我的套餐移到 {{name}}",
     "moving": "你的套餐正在移到 {{name}}，大约一分钟后生效。"
+  },
+  "crm": {
+    "title": "共享 CRM",
+    "info": "客户套餐和付款信息需手动记录，不会影响账单。",
+    "refresh": "加载客户",
+    "add": "新客户",
+    "name": "客户",
+    "status": "状态",
+    "lead": "潜在客户",
+    "active": "活跃",
+    "closed": "已关闭",
+    "tags": "用逗号分隔的标签",
+    "plan": "客户套餐",
+    "payment": "付款",
+    "pending": "待付款",
+    "paid": "已付款",
+    "overdue": "已逾期",
+    "agents": "负责的智能体",
+    "save": "保存客户",
+    "cancel": "取消",
+    "error": "无法同步，请检查访问权限和填写的内容。",
+    "conflict": "其他人编辑了这条记录。请先复制你的更改，再取消并重新加载。",
+    "all": "所有智能体",
+    "empty": "没有符合所选条件的客户。"
   },
   "billing": {
     "open": "打开套餐和账单",
@@ -22642,6 +22742,10 @@
     "rolesToo": "已在此页面上的角色仍可查看。"
   },
   "share": {
+    "publicFile": "公开链接",
+    "publishWarning": "任何拥有链接的人都可以下载此版本。之前的链接将失效。",
+    "revokeLink": "撤销公开链接",
+    "revokedLink": "链接已撤销",
     "button": "共享",
     "title": "共享 {{name}}",
     "everyone": "整个工作区",

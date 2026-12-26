@@ -6076,6 +6076,33 @@
   "shell.openOnPhone": {
     "value": "Open on your phone"
   },
+  "shell.activeSignIns": {
+    "value": "Active sign-ins"
+  },
+  "shell.thisSignIn": {
+    "value": "This session"
+  },
+  "shell.endSignIn": {
+    "value": "Sign out"
+  },
+  "shell.confirmEndSignIn": {
+    "value": "Confirm sign-out"
+  },
+  "shell.signInProblem": {
+    "value": "Could not update sign-ins. Try again."
+  },
+  "shell.useSaved": {
+    "value": "Use personal vault"
+  },
+  "shell.confirmSaved": {
+    "value": "Allow {{agent}} to use {{item}} until you revoke access in the vault?"
+  },
+  "shell.savedGranted": {
+    "value": "Vault access confirmed for {{agent}}"
+  },
+  "shell.noSaved": {
+    "value": "No matching personal item"
+  },
   "shell.openOnPhoneHint": {
     "value": "Sign in to the app with a QR code"
   },
@@ -9036,6 +9063,111 @@
   },
   "rightHand.action.remove_ai_key": {
     "value": "Delete the API key \"{{name}}\"."
+  },
+  "agendaAlerts.inbox": {
+    "value": "My pending items"
+  },
+  "agendaAlerts.review": {
+    "value": "Review"
+  },
+  "agendaAlerts.collapse": {
+    "value": "Collapse"
+  },
+  "agendaAlerts.privacy": {
+    "value": "Choose individual sources for read-only checks. Alerts are separate. Done and hidden items return after 24 hours if still pending."
+  },
+  "agendaAlerts.pause": {
+    "value": "Pause checks and alerts"
+  },
+  "agendaAlerts.resume": {
+    "value": "Resume checks and alerts"
+  },
+  "agendaAlerts.check": {
+    "value": "Check selected sources"
+  },
+  "agendaAlerts.undo": {
+    "value": "Undo last action"
+  },
+  "agendaAlerts.old": {
+    "value": "Hide items older than a day"
+  },
+  "agendaAlerts.clear": {
+    "value": "Hide all for 24 hours"
+  },
+  "agendaAlerts.all": {
+    "value": "All agents"
+  },
+  "agendaAlerts.open": {
+    "value": "Open"
+  },
+  "agendaAlerts.history": {
+    "value": "History and snoozed"
+  },
+  "agendaAlerts.empty": {
+    "value": "No items in this view"
+  },
+  "agendaAlerts.select": {
+    "value": "Enable"
+  },
+  "agendaAlerts.remove": {
+    "value": "Remove"
+  },
+  "agendaAlerts.unavailable": {
+    "value": "Unavailable"
+  },
+  "agendaAlerts.mail": {
+    "value": "Mail"
+  },
+  "agendaAlerts.meeting": {
+    "value": "Meeting"
+  },
+  "agendaAlerts.task": {
+    "value": "Deadline"
+  },
+  "agendaAlerts.done": {
+    "value": "Mark done"
+  },
+  "agendaAlerts.dismiss": {
+    "value": "Hide"
+  },
+  "agendaAlerts.snooze": {
+    "value": "Snooze 1 hour"
+  },
+  "agendaAlerts.tomorrow": {
+    "value": "Snooze 1 day"
+  },
+  "agendaAlerts.restore": {
+    "value": "Restore"
+  },
+  "agendaAlerts.actions": {
+    "value": "Actions"
+  },
+  "agendaAlerts.sources": {
+    "value": "Sources"
+  },
+  "agendaAlerts.checked": {
+    "value": "Last check"
+  },
+  "agendaAlerts.flagged": {
+    "value": "Flagged"
+  },
+  "agendaAlerts.title": {
+    "value": "Proactive agenda alerts"
+  },
+  "agendaAlerts.help": {
+    "value": "Private meeting alerts 15, 30 or 60 minutes ahead. Normal includes tasks due today at your daily summary hour. High also includes tomorrow."
+  },
+  "agendaAlerts.off": {
+    "value": "Off"
+  },
+  "agendaAlerts.low": {
+    "value": "Low · 15 min"
+  },
+  "agendaAlerts.normal": {
+    "value": "Normal · 30 min"
+  },
+  "agendaAlerts.high": {
+    "value": "High · 60 min"
   },
   "teamWeek.title": {
     "value": "Team week"
@@ -14444,6 +14576,9 @@
       "one": "<b>{{names}}</b> commented on a task you follow",
       "other": "<b>{{names}}</b> commented on a task you follow"
     }
+  },
+  "notifications.what.issueDue": {
+    "value": "<b>{{name}}</b> changed the due date of a task you follow"
   },
   "notifications.what.issueStatus": {
     "value": "<b>{{name}}</b> moved a task you follow"
@@ -22498,6 +22633,54 @@
   "issues.event.agent_asked": {
     "value": "asked {{name}} to do it"
   },
+  "routines.preflight.title": {
+    "value": "Check before using AI"
+  },
+  "routines.preflight.posts": {
+    "value": "Only new posts"
+  },
+  "routines.preflight.replies": {
+    "value": "Include replies"
+  },
+  "routines.preflight.hint": {
+    "value": "Scheduled runs wait for new messages from people in this channel. Manual runs still use AI."
+  },
+  "routines.preflight.remove": {
+    "value": "Remove check"
+  },
+  "routines.preflight.warn": {
+    "value": "The next scheduled run may use AI even without new messages."
+  },
+  "routines.preflight.keep": {
+    "value": "Keep check"
+  },
+  "routines.preflight.confirm": {
+    "value": "Confirm removal"
+  },
+  "routines.preflight.last": {
+    "value": "Last run"
+  },
+  "routines.preflight.none": {
+    "value": "No runs yet"
+  },
+  "routines.preflight.error": {
+    "value": "Could not save. Try again."
+  },
+  "routines.subscribe": {
+    "value": "Subscribe to calendar"
+  },
+  "routines.feedHint": {
+    "value": "Anyone with the link can see each visible routine’s next run time, without names or content. Creating a link replaces your previous one."
+  },
+  "routines.feedCreate": {
+    "value": "Create link"
+  },
+  "routines.feedRevoke": {
+    "value": "Revoke public link"
+  },
+  "routines.feedRevoked": {
+    "value": "Calendar link revoked"
+  },
   "routines.filters": {
     "value": "Filter routines"
   },
@@ -23881,6 +24064,12 @@
   },
   "routines.outcome.skipped": {
     "value": "Didn't run"
+  },
+  "routines.code.no_new_messages": {
+    "value": "No new messages"
+  },
+  "routines.code.preflight_timeout": {
+    "value": "Check timed out"
   },
   "routines.code.previous_running": {
     "value": "Skipped: the previous one was still running"
@@ -28269,6 +28458,12 @@
   "gyro.remove.text": {
     "value": "Agents keep working without it."
   },
+  "aiHub.importConnections": {
+    "value": "Set up separately after import. Importing grants no access to {{names}}."
+  },
+  "aiHub.autoRespond": {
+    "value": "Automatic replies"
+  },
   "aiHub.tab": {
     "value": "AI accounts"
   },
@@ -29729,6 +29924,15 @@
   },
   "correctionAsk.defaultText": {
     "value": "This answer wasn't quite right. Can you redo it or explain what was missing?"
+  },
+  "readAloud.agent": {
+    "value": "Orbi voice"
+  },
+  "readAloud.language": {
+    "value": "Sample language"
+  },
+  "readAloud.speaker": {
+    "value": "Voice"
   },
   "readAloud.listen": {
     "value": "Listen"
@@ -50881,6 +51085,18 @@
       "other": "{{count}} alerts looked known or harmless, so I didn't work on them:"
     }
   },
+  "chat.body.agenda_external": {
+    "value": "New items in your private list. Emails · {{mail}}. Meetings · {{meetings}}."
+  },
+  "chat.body.agenda_meeting": {
+    "value": "You have a meeting at {{time}}. Would you like help preparing?"
+  },
+  "chat.body.agenda_today": {
+    "value": "Your tasks due today include {{tasks}}."
+  },
+  "chat.body.agenda_tomorrow": {
+    "value": "Your tasks due tomorrow include {{tasks}}."
+  },
   "chat.body.team_week": {
     "value": "How the team's week went, {{from}} to {{to}}"
   },
@@ -53407,6 +53623,72 @@
   },
   "planMove.moving": {
     "value": "Your plan is moving to {{name}}. It's there in about a minute."
+  },
+  "crm.title": {
+    "value": "Shared CRM"
+  },
+  "crm.info": {
+    "value": "Customer plans and payments are recorded manually. They do not change billing."
+  },
+  "crm.refresh": {
+    "value": "Load customers"
+  },
+  "crm.add": {
+    "value": "New customer"
+  },
+  "crm.name": {
+    "value": "Customer"
+  },
+  "crm.status": {
+    "value": "Status"
+  },
+  "crm.lead": {
+    "value": "Lead"
+  },
+  "crm.active": {
+    "value": "Active"
+  },
+  "crm.closed": {
+    "value": "Closed"
+  },
+  "crm.tags": {
+    "value": "Tags, separated by commas"
+  },
+  "crm.plan": {
+    "value": "Customer plan"
+  },
+  "crm.payment": {
+    "value": "Payment"
+  },
+  "crm.pending": {
+    "value": "Pending"
+  },
+  "crm.paid": {
+    "value": "Paid"
+  },
+  "crm.overdue": {
+    "value": "Overdue"
+  },
+  "crm.agents": {
+    "value": "Assigned agents"
+  },
+  "crm.save": {
+    "value": "Save customer"
+  },
+  "crm.cancel": {
+    "value": "Cancel"
+  },
+  "crm.error": {
+    "value": "Unable to synchronize. Check your access and the fields."
+  },
+  "crm.conflict": {
+    "value": "Another person edited this record. Copy your changes before cancelling and reloading."
+  },
+  "crm.all": {
+    "value": "All agents"
+  },
+  "crm.empty": {
+    "value": "No customers for this selection."
   },
   "billing.open": {
     "value": "Open plan and billing"
@@ -56399,6 +56681,18 @@
   },
   "whoSees.rolesToo": {
     "value": "The roles already on this page keep seeing it."
+  },
+  "share.publicFile": {
+    "value": "Public link"
+  },
+  "share.publishWarning": {
+    "value": "Anyone with the link can download this version. This replaces the previous link."
+  },
+  "share.revokeLink": {
+    "value": "Revoke public link"
+  },
+  "share.revokedLink": {
+    "value": "Public link revoked"
   },
   "share.button": {
     "value": "Share"

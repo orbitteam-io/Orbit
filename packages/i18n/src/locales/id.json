@@ -2490,6 +2490,15 @@
       "useCode": "Pakai kode"
     },
     "openOnPhone": "Buka di ponselmu",
+    "activeSignIns": "Sesi aktif",
+    "thisSignIn": "Sesi ini",
+    "endSignIn": "Keluar",
+    "confirmEndSignIn": "Konfirmasi keluar",
+    "signInProblem": "Sesi tidak dapat diperbarui. Coba lagi.",
+    "useSaved": "Gunakan brankas pribadi",
+    "confirmSaved": "Izinkan {{agent}} menggunakan {{item}} sampai kamu mencabut akses di brankas?",
+    "savedGranted": "Akses brankas untuk {{agent}} dikonfirmasi",
+    "noSaved": "Tidak ada item pribadi yang cocok",
     "openOnPhoneHint": "Masuk ke aplikasi dengan kode QR",
     "addPassword": "Tambahkan kata sandi",
     "addPasswordHint": "Untuk masuk dari browser dan perangkat lain",
@@ -3580,6 +3589,43 @@
       "invite_people_sent_other": "Undangan terkirim ke <b>{{emails}}</b>.",
       "remove_ai_key": "Hapus kunci API \"{{name}}\"."
     }
+  },
+  "agendaAlerts": {
+    "inbox": "Daftar tertunda saya",
+    "review": "Tinjau",
+    "collapse": "Ciutkan",
+    "privacy": "Pilih sumber satu per satu untuk diperiksa dengan akses baca saja. Atur pengingat secara terpisah. Item yang ditandai selesai atau disembunyikan muncul kembali setelah 24 jam jika masih tertunda.",
+    "pause": "Jeda pemeriksaan dan pengingat",
+    "resume": "Lanjutkan pemeriksaan dan pengingat",
+    "check": "Periksa sumber yang dipilih",
+    "undo": "Urungkan tindakan terakhir",
+    "old": "Sembunyikan item yang berusia lebih dari sehari",
+    "clear": "Sembunyikan semua selama 24 jam",
+    "all": "Semua agen",
+    "open": "Belum selesai",
+    "history": "Riwayat dan item yang ditunda",
+    "empty": "Tidak ada item di tampilan ini",
+    "select": "Aktifkan",
+    "remove": "Hapus",
+    "unavailable": "Tidak tersedia",
+    "mail": "Email",
+    "meeting": "Rapat",
+    "task": "Tenggat",
+    "done": "Tandai selesai",
+    "dismiss": "Sembunyikan",
+    "snooze": "Tunda 1 jam",
+    "tomorrow": "Tunda 1 hari",
+    "restore": "Pulihkan",
+    "actions": "Tindakan",
+    "sources": "Sumber",
+    "checked": "Pemeriksaan terakhir",
+    "flagged": "Ditandai",
+    "title": "Pengingat agenda proaktif",
+    "help": "Pengingat pribadi dikirim 15, 30, atau 60 menit sebelum rapat. Tingkat normal menyertakan tugas yang jatuh tempo hari ini saat ringkasan harian dikirim. Tingkat tinggi juga menyertakan tugas untuk besok.",
+    "off": "Nonaktif",
+    "low": "Rendah · 15 mnt",
+    "normal": "Normal · 30 mnt",
+    "high": "Tinggi · 60 mnt"
   },
   "teamWeek": {
     "title": "Minggu tim",
@@ -5791,6 +5837,7 @@
       "question": "<b>{{name}}</b> mengajukan pertanyaan",
       "issueAssigned": "<b>{{name}}</b> memberimu tugas",
       "issueComment_other": "<b>{{names}}</b> berkomentar di tugas yang kamu ikuti",
+      "issueDue": "<b>{{name}}</b> mengubah tenggat tugas yang kamu ikuti",
       "issueStatus": "<b>{{name}}</b> memindahkan tugas yang kamu ikuti",
       "issueDone": "<b>{{name}}</b> menyelesaikan tugas yang kamu ikuti",
       "approval": "<b>{{name}}</b> meminta persetujuan",
@@ -9068,6 +9115,24 @@
     }
   },
   "routines": {
+    "preflight": {
+      "title": "Periksa sebelum menggunakan AI",
+      "posts": "Hanya postingan baru",
+      "replies": "Sertakan balasan",
+      "hint": "Proses terjadwal menunggu pesan baru dari orang di kanal ini. Proses manual tetap menggunakan AI.",
+      "remove": "Hapus pemeriksaan",
+      "warn": "Proses terjadwal berikutnya mungkin menggunakan AI meski tidak ada pesan baru.",
+      "keep": "Pertahankan pemeriksaan",
+      "confirm": "Konfirmasi penghapusan",
+      "last": "Proses terakhir",
+      "none": "Belum pernah dijalankan",
+      "error": "Gagal menyimpan. Coba lagi."
+    },
+    "subscribe": "Berlangganan kalender",
+    "feedHint": "Siapa pun dengan tautan dapat melihat waktu pelaksanaan berikutnya untuk setiap rutinitas yang terlihat, tanpa nama atau isi. Tautan baru menggantikan tautan sebelumnya.",
+    "feedCreate": "Buat tautan",
+    "feedRevoke": "Cabut tautan publik",
+    "feedRevoked": "Tautan kalender dicabut",
     "filters": "Saring rutinitas",
     "agentFilter": "Agen",
     "resume": "Lanjutkan",
@@ -9661,6 +9726,8 @@
       "skipped": "Tidak jalan"
     },
     "code": {
+      "no_new_messages": "Tidak ada pesan baru",
+      "preflight_timeout": "Batas waktu pemeriksaan terlampaui",
       "previous_running": "Dilewati: yang sebelumnya masih berjalan",
       "previous_waiting": "Dilewati: yang sebelumnya masih menunggu seseorang",
       "waiting_computer": "Dilewati: menunggu komputer agen",
@@ -11322,6 +11389,8 @@
     }
   },
   "aiHub": {
+    "importConnections": "Siapkan koneksi secara terpisah setelah impor. Impor tidak memberi akses ke {{names}}.",
+    "autoRespond": "Balasan otomatis",
     "tab": "Akun AI",
     "usageTab": "Penggunaan",
     "accounts": "Akun",
@@ -11908,6 +11977,9 @@
     "defaultText": "Jawaban ini kurang tepat. Bisa diulangi atau jelaskan apa yang kurang?"
   },
   "readAloud": {
+    "agent": "Suara Orbi",
+    "language": "Bahasa contoh",
+    "speaker": "Suara",
     "listen": "Dengarkan",
     "stop": "Berhenti mendengarkan",
     "failed": "Pesan ini tidak bisa dibacakan. Coba lagi."
@@ -20124,6 +20196,10 @@
         "long": "Ini butuh banyak langkah, dan tidak ada yang memintanya langsung. Boleh saya lanjutkan?"
       },
       "autonomy_digest_other": "{{count}} peringatan tampak sudah dikenal atau tidak berbahaya, jadi tidak saya kerjakan:",
+      "agenda_external": "Item baru di daftar pribadimu. Email · {{mail}}. Rapat · {{meetings}}.",
+      "agenda_meeting": "Kamu punya rapat pukul {{time}}. Mau dibantu mempersiapkannya?",
+      "agenda_today": "Tugas yang jatuh tempo hari ini mencakup {{tasks}}.",
+      "agenda_tomorrow": "Tugas yang jatuh tempo besok mencakup {{tasks}}.",
       "team_week": "Bagaimana minggu tim berjalan, {{from}} sampai {{to}}",
       "team_day": "Bagaimana hari tim, sampai {{day}}",
       "autonomy_loop": "Saya berhenti mengerjakan ini atas inisiatif sendiri. Ini muncul lagi {{count}} kali dalam sehari ({{title}}). Beri tahu saya bagaimana Anda ingin menanganinya.",
@@ -21261,6 +21337,30 @@
     "how": "Kartu yang sama dan periode yang sudah dibayar ikut pindah. Tidak ada tagihan ulang dan tidak ada pengembalian dana.",
     "button": "Pindahkan paketku ke {{name}}",
     "moving": "Paketmu sedang dipindahkan ke {{name}}. Sampai dalam sekitar satu menit."
+  },
+  "crm": {
+    "title": "CRM bersama",
+    "info": "Paket dan pembayaran pelanggan dicatat secara manual dan tidak mengubah penagihan.",
+    "refresh": "Muat pelanggan",
+    "add": "Pelanggan baru",
+    "name": "Pelanggan",
+    "status": "Status pelanggan",
+    "lead": "Calon pelanggan",
+    "active": "Aktif",
+    "closed": "Ditutup",
+    "tags": "Tag, pisahkan dengan koma",
+    "plan": "Paket pelanggan",
+    "payment": "Pembayaran",
+    "pending": "Tertunda",
+    "paid": "Lunas",
+    "overdue": "Lewat jatuh tempo",
+    "agents": "Agen yang ditugaskan",
+    "save": "Simpan pelanggan",
+    "cancel": "Batal",
+    "error": "Sinkronisasi gagal. Periksa akses dan kolom yang diisi.",
+    "conflict": "Orang lain mengedit data ini. Salin perubahanmu sebelum membatalkan dan memuat ulang.",
+    "all": "Semua agen",
+    "empty": "Tidak ada pelanggan untuk pilihan ini."
   },
   "billing": {
     "open": "Buka paket dan tagihan",
@@ -22565,6 +22665,10 @@
     "rolesToo": "Peran yang sudah ada di halaman ini tetap melihatnya."
   },
   "share": {
+    "publicFile": "Tautan publik",
+    "publishWarning": "Siapa pun dengan tautan dapat mengunduh versi ini. Tautan lama akan diganti.",
+    "revokeLink": "Cabut tautan publik",
+    "revokedLink": "Tautan dicabut",
     "button": "Bagikan",
     "title": "Bagikan {{name}}",
     "everyone": "Seluruh ruang kerja",
