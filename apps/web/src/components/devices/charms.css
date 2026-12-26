@@ -190,9 +190,9 @@
 .oc-screen[data-phase="listening"] .oc-mic {
   background: #93524f;
 }
-.oc-mic:focus-visible,
-.oc-heading:focus-visible,
-.oc-select button:focus-visible {
-  outline: 2px solid #63b7ff;
+:where(html:not([data-pointer])) .oc-mic:focus-visible,
+:where(html:not([data-pointer])) .oc-heading:focus-visible,
+:where(html:not([data-pointer])) .oc-select button:focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 1px;
 }

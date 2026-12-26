@@ -360,8 +360,8 @@
 .kg-delivery:hover {
   border-color: var(--orb-key);
 }
-.kg-delivery:focus-visible {
-  outline: 2px solid var(--orb-key);
+:where(html:not([data-pointer])) .kg-delivery:focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 @media (prefers-reduced-motion: no-preference) {

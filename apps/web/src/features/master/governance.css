@@ -46,8 +46,8 @@
 .op-controls button:hover {
   border-color: var(--agent);
 }
-.op-controls button:focus-visible {
-  outline: 2px solid var(--agent);
+:where(html:not([data-pointer])) .op-controls button:focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 .op-controls button:disabled {

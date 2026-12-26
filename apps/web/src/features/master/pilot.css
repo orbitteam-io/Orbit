@@ -69,9 +69,9 @@
 .orbit-pilot__nav button[aria-current] {
   font-weight: 600;
 }
-.orbit-pilot__nav button:focus-visible,
-.orbit-report__controls :focus-visible {
-  outline: 2px solid var(--agent);
+:where(html:not([data-pointer])) .orbit-pilot__nav button:focus-visible,
+:where(html:not([data-pointer])) .orbit-report__controls :focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 .orbit-pilot__body {

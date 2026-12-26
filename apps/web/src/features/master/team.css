@@ -126,8 +126,8 @@
   cursor: default;
   opacity: 0.6;
 }
-.ot-board :focus-visible {
-  outline: 2px solid var(--agent);
+:where(html:not([data-pointer])) .ot-board :focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 3px;
 }
 .ot-board label {

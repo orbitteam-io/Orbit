@@ -113,8 +113,8 @@
   color: inherit;
   text-decoration: underline;
 }
-.orbit-growth :focus-visible {
-  outline: 2px solid currentColor;
+:where(html:not([data-pointer])) .orbit-growth :focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 3px;
 }
 @container (max-width: 590px) {
