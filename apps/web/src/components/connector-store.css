@@ -218,10 +218,7 @@
 .store-wrap .store-role {
   border-radius: var(--store-radius);
   box-shadow: var(--lg-drop);
-  /* A hover lifts with `translate`, which the rise's `transform` never holds down. */
-  transition:
-    translate 320ms var(--store-ease),
-    box-shadow 320ms var(--store-ease);
+  transition: box-shadow 320ms var(--store-ease);
 }
 .store-wrap .store-role {
   border-radius: 20px;
@@ -302,7 +299,7 @@
   box-shadow: 0 0 12px color-mix(in srgb, var(--agent) 80%, transparent);
 }
 
-/* Every service a pane of glass; on hover it rises and its brand's color lights its rim and mark. */
+/* On hover the brand color lights the rim and mark without moving the link. */
 .store-wrap .store-rows {
   gap: 12px;
 }
@@ -320,7 +317,6 @@
     var(--lg-shine),
     inset 0 0 0 1px var(--lg-rim-soft);
   transition:
-    translate 260ms var(--store-ease),
     background-color 260ms var(--store-ease),
     box-shadow 260ms var(--store-ease);
 }
@@ -414,13 +410,6 @@ html:not([data-pointer]) .store-wrap .store-item__open:focus-visible {
   }
   .store-wrap .store-role:nth-child(2n) .store-role__mark {
     animation-delay: -3s;
-  }
-  .store-wrap .store-hero:hover,
-  .store-wrap .store-role:hover {
-    translate: 0 -4px;
-  }
-  .store-wrap .store-rows > .store-item--link:hover {
-    translate: 0 -2px;
   }
   .store-wrap .store-rows > .store-item--link:hover .connector-icon {
     transform: scale(1.06);

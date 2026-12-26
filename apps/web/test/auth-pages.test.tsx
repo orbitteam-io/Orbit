@@ -296,7 +296,8 @@ describe("Entrar (e-mail primeiro)", () => {
         "Grátis para uso não comercial. Empresas precisam de licença",
       );
       // "Ainda não tem um?": a server for a team, or the app on one's own computer.
-      await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Veja como ter o seu" })));
+      const getServer = within(sheet).getByRole("button", { name: "Veja como ter o seu, grátis" });
+      await act(async () => fireEvent.click(getServer));
       await settle(2);
       const get = screen().getByRole("dialog", { name: "Ter o seu próprio servidor" });
       expect(within(get).getByRole("link", { name: "Baixar o app" }).getAttribute("href")).toBe(

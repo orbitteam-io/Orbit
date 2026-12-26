@@ -756,18 +756,22 @@
     scale: 0.975;
   }
   @media (hover: hover) {
-    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__plate:first-child {
+    .onb-start:not(:disabled):hover .onb-start__plate:first-child,
+    .onb-start:not(:disabled):focus-visible .onb-start__plate:first-child {
       translate: -3px -2px;
       rotate: -6deg;
     }
-    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__plate:last-child {
+    .onb-start:not(:disabled):hover .onb-start__plate:last-child,
+    .onb-start:not(:disabled):focus-visible .onb-start__plate:last-child {
       translate: 3px -2px;
       rotate: 6deg;
     }
-    .onb-start:not(:disabled):is(:hover, :focus-visible) .onb-start__go {
+    .onb-start:not(:disabled):hover .onb-start__go,
+    .onb-start:not(:disabled):focus-visible .onb-start__go {
       translate: 3px 0;
     }
-    .ox-entry button:is(:hover, :focus-visible) .ox-entry-icon {
+    .ox-entry button:hover .ox-entry-icon,
+    .ox-entry button:focus-visible .ox-entry-icon {
       translate: 0 -2px;
       rotate: -5deg;
       scale: 1.06;
