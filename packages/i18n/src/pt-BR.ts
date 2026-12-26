@@ -17702,7 +17702,7 @@ export const ptBR = {
       connection: "Confira a conexão selecionada.",
       pastOnly: "Só é possível importar reuniões que já ocorreram.",
       meetingLink: "Use um link de reunião do Meet, Teams ou Zoom.",
-      providerBlocked: "Este servidor bloqueia esse provedor de IA.",
+      providerBlocked: "Este provedor de IA está bloqueado.",
       inactive: "Esta tarefa não está mais em execução.",
       budget: "O saldo da tarefa é insuficiente ao incluir os pedidos pendentes.",
       price: "O orçamento da tarefa exige um modelo com preço conhecido.",

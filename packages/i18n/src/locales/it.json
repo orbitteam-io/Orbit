@@ -17729,7 +17729,7 @@
       "connection": "Controlla la connessione selezionata.",
       "pastOnly": "Puoi importare solo riunioni passate.",
       "meetingLink": "Usa un link a una riunione di Meet, Teams o Zoom.",
-      "providerBlocked": "Questo server blocca quel fornitore di IA.",
+      "providerBlocked": "Questo fornitore di IA è bloccato.",
       "inactive": "Questa attività non è più in esecuzione.",
       "budget": "Tenendo conto delle richieste in sospeso, il budget residuo di questa attività è insufficiente.",
       "price": "Il budget dell’attività richiede un modello con un prezzo noto.",

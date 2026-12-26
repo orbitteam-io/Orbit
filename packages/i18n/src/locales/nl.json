@@ -17188,7 +17188,7 @@
       "connection": "Controleer de geselecteerde verbinding.",
       "pastOnly": "Je kunt alleen eerdere vergaderingen importeren.",
       "meetingLink": "Gebruik een vergaderlink van Meet, Teams of Zoom.",
-      "providerBlocked": "Deze server blokkeert die AI-provider.",
+      "providerBlocked": "Deze AI-provider is geblokkeerd.",
       "inactive": "Deze taak wordt niet meer uitgevoerd.",
       "budget": "Met de openstaande verzoeken meegerekend is er te weinig budget over voor deze taak.",
       "price": "Het taakbudget vereist een model met een bekende prijs.",

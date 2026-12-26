@@ -17123,7 +17123,7 @@
       "connection": "Prüfe die ausgewählte Verbindung.",
       "pastOnly": "Nur vergangene Besprechungen können importiert werden.",
       "meetingLink": "Verwende einen Besprechungslink von Meet, Teams oder Zoom.",
-      "providerBlocked": "Dieser Server blockiert diesen KI-Anbieter.",
+      "providerBlocked": "Dieser KI-Anbieter ist blockiert.",
       "inactive": "Diese Aufgabe läuft nicht mehr.",
       "budget": "Unter Berücksichtigung der ausstehenden Anfragen reicht das Restbudget dieser Aufgabe nicht aus.",
       "price": "Das Aufgabenbudget erfordert ein Modell mit bekanntem Preis.",

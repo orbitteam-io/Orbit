@@ -17630,7 +17630,7 @@
       "connection": "Comprueba la conexión seleccionada.",
       "pastOnly": "Solo se pueden importar reuniones pasadas.",
       "meetingLink": "Usa un enlace de reunión de Meet, Teams o Zoom.",
-      "providerBlocked": "Este servidor bloquea ese proveedor de IA.",
+      "providerBlocked": "Este proveedor de IA está bloqueado.",
       "inactive": "Esta tarea ya no está en ejecución.",
       "budget": "El presupuesto restante de esta tarea es insuficiente al incluir las solicitudes pendientes.",
       "price": "El presupuesto de la tarea requiere un modelo con un precio conocido.",

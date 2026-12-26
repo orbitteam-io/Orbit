@@ -17776,7 +17776,7 @@ export const en = {
       connection: "Check the selected connection.",
       pastOnly: "Only past meetings can be imported.",
       meetingLink: "Use a Meet, Teams or Zoom meeting link.",
-      providerBlocked: "This server blocks that AI provider.",
+      providerBlocked: "This AI provider is blocked.",
       inactive: "This task is no longer running.",
       budget: "This task has too little budget left, including pending requests.",
       price: "The task budget requires a model with a known price.",

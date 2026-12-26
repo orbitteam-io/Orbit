@@ -18313,7 +18313,7 @@
       "connection": "Sprawdź wybrane połączenie.",
       "pastOnly": "Można importować tylko minione spotkania.",
       "meetingLink": "Użyj linku do spotkania w Meet, Teams lub Zoom.",
-      "providerBlocked": "Ten serwer blokuje tego dostawcę AI.",
+      "providerBlocked": "Ten dostawca AI jest zablokowany.",
       "inactive": "To zadanie nie jest już wykonywane.",
       "budget": "Po uwzględnieniu oczekujących żądań na to zadanie pozostało zbyt mało środków.",
       "price": "Budżet zadania wymaga modelu o znanej cenie.",

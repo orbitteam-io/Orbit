@@ -17070,7 +17070,7 @@
       "connection": "Seçili bağlantıyı kontrol edin.",
       "pastOnly": "Yalnızca geçmiş toplantılar içe aktarılabilir.",
       "meetingLink": "Meet, Teams veya Zoom toplantı bağlantısı kullanın.",
-      "providerBlocked": "Bu sunucu söz konusu yapay zekâ sağlayıcısını engelliyor.",
+      "providerBlocked": "Bu yapay zekâ sağlayıcısı engellendi.",
       "inactive": "Bu görev artık çalışmıyor.",
       "budget": "Bekleyen istekler dahil edildiğinde bu görevin kalan bütçesi yetersiz.",
       "price": "Görev bütçesi için fiyatı bilinen bir model gerekir.",

@@ -16572,7 +16572,7 @@
       "connection": "请检查所选连接。",
       "pastOnly": "只能导入已结束的会议。",
       "meetingLink": "请使用 Meet、Teams 或 Zoom 会议链接。",
-      "providerBlocked": "此服务器已阻止该 AI 提供商。",
+      "providerBlocked": "该 AI 提供商已被屏蔽。",
       "inactive": "此任务已停止运行。",
       "budget": "算上待处理的请求后，此任务的剩余预算不足。",
       "price": "任务预算要求所用模型有明确的价格。",

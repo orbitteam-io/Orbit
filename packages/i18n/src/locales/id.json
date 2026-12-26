@@ -16563,7 +16563,7 @@
       "connection": "Periksa koneksi yang dipilih.",
       "pastOnly": "Hanya rapat yang sudah berlalu yang bisa diimpor.",
       "meetingLink": "Gunakan tautan rapat Meet, Teams, atau Zoom.",
-      "providerBlocked": "Server ini memblokir penyedia AI tersebut.",
+      "providerBlocked": "Penyedia AI ini diblokir.",
       "inactive": "Tugas ini sudah tidak berjalan.",
       "budget": "Sisa anggaran tugas ini tidak cukup jika permintaan yang tertunda ikut dihitung.",
       "price": "Anggaran tugas memerlukan model dengan harga yang diketahui.",

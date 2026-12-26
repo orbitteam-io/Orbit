@@ -17709,7 +17709,7 @@
       "connection": "Vérifiez la connexion sélectionnée.",
       "pastOnly": "Seules les réunions passées peuvent être importées.",
       "meetingLink": "Utilisez un lien de réunion Meet, Teams ou Zoom.",
-      "providerBlocked": "Ce serveur bloque ce fournisseur d’IA.",
+      "providerBlocked": "Ce fournisseur d’IA est bloqué.",
       "inactive": "Cette tâche n’est plus en cours.",
       "budget": "Le budget restant de cette tâche est insuffisant compte tenu des demandes en attente.",
       "price": "Le budget de la tâche exige un modèle dont le prix est connu.",
