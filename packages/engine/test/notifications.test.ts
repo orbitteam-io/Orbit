@@ -838,7 +838,7 @@ test("a shared task deadline change privately alerts followers, respects the tas
   const owner = { type: "person" as const, userId: f.owner.id };
   const message = await post(f.owner.id, "Entrega do plano em 10 de maio");
   const issue = await createIssue(deps(), owner, f.org.id, {
-    title: "Plano de entrega", dueDate: "2027-05-10", channelId: f.general.id,
+    title: "Plano de entrega", description: message.body, dueDate: "2027-05-10", channelId: f.general.id,
     source: { type: "message", channelId: f.general.id, messageId: message.id },
     assignees: [{ type: "person", id: bianca.id }],
   });
