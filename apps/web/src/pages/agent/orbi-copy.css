@@ -13,6 +13,9 @@
 .orbi-copy__check label {
   cursor: pointer;
 }
+.ac-dialog__body > .orbi-copy__check + .newag__err {
+  margin-top: 0;
+}
 .orbi-copy__notice p + p {
   margin-top: 4px;
 }

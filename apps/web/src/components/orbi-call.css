@@ -193,6 +193,13 @@
   font-weight: 400;
   font-size: 16px;
 }
+.orbi-call form .oc-primary {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  justify-content: center;
+}
 .orbi-call .oc-controls {
   flex-wrap: wrap;
   justify-content: flex-end;
@@ -369,6 +376,7 @@
 .orbi-call[data-live] .oc-controls .oc-end {
   order: 5;
   flex: 0 0 52px;
+  height: 52px;
   display: grid;
   place-items: center;
   border-radius: 24px;
@@ -381,7 +389,11 @@
   min-width: 0;
   overflow: hidden;
 }
-.orbi-call .oc-resume span {
+.orbi-call .oc-resume time {
+  flex: none;
+  white-space: nowrap;
+}
+.orbi-call .oc-resume > span:not(.ac-avatar) {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

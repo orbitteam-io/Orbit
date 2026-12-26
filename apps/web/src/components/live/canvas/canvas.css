@@ -292,13 +292,14 @@ html:not([data-pointer]) .cnv__plane:focus-visible {
   bottom: 0;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  justify-content: flex-end;
+  gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
   background: linear-gradient(to top, var(--raised) 60%, transparent);
 }
 .cnv-page__title {
   min-width: 0;
+  margin-inline-end: auto;
   overflow-wrap: anywhere;
   font-weight: 600;
 }

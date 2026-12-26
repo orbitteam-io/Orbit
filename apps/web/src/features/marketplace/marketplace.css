@@ -101,6 +101,11 @@
 .om-guide__form textarea {
   min-height: 52px;
 }
+.om-guide__form > .ac-btn {
+  align-self: stretch;
+  height: auto;
+  min-height: var(--control-h-md);
+}
 .om-guide__form > :first-child {
   flex: 1;
 }

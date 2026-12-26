@@ -1438,6 +1438,11 @@ span.work-line {
     align-items: stretch;
   }
   .channel__next-suggestions {
+    /* Scroll to the edges without moving the first or last suggestion off the composer inset. */
+    width: auto;
+    margin-inline: calc(-1 * var(--composer-x));
+    padding-inline: var(--composer-x);
+    scroll-padding-inline: var(--composer-x);
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
@@ -6882,6 +6887,9 @@ html:not([data-pointer]) .tr-ok:focus-visible {
   flex-direction: column;
   gap: 10px;
   margin-top: 12px;
+}
+.ac-tabpanel > .station + .loading-cards {
+  margin-top: 0;
 }
 .channel__skeleton {
   display: flex;

@@ -259,10 +259,12 @@
     flex: 1 0 100%;
     min-height: 40px;
   }
+  .wiz .wiz__acts > .ac-btn:not(.ac-btn--ghost) {
+    min-height: 44px;
+  }
   .wiz .wiz__acts > .ac-btn--primary {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
   }
 }
 

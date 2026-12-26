@@ -218,7 +218,8 @@
     margin-right: calc(var(--space-1) - 10px);
   }
   .channel__composer {
-    padding: 0 10px calc(env(safe-area-inset-bottom, 0px) + 10px);
+    --composer-x: 10px;
+    padding: 0 var(--composer-x) calc(env(safe-area-inset-bottom, 0px) + 10px);
   }
   .channel__notice {
     margin-right: 12px;

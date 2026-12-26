@@ -1954,6 +1954,7 @@
   inset: 0;
 }
 .oq-arrive {
+  container-type: inline-size;
   width: 100%;
   height: 100%;
   display: grid;
@@ -1974,7 +1975,7 @@
 }
 .oq-orbit {
   position: absolute;
-  top: 20%;
+  top: 25%;
   left: 12%;
   width: 76%;
   height: 41%;
@@ -1982,8 +1983,8 @@
   border-radius: 50%;
   rotate: -14deg;
   box-shadow:
-    0 0 0 12px #a2caff07,
-    0 0 0 32px #a2caff05;
+    0 0 0 min(12px, 3cqw) #a2caff07,
+    0 0 0 min(32px, 6cqw) #a2caff05;
 }
 .oq-orbit i {
   display: block;

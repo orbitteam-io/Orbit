@@ -113,6 +113,8 @@
   background: transparent;
 }
 .orb-find button {
+  flex: none;
+  min-width: 36px;
   margin-right: -8px;
 }
 .orb-settings-find {
@@ -378,6 +380,10 @@
       var(--orb-shine),
       0 0 0 1px var(--orb-hair);
     border-radius: 16px;
+  }
+  /* The card already draws the outside line. Its flush rows only need the inner highlight. */
+  .shell .settings__body .ac-card > .settings-rows {
+    box-shadow: var(--orb-shine);
   }
   .shell .team-star {
     isolation: isolate;
