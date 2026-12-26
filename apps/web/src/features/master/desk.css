@@ -104,6 +104,7 @@
   background: color-mix(in srgb, var(--ink) 8%, transparent);
 }
 .orb-nav .orb-gear {
+  align-items: flex-start;
   margin-top: auto;
 }
 .orb-icon {

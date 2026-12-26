@@ -184,15 +184,15 @@ export function WelcomeWizard({ onDone, replay = false }: { onDone: (handOff: bo
                 onClick={openDelivery}
                 data-state={question ? "ask" : delivery.state}
               >
-                <AgentAvatar
-                  agentId={delivery.agent.id}
-                  name={delivery.agent.name}
-                  size="sm"
-                  framed={false}
-                  state={!question && delivery.state === "working" ? "writing" : undefined}
-                />
                 <span role="status">
-                  <strong>
+                  <strong className="ac-iconline">
+                    <AgentAvatar
+                      agentId={delivery.agent.id}
+                      name={delivery.agent.name}
+                      size="sm"
+                      framed={false}
+                      state={!question && delivery.state === "working" ? "writing" : undefined}
+                    />
                     {t(
                       question
                         ? "install.kepler.waiting"

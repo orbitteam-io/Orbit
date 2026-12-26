@@ -4,6 +4,9 @@
 .or-round .orb-top {
   flex-wrap: wrap;
 }
+.or-round .orb-top > div {
+  flex-basis: min(100%, 12rem);
+}
 .or-round-body {
   display: grid;
   gap: 16px;

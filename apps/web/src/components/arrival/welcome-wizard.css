@@ -350,6 +350,7 @@
 .kg-delivery strong {
   font-weight: 600;
   font-size: 15px;
+  line-height: 24px;
 }
 .kg-delivery [role="status"] > span {
   font-size: 13px;
