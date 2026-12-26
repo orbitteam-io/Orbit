@@ -616,6 +616,8 @@ export interface ApiClient {
     delete(input?: DeletionProofInput): Promise<void>;
     /** Brings it back before its date. `account.not_restorable` (409) after. */
     restore(): Promise<void>;
+    signIns(): Promise<{ id: string; device: string; signedInAt: string; current: boolean }[]>;
+    endSignIn(id: string): Promise<void>;
     /**
      * My account under `newEmail` (ADR 0088 §2, addendum 2026-11-13): with the `code` emailed to my current address, or
      * a sign-in in the last 10 minutes, a link goes to it; without either, the code goes first (`code`), or for an

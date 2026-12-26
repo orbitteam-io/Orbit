@@ -99,6 +99,7 @@ import {
   confirmsOnThisMac,
   deletionProof,
   deviceAccountsOf,
+  forgetSession,
   mintPhoneSignIn,
   replacePassword,
   sessionOf,
@@ -116,6 +117,7 @@ import { humanCheckRefusal } from "../../http/human-check";
 import { humanPassesFor } from "../../http/human-pass";
 import { imageFile } from "../../http/image-file";
 import { atLoopbackBesidePublic } from "../../http/native-hosts";
+import { endOtherSession, signedInDevices } from "../../sign-ins";
 import { releaseOf } from "../../version";
 import {
   type AppDeps,
@@ -387,6 +389,8 @@ export function accountRoutes(deps: AppDeps) {
   ) => deletionProof(deps.auth, proofDeps(), c.req.raw.headers, userId, orgId, proof, reset);
   for (const path of [
     "/me",
+    "/me/sign-ins",
+    "/me/sign-ins/*",
     "/me/unread",
     "/me/password",
     "/me/work-area",
@@ -917,6 +921,38 @@ export function accountRoutes(deps: AppDeps) {
   );
 
   // ── Signed in ─────────────────────────────────────────────────────────────
+  app.openapi(
+    createRoute({
+      method: "get", path: "/me/sign-ins", tags, security, summary: "List my active sign-ins",
+      responses: { 200: json(z.array(z.object({
+        id: z.string(), device: z.string(), signedInAt: z.string(), current: z.boolean(),
+      }))), ...errors },
+    }),
+    async (c) => {
+      const me = await deps.auth.api.getSession({ headers: c.req.raw.headers, query: { disableCookieCache: true } });
+      if (!me || me.user.id !== c.get("user").id) return apiError(c, 401, "unauthorized", "Sign in to continue");
+      c.header("Cache-Control", "private, no-store");
+      return c.json(await signedInDevices(db, me.user.id, me.session.id), 200);
+    },
+  );
+
+  app.openapi(
+    createRoute({
+      method: "delete", path: "/me/sign-ins/{sessionId}", tags, security, summary: "End another sign-in of mine",
+      request: { params: z.object({ sessionId: z.string().min(1).max(256) }) },
+      responses: { ...noContent, ...errors },
+    }),
+    async (c) => {
+      const me = await deps.auth.api.getSession({ headers: c.req.raw.headers, query: { disableCookieCache: true } });
+      if (!me || me.user.id !== c.get("user").id) return apiError(c, 401, "unauthorized", "Sign in to continue");
+      const { sessionId } = c.req.valid("param");
+      if (!(await endOtherSession(db, me.user.id, me.session.id, sessionId, forgetSession))) {
+        return apiError(c, 404, "not_found", "Sign-in unavailable");
+      }
+      return c.body(null, 204);
+    },
+  );
+
   app.openapi(
     createRoute({
       method: "get",

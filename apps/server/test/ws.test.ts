@@ -108,6 +108,31 @@ test("revoked signed cookies cannot open a new realtime socket", async () => {
   expect(await upgradeStatus(wsUrl(orgId), { origin: ORIGIN, cookie: oldCookies })).toBe(401);
 });
 
+test("ending a different sign-in closes only its live connection and rejects its old cookie", async () => {
+  const first = browser(t);
+  await signUp(first, "sockets@example.com");
+  const {orgId} = await seedOrg(first);
+  const second = browser(t);
+  expect((await second("/api/auth/sign-in/email", {json:{email:"sockets@example.com",password:"correct horse battery"}})).status).toBe(200);
+  const a = connect(wsUrl(orgId), {origin:ORIGIN, cookie:first.cookie()});
+  const b = connect(wsUrl(orgId), {origin:ORIGIN, cookie:second.cookie()});
+  await Promise.all([a.opened,b.opened]);
+  try {
+    const closed = new Promise<number>((resolve) => b.ws.addEventListener("close", (e) => resolve(e.code)));
+    const list = "/api/app/me/sign-ins";
+    const rows = await (await first(list)).json() as {id:string;current:boolean}[];
+    expect(rows).toHaveLength(2);
+    expect((await first(list + "/" + rows.find(r => !r.current)?.id,{method:"DELETE"})).status).toBe(204);
+    expect(await upgradeStatus(wsUrl(orgId), {origin:ORIGIN,cookie:second.cookie()})).toBe(401);
+    await Bun.sleep(2100);
+    if (b.ws.readyState === 1) b.send({ type:"ping" });
+    expect(await Promise.race([closed,Bun.sleep(5000).then(()=>-1)])).toBe(4401);
+    a.send({type:"ping"});
+    await a.next((f)=>f.type==="pong");
+    expect((await first("/api/app/me")).status).toBe(200);
+  } finally { a.ws.close(); b.ws.close(); }
+});
+
 test("a revoked session closes its existing realtime socket", async () => {
   const owner = browser(t);
   await signUp(owner, "owner@example.com");

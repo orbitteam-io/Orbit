@@ -46,7 +46,7 @@ import {
   Switch,
   useNow,
 } from "@cyryx-orbit/ui";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslation } from "react-i18next";
@@ -80,6 +80,50 @@ import { type ThemePreference, useTheme } from "@/lib/theme";
 import { useToast } from "@/lib/toast";
 import { LanguageSelect } from "./LanguageSelect";
 
+function SignIns({ onClose }: { onClose: () => void }) {
+  const { t, i18n } = useTranslation();
+  const api = useApi();
+  const { me } = useOrg();
+  const [target, setTarget] = useState<string | null>(null);
+  const list = useQuery({
+    queryKey: ["account-sign-ins", me.user.id], queryFn: () => api.account.signIns(),
+    gcTime: 0, staleTime: 0, retry: false,
+  });
+  const end = useMutation({
+    mutationFn: (id: string) => api.account.endSignIn(id),
+    onSettled: async () => { setTarget(null); await list.refetch(); },
+  });
+  return (
+    <Dialog open closeLabel={t("common.close")} onOpenChange={(open) => { if (!open) onClose(); }} title={t("shell.activeSignIns")}>
+      <DialogBody>
+        {list.isPending && <p role="status">{t("common.loading")}</p>}
+        {(list.isError || end.isError) && <Alert>{t("shell.signInProblem")}</Alert>}
+        {list.data?.map((s) => (
+          <div className="settings-rows" key={s.id}>
+            <p><strong>{s.device || t("shell.activeSignIns")}</strong><br />
+              <time dateTime={s.signedInAt}>{new Date(s.signedInAt).toLocaleString(i18n.language)}</time>
+            </p>
+            {s.current ? <p>{t("shell.thisSignIn")}</p> : target === s.id ? (
+              <div>
+                <Button disabled={end.isPending} onClick={() => setTarget(null)}>{t("common.cancel")}</Button>
+                <Button variant="danger" disabled={end.isPending || list.isFetching}
+                  onClick={() => end.mutate(s.id)}>{t("shell.confirmEndSignIn")}</Button>
+              </div>
+            ) : (
+              <Button size="sm" disabled={end.isPending || list.isFetching}
+                onClick={() => { end.reset(); setTarget(s.id); }}>{t("shell.endSignIn")}</Button>
+            )}
+          </div>
+        ))}
+      </DialogBody>
+      <DialogFooter>
+        {list.isError && <Button onClick={() => void list.refetch()}>{t("common.retry")}</Button>}
+        <Button onClick={onClose}>{t("common.close")}</Button>
+      </DialogFooter>
+    </Dialog>
+  );
+}
+
 /**
  * Configurações › Sua conta: your profile in this workspace, your time zone, whether agents' work shows under their replies,
  * how agents talk to you (ADR 0147), opening the phone app and a password
@@ -87,6 +131,7 @@ import { LanguageSelect } from "./LanguageSelect";
  * the app icon (ADR 0179), language, sounds, the desktop app's menus), and last, deleting the account.
  */
 export function AccountSection() {
+  const [sessionsOpen, showSessions] = useState(false);
   const { t, i18n } = useTranslation();
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
@@ -213,6 +258,12 @@ export function AccountSection() {
             label={t("shell.openOnPhone")}
             status={t("shell.openOnPhoneHint")}
             onOpen={() => setPhone(true)}
+          />
+          <PrefRow
+            id="account-sign-ins"
+            icon="key"
+            label={t("shell.activeSignIns")}
+            onOpen={() => showSessions(true)}
           />
           <PrefRow
             id="account-password"
@@ -419,6 +470,7 @@ export function AccountSection() {
         )}
       </Card>
       <ProfileDialog focus={profile} onClose={() => setProfile(null)} />
+      {sessionsOpen && <SignIns onClose={() => showSessions(false)} />}
       <OpenOnPhoneDialog open={phone} onClose={() => setPhone(false)} />
     </>
   );

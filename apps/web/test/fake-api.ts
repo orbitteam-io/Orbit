@@ -1907,6 +1907,10 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (state.deletionError) throw state.deletionError;
         state.me = null;
       },
+      signIns: async () => [],
+      endSignIn: async (id) => {
+        log("account.endSignIn", id);
+      },
       changeEmail: async (input) => {
         log("account.changeEmail", input);
         if (state.emailChangeError) throw state.emailChangeError;
