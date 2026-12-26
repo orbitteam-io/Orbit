@@ -15336,6 +15336,14 @@ html:not([data-pointer]) .ac-typing__see:focus-visible {
 .gyro__fact {
   white-space: nowrap;
 }
+@media (max-width: 360px) {
+  .gyro__state.ac-chip {
+    padding-inline: 4px;
+  }
+  .gyro__state > .ac-icon {
+    display: none;
+  }
+}
 .gyro__title {
   margin: 0;
   font: inherit;

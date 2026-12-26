@@ -289,11 +289,14 @@ html:not([data-pointer]) .brain__topic:focus-visible {
 .brain__answer {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   padding: var(--space-4);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
   background: var(--raised);
+}
+.brain__answer > .ac-grouphead {
+  margin-block: var(--space-1) 0;
 }
 .brain__answer-text {
   margin: 0;

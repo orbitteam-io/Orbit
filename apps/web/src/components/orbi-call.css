@@ -389,6 +389,14 @@
   min-width: 0;
   overflow: hidden;
 }
+@media (max-width: 480px) {
+  .orbi-call[data-compact] .oc-controls .oc-resume {
+    flex-basis: 100%;
+  }
+  .orbi-call[data-live] .oc-controls:has(.oc-hold) > button:not(.oc-end) {
+    flex-basis: calc(50% - 3px);
+  }
+}
 .orbi-call .oc-resume time {
   flex: none;
   white-space: nowrap;

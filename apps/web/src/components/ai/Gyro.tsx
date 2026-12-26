@@ -501,7 +501,7 @@ function GyroCard({ routing }: { routing?: AiRouting["by"] }) {
             </span>
           </span>
           <span className="ac-mediarow__end">
-            <Chip icon={chip.icon} tone={chip.tone}>
+            <Chip className="gyro__state" icon={chip.icon} tone={chip.tone}>
               {t(`gyro.state.${chip.word}`)}
             </Chip>
           </span>

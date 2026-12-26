@@ -1022,6 +1022,7 @@
 
 /* ---------- The frames under a download ---------- */
 .ifr {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1143,6 +1144,16 @@
   display: flex;
   gap: 8px;
   margin-top: -4px;
+}
+@container (max-width: 360px) {
+  .ifr__cap {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .ifr__nav {
+    grid-column: 2;
+    justify-self: end;
+    margin-top: 0;
+  }
 }
 .ifr__more {
   display: inline-flex;
