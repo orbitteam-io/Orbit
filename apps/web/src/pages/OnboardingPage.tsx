@@ -67,7 +67,7 @@ import { useAuth } from "@/auth/context";
 import { BillingLinkButton } from "@/components/BillingLinkButton";
 import { DeleteAccountDialog } from "@/components/DeleteAccount";
 import { DeleteWorkspaceDialog } from "@/components/DeleteWorkspace";
-import { useDesktopOrgs } from "@/components/DesktopMenus";
+import { useDesktopOrgs } from "@/components/DesktopMenuBar";
 import { PendingJoins } from "@/components/devices/PendingJoins";
 import { ErrorState } from "@/components/Loading";
 import { OrgProvider } from "@/components/org-context";

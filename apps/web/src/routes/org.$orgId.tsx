@@ -20,7 +20,7 @@ import { ConfirmEmailBanner } from "@/components/ConfirmEmail";
 import { ComputerDialogProvider } from "@/components/computer/provider";
 import { ConnectAiProvider } from "@/components/connect-ai-context";
 import { DesktopDragStrip } from "@/components/DesktopDragStrip";
-import { MenuBarActions } from "@/components/DesktopMenus";
+import { MenuBarActions } from "@/components/DesktopMenuBar";
 import { DesktopTitleBar } from "@/components/DesktopTitleBar";
 import { DetailsHost } from "@/components/DetailsHost";
 import { WorkspaceArrival } from "@/components/entry/WorkspaceEntry";
