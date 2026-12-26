@@ -51,20 +51,63 @@ const TeamWeekSaved = z.object({
   hour: hour.openapi({ description: `${legacy} The hour of the card that build shows.` }),
 });
 
-const AgendaPatch = z.object({
-  op: z.enum(["select","remove","check","pause","resume","done","dismiss","snooze","restore","clear","undo"]),
-  rev: z.number().int().nonnegative(), id: z.string().min(1).max(100).optional(), agentId: z.uuid().optional(),
-  hours: z.number().int().min(1).max(168).optional(), olderOnly: z.boolean().optional(),
-}).strict();
+const AgendaPatch = z
+  .object({
+    op: z.enum([
+      "select",
+      "remove",
+      "check",
+      "pause",
+      "resume",
+      "done",
+      "dismiss",
+      "snooze",
+      "restore",
+      "clear",
+      "undo",
+    ]),
+    rev: z.number().int().nonnegative(),
+    id: z.string().min(1).max(100).optional(),
+    agentId: z.uuid().optional(),
+    hours: z.number().int().min(1).max(168).optional(),
+    olderOnly: z.boolean().optional(),
+  })
+  .strict();
 const TeamWeekPrefs = TeamWeekSaved.extend({
-  agendaInbox: z.object({
-    rev: z.number(), paused: z.boolean(), canUndo: z.boolean(), agent: z.string(), agentId: z.string(),
-    sources: z.array(z.object({ id: z.string(), kind: z.enum(["mail", "meeting"]), label: z.string(),
-      agent: z.string(), agentId: z.string(), checked: z.number().nullable(), selected: z.boolean(), unavailable: z.boolean() })),
-    items: z.array(z.object({ id: z.string(), kind: z.enum(["mail", "meeting", "task"]), title: z.string(),
-      at: z.string(), source: z.string(), agentId: z.string(), urgent: z.boolean().optional(), status: z.string(),
-      until: z.number().nullable() })),
-  }).optional(),
+  agendaInbox: z
+    .object({
+      rev: z.number(),
+      paused: z.boolean(),
+      canUndo: z.boolean(),
+      agent: z.string(),
+      agentId: z.string(),
+      sources: z.array(
+        z.object({
+          id: z.string(),
+          kind: z.enum(["mail", "meeting"]),
+          label: z.string(),
+          agent: z.string(),
+          agentId: z.string(),
+          checked: z.number().nullable(),
+          selected: z.boolean(),
+          unavailable: z.boolean(),
+        }),
+      ),
+      items: z.array(
+        z.object({
+          id: z.string(),
+          kind: z.enum(["mail", "meeting", "task"]),
+          title: z.string(),
+          at: z.string(),
+          source: z.string(),
+          agentId: z.string(),
+          urgent: z.boolean().optional(),
+          status: z.string(),
+          until: z.number().nullable(),
+        }),
+      ),
+    })
+    .optional(),
   timezone: z.string().openapi({ description: "The workspace's time zone, which `day` and `weekHour` are in." }),
   dayTimezone: z.string().openapi({ description: "My own time zone, else the workspace's: `dayHour` is in it." }),
   switches: z.array(z.enum(KEPLER_SWITCHES)).openapi({
@@ -102,7 +145,8 @@ export function teamWeekRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
   const agenda = { db, mail: adapters.mail, connectors: routineConnectorDeps(deps) };
   const view = async (org: string, user: string) => ({
-    ...(await getKeplerPrefs(db, org, user)), switches: liveKeplerSwitches(),
+    ...(await getKeplerPrefs(db, org, user)),
+    switches: liveKeplerSwitches(),
     agendaInbox: await agendaView(agenda, org, user),
   });
   app.use("/organizations/*", requireSession(deps.auth));
@@ -125,11 +169,7 @@ export function teamWeekRoutes(deps: AppDeps) {
       request: { params: OrgParams },
       responses: { 200: json(TeamWeekPrefs), ...errors },
     }),
-    async (c) =>
-      c.json(
-        await view(c.req.valid("param").orgId, c.get("user").id),
-        200,
-      ),
+    async (c) => c.json(await view(c.req.valid("param").orgId, c.get("user").id), 200),
   );
 
   app.openapi(
@@ -139,7 +179,10 @@ export function teamWeekRoutes(deps: AppDeps) {
       tags,
       security,
       summary: "Move my daily or weekly card, stop it or start it again",
-      request: { params: OrgParams, body: body(z.union([z.object({ agendaChange: AgendaPatch }).strict(), TeamWeekSaved.partial().strict()])) },
+      request: {
+        params: OrgParams,
+        body: body(z.union([z.object({ agendaChange: AgendaPatch }).strict(), TeamWeekSaved.partial().strict()])),
+      },
       responses: { 200: json(TeamWeekPrefs), ...errors },
     }),
     async (c) => {

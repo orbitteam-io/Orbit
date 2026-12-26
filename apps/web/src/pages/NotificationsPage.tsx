@@ -564,7 +564,9 @@ function itemWords(t: TFunction, n: AppNotification, dir: Dir, channelName: (id:
   // Asked while nobody watched (ADR 0053 §8): who asked leads an approval's line, its why follows.
   const origin = n.kind === "approval" ? approvalOriginWords({ origin: l.origin }) : null;
   const lead =
-    n.source.issueNumber != null && l.title && (n.kind === "issue_assigned" || n.kind === "issue_status" || n.kind === "issue_due")
+    n.source.issueNumber != null &&
+    l.title &&
+    (n.kind === "issue_assigned" || n.kind === "issue_status" || n.kind === "issue_due")
       ? `#${n.source.issueNumber} ${l.title}`
       : (n.kind === "mission_finished" ||
             n.kind === "mission_stopped" ||

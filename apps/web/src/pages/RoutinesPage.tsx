@@ -175,9 +175,9 @@ import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { copyText, type MenuEntry } from "@/lib/context-menu";
 import { entityMenu } from "@/lib/entity-menu";
-import { publicOrigin } from "@/lib/public-origin";
 import { lookOf } from "@/lib/look";
 import { useOpenParam } from "@/lib/open-param";
+import { publicOrigin } from "@/lib/public-origin";
 import { defaultRule, fromApiRule, recurrenceLabels, ruleSentence, toApiRule, upcomingLabels } from "@/lib/recurrence";
 import { useToast } from "@/lib/toast";
 import "./issues.css";
@@ -329,22 +329,45 @@ function RoutineCalendar({ orgId }: { orgId: string }) {
       setBusy(false);
     }
   }
-  return <>
-    <Button onClick={() => setOpen(true)}>{t("routines.subscribe")}</Button>
-    <Dialog open={open} onOpenChange={(value) => {
-      if (busy) return;
-      setOpen(value);
-      if (!value) setUrl("");
-    }} title={t("routines.subscribe")} description={t("routines.feedHint")} closeLabel={t("common.close")} width={480}>
-      {url && <DialogBody>
-        <input readOnly aria-label={t("routines.subscribe")} value={url} onFocus={e => e.currentTarget.select()} style={{ width: "100%" }} />
-      </DialogBody>}
-      <DialogFooter>
-        <Button disabled={busy} variant="danger" onClick={() => void change(true)}>{t("routines.feedRevoke")}</Button>
-        {!url && <Button disabled={busy} variant="primary" onClick={() => void change(false)}>{t("routines.feedCreate")}</Button>}
-      </DialogFooter>
-    </Dialog>
-  </>;
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>{t("routines.subscribe")}</Button>
+      <Dialog
+        open={open}
+        onOpenChange={(value) => {
+          if (busy) return;
+          setOpen(value);
+          if (!value) setUrl("");
+        }}
+        title={t("routines.subscribe")}
+        description={t("routines.feedHint")}
+        closeLabel={t("common.close")}
+        width={480}
+      >
+        {url && (
+          <DialogBody>
+            <input
+              readOnly
+              aria-label={t("routines.subscribe")}
+              value={url}
+              onFocus={(e) => e.currentTarget.select()}
+              style={{ width: "100%" }}
+            />
+          </DialogBody>
+        )}
+        <DialogFooter>
+          <Button disabled={busy} variant="danger" onClick={() => void change(true)}>
+            {t("routines.feedRevoke")}
+          </Button>
+          {!url && (
+            <Button disabled={busy} variant="primary" onClick={() => void change(false)}>
+              {t("routines.feedCreate")}
+            </Button>
+          )}
+        </DialogFooter>
+      </Dialog>
+    </>
+  );
 }
 
 /** Rotinas: scheduled and event-driven agent tasks. */
@@ -3449,9 +3472,12 @@ function RoutineChannelCheck({ routine }: { routine: Routine }) {
   const action = useRoutineAction(org.id);
   const [confirming, setConfirming] = useState(false);
   const save = (preflight: Routine["preflight"]) =>
-    action.mutate({ type: "update", id: routine.id, patch: { preflight } }, {
-      onSuccess: () => setConfirming(false),
-    });
+    action.mutate(
+      { type: "update", id: routine.id, patch: { preflight } },
+      {
+        onSuccess: () => setConfirming(false),
+      },
+    );
   const last = routine.recentRuns[0];
   const check = routine.preflight;
   return (
@@ -3463,19 +3489,36 @@ function RoutineChannelCheck({ routine }: { routine: Routine }) {
         {last?.code === "no_new_messages" && <> · {t("routines.code.no_new_messages")}</>}
         {last?.code === "preflight_timeout" && <> · {t("routines.code.preflight_timeout")}</>}
       </p>
-      {routine.canManage && (confirming ? (
-        <>
-          <p role="alert">{t("routines.preflight.warn")}</p>
-          <Button size="sm" disabled={action.isPending} onClick={() => setConfirming(false)}>{t("routines.preflight.keep")}</Button>
-          <Button size="sm" disabled={action.isPending} onClick={() => save(null)}>{t("routines.preflight.confirm")}</Button>
-        </>
-      ) : (
-        <>
-          {check !== "new(channel.posts)" && <Button size="sm" disabled={action.isPending} onClick={() => save("new(channel.posts)")}>{t("routines.preflight.posts")}</Button>}
-          {check !== "new(channel.messages)" && <Button size="sm" disabled={action.isPending} onClick={() => save("new(channel.messages)")}>{t("routines.preflight.replies")}</Button>}
-          {check && <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>{t("routines.preflight.remove")}</Button>}
-        </>
-      ))}
+      {routine.canManage &&
+        (confirming ? (
+          <>
+            <p role="alert">{t("routines.preflight.warn")}</p>
+            <Button size="sm" disabled={action.isPending} onClick={() => setConfirming(false)}>
+              {t("routines.preflight.keep")}
+            </Button>
+            <Button size="sm" disabled={action.isPending} onClick={() => save(null)}>
+              {t("routines.preflight.confirm")}
+            </Button>
+          </>
+        ) : (
+          <>
+            {check !== "new(channel.posts)" && (
+              <Button size="sm" disabled={action.isPending} onClick={() => save("new(channel.posts)")}>
+                {t("routines.preflight.posts")}
+              </Button>
+            )}
+            {check !== "new(channel.messages)" && (
+              <Button size="sm" disabled={action.isPending} onClick={() => save("new(channel.messages)")}>
+                {t("routines.preflight.replies")}
+              </Button>
+            )}
+            {check && (
+              <Button size="sm" variant="ghost" onClick={() => setConfirming(true)}>
+                {t("routines.preflight.remove")}
+              </Button>
+            )}
+          </>
+        ))}
       {action.isError && <p role="alert">{t("routines.preflight.error")}</p>}
     </DetailsSection>
   );

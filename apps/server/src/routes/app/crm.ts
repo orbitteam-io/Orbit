@@ -9,7 +9,16 @@ const contact = z
     version: z.number().int().min(0).max(2147483646),
     name: z.string().trim().min(1).max(160),
     status: z.enum(["lead", "active", "closed"]),
-    tags: z.array(z.string().trim().min(1).max(48).regex(/^[^,]+$/)).max(24),
+    tags: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(48)
+          .regex(/^[^,]+$/),
+      )
+      .max(24),
     plan: z.string().trim().max(100),
     payment: z.enum(["pending", "paid", "overdue"]),
     agentIds: z.array(z.uuid()).min(1).max(50),
@@ -86,17 +95,15 @@ export function registerCrm(app: ReturnType<typeof createAppRouter>, { db }: App
             .returning({ id: contacts.id });
           if (!inserted.length) throw new ConflictError("Refresh the customer record", "version_conflict");
         }
-        await tx
-          .insert(auditLog)
-          .values({
-            orgId,
-            actorId,
-            actorType: "person",
-            action: old ? "crm.updated" : "crm.created",
-            targetType: "crm_contact",
-            targetId: id,
-            details: { version: row.version, changed },
-          });
+        await tx.insert(auditLog).values({
+          orgId,
+          actorId,
+          actorType: "person",
+          action: old ? "crm.updated" : "crm.created",
+          targetType: "crm_contact",
+          targetId: id,
+          details: { version: row.version, changed },
+        });
         return row;
       });
       c.header("Cache-Control", "private, no-store");

@@ -14,7 +14,13 @@
   ],
   "channels": [
     { "key": "team", "name": "release-team", "members": ["scout"], "messages": ["excluded-message"] },
-    { "key": "private", "name": "excluded-private", "private": true, "members": ["scout"], "memories": ["excluded-note"] },
+    {
+      "key": "private",
+      "name": "excluded-private",
+      "private": true,
+      "members": ["scout"],
+      "memories": ["excluded-note"]
+    },
     { "key": "direct", "name": "excluded-direct", "kind": "dm", "members": ["scout"] }
   ]
 }

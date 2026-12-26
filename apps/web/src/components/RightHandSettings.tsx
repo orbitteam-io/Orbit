@@ -32,8 +32,8 @@ import {
   rightHandNoComputer,
 } from "@cyryx-orbit/client/lib/right-hand";
 import {
-  type KeplerPrefs,
   agendaPanel,
+  type KeplerPrefs,
   type KeplerPrefsPatch,
   type KeplerSwitch,
   type TeamWeekPeriod,
@@ -677,7 +677,8 @@ function OwnRows({ name, agentId, prefs }: { name: string; agentId: string; pref
               value={String(prefs.agendaLevel)}
               disabled={set.isPending}
               options={(["off", "low", "normal", "high"] as const).map((key, i) => ({
-                value: String(i), label: t(`agendaAlerts.${key}`),
+                value: String(i),
+                label: t(`agendaAlerts.${key}`),
               }))}
               onValueChange={(v) => save({ agendaLevel: Number(v) })}
             />
@@ -685,23 +686,37 @@ function OwnRows({ name, agentId, prefs }: { name: string; agentId: string; pref
         />
       )}
       {prefs.agendaInbox && (
-        <PrefRow id="rh-inbox" icon="calendar" label={t("agendaAlerts.inbox")}
+        <PrefRow
+          id="rh-inbox"
+          icon="calendar"
+          label={t("agendaAlerts.inbox")}
           hint={t("agendaAlerts.privacy")}
-          control={<Button size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
-            {expanded ? t("agendaAlerts.collapse") : t("agendaAlerts.review")}
-            {" · "}{prefs.agendaInbox.items.filter(i => i.status === "open").length}
-          </Button>} />
+          control={
+            <Button size="sm" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? t("agendaAlerts.collapse") : t("agendaAlerts.review")}
+              {" · "}
+              {prefs.agendaInbox.items.filter((i) => i.status === "open").length}
+            </Button>
+          }
+        />
       )}
-      {expanded && agendaPanel(t, i18n.language, prefs.agendaInbox, filter, history, save, setFilter, setHistory)
-        .map(row => (
-          <div key={row.id} role="group" aria-label={row.label} className="rh-set__inbox">
+      {expanded &&
+        agendaPanel(t, i18n.language, prefs.agendaInbox, filter, history, save, setFilter, setHistory).map((row) => (
+          <fieldset
+            key={row.id}
+            aria-label={row.label}
+            className="rh-set__inbox"
+            style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}
+          >
             <span>{row.label}</span>
             <div className="rh-set__week">
-              {row.actions.map((a, idx) => (
-                <Button key={idx} size="sm" disabled={set.isPending} onClick={a.run}>{a.label}</Button>
+              {row.actions.map((a) => (
+                <Button key={a.key ?? a.label} size="sm" disabled={set.isPending} onClick={a.run}>
+                  {a.label}
+                </Button>
               ))}
             </div>
-          </div>
+          </fieldset>
         ))}
       {mine("digest", "shield", "digestOff")}
       {mine("reminders", "bell", "remindOff")}

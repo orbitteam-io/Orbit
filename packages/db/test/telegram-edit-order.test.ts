@@ -7,7 +7,9 @@ import { migrateInSteps, migrationsFolder } from "../src/client";
 
 test("Telegram edit ordering preserves existing topic history across upgrade and repeated migration", async () => {
   const migrations = readMigrationFiles({ migrationsFolder });
-  const beforeOrder = migrations.findIndex(m => m.sql.some(s => /CREATE SEQUENCE (?:"public"\.)?"telegram_edit_order"/.test(s)));
+  const beforeOrder = migrations.findIndex((m) =>
+    m.sql.some((s) => /CREATE SEQUENCE (?:"public"\.)?"telegram_edit_order"/.test(s)),
+  );
   expect(beforeOrder).toBeGreaterThan(0);
   const pg = new PGlite({ extensions: { vector } });
   const db = drizzle(pg);
@@ -25,8 +27,11 @@ test("Telegram edit ordering preserves existing topic history across upgrade and
       select id, org_id, '-100', 'channel', 77, 42, 10, 'existing', 'sent' from bot;
     `);
     await migrateInSteps(db, migrationsFolder);
-    const read = async () => (await pg.query(`select message_id::int, message_thread_id::int,
-      edit_date::int, edit_order::int, text from telegram_updates`)).rows;
+    const read = async () =>
+      (
+        await pg.query(`select message_id::int, message_thread_id::int,
+      edit_date::int, edit_order::int, text from telegram_updates`)
+      ).rows;
     const message = { message_id: 77, message_thread_id: 42, edit_date: 10, text: "existing" };
     expect(await read()).toEqual([{ ...message, edit_order: null }]);
     await pg.exec("update telegram_updates set edit_order = nextval('telegram_edit_order')");

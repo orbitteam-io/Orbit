@@ -776,7 +776,8 @@ describe("asked of the right hand", () => {
     const { createIssue, changeAgenda } = await import("../src");
     const deps = { db: f.db, pubsub: f.pubsub };
     await createIssue(deps, { type: "person", userId: f.owner.id }, f.org.id, {
-      title: "private title", dueDate: new Date().toISOString().slice(0, 10),
+      title: "private title",
+      dueDate: new Date().toISOString().slice(0, 10),
       assignees: [{ type: "person", id: f.owner.id }],
     });
     const call = await tool(f, f.owner.id, "proactivity_items");

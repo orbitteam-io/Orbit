@@ -16,10 +16,27 @@ export interface AgendaInbox {
   canUndo: boolean;
   agent: string;
   agentId: string;
-  sources: { id: string; kind: "mail" | "meeting"; label: string; agent: string; agentId: string;
-    checked: number | null; selected: boolean; unavailable: boolean }[];
-  items: { id: string; kind: "mail" | "meeting" | "task"; title: string; at: string; source: string;
-    agentId: string; urgent?: boolean; status: string; until: number | null }[];
+  sources: {
+    id: string;
+    kind: "mail" | "meeting";
+    label: string;
+    agent: string;
+    agentId: string;
+    checked: number | null;
+    selected: boolean;
+    unavailable: boolean;
+  }[];
+  items: {
+    id: string;
+    kind: "mail" | "meeting" | "task";
+    title: string;
+    at: string;
+    source: string;
+    agentId: string;
+    urgent?: boolean;
+    status: string;
+    until: number | null;
+  }[];
 }
 export interface AgendaInput {
   rev: number;
@@ -30,54 +47,115 @@ export interface AgendaInput {
   olderOnly?: boolean;
 }
 
-export function agendaPanel(t: TFunction, locale: string, inbox: AgendaInbox | undefined,
-  filter: string, history: boolean, save: (patch: KeplerPrefsPatch) => void,
-  setFilter: (value: string) => void, setHistory: (value: boolean) => void) {
-  type Action = { label: string; run: () => void };
+export function agendaPanel(
+  t: TFunction,
+  locale: string,
+  inbox: AgendaInbox | undefined,
+  filter: string,
+  history: boolean,
+  save: (patch: KeplerPrefsPatch) => void,
+  setFilter: (value: string) => void,
+  setHistory: (value: boolean) => void,
+) {
+  type Action = { key?: string; label: string; run: () => void };
   const rows: { id: string; label: string; actions: Action[] }[] = [];
   if (!inbox) return rows;
   const { rev, sources, items } = inbox;
-  const action = (label: string, input: Omit<AgendaInput, "rev">): Action =>
-    ({ label, run: () => save({ agendaChange: { ...input, rev } }) });
-  const when = (value: string | number) => new Date(value).toLocaleString(locale, {
-    month: "short", day: "numeric", hour: "2-digit", minute: "2-digit",
+  const action = (label: string, input: Omit<AgendaInput, "rev">): Action => ({
+    label,
+    run: () => save({ agendaChange: { ...input, rev } }),
   });
+  const when = (value: string | number) =>
+    new Date(value).toLocaleString(locale, {
+      month: "short",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   const agents = new Map([[inbox.agentId, inbox.agent]]);
   for (const s of sources) if (s.agent) agents.set(s.agentId, s.agent);
   const agentId = agents.has(filter) ? filter : undefined;
-  const visible = items.filter(i => (!agentId || i.agentId === agentId) && (i.status !== "open") === history);
+  const visible = items.filter((i) => (!agentId || i.agentId === agentId) && (i.status !== "open") === history);
   const all = t("agendaAlerts.all");
-  const actions = [inbox.paused ? action(t("agendaAlerts.resume"), { op: "resume" })
-    : action(t("agendaAlerts.pause"), { op: "pause" })];
-  if (!inbox.paused && sources.some(s => s.selected)) actions.push(action(t("agendaAlerts.check"), { op: "check" }));
+  const actions = [
+    inbox.paused
+      ? action(t("agendaAlerts.resume"), { op: "resume" })
+      : action(t("agendaAlerts.pause"), { op: "pause" }),
+  ];
+  if (!inbox.paused && sources.some((s) => s.selected)) actions.push(action(t("agendaAlerts.check"), { op: "check" }));
   if (inbox.canUndo) actions.push(action(t("agendaAlerts.undo"), { op: "undo" }));
   rows.push({ id: "sources", label: t("agendaAlerts.sources"), actions });
   for (const s of sources) {
-    const detail = [t(`agendaAlerts.${s.kind}`), s.label, s.agent,
-      s.unavailable && t("agendaAlerts.unavailable"), s.checked && t("agendaAlerts.checked") + " " + when(s.checked)];
-    rows.push({ id: s.id + s.agentId, label: detail.filter(Boolean).join(" · "),
-      actions: [s.selected ? action(t("agendaAlerts.remove"), { op: "remove", id: s.id })
-        : action(t("agendaAlerts.select"), { op: "select", id: s.id, agentId: s.agentId })] });
+    const detail = [
+      t(`agendaAlerts.${s.kind}`),
+      s.label,
+      s.agent,
+      s.unavailable && t("agendaAlerts.unavailable"),
+      s.checked && t("agendaAlerts.checked") + " " + when(s.checked),
+    ];
+    rows.push({
+      id: s.id + s.agentId,
+      label: detail.filter(Boolean).join(" · "),
+      actions: [
+        s.selected
+          ? action(t("agendaAlerts.remove"), { op: "remove", id: s.id })
+          : action(t("agendaAlerts.select"), { op: "select", id: s.id, agentId: s.agentId }),
+      ],
+    });
   }
-  if (agents.size > 1) rows.push({ id: "agents", label: agents.get(filter) ?? all,
-    actions: [["", all] as const, ...agents].map(([key, label]) => ({ label, run: () => setFilter(key) })) });
-  const view = [{ label: history ? t("agendaAlerts.open") : t("agendaAlerts.history"), run: () => setHistory(!history) }];
-  if (!history && visible.length) view.push(action(t("agendaAlerts.old"), { op: "clear", olderOnly: true, agentId }),
-    action(t("agendaAlerts.clear"), { op: "clear", agentId }));
-  rows.push({ id: "view", label: visible.length ? (history ? t("agendaAlerts.history") : t("agendaAlerts.open"))
-    + " · " + visible.length : t("agendaAlerts.empty"), actions: view });
+  if (agents.size > 1)
+    rows.push({
+      id: "agents",
+      label: agents.get(filter) ?? all,
+      actions: [["", all] as const, ...agents].map(([key, label]) => ({ key, label, run: () => setFilter(key) })),
+    });
+  const view = [
+    { label: history ? t("agendaAlerts.open") : t("agendaAlerts.history"), run: () => setHistory(!history) },
+  ];
+  if (!history && visible.length)
+    view.push(
+      action(t("agendaAlerts.old"), { op: "clear", olderOnly: true, agentId }),
+      action(t("agendaAlerts.clear"), { op: "clear", agentId }),
+    );
+  rows.push({
+    id: "view",
+    label: visible.length
+      ? (history ? t("agendaAlerts.history") : t("agendaAlerts.open")) + " · " + visible.length
+      : t("agendaAlerts.empty"),
+    actions: view,
+  });
   for (const i of visible) {
     const id = i.id;
-    const state = i.status === "done" ? t("agendaAlerts.done") : i.status === "dismiss" ? t("agendaAlerts.dismiss")
-      : i.until ? "⏱ " + when(i.until) : "";
-    rows.push({ id, label: [t(`agendaAlerts.${i.kind}`), i.urgent && t("agendaAlerts.flagged"), i.title,
-      when(i.at), sources.find(s => s.selected && s.id === i.source)?.label, agents.get(i.agentId), state].filter(Boolean).join(" · "),
-      actions: history ? [action(t("agendaAlerts.restore"), { op: "restore", id })] : [
-        action(t("agendaAlerts.done"), { op: "done", id }),
-        action(t("agendaAlerts.snooze"), { op: "snooze", id, hours: 1 }),
-        action(t("agendaAlerts.tomorrow"), { op: "snooze", id, hours: 24 }),
-        action(t("agendaAlerts.dismiss"), { op: "dismiss", id }),
-      ] });
+    const state =
+      i.status === "done"
+        ? t("agendaAlerts.done")
+        : i.status === "dismiss"
+          ? t("agendaAlerts.dismiss")
+          : i.until
+            ? "⏱ " + when(i.until)
+            : "";
+    rows.push({
+      id,
+      label: [
+        t(`agendaAlerts.${i.kind}`),
+        i.urgent && t("agendaAlerts.flagged"),
+        i.title,
+        when(i.at),
+        sources.find((s) => s.selected && s.id === i.source)?.label,
+        agents.get(i.agentId),
+        state,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+      actions: history
+        ? [action(t("agendaAlerts.restore"), { op: "restore", id })]
+        : [
+            action(t("agendaAlerts.done"), { op: "done", id }),
+            action(t("agendaAlerts.snooze"), { op: "snooze", id, hours: 1 }),
+            action(t("agendaAlerts.tomorrow"), { op: "snooze", id, hours: 24 }),
+            action(t("agendaAlerts.dismiss"), { op: "dismiss", id }),
+          ],
+    });
   }
   return rows;
 }
@@ -105,7 +183,9 @@ export interface KeplerPrefs {
   legacy?: boolean;
 }
 
-export type KeplerPrefsPatch = Partial<Omit<KeplerPrefs, "agendaInbox" | "timezone" | "dayTimezone" | "switches" | "legacy">> & { agendaChange?: AgendaInput };
+export type KeplerPrefsPatch = Partial<
+  Omit<KeplerPrefs, "agendaInbox" | "timezone" | "dayTimezone" | "switches" | "legacy">
+> & { agendaChange?: AgendaInput };
 
 /** What a server from before the two cards takes: one switch, the daily card in place of the weekly, one hour. */
 export interface LegacyPrefsPatch {

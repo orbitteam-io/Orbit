@@ -14,8 +14,13 @@ test("CRM keeps unsaved edits on a conflict, refreshes the revision and clears r
   const api = createFakeApi(seedState());
   const contact: CrmContact = {
     id: "9179ac1c-1880-49bd-8311-64c5fec05610",
-    version: 1, name: "Cliente fictício", status: "active", payment: "paid",
-    tags: ["Demo"], plan: "Anual", agentIds: [ALYA_ID],
+    version: 1,
+    name: "Cliente fictício",
+    status: "active",
+    payment: "paid",
+    tags: ["Demo"],
+    plan: "Anual",
+    agentIds: [ALYA_ID],
   };
   let remote = contact;
   let allowed = true;
@@ -30,7 +35,9 @@ test("CRM keeps unsaved edits on a conflict, refreshes the revision and clears r
     return { ...data, version: data.version + 1 };
   };
   const click = async (name: string) => {
-    await act(async () => { fireEvent.click(screen().getByRole("button", { name })); });
+    await act(async () => {
+      fireEvent.click(screen().getByRole("button", { name }));
+    });
     await settle(3);
   };
   await renderApp(`/org/${ORG_ID}/settings`, { api });
@@ -39,7 +46,9 @@ test("CRM keeps unsaved edits on a conflict, refreshes the revision and clears r
   expect(screen().getByText(/Ativo · Anual · Pago · Demo/)).toBeTruthy();
   await click(contact.name);
   const plan = screen().getByLabelText("Plano do cliente") as HTMLInputElement;
-  await act(async () => { fireEvent.change(plan, { target: { value: "Mensal" } }); });
+  await act(async () => {
+    fireEvent.change(plan, { target: { value: "Mensal" } });
+  });
   remote = { ...contact, version: 2, plan: "Trimestral" };
   await click("Salvar cliente");
   expect(submitted).toEqual([{ ...contact, plan: "Mensal" }]);

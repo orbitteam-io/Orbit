@@ -19,16 +19,37 @@ afterEach(() => {
 
 test("private inbox expands on request and snoozes a single item at the displayed revision", async () => {
   const state = withRightHand(seedState());
-  state.teamWeek = { agendaInbox: { rev: 7, paused: false, canUndo: false, agentId: KEPLER_ID,
-    agent: "Kepler", sources: [], items: [{ id: "one", agentId: KEPLER_ID, kind: "mail", source: "box",
-      title: "Revisão fictícia", at: "2026-12-21T12:00:00Z", status: "open", until: null }] } };
+  state.teamWeek = {
+    agendaInbox: {
+      rev: 7,
+      paused: false,
+      canUndo: false,
+      agentId: KEPLER_ID,
+      agent: "Kepler",
+      sources: [],
+      items: [
+        {
+          id: "one",
+          agentId: KEPLER_ID,
+          kind: "mail",
+          source: "box",
+          title: "Revisão fictícia",
+          at: "2026-12-21T12:00:00Z",
+          status: "open",
+          until: null,
+        },
+      ],
+    },
+  };
   const own = await open(state);
   expect(own.queryByText(/Revisão fictícia/)).toBeNull();
   await act(async () => fireEvent.click(own.getByRole("button", { name: /Revisar/ })));
   expect(own.getByText(/Revisão fictícia/)).toBeTruthy();
   await act(async () => fireEvent.click(own.getByRole("button", { name: "Adiar 1 hora" })));
   await settle(4);
-  expect(saved(state, "orgs.setTeamWeek").at(-1)).toEqual({ agendaChange: { rev: 7, op: "snooze", id: "one", hours: 1 } });
+  expect(saved(state, "orgs.setTeamWeek").at(-1)).toEqual({
+    agendaChange: { rev: 7, op: "snooze", id: "one", hours: 1 },
+  });
 });
 
 const open = async (state: FakeState) => {
@@ -96,7 +117,10 @@ test("the agenda picker saves only the private alert level", async () => {
   state.teamWeek = { agendaLevel: 0, dayOff: false, weekOff: false };
   const own = await open(state);
   const picker = () => own.getByRole("combobox", { name: "Alertas proativos da agenda" });
-  for (const [name, agendaLevel] of [["Normal · 30 min", 2], ["Desativados", 0]] as const) {
+  for (const [name, agendaLevel] of [
+    ["Normal · 30 min", 2],
+    ["Desativados", 0],
+  ] as const) {
     await act(async () => fireEvent.click(picker()));
     await settle(2);
     await act(async () => fireEvent.click(screen().getByRole("option", { name })));

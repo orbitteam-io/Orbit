@@ -1407,10 +1407,10 @@ describe("Configurações → Importar e exportar", () => {
 test("agent package shows tools, dependencies and channel permissions before cancellation", async () => {
   const { state } = await go();
   const base = exportReply("claude", "Minhas automações");
-  const before = state.agents.map(a => a.id);
+  const before = state.agents.map((a) => a.id);
   await pasteReply({
     ...base,
-    agents: base.agents.map(a => ({ ...a, skills: ["weekly"] })),
+    agents: base.agents.map((a) => ({ ...a, skills: ["weekly"] })),
     skills: [{ key: "weekly", markdown: "---\nname: weekly\ndescription: Relatório semanal.\n---\nCorpo." }],
     channels: [{ key: "room", name: "vendas", topic: "Pipeline", agents: [{ key: "news", autoReply: true }] }],
     todo: [{ kind: "connection", label: "CRM", agents: ["news"] }],
@@ -1423,8 +1423,8 @@ test("agent package shows tools, dependencies and channel permissions before can
   const reset = document.querySelector(".imp-head button");
   if (!reset) throw new Error("no reset");
   await click(reset);
-  expect(applies(state).map(a => a.dryRun)).toEqual([true]);
-  expect(state.agents.map(a => a.id)).toEqual(before);
+  expect(applies(state).map((a) => a.dryRun)).toEqual([true]);
+  expect(state.agents.map((a) => a.id)).toEqual(before);
   expect(text()).not.toContain("Newsy · Notícias do dia");
 });
 
@@ -1456,7 +1456,7 @@ test("B11 channel review uses the assigned mention for an imported profile", asy
   const apply = api.imports.apply;
   api.imports.apply = async (orgId, input) => {
     const plan = await apply(orgId, input);
-    return { ...plan, items: plan.items.map((i) => i.kind === "agent" ? { ...i, renamedTo: "news2" } : i) };
+    return { ...plan, items: plan.items.map((i) => (i.kind === "agent" ? { ...i, renamedTo: "news2" } : i)) };
   };
   await go(state, api);
   await pasteReply({
@@ -1469,18 +1469,26 @@ test("B11 channel review uses the assigned mention for an imported profile", asy
   expect(applies(state).map((i) => i.dryRun)).toEqual([true]);
 });
 
-
 test("B11 OpenBot file preserves the shared group and excludes private conversations through confirmation", async () => {
   const { state } = await go();
   const manifest = {
-    format: "openbot-agent-import", version: 1, source: { app: "grok-bot" },
-    agents: [{ key: "scout", name: "Scout", description: "Summarize releases.",
-      credentials: ["excluded-account"], grants: ["excluded-permission"], messages: ["excluded-dm"] }],
+    format: "openbot-agent-import",
+    version: 1,
+    source: { app: "grok-bot" },
+    agents: [
+      {
+        key: "scout",
+        name: "Scout",
+        description: "Summarize releases.",
+        credentials: ["excluded-account"],
+        grants: ["excluded-permission"],
+        messages: ["excluded-dm"],
+      },
+    ],
     channels: [
       { key: "general", name: "General", members: ["scout"] },
       { key: "direct", name: "excluded-direct", kind: "dm", members: ["scout"] },
-      { key: "personal", name: "excluded-private", private: true, members: ["scout"],
-        memories: ["excluded-memory"] },
+      { key: "personal", name: "excluded-private", private: true, members: ["scout"], memories: ["excluded-memory"] },
     ],
   };
   await pick("Arquivos para importar", [new File([JSON.stringify(manifest)], "openbot-import.json")]);

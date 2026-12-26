@@ -15,8 +15,8 @@ import {
   updateRoutine,
   ValidationError,
 } from "../src";
-import { fire, messagesIn } from "./routine-fixtures";
 import { addMember, type Fixture, setup } from "./fixtures";
+import { fire, messagesIn } from "./routine-fixtures";
 
 let f: Fixture;
 afterEach(async () => {
@@ -158,8 +158,12 @@ test("channel preflight checks permissions, skips unchanged slots and notices ne
   expect(await messagesIn(f, f.general.id)).toEqual(before);
   expect(f.provider.calls.length).toBe(calls);
   await f.db.insert(schema.messages).values({
-    orgId: f.org.id, channelId: f.general.id, authorType: "person", authorUserId: f.owner.id,
-    body: "reply", threadId: Bun.randomUUIDv7(),
+    orgId: f.org.id,
+    channelId: f.general.id,
+    authorType: "person",
+    authorUserId: f.owner.id,
+    body: "reply",
+    threadId: Bun.randomUUIDv7(),
   });
   expect((await fire(f, r.id, new Date(slot + 1000), "schedule")).code).toBe("no_new_messages");
   expect((await set("new(channel.messages)")).preflight).toBe("new(channel.messages)");
@@ -179,14 +183,19 @@ test("preflight handles a database timeout without calling AI, then retries on t
     get(target, key) {
       if (key !== "transaction") return Reflect.get(target, key);
       return (callback: Parameters<typeof target.transaction>[0]) =>
-        target.transaction(tx => callback(new Proxy(tx, {
-          get(inner, name) {
-            if (name === "execute") return async () => {
-              throw Object.assign(new Error("statement timeout"), { code: "57014" });
-            };
-            return Reflect.get(inner, name);
-          },
-        })));
+        target.transaction((tx) =>
+          callback(
+            new Proxy(tx, {
+              get(inner, name) {
+                if (name === "execute")
+                  return async () => {
+                    throw Object.assign(new Error("statement timeout"), { code: "57014" });
+                  };
+                return Reflect.get(inner, name);
+              },
+            }),
+          ),
+        );
     },
   });
   const skipped = await fire({ ...f, db }, r.id, new Date(slot), "schedule");

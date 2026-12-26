@@ -20,9 +20,6 @@ import { recordAudit } from "./audit";
 import { consultedFor } from "./consultations";
 import { isAgentOnlyDm } from "./dms";
 import { ConflictError, NotFoundError, ValidationError } from "./errors";
-import { inSharedSeat } from "./right-hand-seats";
-import { matchesSavedRequest } from "./saved-request";
-import { vaultPersonOfRun } from "./vault/access";
 import { publishChannelEvent, publishVaultChanged } from "./events";
 import { MachineRequestError } from "./machine-hub";
 import { REMOVED_COMPUTER_MESSAGE } from "./machines";
@@ -30,6 +27,7 @@ import { notifySecretRequest, resolveSecretRequestNotifications } from "./notifi
 import { requireActiveMembership } from "./organizations";
 import { enqueue } from "./outbox";
 import { personBehindCall } from "./requester";
+import { inSharedSeat } from "./right-hand-seats";
 import {
   type ComputerHandle,
   requireComputerManager,
@@ -37,7 +35,9 @@ import {
   withConnectedMachine,
   withSandbox,
 } from "./sandbox";
+import { matchesSavedRequest } from "./saved-request";
 import type { ToolContext } from "./tools/types";
+import { vaultPersonOfRun } from "./vault/access";
 
 const { secretRequests, agentRuns } = schema;
 

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+
 setupDom();
+
 import { act, cleanup } from "@testing-library/react";
 import { arrivals } from "@/components/kepler-cursor/arrivals";
 import { findRows, inSight, RUN, waitForCursor } from "@/components/kepler-cursor/runner";
@@ -9,7 +11,10 @@ import { createFakeApi, KEPLER_ID, ORG_ID, seedState, withRightHand } from "./fa
 import { renderApp, settle } from "./render";
 
 describe("Kepler cursor lifecycle", () => {
-  const tick = (ms: number) => act(async () => { await Bun.sleep(ms); });
+  const tick = (ms: number) =>
+    act(async () => {
+      await Bun.sleep(ms);
+    });
   afterEach(async () => {
     cleanup();
     await tick(RUN.settleMs + 150);
@@ -46,7 +51,8 @@ describe("Kepler cursor lifecycle", () => {
   test("unmount during visible cursor movement drains callbacks with DOM attached", async () => {
     const media = window.matchMedia.bind(window);
     const motion = spyOn(window, "matchMedia").mockImplementation((q) =>
-      media(q.includes("prefers-reduced-motion") ? "not all" : q));
+      media(q.includes("prefers-reduced-motion") ? "not all" : q),
+    );
     try {
       await start("moving");
       await tick(RUN.settleMs - 100);
@@ -67,13 +73,16 @@ describe("Kepler cursor lifecycle", () => {
       expect(arrivals.get().busy).toBe(false);
       expect(arrivals.owns("moving")).toBe(false);
       expect(document.querySelector(".kepler-cursor")).toBeNull();
-    } finally { motion.mockRestore(); }
+    } finally {
+      motion.mockRestore();
+    }
   });
 
   test("a moving arrival can be replaced without unmounting the cursor", async () => {
     const media = window.matchMedia.bind(window);
     const motion = spyOn(window, "matchMedia").mockImplementation((q) =>
-      media(q.includes("prefers-reduced-motion") ? "not all" : q));
+      media(q.includes("prefers-reduced-motion") ? "not all" : q),
+    );
     try {
       await start("first");
       const cursor = document.querySelector(".kepler-cursor")!;
@@ -133,10 +142,16 @@ describe("Kepler cursor lifecycle", () => {
 
 // Observe real timers and the particular signal. Count cleanup as well as
 // fulfillment: Promise.then alone cannot detect a second call to resolve.
-async function observe(run: (c: AbortController, start: (ms: number) => {
-  done: Promise<void>;
-  fireAgain: () => void;
-}, check: (starts: number, finishes: number) => void) => Promise<void>) {
+async function observe(
+  run: (
+    c: AbortController,
+    start: (ms: number) => {
+      done: Promise<void>;
+      fireAgain: () => void;
+    },
+    check: (starts: number, finishes: number) => void,
+  ) => Promise<void>,
+) {
   const c = new AbortController();
   const add = spyOn(c.signal, "addEventListener");
   const remove = spyOn(c.signal, "removeEventListener");
@@ -146,7 +161,9 @@ async function observe(run: (c: AbortController, start: (ms: number) => {
   let resolved = 0;
   function start(ms: number) {
     const index = schedule.mock.calls.length;
-    const done = waitForCursor(ms, c.signal).then(() => { resolved++; });
+    const done = waitForCursor(ms, c.signal).then(() => {
+      resolved++;
+    });
     const callback = schedule.mock.calls[index]?.[0];
     const result = schedule.mock.results[index];
     if (callback && result?.type === "return") handles.push(result.value);

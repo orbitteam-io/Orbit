@@ -1,9 +1,9 @@
 import {
-  useApi,
-  useAuthConfig,
   type AgentAudience,
   useAgentDetail,
   useAgentGroups,
+  useApi,
+  useAuthConfig,
   useModels,
   useSettings,
   useUsage,
@@ -31,12 +31,10 @@ import {
   Select,
   SettingNote,
 } from "@cyryx-orbit/ui";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useState, useEffect } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { listen, stopListening, stopSample, useListening } from "@/lib/read-aloud";
-import { useToast } from "@/lib/toast";
 import { AudienceChoice, EditorsChoice } from "@/components/AgentAudience";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentComputerPanel } from "@/components/AgentComputer";
@@ -66,6 +64,8 @@ import {
   ownsOrManages,
 } from "@/lib/agent-edit";
 import { BLANK_LOOK, cleanHandle } from "@/lib/new-agent";
+import { listen, stopListening, stopSample, useListening } from "@/lib/read-aloud";
+import { useToast } from "@/lib/toast";
 import { BackupAiCard } from "./BackupAiCard";
 import { BrakesCard } from "./BrakesCard";
 import { CardHead, useAgentEdit, WasLine } from "./context";

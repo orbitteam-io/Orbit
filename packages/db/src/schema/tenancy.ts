@@ -444,15 +444,19 @@ export const organizationJoinCodeEvents = pgTable(
   (t) => [index().on(t.mailbox, t.at), index().on(t.at)],
 );
 
-export const routineCalendars = pgTable("routine_calendars", {
-  orgId: uuid().notNull(),
-  userId: text().notNull(),
-  digest: text().notNull().unique(),
-}, (t) => [
-  primaryKey({ columns: [t.orgId, t.userId] }),
-  foreignKey({
-    name: "routine_calendars_member_fk",
-    columns: [t.orgId, t.userId],
-    foreignColumns: [organizationMembers.orgId, organizationMembers.userId],
-  }).onDelete("cascade"),
-]);
+export const routineCalendars = pgTable(
+  "routine_calendars",
+  {
+    orgId: uuid().notNull(),
+    userId: text().notNull(),
+    digest: text().notNull().unique(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.orgId, t.userId] }),
+    foreignKey({
+      name: "routine_calendars_member_fk",
+      columns: [t.orgId, t.userId],
+      foreignColumns: [organizationMembers.orgId, organizationMembers.userId],
+    }).onDelete("cascade"),
+  ],
+);

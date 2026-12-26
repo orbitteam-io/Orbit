@@ -3089,21 +3089,33 @@ export async function listMyReminders(db: Database, requesterId: string, orgId: 
 async function channelPreflight(db: Database, routine: RoutineRow, channelId: string) {
   const m = schema.messages;
   try {
-    return await db.transaction(async tx => {
+    return await db.transaction(async (tx) => {
       await tx.execute(sql`set local statement_timeout = '2s'`);
       // Skipped or failed checks never consume the interval.
-      const [last] = await tx.select({ at: routineRuns.at }).from(routineRuns)
+      const [last] = await tx
+        .select({ at: routineRuns.at })
+        .from(routineRuns)
         .where(and(eq(routineRuns.routineId, routine.id), inArray(routineRuns.status, ["reported", "silent"])))
-        .orderBy(desc(routineRuns.at)).limit(1);
-      const [found] = await tx.select({ id: m.id }).from(m).where(and(
-        eq(m.orgId, routine.orgId), eq(m.channelId, channelId), eq(m.authorType, "person"),
-        isNull(m.deletedAt), gte(m.createdAt, last?.at ?? routine.createdAt),
-        routine.preflight === "new(channel.posts)" ? isNull(m.threadId) : undefined,
-      )).limit(1);
+        .orderBy(desc(routineRuns.at))
+        .limit(1);
+      const [found] = await tx
+        .select({ id: m.id })
+        .from(m)
+        .where(
+          and(
+            eq(m.orgId, routine.orgId),
+            eq(m.channelId, channelId),
+            eq(m.authorType, "person"),
+            isNull(m.deletedAt),
+            gte(m.createdAt, last?.at ?? routine.createdAt),
+            routine.preflight === "new(channel.posts)" ? isNull(m.threadId) : undefined,
+          ),
+        )
+        .limit(1);
       return found ? null : "no_new_messages";
     });
   } catch (error) {
-    const cause = error instanceof Error ? error.cause ?? error : error;
+    const cause = error instanceof Error ? (error.cause ?? error) : error;
     if ((cause as { code?: string })?.code === "57014") return "preflight_timeout";
     throw error;
   }

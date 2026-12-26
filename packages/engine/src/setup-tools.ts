@@ -40,6 +40,7 @@ import {
   type SettingsProposalCard,
 } from "./context/proposals";
 import type { ContextDeps } from "./context/summaries";
+import { personAgentDmKey } from "./dms";
 import { publishMessageCreated } from "./events";
 import { editDistance, firstOf } from "./format";
 import { catalogProfile, searchMarketplace } from "./marketplace-advice";
@@ -48,7 +49,6 @@ import { adminsOf } from "./notification-producers";
 import { can, getMembership } from "./organizations";
 import type { RolePermission } from "./permissions";
 import { offerProxyTool } from "./proxy-card";
-import { personAgentDmKey } from "./dms";
 import { personBehindCall, relayedRefusal, relayedRequest } from "./requester";
 import { isRightHand } from "./right-hand";
 import { queueRightHandLook } from "./right-hand-approvals";
@@ -514,40 +514,68 @@ export function createSetupToolSource(deps: {
     {
       name: "proactivity_items",
       scope: SETUP_SCOPE,
-      description: "In a direct private chat only, list the person's pending items by kind and time. On explicit request only, change one list item by its ID and revision. Ask if ambiguous. Never changes the original task, event or email.",
+      description:
+        "In a direct private chat only, list the person's pending items by kind and time. On explicit request only, change one list item by its ID and revision. Ask if ambiguous. Never changes the original task, event or email.",
       inputSchema: {
         type: "object",
         properties: {
           op: { type: "string", enum: ["list", "done", "dismiss", "snooze", "restore"] },
-          id: { type: "string" }, rev: { type: "integer", minimum: 0 },
+          id: { type: "string" },
+          rev: { type: "integer", minimum: 0 },
           hours: { type: "integer", minimum: 1, maximum: 168 },
         },
-        required: ["op"], additionalProperties: false,
+        required: ["op"],
+        additionalProperties: false,
       },
       async execute(input, ctx) {
         const refuse = { content: "Use your private chat with an active agenda and a current item.", isError: true };
         try {
           const user = await personBehindCall(ctx);
-          if (!user || await relayedRequest(ctx)) return refuse;
+          if (!user || (await relayedRequest(ctx))) return refuse;
           const c = schema.channels;
-          const [dm] = await ctx.db.select({ id: c.id }).from(c).where(and(eq(c.id, ctx.channelId),
-            eq(c.orgId, ctx.orgId), eq(c.dmKey, personAgentDmKey(user, ctx.agentId))));
+          const [dm] = await ctx.db
+            .select({ id: c.id })
+            .from(c)
+            .where(
+              and(eq(c.id, ctx.channelId), eq(c.orgId, ctx.orgId), eq(c.dmKey, personAgentDmKey(user, ctx.agentId))),
+            );
           if (!dm) return refuse;
           const { agendaView, changeAgenda } = await import("./right-hand-inbox");
           const args = [{ db: ctx.db, connectors: deps.agendaConnectors }, ctx.orgId, user] as const;
           const view = await agendaView(...args);
           if (!view || view.paused) return refuse;
-          const items = view.items.filter(i => view.agentId === ctx.agentId || i.agentId === ctx.agentId);
+          const items = view.items.filter((i) => view.agentId === ctx.agentId || i.agentId === ctx.agentId);
           const op = input.op;
-          if (op === "list") return { content: JSON.stringify({ rev: view.rev,
-            items: items.map(({ id, kind, at, until, status, urgent }) => ({ id, kind, at, until, status, urgent })),
-          }) };
-          if ((op !== "done" && op !== "dismiss" && op !== "snooze" && op !== "restore") ||
-              input.rev !== view.rev || !items.some(i => i.id === input.id)) return refuse;
-          await changeAgenda(...args, { op, rev: view.rev, id: str(input.id),
-            hours: typeof input.hours === "number" ? input.hours : undefined });
+          if (op === "list")
+            return {
+              content: JSON.stringify({
+                rev: view.rev,
+                items: items.map(({ id, kind, at, until, status, urgent }) => ({
+                  id,
+                  kind,
+                  at,
+                  until,
+                  status,
+                  urgent,
+                })),
+              }),
+            };
+          if (
+            (op !== "done" && op !== "dismiss" && op !== "snooze" && op !== "restore") ||
+            input.rev !== view.rev ||
+            !items.some((i) => i.id === input.id)
+          )
+            return refuse;
+          await changeAgenda(...args, {
+            op,
+            rev: view.rev,
+            id: str(input.id),
+            hours: typeof input.hours === "number" ? input.hours : undefined,
+          });
           return { content: "Private list updated." };
-        } catch { return refuse; }
+        } catch {
+          return refuse;
+        }
       },
     },
     {
@@ -1265,13 +1293,20 @@ export function createSetupToolSource(deps: {
     // out (it lives in its DM with the person). Only words and that one field: a read that fails keeps the team's.
     tools: async (ctx) => {
       const kepler = isRightHand(await getAgentCached(ctx.db, ctx.orgId, ctx.agentId));
-      const user = ctx.channelId && await personBehindCall(ctx);
+      const user = ctx.channelId && (await personBehindCall(ctx));
       const c = schema.channels;
-      const privateChat = user && (await ctx.db.select({ id: c.id }).from(c).where(and(
-        eq(c.id, ctx.channelId), eq(c.orgId, ctx.orgId), eq(c.dmKey, personAgentDmKey(user, ctx.agentId)),
-      )))[0];
+      const privateChat =
+        user &&
+        (
+          await ctx.db
+            .select({ id: c.id })
+            .from(c)
+            .where(
+              and(eq(c.id, ctx.channelId), eq(c.orgId, ctx.orgId), eq(c.dmKey, personAgentDmKey(user, ctx.agentId))),
+            )
+        )[0];
       const available = kepler ? rightHand : others;
-      const listed = privateChat ? available : available.filter(t => t.name !== "proactivity_items");
+      const listed = privateChat ? available : available.filter((t) => t.name !== "proactivity_items");
       if (!(await isPersonalWorkspace(ctx.db, ctx.orgId).catch(() => false))) return listed;
       return listed.map((t) => {
         const description =
@@ -1724,7 +1759,8 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
           agenda: {
             type: "string",
             enum: ["off", "low", "normal", "high"],
-            description: "Private agenda alerts. Only on explicit request in this person's private chat. Low warns 15 minutes before meetings, normal 30 plus today's deadlines, high 60 plus tomorrow's.",
+            description:
+              "Private agenda alerts. Only on explicit request in this person's private chat. Low warns 15 minutes before meetings, normal 30 plus today's deadlines, high 60 plus tomorrow's.",
           },
           day: { type: "string", enum: [...WEEK_DAYS], description: "The weekly card's day." },
           hour: { type: "integer", minimum: 0, maximum: 23 },
@@ -1752,9 +1788,16 @@ function rightHandCards(deps: { pubsub?: PubSub }): ToolDefinition[] {
           const agendaLevel = levels.indexOf(str(input.agenda));
           if (input.agenda !== undefined) {
             const c = schema.channels;
-            const [privateChat] = await ctx.db.select({ id: c.id }).from(c).where(and(
-              eq(c.id, ctx.channelId), eq(c.orgId, ctx.orgId), eq(c.dmKey, personAgentDmKey(forUserId, ctx.agentId)),
-            ));
+            const [privateChat] = await ctx.db
+              .select({ id: c.id })
+              .from(c)
+              .where(
+                and(
+                  eq(c.id, ctx.channelId),
+                  eq(c.orgId, ctx.orgId),
+                  eq(c.dmKey, personAgentDmKey(forUserId, ctx.agentId)),
+                ),
+              );
             if (!privateChat || agendaLevel < 0)
               return { content: "Choose off, low, normal or high in our private chat.", isError: true };
           }

@@ -12,13 +12,17 @@ test("only another session of the signed-in person can be ended", async () => {
     await signUp(current, "one@example.com");
     const { orgId } = await seedOrg(current);
     const stranger = await joinByInvitation(t, current, orgId, "two@example.com");
-    expect((await other("/api/auth/sign-in/email", {
-      json: { email: "one@example.com", password: "correct horse battery" },
-    })).status).toBe(200);
+    expect(
+      (
+        await other("/api/auth/sign-in/email", {
+          json: { email: "one@example.com", password: "correct horse battery" },
+        })
+      ).status,
+    ).toBe(200);
     expect((await other(me)).status).toBe(200);
-    const rows = await (await current(list)).json() as { id: string; current: boolean }[];
+    const rows = (await (await current(list)).json()) as { id: string; current: boolean }[];
     expect(rows).toHaveLength(2);
-    for (const row of rows) expect(Object.keys(row).sort()).toEqual(["current","device","id","signedInAt"]);
+    for (const row of rows) expect(Object.keys(row).sort()).toEqual(["current", "device", "id", "signedInAt"]);
     const own = list + "/" + rows.find((r) => r.current)?.id;
     const target = list + "/" + rows.find((r) => !r.current)?.id;
     expect((await stranger(target, { method: "DELETE" })).status).toBe(404);

@@ -123,22 +123,28 @@ test("the schedule parsers need org membership even when a timezone is given", a
 });
 
 test("calendar subscription imports only times, updates in place and revokes", async () => {
-  const owner = browser(t), anon = browser(t);
+  const owner = browser(t),
+    anon = browser(t);
   await signUp(owner, "owner@example.com");
   const { orgId, channelId, agentId } = await seedOrg(owner);
   const base = "/api/app/organizations/" + orgId + "/routines";
   const endpoint = base + "/calendar-link";
   const at = (h: number) => ({ type: "schedule", phrase: "dias úteis às " + h + "h" });
-  const res = await owner(base, { json: {
-    agentId, prompt: "private-9321", target: { type: "channel", channelId }, trigger: at(9),
-  }});
+  const res = await owner(base, {
+    json: {
+      agentId,
+      prompt: "private-9321",
+      target: { type: "channel", channelId },
+      trigger: at(9),
+    },
+  });
   expect(res.status).toBe(201);
-  const item = await res.json() as { id: string };
+  const item = (await res.json()) as { id: string };
   expect((await anon(endpoint, { json: {} })).ok).toBe(false);
   async function issue() {
     const r = await owner(endpoint, { json: {} });
     expect(r.status).toBe(200);
-    return "/api/app/routine-calendar/" + (await r.json() as { token: string }).token + ".ics";
+    return "/api/app/routine-calendar/" + ((await r.json()) as { token: string }).token + ".ics";
   }
   async function read(url: string, hour: string) {
     const r = await anon(url);
@@ -147,12 +153,13 @@ test("calendar subscription imports only times, updates in place and revokes", a
     expect(r.headers.get("referrer-policy")).toBe("no-referrer");
     const text = await r.text();
     expect(text).not.toContain(url.split("/").at(-1)?.slice(0, 64) ?? "");
-    for (const s of ["private-9321", orgId, agentId, channelId, item.id, "owner@example.com"]) expect(text).not.toContain(s);
+    for (const s of ["private-9321", orgId, agentId, channelId, item.id, "owner@example.com"])
+      expect(text).not.toContain(s);
     const lines = text.split("\r\n");
     expect(lines[0]).toBe("BEGIN:VCALENDAR");
     expect(lines.at(-2)).toBe("END:VCALENDAR");
-    expect(lines.filter(l => l === "BEGIN:VEVENT")).toHaveLength(1);
-    const fields = Object.fromEntries(lines.map(l => l.split(":")));
+    expect(lines.filter((l) => l === "BEGIN:VEVENT")).toHaveLength(1);
+    const fields = Object.fromEntries(lines.map((l) => l.split(":")));
     expect(fields.DTSTART).toMatch(new RegExp("^[0-9]{8}T" + hour + "0000Z$"));
     expect(fields.UID).toBeTruthy();
     return fields.UID;
@@ -163,9 +170,12 @@ test("calendar subscription imports only times, updates in place and revokes", a
   expect(loggedPath(base)).toBe(base);
   expect((await anon(old + "?unexpected=1")).status).toBe(404);
   const uid = await read(old, "09");
-  const updated = await owner(base + "/" + item.id, { method: "PATCH", json: {
-    trigger: { type: "schedule", rule: { freq: "daily", times: ["18:00"], timezone: "UTC" } },
-  } });
+  const updated = await owner(base + "/" + item.id, {
+    method: "PATCH",
+    json: {
+      trigger: { type: "schedule", rule: { freq: "daily", times: ["18:00"], timezone: "UTC" } },
+    },
+  });
   expect(await updated.json()).toMatchObject({ active: true });
   expect(await read(old, "18")).toBe(uid);
   const current = await issue();
@@ -181,11 +191,15 @@ test("preflight accepts only channel predicates and removes them explicitly", as
   await signUp(owner, "owner@example.com");
   const { orgId, channelId, agentId } = await seedOrg(owner);
   const path = "/api/app/organizations/" + orgId + "/routines";
-  const res = await owner(path, { json: {
-    agentId, prompt: "Resuma o dia", target: { type: "channel", channelId },
-    trigger: { type: "schedule", phrase: "dias úteis às 9h" },
-  } });
-  const { id } = await res.json() as { id: string };
+  const res = await owner(path, {
+    json: {
+      agentId,
+      prompt: "Resuma o dia",
+      target: { type: "channel", channelId },
+      trigger: { type: "schedule", phrase: "dias úteis às 9h" },
+    },
+  });
+  const { id } = (await res.json()) as { id: string };
   const patch = (json: object) => owner(path + "/" + id, { method: "PATCH", json });
   expect((await patch({ preflight: "invalid()" })).ok).toBe(false);
   const preflight = "new(channel.posts)";

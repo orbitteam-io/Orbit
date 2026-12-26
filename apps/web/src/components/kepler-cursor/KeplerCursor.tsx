@@ -11,7 +11,6 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { type Arrival, arrivals, useArrivals } from "./arrivals";
 import {
   type ArrivingRow,
-  waitForCursor,
   type CursorHandle,
   drawIn,
   findRows,
@@ -20,6 +19,7 @@ import {
   playKepler,
   RUN,
   travelMs,
+  waitForCursor,
 } from "./runner";
 import "@/components/browser/agent-cursor.css";
 import "./kepler-cursor.css";
@@ -158,7 +158,8 @@ export function KeplerCursor() {
           if (signal.aborted) break;
           arrivals.dropIntoDrawer(bunch);
         }
-        if (signal.aborted && !disposed) arrivals.dropIntoDrawer({ channelIds: channels.map(idOf), agentIds: agents.map(idOf) });
+        if (signal.aborted && !disposed)
+          arrivals.dropIntoDrawer({ channelIds: channels.map(idOf), agentIds: agents.map(idOf) });
         return;
       }
       if (!inSight(nav, rows)) return drawIn(rows, signal);

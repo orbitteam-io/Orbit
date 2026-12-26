@@ -116,8 +116,7 @@ export function patchKeplerPrefs(now: KeplerPrefs, patch: KeplerPrefsPatch, admi
   if (off === true) {
     next.weekOff = next.dayOff = next.digestOff = next.remindOff = true;
     next.agendaLevel = 0;
-  }
-  else if (off === false) next[admin ? "weekOff" : "dayOff"] = false;
+  } else if (off === false) next[admin ? "weekOff" : "dayOff"] = false;
   if (daily === true) {
     next.weekOff = true;
     next.dayOff = false;

@@ -1,6 +1,8 @@
 import { afterEach, expect, test } from "bun:test";
 import { setupDom } from "@cyryx-orbit/ui/testing/dom";
+
 setupDom();
+
 import { act, cleanup, fireEvent } from "@testing-library/react";
 import { AccountSection } from "@/components/AccountSettings";
 import { createFakeApi, seedState } from "./fake-api";

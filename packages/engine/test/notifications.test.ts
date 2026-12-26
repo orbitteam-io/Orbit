@@ -23,6 +23,7 @@ import {
   markNotificationRead,
   markThreadRead,
   NotFoundError,
+  noticeOn,
   notificationCounts,
   notificationCountsByOrg,
   notificationSnippet,
@@ -30,10 +31,9 @@ import {
   notifyMessage,
   openDm,
   postPersonMessage,
+  readNoticePrefs,
   resolveNotifications,
   setNoticePref,
-  readNoticePrefs,
-  noticeOn,
   snoozeNotification,
   taskEndNotice,
   updateIssue,
@@ -838,13 +838,16 @@ test("a shared task deadline change privately alerts followers, respects the tas
   const owner = { type: "person" as const, userId: f.owner.id };
   const message = await post(f.owner.id, "Entrega do plano em 10 de maio");
   const issue = await createIssue(deps(), owner, f.org.id, {
-    title: "Plano de entrega", description: message.body, dueDate: "2027-05-10", channelId: f.general.id,
+    title: "Plano de entrega",
+    description: message.body,
+    dueDate: "2027-05-10",
+    channelId: f.general.id,
     source: { type: "message", channelId: f.general.id, messageId: message.id },
     assignees: [{ type: "person", id: bianca.id }],
   });
   const calls = f.provider.calls.length;
   const prefs = async () => noticeOn(await readNoticePrefs(f.db, f.org.id, bianca.id), "issue_due", false);
-  const alerts = async (userId: string) => (await inbox(userId)).items.filter(n => n.kind === "issue_due");
+  const alerts = async (userId: string) => (await inbox(userId)).items.filter((n) => n.kind === "issue_due");
   const change = (dueDate: string) => updateIssue(deps(), owner, f.org.id, issue.id, { dueDate });
   const events = hear(bianca.id);
   await setNoticePref(f.db, f.org.id, bianca.id, "tasks", true);

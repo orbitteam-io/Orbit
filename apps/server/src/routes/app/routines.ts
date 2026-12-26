@@ -508,7 +508,9 @@ export function routineRoutes(deps: AppDeps) {
     await requirePermission(db, userId, orgId, "read");
     const token = randomBytes(32).toString("hex");
     const digest = createHash("sha256").update(token).digest("hex");
-    await db.insert(feeds).values({ orgId, userId, digest })
+    await db
+      .insert(feeds)
+      .values({ orgId, userId, digest })
       .onConflictDoUpdate({ target: [feeds.orgId, feeds.userId], set: { digest } });
     c.header("Cache-Control", "no-store");
     return c.json({ token });
@@ -529,14 +531,25 @@ export function routineRoutes(deps: AppDeps) {
     if (!feed) return c.notFound();
     const rows = await listRoutines(db, feed.userId, feed.orgId).catch(() => null);
     if (!rows) return c.notFound();
-    const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    const stamp = (date: Date) =>
+      date
+        .toISOString()
+        .replace(/[-:]/g, "")
+        .replace(/\.\d{3}Z$/, "Z");
     const now = stamp(new Date());
     const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cyryx//Orbit//EN"];
     for (const row of rows) {
       if (!row.active || !row.nextRunAt) continue;
       const uid = createHmac("sha256", token).update(row.id).digest("hex").slice(0, 40);
-      lines.push("BEGIN:VEVENT", "UID:" + uid + "@orbit", "DTSTAMP:" + now,
-        "DTSTART:" + stamp(new Date(row.nextRunAt)), "SUMMARY:Orbit", "CLASS:PRIVATE", "END:VEVENT");
+      lines.push(
+        "BEGIN:VEVENT",
+        "UID:" + uid + "@orbit",
+        "DTSTAMP:" + now,
+        "DTSTART:" + stamp(new Date(row.nextRunAt)),
+        "SUMMARY:Orbit",
+        "CLASS:PRIVATE",
+        "END:VEVENT",
+      );
     }
     if (!(await lookup()).length) return c.notFound();
     c.header("Content-Type", "text/calendar; charset=utf-8");

@@ -1,4 +1,4 @@
-import { test, expect } from "bun:test";
+import { expect, test } from "bun:test";
 import { eq, schema } from "@cyryx-orbit/db";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp } from "./harness";
 

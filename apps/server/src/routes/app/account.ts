@@ -923,10 +923,24 @@ export function accountRoutes(deps: AppDeps) {
   // ── Signed in ─────────────────────────────────────────────────────────────
   app.openapi(
     createRoute({
-      method: "get", path: "/me/sign-ins", tags, security, summary: "List my active sign-ins",
-      responses: { 200: json(z.array(z.object({
-        id: z.string(), device: z.string(), signedInAt: z.string(), current: z.boolean(),
-      }))), ...errors },
+      method: "get",
+      path: "/me/sign-ins",
+      tags,
+      security,
+      summary: "List my active sign-ins",
+      responses: {
+        200: json(
+          z.array(
+            z.object({
+              id: z.string(),
+              device: z.string(),
+              signedInAt: z.string(),
+              current: z.boolean(),
+            }),
+          ),
+        ),
+        ...errors,
+      },
     }),
     async (c) => {
       const me = await deps.auth.api.getSession({ headers: c.req.raw.headers, query: { disableCookieCache: true } });
@@ -938,7 +952,11 @@ export function accountRoutes(deps: AppDeps) {
 
   app.openapi(
     createRoute({
-      method: "delete", path: "/me/sign-ins/{sessionId}", tags, security, summary: "End another sign-in of mine",
+      method: "delete",
+      path: "/me/sign-ins/{sessionId}",
+      tags,
+      security,
+      summary: "End another sign-in of mine",
       request: { params: z.object({ sessionId: z.string().min(1).max(256) }) },
       responses: { ...noContent, ...errors },
     }),

@@ -86,32 +86,60 @@ function SignIns({ onClose }: { onClose: () => void }) {
   const { me } = useOrg();
   const [target, setTarget] = useState<string | null>(null);
   const list = useQuery({
-    queryKey: ["account-sign-ins", me.user.id], queryFn: () => api.account.signIns(),
-    gcTime: 0, staleTime: 0, retry: false,
+    queryKey: ["account-sign-ins", me.user.id],
+    queryFn: () => api.account.signIns(),
+    gcTime: 0,
+    staleTime: 0,
+    retry: false,
   });
   const end = useMutation({
     mutationFn: (id: string) => api.account.endSignIn(id),
-    onSettled: async () => { setTarget(null); await list.refetch(); },
+    onSettled: async () => {
+      setTarget(null);
+      await list.refetch();
+    },
   });
   return (
-    <Dialog open closeLabel={t("common.close")} onOpenChange={(open) => { if (!open) onClose(); }} title={t("shell.activeSignIns")}>
+    <Dialog
+      open
+      closeLabel={t("common.close")}
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+      title={t("shell.activeSignIns")}
+    >
       <DialogBody>
         {list.isPending && <p role="status">{t("common.loading")}</p>}
         {(list.isError || end.isError) && <Alert>{t("shell.signInProblem")}</Alert>}
         {list.data?.map((s) => (
           <div className="settings-rows" key={s.id}>
-            <p><strong>{s.device || t("shell.activeSignIns")}</strong><br />
+            <p>
+              <strong>{s.device || t("shell.activeSignIns")}</strong>
+              <br />
               <time dateTime={s.signedInAt}>{new Date(s.signedInAt).toLocaleString(i18n.language)}</time>
             </p>
-            {s.current ? <p>{t("shell.thisSignIn")}</p> : target === s.id ? (
+            {s.current ? (
+              <p>{t("shell.thisSignIn")}</p>
+            ) : target === s.id ? (
               <div>
-                <Button disabled={end.isPending} onClick={() => setTarget(null)}>{t("common.cancel")}</Button>
-                <Button variant="danger" disabled={end.isPending || list.isFetching}
-                  onClick={() => end.mutate(s.id)}>{t("shell.confirmEndSignIn")}</Button>
+                <Button disabled={end.isPending} onClick={() => setTarget(null)}>
+                  {t("common.cancel")}
+                </Button>
+                <Button variant="danger" disabled={end.isPending || list.isFetching} onClick={() => end.mutate(s.id)}>
+                  {t("shell.confirmEndSignIn")}
+                </Button>
               </div>
             ) : (
-              <Button size="sm" disabled={end.isPending || list.isFetching}
-                onClick={() => { end.reset(); setTarget(s.id); }}>{t("shell.endSignIn")}</Button>
+              <Button
+                size="sm"
+                disabled={end.isPending || list.isFetching}
+                onClick={() => {
+                  end.reset();
+                  setTarget(s.id);
+                }}
+              >
+                {t("shell.endSignIn")}
+              </Button>
             )}
           </div>
         ))}

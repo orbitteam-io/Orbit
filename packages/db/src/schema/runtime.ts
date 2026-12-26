@@ -1173,7 +1173,9 @@ export const secretRequests = pgTable(
     /** When asked, the agent already held this name on this computer: a delivery replaces that value. */
     replaces: boolean().notNull().default(false),
     /** Why a `canceled` request closed; null on what closed before this was kept. */
-    endReason: text().$type<"run_stopped" | "withdrawn" | "person_left" | "superseded" | "computer_changed" | "vault">(),
+    endReason: text().$type<
+      "run_stopped" | "withdrawn" | "person_left" | "superseded" | "computer_changed" | "vault"
+    >(),
     /** The newer request that took this one's place (`endReason: superseded`). */
     supersededBy: uuid(),
     expiresAt: timestamp({ withTimezone: true }).notNull(),

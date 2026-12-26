@@ -285,21 +285,24 @@ test("Drive API: canDelete and who can see it on each file; the trash deletes fo
 });
 
 test("public download only serves the issued version until expiry, replacement or revocation", async () => {
-  const owner = browser(t), anon = browser(t);
+  const owner = browser(t),
+    anon = browser(t);
   await signUp(owner, "owner@example.com");
   const { orgId } = await seedOrg(owner);
   const base = "/api/app/organizations/" + orgId + "/artifacts";
-  const data = (s:string) => ({kind:"table",columns:["A"],rows:[[s]]});
-  const create = async (title:string) => (await (await owner(base,{json:{title,content:data(title)}})).json() as {id:string}).id;
-  const id = await create("first"), next = await create("private");
-  const endpoint = base+"/"+id+"/public-link";
+  const data = (s: string) => ({ kind: "table", columns: ["A"], rows: [[s]] });
+  const create = async (title: string) =>
+    ((await (await owner(base, { json: { title, content: data(title) } })).json()) as { id: string }).id;
+  const id = await create("first"),
+    next = await create("private");
+  const endpoint = base + "/" + id + "/public-link";
   const issue = async (hours = 1) => {
     const r = await owner(endpoint, { json: { hours } });
     expect(r.status).toBe(200);
-    return "/api/app/published/" + (await r.json() as {token:string}).token;
+    return "/api/app/published/" + ((await r.json()) as { token: string }).token;
   };
-  expect((await anon(endpoint,{json:{hours:1}})).ok).toBe(false);
-  expect((await owner(endpoint,{json:{hours:0}})).status).toBe(400);
+  expect((await anon(endpoint, { json: { hours: 1 } })).ok).toBe(false);
+  expect((await owner(endpoint, { json: { hours: 0 } })).status).toBe(400);
   const url = await issue();
   expect(loggedPath(url)).toBe("/api/app/published/…");
   expect(loggedPath(url + "/folders")).toBe("/api/app/published/…");
@@ -314,16 +317,24 @@ test("public download only serves the issued version until expiry, replacement o
   expect(r.headers.get("x-content-type-options")).toBe("nosniff");
   const before = await r.text();
   expect(before).toContain("first");
-  expect((await owner(base+"/"+id+"/versions",{json:{baseVersion:1,content:data("second")}})).ok).toBe(true);
+  expect((await owner(base + "/" + id + "/versions", { json: { baseVersion: 1, content: data("second") } })).ok).toBe(
+    true,
+  );
   expect(await (await anon(url)).text()).toBe(before);
-  for (const path of [url+"?version=2",url+"?artifactId="+next,url+"/folders",url+"/"+next,base+"/"+next+"/file"])
+  for (const path of [
+    url + "?version=2",
+    url + "?artifactId=" + next,
+    url + "/folders",
+    url + "/" + next,
+    base + "/" + next + "/file",
+  ])
     expect((await anon(path)).ok).toBe(false);
   const newer = await issue(24);
   expect((await anon(url)).status).toBe(404);
-  await t.db.update(schema.fileLinks).set({expiresAt:new Date(0)});
+  await t.db.update(schema.fileLinks).set({ expiresAt: new Date(0) });
   expect((await anon(newer)).status).toBe(404);
   const last = await issue(168);
-  expect((await owner(endpoint,{method:"DELETE"})).ok).toBe(true);
+  expect((await owner(endpoint, { method: "DELETE" })).ok).toBe(true);
   expect((await anon(last)).status).toBe(404);
   const restored = await issue();
   expect((await anon(restored)).status).toBe(200);

@@ -15,7 +15,8 @@ function controlUrl() {
     url.password ||
     url.search ||
     url.hash
-  ) throw new Error("Refusing non-test PostgreSQL target or URL with credentials/options");
+  )
+    throw new Error("Refusing non-test PostgreSQL target or URL with credentials/options");
   return url;
 }
 
@@ -32,8 +33,7 @@ async function session(db: Database, name: string) {
 async function isolated(run: (a: Database, b: Database) => Promise<void>) {
   const control = controlUrl();
   const name = "orbit_drain_" + crypto.randomUUID().replaceAll("-", "");
-  const connect = (url: URL, applicationName: string) =>
-    createDatabase({ url: url.href, poolMax: 1, applicationName });
+  const connect = (url: URL, applicationName: string) => createDatabase({ url: url.href, poolMax: 1, applicationName });
   const admin = connect(control, "orbit-test-create");
   let created = false;
   try {
@@ -79,7 +79,9 @@ async function isolated(run: (a: Database, b: Database) => Promise<void>) {
 
 function gate() {
   let release!: () => void;
-  const wait = new Promise<void>((done) => { release = done; });
+  const wait = new Promise<void>((done) => {
+    release = done;
+  });
   return { wait, release };
 }
 
@@ -96,11 +98,16 @@ async function concurrentArrival(a: Database, b: Database, timeout: boolean) {
     values (gen_random_uuid(),${org},'test.task',jsonb_build_object('task',${id}::text),${id},'2000-01-01')
     on conflict (dedupe_key) do nothing returning id
   `;
-  const snapshot = async (db: Database) => Array.from(rowsOf(await db.execute(sql`
+  const snapshot = async (db: Database) =>
+    Array.from(
+      rowsOf(
+        await db.execute(sql`
     select i.id, j.status, j.attempts, j.locked_by, j.locked_until is not null as leased
     from issues i left join outbox j on j.org_id=i.org_id and j.payload->>'task'=i.id::text
     where i.org_id=${org} order by i.number
-  `)));
+  `),
+      ),
+    );
   await a.execute(sql`insert into organizations(id,name) values (${org}, 'Synthetic workspace')`);
   await a.execute(insert(oldTask, 1));
   expect(rowsOf(await a.execute(queue(oldTask)))).toHaveLength(1);
@@ -109,30 +116,44 @@ async function concurrentArrival(a: Database, b: Database, timeout: boolean) {
   const held = gate();
   const deadline = gate();
   const handled: string[] = [];
-  const old = createOutboxPump(a, {
-    "test.task": async (job) => {
-      handled.push("old:" + job.payload.task);
-      await held.wait;
+  const old = createOutboxPump(
+    a,
+    {
+      "test.task": async (job) => {
+        handled.push("old:" + job.payload.task);
+        await held.wait;
+      },
     },
-  }, { workerId: "old", maxInFlight: 2 });
-  const next = createOutboxPump(b, {
-    "test.task": async (job) => { handled.push("next:" + job.payload.task); },
-  }, { workerId: "next", maxInFlight: 2 });
+    { workerId: "old", maxInFlight: 2 },
+  );
+  const next = createOutboxPump(
+    b,
+    {
+      "test.task": async (job) => {
+        handled.push("next:" + job.payload.task);
+      },
+    },
+    { workerId: "next", maxInFlight: 2 },
+  );
   const busy = { id: oldTask, status: "processing", attempts: 1, locked_by: "old", leased: true };
   const pending = { id: lateTask, status: "pending", attempts: 0, locked_by: null, leased: false };
   const done = { ...busy, status: "done", leased: false };
   let releases = 0;
   let settled: Promise<unknown> | undefined;
   try {
-    await activity.run(async () => { expect(await old.pump()).toBe(1); });
+    await activity.run(async () => {
+      expect(await old.pump()).toBe(1);
+    });
     expect(handled).toEqual(["old:" + oldTask]);
     expect(await snapshot(b)).toEqual([busy]);
     expect(await next.pump()).toBe(0);
     activity.stop();
-    const draining = activity.drain(() => old.idle(), deadline.wait).then(() => {
-      releases++;
-      return releaseJobs(a, "old");
-    });
+    const draining = activity
+      .drain(() => old.idle(), deadline.wait)
+      .then(() => {
+        releases++;
+        return releaseJobs(a, "old");
+      });
     settled = Promise.allSettled([draining]);
     // Keep the first delivery running while a different backend inserts and commits a second task.
     await b.transaction(async (tx) => {
@@ -146,7 +167,10 @@ async function concurrentArrival(a: Database, b: Database, timeout: boolean) {
       await expect(draining).rejects.toThrow("Worker drain deadline reached");
     }
     let woke = false;
-    await activity.run(async () => { woke = true; await old.pump(); });
+    await activity.run(async () => {
+      woke = true;
+      await old.pump();
+    });
     expect(woke).toBe(false);
     expect(releases).toBe(0);
     expect(await snapshot(a)).toEqual([busy, pending]);
@@ -169,9 +193,10 @@ async function concurrentArrival(a: Database, b: Database, timeout: boolean) {
 
 test.skipIf(process.env.ORBIT_QA_DISPOSABLE !== "1")(
   "two PostgreSQL backends preserve a held delivery and a concurrent task across drain and deadline",
-  () => isolated(async (a, b) => {
-    await concurrentArrival(a, b, false);
-    await concurrentArrival(a, b, true);
-  }),
+  () =>
+    isolated(async (a, b) => {
+      await concurrentArrival(a, b, false);
+      await concurrentArrival(a, b, true);
+    }),
   180_000,
 );

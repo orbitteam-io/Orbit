@@ -796,7 +796,8 @@ for (const preset of ["google-calendar"]) {
     const slug = outlook ? "OUTLOOK_GET_CALENDAR_VIEW" : "GOOGLECALENDAR_EVENTS_LIST";
     w.fake.addTools(way.toolkit, way.version, [tool(slug, ["readOnlyHint"])]);
     const started = await connectCustomServer(w.deps, f.owner.id, f.org.id, {
-      serverUrl: composioToolkitUrl(way.toolkit), returnTo: "/settings",
+      serverUrl: composioToolkitUrl(way.toolkit),
+      returnTo: "/settings",
     });
     if (started.status !== "oauth") throw new Error("expected oauth");
     const state = new URL(started.authorizeUrl).searchParams.get("state") ?? "";
@@ -807,15 +808,21 @@ for (const preset of ["google-calendar"]) {
     await acceptCustomSuggestion(w.deps, f.owner.id, f.org.id, connection.id);
     const args = [{ db: f.db, connectors: w.deps }, f.org.id, f.owner.id] as const;
     const before = await agendaView(...args);
-    const source = before?.sources.find(s => s.id === connection.id);
+    const source = before?.sources.find((s) => s.id === connection.id);
     expect(source?.selected).toBe(false);
     await changeAgenda(...args, { rev: 0, op: "select", id: connection.id, agentId: source?.agentId });
     const now = new Date();
     const ids = [];
     for (const offset of [1, 2]) {
       const at = new Date(+now + offset * 3600000).toISOString();
-      const event = { id: "event", start: { dateTime: at }, attendees: [{ email: "guest@example.org" }],
-        summary: "Review", subject: "Review", body: "never stored" };
+      const event = {
+        id: "event",
+        start: { dateTime: at },
+        attendees: [{ email: "guest@example.org" }],
+        summary: "Review",
+        subject: "Review",
+        body: "never stored",
+      };
       w.fake.answer(slug, outlook ? { value: [event] } : { items: [event] });
       await changeAgenda(...args, { rev: offset, op: "check" }, new Date(+now + offset * 60000));
       const result = await agendaView(...args);

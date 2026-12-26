@@ -366,7 +366,9 @@ test("channel preflight shows the script, warns before removal and allows backin
   await click(page.getByRole("button", { name: "Remover verificação" }));
   await click(page.getByRole("button", { name: "Confirmar remoção" }));
   await settle(5);
-  expect(state.calls.filter(c => c.method === "routines.update").map(c => c.args[1]))
-    .toEqual([{ preflight: "new(channel.messages)" }, { preflight: null }]);
+  expect(state.calls.filter((c) => c.method === "routines.update").map((c) => c.args[1])).toEqual([
+    { preflight: "new(channel.messages)" },
+    { preflight: null },
+  ]);
   expect(page.queryByText("new(channel.messages)")).toBeNull();
 });
