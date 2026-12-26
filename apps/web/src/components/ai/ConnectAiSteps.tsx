@@ -1292,6 +1292,23 @@ function PlanSteps({
   // of 2026-12-04). Once per computer and program; the computer then says where the fetch stands, and its runner keeps
   // a copy it already has.
   const cli = CLI_OF_BRAIN[kind];
+  // If the runner's progress or inventory event was lost, refresh only while this plan is
+  // waiting for its managed CLI. Never start a download or a sign-in from the timer.
+  const cliState = cli && machineRow?.cliFetch?.[cli]?.state;
+  const waitingForCli =
+    machineRow?.kind === "managed" &&
+    machineRow.online &&
+    (cliState === "fetching" || (cliState !== "failed" && managedFetching(gate, machineRow, cli)));
+  const { refetch: refreshMachines } = machines;
+  const { retry: refreshPlan } = gates;
+  useEffect(() => {
+    if (!waitingForCli) return;
+    const timer = setInterval(() => {
+      void refreshMachines({ cancelRefetch: false });
+      refreshPlan();
+    }, 5_000);
+    return () => clearInterval(timer);
+  }, [waitingForCli, refreshMachines, refreshPlan]);
   const fetchCli = useRetryCliFetch(org.id);
   const fetchAsked = useRef<string | null>(null);
   const fetchable =

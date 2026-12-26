@@ -442,6 +442,28 @@ describe("pause (protocol 9)", () => {
 });
 
 describe("the workspace's own computer and the plans' CLIs (ADR 0228 §6, addendum of 2026-12-08)", () => {
+  test("a managed runner reports its first inventory after welcome: fetch the missing plan only once", async () => {
+    f = await setup({ machines: true });
+    const hub = f.machineHub as MachineHub;
+    const paired = await pairMachine(deps(), f.owner.id, f.org.id, COMPUTER);
+    await f.db.update(schema.machines).set({ kind: "managed" }).where(eq(schema.machines.id, paired.machineId));
+    const runner = fakeRunner(hub);
+    await runner.hello(paired.token, {
+      os: "linux",
+      mode: "system",
+      executors: undefined,
+      clis: { fetchable: ["claude", "codex", "grok"], fetch: {} },
+    });
+    const asked = () => runner.requests().filter((r) => r.op === "cli.fetch");
+    expect(asked()).toHaveLength(0);
+    const inventory = { type: "executors.changed", executors: { claude: { version: "2.1.0 (Claude Code)" } } };
+    await runner.send(inventory);
+    await runner.send(inventory);
+    await new Promise((r) => setTimeout(r, 30));
+    expect(asked()).toHaveLength(1);
+    expect(asked()).toMatchObject([{ op: "cli.fetch", cli: "codex" }]);
+  });
+
   test("its hello without Codex: the server asks for it at once and keeps where the download stands", async () => {
     f = await setup({ machines: true });
     const hub = f.machineHub as MachineHub;

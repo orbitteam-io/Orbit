@@ -1433,6 +1433,35 @@ describe("Conectar uma IA: one picker, plans first", () => {
     expect(panel.textContent).not.toContain("sendo instalado");
   });
 
+  test("on the Cloud, a missed Codex update unlocks the open panel without starting a login", async () => {
+    const where = { machineId: "managed_1", name: "Computador da Acme", online: true };
+    const options = fakeAgentBrain(ALYA_ID).options.map((o) =>
+      o.kind === "codex" ? { ...o, available: false, reason: "not_installed" as const } : o,
+    );
+    const { dialog, choose, api, state } = await connect({
+      computers: [{ ...MAC, ...where }],
+      setup: { state: "ready", machineId: where.machineId, since: new Date().toISOString() },
+      brain: { computer: where, options },
+      paired: true,
+      machine: { id: where.machineId, name: where.name, kind: "managed", online: true },
+    });
+    await choose("ChatGPT");
+    const signIn = () => within(dialog).queryByRole("button", { name: "Entrar com ChatGPT" });
+    expect(signIn()).toBeNull();
+    const prior = api.agents.brain;
+    api.agents.brain = async (orgId, agentId) => ({
+      ...(await prior(orgId, agentId)),
+      options: fakeAgentBrain(agentId).options,
+    });
+    for (let i = 0; i < 16 && !signIn(); i++) {
+      await act(() => new Promise<void>((resolve) => setTimeout(resolve, 500)));
+    }
+    expect(signIn()).toBeTruthy();
+    expect(signIn()).toHaveProperty("disabled", false);
+    expect(calls(state, "machines.fetchCli")).toHaveLength(0);
+    expect(calls(state, "machines.beginAccountLogin")).toHaveLength(0);
+  }, 15_000);
+
   test("on the Cloud, the program on its way: the download as a trip with how far it is, never a bare wait (2026-12-08)", async () => {
     const workspace: AiComputer = { ...MAC, machineId: "managed_1", name: "Computador da Acme" };
     const options = fakeAgentBrain(ALYA_ID).options.map((o) =>

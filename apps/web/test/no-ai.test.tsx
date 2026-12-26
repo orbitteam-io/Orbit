@@ -798,6 +798,62 @@ describe("the agent's no-AI card", () => {
     expect(within(plan).getByRole("button", { name: "Entrar com ChatGPT" })).toBeTruthy();
   });
 
+  test.each(["event", "reconnect", "missed event"])(
+    "ChatGPT on a waiting workspace unlocks without automatic sign-in via %s",
+    async (via) => {
+      const state = walters(withCard({ intent: "chatgpt" }), ALYA_ID);
+      const api = createFakeApi(state);
+      const machines = fakeMachinesOf.get(api)!;
+      machines.setSetup({ state: "preparing", secondsLeft: null, notifyByEmail: true });
+      const brain = api.agents.brain;
+      let ready = false;
+      api.agents.brain = async (orgId, agentId) => {
+        const view = await brain(orgId, agentId);
+        return { ...view, ownSignIn: false, computer: ready ? view.computer : null };
+      };
+      const { sockets } = await renderApp(`/org/${ORG_ID}/c/${ENG_ID}`, { api });
+      await settle(5);
+      const socket = sockets.last();
+      await act(async () => socket.open());
+      await click(within(cardRow()).getByRole("button", { name: "Conectar" }), 8);
+      const box = dialog("Conectar uma IA para a Alya") as HTMLElement;
+      await toPlan(box, "ChatGPT");
+      const login = () => within(box).getByRole("button", { name: "Entrar com ChatGPT" }) as HTMLButtonElement;
+      expect(login().disabled).toBe(true);
+      expect(calls(state, "machines.beginAccountLogin")).toHaveLength(0);
+      if (via === "reconnect") await act(async () => socket.drop());
+      ready = true;
+      machines.setSetup({ state: "ready", machineId: "machine_1" });
+      if (via === "reconnect") {
+        // The workspace became ready while the client was offline. No provisioning event will be replayed.
+        await act(() => new Promise<void>((resolve) => setTimeout(resolve, 650)));
+        await act(async () => sockets.last().open());
+      } else if (via === "missed event") {
+        // No socket disconnect and no event: a fresh read must recover the open panel.
+        for (let i = 0; i < 36 && login().disabled; i++) {
+          await act(() => new Promise<void>((resolve) => setTimeout(resolve, 500)));
+        }
+      } else {
+        await act(async () =>
+          socket.push({
+            type: "event",
+            scope: "org",
+            event: {
+              type: "machine.provisioning",
+              state: "ready",
+              machineId: "machine_1",
+              since: new Date().toISOString(),
+            },
+          }),
+        );
+      }
+      await settle(10);
+      expect(login().disabled).toBe(false);
+      expect(calls(state, "machines.beginAccountLogin")).toHaveLength(0);
+    },
+    25_000,
+  );
+
   test("the open ChatGPT panel unlocks when the runner reports Codex installed", async () => {
     const state = walters(withCard({ intent: "chatgpt" }), ALYA_ID);
     const api = createFakeApi(state);

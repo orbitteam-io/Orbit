@@ -640,6 +640,23 @@ export function createMachineHub(deps: MachineHubDeps) {
   const holderSilentMs = 5 * heartbeatMs + Math.min(40_000, heartbeatMs * 1.6);
   /** Sockets on this replica, by machine id. */
   const local = new Map<string, MachineConnection>();
+  // A cold runner may finish its first scan only after welcome. Scope the deferred check
+  // to that connection so a later settings change or a replacement socket cannot repeat it.
+  type Inventory = Parameters<typeof managedFetches>[1];
+  const pendingInventory = new WeakMap<MachineConnection, Inventory>();
+  function fetchMissingPlans(conn: MachineConnection, inventory: Inventory) {
+    const machineId = conn.machineId;
+    if (!machineId || conn.closed || local.get(machineId) !== conn) return;
+    for (const cli of managedFetches({ kind: conn.kind }, inventory)) {
+      void hub
+        .call(machineId, { op: "cli.fetch", cli })
+        .then((reply: { fetch?: unknown }) => {
+          const fetch = parseCliFetchState(reply?.fetch);
+          return fetch ? storeCliFetch({ db, pubsub }, machineId, cli, fetch) : undefined;
+        })
+        .catch((error) => deps.log?.warn("managed CLI fetch failed", { machineId, cli, error: String(error) }));
+    }
+  }
   /** Cross-replica requests this replica is running, to cancel them. */
   const running = new Map<string, AbortController>();
   /** `mcp.call`s this process answers, by machine and `callId`: a copy sent here waits on the same answer. */
@@ -978,6 +995,8 @@ export function createMachineHub(deps: MachineHubDeps) {
       frame.protocol >= CUSTOM_PROXY_PROTOCOL && deps.keyWrappers
         ? await proxyForMachine({ db, keyWrappers: deps.keyWrappers }, machine).catch(() => null)
         : null;
+    const inventory = { protocol: frame.protocol, system, executors: frame.executors, clis: frame.clis };
+    if (machine.kind === "managed" && system && frame.clis && !frame.executors) pendingInventory.set(conn, inventory);
     send(conn, {
       type: "welcome",
       machineId: machine.id,
@@ -1009,22 +1028,7 @@ export function createMachineHub(deps: MachineHubDeps) {
     );
     // Its plans' CLIs, when its image came without them: fetched now, not when a sign-in waits on them (ADR 0228 §6,
     // addendum of 2026-12-08). Where each stands comes as `cli.fetch` frames; nothing here waits for it.
-    for (const cli of managedFetches(machine, {
-      protocol: frame.protocol,
-      system,
-      executors: frame.executors,
-      clis: frame.clis,
-    })) {
-      void hub
-        .call(machine.id, { op: "cli.fetch", cli })
-        .then((reply: { fetch?: unknown }) => {
-          const fetch = parseCliFetchState(reply?.fetch);
-          return fetch ? storeCliFetch({ db, pubsub }, machine.id, cli, fetch) : undefined;
-        })
-        .catch((error) =>
-          deps.log?.warn("managed CLI fetch failed", { machineId: machine.id, cli, error: String(error) }),
-        );
-    }
+    if (frame.executors) fetchMissingPlans(conn, inventory);
     if (frame.browser?.chromeMissing && !machine.executors?.browser?.chromeMissing) {
       await chromeWentMissing(machine, frame).catch((error) =>
         deps.log?.warn("missing Chrome notice failed", { machineId: machine.id, error: String(error) }),
@@ -1837,6 +1841,13 @@ export function createMachineHub(deps: MachineHubDeps) {
           ? storeMachineAccess({ db, pubsub }, machineId, frame.access)
           : storeMachineExecutors({ db, pubsub }, machineId, frame.executors)
         ).catch((error) => deps.log?.warn(`${frame.type} failed`, { machineId, error: String(error) }));
+        if (frame.type === "executors.changed") {
+          const inventory = pendingInventory.get(conn);
+          if (inventory) {
+            pendingInventory.delete(conn);
+            fetchMissingPlans(conn, { ...inventory, executors: frame.executors });
+          }
+        }
         // A tool turned on or a CLI found (Claude Code, Codex, commands): what waited for this computer goes on.
         if (hooks.online) {
           const online = hooks.online;

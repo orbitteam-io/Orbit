@@ -5,6 +5,7 @@ import {
   useAiAccounts,
   useAiStatus,
   useApi,
+  useComputerSetup,
   useCredentials,
   useMachines,
   useModels,
@@ -12,6 +13,7 @@ import {
 import { ownsAgentMe } from "@cyryx-orbit/client/lib/agent-owner";
 import { accountInLine, listsExisting } from "@cyryx-orbit/client/lib/ai-accounts";
 import { managesAgent } from "@cyryx-orbit/client/lib/audience";
+import { setupPending, setupView } from "@cyryx-orbit/client/lib/computer";
 import { CUSTOM_PROVIDER } from "@cyryx-orbit/client/lib/endpoints";
 import { errorText, keyRefusal } from "@cyryx-orbit/client/lib/errors";
 import { namesText, rosterText } from "@cyryx-orbit/client/lib/format";
@@ -295,6 +297,17 @@ export function ConnectAiDialog({
   const { org, me } = useOrg();
   const dir = useDirectory(org.id);
   const status = useAiStatus(org.id, true, poll);
+  // A provisioning event can be missed without a socket disconnect. While this dialog is
+  // open, reconcile pending workspaces only. Onboarding already polls the same query.
+  const { data: setup, refetch: refreshSetup } = useComputerSetup(org.id, !settingUp);
+  const waitingForComputer = !settingUp && setupPending(setupView(setup));
+  useEffect(() => {
+    if (!waitingForComputer) return;
+    const timer = setInterval(() => {
+      void refreshSetup({ cancelRefetch: false });
+    }, 15_000);
+    return () => clearInterval(timer);
+  }, [waitingForComputer, refreshSetup, org.id]);
   // Another dialog in place of this one: the right hand's own Connect from the team's end.
   const connect = useConnectAi();
   const qc = useQueryClient();
