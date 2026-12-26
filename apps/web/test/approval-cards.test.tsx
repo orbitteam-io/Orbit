@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
+import { ApiError, type Approval, keys } from "@cyryx-orbit/client";
 import { setupDom } from "@cyryx-orbit/ui/testing/dom";
 
 setupDom();
@@ -199,4 +200,35 @@ test("pending approval cards show both normal and high risk with their scope", a
   expect(card().textContent).toContain("Ação de alto risco");
   expect(card().textContent).toContain("github:actions.run");
   expect(card().textContent).not.toContain("Risco normal");
+});
+
+test("an approval refused on a second client stays closed after the first client gets a conflict", async () => {
+  const state = inbox(asked("ap-merge"));
+  const api = createFakeApi(state);
+  const second = createFakeApi(state);
+  const { services } = await renderApp(`/org/${ORG_ID}/notifications`, { api });
+  await settle(4);
+  await click(row("ap-merge"));
+  const approve = () => document.querySelector<HTMLButtonElement>('[data-approve="ap-merge"]');
+  expect(approve()?.disabled).toBe(false);
+  const attempt = api.approvals.approve;
+  const outcomes: number[] = [];
+  api.approvals.approve = async (...args) => {
+    try {
+      return await attempt(...args);
+    } catch (error) {
+      if (error instanceof ApiError) outcomes.push(error.status);
+      throw error;
+    }
+  };
+  await second.approvals.refuse(ORG_ID, "ap-merge", "Declined elsewhere");
+  expect(approve()?.disabled).toBe(false);
+  await click(approve()!);
+  await settle(6);
+  expect(outcomes).toEqual([409]);
+  const expected = { status: "refused", canDecide: false, reason: "Declined elsewhere" };
+  expect(await api.approvals.get(ORG_ID, "ap-merge")).toMatchObject(expected);
+  const cache = services.queryClient.getQueryData<Approval[]>(keys.approvals(ORG_ID));
+  expect(cache?.find((item) => item.id === "ap-merge")).toMatchObject(expected);
+  expect(approve() === null).toBe(true);
 });

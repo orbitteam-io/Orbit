@@ -3559,6 +3559,13 @@ export function useDecideApproval(orgId: string) {
     ...optimistic(qc, ({ id, decision, reason }: ApprovalDecision) =>
       approvalEdits(orgId, [id], decidedBy(qc, decision, reason)),
     ),
+    // A second client may have decided this request without a socket event reaching us.
+    // After optimistic rollback, reconcile every open copy and the waiting inbox.
+    onSettled: async (_result, error) => {
+      if (!(error instanceof ApiError) || error.status !== 409) return;
+      await qc.invalidateQueries({ queryKey: keys.approvals(orgId) });
+      await qc.invalidateQueries({ queryKey: keys.notifications(orgId) });
+    },
     onSuccess: (approval, { decision, always }) => {
       playSound(decision === "approve" ? "approved" : "error");
       cacheApproval(qc, orgId, approval);
