@@ -289,9 +289,12 @@ test("offer_connect_app: a mailbox or a database says where it's connected; a se
   };
   const gmail = await run({ app: "Gmail", why: "x" });
   expect(gmail).toMatchObject({ isError: true });
-  expect(gmail.content).toContain("Browse connectors › Email");
+  expect(gmail.content).toContain("Settings › Apps and connectors › Browse connectors › Email");
+  expect(gmail.content).toContain("Configurações › Apps e conectores › Ver conectores › Email");
   expect(gmail.content).not.toContain("https address");
-  expect((await run({ app: "Postgres", why: "x" })).content).toContain("Browse connectors › Database");
+  const postgres = await run({ app: "Postgres", why: "x" });
+  expect(postgres.content).toContain("Settings › Apps and connectors › Browse connectors › Database");
+  expect(postgres.content).toContain("Configurações › Apps e conectores › Ver conectores › Banco de dados");
   const listing = connectorListing(server);
   const soon = listing.find((e) => e.soon);
   const off = listing.find((e) => !e.available && !e.soon && !isServerAppId(e.id) && !e.browserSignIn);

@@ -1104,9 +1104,10 @@ export function createSetupToolSource(deps: {
             const named = (names: Set<string>) => names.has(slug(app)) || names.has(nameKey(app));
             const where = named(MAILBOX_NAMES) ? "Email" : named(DATABASE_NAMES) ? "Database" : null;
             const near = where ? [] : catalogNear(app, deps.catalog);
+            const browse = ["settings", "connectorsSection", "browseConnectors"] as const;
             return {
               content: where
-                ? `This isn't connected with a card: a person who manages connectors does it in Settings › Connectors and MCPs › Browse connectors › ${where} (in Portuguese, Configurações › Conectores e MCPs › Ver conectores › ${where === "Email" ? "Email" : "Banco de dados"}). Tell the person exactly this.`
+                ? `This isn't connected with a card: a person who manages connectors does it in ${uiPath([...browse, { text: where }], "en")} (in Portuguese, ${uiPath([...browse, { text: where === "Email" ? "Email" : "Banco de dados" }], "pt-BR")}). Tell the person exactly this.`
                 : near.length
                   ? `"${app}" isn't in the catalog by that name. Closest: ${near.join(", ")}. If the person meant one of them, call again with it as \`app\` (when more than one could be it, ask which in one short line). Otherwise ask for its MCP server's https address and pass it as \`url\`.`
                   : `"${app}" isn't in the catalog. Ask the person for its MCP server's https address and pass it as \`url\`.`,
