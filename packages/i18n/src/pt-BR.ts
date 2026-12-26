@@ -13097,6 +13097,9 @@ export const ptBR = {
     defaultText: "Essa resposta não ficou boa. Pode refazer ou explicar o que faltou?",
   },
   readAloud: {
+    agent: "Voz do Orbi",
+    language: "Idioma da amostra",
+    speaker: "Voz",
     listen: "Ouvir",
     stop: "Parar de ouvir",
     failed: "Não deu para ler esta mensagem em voz alta. Tente de novo.",

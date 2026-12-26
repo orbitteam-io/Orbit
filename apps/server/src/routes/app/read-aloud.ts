@@ -1,5 +1,7 @@
 import { createReadAloudVoice, ReadAloudError, type ReadAloudVoice } from "@cyryx-orbit/adapters";
-import { readAloud } from "@cyryx-orbit/engine";
+import { availableSpeakers, baseLanguage } from "@cyryx-orbit/adapters";
+import { and, eq, schema } from "@cyryx-orbit/db";
+import { readAloud, requireAgentManager } from "@cyryx-orbit/engine";
 import { createRoute, z } from "@hono/zod-openapi";
 import { apiError, errorResponse } from "../../http/errors";
 import { type AppDeps, createAppRouter, errors, OrgParams, requireSession, security } from "./context";
@@ -30,6 +32,79 @@ export function readAloudRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
   const voice = readAloudVoiceOf(deps);
+  const route = "/organizations/:orgId/agents/:agentId/voice-settings";
+  const table = schema.orbiVoices;
+  const samples: Record<string, string> = {
+    en: "Hello, I'm ready to help you.",
+    pt: "Olá, estou aqui para ajudar.",
+    es: "Hola, estoy aquí para ayudarte.",
+    fr: "Bonjour, je suis là pour vous aider.",
+    it: "Ciao, sono qui per aiutarti.",
+    ja: "こんにちは。お手伝いします。",
+    zh: "你好，我来帮你。",
+    de: "Hallo, ich bin bereit.",
+    nl: "Hallo, ik help je graag.",
+    pl: "Dzień dobry, chętnie pomogę.",
+    ru: "Здравствуйте, я готов помочь.",
+    tr: "Merhaba, yardım etmeye hazırım.",
+    id: "Halo, saya siap membantu.",
+    ko: "안녕하세요. 도와드릴게요.",
+  };
+  app.get(route, async (c) => {
+    const { orgId, agentId } = c.req.param();
+    await requireAgentManager(deps.db, c.get("user").id, orgId, agentId);
+    if (!voice) return c.json([]);
+    const saved = await deps.db
+      .select()
+      .from(table)
+      .where(and(eq(table.orgId, orgId), eq(table.agentId, agentId)));
+    return c.json(
+      readAloudLanguages(voice).map((language) => {
+        const options = availableSpeakers(voice.model, language);
+        const choice = saved.find((r) => r.language === baseLanguage(language))?.speaker;
+        return { language, options, selected: choice && options.includes(choice) ? choice : options[0] };
+      }),
+    );
+  });
+  app.put(route, async (c) => {
+    const { orgId, agentId } = c.req.param();
+    await requireAgentManager(deps.db, c.get("user").id, orgId, agentId);
+    const result = z
+      .object({ language: z.string(), speaker: z.string() })
+      .strict()
+      .safeParse(await c.req.json().catch(() => null));
+    if (!voice || !result.success) return c.body(null, 400);
+    const { language, speaker } = result.data;
+    if (!readAloudLanguages(voice).includes(language) || !availableSpeakers(voice.model, language).includes(speaker))
+      return c.body(null, 400);
+    await deps.db
+      .insert(table)
+      .values({ orgId, agentId, language: baseLanguage(language), speaker })
+      .onConflictDoUpdate({ target: [table.agentId, table.language], set: { speaker } });
+    return c.json({ speaker });
+  });
+  app.get(`${route}/sample` as const, async (c) => {
+    const { orgId, agentId } = c.req.param();
+    const actor = c.get("user").id;
+    await requireAgentManager(deps.db, actor, orgId, agentId);
+    const { language = "", speaker = "" } = c.req.query();
+    const text = samples[baseLanguage(language)];
+    if (
+      !voice ||
+      !text ||
+      !readAloudLanguages(voice).includes(language) ||
+      !availableSpeakers(voice.model, language).includes(speaker)
+    )
+      return c.body(null, 400);
+    if (!(await deps.adapters.rateLimiter.consume("read-aloud:" + actor, LISTENS)).allowed) return c.body(null, 429);
+    try {
+      return new Response(await voice.speak({ text, language, speaker }), {
+        headers: { "content-type": "audio/mpeg", "cache-control": "private, no-store" },
+      });
+    } catch {
+      return c.body(null, 502);
+    }
+  });
 
   app.openapi(
     createRoute({
@@ -70,7 +145,7 @@ export function readAloudRoutes(deps: AppDeps) {
           status: 200,
           headers: {
             "content-type": "audio/mpeg",
-            "cache-control": "private, max-age=600",
+            "cache-control": "private, no-store",
             "x-content-type-options": "nosniff",
           },
         });

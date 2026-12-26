@@ -3628,6 +3628,9 @@ export function createFakeHttpApi(state: FakeState): Omit<HttpApi, FakedParts> {
         if (!r) throw new ApiError(404, "not_found", "Run not found");
         return { run: r, steps: structuredClone(state.runSteps?.[runId] ?? []) };
       },
+      voices: async () => [],
+      saveVoice: async (_org, _id, _lang, speaker) => ({ speaker }),
+      sampleVoice: () => "/sample",
       usage: async () =>
         state.me?.organizations[0]?.role === "member"
           ? null

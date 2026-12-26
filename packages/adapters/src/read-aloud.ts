@@ -6,6 +6,7 @@
 
 export interface ReadAloudInput {
   voiceSlot?: number;
+  speaker?: string;
   text: string;
   /** The language of the words (`pt`, `en`…), which picks a voice that speaks it. */
   language: string;
@@ -66,6 +67,23 @@ const roomVoices: Record<string, string[]> = {
   ],
 };
 
+const alternatives: Record<string, string[]> = {
+  en: "af_alloy af_aoede af_bella af_jessica af_kore af_nicole af_nova af_river af_sarah af_sky am_adam am_echo am_eric am_fenrir am_liam am_michael am_onyx am_puck am_santa bf_alice bf_emma bf_isabella bf_lily bm_daniel bm_fable bm_george bm_lewis".split(
+    " ",
+  ),
+  pt: ["pm_alex", "pm_santa"],
+  es: ["em_alex", "em_santa"],
+  it: ["im_nicola"],
+  ja: ["jf_gongitsune", "jf_nezumi", "jf_tebukuro", "jm_kumo"],
+  zh: ["zf_xiaoni", "zf_xiaoxiao", "zf_xiaoyi", "zm_yunjian", "zm_yunxi", "zm_yunxia", "zm_yunyang"],
+};
+export function availableSpeakers(model: string, language: string): string[] {
+  const code = baseLanguage(language);
+  if (!model.toLowerCase().startsWith("kokoro")) return [OPENAI_VOICE];
+  const first = KOKORO_VOICES[code];
+  return first ? [first, ...(alternatives[code] ?? [])] : [];
+}
+
 /** The base language of a tag: `pt-BR` → `pt`, `zh-Hans` → `zh`. */
 export const baseLanguage = (tag: string) => tag.trim().toLowerCase().split(/[-_]/)[0] ?? "";
 
@@ -86,8 +104,15 @@ export function createReadAloudVoice(options: {
   const kokoro = model.toLowerCase().startsWith("kokoro");
   const http = options.fetch ?? fetch;
   const voiceOf = (language: string) => (kokoro ? KOKORO_VOICES[baseLanguage(language)] : OPENAI_VOICE);
-  async function request({ text, language, voiceSlot }: ReadAloudInput, format: "mp3" | "pcm", signal?: AbortSignal) {
+  async function request(
+    { text, language, voiceSlot, speaker }: ReadAloudInput,
+    format: "mp3" | "pcm",
+    signal?: AbortSignal,
+  ) {
+    if (speaker !== undefined && !availableSpeakers(model, language).includes(speaker))
+      throw new ReadAloudError(422, "Invalid voice");
     const voice =
+      speaker ??
       (kokoro && voiceSlot !== undefined ? roomVoices[baseLanguage(language)]?.[voiceSlot] : undefined) ??
       voiceOf(language);
     if (!voice) throw new ReadAloudError(422, `no voice for ${language}`);

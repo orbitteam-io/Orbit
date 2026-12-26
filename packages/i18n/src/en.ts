@@ -13108,6 +13108,9 @@ export const en = {
     defaultText: "This answer wasn't quite right. Can you redo it or explain what was missing?",
   },
   readAloud: {
+    agent: "Orbi voice",
+    language: "Sample language",
+    speaker: "Voice",
     listen: "Listen",
     stop: "Stop listening",
     failed: "Couldn't read this message aloud. Try again.",

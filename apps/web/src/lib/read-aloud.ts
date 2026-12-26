@@ -18,6 +18,10 @@ const subscribe = (listener: () => void) => {
   };
 };
 
+export function stopSample(key: string) {
+  if (playing === key) stopListening();
+}
+
 /** Stops what is being read, if anything. */
 export function stopListening() {
   cancel?.();

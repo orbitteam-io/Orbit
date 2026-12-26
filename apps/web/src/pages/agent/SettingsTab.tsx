@@ -1,4 +1,6 @@
 import {
+  useApi,
+  useAuthConfig,
   type AgentAudience,
   useAgentDetail,
   useAgentGroups,
@@ -31,6 +33,10 @@ import {
 } from "@cyryx-orbit/ui";
 import type { CSSProperties, ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useState, useEffect } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { listen, stopListening, stopSample, useListening } from "@/lib/read-aloud";
+import { useToast } from "@/lib/toast";
 import { AudienceChoice, EditorsChoice } from "@/components/AgentAudience";
 import { AgentAvatar } from "@/components/AgentAvatar";
 import { AgentComputerPanel } from "@/components/AgentComputer";
@@ -212,6 +218,94 @@ function ReportsTo() {
   );
 }
 
+function SpeakerPicker({ orgId, id }: { orgId: string; id: string }) {
+  const api = useApi();
+  const config = useAuthConfig();
+  const toast = useToast();
+  const { t, i18n } = useTranslation();
+  const [lang, setLang] = useState(i18n.language);
+  const [voice, setVoice] = useState("");
+  const key = "sample:" + id;
+  const isCurrent = useListening();
+  const playing = isCurrent === key;
+  useEffect(
+    () => () => {
+      stopSample(key);
+    },
+    [key],
+  );
+  const q = useQuery({
+    queryKey: ["speaker", orgId, id],
+    enabled: !!config.data?.readAloud?.length,
+    queryFn: () => api.agents.voices(orgId, id),
+  });
+  const failed = () => toast.show(t("readAloud.failed"), "error");
+  const save = useMutation({
+    mutationFn: ({ language, speaker }: { language: string; speaker: string }) =>
+      api.agents.saveVoice(orgId, id, language, speaker),
+    onSuccess: async () => {
+      await q.refetch();
+      setVoice("");
+    },
+    onError: failed,
+  });
+  const item = q.data?.find((x) => x.language === lang) ?? q.data?.[0];
+  if (!item) return null;
+  const choice = item.options.includes(voice) ? voice : item.selected;
+  return (
+    <fieldset disabled={save.isPending} style={{ display: "flex", gap: 8, flexWrap: "wrap", border: 0, padding: 0 }}>
+      <legend>{t("readAloud.agent")}</legend>
+      <select
+        aria-label={t("readAloud.language")}
+        value={item.language}
+        onChange={(e) => {
+          if (playing) stopListening();
+          setLang(e.target.value);
+          setVoice("");
+        }}
+      >
+        {q.data?.map((x) => (
+          <option key={x.language} value={x.language}>
+            {new Intl.DisplayNames([i18n.language], { type: "language" }).of(x.language)}
+          </option>
+        ))}
+      </select>
+      <select
+        aria-label={t("readAloud.speaker")}
+        value={choice}
+        onChange={(e) => {
+          if (playing) stopListening();
+          setVoice(e.target.value);
+        }}
+      >
+        {item.options.map((x) => (
+          <option key={x} value={x}>
+            {x.split("_").pop()}
+            {x === item.selected ? " ✓" : ""}
+          </option>
+        ))}
+      </select>
+      <Button
+        type="button"
+        size="sm"
+        onClick={() =>
+          playing ? stopListening() : listen(key, api.agents.sampleVoice(orgId, id, item.language, choice), failed)
+        }
+      >
+        {t(playing ? "readAloud.stop" : "readAloud.listen")}
+      </Button>
+      <Button
+        type="button"
+        size="sm"
+        disabled={choice === item.selected}
+        onClick={() => save.mutate({ language: item.language, speaker: choice })}
+      >
+        {t("common.save")}
+      </Button>
+    </fieldset>
+  );
+}
+
 /**
  * Configurações: identity and look, who thinks (and the API's model and key), budget, owner, audience, channels, computer.
  * In a personal workspace (ADR 0159 §3) it comes in two parts: `basic` (its name, look and budget, the Settings tab) and
@@ -339,6 +433,7 @@ export function SettingsTab({
                   {/* Responde a (ADR 0148 addendum): applied at once with Desfazer, never part of the save bar. In a
                     personal workspace it is in Advanced, with its owner. */}
                   {part === "all" && <ReportsTo />}
+                  {ownsOrManages(viewer) && <SpeakerPicker key={agent.id} orgId={org.id} id={agent.id} />}
                 </div>
               </div>
               {can("look") ? (

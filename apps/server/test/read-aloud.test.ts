@@ -1,8 +1,9 @@
 import { afterEach, expect, test } from "bun:test";
 import { createReadAloudVoice, type ReadAloudVoice } from "@cyryx-orbit/adapters";
+import { createHttpApi } from "@cyryx-orbit/client/api/http-client";
 import { schema } from "@cyryx-orbit/db";
 import { speakable } from "@cyryx-orbit/engine";
-import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
+import { browser, createTestServer, ORIGIN, seedOrg, signUp, type TestServer } from "./harness";
 
 /** An agent's reply read aloud (ADR 0273): for who reads the conversation, its words without Markdown's marks. */
 
@@ -10,6 +11,80 @@ let t: TestServer | undefined;
 afterEach(async () => {
   await t?.close();
   t = undefined;
+});
+
+test("Orbi voice preview is temporary and the saved choice survives a new request for its language", async () => {
+  const { voice, heard } = fakeVoice();
+  const { server, owner, agentId, orgId, say } = await start(voice);
+  const root = "/api/app/organizations/" + orgId;
+  const url = root + "/agents/" + agentId + "/voice-settings";
+  const play = root + "/messages/" + (await say("Olá")) + "/audio?language=pt-BR";
+  expect((await browser(server)(url)).status).toBe(401);
+  const outsider = browser(server);
+  await signUp(outsider, "outsider@example.test");
+  expect([403, 404]).toContain((await outsider(url)).status);
+  expect([403, 404]).toContain((await outsider(url + "/sample?language=pt-BR&speaker=pm_alex")).status);
+  expect([403, 404]).toContain(
+    (await outsider(url, { method: "PUT", json: { language: "pt-BR", speaker: "pm_alex" } })).status,
+  );
+  expect(heard).toHaveLength(0);
+  expect(await server.db.select().from(schema.orbiVoices)).toHaveLength(0);
+  expect((await owner(url + "/sample?language=pt-BR&speaker=pm_alex")).status).toBe(200);
+  expect(heard.at(-1)).toMatchObject({ language: "pt-BR", speaker: "pm_alex", text: "Olá, estou aqui para ajudar." });
+  await owner(play);
+  expect(heard.at(-1)).toEqual({ language: "pt-BR", text: "Olá" });
+  expect((await owner(url, { method: "PUT", json: { language: "en", speaker: "pm_alex" } })).status).toBe(400);
+  expect((await owner(url, { method: "PUT", json: { language: "pt-BR", speaker: "pm_alex" } })).status).toBe(200);
+  expect(await server.db.select().from(schema.orbiVoices)).toMatchObject([{ orgId, agentId, speaker: "pm_alex" }]);
+  await expect(server.db.update(schema.orbiVoices).set({ orgId: crypto.randomUUID() }).execute()).rejects.toThrow();
+  expect(await (await owner(url)).json()).toContainEqual(
+    expect.objectContaining({ language: "pt-BR", selected: "pm_alex" }),
+  );
+  await owner(play);
+  expect(heard.at(-1)).toMatchObject({ speaker: "pm_alex", text: "Olá" });
+});
+
+test("a fresh HTTP client reads the chosen speaker and the adapter sends it only for that language", async () => {
+  const requests: { voice: string; lang_code: string }[] = [];
+  const voice = createReadAloudVoice({
+    baseUrl: ORIGIN,
+    fetch: (async (_input: string, init: RequestInit) => {
+      requests.push(JSON.parse(String(init.body)));
+      return new Response(new Uint8Array([1, 2, 3]));
+    }) as unknown as typeof fetch,
+  });
+  const { owner, agentId, orgId, say } = await start(voice);
+  const connect = () =>
+    createHttpApi({
+      baseUrl: ORIGIN,
+      fetch: (input, init) => {
+        const url = new URL(input);
+        expect(url.origin).toBe(ORIGIN);
+        return owner(url.pathname + url.search, {
+          method: init.method,
+          headers: Object.fromEntries(new Headers(init.headers)),
+          body: init.body,
+        });
+      },
+    }).agents;
+  const first = connect();
+  const sample = new URL(first.sampleVoice(orgId, agentId, "pt-BR", "pm_alex"));
+  expect(sample.origin).toBe(ORIGIN);
+  const response = await owner(sample.pathname + sample.search);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("cache-control")).toBe("private, no-store");
+  expect((await first.voices(orgId, agentId)).find((v) => v.language === "pt-BR")?.selected).toBe("pf_dora");
+  expect(await first.saveVoice(orgId, agentId, "pt-BR", "pm_alex")).toEqual({ speaker: "pm_alex" });
+  const second = connect();
+  expect((await second.voices(orgId, agentId)).find((v) => v.language === "pt-BR")?.selected).toBe("pm_alex");
+  const audio = `/api/app/organizations/${orgId}/messages/${await say("Olá")}/audio?language=`;
+  expect((await owner(audio + "pt-BR")).status).toBe(200);
+  expect((await owner(audio + "en")).status).toBe(200);
+  expect(requests.map((r) => [r.voice, r.lang_code])).toEqual([
+    ["pm_alex", "p"],
+    ["pm_alex", "p"],
+    ["af_heart", "a"],
+  ]);
 });
 
 function fakeVoice() {

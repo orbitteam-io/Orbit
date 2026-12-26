@@ -1198,6 +1198,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
             `${org(orgId)}/channels/${enc(channelId)}/consultations/${enc(consultationId)}`,
           ),
         ),
+      voices: (orgId, id) => request(`${org(orgId)}/agents/${enc(id)}/voice-settings`),
+      saveVoice: (orgId, id, language, speaker) =>
+        request(`${org(orgId)}/agents/${enc(id)}/voice-settings`, { method: "PUT", json: { language, speaker } }),
+      sampleVoice: (orgId, id, language, speaker) =>
+        `${base}${org(orgId)}/agents/${enc(id)}/voice-settings/sample?language=${enc(language)}&speaker=${enc(speaker)}`,
       usage: async (orgId) => {
         const res = await nullOn(403, () => request<{ usage: AgentUsage[] }>(`${org(orgId)}/usage`));
         return res ? res.usage : null;

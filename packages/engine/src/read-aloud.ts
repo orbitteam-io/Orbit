@@ -1,5 +1,6 @@
 import { READ_ALOUD_MAX_CHARS, type ReadAloudVoice } from "@cyryx-orbit/adapters";
-import type { Database } from "@cyryx-orbit/db";
+import { availableSpeakers, baseLanguage } from "@cyryx-orbit/adapters";
+import { type Database, schema, and, eq } from "@cyryx-orbit/db";
 import { requireChannelAccess } from "./channels";
 import { unsealed } from "./confidential";
 import { NotFoundError, ValidationError } from "./errors";
@@ -42,7 +43,7 @@ export function speakable(markdown: string): string {
 }
 
 /** The words of one agent's message as `userId` may read it, ready to speak; refused when there is nothing to say. */
-export async function readAloudText(db: Database, userId: string, orgId: string, messageId: string) {
+async function words(db: Database, userId: string, orgId: string, messageId: string) {
   const message = await getMessage(db, orgId, messageId);
   if (!message || message.deletedAt) throw new NotFoundError();
   await requireChannelAccess(db, userId, orgId, message.channelId);
@@ -51,7 +52,11 @@ export async function readAloudText(db: Database, userId: string, orgId: string,
   const shown = unsealed({ body: message.body, meta: (message.meta ?? {}) as Record<string, unknown> });
   const text = speakable(readableBody(shown.body, shown.meta) ?? "");
   if (!text) throw new ValidationError("This message has no words to read.", "read_aloud.empty");
-  return text;
+  return { text, agentId: message.authorAgentId };
+}
+
+export async function readAloudText(db: Database, userId: string, orgId: string, messageId: string) {
+  return (await words(db, userId, orgId, messageId)).text;
 }
 
 /** MP3 of an agent's message, in the voice for `language`. */
@@ -65,6 +70,15 @@ export async function readAloud(
   if (!deps.voice.speaks(language)) {
     throw new ValidationError("This server has no voice for that language.", "read_aloud.language");
   }
-  const text = await readAloudText(deps.db, userId, orgId, messageId);
+  const { text, agentId } = await words(deps.db, userId, orgId, messageId);
+  const v = schema.orbiVoices;
+  if (agentId) {
+    const [pref] = await deps.db
+      .select()
+      .from(v)
+      .where(and(eq(v.orgId, orgId), eq(v.agentId, agentId), eq(v.language, baseLanguage(language))));
+    if (pref && availableSpeakers(deps.voice.model, language).includes(pref.speaker))
+      return deps.voice.speak({ text, language, speaker: pref.speaker });
+  }
   return deps.voice.speak({ text, language });
 }

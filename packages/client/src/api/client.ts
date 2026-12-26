@@ -1139,6 +1139,9 @@ export interface ApiClient {
     consultation(orgId: string, channelId: string, consultationId: string): Promise<ConsultationConversation | null>;
     /** This month's usage per agent; `null` without the `view_usage` permission. */
     usage(orgId: string): Promise<AgentUsage[] | null>;
+    voices(orgId: string, id: string): Promise<{ language: string; selected: string; options: string[] }[]>;
+    saveVoice(orgId: string, id: string, language: string, speaker: string): Promise<{ speaker: string }>;
+    sampleVoice(orgId: string, id: string, language: string, speaker: string): string;
   };
   /** Revocable snapshots, independent of the workspace migration export. */
   orbiCopies: {
