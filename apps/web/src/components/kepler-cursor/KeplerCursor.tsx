@@ -11,6 +11,7 @@ import { useDirectory } from "@/hooks/useDirectory";
 import { type Arrival, arrivals, useArrivals } from "./arrivals";
 import {
   type ArrivingRow,
+  waitForCursor,
   type CursorHandle,
   drawIn,
   findRows,
@@ -66,6 +67,7 @@ export function KeplerCursor() {
     step({ presses, instant, ...to }) {
       const el = pointer.current;
       if (!el) return;
+      const owner = arrivals.get().owned;
       const from = at.current;
       const place = (p: Point) => {
         at.current = p;
@@ -75,6 +77,7 @@ export function KeplerCursor() {
       const ms = travelMs(from, to);
       const t0 = performance.now();
       const glide = (now: number) => {
+        if (!el.isConnected || arrivals.get().owned !== owner) return;
         const k = Math.min(1, (now - t0) / ms);
         place(k >= 1 ? to : glidePoint(from, to, k, 1));
         if (k < 1) requestAnimationFrame(glide);
@@ -108,19 +111,25 @@ export function KeplerCursor() {
   }, [drawer?.open]);
 
   useEffect(() => {
-    if (!state.waiting) return;
+    // take() clears waiting immediately. The owned set identifies this run until done or replacement.
+    const owned = state.owned;
+    if (arrivals.get().owned !== owned) return;
     const a = arrivals.take();
     if (!a) return;
     const stop = new AbortController();
     const { signal } = stop;
+    let disposed = false;
+    setShown(false);
     const unskip = arrivals.onSkip(() => stop.abort());
     const esc = (e: KeyboardEvent) => {
       if (e.key === "Escape") stop.abort();
     };
-    window.addEventListener("keydown", esc);
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+    const target = window;
+    target.addEventListener("keydown", esc);
+    const wait = (ms: number) => waitForCursor(ms, signal);
     const run = async () => {
       await wait(RUN.settleMs);
+      if (signal.aborted) return;
       const { nav, channels, agents } = await rowsOf(a, signal);
       const rows = [...channels, ...agents];
       if (signal.aborted || rows.length === 0) return;
@@ -143,17 +152,20 @@ export function KeplerCursor() {
           // It gathers the bunch where the person's eyes are, then drops it into the menu button.
           cursor.current.step(start);
           await wait(RUN.gatherMs + travelMs(target, start));
+          if (signal.aborted) break;
           cursor.current.step({ ...target, presses: 1 });
           await wait(RUN.dropMs + travelMs(start, target));
+          if (signal.aborted) break;
           arrivals.dropIntoDrawer(bunch);
         }
-        if (signal.aborted) arrivals.dropIntoDrawer({ channelIds: channels.map(idOf), agentIds: agents.map(idOf) });
+        if (signal.aborted && !disposed) arrivals.dropIntoDrawer({ channelIds: channels.map(idOf), agentIds: agents.map(idOf) });
         return;
       }
       if (!inSight(nav, rows)) return drawIn(rows, signal);
       cursor.current.step({ ...start, instant: true });
       setShown(true);
       await frame();
+      if (signal.aborted) return;
       // A section's button beside its title (`SidebarSection`).
       const plus = (part: "channels" | "agents") =>
         document
@@ -170,13 +182,20 @@ export function KeplerCursor() {
       );
     };
     void run().finally(() => {
-      window.removeEventListener("keydown", esc);
+      target.removeEventListener("keydown", esc);
       unskip();
+      if (disposed || arrivals.get().owned !== owned) return;
       setShown(false);
       arrivals.done();
     });
-    return () => stop.abort();
-  }, [state.waiting]);
+    return () => {
+      disposed = true;
+      stop.abort();
+      target.removeEventListener("keydown", esc);
+      unskip();
+      if (arrivals.get().owned === owned) arrivals.done();
+    };
+  }, [state.owned]);
 
   if (!kepler) return null;
   const [, deep] = gradientOf(colorOf(kepler));

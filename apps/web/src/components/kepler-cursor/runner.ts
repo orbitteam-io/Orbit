@@ -51,18 +51,19 @@ export const RUN = {
 export const travelMs = (a: Point, b: Point) =>
   glideMs(Math.hypot(b.x - a.x, b.y - a.y) / Math.max(1, globalThis.innerWidth ?? 1));
 
-const wait = (ms: number, signal: AbortSignal) =>
+export const waitForCursor = (ms: number, signal: AbortSignal) =>
   new Promise<void>((resolve) => {
     if (signal.aborted) return resolve();
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      "abort",
-      () => {
-        clearTimeout(timer);
-        resolve();
-      },
-      { once: true },
-    );
+    let finished = false;
+    function finish() {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      signal.removeEventListener("abort", finish);
+      resolve();
+    }
+    const timer = setTimeout(finish, ms);
+    signal.addEventListener("abort", finish, { once: true });
   });
 
 const centre = (el: Element): Point | null => {
@@ -125,7 +126,7 @@ export async function drawIn(rows: ArrivingRow[], signal: AbortSignal) {
   const started = Date.now();
   await Promise.all(
     rows.map(async (row, i) => {
-      await wait(drawDelay(i, rows.length) - (Date.now() - started), signal);
+      await waitForCursor(drawDelay(i, rows.length) - (Date.now() - started), signal);
       if (signal.aborted) return revealRows([row]);
       await drawRow(row);
     }),
@@ -143,7 +144,7 @@ async function typeInto(row: ArrivingRow, perChar: number, signal: AbortSignal) 
   label.append(typing);
   for (let i = 1; i <= row.name.length && !signal.aborted; i++) {
     typing.textContent = row.name.slice(0, i);
-    await wait(perChar, signal);
+    await waitForCursor(perChar, signal);
   }
   typing.remove();
   delete row.el.dataset.kepler;
@@ -166,7 +167,7 @@ export async function playKepler(
   let at = start;
   const go = async (to: Point, presses = 0) => {
     cursor.step({ ...to, presses });
-    await wait(travelMs(at, to) + (presses ? RUN.pressMs : 0), signal);
+    await waitForCursor(travelMs(at, to) + (presses ? RUN.pressMs : 0), signal);
     at = to;
   };
   let typed = 0;
@@ -187,14 +188,15 @@ export async function playKepler(
         continue;
       }
       await go(to);
+      if (signal.aborted) break;
       if (row.kind === "channel") {
         await typeInto(row, typed === 0 ? RUN.typeMs : RUN.typeFastMs, signal);
         typed++;
       } else {
         await drawRow(row);
-        await wait(RUN.dropMs - DRAW.rowMs, signal);
+        await waitForCursor(RUN.dropMs - DRAW.rowMs, signal);
       }
-      await wait(RUN.rowPauseMs, signal);
+      await waitForCursor(RUN.rowPauseMs, signal);
     }
   }
   revealRows(all);
