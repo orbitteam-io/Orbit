@@ -327,6 +327,14 @@ label.tw__mark {
   gap: var(--space-2);
   padding-block: var(--space-2);
 }
+/* The inbox sits in flush settings rows. Keep its content on the card's inset even when actions wrap. */
+.settings-rows > .rh-set__inbox {
+  align-self: center;
+  width: calc(100% - 2 * var(--card-pad));
+}
+.rh-set__inbox > .rh-set__week {
+  padding-block: var(--space-2);
+}
 
 .rh-set__inbox > span {
   min-width: 0;

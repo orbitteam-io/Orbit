@@ -590,6 +590,11 @@
   width: 36px;
   padding: 0;
 }
+.ox-tools[data-mini="true"] .ow-launch .ow-start {
+  flex: none;
+  width: var(--control-h-md);
+  height: var(--control-h-md);
+}
 .ow-task {
   display: grid;
   gap: 14px;
