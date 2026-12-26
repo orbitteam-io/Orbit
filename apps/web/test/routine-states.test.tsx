@@ -11,6 +11,7 @@ import { RUN_CODES, runOutcome } from "@cyryx-orbit/client/lib/routine-view";
 import { act, cleanup, fireEvent, within } from "@testing-library/react";
 import type { TFunction } from "i18next";
 import { createI18n } from "@/i18n";
+import { rememberPublicUrl } from "@/lib/public-origin";
 import { ALYA_ID, ARGO_ID, createFakeApi, ENG_ID, type FakeState, fakeMachinesOf, ORG_ID, seedState } from "./fake-api";
 import { routineRun } from "./fakes/planning";
 import { renderApp, screen, settle } from "./render";
@@ -891,4 +892,23 @@ test("calendar link appears only after issuance and disappears when revoked", as
   await settle(3);
   expect(link()).toBeNull();
   expect(button("Criar link")).toBeTruthy();
+});
+
+test("a calendar issued on the desktop uses the configured public origin instead of loopback", async () => {
+  const { api } = withRoutines([]);
+  api.routines.issueCalendar = async () => "/api/app/routine-calendar/fixture.ics";
+  rememberPublicUrl("https://calendar.example.test");
+  try {
+    await renderApp(`/org/${ORG_ID}/routines`, { api });
+    await settle(8);
+    await click(screen().getByRole("button", { name: "Assinar calendário" }));
+    await settle(3);
+    await click(screen().getByRole("button", { name: "Criar link" }));
+    await settle(3);
+    const field = screen().getByRole("textbox", { name: "Assinar calendário" }) as HTMLInputElement;
+    expect(field.value).toBe("https://calendar.example.test/api/app/routine-calendar/fixture.ics");
+    expect(field.readOnly).toBe(true);
+  } finally {
+    rememberPublicUrl(null);
+  }
 });

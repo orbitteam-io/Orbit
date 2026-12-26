@@ -175,6 +175,7 @@ import { useRightHandLook } from "@/hooks/useRightHandLook";
 import { useTextLimit } from "@/hooks/useTextLimit";
 import { copyText, type MenuEntry } from "@/lib/context-menu";
 import { entityMenu } from "@/lib/entity-menu";
+import { publicOrigin } from "@/lib/public-origin";
 import { lookOf } from "@/lib/look";
 import { useOpenParam } from "@/lib/open-param";
 import { defaultRule, fromApiRule, recurrenceLabels, ruleSentence, toApiRule, upcomingLabels } from "@/lib/recurrence";
@@ -320,7 +321,7 @@ function RoutineCalendar({ orgId }: { orgId: string }) {
         setUrl("");
         toast.show(t("routines.feedRevoked"));
       } else {
-        setUrl(new URL(await api.routines.issueCalendar(orgId), window.location.origin).href);
+        setUrl(new URL(await api.routines.issueCalendar(orgId), publicOrigin()).href);
       }
     } catch (error) {
       toast.show(errorText(t, error), "error");
