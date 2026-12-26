@@ -10,7 +10,7 @@ import {
 } from "@cyryx-orbit/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp } from "../src/operator/app";
-import { poison } from "./canary";
+import { PREFLIGHT_CANARY, poison } from "./canary";
 import { type Browser, browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 
 /**
@@ -1227,6 +1227,7 @@ test("a confidential thread's run: what its steps and the task it started hold i
 
 test("no GET says anything else the database holds: a canary in every other text column, and none comes back", async () => {
   expect(await poison(t.db, KEPT)).toBeGreaterThan(500);
+  hidden.push(PREFLIGHT_CANARY);
   // A run's job is its run's by its name alone, and its name is text: the confidential run's job gets its own back.
   await t.db
     .update(schema.outbox)

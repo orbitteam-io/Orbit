@@ -1,5 +1,8 @@
 import { type Database, rowsOf, sql } from "@cyryx-orbit/db";
 
+// routines_preflight_check permits two fixed strings. Both operator suites reject this one on the wire.
+export const PREFLIGHT_CANARY = "new(channel.posts)";
+
 // Every column that holds text (a string, an array of them or JSON), but the ids a foreign key ties at either end.
 const TEXT_COLUMNS = `
   select c.relname as "table", a.attname as "column",
@@ -54,11 +57,15 @@ export async function poison(db: Database, keep: Record<string, string[]>) {
     if (kept.includes(`${table}.${column}`)) continue;
     const name = `canary.${table}.${column}`;
     // Numbered: some of these columns are unique.
-    const mark = `'${name}.r' || nextval('canary_n')`;
+    const mark = name === "canary.routines.preflight" ? `'${PREFLIGHT_CANARY}'` : `'${name}.r' || nextval('canary_n')`;
     const value =
       type === "text" ? mark : type === "array" ? `array[${mark}]` : `canary_json("${column}", '${name}', ${paths})`;
     await db.execute(sql.raw(`update "${table}" set "${column}" = ${value}`));
     poisoned += 1;
   }
+  const [marker] = rowsOf<{ marked: boolean }>(
+    await db.execute(sql`select bool_and(preflight is not distinct from ${PREFLIGHT_CANARY}) as marked from routines`),
+  );
+  if (!marker?.marked) throw new Error("The routine preflight canary was not seeded");
   return poisoned;
 }

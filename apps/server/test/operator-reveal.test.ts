@@ -16,7 +16,7 @@ import {
 } from "@cyryx-orbit/engine";
 import { createLogger } from "../src/logger";
 import { createOperatorApp, type OperatorDeps } from "../src/operator/app";
-import { poison } from "./canary";
+import { PREFLIGHT_CANARY, poison } from "./canary";
 import { browser, createTestServer, joinByInvitation, seedOrg, signUp, type TestServer } from "./harness";
 import { SECRET_SHAPES, shownIn, UNOPENED } from "./secret-shapes";
 
@@ -2171,6 +2171,7 @@ test("a canary in every text column of the database: each answer holds its own f
   for (const [json, own] of reads) {
     const res = await call(json);
     const body = await res.text();
+    expect(body).not.toContain(PREFLIGHT_CANARY);
     const said = [...new Set((body.match(/canary[\w.-]*/g) ?? []).map((word) => word.replace(/\.r\d+$/, "")))];
     const strangers = said.filter((word) => !own.some((mine) => word === mine || word.startsWith(`${mine}.`)));
     expect({ asked: `${json.kind}.${json.field}`, status: res.status, strangers, any: said.length > 0 }).toEqual({
@@ -2181,6 +2182,10 @@ test("a canary in every text column of the database: each answer holds its own f
     });
   }
   // What the workspace reads of it, and what the operator's feed keeps: ids and listed words.
-  expect(JSON.stringify(await auditLines())).not.toContain("canary");
-  expect(JSON.stringify((await events()).map((e) => e.data)).replaceAll(REASON, "")).not.toContain("canary");
+  const audit = JSON.stringify(await auditLines());
+  const feed = JSON.stringify((await events()).map((e) => e.data)).replaceAll(REASON, "");
+  for (const mark of ["canary", PREFLIGHT_CANARY]) {
+    expect(audit).not.toContain(mark);
+    expect(feed).not.toContain(mark);
+  }
 });
