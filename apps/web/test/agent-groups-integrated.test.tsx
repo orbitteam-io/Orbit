@@ -94,6 +94,19 @@ test("A06 the team previews impact, merges sectors once and archives and restore
     }, timeout);
     return button();
   };
+  // A hidden page remains inaccessible while a modal dialog or dropdown owns focus.
+  // Assert the transition separately so a stuck modal is not reported as a missing agent action.
+  const released = (step: string) =>
+    waitFor(() => {
+      const overlays = [...document.querySelectorAll('[role="dialog"], [role="alertdialog"], [role="menu"]')].map(
+        (el) => [el.getAttribute("role"), el.getAttribute("data-state"), el.querySelector("h2")?.textContent],
+      );
+      expect({ step, overlays, locked: document.body.hasAttribute("data-scroll-locked") }).toEqual({
+        step,
+        overlays: [],
+        locked: false,
+      });
+    }, timeout);
   const options = () =>
     within(screen().getByRole("region", { name: "Setores" })).getByRole("button", { name: "Opções de Alpha" });
   for (const confirm of [false, true]) {
@@ -106,6 +119,7 @@ test("A06 the team previews impact, merges sectors once and archives and restore
     const button = await preview("Mesclar com");
     expect(changes).toEqual([]);
     await click(confirm ? button : dialog.getByRole("button", { name: "Cancelar" }));
+    await released(confirm ? "after merge" : "after cancelling merge");
     if (!confirm) {
       expect(changes).toEqual([]);
       expect(await fixture.denied(source, destination)).toBe(403);
@@ -121,6 +135,7 @@ test("A06 the team previews impact, merges sectors once and archives and restore
   await history();
 
   await act(() => router.navigate({ to: "/org/$orgId/agents/$agentId", params: { orgId, agentId } }));
+  await waitFor(() => expect(router.state.location.pathname).toBe("/org/" + orgId + "/agents/" + agentId), timeout);
   const more = () => screen().getByRole("button", { name: "Mais ações" });
   for (const confirm of [false, true]) {
     await waitFor(() => expect(more()).toBeTruthy(), timeout);
@@ -130,6 +145,7 @@ test("A06 the team previews impact, merges sectors once and archives and restore
     expect(changes).toEqual(["merge 200"]);
     await click(confirm ? button : within(screen().getByRole("dialog")).getByRole("button", { name: "Cancelar" }));
     if (!confirm) {
+      await released("after cancelling archive");
       expect(changes).toEqual(["merge 200"]);
       expect(await fixture.persisted()).toEqual(merged);
     }

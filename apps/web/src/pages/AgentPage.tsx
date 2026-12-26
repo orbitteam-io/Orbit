@@ -43,6 +43,7 @@ import {
   colorKey,
   cx,
   Dialog,
+  DialogBody,
   DialogFooter,
   EmptyState,
   Icon,
@@ -1024,7 +1025,7 @@ function AgentProfile({
         closeLabel={t("common.close")}
         width={440}
       >
-        <div style={{ padding: "0 20px", maxHeight: "35vh", overflowY: "auto" }}>
+        <DialogBody style={{ maxHeight: "35vh" }}>
           {impact.isError ? (
             <p role="alert">{errorText(t, impact.error)}</p>
           ) : impact.isFetching ? (
@@ -1041,7 +1042,7 @@ function AgentProfile({
               </>
             )
           )}
-        </div>
+        </DialogBody>
         <DialogFooter>
           <Button onClick={() => setArchiving(false)}>{t("common.cancel")}</Button>
           <Button
