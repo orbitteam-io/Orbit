@@ -722,7 +722,7 @@ export const issueStatusGroup = (issueId: string, at: number) => `issue_status:$
 export async function notifyIssueChanged(
   deps: NotificationDeps,
   actor: IssueNotifyActor,
-  before: Pick<IssueRow, "status"> | null,
+  before: Pick<IssueRow, "status" | "dueDate"> | null,
   issue: IssueRow,
   /** Who was put on the task and who was taken off it by this change. */
   assignees: { added: readonly Assignee[]; removed: readonly Assignee[] } = { added: [], removed: [] },
@@ -746,6 +746,17 @@ export async function notifyIssueChanged(
       actor: issueActor(actor),
       source: issueSource(issue),
       latest: { title: issue.title, text: notificationSnippet(issue.description) },
+    });
+  }
+  if (before && before.dueDate !== issue.dueDate) {
+    await notify(deps, {
+      orgId: issue.orgId,
+      userIds: await issueFollowers(deps, issue),
+      kind: "issue_due",
+      groupKey: `issue_due:${issue.id}:${at}`,
+      actor: issueActor(actor),
+      source: issueSource(issue),
+      latest: { title: issue.title, text: `${before.dueDate ?? "—"} → ${issue.dueDate ?? "—"}` },
     });
   }
   if (before && before.status !== issue.status) {

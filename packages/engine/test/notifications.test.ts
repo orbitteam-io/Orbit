@@ -32,6 +32,8 @@ import {
   postPersonMessage,
   resolveNotifications,
   setNoticePref,
+  readNoticePrefs,
+  noticeOn,
   snoozeNotification,
   taskEndNotice,
   updateIssue,
@@ -828,4 +830,37 @@ test("a notice only its agent reads notifies nobody, counts for nobody and is no
   );
   const [mine] = (await listDms(f.db, f.owner.id, f.org.id)).filter((d) => d.channelId === dm.id);
   expect(mine).toMatchObject({ lastMessage: null, unread: 0 });
+});
+
+test("a shared task deadline change privately alerts followers, respects the tasks switch and uses no model", async () => {
+  f = await setup();
+  const { bianca, cosmo } = await people();
+  const owner = { type: "person" as const, userId: f.owner.id };
+  const message = await post(f.owner.id, "Entrega do plano em 10 de maio");
+  const issue = await createIssue(deps(), owner, f.org.id, {
+    title: "Plano de entrega", dueDate: "2027-05-10", channelId: f.general.id,
+    source: { type: "message", channelId: f.general.id, messageId: message.id },
+    assignees: [{ type: "person", id: bianca.id }],
+  });
+  const calls = f.provider.calls.length;
+  const prefs = async () => noticeOn(await readNoticePrefs(f.db, f.org.id, bianca.id), "issue_due", false);
+  const alerts = async (userId: string) => (await inbox(userId)).items.filter(n => n.kind === "issue_due");
+  const change = (dueDate: string) => updateIssue(deps(), owner, f.org.id, issue.id, { dueDate });
+  const events = hear(bianca.id);
+  await setNoticePref(f.db, f.org.id, bianca.id, "tasks", true);
+  await change("2027-05-12");
+  const [notice] = await alerts(bianca.id);
+  expect(notice).toMatchObject({ source: { issueId: issue.id }, latest: { text: "2027-05-10 → 2027-05-12" } });
+  expect(await alerts(cosmo.id)).toEqual([]);
+  expect(await alerts(f.owner.id)).toEqual([]);
+  expect(await prefs()).toBe(true);
+  await change("2027-05-12");
+  expect(await alerts(bianca.id)).toHaveLength(1);
+  await setNoticePref(f.db, f.org.id, bianca.id, "tasks", false);
+  await change("2027-05-14");
+  expect(await prefs()).toBe(false);
+  // The personal inbox keeps the record even when push delivery is paused.
+  expect((await alerts(bianca.id))[0]?.latest.text).toBe("2027-05-12 → 2027-05-14");
+  expect(f.provider.calls.length).toBe(calls);
+  expect(events.filter((e) => e.type === "notification.upserted").map((e) => e.alert)).toEqual([true, false]);
 });

@@ -1355,7 +1355,7 @@ export async function updateIssue(
   const view = await one(db, (await reload(db, row)) ?? row);
   await announce(deps, orgId, view, "issue.updated");
   // The inbox: a new assignee, a status change for whoever follows it.
-  if (joined.length > 0 || left.length > 0 || row.status !== current.status) {
+  if (joined.length > 0 || left.length > 0 || row.status !== current.status || row.dueDate !== current.dueDate) {
     await notifyIssueChanged(deps, author, current, row, { added: joined, removed: left }).catch(() => {});
   }
   // After the inbox, so the row of this change is there to be done for them. Its job tells it if this fails.

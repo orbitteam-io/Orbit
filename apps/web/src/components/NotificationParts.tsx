@@ -169,6 +169,7 @@ type WhatKey =
   | "issueAssigned"
   | "issueComment"
   | "issueStatus"
+  | "issueDue"
   | "issueDone"
   | "approval"
   | "missionFinished"
@@ -295,6 +296,8 @@ export function Headline({
       return k("issueAssigned", { name });
     case "issue_comment":
       return k("issueComment", { names, count });
+    case "issue_due":
+      return k("issueDue", { name });
     case "issue_status":
       return n.latest.statusTo === "done" ? k("issueDone", { name }) : k("issueStatus", { name });
     case "approval":

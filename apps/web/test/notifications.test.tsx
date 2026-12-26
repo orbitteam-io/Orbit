@@ -377,6 +377,18 @@ describe("Notificações", () => {
     expect(row("n-rx").textContent).toContain("reagiram à sua mensagem");
   });
 
+  test("a due date alert names the shared task and shows the old and new dates", async () => {
+    await go(seed([notification({
+      id: "n-due", kind: "issue_due", actors: [{ type: "agent", id: ALYA_ID }],
+      source: { issueId: "issue-131", issueNumber: 131 },
+      latest: { title: "Plano de entrega", text: "2027-05-10 → 2027-05-12" },
+      updatedAt: ago(1),
+    })]));
+    expect(row("n-due").textContent).toContain("mudou o prazo");
+    expect(row("n-due").textContent).toContain("Plano de entrega");
+    expect(row("n-due").textContent).toContain("2027-05-10 → 2027-05-12");
+  });
+
   test("two lines a row: where it happened and a task's move lead the line under the headline in plain words, no chips", async () => {
     const items = [
       notification({

@@ -6438,6 +6438,7 @@ export const ptBR = {
       issueAssigned: "<b>{{name}}</b> atribuiu uma tarefa a você",
       issueComment_one: "<b>{{names}}</b> comentou numa tarefa que você segue",
       issueComment_other: "<b>{{names}}</b> comentaram numa tarefa que você segue",
+      issueDue: "<b>{{name}}</b> mudou o prazo de uma tarefa que você segue",
       issueStatus: "<b>{{name}}</b> moveu uma tarefa que você segue",
       issueDone: "<b>{{name}}</b> concluiu uma tarefa que você segue",
       approval: "<b>{{name}}</b> pediu uma aprovação",

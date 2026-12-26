@@ -6602,6 +6602,7 @@ export const en = {
       issueAssigned: "<b>{{name}}</b> assigned you a task",
       issueComment_one: "<b>{{names}}</b> commented on a task you follow",
       issueComment_other: "<b>{{names}}</b> commented on a task you follow",
+      issueDue: "<b>{{name}}</b> changed the due date of a task you follow",
       issueStatus: "<b>{{name}}</b> moved a task you follow",
       issueDone: "<b>{{name}}</b> finished a task you follow",
       approval: "<b>{{name}}</b> asked for an approval",

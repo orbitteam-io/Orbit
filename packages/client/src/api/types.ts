@@ -7967,6 +7967,7 @@ export type NotificationKind =
   | "issue_assigned"
   | "issue_comment"
   | "issue_status"
+  | "issue_due"
   | "approval"
   | "mission_finished"
   | "mission_stopped"
