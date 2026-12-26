@@ -13385,9 +13385,9 @@ html[data-menu-overlay] .shell {
   text-transform: uppercase;
 }
 .sidebar__workspace-menu .ac-mo__item {
-  min-height: 48px;
+  min-height: 40px;
   gap: 11px;
-  padding: 8px 10px;
+  padding: 5px 10px;
   border-radius: 11px;
   font-size: 14px;
   line-height: 19px;
@@ -13436,6 +13436,15 @@ html[data-menu-overlay] .shell {
   width: 30px;
   height: 30px;
 }
+.sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) {
+  padding-block: 11px;
+}
+.sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) .ac-mo__tile {
+  align-self: flex-start;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+}
 .sidebar__workspace-menu .ac-menu__desc {
   margin-top: 1px;
   font-size: 12px;
@@ -13478,9 +13487,6 @@ html[data-menu-overlay] .shell {
   .sidebar__workspace-menu {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
-  }
-  .sidebar__workspace-menu .ac-mo__item {
-    min-height: 48px;
   }
 }
 

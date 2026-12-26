@@ -1,7 +1,7 @@
 import { LensPanel } from "@cyryx-orbit/ui/lens";
 import { pickFrame } from "@cyryx-orbit/ui/lens/capture";
 import { handoff, save } from "./desk-export";
-import "@cyryx-orbit/ui/lens.css";
+import "./lens-panel.css";
 import { useOrg } from "@/components/org-context";
 import { readLensStream } from "./lens-stream";
 

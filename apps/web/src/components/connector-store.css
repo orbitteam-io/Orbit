@@ -502,6 +502,12 @@ html:not([data-pointer]) .store-wrap .store-item__open:focus-visible {
   }
 }
 
+@media (max-width: 360px) {
+  .store-wrap .store-foot-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
 /* Less transparency asked for: the panes are solid. */
 @media (prefers-reduced-transparency: reduce) {
   .store-wrap .store-top,

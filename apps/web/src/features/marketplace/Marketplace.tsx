@@ -89,7 +89,7 @@ export function Marketplace({
   return (
     <div className="om">
       <header className="om-hero">
-        <div className="om-copy">
+        <div className="om-hero__copy">
           <div className="om-kicker">
             <Icon name="sparkle" size={16} /> {pt ? "Mercado de agentes" : "Agent marketplace"}
           </div>

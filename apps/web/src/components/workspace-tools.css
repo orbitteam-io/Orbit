@@ -386,9 +386,12 @@
   gap: 8px;
   flex-wrap: wrap;
 }
-.ox-message span {
-  flex: 1;
-  min-width: 130px;
+.ox-message > .ac-iconline {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.ox-message > .ac-btn {
+  flex: 1 0 auto;
 }
 .ox-connected {
   color: color-mix(in srgb, #18b889 60%, var(--ink));
