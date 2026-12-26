@@ -282,6 +282,96 @@ describe("workspace reset", () => {
     expect(audit.map((a) => a.action)).toContain("organization.reset");
   });
 
+  test("a reset clears pilot content but preserves settings, access decisions and retry markers", async () => {
+    f = await setup();
+    const { db, org, owner } = f;
+    const [control] = await db.insert(schema.organizations).values({ name: "Control" }).returning();
+    if (!control) throw new Error("missing control workspace");
+    const r = schema.orbitRecords;
+    const read = (id: string) => db.select().from(r).where(eq(r.orgId, id)).orderBy(r.area, r.key);
+    const durable = [
+      { area: "catalogue-policy", key: "policy", data: { withdrawn: true } },
+      { area: "scim:demo", key: "binding", data: { externalId: "person" } },
+      { area: "stretch-budget", key: "hold", data: { held: 4, active: { one: 4 } } },
+      { area: "meetings", key: "install.off", data: { kind: "installation", active: false } },
+      { area: "meetings", key: "install.on", data: { kind: "installation", active: true } },
+      { area: "meetings", key: "consent.off", data: { kind: "channel-consent", expiresAt: null } },
+      { area: "meetings", key: "consent.on", data: { kind: "channel-consent", expiresAt: "2099-01-01T00:00:00Z" } },
+      { area: "meetings", key: "meeting.old", data: { kind: "erased" } },
+      { area: "meetings", key: "future", data: { kind: "reserved" } },
+      { area: "future", key: "unknown", data: { keep: true } },
+    ];
+    const work = [
+      { area: "meetings", key: "meeting.one", data: { kind: "occurrence", title: "Previous", note: "Old" } },
+      { area: "meetings", key: "receipt.one", data: { kind: "receipt", review: { draft: "Old" }, thread: "Old" } },
+      { area: "monitor", key: "event", data: { provider: "linear", kind: "issue.create", reference: "0".repeat(20) } },
+    ];
+    const removed = [
+      ...["deck", "inbox", "work", "rule"].map((kind) => ({ area: "team", key: kind + ":one" })),
+      { area: "growth-review", key: "previous" },
+      { area: "dining", key: "simulator:one" },
+      { area: "dining-provider", key: "sf-v1" },
+      { area: "commerce-demo", key: "cart" },
+      { area: "desk-round", key: "task" },
+    ].map((row) => ({ ...row, data: { item: "Old" } }));
+    const preference = {
+      area: "growth-config",
+      key: "user",
+      data: {
+        prefix: "QA",
+        limit: 4,
+        paused: false,
+        ids: [crypto.randomUUID()],
+        last: "run",
+        cursor: "2001-01-01T00:00:00Z",
+        finished: "2001-01-01T00:00:00Z",
+      },
+    };
+    const all = [...durable, ...work, ...removed, preference];
+    for (const orgId of [org.id, control.id]) {
+      await db.insert(r).values(all.map((row) => ({ ...row, orgId, ownerId: owner.id, version: 7 })));
+    }
+    const before = await read(org.id);
+    const other = await read(control.id);
+    expect(before).toHaveLength(all.length);
+    expect(other).toHaveLength(all.length);
+    await setDeletionHold(db, org.id, { held: true, reason: "legal" });
+    await requestReset(db, owner.id, org.id);
+    expect(await resetWorkspace(resetDeps(), org.id)).toBe(false);
+    expect(await read(org.id)).toEqual(before);
+    await setDeletionHold(db, org.id, { held: false, reason: null });
+    expect(await resetWorkspace(resetDeps(), org.id)).toBe(true);
+
+    const after = await read(org.id);
+    expect(after).toHaveLength(durable.length + work.length + 1);
+    for (const row of durable) {
+      const match = (v: (typeof after)[number]) => v.area === row.area && v.key === row.key;
+      expect(after.find(match)).toEqual(before.find(match));
+    }
+    for (const { area, key } of removed) {
+      expect(after.some((row) => row.area === area && row.key === key)).toBe(false);
+    }
+    for (const row of work) {
+      const saved = after.find((v) => v.area === row.area && v.key === row.key);
+      expect(saved?.version).toBe(8);
+      expect(saved?.data).toEqual({ kind: "erased" });
+      const retry = await db
+        .insert(r)
+        .values({ ...row, orgId: org.id, ownerId: owner.id })
+        .onConflictDoNothing()
+        .returning({ key: r.key });
+      expect(retry).toEqual([]);
+    }
+    const settings = after.find((row) => row.area === preference.area);
+    if (!settings) throw new Error("missing retained preferences");
+    expect(settings.version).toBe(8);
+    expect(settings.data).toEqual({ prefix: "QA", limit: 4, paused: true, ids: [], cursor: expect.any(String) });
+    expect((settings.data as { cursor: string }).cursor).not.toBe(preference.data.cursor);
+    expect(await resetWorkspace(resetDeps(), org.id)).toBe(false);
+    expect(await read(org.id)).toEqual(after);
+    expect(await read(control.id)).toEqual(other);
+  });
+
   test("running it again erases nothing made after it", async () => {
     f = await setup({ rightHand: true });
     await requestReset(f.db, f.owner.id, f.org.id);

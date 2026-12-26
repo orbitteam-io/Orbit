@@ -98,6 +98,8 @@ export const RESET_KEEPS = [
   "composio_usage_days",
   "audit_log",
   "operator_events",
+  // Like outbox, mixed: keep membership links, settings, integration state and unsettled usage.
+  "orbit_records",
   "surface_calls",
   "outbox",
   "outbox_dedupe",
@@ -151,12 +153,18 @@ export const RESET_ERASES = [
   "app_sends",
   "approval_rules",
   "approvals",
+  "file_links",
   "artifact_uploads",
   "artifact_versions",
   "artifacts",
   "ask_kinds",
   "autonomy_signals",
   "block_states",
+  "brain_briefs",
+  "brain_imports",
+  "brain_note_topics",
+  "brain_notes",
+  "brain_topics",
   "browser_handoffs",
   "browser_profile_grants",
   "browser_profiles",
@@ -169,6 +177,8 @@ export const RESET_ERASES = [
   "channel_permission_overrides",
   "channel_reads",
   "code_sessions",
+  "orbi_call_turns",
+  "orbi_calls",
   "messages",
   "channels",
   "choice_answers",
@@ -176,6 +186,9 @@ export const RESET_ERASES = [
   "context_items",
   "context_proposals",
   "context_usage",
+  "crm_contacts",
+  "report_comments",
+  "report_publications",
   "dashboard_widget_updates",
   "dashboard_widgets",
   "dashboards",
@@ -222,10 +235,13 @@ export const RESET_ERASES = [
   "mission_reviews",
   "missions",
   "notifications",
+  "orbi_copies",
+  "orbi_voices",
   "outcomes",
   "poll_votes",
   "polls",
   "right_hand_decisions",
+  "routine_calendars",
   "routine_hook_calls",
   "routine_hooks",
   "routine_runs",
@@ -384,6 +400,46 @@ export async function resetWorkspace(deps: ResetDeps, orgId: string, { messageBa
           notInArray(schema.outbox.kind, [...RESET_KEEPS_JOBS]),
         ),
       );
+    // ADR 0201 §§2–3. This store mixes tenant content, settings and integration state.
+    // Remove only the work. Unknown areas, catalogue decisions, holds, SCIM bindings,
+    // installations and actor consent (including withdrawals) retain their original versions.
+    const r = schema.orbitRecords;
+    await tx.delete(r).where(
+      and(
+        eq(r.orgId, orgId),
+        sql`(${r.area} in ('commerce-demo', 'desk-round', 'growth-review')
+          or (${r.area} = 'dining' and ${r.key} like 'simulator:%')
+          or (${r.area} = 'dining-provider' and ${r.key} = 'sf-v1')
+          or (${r.area} = 'team' and (
+            ${r.key} like 'rule:%' or ${r.key} like 'work:%'
+            or ${r.key} like 'inbox:%' or ${r.key} like 'deck:%'
+          )))`,
+      ),
+    );
+    // Keep only retry markers, as on erasing a meeting. A delivery retry must not
+    // recreate an old event. No notes, actor metadata, private review or draft remain.
+    await tx
+      .update(r)
+      .set({ data: { kind: "erased" }, version: sql`${r.version} + 1`, updatedAt: new Date() })
+      .where(
+        and(
+          eq(r.orgId, orgId),
+          sql`((${r.area} = 'meetings' and ${r.data}->>'kind' in ('occurrence', 'receipt'))
+            or (${r.area} = 'monitor' and ${r.data}->>'provider' in ('linear', 'pagerduty')
+              and ${r.data}->>'reference' is not null))`,
+        ),
+      );
+    // The review inbox keeps the person's filter and limit, never the previous
+    // routines or their checkpoints. Selecting sources again requires a new version.
+    await tx
+      .update(r)
+      .set({
+        data: sql`(${r.data} - 'last' - 'finished') || jsonb_build_object(
+          'ids', '[]'::jsonb, 'paused', true, 'cursor', ${new Date().toISOString()}::text)`,
+        version: sql`${r.version} + 1`,
+        updatedAt: new Date(),
+      })
+      .where(and(eq(r.orgId, orgId), eq(r.area, "growth-config"), sql`jsonb_typeof(${r.data}->'ids') = 'array'`));
     // ponytail: one transaction for every table but the messages' bulk; batch others if a reset outlives the job's lease.
     for (const table of RESET_ERASES) {
       if (table === "messages") {
