@@ -369,8 +369,7 @@
       .settings__body .settings-rows,
       .settings__body .ac-card,
       .db-list .db-card,
-      .home .list-card,
-      .ib-read .rq
+      .home .list-card
     ) {
     background:
       linear-gradient(146deg, color-mix(in srgb, var(--orb-accent) 2%, transparent), transparent 72%),

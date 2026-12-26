@@ -369,12 +369,12 @@
   border-radius: 18px;
   background: color-mix(in srgb, var(--sector) 7%, var(--surface));
 }
-.team-frame[data-none] {
+.team .team-frame[data-none] {
   border-style: dashed;
   border-color: var(--line);
   background: none;
 }
-.team-frame[data-drop="true"] {
+.team .team-frame[data-drop="true"] {
   border-color: var(--agent);
 }
 .team-frame__head {

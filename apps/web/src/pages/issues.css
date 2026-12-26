@@ -301,7 +301,7 @@ html:not([data-pointer]) .issues-col__unfold:focus-visible {
   box-shadow: var(--focus-ring-inset);
 }
 /* Where the moving card would land lights up. */
-.issues-col.is-over {
+.issues .issues-col.is-over {
   box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 22%, transparent);
 }
 .issues-col.is-canceled {

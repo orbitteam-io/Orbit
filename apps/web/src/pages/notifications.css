@@ -836,7 +836,7 @@ html:not([data-pointer]) .nt-fails .nt-rep:focus-visible {
   border-right: 1px solid var(--line);
 }
 /* The page's header (`PageHeader`), kept in sight over the list as it scrolls: the list's top room is the header's. */
-.ib-head {
+.ib-list .ib-head {
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);

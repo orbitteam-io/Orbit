@@ -114,12 +114,16 @@ html:not([data-pointer]) .wb-pill > button:focus-visible {
  * face leads the small muted title; a chart's unit is a tag above it; a note is a quiet caption under a hairline;
  * the footer only says who and when, lighter still.
  */
-.wg {
-  position: relative;
+/* The widget supplies its own insets even if the generic card sheet arrives last. */
+.wg,
+.ac-card.wg {
   --card-pad: 0;
-  --wg-bg: color-mix(in srgb, var(--sunken) 70%, var(--raised));
   padding: 0;
   gap: 0;
+}
+.wg {
+  position: relative;
+  --wg-bg: color-mix(in srgb, var(--sunken) 70%, var(--raised));
   min-height: 156px;
   background: var(--wg-bg);
   box-shadow: none;
@@ -262,10 +266,13 @@ html:not([data-pointer]) button.wg__title:focus-visible {
 .wg__wait {
   display: flex;
   align-items: flex-start;
-  gap: 6px;
   min-width: 0;
   color: var(--warn);
   line-height: 17px;
+}
+:is(.wg__warn, .wg__wait),
+.ac-iconline:is(.wg__warn, .wg__wait) {
+  gap: 6px;
 }
 .wg__wait {
   color: var(--muted);

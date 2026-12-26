@@ -480,7 +480,7 @@ html[data-desktop] .shell .newag {
   }
   .newag .newag__role:not([aria-pressed="true"]),
   .orb-starters summary,
-  .newag .newag__card {
+  .newag .newag__card.ac-card {
     background:
       linear-gradient(142deg, color-mix(in srgb, var(--orb-accent) 7%, transparent), transparent), var(--orb-surface);
     box-shadow:
