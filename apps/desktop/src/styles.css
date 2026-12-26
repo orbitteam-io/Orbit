@@ -4,6 +4,7 @@
 @import "@fontsource-variable/geist-mono/index.css";
 @import "./fonts.css";
 @import "@cyryx-orbit/ui/styles.css";
+@import "@cyryx-orbit/ui/widgets.css";
 
 /* The site's own type (apps/web/src/styles.css), so the app's screens read as the workspace they open: Geist,
    titles too (in its semibold); code in Geist Mono; the wordmark in Geist too. */

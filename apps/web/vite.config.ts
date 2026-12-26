@@ -37,6 +37,24 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: true,
     rollupOptions: {
+      // The generated tree imports these route definitions together. Share one preload dependency
+      // table across them. Leave page components (?tsr-split), lazy routes and their dependencies
+      // in their own chunks so entering a workspace never eagerly fetches every page.
+      output: {
+        codeSplitting: {
+          groups: [
+            {
+              name: "workspace-routes",
+              test: (id) =>
+                id.endsWith(".tsx") &&
+                !id.endsWith(".lazy.tsx") &&
+                !id.includes("?") &&
+                id.replaceAll("\\", "/").includes("/apps/web/src/routes/org.$orgId"),
+              includeDependenciesRecursively: false,
+            },
+          ],
+        },
+      },
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         screen: fileURLToPath(new URL("./screen.html", import.meta.url)),

@@ -24,6 +24,7 @@ import { useConnectAi } from "@/components/connect-ai-context";
 import { useOrg } from "@/components/org-context";
 import { colorOf } from "@/components/Sky";
 import { useDirectory } from "@/hooks/useDirectory";
+import "./widget-kit.css";
 
 /** The widget's agent as a board shows it: its name and its color (sky when it is gone). */
 export function useWidgetAgent(agentId: string) {

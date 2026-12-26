@@ -11,6 +11,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles/index.css",
+    "./widgets.css": "./src/styles/widgets.css",
     "./testing": "./testing/index.ts",
     "./lens/voice": "./src/lens/spoken-input.ts",
     "./lens/capture": "./src/lens/capture.ts",

@@ -1,0 +1,3 @@
+/* All boards, previews and chart pins use parts.tsx. Keep the kit below page styles,
+   in the same layer as the rest of the kit, even when this chunk arrives later. */
+@import "@cyryx-orbit/ui/widgets.css" layer(base);
