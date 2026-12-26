@@ -169,6 +169,10 @@ export const BROWSER_SIGN_IN_PATH = "/desktop/sign-in";
 /** Loading this brings the window to the front (main_window.rs), then goes on to `to`. */
 export const SIGNED_IN_PATH = "/desktop/signed-in";
 
+/** The providers the desktop app's first screen starts a sign-in with (`/login?with=`, ADR 0265 §3). */
+export type BrowserStartProvider = "google" | "apple";
+export const isBrowserStartProvider = (v: unknown): v is BrowserStartProvider => v === "google" || v === "apple";
+
 const base64url = (bytes: Uint8Array) =>
   btoa(String.fromCharCode(...bytes))
     .replace(/\+/g, "-")
