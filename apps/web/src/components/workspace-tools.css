@@ -541,9 +541,6 @@
       border-color 0.16s,
       transform 0.18s ease;
   }
-  .ox-entry button:hover {
-    transform: translateY(-2px);
-  }
   .ox-entry button:active,
   .ox-tools :is(a, button):active {
     transform: scale(0.985);

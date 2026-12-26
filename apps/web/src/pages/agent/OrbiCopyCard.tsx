@@ -200,7 +200,7 @@ function OrbiCopyDialog({ onClose }: { onClose: () => void }) {
         {editing && (
           <>
             {active && <p className="small muted">{words.rotate}</p>}
-            <div className="orbi-copy__notice">
+            <div className="orbi-copy__notice ac-iconline">
               <Icon name="shield" size={18} />
               <div>
                 <p>{words.privacy}</p>

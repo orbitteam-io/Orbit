@@ -326,9 +326,7 @@ export function CreateScreen({
         </select>
       </DialogBody>
       <DialogFooter>
-        <Button variant="ghost" onClick={onClose}>
-          {t("common.cancel")}
-        </Button>
+        <Button onClick={onClose}>{t("common.cancel")}</Button>
         <Button
           disabled={!source.trim()}
           onClick={() => {
@@ -436,9 +434,7 @@ function PageShape({ shape, interacting }: { shape: ShapeView; interacting: bool
             {(changed || error) && <p role="alert">{t("screenCode.changed")}</p>}
           </DialogBody>
           <DialogFooter>
-            <Button variant="ghost" onClick={closeSource}>
-              {t("common.cancel")}
-            </Button>
+            <Button onClick={closeSource}>{t("common.cancel")}</Button>
             {!env.readOnly &&
               !shape.locked &&
               (draft.source === draft.base ? (

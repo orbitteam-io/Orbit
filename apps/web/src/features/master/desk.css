@@ -486,6 +486,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  .orb-awake:before,
+  .orb-awake i,
   .orb-face:before,
   .orb-face i {
     animation: none;
