@@ -522,7 +522,8 @@
   .shell .orb-find input:focus {
     box-shadow: none;
   }
-  :where(html:not([data-pointer])) .shell
+  :where(html:not([data-pointer]))
+    .shell
     :is(
       .orb-attention-toggle,
       .orb-find button,
@@ -677,11 +678,13 @@
     text-wrap: balance;
   }
   :where(html:not([data-pointer]))
-    .ac-menu [role^="menuitem"]:not([aria-disabled="true"], [data-disabled], [data-danger]):focus-visible {
+    .ac-menu
+    [role^="menuitem"]:not([aria-disabled="true"], [data-disabled], [data-danger]):focus-visible {
     box-shadow: inset 2px 0 var(--focus-color);
   }
   :where(html:not([data-pointer]))
-    :is(.shell, .ac-dialog, .ac-menu) :is(.ac-btn, .ac-acts a, .orb-brief-review):focus-visible {
+    :is(.shell, .ac-dialog, .ac-menu)
+    :is(.ac-btn, .ac-acts a, .orb-brief-review):focus-visible {
     outline: 2px solid var(--focus-color);
     outline-offset: 2px;
   }
