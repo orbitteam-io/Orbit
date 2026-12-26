@@ -8,7 +8,9 @@ import {
   createReminder,
   drainOutbox,
   fireDueRoutines,
+  followLane,
   insertMessage,
+  keplerLanes,
   keplerPromptBlocks,
   liveKeplerSwitches,
   openPersonAgentDm,
@@ -22,7 +24,6 @@ import {
 import { isAgentOnlyNotice, noticeText } from "../src/notices";
 import {
   checkHandedTask,
-  followLane,
   HANDED_TASK_LOOKS,
   HANDED_TASK_WAKES_A_DAY,
   KEPT_REMINDERS_MAX,
@@ -135,6 +136,7 @@ const check = (c: { id: string }, n = 1) => checkHandedTask(deps(), f.org.id, { 
 describe("the lane", () => {
   test("is live: its switch shows, and the agenda and both task jobs have handlers", async () => {
     f = await setup({ rightHand: true });
+    expect(keplerLanes().filter((lane) => lane.switch === "reminders")).toEqual([followLane]);
     expect(followLane.live).toBe(true);
     expect(liveKeplerSwitches([followLane])).toEqual(["reminders"]);
     expect(Object.keys(followLane.jobs).sort()).toEqual(["right_hand.agenda", TASK_CHECK_JOB, TASK_END_JOB]);

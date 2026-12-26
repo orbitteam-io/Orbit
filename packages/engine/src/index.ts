@@ -343,6 +343,7 @@ export * from "./reviewed-processes";
 export * from "./right-hand";
 export * from "./right-hand-approvals";
 export * from "./right-hand-follow";
+export * from "./right-hand-follow-lane";
 export * from "./right-hand-inbox";
 export * from "./right-hand-lane";
 export * from "./right-hand-lanes";

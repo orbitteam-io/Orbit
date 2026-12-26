@@ -5,7 +5,7 @@ import { keplerLanes } from "./right-hand-lane";
 import { enqueueTeamWeeks } from "./team-week";
 // Each lane adds itself to the list as its file loads.
 import "./approvals-digest";
-import "./right-hand-follow";
+import "./right-hand-follow-lane";
 import "./right-hand-welcome";
 import "./team-watch";
 

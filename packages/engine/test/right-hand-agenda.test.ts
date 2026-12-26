@@ -1,8 +1,7 @@
 import { afterEach, expect, test } from "bun:test";
 import { eq, schema } from "@cyryx-orbit/db";
-import { createCalendarEvent, createIssue, keplerLaneHandlers } from "../src";
+import { createCalendarEvent, createIssue, followLane, keplerLaneHandlers } from "../src";
 import { postAgenda } from "../src/right-hand-agenda";
-import { followLane } from "../src/right-hand-follow";
 import { setKeplerPrefs } from "../src/right-hand-prefs";
 import { type Fixture, setup } from "./fixtures";
 
