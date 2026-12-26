@@ -10050,6 +10050,11 @@ export const ptBR = {
       draft:
         "Ajude-me a criar uma rotina. Confirme comigo o gatilho, as etapas, o destino do resultado e as permissões mínimas antes de criá-la.",
     },
+    subscribe: "Assinar calendário",
+    feedHint: "Quem tiver o link verá o próximo horário de cada rotina visível, sem nomes ou conteúdo. Criar um link substitui o anterior.",
+    feedCreate: "Criar link",
+    feedRevoke: "Revogar link público",
+    feedRevoked: "Link do calendário revogado",
     filters: "Filtrar rotinas",
     agentFilter: "Agente",
     resume: "Retomar",

@@ -863,6 +863,8 @@ export function createMockPlanning(
       },
     },
     routines: {
+      issueCalendar: async () => "https://calendar.example.test/next.ics",
+      revokeCalendar: async () => ({ revoked: true }),
       list: async (orgId) => clone((await store(orgId)).routines),
       parseSchedule: async (_orgId, phrase, timezone) => parseSchedulePhrase(phrase, timezone),
       parseRule: async (_orgId, phrase, timezone = "America/Sao_Paulo") => {

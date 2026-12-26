@@ -876,3 +876,19 @@ describe("Chat: what a routine found", () => {
     expect(screen().queryByRole("dialog", { name: "Resumo da manhã" })).toBeNull();
   });
 });
+
+test("calendar link appears only after issuance and disappears when revoked", async () => {
+  await open([]);
+  const button = (name: string) => screen().getByRole("button", { name });
+  await click(button("Assinar calendário"));
+  await settle(3);
+  const link = () => screen().queryByDisplayValue("https://calendar.example.test/next.ics");
+  expect(link()).toBeNull();
+  await click(button("Criar link"));
+  await settle(3);
+  expect(link()?.hasAttribute("readonly")).toBe(true);
+  await click(button("Revogar link público"));
+  await settle(3);
+  expect(link()).toBeNull();
+  expect(button("Criar link")).toBeTruthy();
+});

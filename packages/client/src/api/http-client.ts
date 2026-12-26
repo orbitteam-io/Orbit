@@ -2127,6 +2127,11 @@ export function createHttpApi(options: TransportOptions = {}): HttpApi {
       };
     })(),
     routines: {
+      issueCalendar: async (orgId) => {
+        const { token } = await request<{ token: string }>(org(orgId) + "/routines/calendar-link", { json: {} });
+        return base + "/api/app/routine-calendar/" + token + ".ics";
+      },
+      revokeCalendar: (orgId) => request<{ revoked: boolean }>(org(orgId) + "/routines/calendar-link", { method: "DELETE" }),
       list: async (orgId) => (await request<{ routines: Routine[] }>(`${org(orgId)}/routines`)).routines,
       parseSchedule: (orgId, phrase, timezone) =>
         request<ScheduleParse>(`${org(orgId)}/routines/parse-schedule`, { json: { phrase, timezone } }),

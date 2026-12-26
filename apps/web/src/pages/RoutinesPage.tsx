@@ -13,6 +13,7 @@ import type {
 } from "@cyryx-orbit/client";
 import {
   ROUTINE_HOOK_METHODS,
+  useApi,
   useCalendar,
   useChannels,
   useDms,
@@ -303,6 +304,48 @@ export function useWhen() {
   };
 }
 
+function RoutineCalendar({ orgId }: { orgId: string }) {
+  const api = useApi();
+  const { t } = useTranslation();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [url, setUrl] = useState("");
+  async function change(revoke: boolean) {
+    if (busy) return;
+    setBusy(true);
+    try {
+      if (revoke) {
+        await api.routines.revokeCalendar(orgId);
+        setUrl("");
+        toast.show(t("routines.feedRevoked"));
+      } else {
+        setUrl(new URL(await api.routines.issueCalendar(orgId), window.location.origin).href);
+      }
+    } catch (error) {
+      toast.show(errorText(t, error), "error");
+    } finally {
+      setBusy(false);
+    }
+  }
+  return <>
+    <Button onClick={() => setOpen(true)}>{t("routines.subscribe")}</Button>
+    <Dialog open={open} onOpenChange={(value) => {
+      if (busy) return;
+      setOpen(value);
+      if (!value) setUrl("");
+    }} title={t("routines.subscribe")} description={t("routines.feedHint")} closeLabel={t("common.close")} width={480}>
+      {url && <DialogBody>
+        <input readOnly aria-label={t("routines.subscribe")} value={url} onFocus={e => e.currentTarget.select()} style={{ width: "100%" }} />
+      </DialogBody>}
+      <DialogFooter>
+        <Button disabled={busy} variant="danger" onClick={() => void change(true)}>{t("routines.feedRevoke")}</Button>
+        {!url && <Button disabled={busy} variant="primary" onClick={() => void change(false)}>{t("routines.feedCreate")}</Button>}
+      </DialogFooter>
+    </Dialog>
+  </>;
+}
+
 /** Rotinas: scheduled and event-driven agent tasks. */
 export function RoutinesPage() {
   const { t, i18n } = useTranslation();
@@ -409,13 +452,15 @@ export function RoutinesPage() {
           title={t("routines.title")}
           meta={t("routines.subtitle")}
           actions={
-            // The empty state takes over this button: one way in, in the middle of the page.
-            mayCreate &&
-            !noRoutines && (
-              <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
-                {t("routines.new")}
-              </Button>
-            )
+            <>
+              <RoutineCalendar key={org.id} orgId={org.id} />
+              {/* The empty state takes over this button: one way in, in the middle of the page. */}
+              {mayCreate && !noRoutines && (
+                <Button variant="primary" icon="plus" onClick={() => setCreating(true)}>
+                  {t("routines.new")}
+                </Button>
+              )}
+            </>
           }
         />
         {mayCreate && workflowAgent && (

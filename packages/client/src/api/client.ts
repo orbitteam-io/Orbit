@@ -2075,6 +2075,8 @@ export interface ApiClient {
     plan(orgId: string, missionId: string): Promise<MissionPlan>;
   };
   routines: {
+    issueCalendar(orgId: string): Promise<string>;
+    revokeCalendar(orgId: string): Promise<{ revoked: boolean }>;
     list(orgId: string): Promise<Routine[]>;
     /** `timezone`: IANA zone to read the phrase in (default: the person's own, then the org's). */
     parseSchedule(orgId: string, phrase: string, timezone?: string): Promise<ScheduleParse>;

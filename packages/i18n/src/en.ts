@@ -10122,6 +10122,11 @@ export const en = {
       draft:
         "Help me create a routine. Confirm the trigger, steps, output and minimum permissions with me before creating it.",
     },
+    subscribe: "Subscribe to calendar",
+    feedHint: "Anyone with the link can see each visible routine’s next run time, without names or content. Creating a link replaces your previous one.",
+    feedCreate: "Create link",
+    feedRevoke: "Revoke public link",
+    feedRevoked: "Calendar link revoked",
     filters: "Filter routines",
     agentFilter: "Agent",
     resume: "Resume",

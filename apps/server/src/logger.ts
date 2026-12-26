@@ -99,5 +99,6 @@ export function createLogger(minLevel: Level, errors: ErrorReporter = noErrorRep
 
 export type Logger = ReturnType<typeof createLogger>;
 
-/** A request's path as a log line keeps it: a routine's webhook address carries its credential (`/api/hooks/<token>`). */
-export const loggedPath = (path: string) => path.replace(/^\/api\/hooks\/[^/]+/, "/api/hooks/…");
+/** Webhook addresses and calendar subscriptions both grant access to whoever has the URL. */
+export const loggedPath = (path: string) =>
+  path.replace(/^\/api\/hooks\/[^/]+/, "/api/hooks/…").replace(/^\/api\/app\/routine-calendar\/.+/, "/api/app/routine-calendar/…");

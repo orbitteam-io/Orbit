@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 import { createHmac } from "node:crypto";
 import { schema } from "@cyryx-orbit/db";
+import { loggedPath } from "../src/logger";
 import { browser, createTestServer, seedOrg, signUp, type TestServer } from "./harness";
 
 let t: TestServer;
@@ -119,4 +120,58 @@ test("the schedule parsers need org membership even when a timezone is given", a
     json: { phrase: "weekdays at 9", timezone: "America/Sao_Paulo" },
   });
   expect(r.status).toBe(401);
+});
+
+test("calendar subscription imports only times, updates in place and revokes", async () => {
+  const owner = browser(t), anon = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, channelId, agentId } = await seedOrg(owner);
+  const base = "/api/app/organizations/" + orgId + "/routines";
+  const endpoint = base + "/calendar-link";
+  const at = (h: number) => ({ type: "schedule", phrase: "dias úteis às " + h + "h" });
+  const res = await owner(base, { json: {
+    agentId, prompt: "private-9321", target: { type: "channel", channelId }, trigger: at(9),
+  }});
+  expect(res.status).toBe(201);
+  const item = await res.json() as { id: string };
+  expect((await anon(endpoint, { json: {} })).ok).toBe(false);
+  async function issue() {
+    const r = await owner(endpoint, { json: {} });
+    expect(r.status).toBe(200);
+    return "/api/app/routine-calendar/" + (await r.json() as { token: string }).token + ".ics";
+  }
+  async function read(url: string, hour: string) {
+    const r = await anon(url);
+    expect(r.headers.get("content-type")).toContain("text/calendar");
+    expect(r.headers.get("cache-control")).toContain("no-store");
+    expect(r.headers.get("referrer-policy")).toBe("no-referrer");
+    const text = await r.text();
+    expect(text).not.toContain(url.split("/").at(-1)?.slice(0, 64) ?? "");
+    for (const s of ["private-9321", orgId, agentId, channelId, item.id, "owner@example.com"]) expect(text).not.toContain(s);
+    const lines = text.split("\r\n");
+    expect(lines[0]).toBe("BEGIN:VCALENDAR");
+    expect(lines.at(-2)).toBe("END:VCALENDAR");
+    expect(lines.filter(l => l === "BEGIN:VEVENT")).toHaveLength(1);
+    const fields = Object.fromEntries(lines.map(l => l.split(":")));
+    expect(fields.DTSTART).toMatch(new RegExp("^[0-9]{8}T" + hour + "0000Z$"));
+    expect(fields.UID).toBeTruthy();
+    return fields.UID;
+  }
+  const old = await issue();
+  expect(loggedPath(old)).toBe("/api/app/routine-calendar/…");
+  expect(loggedPath("/api/hooks/example")).toBe("/api/hooks/…");
+  expect(loggedPath(base)).toBe(base);
+  expect((await anon(old + "?unexpected=1")).status).toBe(404);
+  const uid = await read(old, "09");
+  const updated = await owner(base + "/" + item.id, { method: "PATCH", json: {
+    trigger: { type: "schedule", rule: { freq: "daily", times: ["18:00"], timezone: "UTC" } },
+  } });
+  expect(await updated.json()).toMatchObject({ active: true });
+  expect(await read(old, "18")).toBe(uid);
+  const current = await issue();
+  expect((await anon(old)).status).toBe(404);
+  await read(current, "18");
+  expect((await anon(endpoint, { method: "DELETE" })).ok).toBe(false);
+  expect((await owner(endpoint, { method: "DELETE" })).ok).toBe(true);
+  expect((await anon(current)).status).toBe(404);
 });

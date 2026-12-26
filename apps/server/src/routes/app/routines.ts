@@ -1,3 +1,5 @@
+import { createHash, createHmac, randomBytes } from "node:crypto";
+import { and, eq, schema } from "@cyryx-orbit/db";
 import {
   CONNECTOR_EVENTS,
   cancelReminder,
@@ -497,6 +499,48 @@ export function routineRoutes(deps: AppDeps) {
   const app = createAppRouter(deps);
   app.use("/organizations/*", requireSession(deps.auth));
   const hooks = hookConfig(deps.config);
+  const feeds = schema.routineCalendars;
+  const endpoint = "/organizations/:orgId/routines/calendar-link";
+  app.post(endpoint, async (c) => {
+    const orgId = c.req.param("orgId");
+    const userId = c.get("user").id;
+    await requirePermission(db, userId, orgId, "read");
+    const token = randomBytes(32).toString("hex");
+    const digest = createHash("sha256").update(token).digest("hex");
+    await db.insert(feeds).values({ orgId, userId, digest })
+      .onConflictDoUpdate({ target: [feeds.orgId, feeds.userId], set: { digest } });
+    c.header("Cache-Control", "no-store");
+    return c.json({ token });
+  });
+  app.delete(endpoint, async (c) => {
+    await db.delete(feeds).where(and(eq(feeds.orgId, c.req.param("orgId")), eq(feeds.userId, c.get("user").id)));
+    return c.json({ revoked: true });
+  });
+  app.get("/routine-calendar/:file", async (c) => {
+    c.header("Cache-Control", "private, no-store");
+    c.header("Referrer-Policy", "no-referrer");
+    const file = c.req.param("file");
+    if (!/^[0-9a-f]{64}\.ics$/.test(file) || new URL(c.req.url).search) return c.notFound();
+    const token = file.slice(0, 64);
+    const digest = createHash("sha256").update(token).digest("hex");
+    const lookup = () => db.select().from(feeds).where(eq(feeds.digest, digest));
+    const [feed] = await lookup();
+    if (!feed) return c.notFound();
+    const rows = await listRoutines(db, feed.userId, feed.orgId).catch(() => null);
+    if (!rows) return c.notFound();
+    const stamp = (date: Date) => date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
+    const now = stamp(new Date());
+    const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Cyryx//Orbit//EN"];
+    for (const row of rows) {
+      if (!row.active || !row.nextRunAt) continue;
+      const uid = createHmac("sha256", token).update(row.id).digest("hex").slice(0, 40);
+      lines.push("BEGIN:VEVENT", "UID:" + uid + "@orbit", "DTSTAMP:" + now,
+        "DTSTART:" + stamp(new Date(row.nextRunAt)), "SUMMARY:Orbit", "CLASS:PRIVATE", "END:VEVENT");
+    }
+    if (!(await lookup()).length) return c.notFound();
+    c.header("Content-Type", "text/calendar; charset=utf-8");
+    return c.body([...lines, "END:VCALENDAR", ""].join("\r\n"));
+  });
   const routines: RoutineDeps = {
     db,
     pubsub: adapters.pubsub,
