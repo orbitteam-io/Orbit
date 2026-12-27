@@ -37,9 +37,9 @@ permissions:
   contents: read
 
 env:
-  APP_IMAGE: ghcr.io/cyryxlabs/orbit
-  BACKUP_IMAGE: ghcr.io/cyryxlabs/backup
-  SPEECH_IMAGE: ghcr.io/cyryxlabs/speech
+  APP_IMAGE: ghcr.io/orbitteam-io/orbit
+  BACKUP_IMAGE: ghcr.io/orbitteam-io/backup
+  SPEECH_IMAGE: ghcr.io/orbitteam-io/speech
 
 # A newer push supersedes a running check of the same branch or pull request (on main only the newest
 # commit's image matters); a release tag's run is never cancelled. A pull request's runs and a manual run
@@ -669,7 +669,8 @@ jobs:
           docker compose exec -T postgres psql -U orbit -d restored -tAc 'select email from users' | grep -x owner@ci.invalid
       - name: Logs
         if: failure()
-        run: docker compose logs --no-color
+        run: |
+          if [ -f .env ]; then docker compose logs --no-color; else echo 'Compose was not configured yet'; fi
 
   # Images publish only from a green run on a push to main or a version tag, never from a pull
   # request, so a tag a deployment tracks can never point at a build the tests rejected. main → :edge
@@ -683,15 +684,14 @@ jobs:
   #
   # Each platform builds on its own native runner (Bun under QEMU emulation is slow and fragile) and
   # pushes by digest only; publish then stitches the digests into one tag per image.
-  # test-web, geometry and test-apps stay out of the images' gate: they cover the desktop and phone apps and screen
-  # tests, which still run and turn the run red. Product decision: a UI test's failure doesn't hold back the server
-  # image.
+  # Require every applicable check before writing to the registry. Version tags select all test suites.
   build:
     name: Image (${{ matrix.slug }})
-    needs: [changes, check, test-backend, secrets, compose]
+    needs: [changes, check, test-backend, test-web, geometry, test-apps, test-desktop-rust, secrets, isolation-root, compose]
     if: >-
-      github.event_name == 'push' && needs.changes.outputs.image == 'true' &&
+      github.repository == 'orbitteam-io/Orbit' && github.event_name == 'push' && needs.changes.outputs.image == 'true' &&
       (github.ref_type == 'tag' || !github.event.repository.private) &&
+      (github.ref_type != 'tag' || !contains(needs.*.result, 'skipped')) &&
       !cancelled() && !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
     strategy:
       fail-fast: false
@@ -833,10 +833,10 @@ jobs:
   # `…/releases/download/v1.2.3/install.sh` is an installer the tests passed.
   release-install:
     name: Release install.sh
-    needs: [changes, check, test-backend, test-web, geometry, test-apps, secrets, compose]
+    needs: publish
     if: >-
-      github.ref_type == 'tag' && !cancelled() &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      !cancelled() && needs.publish.result == 'success'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
@@ -848,8 +848,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release view "$TAG" > /dev/null 2>&1 ||
-            gh release create "$TAG" --verify-tag --title "Orbit ${TAG#v}" --generate-notes
+          if draft=$(gh release view "$TAG" --json isDraft --jq '.isDraft'); then
+            test "$draft" = true
+          else
+            gh release create "$TAG" --verify-tag --draft --title "Orbit ${TAG#v}" --generate-notes
+          fi
           gh release upload "$TAG" install.sh --clobber
 
   # A version tag's release also carries Orbit without Docker (ADR 0060 §2): one package per
@@ -858,10 +861,10 @@ jobs:
   # release-install, which makes the release.
   release-native:
     name: Release the native packages
-    needs: [changes, check, test-backend, test-web, geometry, test-apps, secrets, compose, release-install]
+    needs: release-install
     if: >-
-      github.ref_type == 'tag' && !cancelled() &&
-      !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled')
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      !cancelled() && needs.release-install.result == 'success'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 20
     permissions:
@@ -889,7 +892,9 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           cd "$RUNNER_TEMP/native"
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = true
           gh release upload "$TAG" orbit-native-*.tar.gz native.json native.json.sig --clobber --repo "$GITHUB_REPOSITORY"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
 
   # The one check to require once branch protection is on: red when any job failed or was
   # cancelled; a skipped job is fine (nothing it covers changed).
