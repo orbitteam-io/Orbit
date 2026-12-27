@@ -2,7 +2,15 @@ import { afterEach, expect, test } from "bun:test";
 import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import type { AgentUser } from "../../runner/agent-users";
-import { HOLDS_FILE, Holds, type HoldsSystem, keepScope, lockCommand, statStart } from "../../runner/holds";
+import {
+  HOLDS_FILE,
+  Holds,
+  type HoldsSystem,
+  hasIdleLock,
+  keepScope,
+  lockCommand,
+  statStart,
+} from "../../runner/holds";
 import { errorCode, removeDirs, tempDir, waitFor } from "./helpers";
 
 /**
@@ -31,6 +39,7 @@ function fakeSystem(now = { ms: Date.parse("2026-11-12T12:00:00Z") }) {
       procs.set(pid, { uid: 0, cgroup: `${SLICE}/x.scope`, started: String(pid * 10), argv });
       return pid;
     },
+    inhibitsIdle: async (pid) => procs.has(pid),
     started: (pid) => procs.get(pid)?.started ?? null,
     owner: (pid) => procs.get(pid) ?? null,
     populated: (cgroup) => populated.has(cgroup),
@@ -72,6 +81,49 @@ function setup(fake = fakeSystem()) {
     });
   return { home, holds: make(), make, ended, browsers, closed, ...fake };
 }
+
+test("only this root-owned idle inhibitor counts, including on a machine with other locks", () => {
+  const row = ["idle", "Orbit", "keep_running", "block", 0, 123];
+  const output = (entries: unknown[]) => JSON.stringify({ data: [entries] });
+  expect(hasIdleLock(output([["sleep"], row]), 123)).toBe(true);
+  for (const [index, value] of ["sleep", "unrelated", "other", "delay", 42, 124].entries()) {
+    expect(hasIdleLock(output([row.map((v, i) => (i === index ? value : v))]), 123)).toBe(false);
+  }
+  expect(hasIdleLock("invalid", 123)).toBe(false);
+});
+
+test("a live scope waits for its idle inhibitor before reporting success", async () => {
+  const t = setup();
+  let polls = 0;
+  t.system.inhibitsIdle = async () => ++polls === 2;
+  expect(await t.holds.start(AGENT, USER, { op: "keep.start", holdId: HOLD, until: "2026-11-12T14:00:00Z" })).toEqual({
+    held: true,
+  });
+  expect(polls).toBe(2);
+});
+
+test("a live process without a lock fails and releases its own scope", async () => {
+  const t = setup();
+  t.system.inhibitsIdle = async () => false;
+  await expect(
+    t.holds.start(AGENT, USER, { op: "keep.start", holdId: HOLD, until: "2026-11-12T14:00:00Z" }),
+  ).rejects.toThrow("refused the lock");
+  expect(t.locks()).toHaveLength(0);
+  expect(t.holds.report().live).toEqual([]);
+});
+
+test("PID reuse while reading logind neither claims nor signals the replacement", async () => {
+  const t = setup();
+  t.system.inhibitsIdle = async (pid) => {
+    t.procs.set(pid, { uid: 0, cgroup: "/", started: "replacement" });
+    return true;
+  };
+  await expect(
+    t.holds.start(AGENT, USER, { op: "keep.start", holdId: HOLD, until: "2026-11-12T14:00:00Z" }),
+  ).rejects.toThrow("refused the lock");
+  expect(t.ran).toEqual([]);
+  expect(t.holds.report().live).toEqual([]);
+});
 
 test("a program's hold: systemd-inhibit's idle lock by root, in a scope in the agent's slice named after the hold", async () => {
   const t = setup();

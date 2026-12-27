@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import type { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -35,7 +35,7 @@ const SYSTEMD_RUN = "/usr/bin/systemd-run";
 const SWEEP_MS = 5_000;
 /** A program a person stopped that is still there this long after SIGTERM gets SIGKILL, as a canceled task does. */
 const KILL_AFTER_MS = 10_000;
-/** A lock that hasn't taken by then (its scope couldn't start, or logind refused it) is a failure, not a hold. */
+/** Give the scope time to start before checking the actual idle inhibitor. */
 const TAKE_MS = 500;
 /** Ended holds `hello` keeps listing, newest last: the server may have missed their `keep.ended` while away. */
 const ENDED_KEPT = 50;
@@ -87,6 +87,7 @@ interface Stored {
 export interface HoldsSystem {
   /** Starts a lock's command as root, detached; its pid, or null. */
   spawn(argv: string[]): number | null;
+  inhibitsIdle(pid: number): Promise<boolean>;
   /** The process's start time (`/proc/<pid>/stat`), or null when there is none. */
   started(pid: number): string | null;
   /** Its real uid and cgroup (v2), or null when there is no such process. */
@@ -122,6 +123,28 @@ export function statStart(stat: string): string | null {
   return fields[0] === "Z" ? null : (fields[19] ?? null);
 }
 
+/** A live systemd-run process alone does not tell us that logind granted this lock. */
+export function hasIdleLock(output: string, pid: number): boolean {
+  try {
+    const rows = JSON.parse(output)?.data?.[0];
+    return (
+      Array.isArray(rows) &&
+      rows.some(
+        (row) =>
+          Array.isArray(row) &&
+          row[0] === "idle" &&
+          row[1] === "Orbit" &&
+          row[2] === "keep_running" &&
+          row[3] === "block" &&
+          row[4] === 0 &&
+          row[5] === pid,
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function defaultSystem(proc = "/proc", cgroupRoot = "/sys/fs/cgroup"): HoldsSystem {
   const read = (file: string) => {
     try {
@@ -142,6 +165,20 @@ export function defaultSystem(proc = "/proc", cgroupRoot = "/sys/fs/cgroup"): Ho
         return null;
       }
     },
+    inhibitsIdle: (pid) =>
+      new Promise<boolean>((resolve) => {
+        const args = [
+          "--json=short",
+          "call",
+          "org.freedesktop.login1",
+          "/org/freedesktop/login1",
+          "org.freedesktop.login1.Manager",
+          "ListInhibitors",
+        ];
+        execFile("/usr/bin/busctl", args, { timeout: 500, encoding: "utf8" }, (err, stdout) =>
+          resolve(!err && hasIdleLock(stdout, pid)),
+        );
+      }),
     started: (pid) => {
       const stat = read(path.join(proc, String(pid), "stat"));
       return stat ? statStart(stat) : null;
@@ -303,10 +340,21 @@ export class Holds {
       const lockStarted = lockPid ? system.started(lockPid) : null;
       if (!lockPid || !lockStarted) throw new RunnerError("internal", "This computer couldn't take the lock");
       await new Promise((resolve) => setTimeout(resolve, this.opts.takeMs ?? TAKE_MS));
-      if (system.started(lockPid) !== lockStarted) {
+      lock = { pid: lockPid, started: lockStarted };
+      // A slow scope can still be starting. Confirm the exact PID and recheck its identity after each D-Bus call.
+      let granted = false;
+      for (let i = 0; i < 5; i++) {
+        if (system.started(lockPid) !== lockStarted) break;
+        if (await system.inhibitsIdle(lockPid)) {
+          granted = system.started(lockPid) === lockStarted;
+          break;
+        }
+        if (i < 4) await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      if (!granted) {
+        await this.release({ id: req.holdId, lock });
         throw new RunnerError("internal", "This computer refused the lock (systemd-inhibit didn't hold)");
       }
-      lock = { pid: lockPid, started: lockStarted };
     } finally {
       this.changing.delete(req.holdId);
     }
@@ -366,7 +414,7 @@ export class Holds {
   }
 
   /** The lock goes: its scope stops (systemd), or its process is told to. */
-  private async release(hold: Hold) {
+  private async release(hold: Pick<Hold, "id" | "lock">) {
     if (this.system.started(hold.lock.pid) !== hold.lock.started) return;
     const code = await this.system.run(["/usr/bin/systemctl", "stop", keepScope(hold.id)]);
     if (code !== 0 && this.system.started(hold.lock.pid) === hold.lock.started) {
