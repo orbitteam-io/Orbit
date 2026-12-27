@@ -415,24 +415,11 @@ p {
 .consult-pair__lead {
   flex: 0 1 auto;
   min-width: 0;
-  display: flex;
-  align-items: center;
+  /* Leave the face ring inside the clip on the trailing edge as well as above and below. */
   margin-block: -2px;
   padding-block: 2px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-/* Give each speaker a share of the line. Shorten names before the next face reaches the clip. */
-.consult-pair__who {
-  display: flex;
-  align-items: center;
-  min-width: 24px;
-}
-.consult-pair__who > :is(.ac-avatar, .consult-pair__faces) {
-  flex: none;
-}
-.consult-pair__who > .consult-pair__name {
-  min-width: 0;
+  margin-inline-end: -2px;
+  padding-inline-end: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -529,7 +516,7 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   text-overflow: ellipsis;
 }
 /* Cut out of what is under them: the open row's blue too (the page's ring drew gray circles on it in dark). */
-.consult-pair__faces > .ac-avatar {
+.consult-pair__faces > .ac-avatar:not(:only-child) {
   box-shadow: 0 0 0 1.5px var(--stack-ring, var(--surface));
 }
 .consult-pair__faces > .ac-avatar + .ac-avatar {
