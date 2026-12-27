@@ -1342,9 +1342,9 @@ export function deniedMessage(
 ): string | null {
   const command = commandCall(toolName, input)?.command;
   if (command === undefined) return null;
-  const parts = [command, ...commandWords(command).map(normalizedCommand)].flatMap((c) =>
-    commandParts(commandOf("Bash", { command: c })),
-  );
+  // Plain commands often normalize to themselves. Check every distinct form once, in its original order.
+  const forms = new Set([command, ...commandWords(command).map(normalizedCommand)]);
+  const parts = [...forms].flatMap((c) => commandParts(commandOf("Bash", { command: c })));
   const hit = (tests: ReadonlyArray<(part: string) => boolean>) => parts.some((part) => tests.some((t) => t(part)));
   if (hit(TOKEN_TESTS)) return SECRET_MESSAGE;
   const kind = KIND_TESTS.find((k) => hit(k.tests));
