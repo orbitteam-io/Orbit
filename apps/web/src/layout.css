@@ -437,6 +437,10 @@ p {
   .consult-pair__row--handed .consult-pair__time {
     display: none;
   }
+  .consult-pair__row--handed:has(> .consult-pair__where)
+    > :is(.consult-pair__subject, .consult-pair__where, .consult-pair__word) {
+    margin-inline-start: 6px;
+  }
 }
 /* The faces on the capitals' middle, as an inline face (`.ac-who`): the row's type, not the face's own. */
 .consult-pair__who > .ac-avatar,
@@ -503,7 +507,7 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
 }
 .consult-pair__row > .consult-pair__where {
   flex-shrink: 1;
-  min-width: 0;
+  min-width: min(4.5em, 27%);
   max-width: 16em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -5870,6 +5874,10 @@ html:not([data-pointer]) .catalog-tile:focus-visible {
   background: transparent;
   font-size: 8px;
 }
+.ac-chip.nac__app > .connector-icon--initial {
+  width: auto;
+  font-size: inherit;
+}
 .ac-chip > .connector-icon > .connector-icon__mark,
 .ac-chip > .connector-icon > .connector-icon__img {
   width: 12px;
@@ -8246,6 +8254,11 @@ html:not([data-pointer]) .run-continue:focus-visible {
   max-height: 28px;
   padding: 2px 8px 2px 7px;
   border-radius: var(--radius-full);
+}
+@media (max-width: 360px) {
+  .ac-typing[data-rest="true"] {
+    padding-inline: var(--space-1) 6px;
+  }
 }
 /* The faces' plates take the conversation's ground, at work and at rest. */
 .ac-typing .ac-typing__tok {
@@ -13381,7 +13394,7 @@ html[data-menu-overlay] .shell {
   padding-inline-start: 16px;
   border-inline-start: 1px solid var(--menu-edge);
 }
-.sidebar__workspace-menu > .ac-mo__group > .ac-menu__heading {
+.sidebar__workspace-menu > .ac-mo__group > .ac-menu__heading:not(.sidebar__menu-server) {
   padding: 7px 10px 8px;
   color: #b4bfd5;
   font-size: 11px;
@@ -13455,7 +13468,12 @@ html[data-menu-overlay] .shell {
   font-size: 12px;
   line-height: 16px;
 }
-.sidebar__workspace-menu .sidebar__menu-server {
+.sidebar__workspace-menu > .ac-mo__group > .sidebar__menu-server {
+  font-size: 12px;
+  line-height: inherit;
+  letter-spacing: inherit;
+  text-transform: none;
+  color: var(--ink-muted);
   padding: 8px 10px 3px;
 }
 .sidebar__workspace-menu .ac-mo__group > hr.ac-menu__separator {

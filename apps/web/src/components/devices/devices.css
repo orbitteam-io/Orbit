@@ -359,6 +359,16 @@ a.dv-row__detail {
   color: var(--ink-muted);
   overflow-wrap: anywhere;
 }
+/* The phone-link steps consist of instructions alone. Let long titles wrap under their number. */
+@media (max-width: 360px) {
+  .dv-steps--whatsapp > .dv-step {
+    display: flow-root;
+  }
+  .dv-steps--whatsapp .dv-step__mark {
+    float: inline-start;
+    margin-inline-end: var(--space-3);
+  }
+}
 .dv-step__title + .dv-step__text {
   margin-top: var(--space-1);
 }

@@ -162,6 +162,15 @@ html:not([data-pointer]) .vault-drop__area:focus-visible {
 .vault-row--wrap {
   flex-wrap: wrap;
 }
+@media (max-width: 640px) {
+  .vault-row:has(> .ac-seg--block) {
+    flex-wrap: wrap;
+    padding-inline: var(--space-2);
+  }
+  .vault-row > .ac-seg--block > .ac-seg__item:first-of-type {
+    flex-grow: 1.5;
+  }
+}
 .vault-row__name {
   flex: 1;
   min-width: 0;

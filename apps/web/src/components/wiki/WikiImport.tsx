@@ -619,6 +619,7 @@ export function WikiImportDialog({
 
   let body: ReactNode;
   let footer: ReactNode;
+  let footerNote: ReactNode;
   if (!importing && done && missing > 0) {
     body = (
       <>
@@ -927,10 +928,10 @@ export function WikiImportDialog({
       ) : (
         <VaultDropZone plain onFiles={(f, n) => void read(f, n, "files")} />
       );
+    footerNote = from === null ? undefined : t("wiki.import.nothingYet");
     footer =
       from === null ? null : (
         <>
-          <span className="small muted vault-foot-hint">{t("wiki.import.nothingYet")}</span>
           <Button
             onClick={() => {
               setFrom(null);
@@ -978,7 +979,7 @@ export function WikiImportDialog({
       <DialogBody>
         <div className="vault-dialog">{body}</div>
       </DialogBody>
-      {footer && <DialogFooter>{footer}</DialogFooter>}
+      {footer && <DialogFooter note={footerNote}>{footer}</DialogFooter>}
       <ConnectFlow
         flow={flow}
         returnTo={`${window.location.pathname}${window.location.search}`}

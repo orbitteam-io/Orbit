@@ -62,10 +62,11 @@
 }
 
 /* Kepler pinned on top of the conversations: a glass card, the same conversation as its row. */
-.kepler-pin {
-  display: flex;
+.kepler-pin.ac-faceline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: flex-start;
-  gap: var(--space-3);
+  gap: 2px var(--space-3);
   padding: var(--space-3);
   border-radius: var(--radius-lg);
   background: var(--lg-card, var(--surface));
@@ -91,11 +92,7 @@ html:not([data-pointer]) .kepler-pin:focus-visible {
   flex: none;
 }
 .kepler-pin__text {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
+  display: contents;
 }
 .kepler-pin__head {
   display: flex;
@@ -120,6 +117,8 @@ html:not([data-pointer]) .kepler-pin:focus-visible {
 }
 /* Up to two lines, whole words: the last thing said, or Kepler's offer. */
 .kepler-pin__line {
+  grid-column: 1 / -1;
+  min-width: 0;
   display: -webkit-box;
   overflow: hidden;
   color: var(--muted);

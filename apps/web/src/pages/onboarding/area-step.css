@@ -132,6 +132,14 @@ html:not([data-pointer]) .onb-start:focus-visible {
 .onb-start-opts .ac-optrow__lead > img {
   object-fit: contain;
 }
+/* Descriptions can run below the app marks on a narrow screen. */
+@media (max-width: 480px) {
+  .onb-areas__list.ac-optlinks--flat > .ac-optrow--link.ac-optrow--lead {
+    grid-template-areas:
+      "lead title side go"
+      ". desc desc .";
+  }
+}
 .onb-area__apps {
   display: inline-flex;
   align-items: center;

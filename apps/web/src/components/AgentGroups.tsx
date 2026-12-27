@@ -190,21 +190,25 @@ export function DeleteGroupDialog({ group, onClose }: { group: AgentGroup; onClo
           <dd>{query.isLoading ? "…" : routines.map((r) => r.name).join(", ") || "—"}</dd>
         </dl>
       </DialogBody>
-      <DialogFooter>
-        {destinations.length > 0 && (
-          <select
-            aria-label={t("agentGroups.mergeInto")}
-            value={destination}
-            onChange={(e) => setDestination(e.target.value)}
-          >
-            <option value="">{t("agentGroups.none")}</option>
-            {destinations.map((item) => (
-              <option value={item.id} key={item.id}>
-                {t("agentGroups.mergeInto")} · {item.name}
-              </option>
-            ))}
-          </select>
-        )}
+      <DialogFooter
+        note={
+          destinations.length > 0 ? (
+            <select
+              style={{ maxWidth: "100%" }}
+              aria-label={t("agentGroups.mergeInto")}
+              value={destination}
+              onChange={(e) => setDestination(e.target.value)}
+            >
+              <option value="">{t("agentGroups.none")}</option>
+              {destinations.map((item) => (
+                <option value={item.id} key={item.id}>
+                  {t("agentGroups.mergeInto")} · {item.name}
+                </option>
+              ))}
+            </select>
+          ) : undefined
+        }
+      >
         <Button type="button" onClick={onClose}>
           {t("common.cancel")}
         </Button>

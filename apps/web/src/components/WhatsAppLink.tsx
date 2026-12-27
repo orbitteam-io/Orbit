@@ -243,7 +243,7 @@ export function WhatsAppLinkDialog({
       ) : (
         <form onSubmit={submit} noValidate>
           <DialogBody className="surface-link">
-            <ol className="dv-steps">
+            <ol className="dv-steps dv-steps--whatsapp">
               <Step state="current" live={false} title={t("whatsapp.link.stepCreate", { assistant })} />
               <Step state="current" live={false} title={t("whatsapp.link.stepKey")} />
               <Step state="current" live={false} title={t("whatsapp.link.stepPaste")} />

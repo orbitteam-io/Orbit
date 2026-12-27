@@ -892,7 +892,7 @@ html:not([data-pointer]) .thread-line:focus-visible {
 }
 .thread-line__when {
   flex-shrink: 2;
-  min-width: min(5ch, 30%);
+  min-width: min(5em, 40%);
 }
 .thread-line__who {
   display: inline-flex;

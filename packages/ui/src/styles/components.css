@@ -9428,7 +9428,7 @@ html:not([data-pointer]) .ac-msg:focus-within .ac-react--add,
   flex: none;
 }
 .ac-palette__label {
-  min-width: 0;
+  min-width: min(5em, 35%);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

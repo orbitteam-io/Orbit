@@ -54,6 +54,7 @@
 }
 .lf-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   min-height: 36px;
@@ -72,6 +73,9 @@
 .lf-crumbs > * {
   flex: none;
 }
+.wiki-crumbs.lf-crumbs:has(> .lf-crumbs__folder) {
+  min-width: min(100%, 10em);
+}
 .wiki-crumbs .lf-crumbs__folder {
   flex: 0 1 auto;
   min-width: 0;
@@ -79,6 +83,7 @@
   text-overflow: ellipsis;
 }
 .lf-top__acts {
+  margin-inline-start: auto;
   flex: none;
   display: flex;
   align-items: center;
