@@ -52,6 +52,14 @@
 .rq .proposal-row + .proposal-row {
   border-top: 1px solid var(--line);
 }
+.rq .proposal-row:has(> .ac-mediarow__end .ac-btn--sm.ac-btn--ghost) {
+  --mediarow-axis: max(var(--mediarow-face), var(--control-h-sm));
+}
+/* A status can wrap beside its action. Let it grow the row inside its padding. */
+.rq .proposal-row > .ac-mediarow__end:not(.ac-mediarow__end--wrap) {
+  height: auto;
+  min-height: var(--mediarow-axis);
+}
 
 /* The right hand's approvals card: its line, then each approval as the conversation draws it. */
 .rh-cards {
@@ -79,7 +87,6 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  line-height: 1.2;
 }
 
 .rq-marketplace__profile strong,
@@ -92,4 +99,5 @@
 .rq-marketplace__profile small {
   color: var(--ink-muted);
   font-size: 11px;
+  line-height: 1.2;
 }

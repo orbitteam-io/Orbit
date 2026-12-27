@@ -482,6 +482,13 @@
   .orb-top h2 {
     font-size: 17px;
   }
+  .orb-top > .orb-face,
+  .orb-top > .orb-face + div {
+    align-self: flex-start;
+  }
+  .orb-top > .orb-face + div > h2 {
+    margin-block-start: calc(var(--cap-top) - 0.625em);
+  }
   .orb-composer textarea {
     font-size: 16px;
   }
