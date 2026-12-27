@@ -600,6 +600,13 @@
 .nac__keys[data-steps] .ac-dialog__body {
   flex: 1 1 auto;
 }
+/* Keep the card usable while the dialog switches to its stepped layout on resize. */
+@media (max-width: 959px) {
+  .nac__keys:not([data-steps]) .nac__grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+}
 .nac__keys[data-steps] .nac__grid {
   grid-template-columns: minmax(0, 1fr);
   height: 100%;
@@ -623,6 +630,16 @@
  * A card under about 480px (a phone, a narrow window): the cover stacks, the buttons on top, the agent under them and
  * its bubble under the agent at the card's width, so its words never squeeze into a column beside it.
  */
+@container nac-card (max-width: 320px) {
+  .nac__body > .ox-message {
+    padding-inline: 8px;
+  }
+  .nac__body > .ox-message > .ac-btn {
+    flex-basis: 100%;
+    min-width: 0;
+    white-space: normal;
+  }
+}
 @container nac-card (max-width: 480px) {
   .nac__cover {
     display: flex;

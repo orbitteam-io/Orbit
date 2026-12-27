@@ -497,8 +497,13 @@ html:not([data-pointer]) .consult-pair__row:focus-visible {
   margin-inline-start: 0.25em;
   color: var(--muted);
 }
-/* Where it was asked stays whole beside the subject, which gives way first; only a very long channel name is cut. */
+/* Keep a readable part of a delegated request before shortening a long channel name. */
+.consult-pair__row--handed > .consult-pair__subject {
+  min-width: min(8ch, 28%);
+}
 .consult-pair__row > .consult-pair__where {
+  flex-shrink: 1;
+  min-width: 0;
   max-width: 16em;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -13366,7 +13371,7 @@ html[data-menu-overlay] .shell {
 .sidebar__workspace-menu > .ac-mo__group {
   min-width: 0;
   border: 0;
-  padding: 0;
+  padding: var(--menu-pad) 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
