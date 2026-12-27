@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { RunnerReportParts } from "@cyryx-orbit/adapters/machine-protocol";
-import { type CoverParts, computerReport, coverReport, type ReportFacts } from "../src/report/report";
+import { type CoverParts, computerReport, coverReport, type ReportFacts, reportText } from "../src/report/report";
 
 /** The app's own problem reports carry this computer: its system's version, its size, its web view and its opening. */
 
@@ -26,6 +26,61 @@ const ABOUT: ReportFacts = {
 };
 
 describe("the desktop app's problem report", () => {
+  test("preview excludes private fields and short credentials before any upload", () => {
+    const report = coverReport(
+      {
+        ...COVER,
+        steps: ["Authorization: Basic test-only", "step 2 OK"],
+        serverLogTail: [
+          '{"prompt":"PRIVATE TEXT","body":"SECRET CHAT"}',
+          "api_key=short-key",
+          "password: hidden-value",
+          "Bearer fake-bearer",
+          "token=private-value",
+        ].join("\n"),
+      },
+      ABOUT,
+      [],
+      "en",
+      NOW,
+    );
+    const preview = JSON.stringify(report);
+    expect(preview).toContain("step 2 OK");
+    for (const value of [
+      "PRIVATE TEXT",
+      "SECRET CHAT",
+      "test-only",
+      "short-key",
+      "hidden-value",
+      "fake-bearer",
+      "private-value",
+    ])
+      expect(preview).not.toContain(value);
+  });
+
+  test("copied diagnostics omit multiline private records, including continuations and notes", () => {
+    const report = coverReport(
+      {
+        ...COVER,
+        steps: ["opened"],
+        serverLogTail: 'server started\n"prompt": [\n  "PRIVATE TURN"\n]\npassword:\nSHORT SECRET',
+      },
+      ABOUT,
+      [],
+      "en",
+      NOW,
+    );
+    const preview = reportText(
+      report,
+      "failed\nAuthorization: Bearer test-only\nPRIVATE CONTINUATION",
+      "reply@example.org",
+    );
+    expect(preview).toContain("opened");
+    expect(preview).toContain("reply@example.org");
+    for (const value of ["PRIVATE TURN", "SHORT SECRET", "test-only", "PRIVATE CONTINUATION"])
+      expect(preview).not.toContain(value);
+  });
+
   test("the cover's says this computer: its Windows build, CPUs, memory, web view and opening", () => {
     const report = coverReport(COVER, ABOUT, [], "en", NOW);
     expect(report.versions).toEqual({
@@ -97,5 +152,27 @@ describe("the desktop app's problem report", () => {
       "desktop.webviewMb": 182,
     });
     expect(report.timings).toEqual({ opening: 6180 });
+  });
+  test("the exported bytes keep the reason, version and contact without the note's private tail", async () => {
+    const record = coverReport(
+      {
+        ...COVER,
+        steps: ["opened"],
+        serverLogTail: "server up\nprompt: HIDDEN-LOG\nHIDDEN-LINE",
+      },
+      ABOUT,
+      [],
+      "en",
+      NOW,
+    );
+    const bytes = new Blob([reportText(record, "sync failed\npassword=HIDDEN-NOTE\nHIDDEN-MORE", "reply@example.org")]);
+    const text = new TextDecoder().decode(await bytes.arrayBuffer());
+    const parsed = JSON.parse(text.slice(text.indexOf("{")));
+    expect(parsed.code).toBe("not_running");
+    expect(parsed.versions.desktop).toBe(COVER.appVersion);
+    expect(parsed.replyTo).toBe("reply@example.org");
+    expect(parsed.note).toContain("sync failed");
+    expect(text).toContain("server up");
+    expect(text).not.toContain("HIDDEN-");
   });
 });

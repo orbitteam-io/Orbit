@@ -5,7 +5,7 @@
  * anyone sees it. `problem_report_send` (Rust) posts exactly what was shown.
  */
 
-import { type KnownLabel, scrubLogLine } from "@cyryx-orbit/adapters/error-scrub";
+import { type KnownLabel, scrubReportLines, scrubReportNote } from "@cyryx-orbit/adapters/error-scrub";
 import { halfGb, type RunnerReportParts, versionNumbers } from "@cyryx-orbit/adapters/machine-protocol";
 import { capProblemReport, type ProblemLogName } from "@cyryx-orbit/adapters/problem-report";
 
@@ -112,7 +112,7 @@ export function coverReport(
   locale: string,
   now = new Date(),
 ) {
-  const scrub = (lines: string[]) => lines.slice(-LINES).map((l) => scrubLogLine(l, known));
+  const scrub = (lines: string[]) => scrubReportLines(lines, known).slice(-LINES);
   const computer = thisComputer(about);
   const report: DesktopReport = {
     format: 1,
@@ -141,7 +141,7 @@ export function coverReport(
       ...computer.facts,
     },
     logs: [
-      { name: "desktop_steps", lines: scrub(parts.steps) },
+      { name: "desktop_steps", lines: parts.steps.slice(-LINES).flatMap((step) => scrubReportLines([step], known)) },
       { name: "server", lines: scrub(parts.serverLogTail.split(/\r?\n/).filter(Boolean)) },
     ],
     note: null,
@@ -199,15 +199,15 @@ export function computerReport(
     install: null,
     locale: lang(locale),
     facts: { ...facts, ...computer.facts },
-    logs: [{ name: "runner", lines: parts.logTail.slice(-LINES).map((l) => scrubLogLine(l, known)) }],
+    logs: [{ name: "runner", lines: scrubReportLines(parts.logTail, known).slice(-LINES) }],
     note: null,
     replyTo: null,
   };
   return capProblemReport(report);
 }
 
-/** The report as shown and copied, with the note and address as typed. */
+/** The report as shown and copied, with the same sanitized note as the outgoing request. */
 export function reportText(report: DesktopReport, note: string, replyTo: string) {
-  const sent = { ...report, note: note.trim() || null, replyTo: replyTo.trim() || null };
+  const sent = { ...report, note: scrubReportNote(note) || null, replyTo: replyTo.trim() || null };
   return `Orbit problem report (format 1)\n\n${JSON.stringify(sent, null, 2)}`;
 }

@@ -68,6 +68,26 @@ describe("problem reports", () => {
     expect(theirs.missing.serverLines).toBe(true);
   });
 
+  test("the receiver never gets private continuations in a changed preview, facts or note", async () => {
+    const { http, calls } = receiver();
+    const { owner, orgId } = await server({}, http);
+    const { report } = (await (await preview(owner, { orgId, place: "settings" })).json()) as {
+      report: Record<string, unknown>;
+    };
+    report.logs = [{ name: "server", lines: ["opened", "prompt:", "UNSHARED-QUESTION"] }];
+    report.facts = { "client.prompt": "UNSHARED-TEXT", "client.state": "ready", "client.key": "token=UNSHARED-ID" };
+    const res = await owner("/api/app/problem-reports/send", {
+      json: { orgId, report, note: "reproducible\npassword:\nUNSHARED-PASS" },
+    });
+    expect(res.status).toBe(200);
+    expect(calls).toHaveLength(1);
+    const wire = JSON.stringify(calls[0]?.body);
+    expect(wire).toContain("opened");
+    expect(wire).toContain("ready");
+    expect(wire).toContain("reproducible");
+    expect(wire).not.toContain("UNSHARED");
+  });
+
   test("send posts what preview returned, plus the note and address", async () => {
     const { http, calls } = receiver();
     const { owner, orgId } = await server({}, http);

@@ -114,6 +114,14 @@ export type KnownLabel = "server" | "computer" | "workspace" | "agent" | "person
  * scrubbed line gives the same line.
  */
 export function scrubLogLine(line: string, known: ReadonlyArray<readonly [value: string, label: KnownLabel]> = []) {
+  // Diagnostic previews must not include free text from a transcript or a payload.
+  // Drop the complete record, including nested fields and any surrounding prose.
+  if (
+    /\b(?:authorization|proxy-authorization|prompt|messages?|conversation|transcript|body|content|tool[_-]?(?:input|output)|model[_-]?output|payload|private[_-]?key)["']?\s*[:=]/i.test(
+      line,
+    )
+  )
+    return "[redacted]";
   // Longest first: a machine called "box" never eats part of "box-2".
   const values = [...known].filter(([v]) => v.trim().length >= 3).sort((a, b) => b[0].length - a[0].length);
   const label = (text: string, which: typeof values) =>
@@ -141,6 +149,30 @@ export function scrubLogLine(line: string, known: ReadonlyArray<readonly [value:
     values,
   );
   return out.length > LOG_LINE_MAX ? out.slice(0, LOG_LINE_MAX) : out;
+}
+
+// Once a private field starts, later lines may still belong to it. Never treat those as independent text.
+export function scrubReportLines(lines: readonly string[], known: readonly (readonly [string, KnownLabel])[] = []) {
+  const clean: string[] = [];
+  for (const line of lines) {
+    const text = scrubLogLine(line, known);
+    if (
+      text === "[redacted]" ||
+      /(?:password|passwd|secret|token|api[_-]?key|cookie)["']?\s*[:=]|-----BEGIN [A-Z ]*PRIVATE KEY-----/i.test(line)
+    ) {
+      clean.push("[redacted]");
+      break;
+    }
+    clean.push(text);
+  }
+  return clean;
+}
+
+/** The same safe note for the preview, clipboard and outgoing request. */
+export function scrubReportNote(note: string) {
+  return scrubReportLines(note.trim().split(/\r\n?|\n/))
+    .join("\n")
+    .slice(0, 2000);
 }
 
 /** A breadcrumb's data a report keeps: where a request or a navigation went and how it ended, never what it carried. */

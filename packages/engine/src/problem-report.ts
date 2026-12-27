@@ -9,6 +9,8 @@ import {
   PROBLEM_REPORT_PROTOCOL,
   type RunnerReportParts,
   scrubLogLine,
+  scrubReportLines,
+  scrubReportNote,
 } from "@cyryx-orbit/adapters";
 import { and, appliedMigrations, type Database, eq, isNull, schema, sql } from "@cyryx-orbit/db";
 import { z } from "zod";
@@ -114,6 +116,21 @@ export const problemReportSchema = z.object({
 });
 export type ProblemReport = z.infer<typeof problemReportSchema>;
 type Facts = NonNullable<ProblemReport["facts"]>;
+
+function cleanFacts(facts: Facts): Facts {
+  return Object.fromEntries(
+    Object.entries(facts).map(([key, value]) => {
+      if (typeof value !== "string") return [key, value];
+      const field = key.split(".").at(-1) ?? "";
+      if (
+        scrubLogLine(field + ":") === "[redacted]" ||
+        /(?:password|passwd|secret|token|api[_-]?key|cookie)$/i.test(field)
+      )
+        return [key, "[redacted]"];
+      return [key, fit(scrubReportNote(value), 200)];
+    }),
+  );
+}
 type Log = NonNullable<ProblemReport["logs"]>[number];
 
 /** An offline computer's last close: its reason text is the runner's word, left out. */
@@ -249,7 +266,7 @@ export async function buildProblemReport(
   await requirePermission(db, input.userId, input.orgId, "read");
   const now = sources.now ?? new Date();
   const known = await knownValues(db, input.orgId, input.userId, sources.publicUrl);
-  const scrub = (lines: readonly string[]) => lines.map((l) => scrubLogLine(l, known));
+  const scrub = (lines: readonly string[]) => scrubReportLines(lines, known);
   const state = await telemetryState(db);
   const count = async (table: typeof organizations | typeof agents | typeof machines) =>
     (await db.select({ n: sql<number>`count(*)::int` }).from(table))[0]?.n ?? 0;
@@ -372,7 +389,7 @@ export async function buildProblemReport(
           versions.runner = okVersion(parts.runner) ?? versions.runner;
           if (typeof parts.protocol === "number") versions.runnerProtocol = parts.protocol;
           const tail = Array.isArray(parts.logTail) ? parts.logTail.filter((l) => typeof l === "string") : [];
-          logs.push({ name: "runner", lines: scrub(tail.slice(-LOG_LINES)) });
+          logs.push({ name: "runner", lines: scrub(tail).slice(-LOG_LINES) });
         } catch {
           missing.runnerLog = "no_answer";
           facts.runnerLog = "no_answer";
@@ -385,7 +402,7 @@ export async function buildProblemReport(
   if ((await pinnedOwner(db)) === input.userId) {
     const since = now.getTime() - SERVER_LOG_WINDOW_MS;
     const lines = sources.serverLines().filter((l) => (lineTime(l) ?? now.getTime()) >= since);
-    if (lines.length > 0) logs.unshift({ name: "server", lines: scrub(lines.slice(-LOG_LINES)) });
+    if (lines.length > 0) logs.unshift({ name: "server", lines: scrub(lines).slice(-LOG_LINES) });
   } else {
     missing.serverLines = true;
     facts.serverLog = "owner_only";
@@ -415,7 +432,7 @@ export async function buildProblemReport(
     versions,
     install: sources.server.install,
     locale: input.client?.locale && LOCALE_PATTERN.test(input.client.locale) ? input.client.locale : null,
-    facts: fittedFacts,
+    facts: cleanFacts(fittedFacts),
     logs,
     note: null,
     replyTo: null,
@@ -425,17 +442,18 @@ export async function buildProblemReport(
 
 /**
  * What `send` posts: the previewed report checked again, its logs scrubbed again (a person may have edited the JSON),
- * and the person's note (credentials masked, the rest as written) and reply address.
+ * and the person's note with sensitive fields removed, plus the chosen reply address.
  */
 export function finishProblemReport(
   report: ProblemReport,
   extra: { note?: string | null; replyTo?: string | null; redact: (text: string) => string },
 ): ProblemReport {
   const parsed = problemReportSchema.parse(report);
-  const note = extra.note?.trim() ? fit(extra.redact(extra.note.trim()), PROBLEM_NOTE_MAX) : null;
+  const note = extra.note?.trim() ? fit(scrubReportNote(extra.redact(extra.note.trim())), PROBLEM_NOTE_MAX) : null;
   return problemReportSchema.parse({
     ...parsed,
-    logs: parsed.logs?.map((l) => ({ ...l, lines: l.lines.map((line) => scrubLogLine(line)) })),
+    facts: parsed.facts && cleanFacts(parsed.facts),
+    logs: parsed.logs?.map((l) => ({ ...l, lines: scrubReportLines(l.lines) })),
     note,
     replyTo: extra.replyTo?.trim() || null,
   });

@@ -1,3 +1,4 @@
+import { scrubReportNote } from "@cyryx-orbit/adapters/error-scrub";
 import { type ProblemReportPlace, useHealth, useProblemReportPreview, useSendProblemReport } from "@cyryx-orbit/client";
 import { errorText } from "@cyryx-orbit/client/lib/errors";
 import {
@@ -90,6 +91,7 @@ export function ReportProblemDialog({
   const noteLimit = useTextLimit(NOTE_MAX);
   const data = preview.data;
   const busy = send.isPending;
+  const safeNote = scrubReportNote(note);
   const emailBad = !replyAddressOk(replyTo);
   const off = data?.send === "off";
   const copy = (what: "report" | "code", text: string) => void copyText(text, () => setCopied(what));
@@ -193,7 +195,7 @@ export function ReportProblemDialog({
               <Icon name="chevronRight" size={14} />
               {t("problemReport.showAll")}
             </summary>
-            <pre className="report-problem__text">{problemReportCopy(data.text, note, replyTo)}</pre>
+            <pre className="report-problem__text">{problemReportCopy(data.text, safeNote, replyTo)}</pre>
           </details>
         )}
       </DialogBody>
@@ -212,7 +214,7 @@ export function ReportProblemDialog({
         <Button
           variant={off ? "primary" : "default"}
           disabled={!data || busy}
-          onClick={() => data && copy("report", problemReportCopy(data.text, note, replyTo))}
+          onClick={() => data && copy("report", problemReportCopy(data.text, safeNote, replyTo))}
         >
           {copied === "report" ? t("problemReport.copied") : t("problemReport.copy")}
         </Button>
@@ -226,7 +228,7 @@ export function ReportProblemDialog({
               send.mutate({
                 orgId: org.id,
                 report: data.report,
-                note: note.trim() || null,
+                note: safeNote || null,
                 replyTo: replyTo.trim() || null,
               })
             }

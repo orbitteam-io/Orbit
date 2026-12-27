@@ -48,6 +48,20 @@ describe("scrubLogLine", () => {
     expect(scrubLogLine("C:\\Users\\Some One\\.orbit-runner\\runner.log")).toBe("~\\.orbit-runner\\runner.log");
   });
 
+  test("private log records are dropped entirely, including nested data", () => {
+    for (const line of [
+      '{"messages":[{"content":"private"}]}',
+      'tool_input={"data":"private"}',
+      "Authorization: Basic private",
+      "prompt: private",
+    ]) {
+      const safe = scrubLogLine(line);
+      expect(safe).toBe("[redacted]");
+      expect(scrubLogLine(safe)).toBe(safe);
+    }
+    expect(scrubLogLine("messages sent 42")).toBe("messages sent 42");
+  });
+
   test("known values become their labels", () => {
     expect(scrubLogLine("Machine Studio Box connected", [["Studio Box", "computer"]])).toBe(
       "Machine [computer] connected",

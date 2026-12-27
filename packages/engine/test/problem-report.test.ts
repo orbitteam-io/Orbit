@@ -297,7 +297,9 @@ describe("problem report", () => {
   test("too many or too long facts are cut to the contract, never fail the report", async () => {
     f = await setup();
     const config = Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`config.KEY_${i}`, "set"]));
-    const clientFacts = Object.fromEntries(Array.from({ length: 50 }, (_, i) => [`k${i}`, "y".repeat(500)]));
+    const clientFacts = Object.fromEntries(
+      Array.from({ length: 50 }, (_, i) => [`k${i}`, i === 1 ? "y".repeat(500) : "Unit!".repeat(100)]),
+    );
     const built = await buildProblemReport(
       f.db,
       { orgId: f.org.id, userId: f.owner.id, place: "settings", clientFacts },
@@ -305,6 +307,7 @@ describe("problem report", () => {
     );
     expect(Object.keys(built.report.facts ?? {}).length).toBeLessThanOrEqual(120);
     expect(built.report.facts?.["client.k0"]).toHaveLength(200);
+    expect(built.report.facts?.["client.k1"]).not.toContain("y".repeat(32));
   });
 
   test("send keeps the report and masks credentials in the note", () => {

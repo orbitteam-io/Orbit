@@ -3,7 +3,7 @@
  * for what's missing, the note and reply address, everything that's sent behind a disclosure, then Cancel, Copy report
  * and Send. Sent, it shows the report's code.
  */
-import { redactCommon } from "@cyryx-orbit/adapters/redact";
+import { scrubReportNote } from "@cyryx-orbit/adapters/error-scrub";
 import { replyAddressOk } from "@cyryx-orbit/client/lib/problem-report";
 import { invoke } from "@tauri-apps/api/core";
 import type { DesktopTranslations } from "../i18n/keys.en";
@@ -149,7 +149,7 @@ export function mountReportPanel(host: HTMLElement, { words, lead, report, notes
       draw();
       const sent = {
         ...report,
-        note: note.trim() ? redactCommon(note.trim()).slice(0, NOTE_MAX) : null,
+        note: scrubReportNote(note) || null,
         replyTo: replyTo.trim() || null,
       };
       void invoke<SendAnswer>("problem_report_send", { json: JSON.stringify(sent) })
