@@ -74,6 +74,21 @@
   };
   const words = (el) => (el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 60);
   const style = (el) => getComputedStyle(el);
+  // Canvas.tsx puts the whole world under one camera transform. Rects are in viewport pixels,
+  // while the kit's gap tokens and the glyph's inset are in the unscaled page's CSS pixels.
+  const canvasScale = (el) => {
+    const world = el.closest(".cnv__world");
+    if (!world) return 1;
+    for (let node = el; node; node = node.parentElement) {
+      const s = style(node);
+      if (s.rotate !== "none" || s.scale !== "none") return 1;
+      const m = new DOMMatrixReadOnly(s.transform === "none" ? undefined : s.transform);
+      if (!m.is2D || m.b !== 0 || m.c !== 0 || m.a !== m.d || !Number.isFinite(m.a) || m.a <= 0) return 1;
+      if (node === world) return m.a;
+      if (m.a !== 1) return 1;
+    }
+    return 1;
+  };
   const painted = (color) => color !== "transparent" && !/rgba\(.*,\s*0\)$/.test(color);
   const hasSurface = (s) =>
     painted(s.backgroundColor) ||
@@ -611,7 +626,7 @@
             continue;
           const ink = next.nodeType === 3 ? textRange(next).getClientRects()[0] : contentRect(next);
           if (!ink) continue;
-          const gap = ink.left - glyphOf(nodes[at]).getBoundingClientRect().right;
+          const gap = (ink.left - glyphOf(nodes[at]).getBoundingClientRect().right) / canvasScale(row);
           if (!gaps.some((g) => Math.abs(gap - g) <= 1))
             out.push({ rule: "icongap", node: row, el: sig(row), px: +gap.toFixed(1), want, text: words(row) });
         }
@@ -2189,10 +2204,10 @@
         if (!el.matches(".ac-btn--ghost")) return "plate";
         return el.matches(".ac-btn--icon,.ac-btn--glyph") ? "icon" : null;
       };
-      const plateOf = (el) => {
+      const plateOf = (el, scale) => {
         const r = el.getBoundingClientRect();
         if (!el.matches(".ac-btn--glyph")) return r;
-        const air = parseFloat(getComputedStyle(el, "::before").left) || 0;
+        const air = (parseFloat(getComputedStyle(el, "::before").left) || 0) * scale;
         return { left: r.left + air, right: r.right - air, top: r.top + air, bottom: r.bottom - air };
       };
       // The canvas's tool strips and the spreadsheet's, the document's and the slides' toolbars (ADR 0196) are drawn
@@ -2206,9 +2221,10 @@
           const [a, b] = [kids[i - 1], kids[i]];
           const k = kind(a);
           if (!k || k !== kind(b)) continue;
-          const [ra, rb] = [plateOf(a), plateOf(b)];
+          const scale = canvasScale(row);
+          const [ra, rb] = [plateOf(a, scale), plateOf(b, scale)];
           if (!sameLine(ra, rb)) continue;
-          const gap = rb.left - ra.right;
+          const gap = (rb.left - ra.right) / scale;
           const want = 8;
           if (Math.abs(gap - want) > 0.5)
             out.push({
