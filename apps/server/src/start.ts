@@ -115,6 +115,7 @@ import { createModelProviders, enableOpenRouterModels } from "@cyryx-orbit/provi
 import { createApp } from "./app";
 import { createAuth } from "./auth";
 import { clientVitals } from "./client-vitals";
+import type { DrainAdmission } from "./drain-admission";
 import { buildEngine } from "./engine";
 import { watchEventLoopLag } from "./event-loop-lag";
 import { startFreezeWatch } from "./freeze-watch";
@@ -164,6 +165,8 @@ export interface StartOptions {
    * an address of the person's own leads here before it becomes `PUBLIC_URL` (ADR 0265 §4).
    */
   ownHostsOnly?: boolean;
+  /** A private, supervisor-controlled drain on a single combined server. */
+  admission?: DrainAdmission;
 }
 
 /**
@@ -258,12 +261,15 @@ export async function startServer(options: StartOptions) {
 
 /** Everything of the boot after the config, so `startServer` can report what fails in it. */
 async function boot(
-  { edition, modules = [], ownHostsOnly = false }: StartOptions,
+  { edition, modules = [], ownHostsOnly = false, admission }: StartOptions,
   config: Config,
   log: Logger,
   release: string,
   errors: ErrorReporter,
 ) {
+  if (admission && (config.SERVER_ROLE !== "all" || modules.length || ownHostsOnly)) {
+    throw new Error("Controlled drain requires a single combined server without external modules");
+  }
   log.info("starting Orbit", { version: release, edition, config: redactConfig(config) });
   log.info(
     "error reports",
@@ -685,6 +691,7 @@ async function boot(
   // SVG pictures drawn as PNGs for exports and models (ADR 0196 §8); without it they are left out of those.
   if (!(await enableSvgRasterizer())) log.warn("svg pictures", { drawn: false, because: "resvg didn't load" });
   const workers = startWorkers({
+    admission,
     db: database.db,
     handlers: engine.handlers,
     pubsub: adapters.pubsub,
@@ -773,7 +780,7 @@ async function boot(
     edition,
     version,
     modules,
-    draining: () => stopping,
+    draining: () => stopping || admission?.closed === true,
     overloaded,
     moduleContext: ctx,
     services,
@@ -795,6 +802,7 @@ async function boot(
     log,
   });
   const realtime = createRealtime({
+    admission,
     db: database.db,
     auth,
     config,
@@ -837,9 +845,19 @@ async function boot(
         idleTimeout: 120,
         fetch: (req, srv) => {
           trustPeer(req.headers, srv.requestIP(req)?.address, config.TRUSTED_PROXIES);
+          if (admission) return admission.accept(req, () => ownHostAnswer(req) ?? serveHere(req, srv));
           return ownHostAnswer(req) ?? serveHere(req, srv);
         },
-        websocket: realtime.websocket,
+        websocket: admission
+          ? {
+              ...realtime.websocket,
+              open: (socket) => admission.event("open", socket, () => realtime.websocket.open(socket)),
+              message: (socket, raw) =>
+                admission.event("message", socket, () => realtime.websocket.message(socket, raw)),
+              close: (socket, code, reason) =>
+                admission.event("close", socket, () => realtime.websocket.close(socket, code, reason)),
+            }
+          : realtime.websocket,
         // What the HTTP app doesn't answer itself: a WebSocket upgrade that failed before the socket opened.
         error(error) {
           log.error("request failed", { error, stack: error.stack });
@@ -868,6 +886,7 @@ async function boot(
   const operator = worker
     ? null
     : serveOperatorApi({
+        admission,
         db: database.db,
         config,
         version: release,
@@ -882,6 +901,7 @@ async function boot(
         sessions: engine.sessions,
         surface: services,
       });
+  admission?.observe(server, operator);
   if (operator && config.OPERATOR_API_TOKEN) {
     log.info("operator API listening", { url: `http://${config.HOST}:${operator.port}${OPERATOR_API_PREFIX}` });
   }
@@ -894,6 +914,10 @@ async function boot(
 
   const shutdown = async (signal: string) => {
     if (stopping) return;
+    if (admission && !admission.requestStop()) {
+      log.warn("controlled shutdown refused before a sealed, idle generation", { signal });
+      return;
+    }
     stopping = true;
     log.info("shutting down", { signal });
     // No new jobs, from now on: one started during the delay below would be cut by the drain.

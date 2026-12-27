@@ -9,6 +9,7 @@ import {
   currentSubscriptions,
   MEMBERSHIP_RECHECK_TICKS,
   parseClientFrame,
+  type RealtimeDeps,
   SESSION_RECHECK_MS,
   type SocketData,
   sessionRecheckPeriod,
@@ -420,11 +421,149 @@ test("a socket closed while its subscribe was checked keeps no subscription: not
   expect(frames.filter((f) => f.channelId === channelId)).toEqual([]);
 }, 30_000);
 
+function drainProbe() {
+  const pending = new Set<Promise<unknown>>();
+  return {
+    closed: false,
+    pending,
+    track<T>(work: Promise<T>) {
+      pending.add(work);
+      return work.finally(() => {
+        pending.delete(work);
+      });
+    },
+  };
+}
+
+test("a drain refuses text and binary subscriptions without closing the existing channel or live view", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, channelId } = await seedOrg(owner);
+  const admission = drainProbe();
+  const { realtime, frames, socket, held, closed } = await heldChannelChecks(orgId, owner.cookie(), {
+    admission,
+    browserLive: t.engine.browserLive,
+  });
+  const data = socket.data as BrowserSocketData;
+  const agentId = crypto.randomUUID();
+  let unwatched = 0;
+  let unsubscribed = 0;
+  try {
+    await realtime.websocket.open(socket);
+    data.browsers.set(agentId, () => unwatched++);
+    const existing = crypto.randomUUID();
+    data.subscriptions.set(existing, () => unsubscribed++);
+    admission.closed = true;
+    const subscribe = JSON.stringify({ type: "subscribe", channelId });
+    const watch = JSON.stringify({ type: "browser.watch", agentId });
+    for (const frame of [subscribe, Buffer.from(subscribe)]) {
+      await realtime.websocket.message(socket, frame);
+      expect(frames.at(-1)).toEqual({ type: "error", code: "draining", channelId });
+    }
+    for (const frame of [watch, Buffer.from(watch)]) {
+      await realtime.websocket.message(socket, frame);
+      expect(frames.at(-1)).toEqual({ type: "error", code: "draining", agentId });
+    }
+    expect(held).toHaveLength(0);
+    expect(data.subscriptions.has(channelId)).toBe(false);
+    expect(data.subscriptions.has(existing)).toBe(true);
+    expect(data.browsers.has(agentId)).toBe(true);
+    expect(unsubscribed).toBe(0);
+    expect(unwatched).toBe(0);
+    await realtime.websocket.message(socket, '{"type":"ping"}');
+    expect(frames.at(-1)).toEqual({ type: "pong" });
+    await realtime.websocket.message(socket, JSON.stringify({ type: "unsubscribe", channelId: existing }));
+    expect(frames.at(-1)).toEqual({ type: "unsubscribed", channelId: existing });
+    await realtime.websocket.message(socket, JSON.stringify({ type: "browser.unwatch", agentId }));
+    expect(unsubscribed).toBe(1);
+    expect(unwatched).toBe(1);
+    expect(socket.readyState).toBe(1);
+  } finally {
+    await closed();
+  }
+});
+
+test("a drain starting during channel authorization prevents the listener and a retry works on resume", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, channelId } = await seedOrg(owner);
+  const admission = drainProbe();
+  const { realtime, frames, socket, held, until, closed } = await heldChannelChecks(orgId, owner.cookie(), {
+    admission,
+  });
+  const data = socket.data as BrowserSocketData;
+  const request = Buffer.from(JSON.stringify({ type: "subscribe", channelId }));
+  const pending: Promise<unknown>[] = [];
+  try {
+    await realtime.websocket.open(socket);
+    pending.push(Promise.resolve(realtime.websocket.message(socket, request)));
+    await until(() => held.length === 1);
+    admission.closed = true;
+    held.shift()?.();
+    await Promise.all(pending);
+    expect(frames.at(-1)).toEqual({ type: "error", code: "draining", channelId });
+    expect(data.pending.size).toBe(0);
+    expect(data.subscriptions.has(channelId)).toBe(false);
+    admission.closed = false;
+    pending.push(Promise.resolve(realtime.websocket.message(socket, request)));
+    await until(() => held.length === 1);
+    held.shift()?.();
+    await Promise.all(pending);
+    expect(frames.at(-1)).toEqual({ type: "subscribed", channelId });
+    expect(data.subscriptions.has(channelId)).toBe(true);
+  } finally {
+    for (const release of held.splice(0)) release();
+    await Promise.allSettled(pending);
+    await closed();
+  }
+});
+
+test("a drain sees unfinished intent and typing work even after the socket closes", async () => {
+  const owner = browser(t);
+  await signUp(owner, "owner@example.com");
+  const { orgId, channelId } = await seedOrg(owner);
+  const admission = drainProbe();
+  let finish!: () => void;
+  const work = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  const intent = work.then(() => {});
+  const typing = work.then(() => {
+    throw new Error("simulated warm-up failure");
+  });
+  const { realtime, socket, closed, until } = await heldChannelChecks(orgId, owner.cookie(), {
+    admission,
+    onIntent: () => intent,
+    onTyping: () => typing,
+  });
+  try {
+    await realtime.websocket.open(socket);
+    expect(admission.pending.has(intent)).toBe(true);
+    (socket.data as BrowserSocketData).subscriptions.set(channelId, () => {});
+    await realtime.websocket.message(socket, JSON.stringify({ type: "open", channelId }));
+    expect(admission.pending.has(typing)).toBe(true);
+    admission.closed = true;
+    await closed();
+    expect(admission.pending.has(intent)).toBe(true);
+    expect(admission.pending.has(typing)).toBe(true);
+    finish();
+    await until(() => !admission.pending.has(intent) && !admission.pending.has(typing));
+  } finally {
+    finish();
+    await Promise.allSettled([intent, typing]);
+    await closed();
+  }
+});
+
 /**
  * A realtime server whose channel membership checks answer only when the test releases them (`held`), and one browser
  * socket on it, made by hand so the test decides when it closes (`closed`).
  */
-async function heldChannelChecks(orgId: string, cookie: string) {
+async function heldChannelChecks(
+  orgId: string,
+  cookie: string,
+  extras: Pick<RealtimeDeps, "admission" | "onIntent" | "onTyping" | "browserLive"> = {},
+) {
   const held: (() => void)[] = [];
   const holds = <T extends object>(query: T): T =>
     new Proxy(query, {
@@ -459,6 +598,7 @@ async function heldChannelChecks(orgId: string, cookie: string) {
     log: createLogger("error"),
     ...t.adapters,
     sessionRecheckMs: 60_000,
+    ...extras,
   });
   let data: SocketData | undefined;
   const refused = await realtime.upgrade(

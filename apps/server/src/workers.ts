@@ -130,6 +130,8 @@ export function logJobFailure(log: Logger, job: OutboxJob, error: unknown, outco
 }
 
 export interface WorkerDeps {
+  /** Optional, process-local admission. The outbox can finish queued work until the final seal. */
+  admission?: { beginTick(name: string): boolean; endTick(): void };
   db: Database;
   handlers: JobHandlers;
   pubsub: PubSub;
@@ -214,18 +216,29 @@ export async function sweepsHere(db: Database, role: WorkerDeps["role"] = "all")
  * one after another. One that fails is logged and goes again at the next start; the others still run.
  */
 export async function runBootTasks(
-  deps: Pick<WorkerDeps, "db" | "role" | "log">,
+  deps: Pick<WorkerDeps, "db" | "role" | "log" | "admission">,
   tasks: BootTask[],
   stopped: () => boolean = () => false,
 ) {
-  if (!(await sweepsHere(deps.db, deps.role))) return;
-  for (const task of tasks) {
+  const { admission } = deps;
+  if (stopped()) return;
+  if (admission && !admission.beginTick("bootTasks")) return tasks;
+  try {
+    if (!(await sweepsHere(deps.db, deps.role))) return;
+  } finally {
+    admission?.endTick();
+  }
+  for (const [index, task] of tasks.entries()) {
     if (stopped()) return;
+    // A close may have happened while the previous task awaited I/O. Retry only the unstarted tail.
+    if (admission && !admission.beginTick("bootTasks")) return tasks.slice(index);
     try {
       if (task.once) await onceOnDatabase(deps.db, task.name, task.run);
       else await task.run();
     } catch (error) {
       deps.log.warn("boot work failed, tried again at the next start", { task: task.name, error: String(error) });
+    } finally {
+      admission?.endTick();
     }
   }
 }
@@ -332,6 +345,16 @@ export function startWorkers(deps: WorkerDeps) {
   const timers: Timer[] = [];
   const ticks = new Map<string, () => Promise<void>>();
   const activity = workerActivity();
+  const { admission } = deps;
+  // Coalesce missed ticks by callback. A resumed server should not wait another day for a sweep.
+  const deferred = new Set<() => void>();
+  if (admission) {
+    timers.push(
+      setInterval(() => {
+        for (const retry of [...deferred]) retry();
+      }, WORKER_INTERVALS_MS.outbox),
+    );
+  }
   // The built-in database's one process has no deploy's reconnects to stay out of, and may not stay up 10 minutes (the
   // desktop app): its sweeps and boot work start at once.
   const bootDelay = deps.builtInDatabase ? 0 : BOOT_WORK_DELAY_MS;
@@ -346,12 +369,20 @@ export function startWorkers(deps: WorkerDeps) {
         again = true;
         return;
       }
+      // The pump checks each claim separately and tracks the handlers it starts.
+      const producer = name === "outbox" ? undefined : admission;
+      if (producer && !producer.beginTick(name)) {
+        deferred.add(tick);
+        return;
+      }
+      deferred.delete(tick);
       running = true;
       try {
         await activity.run(job);
       } catch (error) {
         log.error("background job failed", { job: name, error });
       } finally {
+        producer?.endTick();
         running = false;
         if (again) {
           again = false;
@@ -381,16 +412,32 @@ export function startWorkers(deps: WorkerDeps) {
 
   // A pool, not batches: a slow job (a long agent run) doesn't hold back the ones claimed after it, and quick jobs
   // keep slots of their own.
+  let handlersActive = false;
   const outboxPump = createOutboxPump(db, deps.handlers, {
     ...deps.outbox,
     workerId,
-    onSlotFree: () => void ticks.get("outbox")?.(),
+    onSlotFree: () => {
+      if (handlersActive && outboxPump.inFlight() === 0) {
+        handlersActive = false;
+        admission?.endTick();
+      }
+      void ticks.get("outbox")?.();
+    },
     onError: (job, error, outcome) => logJobFailure(log, job, error, outcome),
     // How long each job waited to be claimed (ADR 0053 §10): a person's run should never queue behind routines.
     onTiming: (name, ms, attrs) => log.debug(name, { ms, ...attrs }),
   });
   every("outbox", WORKER_INTERVALS_MS.outbox, async () => {
-    while (!activity.stopped() && (await outboxPump.pump()) > 0) {}
+    while (!activity.stopped()) {
+      if (admission && !admission.beginTick("outbox")) return;
+      try {
+        if ((await outboxPump.pump()) === 0) return;
+      } finally {
+        // A claim returns before its handlers finish. Keep one permit until the last slot is freed.
+        if (admission && !handlersActive && outboxPump.inFlight() > 0) handlersActive = true;
+        else admission?.endTick();
+      }
+    }
   });
   // Beats that fired late since the last look at the slots, each beat a long block swallowed included: a busy
   // processor keeps them from growing. A count, so one pause (a full collection) doesn't hold them for a step.
@@ -726,13 +773,20 @@ export function startWorkers(deps: WorkerDeps) {
     { name: "waitlist-contacts", once: true, run: () => enqueueWaitlistContacts(db) },
     { name: "account-contacts", once: true, run: async () => (await enqueueAccountContacts(db)) > 0 },
   ];
-  timers.push(
-    setTimeout(() => {
-      activity
-        .run(() => runBootTasks(deps, bootTasks, activity.stopped))
-        .catch((error) => log.error("background job failed", { job: "bootTasks", error }));
-    }, bootDelay),
-  );
+  let remaining = bootTasks;
+  const boot = () => {
+    deferred.delete(boot);
+    activity
+      .run(async () => {
+        const pending = await runBootTasks(deps, remaining, activity.stopped);
+        if (pending && !activity.stopped()) {
+          remaining = pending;
+          deferred.add(boot);
+        }
+      })
+      .catch((error) => log.error("background job failed", { job: "bootTasks", error }));
+  };
+  timers.push(setTimeout(boot, bootDelay));
 
   const offWake = deps.pubsub.subscribe(WAKE_TOPIC, () => void ticks.get("outbox")?.());
   // A person canceled a run: the instance executing it aborts it.
@@ -746,10 +800,15 @@ export function startWorkers(deps: WorkerDeps) {
     /** Wake this instance and every other one (after a commit that enqueued work). */
     wakeAll() {
       void ticks.get("outbox")?.();
-      void deps.pubsub.publish(WAKE_TOPIC, { type: "wake" }).catch(() => {});
+      if (activity.stopped() || (admission && !admission.beginTick("outbox"))) return;
+      void activity
+        .run(() => deps.pubsub.publish(WAKE_TOPIC, { type: "wake" }))
+        .catch(() => {})
+        .finally(() => admission?.endTick());
     },
     stop() {
       activity.stop();
+      deferred.clear();
       offWake();
       offCancel();
       for (const timer of timers) clearInterval(timer);

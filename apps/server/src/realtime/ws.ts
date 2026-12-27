@@ -107,6 +107,8 @@ const DB_RETRY_AFTER_S = 5;
  *   periodic check still catch missed signals and other session deletions.
  */
 export interface RealtimeDeps {
+  /** During a deploy keep admitted conversations alive and account for work that outlives a frame. */
+  admission?: { readonly closed: boolean; track<T>(work: Promise<T>): Promise<T> };
   db: Database;
   auth: Auth;
   config: Config;
@@ -381,6 +383,10 @@ export async function currentSubscriptions(
 
 export function createRealtime(deps: RealtimeDeps) {
   const origins = allowedOrigins(deps.config);
+  const track = <T>(work: Promise<T>) => (deps.admission ? deps.admission.track(work) : work);
+  const background = (work?: Promise<unknown>) => {
+    if (work) void track(work).catch(() => {});
+  };
   const sendText = (ws: BrowserSocket, text: string): void => {
     if (ws.readyState !== 1) return;
     // 0: Bun dropped it, past its backpressure limit (a frozen tab that stopped reading). The app would never learn
@@ -422,7 +428,7 @@ export function createRealtime(deps: RealtimeDeps) {
       ? mentionedUserIds.filter((id): id is string => typeof id === "string")
       : [];
     const message = line && typeof line === "object" && typeof (line as { id?: unknown }).id === "string" ? line : null;
-    void activityAudience(deps.db, channelId, thread, mentioned)
+    void track(activityAudience(deps.db, channelId, thread, mentioned))
       .then(({ orgId, dm, userIds }) => {
         const event = { type: "channel.activity", channelId, threadId: thread, dm };
         // Two frames at most, each stringified once: with the line, a socket's person is mentioned in it or not.
@@ -498,7 +504,7 @@ export function createRealtime(deps: RealtimeDeps) {
       sessionSweep = setInterval(() => {
         if (checkingSessions) return;
         checkingSessions = true;
-        void checkSessions().finally(() => {
+        void track(checkSessions()).finally(() => {
           checkingSessions = false;
         });
       }, sessionRecheckMs);
@@ -717,6 +723,8 @@ export function createRealtime(deps: RealtimeDeps) {
     if (frame.type !== "browser.watch") return;
     const limit = await deps.rateLimiter.consume(`ws:${ws.data.connectionId}`, { limit: 60, windowMs: 10_000 });
     if (!limit.allowed) return send(ws, { type: "error", code: "rate_limited", agentId });
+    // Even a retry would tear down the previous view. Preserve it while the listener drains.
+    if (deps.admission?.closed) return send(ws, { type: "error", code: "draining", agentId });
     const previous = ws.data.browsers.get(agentId);
     // Still starting: a second `browser.watch` meanwhile only changes the rate (the client sends no `browser.fps`
     // for it: a card opened while a thumbnail's watch starts asks the top rate this way).
@@ -803,11 +811,24 @@ export function createRealtime(deps: RealtimeDeps) {
       pacer.close();
       if (ws.data.browserPacers.get(agentId) === pacer) ws.data.browserPacers.delete(agentId);
     };
+    const discard = () => {
+      ended();
+      startingBrowsers.delete(starting);
+      if (ws.data.browsers.get(agentId) === starting) {
+        ws.data.browsers.delete(agentId);
+        closeFrameSocket(ws, agentId);
+      }
+    };
     let watch: LiveWatch;
     try {
       const profileId = profileIdOfKey(agentId);
       if (profileId) await requireProfileWatcher(deps.db, user.id, orgId, profileId);
       else await requireBrowserAccess(deps.db, user.id, orgId, agentId);
+      // Permission checks can finish after the drain has started.
+      if (deps.admission?.closed) {
+        discard();
+        return send(ws, { type: "error", code: "draining", agentId });
+      }
       watch = await live.watch(
         {
           userId: user.id,
@@ -822,14 +843,7 @@ export function createRealtime(deps: RealtimeDeps) {
         agentId,
       );
     } catch (error) {
-      ended();
-      startingBrowsers.delete(starting);
-      // Whatever failed, the placeholder goes: a later `browser.watch` tries again.
-      if (ws.data.browsers.get(agentId) === starting) {
-        ws.data.browsers.delete(agentId);
-        // Refused or failed: no socket of its own stays open for it.
-        closeFrameSocket(ws, agentId);
-      }
+      discard();
       const code = error instanceof NotFoundError ? "not_found" : error instanceof ForbiddenError ? "forbidden" : "";
       if (code) return send(ws, { type: "error", code, agentId });
       return send(ws, { type: "browser.unavailable", agentId, reason: "unavailable", message: "try again" });
@@ -968,7 +982,7 @@ export function createRealtime(deps: RealtimeDeps) {
         ws.data.sessionTimer = setInterval(() => {
           if (rechecking || ws.readyState !== 1) return;
           rechecking = true;
-          void (async () => {
+          const recheck = async () => {
             try {
               if (!(await liveSession(ws))) return;
               let timeout: ReturnType<typeof setTimeout> | undefined;
@@ -984,7 +998,9 @@ export function createRealtime(deps: RealtimeDeps) {
               const checked = [...ws.data.subscriptions.keys(), ...ws.data.pending.keys()];
               let allowed: Set<string> | null;
               try {
-                allowed = await Promise.race([currentSubscriptions(deps.db, user.id, orgId, checked), deadline]);
+                // The query may still be running after the timeout wins the race.
+                const query = track(currentSubscriptions(deps.db, user.id, orgId, checked));
+                allowed = await Promise.race([query, deadline]);
               } finally {
                 if (timeout) clearTimeout(timeout);
               }
@@ -1000,7 +1016,8 @@ export function createRealtime(deps: RealtimeDeps) {
             } finally {
               rechecking = false;
             }
-          })();
+          };
+          void track(recheck());
         }, period);
         ws.data.system.push(
           deps.pubsub.subscribe(orgTopic(orgId), (raw) => {
@@ -1030,7 +1047,7 @@ export function createRealtime(deps: RealtimeDeps) {
         // Closed while it connected: `close` found nothing to disconnect, so nobody stays online for this socket.
         if (ws.readyState !== 1) return void (await deps.presence.disconnect(orgId, user.id, ws.data.connectionId));
         await touchLastSeen(deps.db, orgId, user.id).catch(() => {});
-        deps.onIntent?.("app", { orgId, userId: user.id }).catch(() => {});
+        background(deps.onIntent?.("app", { orgId, userId: user.id }));
         if (!wasConnected) await announcePresence(deps, orgId, user.id).catch(() => {});
         send(ws, { type: "ready", orgId: ws.data.orgId, userId: ws.data.user.id });
       },
@@ -1068,6 +1085,9 @@ export function createRealtime(deps: RealtimeDeps) {
         if (frame.type === "ping") return send(ws, { type: "pong" });
 
         const { channelId } = frame;
+        if (frame.type !== "unsubscribe" && deps.admission?.closed) {
+          return send(ws, { type: "error", code: "draining", channelId });
+        }
         if (frame.type === "typing") {
           // Only into channels this connection is subscribed to (already authorized); at most two every 2 s (the apps
           // send one every 3 s, and one more when a new message starts).
@@ -1084,8 +1104,8 @@ export function createRealtime(deps: RealtimeDeps) {
             kind: frame.kind,
           });
           const where = { orgId: ws.data.orgId, channelId, threadId: frame.threadId, userId: ws.data.user.id };
-          deps.onTyping?.(where).catch(() => {});
-          deps.onIntent?.(frame.kind === "voice" ? "voice" : "typing", where).catch(() => {});
+          background(deps.onTyping?.(where));
+          background(deps.onIntent?.(frame.kind === "voice" ? "voice" : "typing", where));
           return;
         }
         if (frame.type === "open") {
@@ -1095,8 +1115,8 @@ export function createRealtime(deps: RealtimeDeps) {
           const t = await deps.rateLimiter.consume(`open:${ws.data.connectionId}`, { limit: 5, windowMs: 10_000 });
           if (!t.allowed) return;
           const where = { orgId: ws.data.orgId, channelId, threadId: frame.threadId, userId: ws.data.user.id };
-          deps.onTyping?.(where).catch(() => {});
-          deps.onIntent?.("open", where).catch(() => {});
+          background(deps.onTyping?.(where));
+          background(deps.onIntent?.("open", where));
           return;
         }
         if (frame.type === "intent") {
@@ -1105,7 +1125,7 @@ export function createRealtime(deps: RealtimeDeps) {
           if (!t.allowed) return;
           const { threadId, signal, agentId } = frame;
           const where = { orgId: ws.data.orgId, userId: ws.data.user.id, channelId, threadId, agentId };
-          deps.onIntent?.(signal, where).catch(() => {});
+          background(deps.onIntent?.(signal, where));
           return;
         }
         if (frame.type === "unsubscribe") {
@@ -1141,6 +1161,8 @@ export function createRealtime(deps: RealtimeDeps) {
         // socket and its listener for the life of the process.
         if (ws.readyState !== 1) return;
         if (ws.data.subscriptions.has(channelId)) return send(ws, { type: "subscribed", channelId });
+        // The channel check awaited the database. Check the gate again before attaching the listener.
+        if (deps.admission?.closed) return send(ws, { type: "error", code: "draining", channelId });
         const off = deps.pubsub.subscribe(channelTopic(channelId), (event) => {
           if (ws.readyState === 1) sendEvent(ws, event, { channelId });
         });

@@ -10,6 +10,7 @@
 import { loadConfig } from "@cyryx-orbit/config";
 import { createDatabase } from "@cyryx-orbit/db";
 import { passwordLinkByEmail } from "@cyryx-orbit/engine";
+import { createDrainControl } from "./drain-control";
 import { createLogger } from "./logger";
 import { prepareDatabase, startServer } from "./start";
 import { printTelemetry } from "./telemetry";
@@ -57,4 +58,6 @@ if (process.argv[2] === "telemetry") {
   process.exit(0);
 }
 
-await startServer({ edition: "selfhost" });
+const control = process.argv[2] === "--controlled-drain" ? createDrainControl() : undefined;
+await startServer({ edition: "selfhost", admission: control?.admission });
+control?.start();

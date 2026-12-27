@@ -35,6 +35,42 @@
 #   docker compose up --detach --wait $(docker compose config --services | grep -vx speech)
 set -euo pipefail
 
+# A controlled server must already be sealed by its supervisor. Compose stop alone may
+# escalate an unanswered TERM to KILL. Never use it as the admission barrier.
+check_drain() {
+  local cid args image
+  cid=$(docker compose ps -q orbit) || return 1
+  if [[ -z "$cid" && -z ${DEPLOY_DRAIN_EPOCH:-} && -z ${DEPLOY_FROM_IMAGE:-} ]]; then
+    return 0
+  fi
+  if [[ ! $cid =~ ^[0-9a-f]{64}$ ]]; then
+    echo "deploy: expected one running server for the drain check" >&2
+    return 1
+  fi
+  args=$(docker inspect --format '{{json .Args}}' "$cid") || return 1
+  if [[ $args != *'"--controlled-drain"'* && -z ${DEPLOY_DRAIN_EPOCH:-} && -z ${DEPLOY_FROM_IMAGE:-} ]]; then
+    return 0
+  fi
+  image=$(docker inspect --format '{{.Image}}' "$cid") || return 1
+  if [[ $args != *'"--controlled-drain"'* || ! ${DEPLOY_DRAIN_EPOCH:-} =~ ^[0-9]+-[0-9]+-[0-9]+$ ||
+        $image != "${DEPLOY_FROM_IMAGE:-}" || $image != "$(docker image inspect --format '{{.Id}}' orbit:current)" ]]; then
+    echo "deploy: controlled shutdown requires a matching running image and drain generation" >&2
+    return 1
+  fi
+  # One process per container. Check the observed generation, the live control file and
+  # freshness, rather than trusting an earlier observation of an empty queue.
+  docker exec "$cid" bun -e '
+    const path = "/run/orbit-drain/";
+    const progress = await Bun.file(path + "progress.json").json();
+    const epoch = Bun.argv.at(-1);
+    const age = Date.now() - progress.at;
+    if (!(age >= 0 && age < 3000 && progress.phase === "sealed" && progress.listenerIdle === true &&
+          progress.epoch === epoch && (await Bun.file(path + "state").text()).trim() === "seal:" + epoch &&
+          Number.isInteger(progress.pid) && progress.pid > 0)) process.exit(1);
+    process.kill(progress.pid, 0);
+  ' "$DEPLOY_DRAIN_EPOCH" || { echo "deploy: live drain verification failed" >&2; return 1; }
+}
+
 main() {
   cd "$(dirname "${BASH_SOURCE[0]}")/.."
   if [[ -n ${1:-} && ! $1 =~ ^[0-9a-f]{40}$ ]]; then
@@ -53,6 +89,7 @@ main() {
     echo "deploy: ${target:0:7} is not on main" >&2
     return 2
   fi
+  check_drain
   head=$(git rev-parse HEAD)
   if [[ $target != "$head" ]]; then
     # CI run again on an older commit must not take production back to it.
@@ -111,7 +148,9 @@ main() {
     waited=$((waited + 10))
   done
   # Before the swap, so a migration that fails leaves the running app serving.
+  check_drain
   ORBIT_IMAGE=orbit:next docker compose run --rm orbit migrate
+  check_drain
   local current next
   current=$(docker image inspect --format '{{.Id}}' orbit:current 2>/dev/null || true)
   next=$(docker image inspect --format '{{.Id}}' orbit:next)

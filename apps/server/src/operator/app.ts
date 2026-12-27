@@ -4,6 +4,7 @@ import type { Database } from "@cyryx-orbit/db";
 import { type MachineHub, type SessionScreening, SURFACE_PREFIX, safeEqual } from "@cyryx-orbit/engine";
 import { OpenAPIHono } from "@hono/zod-openapi";
 import type { Context } from "hono";
+import type { DrainAdmission } from "../drain-admission";
 import type { EventLoopLag } from "../event-loop-lag";
 import { trustPeer } from "../http/client-ip";
 import { apiError, domainErrorResponse, routeOf, validationHook } from "../http/errors";
@@ -57,6 +58,7 @@ export interface OperatorDeps {
   sessions?: Pick<SessionScreening, "segment"> | null;
   /** What the chat surface bridge (ADR 0187) posts and reads with; served only with `SURFACE_BRIDGE_TOKEN`. */
   surface?: AppDeps;
+  admission?: DrainAdmission;
 }
 
 /**
@@ -179,6 +181,7 @@ export function serveOperatorApi(deps: OperatorDeps, port = deps.config.OPERATOR
     port,
     fetch: (req, srv) => {
       trustPeer(req.headers, srv.requestIP(req)?.address, deps.config.TRUSTED_PROXIES);
+      if (deps.admission) return deps.admission.accept(req, () => fetch(req), false);
       return fetch(req);
     },
     maxRequestBodySize: 101 * 1024 * 1024,
