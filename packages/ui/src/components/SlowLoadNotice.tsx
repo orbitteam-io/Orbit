@@ -42,8 +42,10 @@ export function SlowLoadNotice({
   if (stage === "none") return null;
   return (
     <div className="ac-slowload" role="status" aria-live="polite" data-stage={stage}>
-      <PixelSpinner size={16} />
-      <span className="ac-slowload__text">{stage === "stuck" ? stuck : slow}</span>
+      <span className="ac-iconline ac-slowload__text">
+        <PixelSpinner size={16} />
+        <span>{stage === "stuck" ? stuck : slow}</span>
+      </span>
       {stage === "stuck" && (
         <button type="button" className="ac-btn ac-btn--ghost ac-btn--sm" onClick={onRetry}>
           {retryLabel}
