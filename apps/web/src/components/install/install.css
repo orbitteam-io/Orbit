@@ -1717,6 +1717,9 @@
   display: inline-block;
   margin-top: 8px;
 }
+.oq-block .ifr__more {
+  display: inline-flex;
+}
 .oq-guide[data-compact] {
   padding: 14px;
   background: var(--orb-quiet);
@@ -1727,9 +1730,22 @@
 .oq-guide[data-compact] .oq-track {
   display: block;
 }
-.oq-guide[data-compact] li {
+.oq-guide[data-compact] ol > li {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr);
+  align-items: center;
   padding-bottom: 12px;
-  gap: 10px;
+  gap: 0 10px;
+}
+.oq-guide[data-compact] ol > li:not(:last-child)::after {
+  top: auto;
+  height: 10px;
+}
+.oq-guide[data-compact] .oq-instruction {
+  display: contents;
+}
+.oq-guide[data-compact] .oq-instruction > span {
+  grid-column: 1 / -1;
 }
 .oq-guide[data-compact] strong {
   font-size: 14px;
@@ -2034,10 +2050,24 @@
   .oq-switch {
     width: 100%;
   }
+  .oq-guide:not([data-compact]) ol > li:not(:last-child)::after {
+    top: auto;
+    height: 8px;
+  }
   .oq-preview {
-    gap: 10px;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: 0 10px;
+  }
+  .oq-preview .oq-instruction {
+    display: contents;
+  }
+  .oq-preview .oq-instruction > span {
+    grid-area: 2 / 1 / 3 / -1;
   }
   .oq-preview > .ac-icon {
+    grid-area: 1 / 3;
     rotate: 90deg;
   }
 }

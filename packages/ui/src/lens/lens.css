@@ -213,7 +213,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   text-align: start;
-  align-items: center;
+  align-items: start;
   gap: 10px;
   padding: 10px 12px;
   margin-block: 6px;
@@ -223,9 +223,8 @@
     border-color 0.18s,
     background-color 0.18s;
 }
-.orbit-lens-panel button.ol-prepare > svg {
-  align-self: start;
-  margin-top: max(0px, (1lh - 17px) / 2);
+.orbit-lens-panel button.ol-prepare > :last-child {
+  align-self: center;
 }
 .orbit-lens-panel button.ol-prepare small {
   display: block;

@@ -114,6 +114,9 @@
   cursor: pointer;
   border-bottom: 1px solid var(--oc-line);
 }
+.orbi-call .oc-list label > span {
+  align-self: flex-start;
+}
 .orbi-call .oc-list label > span:not(.ac-avatar) {
   flex: 1;
   min-width: 0;

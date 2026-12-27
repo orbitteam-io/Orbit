@@ -778,7 +778,7 @@ export default function OrbiCallRoom({
                   {options.map((m) => (
                     <label key={m.target}>
                       <AgentAvatar agentId={m.agentId} name={m.name} size="md" />
-                      <span>
+                      <span className="ac-captop">
                         <strong>{m.name}</strong>
                         <small>
                           {m.provider} · {m.billing === "api" ? "API" : t("Plan", "Plano")} · {m.model}

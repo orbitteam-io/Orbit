@@ -1187,7 +1187,7 @@ export function LensPanel({ localOnly, connection, locale, onClose, onDining, on
                         "Review the selected context before starting a task",
                         "Confira o contexto antes de iniciar a tarefa",
                       )}
-                      className="ol-prepare"
+                      className="ac-iconline ol-prepare"
                       disabled={listening || busy}
                       onClick={() => ask(true)}
                     >
