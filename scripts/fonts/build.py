@@ -25,6 +25,8 @@ import hashlib
 import json
 import os
 import sys
+import time
+import urllib.error
 import urllib.request
 from io import BytesIO
 
@@ -40,8 +42,17 @@ def url_of(entry, path):
 
 
 def fetch(url):
-    with urllib.request.urlopen(url, timeout=120) as response:
-        data = response.read()
+    for attempt in range(4):
+        try:
+            with urllib.request.urlopen(url, timeout=120) as response:
+                data = response.read()
+            break
+        except urllib.error.HTTPError as error:
+            # HTTPError holds an open stream and cannot cross the process pool.
+            error.close()
+            if error.code not in (502, 503, 504) or attempt == 3:
+                raise RuntimeError(f"{url}: HTTP {error.code} after {attempt + 1} attempt(s)") from None
+            time.sleep(2 ** attempt)
     if len(data) > 40 * 1024 * 1024:
         raise SystemExit(f"{url}: over 40 MB")
     return data
