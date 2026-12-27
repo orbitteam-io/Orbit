@@ -800,7 +800,7 @@ export const helpTr: Partial<Record<HelpSlug, HelpDocument>> = {
           "Sonunda sunucunuzun adresini ve telefonunuz için bir QR kodu gösterir. Tekrar çalıştırmak güvenlidir: ayarlarınızı korur ve yalnızca eksik olanı tamamlar.",
           "Node.js 18 veya daha yenisi varsa, boş bir klasörde `npx @cyryx-orbit/setup` aynı kurulumdur. Node yoksa uygulamanın imajından, geçerli klasörde çalışır ve gerisini başlatan komutlarla biter:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/cyryxlabs/orbit:latest setup',
+            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/orbitteam-io/orbit:latest setup',
           },
         ],
       },

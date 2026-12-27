@@ -50,7 +50,7 @@ services:
       retries: 10
 
   orbit:
-    image: ${ORBIT_IMAGE:-ghcr.io/cyryxlabs/orbit:latest}
+    image: ${ORBIT_IMAGE:-ghcr.io/orbitteam-io/orbit:latest}
     environment:
       - SERVICE_URL_ORBIT_3000
       - PUBLIC_URL=${SERVICE_URL_ORBIT}

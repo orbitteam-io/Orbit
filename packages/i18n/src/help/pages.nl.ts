@@ -798,7 +798,7 @@ export const helpNl: Partial<Record<HelpSlug, HelpDocument>> = {
           "Aan het eind toont het het adres van je server en een QR-code voor je telefoon. Het opnieuw uitvoeren kan geen kwaad: je instellingen blijven, en alleen wat ontbreekt wordt aangevuld.",
           "Met Node.js 18 of nieuwer is `npx @cyryx-orbit/setup` in een lege map dezelfde installatie. Zonder Node draait die vanuit de image van de app, in de huidige map, en eindigt met de opdrachten die de rest starten:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/cyryxlabs/orbit:latest setup',
+            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/orbitteam-io/orbit:latest setup',
           },
         ],
       },

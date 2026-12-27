@@ -801,7 +801,7 @@ export const helpRu: Partial<Record<HelpSlug, HelpDocument>> = {
           "В конце он показывает адрес сервера и QR-код для телефона. Запускать его повторно безопасно: ваши настройки сохраняются, дописывается только недостающее.",
           "С Node.js 18 или новее `npx @cyryx-orbit/setup` в пустой папке делает ту же настройку. Без Node она запускается из образа приложения, в текущей папке, и в конце выводит команды, которые запускают остальное:",
           {
-            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/cyryxlabs/orbit:latest setup',
+            code: 'docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/orbitteam-io/orbit:latest setup',
           },
         ],
       },

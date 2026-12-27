@@ -670,25 +670,25 @@ describe("Docker", () => {
     // A refused image is the cause, not the "No such image" lines Compose adds about the others.
     const refused = diagnoseCompose(
       [
-        "Image ghcr.io/cyryxlabs/orbit:latest Error Head",
-        '"https://ghcr.io/v2/cyryxlabs/orbit/manifests/latest": denied',
+        "Image ghcr.io/orbitteam-io/orbit:latest Error Head",
+        '"https://ghcr.io/v2/orbitteam-io/orbit/manifests/latest": denied',
         "Error response from daemon: No such image: pgvector/pgvector:0.8.7-pg18",
       ].join("\n"),
       "darwin",
     );
     expect(refused).toMatchObject({
       check: "image",
-      error: "Docker couldn't download ghcr.io/cyryxlabs/orbit:latest: the registry refused it.",
+      error: "Docker couldn't download ghcr.io/orbitteam-io/orbit:latest: the registry refused it.",
     });
     expect(refused?.fix).toContain("docker login ghcr.io");
     // Docker 29 says it on the image's line alone.
     expect(
       diagnoseCompose(
-        "Image ghcr.io/cyryxlabs/orbit:latest Error error from registry: denied\ndenied\nError response from daemon: error from registry: denied",
+        "Image ghcr.io/orbitteam-io/orbit:latest Error error from registry: denied\ndenied\nError response from daemon: error from registry: denied",
         "linux",
       ),
     ).toMatchObject({
-      error: "Docker couldn't download ghcr.io/cyryxlabs/orbit:latest: the registry refused it.",
+      error: "Docker couldn't download ghcr.io/orbitteam-io/orbit:latest: the registry refused it.",
     });
   });
 

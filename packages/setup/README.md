@@ -22,7 +22,7 @@ the installer ran itself again with `sudo`).
 The same setup also ships in the app's image:
 
 ```sh
-docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/cyryxlabs/orbit:latest setup
+docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/orbitteam-io/orbit:latest setup
 ```
 
 ## What it does

@@ -49,7 +49,7 @@ them by hand:
 | `PUBLIC_URL` | That address without the port. The exact address people open: sign-in, the only browser origin allowed to change anything, and every link the app sends. |
 | `ORBIT_SECRET` | Signs sessions and encrypts every key an organization stores (model providers, connectors, mailboxes, databases). Never change it on a running instance. |
 | `SERVICE_PASSWORD_POSTGRES` | The database password, used only inside `DATABASE_URL`. |
-| `ORBIT_IMAGE` | The image to run. Defaults to `ghcr.io/cyryxlabs/orbit:latest`; a version tag or a digest holds a version. |
+| `ORBIT_IMAGE` | The image to run. Defaults to `ghcr.io/orbitteam-io/orbit:latest`; a version tag or a digest holds a version. |
 | `ORBIT_MEMORY` | The cap on the app's memory, swap included. Defaults to `8g`. The app brakes below it: past 70% its job slots stop growing, past 85% it sheds long jobs. |
 
 Coolify writes the resource's variables into `.env` in the deployment directory and passes that
@@ -144,7 +144,7 @@ telemetry` prints exactly what the report would contain.
 
 ## 8. Upgrade
 
-Change `ORBIT_IMAGE` to a version tag (`ghcr.io/cyryxlabs/orbit:1.4.0`) or leave it on
+Change `ORBIT_IMAGE` to a version tag (`ghcr.io/orbitteam-io/orbit:1.4.0`) or leave it on
 `latest` and redeploy. Migrations run on boot; no separate step.
 
 Coolify's **Rollback** page deploys older images of applications it built itself, which is not

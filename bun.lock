@@ -128,7 +128,7 @@
     },
     "apps/server": {
       "name": "@cyryx-orbit/server",
-      "version": "0.1.19",
+      "version": "1.1.0",
       "dependencies": {
         "@better-auth/expo": "^1.7.7",
         "@cyryx-orbit/adapters": "workspace:*",
