@@ -85,9 +85,16 @@
 .lf-top__acts {
   margin-inline-start: auto;
   flex: none;
+  max-width: 100%;
   display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   gap: var(--space-2);
+}
+/* A mention count is part of the conversation button. Move the whole action when the header fills up. */
+.lf-top__acts > .task-talk__toggle {
+  flex: none;
 }
 /* Narrow (a phone, or the conversation open beside a small window): Present and the conversation's toggle keep
    their glyphs (the toggle its count too), still 8 apart, Share goes into ⋯, the quiet status gives way. */

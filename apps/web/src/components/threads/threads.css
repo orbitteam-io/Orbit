@@ -894,6 +894,15 @@ html:not([data-pointer]) .thread-line:focus-visible {
   flex-shrink: 2;
   min-width: min(5em, 40%);
 }
+/* Keep the reply count readable. Only a last-reply timestamp can wrap under it in a narrow panel. */
+.thread-line:has(> b + .thread-line__when > time) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.thread-line > b:has(+ .thread-line__when > time) {
+  flex: none;
+  max-width: 100%;
+}
 .thread-line__who {
   display: inline-flex;
   flex: none;
