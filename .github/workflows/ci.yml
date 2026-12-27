@@ -746,8 +746,8 @@ jobs:
           cache-to: type=gha,scope=backup-${{ matrix.slug }},mode=max
       - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         id: speech
-        continue-on-error: true
-        # Within the job's 30 minutes, so a stalled download fails this step and not the app's release.
+        # Edge may keep its previous speech image. A release must include both architectures.
+        continue-on-error: ${{ github.ref_type != 'tag' }}
         timeout-minutes: 12
         with:
           context: deploy/speech
@@ -774,10 +774,12 @@ jobs:
 
   publish:
     name: Publish the images
-    needs: build
-    # Without its own condition a job is skipped when any job earlier in its chain was, and on main the
-    # jobs a push doesn't touch are skipped, so the images were built and never tagged.
-    if: ${{ !cancelled() && needs.build.result == 'success' }}
+    needs: [build, release-native]
+    # A tag must have a complete, signed draft before any version or latest alias moves.
+    # A push to main builds edge without creating release assets.
+    if: >-
+      !cancelled() && needs.build.result == 'success' &&
+      (github.ref_type != 'tag' || needs.release-native.result == 'success')
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
@@ -815,9 +817,15 @@ jobs:
             speech+=(-t "$SPEECH_IMAGE:${tag##*:}")
           done
           shopt -s nullglob
-          apps=(app/*) speeches=(speech/*)
+          apps=(app/*) backups=(backup/*) speeches=(speech/*)
+          test "${#apps[@]}" -eq 2
+          test "${#backups[@]}" -eq 2
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            test "${#speeches[@]}" -eq 2
+          fi
+          test "${#app[@]}" -gt 0
           for digest in "${apps[@]}"; do app+=("$APP_IMAGE@sha256:${digest#app/}"); done
-          for digest in backup/*; do backup+=("$BACKUP_IMAGE@sha256:${digest#backup/}"); done
+          for digest in "${backups[@]}"; do backup+=("$BACKUP_IMAGE@sha256:${digest#backup/}"); done
           for digest in "${speeches[@]}"; do speech+=("$SPEECH_IMAGE@sha256:${digest#speech/}"); done
           docker buildx imagetools create "${app[@]}"
           docker buildx imagetools create "${backup[@]}"
@@ -833,10 +841,10 @@ jobs:
   # `…/releases/download/v1.2.3/install.sh` is an installer the tests passed.
   release-install:
     name: Release install.sh
-    needs: publish
+    needs: build
     if: >-
       github.event_name == 'push' && github.ref_type == 'tag' &&
-      !cancelled() && needs.publish.result == 'success'
+      !cancelled() && needs.build.result == 'success'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 5
     permissions:
@@ -848,6 +856,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
         run: |
+          test "$TAG" = "v$(jq -r .version apps/server/package.json)"
           if draft=$(gh release view "$TAG" --json isDraft --jq '.isDraft'); then
             test "$draft" = true
           else
@@ -894,6 +903,24 @@ jobs:
           cd "$RUNNER_TEMP/native"
           test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = true
           gh release upload "$TAG" orbit-native-*.tar.gz native.json native.json.sig --clobber --repo "$GITHUB_REPOSITORY"
+
+  release-final:
+    name: Publish the signed release
+    needs: [release-native, publish]
+    if: >-
+      github.event_name == 'push' && github.ref_type == 'tag' &&
+      !cancelled() && needs.release-native.result == 'success' && needs.publish.result == 'success'
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the prepared draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          test "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq '.isDraft')" = true
           gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false
 
   # The one check to require once branch protection is on: red when any job failed or was
@@ -917,9 +944,13 @@ jobs:
         publish,
         release-install,
         release-native,
+        release-final,
       ]
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 2
     steps:
-      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+      - if: >-
+          contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') ||
+          (github.repository == 'orbitteam-io/Orbit' && github.event_name == 'push' &&
+          github.ref_type == 'tag' && needs.release-final.result != 'success')
         run: exit 1
