@@ -25,6 +25,8 @@ export async function proceed(times = 1) {
 
 /** Picks a role on the first step and goes on to Identidade. */
 export async function startAs(role: string) {
+  // The workspace splash can outlive the render ticks. Check the catalog only once the role step exists.
+  await screen().findByRole("group", { name: "Função" });
   const catalog = document.querySelector("details.orb-starters:not([open]) summary");
   if (catalog && role !== "Do zero") await click(catalog as HTMLElement);
   await click(screen().getByRole("button", { name: new RegExp(`^${role}`) }));
