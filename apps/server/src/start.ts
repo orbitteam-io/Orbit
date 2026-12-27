@@ -690,6 +690,7 @@ async function boot(
   if (config.FONTS_DIR && !hasFontFiles()) log.warn("fonts", { dir: config.FONTS_DIR, found: false });
   // SVG pictures drawn as PNGs for exports and models (ADR 0196 §8); without it they are left out of those.
   if (!(await enableSvgRasterizer())) log.warn("svg pictures", { drawn: false, because: "resvg didn't load" });
+  const whatsapp = whatsappAgentsOn(config) ? createWhatsAppPoller(engine.whatsapp) : undefined;
   const workers = startWorkers({
     admission,
     db: database.db,
@@ -702,7 +703,7 @@ async function boot(
     approvalDigest: { publicUrl: config.PUBLIC_URL, afterHours: config.APPROVAL_REMINDER_HOURS },
     mail: { deps: engine.mail, pollSeconds: config.MAIL_POLL_SECONDS },
     connectors: engine.connectorDeps,
-    ...(whatsappAgentsOn(config) ? { whatsapp: createWhatsAppPoller(engine.whatsapp) } : {}),
+    whatsapp,
     ...(engine.instagram && instagramSurfaceOf(config) ? { instagramToken: engine.instagram.token } : {}),
     browserLive: engine.browserLive,
     desktops: engine.desktops,
@@ -901,7 +902,8 @@ async function boot(
         sessions: engine.sessions,
         surface: services,
       });
-  admission?.observe(server, operator);
+  // A tick only starts long polls. Their downloads, posts and cursor writes can outlive it.
+  admission?.observe(server, operator, () => whatsapp?.polling ?? 0);
   if (operator && config.OPERATOR_API_TOKEN) {
     log.info("operator API listening", { url: `http://${config.HOST}:${operator.port}${OPERATOR_API_PREFIX}` });
   }

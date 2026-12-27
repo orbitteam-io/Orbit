@@ -170,3 +170,24 @@ test("a failed dispatch releases its permit without shutting a healthy server", 
   expect(await gate.track(Promise.reject(new Error("late"))).catch(() => false)).toBe(false);
   expect(set("closed")).toMatchObject({ listenerIdle: true, background: 0 });
 });
+
+test("a WhatsApp poll outliving its claim prevents sealing until the last key finishes", () => {
+  let marker = "open";
+  let polling = 0;
+  const gate = new DrainAdmission(() => marker);
+  gate.observe({ pendingRequests: 0, pendingWebSockets: 0 }, null, () => polling);
+  expect(gate.beginTick("whatsappPoll")).toBe(true);
+  marker = "closed";
+  const { epoch } = gate.snapshot();
+  marker = "seal:" + epoch;
+  expect(gate.snapshot()).toMatchObject({ phase: "closed", runningTicks: 1, listenerIdle: false });
+  polling = 2;
+  gate.endTick();
+  expect(gate.snapshot()).toMatchObject({ phase: "closed", native: { whatsappPolls: 2 }, listenerIdle: false });
+  polling--;
+  expect(gate.beginTick("whatsappPoll")).toBe(false);
+  expect(gate.requestStop()).toBe(false);
+  polling--;
+  expect(gate.snapshot()).toMatchObject({ phase: "sealed", native: { whatsappPolls: 0 }, listenerIdle: true });
+  expect(gate.requestStop()).toBe(true);
+});

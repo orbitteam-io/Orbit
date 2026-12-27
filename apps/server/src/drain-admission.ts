@@ -9,6 +9,7 @@ export class DrainAdmission {
   private readonly boot = `${Date.now()}-${crypto.getRandomValues(new Uint32Array(1))[0]}`;
   private app?: Listener;
   private operator?: Listener | null;
+  private polls: () => number = () => 0;
   private handlers = 0;
   private upgrades = 0;
   private accepted = 0;
@@ -55,10 +56,11 @@ export class DrainAdmission {
 
   constructor(private readonly state: ReadState) {}
 
-  observe(app: Listener, operator: Listener | null) {
+  observe(app: Listener, operator: Listener | null, polls: () => number = () => 0) {
     if (this.app) throw new Error("listeners already bound");
     this.app = app;
     this.operator = operator;
+    this.polls = polls;
   }
 
   private get epoch() {
@@ -162,6 +164,7 @@ export class DrainAdmission {
     const operator = this.operator;
     // Streaming bodies can outlive a fetch callback. Missing native observations are never zero.
     return {
+      whatsappPolls: this.polls(),
       appHttp: app?.pendingRequests ?? null,
       appWs: app?.pendingWebSockets ?? null,
       operatorHttp: operator === null ? 0 : (operator?.pendingRequests ?? null),
