@@ -8,8 +8,8 @@
   overflow: auto;
   padding: 24px;
   border-radius: 14px;
-  background: #fff;
-  color: #151514;
+  background: #f4f8ff;
+  color: #101d35;
   text-align: left;
   user-select: text;
   -webkit-user-select: text;
@@ -25,7 +25,7 @@
 .dk-report__help,
 .dk-report__error {
   margin: 0;
-  color: #5c5c58;
+  color: #425372;
 }
 .dk-report__help.is-bad,
 .dk-report__error {
@@ -37,7 +37,7 @@
   list-style: none;
   border-radius: 10px;
   background: #f3f3f0;
-  color: #5c5c58;
+  color: #425372;
 }
 .dk-report__label {
   margin-top: 8px;
@@ -49,13 +49,13 @@
   padding: 8px 12px;
   border: 1px solid rgba(23, 23, 22, 0.12);
   border-radius: 10px;
-  background: #fff;
+  background: #f4f8ff;
   resize: vertical;
 }
 .dk-report__all summary {
   margin-top: 8px;
   font-weight: 600;
-  color: #5c5c58;
+  color: #425372;
   cursor: pointer;
 }
 .dk-report__text {
@@ -86,8 +86,8 @@
   padding: 0 16px;
   border: 1px solid rgba(23, 23, 22, 0.12);
   border-radius: 12px;
-  background: #fff;
-  color: #151514;
+  background: #f4f8ff;
+  color: #101d35;
   cursor: pointer;
 }
 .dk-report__acts button.is-primary {

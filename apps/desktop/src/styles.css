@@ -2175,3 +2175,71 @@ body[data-window="notch"] {
   list-style: none;
   overflow-wrap: anywhere;
 }
+
+/* Keep transparent Tauri regions, hardware cutouts and the animated sky intact. */
+@media (forced-colors: none) {
+  :root, [data-theme="light"] {
+    --bg: #f8fbff;
+    --raised: #fff;
+    --raised-2: #f4f8ff;
+    --sunken: #e8f1fd;
+    --side: #e8f1fd;
+    --glass: rgba(242, 248, 255, 0.9);
+    --glass-solid: #f2f7ff;
+    --ink: #101d35;
+    --ink2: #233758;
+    --muted: #425372;
+    --faint: #536480;
+    --line: rgba(38, 76, 140, 0.1);
+    --line2: rgba(38, 76, 140, 0.17);
+    --plate: rgba(58, 112, 204, 0.1);
+    --orbit-light: rgba(91, 154, 255, 0.13);
+  }
+  [data-theme="dark"] {
+    --bg: #0b1428;
+    --raised: #172845;
+    --raised-2: #21365a;
+    --sunken: #101d35;
+    --side: #101d35;
+    --pane: #0b1428;
+    --glass: rgba(16, 29, 53, 0.94);
+    --glass-solid: #182b4a;
+    --ink: #f2f6ff;
+    --ink2: #d9e3f7;
+    --muted: #b3c4e2;
+    --faint: #9db1d3;
+    --line: rgba(192, 211, 246, 0.14);
+    --line2: rgba(192, 211, 246, 0.21);
+    --plate: rgba(120, 167, 246, 0.16);
+    --orbit-light: rgba(82, 149, 255, 0.16);
+  }
+  .dk-pnav, .dk-pop, .dk-shf__card {
+    background-image: radial-gradient(ellipse at 0 0, var(--orbit-light), transparent 68%);
+  }
+  .dk-pnav button[aria-current="page"] {
+    background-color: var(--raised);
+    background-image: linear-gradient(105deg, var(--orbit-light), transparent);
+    box-shadow: inset 3px 0 var(--agent), var(--e1), var(--top);
+  }
+  .dk-pnav button:focus-visible {
+    outline: 2px solid var(--agent);
+    outline-offset: 1px;
+  }
+  .dk-notch__island[data-big] {
+    background-image: linear-gradient(#000 32px, #101d35 130px);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .dk-pnav button {
+      transition: background-color 160ms ease, box-shadow 160ms ease, color 160ms ease;
+    }
+  }
+  @supports (backdrop-filter: blur(12px)) or (-webkit-backdrop-filter: blur(12px)) {
+    @media not (prefers-reduced-transparency: reduce) {
+      .dk-pop, .dk-layer .dk-shf__card {
+        background-color: var(--glass);
+        -webkit-backdrop-filter: blur(18px) saturate(125%);
+        backdrop-filter: blur(18px) saturate(125%);
+      }
+    }
+  }
+}

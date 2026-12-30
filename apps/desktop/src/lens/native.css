@@ -6,7 +6,7 @@
 }
 body {
   margin: 0;
-  background: radial-gradient(ellipse at top left, #688bff18, transparent 58%), Canvas;
+  background: radial-gradient(ellipse at top left, #598cff26, transparent 65%), Canvas;
   color: CanvasText;
   padding: 14px 18px;
 }
@@ -84,7 +84,7 @@ body:has([data-point]) {
 }
 .orbit-lens-panel[data-point] {
   --accent: light-dark(#3d50bb, #bec6ff);
-  --wash: color-mix(in srgb, var(--accent) 10%, Canvas);
+  --wash: color-mix(in srgb, var(--accent) 14%, Canvas);
   --edge: color-mix(in srgb, var(--accent) 26%, Canvas);
   --hint: color-mix(in srgb, CanvasText 68%, Canvas);
   font-size: 14px;

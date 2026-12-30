@@ -9,7 +9,7 @@
   display: grid;
   place-items: start center;
   overflow: hidden;
-  background: #060919;
+  background: radial-gradient(ellipse at 50% 18%, #162f58, #060919 75%);
   color: #fff;
   font:
     500 14.5px / 21px "Geist Variable",
