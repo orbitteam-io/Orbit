@@ -794,6 +794,7 @@ fn ready_pid(folder: &Folder) -> Option<u32> {
 }
 
 /// A server that `file` names and that still runs (its own command line names `native.js`), with that line.
+#[cfg(not(windows))]
 fn live_server(file: &Path) -> Option<(u32, String)> {
     #[cfg(unix)]
     {
@@ -814,23 +815,75 @@ fn live_server(file: &Path) -> Option<(u32, String)> {
 
 /// A server of this folder that `file` names and that still runs: its own command line names `native.js` and
 /// this folder. Anything else is left alone.
+#[cfg(not(windows))]
 fn folder_server(folder: &Folder, file: &Path) -> Option<u32> {
     live_server(file).and_then(|(pid, line)| line.contains(&*folder.0.to_string_lossy()).then_some(pid))
+}
+
+/// Only a status code crosses the process boundary. Never log command lines or interpolate a data path into code.
+/// An unreadable lock owner must block copies and rollback, but never authorize terminating a process.
+#[cfg(windows)]
+fn windows_server(file: &Path, folder: Option<&Folder>, owned: bool) -> io::Result<Option<u32>> {
+    let Some(pid) = pid_in(file) else { return Ok(None) };
+    if pid == 0 || pid == std::process::id() { return Ok(None); }
+    let root = std::env::var_os("SystemRoot").ok_or_else(|| io::Error::other("missing system directory"))?;
+    let shell = Path::new(&root).join(r"System32\WindowsPowerShell\v1.0\powershell.exe");
+    let script = r#"
+        $ErrorActionPreference = 'Stop'
+        $p = Get-CimInstance -ClassName Win32_Process -Filter ('ProcessId=' + $env:ORBIT_CHECK_PID) -OperationTimeoutSec 5
+        if (!$p) { exit 2 }
+        if (!$p.CommandLine) { exit 3 }
+        if ($p.CommandLine -notmatch '(?:^|[\\/"\s])native\.js(?:"|\s|$)') { exit 2 }
+        if ($env:ORBIT_CHECK_FOLDER) {
+            $path = [regex]::Escape($env:ORBIT_CHECK_FOLDER)
+            if ($p.CommandLine -notmatch ('(?:^|\s)"?' + $path + '"?(?:\s|$)')) { exit 2 }
+        }
+        if ($env:ORBIT_CHECK_OWNED -eq '1') {
+            if ($p.ExecutablePath -ne $env:ORBIT_CHECK_RUNNER) { exit 2 }
+            if ($p.CommandLine -notmatch ('\s--data\s+"?' + $path + '"?\s*$')) { exit 2 }
+        }
+        exit 0
+    "#;
+    let runner = std::env::current_exe()?.with_file_name("orbit-runner.exe");
+    let status = crate::no_console(&mut Command::new(shell))
+        .args(["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script])
+        .env("ORBIT_CHECK_PID", pid.to_string())
+        .env("ORBIT_CHECK_FOLDER", folder.map(|f| f.0.as_os_str()).unwrap_or_default())
+        .env("ORBIT_CHECK_OWNED", if owned { "1" } else { "0" })
+        .env("ORBIT_CHECK_RUNNER", runner)
+        .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).status()?;
+    match status.code() {
+        Some(0) => Ok(Some(pid)),
+        Some(2) => Ok(None),
+        _ => Err(io::Error::other("cannot verify the local server lock owner")),
+    }
+}
+
+#[cfg(windows)]
+fn folder_server(folder: &Folder, file: &Path) -> Option<u32> {
+    windows_server(file, Some(folder), false).ok().flatten()
 }
 
 /// The server that holds this folder's lock now, even one whose command line doesn't name the folder (started by
 /// hand without `--data`, the default folder): never stopped by the app, and its database is never copied or moved
 /// while it runs.
 fn not_held(folder: &Folder) -> io::Result<()> {
-    match live_server(&folder.lock()) {
-        Some((pid, _)) => Err(io::Error::other(format!("another orbit-server (pid {pid}) uses {}", folder.0.display()))),
+    #[cfg(windows)]
+    let server = windows_server(&folder.lock(), None, false)?;
+    #[cfg(not(windows))]
+    let server = live_server(&folder.lock()).map(|(pid, _)| pid);
+    match server {
+        Some(pid) => Err(io::Error::other(format!("another orbit-server (pid {pid}) uses {}", folder.0.display()))),
         None => Ok(()),
     }
 }
 
 /// A server left running from this folder by an app that ended without stopping it (killed, crashed).
 fn leftover(folder: &Folder) -> Option<u32> {
-    folder_server(folder, &folder.lock())
+    #[cfg(windows)]
+    { windows_server(&folder.lock(), Some(folder), true).ok().flatten() }
+    #[cfg(not(windows))]
+    { folder_server(folder, &folder.lock()) }
 }
 
 fn stop_leftover(app: &AppHandle, folder: &Folder) {
@@ -4081,6 +4134,8 @@ mod tests {
         let mut server = Command::new("sh").args(["-c", "sleep 30; :", "native.js"]).arg(&folder.0).spawn().unwrap();
         fs::write(folder.ready(), format!(r#"{{"pid":{}}}"#, server.id())).unwrap();
         assert_eq!(folder_server(&folder, &folder.ready()), Some(server.id()));
+        #[cfg(windows)]
+        assert_eq!(windows_server(&folder.ready(), Some(&folder), true).unwrap(), None);
         let _ = server.kill();
         let _ = server.wait();
         fs::remove_dir_all(folder.0.parent().unwrap()).unwrap();

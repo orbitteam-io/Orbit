@@ -1,5 +1,5 @@
-import { LensPanel } from "@cyryx-orbit/ui/lens";
-import "@cyryx-orbit/ui/lens.css";
+import { LensPanel } from "@cyryx-orbit/ui/desktop-lens";
+import "@cyryx-orbit/ui/desktop-lens.css";
 import { invoke } from "@tauri-apps/api/core";
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
@@ -7,13 +7,23 @@ import { pickFrame } from "./capture";
 import "./native.css";
 
 type Scope = { server: string; org: string; account: string; workspace: string };
-type Context = { selected: Scope | null; shortcut: string; conflict: boolean; direct: boolean };
-type Region = string | { png: string; source?: string };
+type Context = {
+  selected: Scope | null;
+  shortcut: string;
+  conflict: boolean;
+  direct: boolean;
+  quick?: boolean;
+  quickBound?: boolean;
+};
+type Region = string | { png: string; source?: string; targetName?: string };
 const locale = navigator.language;
 const pt = locale.startsWith("pt");
 const transcribe = (language: string, audio: string) => invoke<string>("lens_transcribe", { language, audio });
 const close = () => void invoke("lens_close");
 document.documentElement.lang = locale;
+const onAgentColor = (color: string) => {
+  void invoke("lens_color", { color }).catch(() => {});
+};
 function NativeLens() {
   const [context, setContext] = useState<Context>();
   const [shortcut, setShortcut] = useState("");
@@ -36,10 +46,10 @@ function NativeLens() {
           close();
           return;
         }
+        setShortcut(next.shortcut);
+        setConflict(next.conflict);
         if (!prior) {
           setContext(next);
-          setConflict(next.conflict);
-          setShortcut(next.shortcut);
           prior = key;
         }
       } catch {
@@ -63,21 +73,34 @@ function NativeLens() {
     const root = document.getElementById("lens");
     if (!root) return;
     let last = "";
-    const observer = new ResizeObserver(() => {
+    const fit = () => {
       const point = root.querySelector("[data-point]");
       const height = point
-        ? Math.max(112, Math.min(660, Math.ceil(document.body.getBoundingClientRect().height) + 2))
+        ? Math.max(46, Math.min(660, Math.ceil(document.body.getBoundingClientRect().height) + 2))
         : 580;
-      const width = point ? 360 : 460;
-      const size = `${width}:${height}`;
+      const chat = point?.hasAttribute("data-chat");
+      const dismiss = !!root.querySelector("[data-loaded]") && (!!chat || !point?.querySelector(".ol-pick-chip"));
+      const width = point ? (chat || point.hasAttribute("data-menu") ? 440 : 330) : 460;
+      const size = [width, height, dismiss].join(":");
       if (size === last) return;
       last = size;
-      void invoke("lens_fit", { height, width }).catch(() => {
+      void invoke("lens_fit", { height, width, dismiss }).catch(() => {
         last = "";
       });
+    };
+    const observer = new ResizeObserver(fit);
+    const changes = new MutationObserver(fit);
+    changes.observe(root, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["data-chat", "data-menu", "data-loaded"],
     });
     observer.observe(root);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      changes.disconnect();
+    };
   }, [context]);
   const current = context?.selected;
   if (!context) return null;
@@ -85,8 +108,10 @@ function NativeLens() {
   return (
     <LensPanel
       locale={locale}
+      onAgentColor={onAgentColor}
       onClose={close}
       connection={{
+        quickStart: !!context.quick,
         preferenceScope: current ? [current.server, current.org, current.account] : undefined,
         origin: current
           ? [current.workspace, current.account, current.server].join(" · ")
@@ -112,10 +137,11 @@ function NativeLens() {
     >
       <details className="lens-shortcut" data-conflict={conflict || undefined} open={conflict || undefined}>
         <summary>
-          {t("Global shortcut", "Atalho global")} · {shortcut || t("Off", "Desativado")}
+          {t("Global Lens", "Lens global")} ·{" "}
+          {shortcut === "Auto" ? t("Automatic", "Automático") : shortcut || t("Off", "Desativado")}
         </summary>
         <select
-          aria-label={t("Global shortcut", "Atalho global")}
+          aria-label={t("Global Lens", "Lens global")}
           disabled={changing}
           value={shortcut}
           onChange={async (e) => {
@@ -124,6 +150,7 @@ function NativeLens() {
             try {
               await invoke("lens_shortcut", { value });
               setShortcut(value);
+              setContext(await invoke<Context>("lens_context"));
               setConflict(false);
             } catch {
               setConflict(true);
@@ -132,6 +159,11 @@ function NativeLens() {
             }
           }}
         >
+          {context.direct && /Win|Mac/.test(navigator.platform) && (
+            <option value="Auto">
+              {t("Automatic · pause to show Lens", "Automático · pause para mostrar o Lens")}
+            </option>
+          )}
           <option value="">{t("Off", "Desativado")}</option>
           {[
             "Point",
@@ -150,6 +182,12 @@ function NativeLens() {
             </option>
           ))}
         </select>
+        {(shortcut === "Point" || shortcut === "Auto") && context.quickBound && (
+          <p>
+            {t("Ask without capturing", "Perguntar sem capturar")} ·{" "}
+            {navigator.platform.startsWith("Mac") ? "⌥ Space" : "Ctrl + Shift + Space"}
+          </p>
+        )}
         {conflict && (
           <p role="alert">
             {t(

@@ -1,6 +1,6 @@
 [package]
 name = "orbit-desktop"
-version = "0.8.22"
+version = "0.8.27"
 description = "Orbit for macOS, Windows and Linux: the Cloud, your own server, and agents on this computer"
 license = "PolyForm-Noncommercial-1.0.0"
 edition = "2021"

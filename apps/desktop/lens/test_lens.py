@@ -14,7 +14,8 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from PySide6.QtNetwork import QNetworkReply
 import assistant_api
 import native
-from orbit_lens import HoldGesture, Panel, PointDaemon, Snapshot, anchor, capture_consent, point_anchor, point_pipe_smoke, semantic_box, smoke
+import mac_ax
+from orbit_lens import HoldGesture, HoverIntent, Panel, PointDaemon, Snapshot, anchor, capture_consent, point_anchor, point_pipe_smoke, semantic_box, smoke
 
 app = QApplication.instance() or QApplication([])
 
@@ -81,7 +82,210 @@ class TestHoldGesture(unittest.TestCase):
         self.assertEqual(gesture.update("off", QPoint(0, 0), 1.4 - 1e-12), "released")
 
 
+class TestHoverIntent(unittest.TestCase):
+    def test_dwell_requires_a_stable_pointer_and_rearms_after_escape_motion(self):
+        hover = HoverIntent(dwell=0.7, motion=6, rearm=12)
+        self.assertEqual(hover.update(QPoint(100, 100), 1.0), "moved")
+        self.assertEqual(hover.update(QPoint(104, 102), 1.69), "idle")
+        self.assertEqual(hover.update(QPoint(104, 102), 1.70), "ready")
+        self.assertEqual(hover.update(QPoint(104, 102), 1.71, escape=True), "cancelled")
+        self.assertEqual(hover.update(QPoint(110, 104), 2.0), "idle")
+        self.assertEqual(hover.update(QPoint(120, 104), 2.1), "moved")
+        self.assertEqual(hover.update(QPoint(120, 104), 2.8), "ready")
+
+    def test_movement_restarts_dwell(self):
+        hover = HoverIntent(dwell=0.7, motion=6)
+        hover.update(QPoint(10, 10), 1.0)
+        self.assertEqual(hover.update(QPoint(17, 10), 1.6), "moved")
+        self.assertEqual(hover.update(QPoint(17, 10), 2.29), "idle")
+        self.assertEqual(hover.update(QPoint(17, 10), 2.30), "ready")
+
+
 class TestPointProtocol(unittest.TestCase):
+    def test_automatic_hover_never_captures_until_its_badge_is_clicked_and_approved(self):
+        daemon = PointDaemon(testing=True, automatic=True)
+        point = QPoint(200, 100)
+        daemon.hover.blocked_at = QPoint(0, 0)
+        prompt = Mock()
+        with (
+            patch("native.point_state", return_value="off"),
+            patch("orbit_lens.QCursor.pos", return_value=point),
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 1.71]),
+            patch("native.mouse_buttons", return_value=False),
+            patch("orbit_lens.PointBadge") as badge,
+            patch("orbit_lens.HoverPrompt", return_value=prompt),
+            patch("native.emit_selection") as emit,
+            patch.object(daemon, "capture") as capture,
+        ):
+            daemon.poll()
+            daemon.poll()
+            capture.assert_not_called()
+            emit.assert_not_called()
+            self.assertTrue(daemon.hover_active)
+            prompt.show.assert_called_once()
+            daemon.activate_hover()
+            capture.assert_not_called()
+            emit.assert_called_once_with(b'{"event":"release"}\n')
+            self.assertTrue(daemon.awaiting)
+            badge.return_value.close.assert_called_once()
+
+    def test_agent_color_command_updates_live_and_retained_pointer_marks(self):
+        daemon = PointDaemon(testing=True)
+        daemon.badge = Mock()
+        daemon.retained = Mock()
+        daemon.answer('{"event":"color","color":"#e65100"}')
+        self.assertEqual(daemon.color, "#e65100")
+        self.assertEqual(daemon.badge.color.name(), "#e65100")
+        self.assertEqual(daemon.retained.color.name(), "#e65100")
+        daemon.badge.update.assert_called_once()
+        daemon.retained.update.assert_called_once()
+
+    def test_automatic_mode_preserves_the_manual_hold_gesture(self):
+        daemon = PointDaemon(testing=True, automatic=True)
+        daemon.auto_paused = True
+        point = QPoint(80, 60)
+        with (
+            patch("native.point_state", side_effect=["held", "off"]),
+            patch("orbit_lens.QCursor.pos", return_value=point),
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 1.45]),
+            patch("orbit_lens.PointBadge"),
+            patch("native.emit_selection") as emit,
+        ):
+            daemon.poll()
+            daemon.poll()
+        emit.assert_called_once_with(b'{"event":"release"}\n')
+        self.assertTrue(daemon.awaiting)
+
+    def test_escape_dismisses_hover_prompt_and_requires_pointer_motion_to_rearm(self):
+        daemon = PointDaemon(testing=True, automatic=True)
+        point = QPoint(80, 60)
+        daemon.hover_active = True
+        daemon.hover_prompt = Mock()
+        daemon.badge = Mock()
+        with (
+            patch("native.point_state", return_value="escape"),
+            patch("orbit_lens.QCursor.pos", return_value=point),
+            patch("orbit_lens.time.monotonic", return_value=1.0),
+        ):
+            daemon.poll()
+        self.assertFalse(daemon.hover_active)
+        self.assertIsNone(daemon.hover_prompt)
+        self.assertEqual(daemon.hover.blocked_at, point)
+
+    def test_hover_prompt_stays_available_only_on_the_path_to_its_clickable_surface(self):
+        daemon = PointDaemon(testing=True, automatic=True)
+        daemon.hover_active = True
+        daemon.hover_origin = QPoint(100, 100)
+        daemon.hover_prompt = Mock()
+        daemon.hover_prompt.frameGeometry.return_value = QRect(116, 116, 130, 36)
+        daemon.badge = Mock()
+        with (
+            patch("native.point_state", return_value="off"),
+            patch("native.mouse_buttons", return_value=False),
+            patch("orbit_lens.QApplication.mouseButtons", return_value=Qt.NoButton),
+            patch("orbit_lens.QCursor.pos", side_effect=[QPoint(118, 118), QPoint(400, 300)]),
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 1.1]),
+        ):
+            daemon.poll()
+            self.assertTrue(daemon.hover_active)
+            daemon.poll()
+        self.assertFalse(daemon.hover_active)
+        self.assertIsNone(daemon.hover_prompt)
+        self.assertEqual(daemon.hover.blocked_at, QPoint(400, 300))
+
+    def test_automatic_hover_never_opens_while_the_pointer_is_dragging(self):
+        daemon = PointDaemon(testing=True, automatic=True)
+        point = QPoint(100, 100)
+        with (
+            patch("native.point_state", return_value="off"),
+            patch("native.mouse_buttons", return_value=True),
+            patch("orbit_lens.QApplication.mouseButtons", return_value=Qt.LeftButton),
+            patch("orbit_lens.QCursor.pos", return_value=point),
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 2.0]),
+            patch("orbit_lens.HoverPrompt") as prompt,
+        ):
+            daemon.poll()
+            daemon.poll()
+        prompt.assert_not_called()
+        self.assertEqual(daemon.hover.blocked_at, point)
+
+    def test_prompt_press_survives_poll_until_the_real_button_release(self):
+        daemon = PointDaemon(testing=True, automatic=True)
+        point = QPoint(120, 100)
+        with (
+            patch("orbit_lens.PointBadge"),
+            patch("native.emit_selection") as emit,
+        ):
+            daemon.begin_hover(point)
+            app.processEvents()
+            action = daemon.hover_prompt.action
+            cursor = action.mapToGlobal(action.rect().center())
+            with (
+                patch("native.point_state", return_value="off"),
+                patch("native.mouse_buttons", return_value=True),
+                patch("orbit_lens.QApplication.mouseButtons", return_value=Qt.LeftButton),
+                patch("orbit_lens.QCursor.pos", return_value=cursor),
+                patch("orbit_lens.time.monotonic", return_value=2.0),
+            ):
+                QTest.mousePress(action, Qt.LeftButton)
+                QTest.qWait(10)
+                daemon.poll()
+                self.assertTrue(daemon.hover_active)
+                self.assertTrue(action.isDown())
+                QTest.mouseRelease(action, Qt.LeftButton)
+        self.assertTrue(daemon.awaiting)
+        emit.assert_called_once_with(b'{"event":"release"}\n')
+
+    def test_automatic_mode_waits_for_initial_pointer_motion_and_pause_is_scoped(self):
+        point = QPoint(300, 200)
+        with patch("orbit_lens.QCursor.pos", return_value=point):
+            daemon = PointDaemon(testing=True, automatic=True)
+        with (
+            patch("native.point_state", return_value="off"),
+            patch("native.mouse_buttons", return_value=False),
+            patch("orbit_lens.QApplication.mouseButtons", return_value=Qt.NoButton),
+            patch("orbit_lens.QCursor.pos", return_value=point),
+            patch("orbit_lens.time.monotonic", side_effect=[1.0, 2.0]),
+            patch("orbit_lens.HoverPrompt") as prompt,
+        ):
+            daemon.poll()
+            daemon.poll()
+        prompt.assert_not_called()
+        daemon.answer("pause")
+        self.assertTrue(daemon.auto_paused)
+        with patch("orbit_lens.QCursor.pos", return_value=QPoint(400, 200)):
+            daemon.answer("resume")
+        self.assertFalse(daemon.auto_paused)
+        self.assertEqual(daemon.hover.blocked_at, QPoint(400, 200))
+
+    def test_invalid_agent_color_is_ignored(self):
+        daemon = PointDaemon(testing=True)
+        daemon.answer('{"event":"color","color":"red"}')
+        self.assertEqual(daemon.color, "#4668ea")
+
+    def test_bounded_release_lookup_takes_the_worker_lock_only_once(self):
+        box = (40, 60, 280, 90)
+        with patch("native.sys.platform", "win32"), patch("native._uia_info", return_value={"bounds": box}):
+            self.assertEqual(native.element_bounds(75, 88, timeout=0.25), box)
+            self.assertEqual(native.element_bounds(75, 88, timeout=0.25), box)
+
+
+    def test_local_target_preview_refuses_passwords_and_edit_controls(self):
+        self.assertIsNone(native.safe_preview(50004, False, "private draft"))
+        self.assertIsNone(native.safe_preview(50030, False, "private document"))
+        self.assertIsNone(native.safe_preview(50000, True, "secret"))
+        self.assertEqual(native.safe_preview(50000, False, "  Save\nchanges  "), "Save changes")
+        self.assertLessEqual(len(native.safe_preview(50000, False, "x" * 200)), 64)
+
+    def test_dismiss_clears_retained_highlight_even_when_not_awaiting_capture(self):
+        daemon = PointDaemon(testing=True)
+        retained = daemon.retained = Mock()
+        daemon.target = {"box": QRect(10, 10, 40, 20)}
+        daemon.answer("dismiss")
+        retained.close.assert_called_once()
+        self.assertIsNone(daemon.retained)
+        self.assertIsNone(daemon.target)
+
     def test_card_anchor_uses_small_item_trail_or_spot(self):
         end = QPoint(100, 50)
         small = QRect(0, 0, 600, 140)
@@ -90,7 +294,8 @@ class TestPointProtocol(unittest.TestCase):
         self.assertEqual(point_anchor(QRect(0, 0, 601, 141), trail, end), trail)
         self.assertEqual(point_anchor(QRect(0, 0, 10, 10), None, end), QRect(96, 46, 8, 34))
 
-    def test_approved_hold_reads_one_synthetic_frame_and_returns_only_the_target(self):
+    @patch("orbit_lens.offer_mac_accessibility", return_value=False)
+    def test_approved_hold_reads_one_synthetic_frame_and_returns_only_the_target(self, _offer):
         screen = Mock()
         screen.geometry.return_value = QRect(0, 0, 800, 600)
         screen.devicePixelRatio.return_value = 1.25
@@ -167,6 +372,7 @@ class TestPointProtocol(unittest.TestCase):
         permission.assert_not_called()
         self.assertIn(b'"event":"selection"', emit.call_args.args[0])
 
+    @patch("orbit_lens.MAC", False)
     def test_semantic_bounds_are_scaled_into_screen_local_points(self):
         screen = Mock()
         screen.geometry.return_value = QRect(100, 50, 800, 600)
@@ -185,6 +391,106 @@ class TestPointProtocol(unittest.TestCase):
         for result in (None, (5000, 5000, 20, 20), (10, 10, 2, 2)):
             with patch("native.element_bounds", return_value=result):
                 self.assertIsNone(semantic_box(screen, QPoint(100, 100), snapshot))
+
+
+class TestMacPoint(unittest.TestCase):
+    def test_retina_accessibility_uses_global_points_not_pixels(self):
+        screen = Mock()
+        screen.geometry.return_value = QRect(-1440, -90, 1440, 900)
+        screen.devicePixelRatio.return_value = 2.0
+        snapshot = Mock(bounds=QRect(0, 0, 1440, 900))
+        with (
+            patch("orbit_lens.MAC", True),
+            patch("native.sys.platform", "darwin"),
+            patch("mac_ax.lookup", return_value={"bounds": (-1400.5, -20.5, 100, 31)}) as hit,
+        ):
+            box = semantic_box(screen, QPoint(-1375, 0), snapshot)
+        hit.assert_called_once_with(-1375, 0)
+        self.assertEqual(box, QRect(39, 69, 101, 32))
+
+    def test_mac_labels_exclude_editable_secure_and_document_content(self):
+        api = Mock()
+        api.pair.side_effect = lambda _, key, kind: (10, 10) if kind == 1 else (90, 40)
+        for role, subrole in [("AXTextField", ""), ("AXTextArea", ""), ("AXButton", "AXSecureTextField"), ("AXDocument", "")]:
+            fields = {b"AXRole": role, b"AXSubrole": subrole}
+            api.text.side_effect = lambda _, key: fields[key]
+            info = mac_ax.describe(api, 1, 15, 15)
+            self.assertFalse(info and info["name"])
+        fields = {b"AXRole": "AXButton", b"AXSubrole": "", b"AXTitle": "Launch review"}
+        self.assertEqual(mac_ax.describe(api, 1, 15, 15)["name"], "Launch review")
+        self.assertIsNone(mac_ax.describe(api, 1, 200, 400))
+
+    def test_mac_hit_keeps_one_object_for_bounds_label_and_source_and_releases_all_handles(self):
+        api = Mock()
+        api.trusted.return_value = True
+        api.system.return_value = 10
+        api.application.return_value = 12
+        def put(pointer, number):
+            pointer._obj.value = number
+            return 0
+        api.hit.side_effect = lambda root, x, y, out: put(out, 11)
+        api.pid.side_effect = lambda item, out: put(out, 99999999)
+        api.pair.side_effect = lambda _, key, kind: (10, 10) if kind == 1 else (90, 40)
+        fields = {b"AXRole": "AXButton", b"AXSubrole": "", b"AXTitle": "Launch review"}
+        api.text.side_effect = lambda item, key: "Calendar" if item == 12 else fields[key]
+        frames = []
+        result = mac_ax.Accessibility.lookup(api, 15, 15, frames.append)
+        self.assertEqual(frames, [{"bounds": (10, 10, 90, 40), "name": None}])
+        self.assertEqual(result, {"bounds": (10, 10, 90, 40), "name": "Launch review", "source": "Calendar"})
+        self.assertEqual([call.args[0] for call in api.release.call_args_list], [12, 11, 10])
+        api.hit.assert_called_once()
+
+    def test_denied_accessibility_does_not_start_hit_testing(self):
+        api = Mock()
+        api.trusted.return_value = False
+        self.assertIsNone(mac_ax.Accessibility.lookup(api, 1, 2))
+        api.system.assert_not_called()
+
+    def test_accessibility_setup_cancels_pending_capture(self):
+        daemon = PointDaemon(testing=True)
+        daemon.awaiting = True
+        with (
+            patch("orbit_lens.capture_consent", return_value=True),
+            patch("orbit_lens.offer_mac_accessibility", return_value=True),
+            patch("native.emit_selection") as emit,
+            patch("orbit_lens.QTimer.singleShot") as timer,
+        ):
+            daemon.answer("capture")
+        timer.assert_not_called()
+        self.assertFalse(daemon.awaiting)
+        self.assertEqual(json.loads(emit.call_args.args[0])["error"], "permission")
+
+    def test_retina_highlight_and_release_keep_final_target_and_local_label(self):
+        screen = Mock()
+        screen.geometry.return_value = QRect(-800, 0, 800, 600)
+        screen.devicePixelRatio.return_value = 2.0
+        screen.grabWindow.return_value.toImage.return_value = grid(2)
+        daemon = PointDaemon(testing=True)
+        point = QPoint(-650, 100)
+        daemon.gesture.update("held", QPoint(-730, 60), 1.0)
+        daemon.gesture.update("held", point, 1.2)
+        token = daemon.target_token = object()
+        sample = dict(point=point, screen=screen.geometry(), origin=screen.geometry().topLeft(), ratio=1.0, token=token)
+        info = dict(bounds=(-700, 80, 190, 50), source="Calendar", name="Launch review")
+        with (
+            patch("orbit_lens.MAC", True),
+            patch("native.sys.platform", "darwin"),
+            patch("orbit_lens.QCursor.pos", return_value=point),
+            patch("orbit_lens.QApplication") as qt,
+            patch("native.point_state", return_value="off"),
+            patch("native.permission", return_value=True),
+            patch("native.emit_selection") as emit,
+            patch("orbit_lens.PointBadge"),
+        ):
+            qt.screenAt.return_value = screen
+            daemon.apply_target((sample, info))
+            daemon.poll()
+            daemon.capture()
+            area = json.loads(emit.call_args.args[0])
+        self.assertEqual((area["x"], area["y"], area["width"], area["height"]), (-1400, 160, 380, 100))
+        self.assertEqual((area["source"], area["targetName"]), ("Calendar", "Launch review"))
+        daemon.answer("dismiss")
+        self.assertIsNone(daemon.retained)
 
 
 def grid(scale=1):

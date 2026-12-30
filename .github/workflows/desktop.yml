@@ -346,6 +346,56 @@ jobs:
           bun run tauri icon app-icon.png
           bun scripts/dmg-art.ts
 
+      - name: Prepare Intel Python for Lens
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Build and test the Intel selector under Rosetta
+        working-directory: apps/desktop/lens
+        env:
+          CMAKE_OSX_ARCHITECTURES: x86_64
+          CMAKE_ARGS: '-DCMAKE_OSX_ARCHITECTURES=x86_64 -DGGML_NATIVE=OFF -DGGML_METAL=OFF'
+          ARCHFLAGS: '-arch x86_64'
+        run: |
+          arch -x86_64 python -m venv "$RUNNER_TEMP/python-intel"
+          py="$RUNNER_TEMP/python-intel/bin/python"
+          arch -x86_64 "$py" -m pip install -r requirements.txt
+          arch -x86_64 "$py" build.py
+          mkdir -p intel
+          mv dist/OrbitLens.app intel/OrbitLensIntel.app
+          lipo -verify_arch x86_64 intel/OrbitLensIntel.app/Contents/MacOS/OrbitLens
+          mv build "$RUNNER_TEMP/pyinstaller-intel"
+          mv dist "$RUNNER_TEMP/dist-intel"
+      - name: Prepare Apple Silicon Python for Lens
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+        with:
+          python-version: '3.13'
+          architecture: arm64
+      - name: Build and test the Apple Silicon selector
+        working-directory: apps/desktop/lens
+        run: |
+          python -m venv "$RUNNER_TEMP/python-arm"
+          py="$RUNNER_TEMP/python-arm/bin/python"
+          "$py" -m pip install -r requirements.txt
+          mkdir -p build
+          cp "$RUNNER_TEMP/pyinstaller-intel/ggml-small-q5_1.bin" build/
+          "$py" build.py
+          lipo -verify_arch arm64 dist/OrbitLens.app/Contents/MacOS/OrbitLens
+
+      # The standalone Lens builder compiles the frontend separately. Here Tauri
+      # must still run the normal desktop build and include both native helpers.
+      - name: Configure the universal Lens resources
+        working-directory: apps/desktop/src-tauri
+        shell: bash
+        run: |
+          node <<'JS'
+          const lens = require('./tauri.lens.macos.conf.json')
+          delete lens.build
+          lens.bundle.macOS.files['Resources/lens/OrbitLensIntel.app'] = '../lens/intel/OrbitLensIntel.app'
+          require('node:fs').writeFileSync('lens-universal.json', JSON.stringify(lens))
+          JS
+
       # The cached target may keep an older build's .app, .dmg and updater bundle (another name, another
       # version): the steps below pick the first one they find, so only this build's may be there.
       - name: Clear older bundles
@@ -370,6 +420,7 @@ jobs:
           tauriScript: bun run tauri
           args: >-
             --target universal-apple-darwin --config src-tauri/tauri.native.conf.json
+            --config src-tauri/lens-universal.json --features lens-desktop
             ${{ inputs.profiling && '--features devtools' || '' }}
 
       # Our own code-signing certificate (apps/desktop/scripts/self-signed-cert.sh), in a keychain of this job,
@@ -402,6 +453,10 @@ jobs:
           security find-identity -v -p codesigning "$KC" | grep -F "\"$IDENTITY\""
           printf '{"bundle":{"macOS":{"signingIdentity":"%s"}}}' "$IDENTITY" > "$RUNNER_TEMP/signing.conf.json"
           echo "SIGNING_CONFIG=--config $RUNNER_TEMP/signing.conf.json" >> "$GITHUB_ENV"
+          for helper in apps/desktop/lens/{dist/OrbitLens,intel/OrbitLensIntel}.app; do
+            codesign --force --deep --sign "$IDENTITY" "$helper"
+            codesign --verify --deep --strict "$helper"
+          done
           echo "SIGNING_IDENTITY=$IDENTITY" >> "$GITHUB_ENV"
 
       # No Apple secrets: no APPLE_* variables at all (an empty one still counts as set for the bundler), and
@@ -419,6 +474,7 @@ jobs:
           tauriScript: bun run tauri
           args: >-
             --target universal-apple-darwin --config src-tauri/tauri.native.conf.json
+            --config src-tauri/lens-universal.json --features lens-desktop
             --config src-tauri/tauri.adhoc.conf.json ${{ env.SIGNING_CONFIG }}
             ${{ inputs.profiling && '--features devtools' || '' }}
 
@@ -465,6 +521,21 @@ jobs:
           done
           xcrun stapler validate "$APP"
           spctl --assess --type execute --verbose=4 "$APP"
+
+      - name: Exercise both signed Lens helpers inside Orbit
+        shell: bash
+        run: |
+          APP=$(ls -d apps/desktop/src-tauri/target/universal-apple-darwin/release/bundle/macos/*.app | head -1)
+          for helper in OrbitLens OrbitLensIntel; do
+            bundle="$APP/Contents/Resources/lens/$helper.app"
+            exe="$bundle/Contents/MacOS/OrbitLens"
+            arch=arm64
+            if [[ "$helper" == OrbitLensIntel ]]; then arch=x86_64; fi
+            codesign --verify --deep --strict "$bundle"
+            lipo -verify_arch "$arch" "$exe"
+            arch "-$arch" "$exe" --self-test --pipe-test | python -c 'import json,sys; assert json.load(sys.stdin)["png"].startswith("iVBOR")'
+            printf 'capture\n' | arch "-$arch" "$exe" --point-pipe-test | python -c 'import json,sys; assert json.load(sys.stdin)["event"]=="selection"'
+          done
 
       - name: Name the build files and the checksum
         shell: bash

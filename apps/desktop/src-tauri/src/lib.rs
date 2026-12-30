@@ -789,6 +789,7 @@ pub fn run() {
             lens::lens_region,
             lens::lens_transcribe,
             lens::lens_fit,
+            lens::lens_color,
             lens::lens_request,
             lens::lens_shortcut,
             lens::lens_close,

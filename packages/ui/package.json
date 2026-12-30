@@ -71,7 +71,9 @@
     "./brand/flags": "./src/brand/flags.ts",
     "./blocks/expr": "./src/blocks/expr.ts",
     "./blocks/spec": "./src/blocks/spec.ts",
-    "./widgets/spec": "./src/widgets/spec.ts"
+    "./widgets/spec": "./src/widgets/spec.ts",
+    "./desktop-lens": "./src/lens/DesktopLensPanel.tsx",
+    "./desktop-lens.css": "./src/lens/DesktopLens.css"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",

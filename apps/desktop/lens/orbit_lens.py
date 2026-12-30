@@ -98,6 +98,32 @@ def capture_consent():
     return True
 
 
+def offer_mac_accessibility():
+    # Offer the optional permission once, only after explicit local capture consent.
+    if not MAC or QSettings().value("ax-offered") == "yes":
+        return False
+    import mac_ax
+    if mac_ax.trusted():
+        return False
+    QSettings().setValue("ax-offered", "yes")
+    choice = QMessageBox.question(
+        None, "Orbit Lens",
+        t("Enable Accessibility to highlight items while pointing? Open System Settings, allow Orbit Lens under Accessibility, then point again. Choose No to keep using visual selection.",
+          "Ativar Acessibilidade para destacar itens ao apontar? Abra os Ajustes do Sistema, permita o Orbit Lens em Acessibilidade e aponte novamente. Se escolher Não, a seleção visual continua disponível."),
+        QMessageBox.Yes | QMessageBox.No, QMessageBox.No,
+    )
+    if choice != QMessageBox.Yes:
+        return False
+    from PySide6.QtGui import QDesktopServices
+    QDesktopServices.openUrl(QUrl("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility"))
+    return True
+
+
+def accessibility_scale(screen):
+    # Apple AX and Qt both use top-left desktop points, including on Retina.
+    return 1.0 if MAC else float(screen.devicePixelRatio())
+
+
 def point_anchor(item, trail, end):
     """Anchor a small item, a sweep, or the pointer, in screen-local points."""
     # Adapted from OpenMausBot electron/point-panels.mjs captureAnchor (Apache-2.0).
@@ -109,9 +135,9 @@ def point_anchor(item, trail, end):
 
 
 def semantic_box(screen, point, snapshot):
-    """Map a bounded Windows UIA element rectangle into screenshot-local points."""
+    """Map a bounded UIA or AX element rectangle into screenshot-local points."""
     geometry = screen.geometry()
-    ratio = float(screen.devicePixelRatio())
+    ratio = accessibility_scale(screen)
     local = point - geometry.topLeft()
     # Qt uses a desktop origin plus scaled monitor-local coordinates on Windows.
     physical = local * ratio + geometry.topLeft()
@@ -187,10 +213,52 @@ class HoldGesture:
         return "released" if self.motion_latched or elapsed + 1e-9 >= self.minimum else "cancelled"
 
 
+class HoverIntent:
+    """Detect a deliberate pause without observing clicks or capturing pixels."""
+
+    def __init__(self, dwell=0.7, motion=6, rearm=12):
+        self.dwell = dwell
+        self.motion = motion
+        self.rearm = rearm
+        self.anchor = None
+        self.started = 0.0
+        self.blocked_at = None
+        self.ready = False
+
+    @staticmethod
+    def distance(a, b):
+        return (a.x() - b.x()) ** 2 + (a.y() - b.y()) ** 2
+
+    def block(self, point):
+        self.anchor = None
+        self.ready = False
+        self.blocked_at = QPoint(point)
+
+    def update(self, point, now, escape=False):
+        point = QPoint(point)
+        if escape:
+            self.block(point)
+            return "cancelled"
+        if self.blocked_at is not None:
+            if self.distance(point, self.blocked_at) < self.rearm**2:
+                return "idle"
+            self.blocked_at = None
+            self.anchor, self.started = point, now
+            return "moved"
+        if self.anchor is None or self.distance(point, self.anchor) >= self.motion**2:
+            was_ready = self.ready
+            self.anchor, self.started, self.ready = point, now, False
+            return "cancelled" if was_ready else "moved"
+        if not self.ready and now - self.started + 1e-9 >= self.dwell:
+            self.ready = True
+            return "ready"
+        return "idle"
+
+
 class PointBadge(QWidget):
     """Click-through visual feedback for the explicit point hold."""
 
-    def __init__(self):
+    def __init__(self, retained=False, color="#4668ea"):
         flags = (
             Qt.FramelessWindowHint
             | Qt.WindowStaysOnTopHint
@@ -206,9 +274,17 @@ class PointBadge(QWidget):
             geometry = geometry.united(screen.geometry())
         self.setGeometry(geometry)
         self.points = []
+        self.retained = retained
+        self.color = QColor(color)
+        self.target = None
+        self.source = self.name = None
 
-    def trace(self, points):
+    def trace(self, points, target=None, source=None, name=None):
         self.points = [self.mapFromGlobal(point) for point in points]
+        self.target = (
+            QRect(self.mapFromGlobal(target.topLeft()), target.size()) if target else None
+        )
+        self.source, self.name = source, name
         self.update()
 
     def paintEvent(self, _):
@@ -216,13 +292,35 @@ class PointBadge(QWidget):
             return
         painter = QPainter(self)
         painter.setRenderHint(QPainter.Antialiasing)
-        for index in range(1, len(self.points)):
+        if self.target:
+            fill = QColor(self.color)
+            fill.setAlpha(38)
+            painter.setBrush(fill)
+            painter.setPen(QPen(self.color, 2))
+            painter.drawRoundedRect(self.target.adjusted(1, 1, -1, -1), 5, 5)
+            text = "" if self.retained else " · ".join(part for part in (self.source, self.name) if part)
+            if text:
+                width = min(360, painter.fontMetrics().horizontalAdvance(text) + 24)
+                chip = QRect(self.target.left(), self.target.top() - 34, width, 29)
+                if chip.top() < 4:
+                    chip.moveTop(self.target.bottom() + 5)
+                chip.moveLeft(between(chip.left(), 4, self.width() - chip.width() - 4))
+                painter.setBrush(QColor("#191c32"))
+                painter.setPen(Qt.NoPen)
+                painter.drawRoundedRect(chip, 14, 14)
+                painter.setPen(Qt.white)
+                painter.drawText(chip.adjusted(10, 0, -10, 0), Qt.AlignVCenter | Qt.AlignLeft, text)
+        for index in range(1, 0 if self.retained else len(self.points)):
             alpha = max(20, int(115 * index / len(self.points)))
-            painter.setPen(QPen(QColor(76, 104, 234, alpha), 3, Qt.SolidLine, Qt.RoundCap))
+            trail = QColor(self.color)
+            trail.setAlpha(alpha)
+            painter.setPen(QPen(trail, 3, Qt.SolidLine, Qt.RoundCap))
             painter.drawLine(self.points[index - 1], self.points[index])
+        if self.retained:
+            return
         point = self.points[-1]
         painter.setPen(Qt.NoPen)
-        painter.setBrush(QColor("#455cd6"))
+        painter.setBrush(self.color)
         badge = QRect(point.x() + 13, point.y() + 13, 108, 30)
         badge.moveLeft(between(badge.left(), 4, self.width() - badge.width() - 4))
         badge.moveTop(between(badge.top(), 4, self.height() - badge.height() - 4))
@@ -231,19 +329,62 @@ class PointBadge(QWidget):
         painter.drawText(badge, Qt.AlignCenter, "◉  Orbit")
 
 
+class HoverPrompt(QWidget):
+    """Small intentional-action surface displayed after an automatic dwell."""
+
+    def __init__(self, point, activate, color="#4668ea"):
+        super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setObjectName("hoverPrompt")
+        self.action = QPushButton(t("Ask Orbit", "Perguntar ao Orbit"), self)
+        self.action.setCursor(Qt.PointingHandCursor)
+        self.action.clicked.connect(activate)
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(4, 4, 4, 4)
+        layout.addWidget(self.action)
+        self.setStyleSheet(
+            "QWidget#hoverPrompt{background:#ffffff;border:1px solid #dce0ef;border-radius:18px;}"
+            f"QPushButton{{color:#ffffff;background:{QColor(color).name()};border:0;border-radius:14px;padding:7px 12px;font-weight:600;}}"
+        )
+        self.adjustSize()
+        screen = QApplication.screenAt(point) or QApplication.primaryScreen()
+        geometry = screen.availableGeometry()
+        x = between(point.x() + 16, geometry.left() + 4, geometry.right() - self.width() - 4)
+        y = between(point.y() + 16, geometry.top() + 4, geometry.bottom() - self.height() - 4)
+        self.move(x, y)
+
+    def contains_global(self, point):
+        return self.frameGeometry().contains(point)
+
+
 class PointDaemon(QObject):
     """Persistent modifier watcher. A screenshot is taken only after host approval."""
 
     command = Signal(str)
+    targeted = Signal(object)
 
-    def __init__(self, testing=False):
+    def __init__(self, testing=False, automatic=False):
         super().__init__()
         self.gesture = HoldGesture()
+        self.hover = HoverIntent() if automatic else None
+        if self.hover:
+            self.hover.block(QCursor.pos())
+        self.hover_prompt = None
+        self.hover_active = False
+        self.hover_origin = None
+        self.auto_paused = False
+        self.color = "#4668ea"
         self.badge = None
+        self.retained = None
+        self.target = self.final_target = None
+        self.targeting = False
+        self.target_token = None
+        self.testing = testing
         self.awaiting = False
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.command.connect(self.answer)
+        self.targeted.connect(self.apply_target)
         if not testing:
             threading.Thread(target=self.read_commands, daemon=True).start()
             self.timer.start(16)
@@ -259,28 +400,277 @@ class PointDaemon(QObject):
         if self.awaiting:
             return
         point = QCursor.pos()
-        outcome = self.gesture.update(native.point_state(), point, time.monotonic())
+        state = native.point_state()
+        now = time.monotonic()
+        if self.hover and self.hover_prompt:
+            if state != "off":
+                self.cancel_hover(point)
+                return
+            buttons = native.mouse_buttons() or QApplication.mouseButtons() != Qt.NoButton
+            if buttons:
+                if self.hover_prompt.contains_global(point):
+                    return
+                self.cancel_hover(point)
+                return
+            if not self.hover_pointer_allowed(point):
+                self.cancel_hover(point)
+                return
+            return
+        outcome = self.gesture.update(state, point, now)
         if outcome == "began":
-            self.badge = PointBadge()
+            self.cancel_hover(point)
+            self.clear_retained()
+            self.target = None
+            self.badge = PointBadge(color=self.color)
             self.badge.trace(self.gesture.points)
             self.badge.show()
+            self.request_target(point)
         elif outcome == "moved" and self.badge:
-            self.badge.trace(self.gesture.points)
+            if self.target and not self.target["box"].contains(point):
+                self.target = None
+            self.paint_badge()
+            if not self.target:
+                self.request_target(point)
         elif outcome == "released":
+            self.final_target = self.target if self.target and self.target["box"].contains(point) else None
             self.hide_badge()
             self.awaiting = True
             native.emit_selection(b'{"event":"release"}\n')
         elif outcome == "cancelled":
             self.hide_badge()
+            self.target = self.final_target = None
+        elif self.hover and not self.auto_paused and state == "off":
+            if native.mouse_buttons() or QApplication.mouseButtons() != Qt.NoButton:
+                self.hover.block(point)
+                return
+            hover = self.hover.update(point, now)
+            if hover == "ready":
+                self.begin_hover(point)
+
+    def begin_hover(self, point):
+        self.clear_retained()
+        self.target = self.final_target = None
+        self.gesture.points = [QPoint(point)]
+        self.gesture.origin = QPoint(point)
+        self.gesture.bounds = QRect(point, QSize(1, 1))
+        self.gesture.motion_latched = False
+        self.hover_active = True
+        self.hover_origin = QPoint(point)
+        self.badge = PointBadge(color=self.color)
+        self.badge.trace(self.gesture.points)
+        self.badge.show()
+        self.request_target(point)
+        self.hover_prompt = HoverPrompt(point, self.activate_hover, self.color)
+        self.hover_prompt.show()
+        self.hover_prompt.raise_()
+
+    def hover_pointer_allowed(self, point):
+        if not self.hover_prompt or self.hover_origin is None:
+            return False
+        prompt = self.hover_prompt.frameGeometry()
+        corridor = QRect(self.hover_origin, prompt.center()).normalized().adjusted(-12, -12, 12, 12)
+        return corridor.united(prompt.adjusted(-6, -6, 6, 6)).contains(point)
+
+    def activate_hover(self):
+        if not self.hover_active or self.awaiting:
+            return
+        point = self.gesture.points[-1]
+        self.final_target = self.target if self.target and self.target["box"].contains(point) else None
+        self.hide_hover_prompt()
+        self.hide_badge()
+        self.hover_active = False
+        self.awaiting = True
+        if self.hover:
+            self.hover.block(point)
+        native.emit_selection(b'{"event":"release"}\n')
+
+    def hide_hover_prompt(self):
+        if self.hover_prompt:
+            self.hover_prompt.close()
+            self.hover_prompt.deleteLater()
+            self.hover_prompt = None
+
+    def cancel_hover(self, point=None):
+        if self.hover and point is not None:
+            self.hover.block(point)
+        self.hover_active = False
+        self.hover_origin = None
+        self.hide_hover_prompt()
+        if self.badge and not self.gesture.active:
+            self.hide_badge()
+        self.target = self.final_target = None
+
+    def paint_badge(self):
+        if self.badge:
+            target = self.target or {}
+            self.badge.trace(
+                self.gesture.points,
+                target.get("box"),
+                target.get("source"),
+                target.get("name"),
+            )
+
+    def request_target(self, point):
+        if sys.platform not in ("darwin", "win32") or self.testing or self.targeting or not self.target_active():
+            return
+        screen = QApplication.screenAt(point)
+        if not screen:
+            return
+        geometry = screen.geometry()
+        ratio = accessibility_scale(screen)
+        physical = (point - geometry.topLeft()) * ratio + geometry.topLeft()
+        sample = {
+            "point": QPoint(point),
+            "origin": geometry.topLeft(),
+            "screen": QRect(geometry),
+            "ratio": ratio,
+        }
+        # Keep this process's transparent overlay out of accessibility hit testing.
+        if self.badge:
+            self.badge.hide()
+        self.targeting = True
+        token = self.target_token = self.preview_token = object()
+        sample["token"] = token
+        QTimer.singleShot(250, lambda: self.target_timeout(token))
+
+        def read():
+            published = False
+
+            def publish_bounds(info):
+                nonlocal published
+                self.targeted.emit((sample, info))
+                published = True
+
+            try:
+                info = native._element_info_now(physical.x(), physical.y(), publish_bounds)
+            except Exception:
+                info = None
+            try:
+                if not published:
+                    publish_bounds(info)
+                elif info and (info.get("name") or info.get("source")):
+                    self.targeted.emit((dict(sample, preview=True), info))
+            except RuntimeError:
+                return  # The application closed while the accessibility provider was busy.
+
+        threading.Thread(target=read, daemon=True).start()
+
+    def target_timeout(self, token):
+        if self.target_token is token:
+            # Restore the pointer while AX or UIA is slow. Keep one lookup in flight until
+            # it returns or release invalidates it. apply_target rechecks position.
+            self.paint_badge()
+            if self.badge and self.target_active():
+                self.badge.show()
+
+    def apply_target(self, result):
+        sample, info = result
+        token = sample.get("token")
+        if sample.get("preview"):
+            if self.preview_token is not token or not self.target or not self.target_active():
+                return
+            self.target["name"] = info.get("name")
+            if info.get("source"):
+                self.target["source"] = info["source"]
+            self.paint_badge()
+            return
+        if self.target_token is not token:
+            return
+        if token is not None:
+            self.target_token = None
+            self.targeting = False
+        if not self.target_active():
+            return
+        current = QCursor.pos()
+        if (current - sample["point"]).manhattanLength() > 6:
+            self.request_target(current)
+            return
+        target = None
+        if info:
+            left, top, width, height = info["bounds"]
+            origin, ratio = sample["origin"], sample["ratio"]
+            box = QRect(
+                math.floor((left - origin.x()) / ratio + origin.x()),
+                math.floor((top - origin.y()) / ratio + origin.y()),
+                math.ceil((left + width - origin.x()) / ratio) - math.floor((left - origin.x()) / ratio),
+                math.ceil((top + height - origin.y()) / ratio) - math.floor((top - origin.y()) / ratio),
+            ).intersected(sample["screen"])
+            if (
+                min(box.width(), box.height()) >= 6
+                and box.contains(current)
+                and box.width() * box.height() < sample["screen"].width() * sample["screen"].height() * 0.9
+            ):
+                target = {"box": box, "source": info.get("source"), "name": info.get("name")}
+        self.target = target
+        self.paint_badge()
+        if self.badge:
+            self.badge.show()
+
+    def target_active(self):
+        return self.gesture.active or self.hover_active
 
     def hide_badge(self):
+        self.preview_token = self.target_token = None
+        self.targeting = False
         if self.badge:
             self.badge.close()
             self.badge.deleteLater()
             self.badge = None
 
+    def clear_retained(self):
+        if self.retained:
+            self.retained.close()
+            self.retained.deleteLater()
+            self.retained = None
+        self.target = self.final_target = None
+
+    def retain_target(self):
+        if not self.final_target:
+            return
+        target = self.final_target
+        if self.retained:
+            self.retained.close()
+            self.retained.deleteLater()
+        self.target = self.final_target = target
+        self.retained = PointBadge(True, self.color)
+        self.retained.trace(
+            [self.gesture.points[-1]],
+            self.target["box"],
+            self.target.get("source"),
+            self.target.get("name"),
+        )
+        self.retained.show()
+
     def answer(self, command):
+        try:
+            message = json.loads(command)
+        except (TypeError, ValueError):
+            message = None
+        if isinstance(message, dict) and message.get("event") == "color":
+            color = QColor(str(message.get("color", "")))
+            if color.isValid() and color.name().lower() == str(message.get("color", "")).lower():
+                self.color = color.name()
+                for mark in (self.badge, self.retained):
+                    if mark:
+                        mark.color = QColor(self.color)
+                        mark.update()
+            return
+        if command == "pause":
+            self.auto_paused = True
+            self.cancel_hover(QCursor.pos())
+            return
+        if command == "resume":
+            self.auto_paused = False
+            if self.hover:
+                self.hover.block(QCursor.pos())
+            return
+        if command == "dismiss":
+            self.hide_hover_prompt()
+            self.clear_retained()
+            return
         if command == "quit":
+            self.hide_hover_prompt()
+            self.clear_retained()
             QApplication.quit()
             return
         if not self.awaiting:
@@ -292,6 +682,11 @@ class PointDaemon(QObject):
             self.awaiting = False
             native.emit_selection(b'{"event":"error","error":"consent"}\n')
             return
+        if offer_mac_accessibility():
+            self.awaiting = False
+            self.clear_retained()
+            native.emit_selection(b'{"event":"error","error":"permission"}\n')
+            return
         # Let the click-through badge leave the compositor before grabbing pixels.
         QTimer.singleShot(32, self.capture)
 
@@ -300,6 +695,12 @@ class PointDaemon(QObject):
         screen = QApplication.screenAt(end) or QApplication.primaryScreen()
         try:
             if not native.permission():
+                if MAC and not getattr(self, "capture_denied", False):
+                    self.capture_denied = True
+                    QMessageBox.information(None, "Orbit Lens", t(
+                        "Allow Screen Recording for Orbit Lens in System Settings and reopen it.",
+                        "Autorize a gravação de tela para o Orbit Lens nos Ajustes do Sistema e reabra o app.",
+                    ))
                 native.emit_selection(b'{"event":"error","error":"permission"}\n')
                 return
             image = screen.grabWindow(0).toImage()
@@ -308,17 +709,27 @@ class PointDaemon(QObject):
             local = [point - offset for point in self.gesture.points]
             swept = self.gesture.bounds.translated(QPoint(-offset.x(), -offset.y()))
             box = swept.adjusted(-10, -10, 10, 10).intersected(snapshot.bounds)
-            single = not self.gesture.motion_latched
-            if single:
+            semantic = None
+            if self.final_target:
+                semantic = self.final_target["box"].translated(
+                    QPoint(-offset.x(), -offset.y())
+                ).intersected(snapshot.bounds)
+                if min(semantic.width(), semantic.height()) < 6 or not semantic.contains(local[-1]):
+                    semantic = None
+            if semantic:
+                box = semantic
+            elif not self.gesture.motion_latched:
                 box = semantic_box(screen, end, snapshot) or snapshot.point(local[-1])
-            anchor = point_anchor(box if single else None, None if single else swept, local[-1])
+            anchor = point_anchor(box if semantic or not self.gesture.motion_latched else None,
+                                  swept if self.gesture.motion_latched and not semantic else None, local[-1])
             crop, encoded = snapshot.crop(box)
             ratio = screen.devicePixelRatio()
             origin = screen.geometry().topLeft()
             desktop = origin if sys.platform == "win32" else origin * ratio
             physical = anchor.topLeft() * ratio + desktop
             pointer = local[-1] * ratio + desktop
-            source = native.source_app(pointer.x(), pointer.y())
+            source = self.final_target.get("source") if self.final_target else native.source_app(pointer.x(), pointer.y())
+            name = self.final_target.get("name") if self.final_target else None
             data = dict(
                 event="selection",
                 x=physical.x(),
@@ -329,7 +740,9 @@ class PointDaemon(QObject):
                 anchorWidth=max(1, round(anchor.width() * ratio)),
                 anchorHeight=max(1, round(anchor.height() * ratio)),
                 **({"source": source} if source else {}),
+                **({"targetName": name} if name else {}),
             )
+            self.retain_target()
             native.emit_selection((json.dumps(data, separators=(",", ":")) + "\n").encode("ascii"))
         except Exception:
             native.emit_selection(b'{"event":"error","error":"capture"}\n')
@@ -1149,7 +1562,7 @@ def main():
 
         return run(app)
     if "--point-daemon" in sys.argv:
-        daemon = PointDaemon()
+        daemon = PointDaemon(automatic="--auto" in sys.argv)
         return app.exec()
     panel = Panel("--select" in sys.argv)
     if panel.sidecar:

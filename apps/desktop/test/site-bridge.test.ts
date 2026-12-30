@@ -35,6 +35,8 @@ const EVER_ASKED = {
     "workspaces",
     "openWorkspace",
     "openLens",
+    "computerUse",
+    "lensMode",
     "vitals",
     "addWorkspace",
     "openServer",

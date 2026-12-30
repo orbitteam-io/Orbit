@@ -15,6 +15,9 @@ struct Anchor { x: i32, y: i32, width: u32, height: u32 }
 static ANCHOR: Mutex<Option<Anchor>> = Mutex::new(None);
 static BELOW: Mutex<Option<bool>> = Mutex::new(None);
 static SELECTING: AtomicBool = AtomicBool::new(false);
+static QUICK: AtomicBool = AtomicBool::new(false);
+static QUICK_BOUND: AtomicBool = AtomicBool::new(false);
+const QUICK_KEY: &str = if cfg!(target_os = "macos") { "Alt+Space" } else { "Control+Shift+Space" };
 static SHORTCUTS: AtomicBool = AtomicBool::new(false);
 static POINT: Mutex<Option<Child>> = Mutex::new(None);
 static PENDING: Mutex<Option<Pending>> = Mutex::new(None);
@@ -22,14 +25,11 @@ static POINT_SCOPE: Mutex<Option<Active>> = Mutex::new(None);
 static POINT_GENERATION: AtomicU64 = AtomicU64::new(0);
 
 #[derive(Clone)]
-struct Pending { region: Region, scope: Active, received: Instant }
+struct Pending { region: Region, scope: Active, received: Instant, target_name: Option<String> }
 
-pub fn enabled() -> bool {
-    match std::env::var("ORBIT_LENS_DESKTOP").as_deref() {
-        Ok(value) => value == "1",
-        Err(_) => cfg!(feature = "lens-desktop"),
-    }
-}
+fn enabled_value(value: Option<&str>) -> bool { value != Some("0") }
+
+pub fn enabled() -> bool { enabled_value(std::env::var("ORBIT_LENS_DESKTOP").ok().as_deref()) }
 
 #[derive(Default)]
 pub struct ShortcutState(Mutex<(String, bool)>);
@@ -89,11 +89,15 @@ pub fn show(app: &AppHandle) {
 // WebView2 creation cannot block a menu or IPC callback. Both callers run on
 // workers so the site can offer web Lens if the OS rejects the new window.
 fn open_window(app: AppHandle) -> Result<(), ()> {
+    open_lens(app, false)
+}
+
+fn open_lens(app: AppHandle, quick: bool) -> Result<(), ()> {
     if let Some(window) = app.get_webview_window(LABEL) {
         let repeat = selector(&app).is_some() && window.is_visible().unwrap_or(false);
         window.show().map_err(|_| ())?;
         let _ = window.set_focus();
-        if repeat {
+        if repeat && !quick {
             window.eval("window.dispatchEvent(new Event('orbit-select-region'))").map_err(|_| ())?;
         }
         return Ok(());
@@ -101,11 +105,14 @@ fn open_window(app: AppHandle) -> Result<(), ()> {
     if PENDING.lock().unwrap_or_else(|e| e.into_inner()).is_none() {
         *ANCHOR.lock().unwrap_or_else(|e| e.into_inner()) = None;
     }
+    QUICK.store(quick, Ordering::Release);
     let Ok(window) = WebviewWindowBuilder::new(&app, LABEL, WebviewUrl::App("lens.html".into()))
         .title("Orbit Lens")
         .inner_size(460., 580.)
-        .min_inner_size(320., 112.)
+        .min_inner_size(290., 46.)
         .decorations(selector(&app).is_none())
+        .transparent(selector(&app).is_some())
+        .shadow(selector(&app).is_none())
         .visible(false)
         .always_on_top(true)
         .skip_taskbar(true)
@@ -120,9 +127,21 @@ fn open_window(app: AppHandle) -> Result<(), ()> {
     else {
         return Err(());
     };
+    point_reply("pause");
+    window.on_window_event(|event| {
+        if matches!(event, tauri::WindowEvent::Destroyed) {
+            point_reply("resume");
+        }
+    });
     // The local page invokes lens_region on mount. Do not place the
     // question window over the source application before the first selection.
     if selector(&app).is_some() && active(&app).is_some() {
+        if quick {
+            let _ = window.set_size(tauri::LogicalSize::new(350., 52.));
+            let _ = window.center();
+            window.show().map_err(|_| ())?;
+            let _ = window.set_focus();
+        }
         return Ok(());
     }
     if let Ok(point) = app.cursor_position() {
@@ -148,38 +167,65 @@ fn place(cursor: i32, origin: i32, extent: u32, window: u32) -> i32 {
     near.clamp(origin, max)
 }
 
+fn bind_quick(app: &AppHandle) {
+    let Ok(key) = QUICK_KEY.parse::<Shortcut>() else { return };
+    let registered = app.global_shortcut().on_shortcut(key, |app, _, event| {
+        if event.state() == KeyState::Pressed && !SELECTING.load(Ordering::Acquire) {
+            let app = app.clone();
+            std::thread::spawn(move || { let _ = open_lens(app, true); });
+        }
+    }).is_ok();
+    QUICK_BOUND.store(registered, Ordering::Release);
+}
+
+fn pointing(value: &str) -> bool { matches!(value, "Point" | "Auto") }
+
 fn install(app: &AppHandle, value: &str) -> Result<(), String> {
     let state = app.state::<ShortcutState>();
     let mut current = state.0.lock().map_err(|_| "shortcut")?;
     if value == current.0 && !current.1 {
-        return if value == "Point" { start_point(app) } else { Ok(()) };
+        return if pointing(value) { start_point(app, value == "Auto") } else { Ok(()) };
     }
     // Register the replacement first. A conflict leaves the old binding intact.
-    if value == "Point" {
-        start_point(app)?;
+    if pointing(value) {
+        let switching = pointing(&current.0) && current.0 != value;
+        if switching { stop_point(); }
+        if let Err(error) = start_point(app, value == "Auto") {
+            if switching { current.1 = start_point(app, current.0 == "Auto").is_err(); }
+            return Err(error);
+        }
     } else if !value.is_empty() {
         if !matches!(value, "Alt+Space" | "Alt+Shift+L" | "Alt+Shift+O" | "Control+Shift+Space" | "Control+Alt+L") {
             return Err("shortcut".into());
         }
         let key = value.parse::<Shortcut>().map_err(|_| "shortcut")?;
-        app.global_shortcut()
+        let replacing_quick = value == QUICK_KEY && QUICK_BOUND.swap(false, Ordering::AcqRel);
+        if replacing_quick { let _ = app.global_shortcut().unregister(QUICK_KEY); }
+        let registration = app.global_shortcut()
             .on_shortcut(key, |app, _, event| {
                 if event.state() == KeyState::Pressed {
                     show(app);
                 }
-            })
-            .map_err(|_| "shortcut")?;
+            });
+        if registration.is_err() {
+            if replacing_quick { bind_quick(app); }
+            return Err("shortcut".into());
+        }
     }
-    if !current.0.is_empty() && current.0 != "Point"
+    if !current.0.is_empty() && !pointing(&current.0)
         && app.global_shortcut().unregister(current.0.as_str()).is_err() {
-        if !value.is_empty() && value != "Point" {
+        if !value.is_empty() && !pointing(value) {
             let _ = app.global_shortcut().unregister(value);
-        } else if value == "Point" {
+        } else if pointing(value) {
             stop_point();
         }
         return Err("shortcut".into());
     }
-    if current.0 == "Point" && value != "Point" {
+    if pointing(value) && SHORTCUTS.load(Ordering::Acquire) && !QUICK_BOUND.load(Ordering::Acquire) {
+        bind_quick(app);
+    }
+    if pointing(&current.0) && !pointing(value) {
+        if QUICK_BOUND.swap(false, Ordering::AcqRel) { let _ = app.global_shortcut().unregister(QUICK_KEY); }
         stop_point();
     }
     *current = (value.to_owned(), false);
@@ -198,14 +244,14 @@ pub fn setup(app: &AppHandle) {
         conflict();
         return;
     }
-    SHORTCUTS.store(true, Ordering::Release);
+    SHORTCUTS.store(global, Ordering::Release);
     let Ok(dir) = app.path().app_config_dir() else { return };
     let key = std::fs::read_to_string(dir.join("lens-shortcut")).unwrap_or_else(|_| {
         if selector(app).is_none() { String::new() }
         else if cfg!(any(target_os = "macos", target_os = "windows")) { "Point".into() }
         else { "Alt+Shift+L".into() }
     });
-    if (!global && key.trim() != "Point") || install(app, key.trim()).is_err() {
+    if (!global && !pointing(key.trim())) || install(app, key.trim()).is_err() {
         conflict();
     }
 }
@@ -213,13 +259,80 @@ pub fn setup(app: &AppHandle) {
 #[tauri::command]
 pub async fn lens_shortcut(app: AppHandle, webview: tauri::Webview, value: String) -> Result<(), String> {
     local(&webview)?;
-    if !SHORTCUTS.load(Ordering::Acquire) {
+    save_mode(&app, &value)
+}
+
+fn save_mode(app: &AppHandle, value: &str) -> Result<(), String> {
+    static SAVING: Mutex<()> = Mutex::new(());
+    let _guard = SAVING.lock().map_err(|_| "shortcut")?;
+    if !SHORTCUTS.load(Ordering::Acquire) && !value.is_empty() && !pointing(value) {
         return Err("unsupported".into());
     }
-    install(&app, &value)?;
+    let previous = app.state::<ShortcutState>().0.lock().map_err(|_| "shortcut")?.0.clone();
     let dir = app.path().app_config_dir().map_err(|_| "shortcut")?;
     std::fs::create_dir_all(&dir).map_err(|_| "shortcut")?;
-    std::fs::write(dir.join("lens-shortcut"), value).map_err(|_| "shortcut".to_string())
+    install(app, value)?;
+    if std::fs::write(dir.join("lens-shortcut"), value).is_err() {
+        let _ = install(app, &previous);
+        return Err("shortcut".into());
+    }
+    Ok(())
+}
+
+fn valid_color(color: &str) -> bool {
+    color.len() == 7 && color.starts_with('#') && color.as_bytes()[1..].iter().all(u8::is_ascii_hexdigit)
+}
+
+fn set_color(color: &str) {
+    if valid_color(color) {
+        point_reply(&serde_json::json!({"event":"color","color":color}).to_string());
+    }
+}
+
+#[tauri::command]
+pub async fn lens_color(webview: tauri::Webview, color: String) -> Result<(), String> {
+    local(&webview)?;
+    set_color(&color);
+    Ok(())
+}
+
+// A site may request a mode change, never authorize it or access a capture.
+pub fn site_mode(app: &AppHandle, org: &str, mode: &str, pt: bool, color: &str) -> &'static str {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
+    static PROMPT: AtomicBool = AtomicBool::new(false);
+    if !enabled() || selector(app).is_none() || !cfg!(any(target_os = "macos", target_os = "windows")) {
+        return "unavailable";
+    }
+    let Some(before) = active(app).filter(|a| a.org == org) else { return "unavailable" };
+    if mode == "read" {
+        set_color(color);
+        return match app.state::<ShortcutState>().0.lock() {
+            Ok(state) if state.1 => "unavailable",
+            Ok(state) if state.0 == "Auto" => "auto",
+            Ok(state) if state.0.is_empty() => "off",
+            Ok(_) => "manual",
+            Err(_) => "unavailable",
+        };
+    }
+    let (key, text) = match mode {
+        "auto" => ("Auto", if pt { "Ativar o Lens em todos os aplicativos deste dispositivo enquanto o Orbit estiver aberto? Ao pausar o cursor, aparece um botão. Somente clicar nele captura a área. Revise antes de enviar." } else { "Enable Lens across apps on this device while Orbit is running? Pausing the pointer shows a button. Click it to capture an area. Review before sending." }),
+        "manual" => ("Point", if pt { "Usar o Lens global apenas por atalho?" } else { "Use the global Lens shortcut only?" }),
+        "off" => ("", if pt { "Desativar o Lens global neste dispositivo?" } else { "Turn off global Lens on this device?" }),
+        _ => return "unavailable",
+    };
+    if PROMPT.swap(true, Ordering::AcqRel) { return "cancelled"; }
+    let allowed = app.dialog().message(format!("{}\n\n{}", text, before.server))
+        .title("Orbit Lens").buttons(MessageDialogButtons::OkCancel).blocking_show();
+    let result = if !allowed || !enabled() || !active(app).is_some_and(|now| same_scope(&before, &now)) {
+        "cancelled"
+    } else if save_mode(app, key).is_err() {
+        "unavailable"
+    } else {
+        set_color(color);
+        match key { "Auto" => "auto", "Point" => "manual", _ => "off" }
+    };
+    PROMPT.store(false, Ordering::Release);
+    result
 }
 
 #[derive(Clone, Serialize, PartialEq, Eq)]
@@ -265,6 +378,8 @@ pub async fn lens_context(app: AppHandle, webview: tauri::Webview) -> Result<ser
         if pending.as_ref().is_some_and(|p| p.received.elapsed() > Duration::from_secs(10)
             || !selected.as_ref().is_some_and(|scope| same_scope(scope, &p.scope))) {
             *pending = None;
+            drop(pending);
+            point_reply("dismiss");
         }
     }
     let (shortcut, conflict) = app.state::<ShortcutState>().0.lock().map_err(|_| "shortcut")?.clone();
@@ -275,12 +390,25 @@ pub async fn lens_context(app: AppHandle, webview: tauri::Webview) -> Result<ser
             }
         }
     }
-    Ok(serde_json::json!({ "selected": selected, "shortcut": shortcut, "conflict": conflict, "direct": selector(&app).is_some() }))
+    Ok(serde_json::json!({ "selected": selected, "shortcut": shortcut, "conflict": conflict, "direct": selector(&app).is_some(), "quick": QUICK.load(Ordering::Acquire), "quickBound": QUICK_BOUND.load(Ordering::Acquire) }))
 }
 
 pub(crate) fn selector(app: &AppHandle) -> Option<std::path::PathBuf> {
-    let name = if cfg!(windows) { "OrbitLens.exe" } else { "OrbitLens" };
-    let path = app.path().resource_dir().ok()?.join("lens").join(name);
+    let base = app.path().resource_dir().ok()?.join("lens");
+    let relative = if cfg!(target_os = "macos") {
+        if cfg!(target_arch = "x86_64") && base.join("OrbitLensIntel.app").is_dir() {
+            ["OrbitLensIntel.app", "Contents", "MacOS", "OrbitLens"].as_slice()
+        } else {
+            ["OrbitLens.app", "Contents", "MacOS", "OrbitLens"].as_slice()
+        }
+    } else if cfg!(windows) {
+        ["OrbitLens.exe"].as_slice()
+    } else {
+        ["OrbitLens"].as_slice()
+    };
+    let path = relative
+        .iter()
+        .fold(base, |path, part| path.join(part));
     path.is_file().then_some(path)
 }
 
@@ -300,6 +428,8 @@ struct PointMessage {
     height: Option<u32>,
     png: Option<String>,
     source: Option<String>,
+    #[serde(rename = "targetName")]
+    target_name: Option<String>,
     #[serde(rename = "anchorWidth")]
     anchor_width: Option<u32>,
     #[serde(rename = "anchorHeight")]
@@ -311,7 +441,7 @@ fn same_scope(a: &Active, b: &Active) -> bool {
 }
 
 fn point_enabled(app: &AppHandle) -> bool {
-    app.state::<ShortcutState>().0.lock().is_ok_and(|state| state.0 == "Point")
+    app.state::<ShortcutState>().0.lock().is_ok_and(|state| pointing(&state.0))
 }
 
 fn point_reply(command: &str) {
@@ -323,7 +453,7 @@ fn point_reply(command: &str) {
     }
 }
 
-fn start_point(app: &AppHandle) -> Result<(), String> {
+fn start_point(app: &AppHandle, automatic: bool) -> Result<(), String> {
     if !cfg!(any(target_os = "macos", target_os = "windows")) {
         return Err("unsupported".into());
     }
@@ -332,11 +462,12 @@ fn start_point(app: &AppHandle) -> Result<(), String> {
         return Ok(());
     }
     let exe = selector(app).ok_or("unsupported")?;
-    let mut child = Command::new(exe).arg("--point-daemon")
+    let mut child = Command::new(exe).arg("--point-daemon").args(automatic.then_some("--auto"))
         .stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null())
         .spawn().map_err(|_| "shortcut")?;
     let output = child.stdout.take().ok_or("shortcut")?;
     let app = app.clone();
+    let paused = automatic && app.get_webview_window(LABEL).is_some();
     let generation = POINT_GENERATION.fetch_add(1, Ordering::AcqRel) + 1;
     std::thread::spawn(move || {
         let mut reader = BufReader::new(output);
@@ -369,16 +500,23 @@ fn start_point(app: &AppHandle) -> Result<(), String> {
             region.width = message.anchor_width.unwrap_or(width).clamp(1, 16384);
             region.height = message.anchor_height.unwrap_or(height).clamp(1, 16384);
             let Some(scope) = POINT_SCOPE.lock().unwrap_or_else(|e| e.into_inner()).take() else { continue };
-            if !active(&app).is_some_and(|now| same_scope(&scope, &now)) { continue; }
+            if !active(&app).is_some_and(|now| same_scope(&scope, &now)) {
+                point_reply("dismiss");
+                continue;
+            }
             // On cold start the page consumes this on mount. An open window gets exactly one
             // static notification via open_window. No image or source name travels in the event.
             *PENDING.lock().unwrap_or_else(|e| e.into_inner()) =
-                Some(Pending { region, scope, received: Instant::now() });
+                Some(Pending { region, scope, received: Instant::now(), target_name: message.target_name.map(|s| s.chars().take(70).collect()) });
             if open_window(app.clone()).is_err() {
+                point_reply("dismiss");
                 *PENDING.lock().unwrap_or_else(|e| e.into_inner()) = None;
             }
         }
     });
+    if paused {
+        if let Some(input) = child.stdin.as_mut() { let _ = writeln!(input, "pause"); }
+    }
     *daemon = Some(child);
     Ok(())
 }
@@ -459,17 +597,25 @@ fn set_anchor(app: &AppHandle, window: &tauri::WebviewWindow, region: &Region) {
 
 // Only a bounded height can be requested. The native host owns position and monitor selection.
 #[tauri::command]
-pub async fn lens_fit(app: AppHandle, webview: tauri::Webview, height: u32, width: Option<u32>) -> Result<(), String> {
+pub async fn lens_fit(app: AppHandle, webview: tauri::Webview, height: u32, width: Option<u32>, dismiss: Option<bool>) -> Result<(), String> {
     local(&webview)?;
+    if dismiss == Some(true) { point_reply("dismiss"); }
     let window = app.get_webview_window(LABEL).ok_or("closed")?;
-    let Some(anchor) = *ANCHOR.lock().map_err(|_| "position")? else {return Ok(())};
+    let Some(anchor) = *ANCHOR.lock().map_err(|_| "position")? else {
+        if QUICK.load(Ordering::Acquire) {
+            window.set_size(tauri::LogicalSize::new(width.unwrap_or(350).clamp(290, 460) as f64,
+                height.clamp(46, 660) as f64)).map_err(|_| "size")?;
+            let _ = window.center();
+        }
+        return Ok(());
+    };
     let screen = app.monitor_from_point(anchor.x as f64, anchor.y as f64).map_err(|_| "display")?.ok_or("display")?;
     let scale = screen.scale_factor();
     let area = screen.work_area().size;
-    let max_h = ((area.height as f64 / scale) - 64.).clamp(112., 660.);
-    let max_w = (area.width as f64 / scale - 20.).clamp(320., 460.);
-    let width = (width.unwrap_or(460) as f64).clamp(320., max_w);
-    window.set_size(tauri::LogicalSize::new(width, (height as f64).clamp(112., max_h))).map_err(|_| "size")?;
+    let max_h = ((area.height as f64 / scale) - 64.).clamp(46., 660.);
+    let max_w = (area.width as f64 / scale - 20.).clamp(290., 460.);
+    let width = (width.unwrap_or(460) as f64).clamp(290., max_w);
+    window.set_size(tauri::LogicalSize::new(width, (height as f64).clamp(46., max_h))).map_err(|_| "size")?;
     position_panel(&app, &window, anchor);
     Ok(())
 }
@@ -490,6 +636,7 @@ pub async fn lens_region(app: AppHandle, webview: tauri::Webview) -> Result<Opti
         return Ok(Some(serde_json::json!({
             "png": pending.region.png,
             "source": pending.region.source,
+            "targetName": pending.target_name,
         })));
     }
     let exe = selector(&app).ok_or("unsupported")?;
@@ -502,6 +649,7 @@ pub async fn lens_region(app: AppHandle, webview: tauri::Webview) -> Result<Opti
     }
     let _guard = Guard;
     let was_visible = window.is_visible().unwrap_or(true);
+    point_reply("dismiss");
     if was_visible { window.hide().map_err(|_| "window")?; }
     let result = tauri::async_runtime::spawn_blocking(move || select(exe)).await;
     if let Ok(Ok(Some(r))) = &result {
@@ -578,6 +726,7 @@ pub async fn lens_request(
 #[tauri::command]
 pub async fn lens_close(app: AppHandle, webview: tauri::Webview) -> Result<(), String> {
     local(&webview)?;
+    point_reply("dismiss");
     *PENDING.lock().map_err(|_| "position")? = None;
     if let Some(window) = app.get_webview_window(LABEL) {
         window.destroy().map_err(|e| e.to_string())?;
@@ -588,6 +737,23 @@ pub async fn lens_close(app: AppHandle, webview: tauri::Webview) -> Result<(), S
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn point_modes_and_color_are_bounded() {
+        assert!(pointing("Auto") && pointing("Point"));
+        assert!(!pointing("") && !pointing("Alt+Space"));
+        assert!(valid_color("#faA101"));
+        for bad in ["red", "#abcdef\ncapture", "#fff", "#GGffee", "#00000000"] {
+            assert!(!valid_color(bad));
+        }
+    }
+
+    #[test]
+    fn lens_is_available_by_default_and_has_an_explicit_kill_switch() {
+        assert!(enabled_value(None));
+        assert!(enabled_value(Some("1")));
+        assert!(!enabled_value(Some("0")));
+    }
 
     #[test]
     fn point_panel_uses_the_anchor_display_and_stays_on_its_side() {

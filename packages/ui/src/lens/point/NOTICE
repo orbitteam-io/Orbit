@@ -1,0 +1,10 @@
+This directory adapts OpenMausBot's PointPill, PointChat and PointChips
+components from https://github.com/milind-soni/OpenMausBot.
+
+OpenMausBot
+Copyright 2026 Milind Soni and OpenMausBot contributors
+Licensed under the Apache License, Version 2.0.
+
+Orbit adaptations remove OpenMausBot-specific routing, localization,
+Tailwind, lucide-react and application state dependencies while preserving
+the component structure, interaction semantics and data-point attributes.

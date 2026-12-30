@@ -1,0 +1,376 @@
+.orbit-point {
+  --point-accent: #1685ee;
+  --point-ink: #15171b;
+  --point-muted: #707780;
+  --point-surface: color-mix(in srgb, #fff 93%, transparent);
+  --point-line: color-mix(in srgb, #172033 12%, transparent);
+  color: var(--point-ink);
+  font:
+    14px / 1.4 system-ui,
+    sans-serif;
+  width: fit-content;
+  max-width: min(440px, calc(100vw - 24px));
+  text-align: left;
+}
+.orbit-point *,
+.orbit-point *::before,
+.orbit-point *::after {
+  box-sizing: border-box;
+}
+.orbit-point button,
+.orbit-point textarea {
+  color: inherit;
+  font: inherit;
+}
+.orbit-point button {
+  cursor: pointer;
+}
+.orbit-point button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.orbit-point button:focus-visible,
+.orbit-point textarea:focus-visible {
+  outline: 2px solid var(--point-accent);
+  outline-offset: 2px;
+}
+.orbit-point [data-point-pill] {
+  width: min(100%, 390px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px 9px;
+  border: 1px solid var(--point-line);
+  border-radius: 22px;
+  background: var(--point-surface);
+  box-shadow:
+    0 12px 36px #1b26384d,
+    0 1px 2px #0002;
+  backdrop-filter: blur(22px) saturate(1.2);
+  animation: point-in 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.orbit-point [data-point-pill][data-wide] {
+  width: min(100%, 420px);
+  border-radius: 18px;
+}
+.orbit-point [data-point-composer] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.orbit-point [data-point-avatar] {
+  display: flex;
+  flex: none;
+  align-self: flex-end;
+}
+.orbit-point [data-point-input] {
+  min-width: 0;
+  flex: 1;
+  padding-block: 3px;
+}
+.orbit-point [data-point-field] {
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  max-height: 120px;
+  resize: none;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  line-height: 22px;
+}
+.orbit-point [data-point-field]::placeholder {
+  color: #838994;
+}
+.orbit-point [data-point-controls] {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 5px;
+  align-self: flex-end;
+}
+.orbit-point [data-point-controls] button,
+.orbit-point [data-point-add] {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+  color: var(--point-muted);
+}
+.orbit-point [data-point-controls] button:hover,
+.orbit-point [data-point-add]:hover {
+  background: #1111;
+  color: var(--point-ink);
+}
+.orbit-point [data-point-controls] button[data-point-send] {
+  background: var(--point-accent);
+  color: white;
+  box-shadow: 0 2px 7px #1685ee55;
+}
+.orbit-point [data-point-mic][aria-pressed="true"] {
+  color: #ca3d55;
+  background: #ca3d5514;
+}
+.orbit-point [data-point-chips] {
+  display: flex;
+  max-height: 76px;
+  flex-wrap: wrap;
+  gap: 6px;
+  overflow-y: auto;
+}
+.orbit-point [data-point-chip] {
+  display: inline-flex;
+  height: 32px;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  border: 1px solid #1685ee45;
+  border-radius: 999px;
+  background: #1685ee0d;
+}
+.orbit-point [data-point-chip] > bdi:first-of-type {
+  min-width: 0;
+  max-width: 190px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbit-point [data-point-app] {
+  flex: none;
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--point-muted);
+  font-size: 12px;
+}
+.orbit-point [data-point-thumb],
+.orbit-point [data-point-mark] {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background-position: center;
+  background-size: cover;
+  background-color: #1111;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.orbit-point [data-point-chip] > button:last-child {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  padding: 0;
+}
+.orbit-point [data-point-chat] {
+  width: min(370px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid var(--point-line);
+  border-radius: 26px;
+  background: var(--point-surface);
+  box-shadow:
+    0 18px 58px #1b263859,
+    0 2px 6px #0002;
+  backdrop-filter: blur(24px) saturate(1.2);
+  animation: point-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.orbit-point [data-point-header] {
+  display: flex;
+  cursor: default;
+  user-select: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 12px 0;
+}
+.orbit-point [data-point-header] > button {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--point-line);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--point-muted);
+  box-shadow: 0 2px 8px #0001;
+}
+.orbit-point [data-point-bot] {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 4px;
+  border: 1px solid var(--point-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 2px 8px #0001;
+}
+.orbit-point [data-point-bot] bdi {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.orbit-point [data-point-lines] {
+  display: flex;
+  max-height: 360px;
+  min-height: 96px;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding: 20px 16px 8px;
+}
+.orbit-point [data-point-row="user"] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.orbit-point [data-point-line] {
+  width: fit-content;
+  max-width: 90%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  animation: point-message 160ms ease-out;
+}
+.orbit-point [data-point-line="user"] {
+  max-width: 80%;
+  border-radius: 17px 17px 5px 17px;
+  background: #0873d8;
+  color: white;
+  padding: 8px 11px;
+}
+.orbit-point [data-point-line="bot"],
+.orbit-point [data-point-line="streaming"] {
+  border-radius: 5px 17px 17px 17px;
+  background: #fff;
+  padding: 8px 11px;
+  box-shadow: 0 1px 4px #0001;
+}
+.orbit-point [data-point-working] {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-block: 4px;
+}
+.orbit-point [data-point-working] > span:last-child,
+.orbit-point [data-point-failed] {
+  color: var(--point-muted);
+  font-size: 13px;
+}
+.orbit-point [data-point-dots] {
+  display: flex;
+  gap: 3px;
+}
+.orbit-point [data-point-dots] i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--point-accent);
+  animation: point-dot 1.1s ease-in-out infinite;
+}
+.orbit-point [data-point-dots] i:nth-child(2) {
+  animation-delay: 140ms;
+  opacity: 0.75;
+}
+.orbit-point [data-point-dots] i:nth-child(3) {
+  animation-delay: 280ms;
+  opacity: 1;
+}
+.orbit-point [data-point-chat-composer] {
+  padding: 0 12px 12px;
+}
+.orbit-point [data-point-chat-composer] > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--point-line);
+  border-radius: 22px;
+  background: #fff;
+  padding: 8px 9px;
+  box-shadow: 0 2px 9px #0001;
+}
+.orbit-point [data-point-menu] {
+  max-height: 224px;
+  overflow-y: auto;
+  margin: 8px 12px 0;
+  border: 1px solid var(--point-line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 4px;
+  box-shadow: 0 10px 30px #0002;
+}
+.orbit-point [data-point-menu] > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 6px 8px;
+  text-align: left;
+}
+.orbit-point [data-point-menu] > button:hover {
+  background: #1111;
+}
+.orbit-point [data-point-menu] > button bdi {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.orbit-point [data-point-menu-label] {
+  padding: 7px 8px 3px;
+  color: var(--point-muted);
+  font-size: 12px;
+}
+@keyframes point-in {
+  from {
+    opacity: 0.25;
+    transform: translateY(4px) scale(0.985);
+  }
+}
+@keyframes point-message {
+  from {
+    opacity: 0.25;
+    transform: translateY(3px);
+  }
+}
+@keyframes point-dot {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  35% {
+    transform: translateY(-3px);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit-point *,
+  .orbit-point *::before,
+  .orbit-point *::after {
+    animation: none;
+  }
+}

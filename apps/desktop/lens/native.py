@@ -124,6 +124,20 @@ def point_state():
     return "unsupported"
 
 
+def mouse_buttons():
+    """Read global mouse-button state even when another application has focus."""
+    if sys.platform == "win32":
+        user = c.WinDLL("user32", use_last_error=True)
+        return any(bool(user.GetAsyncKeyState(key) & 0x8000) for key in (0x01, 0x02, 0x04))
+    if sys.platform == "darwin":
+        cg = c.CDLL("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics")
+        if not hasattr(cg, "CGEventSourceButtonState"):
+            return False
+        cg.CGEventSourceButtonState.restype = c.c_bool
+        return any(bool(cg.CGEventSourceButtonState(1, button)) for button in (0, 1, 2))
+    return False
+
+
 class _GUID(c.Structure):
     _fields_ = [
         ("data1", c.c_uint32),
@@ -148,8 +162,18 @@ def _release(pointer):
         _uia_call(pointer, 2, c.c_ulong, (),)
 
 
-def _uia_bounds(x, y):
-    """Read only CurrentBoundingRectangle; no names, text or values."""
+def safe_preview(control_type, password, name):
+    """Allow a short local label only for non-edit, non-password controls."""
+    if password or control_type in (50004, 50030):  # Edit and Document.
+        return None
+    clean = " ".join(str(name or "").split())
+    if not clean:
+        return None
+    return clean[:63] + ("…" if len(clean) > 63 else "")
+
+
+def _uia_info(x, y, on_bounds=None):
+    """Read geometry and a guarded local label; never reads values or text patterns."""
     from ctypes.wintypes import POINT, RECT
 
     ole32 = c.OleDLL("ole32")
@@ -184,7 +208,33 @@ def _uia_bounds(x, y):
         width, height = bounds.right - bounds.left, bounds.bottom - bounds.top
         if width < 1 or height < 1:
             return None
-        return bounds.left, bounds.top, width, height
+        result = {"bounds": (bounds.left, bounds.top, width, height), "name": None}
+        if on_bounds is None:
+            return result
+        # Publish geometry first, then read the label from this exact COM object.
+        # A second hit test could see the newly displayed badge or a different app.
+        on_bounds(dict(result, source=source_app(x, y)))
+        control, password = c.c_int(), c.c_int()
+        if _uia_call(element, 21, c.c_long, (c.POINTER(c.c_int),), c.byref(control)) < 0:
+            return result
+        if _uia_call(element, 35, c.c_long, (c.POINTER(c.c_int),), c.byref(password)) < 0:
+            password.value = 1
+        name = None
+        if not password.value and control.value not in (50004, 50030):
+            text = c.c_void_p()
+            if _uia_call(element, 23, c.c_long, (c.POINTER(c.c_void_p),), c.byref(text)) >= 0 and text.value:
+                oleaut = c.OleDLL("oleaut32")
+                oleaut.SysStringLen.argtypes = [c.c_void_p]
+                oleaut.SysStringLen.restype = c.c_uint
+                oleaut.SysFreeString.argtypes = [c.c_void_p]
+                oleaut.SysFreeString.restype = None
+                try:
+                    length = min(oleaut.SysStringLen(text), 256)
+                    name = c.wstring_at(text, length)
+                finally:
+                    oleaut.SysFreeString(text)
+        result["name"] = safe_preview(control.value, bool(password.value), name)
+        return result
     finally:
         _release(element)
         _release(automation)
@@ -192,18 +242,38 @@ def _uia_bounds(x, y):
             ole32.CoUninitialize()
 
 
+def _accessibility_info(x, y):
+    if sys.platform == "darwin":
+        import mac_ax
+        return mac_ax.lookup(x, y)
+    return _uia_info(x, y)
+
+
 _UIA = threading.Lock()
 
 
-def element_bounds(x, y, timeout=0.12):
-    """Return a point's UIA rectangle within a strict caller-visible deadline."""
-    if sys.platform != "win32" or not _UIA.acquire(blocking=False):
+def _element_info_now(x, y, on_bounds):
+    """One worker-owned accessibility read; callers must never run this on the UI thread."""
+    if sys.platform not in ("win32", "darwin") or not _UIA.acquire(blocking=False):
+        return None
+    try:
+        if sys.platform == "darwin":
+            import mac_ax
+            return mac_ax.lookup(x, y, on_bounds)
+        return _uia_info(x, y, on_bounds)
+    finally:
+        _UIA.release()
+
+
+def element_info(x, y, timeout=0.12):
+    """Return bounded accessibility hover metadata within a strict caller-visible deadline."""
+    if sys.platform not in ("win32", "darwin") or not _UIA.acquire(blocking=False):
         return None
     answer = queue.Queue(maxsize=1)
 
     def read():
         try:
-            answer.put(_uia_bounds(x, y))
+            answer.put(_accessibility_info(x, y))
         except Exception:
             answer.put(None)
         finally:
@@ -211,9 +281,14 @@ def element_bounds(x, y, timeout=0.12):
 
     threading.Thread(target=read, daemon=True).start()
     try:
-        return answer.get(timeout=max(0, min(float(timeout), 0.12)))
+        return answer.get(timeout=max(0, min(float(timeout), 0.25)))
     except queue.Empty:
         return None
+
+
+def element_bounds(x, y, timeout=0.12):
+    info = element_info(x, y, timeout)
+    return info["bounds"] if info else None
 
 
 def source_app(x, y):
@@ -259,7 +334,7 @@ class Windows(QAbstractNativeEventFilter):
         self.id = 0x4C50 + int(alt)
         self.user = c.WinDLL("user32", use_last_error=True)
         if not self.user.RegisterHotKey(
-            None, self.id, 0x4006 if alt == 2 else 0x4005, 0x77 if alt == 2 else ord("O" if alt else "L")
+            None, self.id, 0x4005, ord("O" if alt else "L")
         ):
             raise c.WinError(c.get_last_error())
         QApplication.instance().installNativeEventFilter(self)
@@ -290,8 +365,8 @@ class Mac:
         self.key, self.handler = ref(), ref()
         code = Pair(0x4F524254, 1)
         if lib.RegisterEventHotKey(
-            100 if alt == 2 else 37 if alt else 49,
-            0x1200 if alt == 2 else 0xA00 if alt else 0x800,
+            37 if alt else 49,
+            0xA00 if alt else 0x800,
             code,
             target,
             0,
@@ -335,8 +410,8 @@ class X11:
         errors = []
         for extra in (0, X.LockMask, X.Mod2Mask, X.LockMask | X.Mod2Mask):
             root.grab_key(
-                self.d.keysym_to_keycode(XK.string_to_keysym("F8" if alt == 2 else "o" if alt else "l")),
-                (X.ControlMask if alt == 2 else X.Mod1Mask) | X.ShiftMask | extra,
+                self.d.keysym_to_keycode(XK.string_to_keysym("o" if alt else "l")),
+                X.Mod1Mask | X.ShiftMask | extra,
                 False,
                 X.GrabModeAsync,
                 X.GrabModeAsync,
@@ -350,8 +425,7 @@ class X11:
         def poll():
             while self.d.pending_events():
                 if self.d.next_event().type == X.KeyPress:
-                    # Stop closes the display synchronously. Do not poll it again.
-                    return callback()
+                    callback()
 
         self.timer = QTimer()
         self.timer.timeout.connect(poll)

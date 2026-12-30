@@ -228,6 +228,7 @@ body:has([data-point]) {
   text-overflow: ellipsis;
 }
 .orbit-lens-panel[data-point] .ol-compose {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto auto;
   gap: 5px;
@@ -364,4 +365,225 @@ body:has([data-point]) {
   to {
     opacity: 1;
   }
+}
+
+/* The input floats below the selected element. Expand in place only after Send. */
+html:has([data-point]),
+body:has([data-point]) {
+  background: transparent;
+}
+body:has([data-point]) {
+  padding: 7px;
+}
+.orbit-lens-panel[data-point] {
+  box-sizing: border-box;
+  min-width: 0;
+  --blue: light-dark(#096cd8, #0877ed);
+  --surface: light-dark(#fff, #20232b);
+  --pill: light-dark(#eef4fb, #2d333f);
+  --bubble: light-dark(#edeef1, #30343c);
+  --float: 0 2px 7px #101c352a, 0 0 0 1px #64778c1f;
+  --wash: color-mix(in srgb, var(--blue) 10%, var(--surface));
+  background: none;
+  color: light-dark(#18202c, #f6f8fc);
+}
+.orbit-lens-panel[data-point]:is([data-chat], [data-menu], :has([role="alert"]), :has(.ol-work)) {
+  border-radius: 22px;
+  box-shadow: var(--float);
+  padding: 10px;
+  background: var(--surface);
+}
+.orbit-lens-panel[data-point]:not([data-chat], [data-menu]) > .ol-row:first-child,
+.orbit-lens-panel[data-point]:not([data-menu]) :is(.ol-dest, .ol-start, .ol-edit, .ol-prepare),
+.orbit-lens-panel[data-point]:not([data-menu], [data-api]) .ol-notice,
+.orbit-lens-panel[data-chat]:not([data-menu]) .ol-picks,
+.orbit-lens-panel[data-point] .ol-picks:empty,
+.orbit-lens-panel[data-point] .ol-submit[data-wave]::before {
+  display: none;
+}
+.orbit-lens-panel[data-point] .ol-pick-chip {
+  background: var(--pill);
+  border: 0;
+  border-radius: 11px;
+  box-shadow: var(--float);
+  font-weight: 600;
+  padding-inline: 4px;
+}
+.orbit-lens-panel[data-point] .ol-pick-chip small {
+  font-weight: 400;
+  font-size: 12px;
+}
+.orbit-lens-panel[data-point] .ol-thumb img {
+  width: 22px;
+  height: 18px;
+  object-fit: cover;
+}
+.orbit-lens-panel[data-point] .ol-compose {
+  background: var(--pill);
+  border-radius: 20px;
+  grid-template-columns: 28px minmax(0, 1fr) auto auto auto;
+  gap: 4px;
+  padding: 6px;
+  box-shadow: var(--float);
+}
+.orbit-lens-panel[data-point] .ol-compose .ol-question {
+  grid-column: 2;
+  border: 0;
+  min-height: 32px;
+  border-radius: 9px;
+  font-size: 15px;
+  padding: 6px 3px;
+  box-shadow: none;
+  outline: none;
+  caret-color: var(--blue);
+}
+.orbit-lens-panel[data-point] .ol-compose:focus-within {
+  box-shadow:
+    var(--float),
+    inset 0 0 0 1px #3685da52;
+}
+.orbit-lens-panel[data-point] .ol-bot {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  font-size: 22px;
+  color: var(--hint);
+  border: none;
+  border-radius: 50%;
+  background: var(--bubble);
+  line-height: 1;
+}
+.orbit-lens-panel[data-point] .ol-bot span {
+  width: 28px;
+  height: 28px;
+  background: url("./orbit.png") center / contain no-repeat;
+}
+.orbit-lens-panel[data-point] .ol-voice:not([data-dictating]) {
+  grid-column: 4;
+}
+.orbit-lens-panel[data-point] .ol-voice:not([data-dictating]) button {
+  background: color-mix(in srgb, CanvasText 6%, transparent);
+  border: 0;
+}
+.orbit-lens-panel[data-point] .ol-compose .ol-submit {
+  grid-column: 5;
+  background: var(--blue);
+  color: white;
+}
+.orbit-lens-panel[data-point] .ol-compose .ol-submit svg {
+  margin: 0;
+}
+.orbit-lens-panel[data-point] .ol-voice .ol-row {
+  flex-wrap: wrap;
+}
+.orbit-lens-panel[data-point] .ol-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 122px;
+  max-height: 325px;
+  padding: 6px 2px;
+}
+.orbit-lens-panel[data-point] .ol-answer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 0;
+}
+.orbit-lens-panel[data-point] .ol-answer:first-child {
+  margin-top: auto;
+}
+.orbit-lens-panel[data-point] .ol-answer > strong {
+  color: white;
+  background: var(--blue);
+  margin-block: 0;
+  border-radius: 18px;
+}
+.orbit-lens-panel[data-point] .ol-answer > p {
+  background: var(--bubble);
+  border: 0;
+  margin-block: 0;
+  border-radius: 16px;
+}
+.ol-origin {
+  display: block;
+  opacity: 0.88;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.orbit-lens-panel[data-chat] .ol-compose {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--ol-line);
+}
+.orbit-lens-panel[data-point] .ol-all {
+  font-size: 12px;
+  margin: 0 0 9px;
+  padding: 4px 8px;
+  min-height: 28px;
+}
+.orbit-lens-panel[data-point] .ol-connected {
+  grid-column: 3;
+  grid-row: 1;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--hint);
+  font-size: 0;
+}
+.orbit-lens-panel[data-point] .ol-connected svg {
+  margin: 0;
+}
+.orbit-lens-panel[data-point] .ol-connected[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--blue);
+}
+.orbit-lens-panel[data-point] .ol-work {
+  max-height: 380px;
+  overflow: auto;
+}
+.orbit-lens-panel[data-point] .ol-approval {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--ol-line);
+  border-radius: 12px;
+  background: var(--wash);
+}
+.orbit-lens-panel[data-point] .ol-approval .ol-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+.orbit-lens-panel[data-point] .ol-approval .ol-row .ol-send {
+  flex: 1;
+  width: auto;
+  background: var(--blue);
+}
+.orbit-lens-panel[data-point] .ol-approval :is(p, pre) {
+  margin: 0;
+}
+.orbit-lens-panel[data-point] .ol-approval pre {
+  max-height: 120px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 11px;
+}
+.orbit-lens-panel[data-point] .ol-working {
+  color: var(--hint);
+}
+.orbit-lens-panel[data-point] .ol-working::before {
+  color: var(--blue);
+}
+.orbit-lens-panel[data-point] .ol-notice {
+  padding: 0 8px 4px;
 }

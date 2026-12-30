@@ -10,6 +10,7 @@
     "allow-lens-fit",
     "allow-lens-request",
     "allow-lens-shortcut",
+    "allow-lens-color",
     "allow-lens-close"
   ]
 }

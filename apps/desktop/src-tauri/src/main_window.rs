@@ -1062,9 +1062,16 @@ fn checked(request: &Value) -> Result<Value, String> {
         }
         // The folder is the app's to know: the page names none.
         Some("files") => Ok(json!({ "kind": "files" })),
-        // The app's own speed numbers (vitals.rs): the page asks, and says nothing.
         Some("computerUse") => crate::computer::checked(request, org()?),
+        Some("lensMode") => {
+            let mode = request["mode"].as_str().ok_or("missing mode")?;
+            if !matches!(mode, "read" | "auto" | "manual" | "off") { return Err("bad mode".into()); }
+            let color = request["color"].as_str().filter(|c| c.len() == 7).unwrap_or("");
+            Ok(json!({"kind":"lensMode", "orgId":org()?, "mode":mode, "pt":request["pt"].as_bool().unwrap_or(false), "color":color}))
+        }
+        // A workspace may ask the desktop to open Lens. Drop everything except its current workspace and language.
         Some("openLens") => Ok(json!({ "kind": "openLens", "orgId": org()?, "pt": request["pt"].as_bool().unwrap_or(false) })),
+        // The app's own speed numbers (vitals.rs): the page asks, and says nothing.
         Some("vitals") => Ok(json!({ "kind": "vitals" })),
         // The app icon (ADR 0179): one of the app's own ids, an agent the site drew (who it is and its two PNGs), or
         // none to read the one kept.
@@ -1382,6 +1389,13 @@ pub async fn this_mac(app: AppHandle, webview: tauri::Webview, request: Value) -
         Some("computerUse") => {
             return tauri::async_runtime::spawn_blocking(move || crate::computer::request(app, origin, request))
                 .await.map_err(|_| "computer use unavailable".to_string())?;
+        }
+        Some("lensMode") => {
+            let status = tauri::async_runtime::spawn_blocking(move || crate::lens::site_mode(
+                &app, request["orgId"].as_str().unwrap_or_default(), request["mode"].as_str().unwrap_or_default(),
+                request["pt"].as_bool().unwrap_or(false), request["color"].as_str().unwrap_or_default()
+            )).await.map_err(|_| "lens unavailable".to_owned())?;
+            return Ok(json!({"status":status}));
         }
         Some("openLens") => {
             let org = request["orgId"].as_str().ok_or("missing workspace")?.to_owned();
@@ -1728,10 +1742,16 @@ mod tests {
     fn bridge_requests() {
         assert_eq!(checked(&json!({ "kind": "status", "extra": 1 })), Ok(json!({ "kind": "status" })));
         // The app's speed numbers: whatever else the page sends is dropped.
+        assert!(checked(&json!({"kind":"lensMode","orgId":"abc","mode":"capture"})).is_err());
+        assert!(checked(&json!({"kind":"lensMode","orgId":"a/b","mode":"auto"})).is_err());
+        assert_eq!(checked(&json!({"kind":"lensMode","orgId":"abc","mode":"auto","capture":true})),
+            Ok(json!({"kind":"lensMode","orgId":"abc","mode":"auto","pt":false,"color":""})));
         assert!(checked(&json!({"kind":"openLens"})).is_err());
         assert!(checked(&json!({"kind":"openLens","orgId":"a/b"})).is_err());
-        assert_eq!(checked(&json!({"kind":"openLens","orgId":"abc","pt":true,"capture":true,"target":"x"})),
-            Ok(json!({"kind":"openLens","orgId":"abc","pt":true})));
+        assert_eq!(
+            checked(&json!({"kind":"openLens","orgId":"abc","pt":true,"capture":true,"target":"x"})),
+            Ok(json!({"kind":"openLens","orgId":"abc","pt":true}))
+        );
         assert_eq!(checked(&json!({ "kind": "vitals", "pid": 4 })), Ok(json!({ "kind": "vitals" })));
         // The app icon: an id of the app's, or an agent with its two PNGs (ADR 0179).
         assert_eq!(checked(&json!({ "kind": "appIcon", "icon": "moon" })), Ok(json!({ "kind": "appIcon", "icon": "moon" })));

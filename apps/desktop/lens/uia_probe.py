@@ -1,4 +1,4 @@
-"""Windows UIA probe against only this process's synthetic native widget."""
+"""Windows UIA / macOS AX probe against only this process's synthetic native widget."""
 
 import base64
 import json
@@ -6,8 +6,9 @@ from unittest.mock import Mock, patch
 from pathlib import Path
 import subprocess
 import sys
+import time
 
-from PySide6.QtCore import QPoint, QRect, QTimer
+from PySide6.QtCore import QPoint, QRect, Qt, QTimer
 from PySide6.QtGui import QColor, QImage, QPainter
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
@@ -18,6 +19,7 @@ import native
 class Fixture(QWidget):
     def __init__(self):
         super().__init__()
+        self.setWindowFlag(Qt.WindowStaysOnTopHint, True)
         self.setWindowTitle("Orbit Lens UIA fixture")
         self.setFixedSize(420, 220)
         self.card = QPushButton("Synthetic calendar card", self)
@@ -45,7 +47,7 @@ def fixture():
     ratio = screen.devicePixelRatio()
     center = fixture.card.mapToGlobal(fixture.card.rect().center())
     origin = screen.geometry().topLeft()
-    physical = (center - origin) * ratio + origin
+    physical = center * ratio if sys.platform == "darwin" else (center - origin) * ratio + origin
     top = fixture.mapToGlobal(QPoint())
     # Render the widget itself. No part of the user's desktop is captured.
     from PySide6.QtCore import QBuffer, QIODevice
@@ -63,10 +65,14 @@ def fixture():
 
 
 def probe():
-    if sys.platform != "win32":
-        print("Windows UIA probe skipped", sys.platform)
+    if sys.platform not in ("win32", "darwin"):
+        print("Windows UIA / macOS AX probe skipped", sys.platform)
         return 0
-    from orbit_lens import PointDaemon
+    if sys.platform == "darwin":
+        import mac_ax
+        if not mac_ax.trusted():
+            raise RuntimeError("The macOS fixture requires Accessibility for the Python test host")
+    from orbit_lens import PointBadge, PointDaemon
     app = QApplication.instance() or QApplication([])
     child = subprocess.Popen(
         [sys.executable, str(Path(__file__).resolve()), "--fixture"],
@@ -82,42 +88,63 @@ def probe():
         screen.devicePixelRatio.return_value = target["ratio"]
         screen.grabWindow.return_value.toImage.return_value = QImage.fromData(base64.b64decode(target["png"]))
         daemon = PointDaemon(testing=True)
+        daemon.testing = False
+        point = QPoint(target["qx"], target["qy"])
+        daemon.gesture.update("held", point, 1.0)
+        daemon.badge = PointBadge()
+        daemon.badge.trace([point])
+        daemon.badge.show()
+        with patch("orbit_lens.QCursor.pos", return_value=point):
+            for _ in range(10):
+                daemon.request_target(point)
+                for _ in range(12):
+                    time.sleep(0.02)
+                    app.processEvents()
+                    if not daemon.targeting:
+                        break
+                if daemon.target:
+                    break
+            for _ in range(30):
+                if daemon.target and daemon.target.get("name"):
+                    break
+                time.sleep(0.02)
+                app.processEvents()
+        if not daemon.target or daemon.target.get("name") != "Synthetic calendar card":
+            raise RuntimeError("Live accessibility hover missed the synthetic card")
+        daemon.hide_badge()
+        daemon.final_target = daemon.target
+        daemon.gesture.motion_latched = True
+        daemon.gesture.bounds = QRect(point.x() - 100, point.y() - 70, 200, 140)
         with (
             patch("orbit_lens.QApplication") as qt,
-            patch("orbit_lens.QCursor") as cursor,
-            patch("native.point_state", side_effect=["held", "off"]),
             patch("native.emit_selection") as emit,
+            patch("native.permission", return_value=True),
             patch("orbit_lens.capture_consent", return_value=True),
         ):
             qt.screenAt.return_value = screen
-            cursor.pos.return_value = QPoint(target["qx"], target["qy"])
-            daemon.poll()
-            QTest.qWait(440)
-            daemon.poll()
-            emit.assert_called_once_with(b'{"event":"release"}\n')
-            screen.grabWindow.assert_not_called()
-            daemon.answer("capture")
-            for _ in range(50):
-                QTest.qWait(20)
-                if emit.call_count > 1:
-                    break
+            qt.screens.return_value = app.screens()
+            daemon.capture()
             screen.grabWindow.assert_called_once_with(0)
             crop = json.loads(emit.call_args.args[0])
             assert crop["event"] == "selection", crop["event"]
+            assert crop["targetName"] == "Synthetic calendar card", crop
             image = QImage.fromData(base64.b64decode(crop["png"]))
             assert abs(image.width() - target["width"]) <= 2 and abs(image.height() - target["height"]) <= 2, image.size()
             bounds = (crop["x"], crop["y"], crop["anchorWidth"], crop["anchorHeight"])
+            assert daemon.retained is not None
+            daemon.answer("dismiss")
+            assert daemon.retained is None
     finally:
         child.terminate()
         child.wait(timeout=5)
     if not bounds:
-        raise RuntimeError("Windows UIA returned no synthetic element")
+        raise RuntimeError("Windows UIA / macOS AX returned no synthetic element")
     left, top, width, height = bounds
     if not (left <= target["x"] <= left + width and top <= target["y"] <= top + height):
-        raise RuntimeError(f"Windows UIA bounds missed the synthetic point: {bounds}")
+        raise RuntimeError(f"Windows UIA / macOS AX bounds missed the synthetic point: {bounds}")
     if width > target["width"] * 1.5 or height > target["height"] * 1.5:
-        raise RuntimeError(f"Windows UIA selected the window instead of its control: {bounds}")
-    print("Windows UIA synthetic element bounds passed", tuple(round(value, 1) for value in bounds))
+        raise RuntimeError(f"Windows UIA / macOS AX selected the window instead of its control: {bounds}")
+    print(sys.platform, "live highlight, final target and dismiss passed", tuple(round(value, 1) for value in bounds))
     return 0
 
 

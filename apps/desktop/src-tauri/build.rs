@@ -7,6 +7,7 @@ const COMMANDS: &[&str] = &[
     "lens_fit",
     "lens_request",
     "lens_shortcut",
+    "lens_color",
     "lens_close",
     "runners_list",
     "runner_send",
