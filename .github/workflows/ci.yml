@@ -115,6 +115,7 @@ jobs:
               - ".dockerignore"
               - "docker-compose*.yml"
               - "deploy/backup/**"
+              - "deploy/speech/**"
       # A group counts only when code changed, not just docs or READMEs. The image holds the server
       # and the web app.
       - name: What runs
@@ -823,28 +824,25 @@ jobs:
             echo "::warning::The speech image didn't build on every platform; its tags stay where they were."
           fi
           docker buildx imagetools inspect "$(jq -r '.tags[0]' <<<"$META")"
-      # One-time migration. Only the first push from the verified pre-migration revision can seed
-      # the installer default. Later main builds continue to update edge alone.
-      - name: Initialize missing stable tags for the new registry
-        if: github.ref == 'refs/heads/main' && github.event.before == 'c650b3eae5fdb4f61990036efa263af99182c8f0'
+      # The server and backup were initialized on the registry move. Seed speech once after
+      # restoring the pinned model URLs. Never advance an existing stable tag from main.
+      - name: Initialize the missing speech tag
+        if: github.ref == 'refs/heads/main' && github.event.before == '70fbf79820d24132d42e1cf39f7b97bbdf5a6c7d'
         working-directory: /tmp/digests
         run: |
           shopt -s nullglob
           apps=(app/*) speeches=(speech/*)
-          images=("$APP_IMAGE" "$BACKUP_IMAGE")
-          if ((${#speeches[@]} == ${#apps[@]})); then images+=("$SPEECH_IMAGE"); fi
-          for image in "${images[@]}"; do
-            docker buildx imagetools inspect "$image:edge" >/dev/null
-            if result=$(docker buildx imagetools inspect "$image:latest" 2>&1); then
-              echo "Keeping existing $image:latest"
-            elif grep -Eiq '(: not found|manifest unknown|manifest_unknown|404 Not Found)' <<<"$result"; then
-              docker buildx imagetools create -t "$image:latest" "$image:edge"
-              docker buildx imagetools inspect "$image:latest"
-            else
-              echo "::error::Could not verify whether $image:latest exists"
-              exit 1
-            fi
-          done
+          [[ ${#speeches[@]} == ${#apps[@]} && ${#apps[@]} -eq 2 ]]
+          docker buildx imagetools inspect "$SPEECH_IMAGE:edge" >/dev/null
+          if result=$(docker buildx imagetools inspect "$SPEECH_IMAGE:latest" 2>&1); then
+            echo "Keeping existing $SPEECH_IMAGE:latest"
+          elif grep -Eiq '(: not found|manifest unknown|manifest_unknown|404 Not Found)' <<<"$result"; then
+            docker buildx imagetools create -t "$SPEECH_IMAGE:latest" "$SPEECH_IMAGE:edge"
+            docker buildx imagetools inspect "$SPEECH_IMAGE:latest"
+          else
+            echo "::error::Could not verify whether $SPEECH_IMAGE:latest exists"
+            exit 1
+          fi
 
   # A version tag's GitHub release carries that version's install.sh, from a green run only, so
   # `…/releases/download/v1.2.3/install.sh` is an installer the tests passed.
