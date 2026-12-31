@@ -157,7 +157,8 @@ export function findChrome() {
 export function cssSheets(order: "app" | "reverse" = "app") {
   const main = readFileSync(join(WEB, "src/styles.css"), "utf8");
   const inMain = (file: string) => main.includes(`"./${file.replace(/^src\//, "")}"`);
-  const rest = [...new Bun.Glob("src/**/*.css").scanSync(WEB)]
+  // Lens imports its shared stylesheet from the UI package, outside the web source tree.
+  const rest = ["../../packages/ui/src/lens/lens.css", ...new Bun.Glob("src/**/*.css").scanSync(WEB)]
     .filter((f) => f !== "src/styles.css" && !inMain(f))
     .sort();
   return order === "app" ? ["src/styles.css", ...rest] : [...rest.reverse(), "src/styles.css"];

@@ -460,3 +460,7 @@ html:not([data-pointer]) .brain__cite:focus-visible {
     transition: none;
   }
 }
+
+.ac-grouphead + .brain__sources {
+  margin-top: -12px;
+}

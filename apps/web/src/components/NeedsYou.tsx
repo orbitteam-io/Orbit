@@ -58,7 +58,7 @@ export function NeedsYou() {
   const failed = [waitingList, inbox, missionList].filter((q) => q.isLoadingError);
   const loaded = waitingList.isSuccess && inbox.isSuccess && missionList.isSuccess;
   const pref = preferences[key] ?? storage.get(key);
-  const compact = pref ? pref === "folded" : wideCanvas || (loaded && count === 0);
+  const compact = pref ? pref === "folded" : wideCanvas || (count === 0 && failed.length === 0);
   const toggle = () => {
     const next = compact ? "open" : "folded";
     remember((previous) => ({ ...previous, [key]: next }));

@@ -91,8 +91,6 @@ const STEP_ACTIONS: Partial<Record<Step, HumanAction>> = {
 const REDEEM_EVERY_MS = 2000;
 export const REDEEM_FOR_MS = 10 * 60_000;
 
-/** The providers the desktop app's first screen starts a sign-in with (`/login?with=`, ADR 0265 §3). */
-
 /**
  * Continue on this Mac refused for a reason the page can name (`sign_in_window` in the desktop app): the server's
  * owner deleted their account, or no account is left and the app opened its own window to make the new owner.

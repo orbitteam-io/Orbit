@@ -751,3 +751,21 @@
 .ox-tools[data-mini="false"] .ow-launch .ow-lens {
   flex-grow: 1;
 }
+
+.ox-tools .ow-launch button.ow-start:has(> svg:only-child) {
+  min-height: 40px;
+}
+.ow-actions .ac-btn {
+  min-height: 40px;
+}
+.nac__body .ox-message:has(> svg) {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  align-items: center;
+}
+.nac__body .ox-message > span {
+  min-width: 0;
+}
+.nac__body .ox-message > .ac-btn {
+  grid-column: 1 / -1;
+}

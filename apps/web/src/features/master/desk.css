@@ -662,3 +662,16 @@
     margin: 0;
   }
 }
+
+@media (max-width: 640px) {
+  .orb-top {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .orb-top > div {
+    flex: 1 0 calc(100% - 54px);
+  }
+  .orb-top .orb-face {
+    margin-top: 4px;
+  }
+}

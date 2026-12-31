@@ -113,6 +113,7 @@
   background: transparent;
 }
 .orb-find button {
+  min-width: 36px;
   margin-right: -8px;
 }
 .orb-settings-find {
@@ -303,7 +304,7 @@
     letter-spacing: -0.042em;
     text-wrap: balance;
   }
-  .shell :is(.settings__link, .sidebar__item)[aria-current="page"] {
+  :root .shell :is(.settings__link, .sidebar__item)[aria-current="page"] {
     box-shadow:
       inset 2px 0 0 var(--orb-key),
       inset 0 0 0 1px var(--orb-hair);
@@ -313,7 +314,7 @@
   .shell .sidebar:not([data-rail="true"]) .ox-tools {
     padding-bottom: 12px;
   }
-  .shell .needs .home-row {
+  :root .shell .needs .home-row {
     background: linear-gradient(128deg, var(--orb-select), transparent 63%), var(--orb-surface);
     box-shadow:
       var(--orb-shine),

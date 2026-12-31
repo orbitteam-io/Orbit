@@ -1485,3 +1485,14 @@ html:not([data-pointer]) .cnv-layer__pick:focus-visible {
   stroke-width: 4;
   opacity: 0.4;
 }
+
+.cnv-page__foot {
+  justify-content: flex-end;
+  gap: 10px;
+}
+.cnv-page__foot .cnv-page__title {
+  margin-right: auto;
+}
+.cnv-page__foot .ac-btn {
+  gap: 10px;
+}

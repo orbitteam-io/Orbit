@@ -1821,3 +1821,14 @@ html:not([data-pointer]) .wiki-graph__node:focus-visible {
     transition: none;
   }
 }
+
+.wiki-graph__zoom {
+  gap: 8px;
+}
+.wiki-graph__selection {
+  padding: 8px 8px 8px 12px;
+}
+
+.wiki-minigraph__label > .ac-icon {
+  translate: 0 -1px;
+}

@@ -142,7 +142,7 @@
   align-items: center;
 }
 .report-publish {
-  flex-direction: column;
+  flex-flow: column nowrap;
   align-items: stretch;
 }
 .report-publish iframe,
@@ -249,4 +249,8 @@
   .db-report .wk-bar__b {
     print-color-adjust: exact;
   }
+}
+
+.report-form {
+  gap: 8px;
 }

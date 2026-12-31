@@ -1471,8 +1471,8 @@ function ChannelView({
     const a = anchor.current;
     if (!el || !a) return;
     anchor.current = null;
-    // Scroll anchoring already moved a list that isn't at its very top (Chromium, measured: also when only read here).
-    if (anchorsScroll() && el.scrollTop > 0) return;
+    // Chromium may leave a 1px rounding remainder at the top instead of anchoring the prepended page.
+    if (anchorsScroll() && el.scrollTop > 1) return;
     // By what came above, not back to where the list was: the person may have scrolled on since the page was asked for.
     if (a.row.isConnected) el.scrollTop += topInList(el, a.row) - a.top;
   }, [older]);
@@ -3304,6 +3304,11 @@ function ChannelView({
                             </p>
                           ) : (
                             <>
+                              {nextSuggestions.length === 0 &&
+                                (messages.isLoading || introPending) &&
+                                chrome?.dmAgentId &&
+                                !thread &&
+                                !busyTarget && <div className="channel__next-placeholder" aria-hidden="true" />}
                               {nextSuggestions.length > 0 && !busyTarget && (
                                 <fieldset className="channel__next-suggestions">
                                   <legend className="ac-visually-hidden">

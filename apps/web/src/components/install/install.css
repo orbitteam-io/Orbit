@@ -1982,8 +1982,8 @@
   border-radius: 50%;
   rotate: -14deg;
   box-shadow:
-    0 0 0 12px #a2caff07,
-    0 0 0 32px #a2caff05;
+    0 0 24px #a2caff18,
+    0 0 48px #a2caff12;
 }
 .oq-orbit i {
   display: block;
@@ -2175,5 +2175,33 @@
     box-shadow:
       0 0 0 3px #b9e3ffb0,
       0 0 24px #9bd3ff66;
+  }
+}
+
+.oq-guide .oq-preview,
+.oq-guide li:has(> .oq-index) {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+}
+.oq-guide .oq-instruction {
+  display: contents;
+}
+.oq-guide .oq-instruction > span {
+  grid-column: 1 / -1;
+}
+.oq-guide .oq-preview > svg {
+  grid-area: 1 / 3;
+}
+.ifr__more.ac-link > svg {
+  translate: 0 2px;
+}
+@media (max-width: 640px) {
+  .ifr__cap {
+    grid-template-columns: 22px minmax(0, 1fr);
+  }
+  .ifr__nav {
+    grid-column: 2;
+    justify-self: start;
   }
 }

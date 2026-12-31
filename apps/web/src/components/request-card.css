@@ -1214,3 +1214,22 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
     transform: scale(0.985);
   }
 }
+
+@media (max-width: 420px) {
+  .rq .rq__well {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .rq .rq__well > .rq__wt b {
+    grid-column: 1 / -1;
+  }
+  .rq .rq__answer {
+    flex-wrap: wrap;
+  }
+  .rq .rq__answer-text {
+    flex-basis: 100%;
+  }
+}
+
+.rq-open .ac-eventpill__mark {
+  translate: 0 calc(0.5lh - var(--cap-mid) - 50% - 1.5px);
+}

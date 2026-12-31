@@ -1316,3 +1316,11 @@ html:not([data-pointer]) .dv-screen:focus-visible {
     animation: none;
   }
 }
+
+@media (max-width: 400px) {
+  .dv-steps .dv-step {
+    grid-template-columns: 1fr;
+    grid-template-areas: "mark" "title" "text" "more";
+    row-gap: 6px;
+  }
+}

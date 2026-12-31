@@ -98,7 +98,7 @@ function DirectoryView({ orgId, locale }: Props) {
       .then((data) => {
         if (!controller.signal.aborted) setDirectory(data);
       })
-      .catch((e) => {
+      .catch(() => {
         if (!controller.signal.aborted) {
           setDirectory(undefined);
           setError(message(pt));
@@ -254,7 +254,7 @@ function Workspace({
       .then((data) => {
         if (!controller.signal.aborted) setBoard(data);
       })
-      .catch((e) => {
+      .catch(() => {
         if (!controller.signal.aborted) {
           setBoard(undefined);
           setError(message(pt));
@@ -289,8 +289,10 @@ function Workspace({
           ? pt
             ? "Conflito de versão ou entrega repetida. Copie as alterações e recarregue."
             : "Version conflict or duplicate delivery. Copy your edits before reloading."
-          : (e as { code?: string }).code === "team.pptx_space" && pt
-            ? "Divida títulos ou parágrafos longos em mais slides antes de exportar."
+          : (e as { code?: string }).code === "team.pptx_space"
+            ? pt
+              ? "Divida títulos ou parágrafos longos em mais slides antes de exportar."
+              : "Split long headings or paragraphs across more slides before exporting."
             : message(pt),
       );
     } finally {

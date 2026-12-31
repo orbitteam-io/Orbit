@@ -1060,3 +1060,19 @@ html:not([data-pointer]) .nac__dice:focus-visible {
   line-height: 20px;
   white-space: pre-wrap;
 }
+
+/* Keep both panels readable while the stepper responds to a resize. */
+@media (max-width: 760px) {
+  .nac__keys:not([data-steps]) .nac__grid {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+  }
+  .nac__keys:not([data-steps]) .nac__card {
+    overflow: visible;
+  }
+}
+
+.nac__body .ac-chip.nac__app {
+  padding-inline: 12px;
+}

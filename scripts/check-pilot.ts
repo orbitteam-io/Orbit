@@ -3,10 +3,7 @@ if (process.env.TEST_DATABASE_URL || process.env.NODE_ENV === "production") {
   throw new Error("Use a disposable local environment");
 }
 const groups: Record<string, string[]> = {
-  devices: [
-    "apps/desktop/test/lens-capture.test.ts",
-    "apps/extension/test/lens.test.ts",
-  ],
+  devices: ["apps/desktop/test/lens-capture.test.ts", "apps/extension/test/lens.test.ts"],
   offline: [
     "scripts/desk-offline.test.ts",
     "scripts/dining-offline.test.ts",

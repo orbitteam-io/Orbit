@@ -1415,6 +1415,14 @@ span.work-line {
   gap: var(--space-2);
 }
 /* Suggestions after an agent reply fill the draft for review; they never send on click. */
+.channel__next-placeholder {
+  height: calc(32px + var(--space-2));
+}
+@media (max-width: 640px) {
+  .channel__next-placeholder {
+    height: calc(40px + var(--space-2));
+  }
+}
 .channel__next-suggestions {
   margin: 0 auto var(--space-2);
   padding: 0;
@@ -13358,7 +13366,7 @@ html[data-menu-overlay] .shell {
 .sidebar__workspace-menu > .ac-mo__group {
   min-width: 0;
   border: 0;
-  padding: 0;
+  padding: var(--menu-pad) 0;
   border-radius: 0;
   background: transparent;
   box-shadow: none;
@@ -13377,9 +13385,9 @@ html[data-menu-overlay] .shell {
   text-transform: uppercase;
 }
 .sidebar__workspace-menu .ac-mo__item {
-  min-height: 48px;
+  min-height: 40px;
   gap: 11px;
-  padding: 8px 10px;
+  padding: 11px 10px;
   border-radius: 11px;
   font-size: 14px;
   line-height: 19px;
@@ -13387,7 +13395,7 @@ html[data-menu-overlay] .shell {
 .sidebar__workspace-menu .ac-mo__tile {
   width: 30px;
   height: 30px;
-  margin: 0;
+  margin: 1.5px 0 0;
   border: 1px solid color-mix(in srgb, var(--menu-action) 24%, transparent);
   border-radius: 9px;
   color: color-mix(in srgb, var(--menu-action) 72%, #f1f4ff);
@@ -13428,7 +13436,12 @@ html[data-menu-overlay] .shell {
   font-size: 12px;
   line-height: 16px;
 }
-.sidebar__workspace-menu .sidebar__menu-server {
+.sidebar__workspace-menu .ac-mo__group > .sidebar__menu-server.ac-menu__heading {
+  font-size: 12px;
+  text-transform: none;
+  letter-spacing: normal;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   padding: 8px 10px 3px;
 }
 .sidebar__workspace-menu .ac-mo__group > hr.ac-menu__separator {

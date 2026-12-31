@@ -526,8 +526,8 @@ export const listsEveryTool = (ctx: { loadedGroups?: readonly string[] | null })
 /**
  * The directory of a run's tools not loaded yet: `find_tools` searches them
  * (BM25, no model call) and `use_tool` runs one by its name, through the
- * gateway like any direct call. Its description names every group, so the
- * model knows what it can reach. The search ranks the run's `loaded` tools
+ * gateway like any direct call. The system prompt names every group. Small directories repeat
+ * the list in the description for quick reference. The search ranks the run's `loaded` tools
  * too: a model that searches for a tool it already has is told to call it,
  * never ahead of a better match. And the `blocked` ones: a missing permission
  * then reads as one, not as a missing capability.

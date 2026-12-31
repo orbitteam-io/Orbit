@@ -197,7 +197,7 @@
   color: inherit;
   text-wrap: balance;
 }
-.om-copy p {
+.om .om-copy p {
   font-size: clamp(14px, 1.6cqw, 17px);
   line-height: 1.5;
   margin: 0;
@@ -595,5 +595,17 @@
   .om-grid .om-card {
     transform: none;
     transition: none;
+  }
+}
+
+.om-guide__form .ac-btn {
+  height: auto;
+  align-self: stretch;
+}
+@media (max-width: 640px) {
+  .om .om-category-chips {
+    width: auto;
+    margin-inline: calc(-1 * var(--page-x));
+    padding-inline: var(--page-x);
   }
 }

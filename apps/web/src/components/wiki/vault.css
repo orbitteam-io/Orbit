@@ -317,3 +317,18 @@ html:not([data-pointer]) .vault-drop__area:focus-visible {
   justify-content: center;
   padding: 12px 18px 4px;
 }
+
+.ac-dialog__foot > .vault-foot-hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+@media (max-width: 460px) {
+  .vault-row .ac-seg--block {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .vault-row .ac-seg--block .ac-seg__item {
+    flex: auto;
+    width: 100%;
+  }
+}

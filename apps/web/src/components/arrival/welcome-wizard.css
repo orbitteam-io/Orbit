@@ -398,3 +398,20 @@
 .kg-delivery[data-state="check"] {
   border-inline-start: 3px solid var(--muted);
 }
+
+.wiz__acts .ac-btn {
+  min-height: 44px;
+}
+.kg-delivery {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+.kg-delivery > [role="status"] {
+  display: contents;
+}
+.kg-delivery [role="status"] > span {
+  grid-column: 1 / -1;
+}
+.kg-delivery > .ac-icon {
+  grid-area: 1 / 3;
+}

@@ -13,7 +13,7 @@
   .onbx:has(.kg-hint) .onb-pass {
     height: clamp(96px, 13vh, 122px);
   }
-  .onbx:has(.kg-hint) .onbx__lede {
+  .onbx:has(.onbx__body .kg-hint) .onbx__lede {
     padding-top: 14px;
     gap: 4px;
   }

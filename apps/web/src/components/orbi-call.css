@@ -406,3 +406,36 @@
 .orbi-call .oc-audio p {
   flex-basis: 100%;
 }
+
+.orbi-call .oc-list label {
+  align-items: flex-start;
+}
+.orbi-call .oc-list label > .ac-avatar {
+  margin-block-start: 4.5px;
+}
+.orbi-call .oc-list label > input {
+  align-self: center;
+}
+.orbi-call[data-live] .oc-controls .oc-end {
+  flex-basis: 44px;
+}
+.orbi-call .oc-primary:has(> svg:only-child) {
+  min-height: 40px;
+}
+.orbi-call[data-compact] .oc-controls .oc-resume {
+  flex-basis: 100%;
+  justify-content: flex-start;
+}
+.orbi-call .oc-resume time {
+  white-space: nowrap;
+  flex: none;
+  margin-inline-start: auto;
+}
+.orbi-call .oc-controls .oc-hold {
+  flex-basis: 8em;
+}
+@media (max-width: 640px) {
+  .orbi-call .oc-controls .oc-hold {
+    flex-basis: 100%;
+  }
+}

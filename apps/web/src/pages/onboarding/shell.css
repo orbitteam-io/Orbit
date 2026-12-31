@@ -5,7 +5,7 @@
  */
 
 /* ---------- the page: the launch stage (components/launch), the question in glass over its horizon ---------- */
-.onbw {
+.ls.onbw {
   --onb-top: 24px;
   --onb-bottom: 32px;
   /* The page grows with its step and scrolls as a document, never sideways. */
@@ -14,7 +14,7 @@
   /* Clear the notch (viewport-fit=cover). */
   padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
 }
-.onbw__top {
+.ls__top.onbw__top {
   height: 56px;
   padding-block: 0;
 }
@@ -732,4 +732,11 @@ html:not([data-pointer]) .onbx__back:focus-visible {
 .onb-marks__plate .connector-icon__mark {
   width: 14px;
   height: 14px;
+}
+
+.onbx .ac-dialog__body.onbx__body {
+  gap: 16px;
+}
+.onbx__body > :is(.kg-hint, .kg-sharing, .orbit-setup-option, .ac-optlist) {
+  margin-block: 0;
 }

@@ -33,3 +33,10 @@
 .orbi-copy__fields .ac-field {
   min-width: 0;
 }
+
+.orbi-copy__notice.ac-iconline {
+  align-items: center;
+}
+.orbi-copy__check + p.newag__err {
+  margin-top: 0;
+}

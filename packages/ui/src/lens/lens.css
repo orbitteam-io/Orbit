@@ -263,3 +263,14 @@
 .orbit-lens-panel .ol-voice button[aria-pressed="true"] {
   border-color: #d65667;
 }
+
+.orbit-lens-panel .ol-row .ol-pick {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.orbit-lens-panel .ol-prepare > svg {
+  align-self: start;
+  margin-top: 1px;
+}

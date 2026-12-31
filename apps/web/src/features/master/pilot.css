@@ -140,3 +140,7 @@
     min-height: 44px;
   }
 }
+
+.page.orbit-pilot {
+  padding: var(--page-top) var(--page-x) var(--page-bottom, 32px);
+}

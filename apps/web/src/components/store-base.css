@@ -180,7 +180,7 @@
     position: absolute;
     inset: 0;
   }
-  .store-hero__more {
+  .ac-btn.store-hero__more {
     position: relative;
     z-index: var(--z-raised);
     gap: 4px;
@@ -523,7 +523,7 @@
     margin-top: -6px;
   }
   /* A service's dialog in the store: the strip, what agents could do, what connecting changes, one under another. */
-  .store-dialog__body {
+  .ac-dialog__body.store-dialog__body {
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -608,7 +608,7 @@
     }
   }
   /* The store as a page of its own (`/connectors`): wider than a settings section. */
-  .store-wrap {
+  .page.store-wrap {
     max-width: 1120px;
     padding-bottom: 96px;
   }
@@ -679,7 +679,7 @@
   .store-skeleton .store-item__text {
     gap: 6px;
   }
-  .store-skeleton__mark {
+  .ac-skeleton.store-skeleton__mark {
     flex: none;
     border-radius: 12px 12px 12px 4px;
   }

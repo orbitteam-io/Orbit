@@ -4,7 +4,6 @@
   background: transparent;
 }
 :root .shell__top,
-:root .titlebar,
 :root .sidebar,
 :root .needs {
   background: var(--lg-side);
@@ -97,12 +96,12 @@
     var(--lg-shine),
     var(--lg-drop);
 }
-:root .shell__main,
+:root .shell__pages > .shell__main,
 :root .members-side,
 :root .cal-page {
   background: transparent;
 }
-:root .channel__header {
+:root .shell__main .channel__header {
   background: var(--lg-sheen);
   box-shadow: inset 0 -1px 0 var(--lg-rim-soft);
 }
@@ -218,4 +217,215 @@
   box-shadow:
     var(--lg-shine),
     0 0 0 1px var(--lg-rim-soft);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root .shell__top,
+  :root .sidebar,
+  :root .needs,
+  :root .shell__pages {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: var(--glass-solid);
+  }
+}
+
+/*
+ * The top bar's live sky (ADR 0280): night in both themes, its scenes drawn by `SpaceSky` behind the bar's contents.
+ * In the light theme the bar's own pieces take the night's ink so they read on it; menus open elsewhere (portals) and
+ * keep the page's theme. The drifting CSS stars give way to the canvas, which has its own.
+ */
+:root .shell__top.shell__top--sky {
+  background: linear-gradient(#03050b, #070b18 70%, #0b1124);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 -1px 0 rgba(174, 220, 255, 0.14),
+    0 10px 30px -18px rgba(0, 0, 0, 0.6);
+}
+:root .shell__top--sky::before,
+:root .shell__top--sky::after {
+  display: none;
+}
+:root .shell__sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/*
+ * The words stay clear of the sky's moving lights: behind the mark and the workspace's name (the start) and the
+ * person's menu (the end) the scenes dim to a quarter, so a meteor or a comet never crosses a word at full light.
+ * The command field in the middle has its own glass.
+ */
+:root .shell__top--sky > .shell__sky {
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.25) 0,
+    rgba(0, 0, 0, 0.25) 360px,
+    #000 440px,
+    #000 calc(100% - 140px),
+    rgba(0, 0, 0, 0.25) calc(100% - 72px)
+  );
+  mask-image: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.25) 0,
+    rgba(0, 0, 0, 0.25) 360px,
+    #000 440px,
+    #000 calc(100% - 140px),
+    rgba(0, 0, 0, 0.25) calc(100% - 72px)
+  );
+}
+/* The narrow screens' bar wears the same sky (ADR 0280). */
+:root .shell__bar--sky {
+  position: relative;
+  isolation: isolate;
+  border-bottom-color: rgba(174, 220, 255, 0.14);
+  background: linear-gradient(#03050b, #070b18 70%, #0b1124);
+}
+[data-theme="light"] .shell__bar--sky > :not(.shell__sky) {
+  --ink: #efefec;
+  --ink2: #d6d6d2;
+  --ink-muted: #b4b8c6;
+  --muted: #b4b8c6;
+  --faint: #9aa0b0;
+  --line: rgba(255, 255, 255, 0.12);
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --plate: rgba(255, 255, 255, 0.1);
+  color: var(--ink);
+}
+[data-theme="light"] .shell__top--sky > .shell__brand,
+[data-theme="light"] .shell__top--sky > .shell__org > .sidebar__org-button,
+[data-theme="light"] .shell__top--sky > .shell__command,
+[data-theme="light"] .shell__top--sky > .shell__top-end > :not([role="dialog"]) {
+  --ink: #efefec;
+  --ink2: #d6d6d2;
+  --ink-muted: #b4b8c6;
+  --muted: #b4b8c6;
+  --faint: #9aa0b0;
+  --line: rgba(255, 255, 255, 0.12);
+  --line2: rgba(255, 255, 255, 0.18);
+  --side-hover: rgba(255, 255, 255, 0.08);
+  --plate: rgba(255, 255, 255, 0.1);
+  --lg-card: rgba(255, 255, 255, 0.08);
+  --lg-rim: rgba(255, 255, 255, 0.16);
+  --lg-shine: inset 0 1px 0 rgba(255, 255, 255, 0.16), inset 0 -1px 0 rgba(255, 255, 255, 0.03);
+  color: var(--ink);
+}
+:root .shell__top--sky .shell__command {
+  background: rgba(10, 14, 28, 0.42);
+  -webkit-backdrop-filter: var(--lg-blur-thin);
+  backdrop-filter: var(--lg-blur-thin);
+}
+
+@media (max-width: 640px) {
+  .shell__main--chat .channel__next-suggestions {
+    width: auto;
+    margin-inline: -10px;
+    padding-inline: 10px;
+  }
+}
+
+.shell .settings__body .ac-card > .settings-rows {
+  box-shadow: none;
+}
+.shell .station + .loading-cards {
+  margin-top: 0;
+}
+
+.consult-pair__row--handed > .consult-pair__subject {
+  min-width: 5em;
+}
+.wiki-crumbs.lf-crumbs .lf-crumbs__folder {
+  min-width: 4em;
+}
+.thread-line .thread-line__when > time {
+  min-width: 4em;
+}
+@media (max-width: 440px) {
+  .gyro .gyro__head .ac-mediarow__end {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    justify-self: start;
+  }
+  .ac-slowload {
+    width: calc(100% - 32px);
+    flex-wrap: wrap;
+    border-radius: 16px;
+    gap: 8px;
+  }
+  .ac-slowload > .ac-pixspin {
+    align-self: flex-start;
+    margin-top: 3px;
+  }
+  .ac-slowload .ac-slowload__text {
+    flex: 1 0 70%;
+  }
+  .ac-optlinks--flat .ac-optrow--link > .ac-optrow__text > .ac-optrow__desc {
+    grid-column: 1 / -1;
+  }
+  .nac__body .ox-message {
+    padding-inline: 8px;
+  }
+  .shell .channel__messages .ac-tools__label {
+    flex-wrap: wrap;
+  }
+  .shell .channel__messages .ac-tools__label b {
+    flex-basis: 100%;
+  }
+}
+.sidebar .kepler-pin__line {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sidebar__workspace-menu .ac-mo__item {
+  align-items: flex-start;
+}
+.sidebar__workspace-menu .ac-mo__item .ac-mo__tile {
+  margin-top: 4px;
+}
+.sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) {
+  padding-block: 11px;
+}
+.sidebar__workspace-menu .ac-mo__item:not(:has(.ac-menu__desc)) {
+  min-height: 40px;
+  padding-block: 5px;
+  align-items: center;
+}
+.sidebar__workspace-menu .ac-mo__item:not(:has(.ac-menu__desc)) .ac-mo__tile {
+  margin: 0;
+}
+@media (max-width: 460px) {
+  .sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    column-gap: 8px;
+    row-gap: 0;
+  }
+  .sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) .ac-menu__label {
+    display: contents;
+  }
+  .sidebar__workspace-menu .ac-mo__item .ac-menu__desc {
+    grid-column: 1 / -1;
+  }
+  .sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) .ac-mo__tile {
+    margin: 0;
+    grid-row: 1;
+    align-self: center;
+  }
+  .sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) .ac-mo__name {
+    align-self: center;
+  }
+  .sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) {
+    padding-block: 5.5px;
+  }
+}
+
+@media (max-width: 460px) {
+  .sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) > .ac-menu__hint {
+    grid-area: 1 / 3;
+    align-self: center;
+  }
 }

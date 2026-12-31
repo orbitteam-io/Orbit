@@ -1003,7 +1003,7 @@ html:not([data-pointer]) .ib-row:focus-visible {
   transition: opacity 0.18s var(--out);
 }
 /* The agent's sky, across the top of the open item. */
-.ib-read > .ac-approval__sky {
+.ib .ib-read > .ac-approval__sky {
   height: 132px;
   border-radius: 0;
 }
@@ -1091,7 +1091,7 @@ html:not([data-pointer]) .ib-row:focus-visible {
 /* An approval and a question are the conversation's cards, drawn flat here: the page is their surface, their sky the
    open item's own, their title the page's. The inbox's own class leads each rule, so the card's rules never tie with them
    whichever sheet loads first. */
-.ib .ib-read .rq {
+:root .shell .ib .ib-read .rq {
   max-width: none;
   margin: 0;
   padding: 0;
@@ -1099,7 +1099,7 @@ html:not([data-pointer]) .ib-row:focus-visible {
   background: none;
   box-shadow: none;
 }
-.ib .ib-read .rq > .ac-approval__sky {
+.shell .ib .ib-read .rq > .ac-approval__sky {
   display: none;
 }
 .ib .ib-read .rq__kind {
