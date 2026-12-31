@@ -16,7 +16,7 @@ const server = () => {
 
 const SUM = "a".repeat(64);
 const MANIFEST = '{"version":"1.4.0","pgMajor":18,"pglite":"0.5.8","files":{}}\n';
-const ASSETS = "https://api.github.com/repos/CyryxLabs/Orbit/releases/assets";
+const ASSETS = "https://api.github.com/repos/orbitteam-io/Orbit/releases/assets";
 const asset = (name: string) => ({ name, url: `${ASSETS}/${name}` });
 const release = (version: string, extra: Record<string, unknown> = {}) => ({
   tag_name: `desktop-v${version}`,
@@ -68,6 +68,34 @@ test("release body and checksum parsing", () => {
   });
   expect(parseSha256(`${SUM.toUpperCase()}  file.dmg`)).toBe(SUM);
   expect(parseSha256("nope")).toBeNull();
+});
+
+test("public downloads read Orbit releases without credentials and preserve updater signatures", async () => {
+  const root = "https://github.com/orbitteam-io/Orbit/releases/download/desktop-v0.8.28/";
+  const name = "orbit_0.8.28_x64-setup.exe";
+  const files = [name, `${name}.sha256`, `${name}.sig`].map((file) => ({
+    ...asset(file),
+    browser_download_url: root + file,
+  }));
+  const calls: Array<[string, string | null]> = [];
+  const desktopFetch = (async (input, init) => {
+    const url = String(input);
+    calls.push([url, new Headers(init?.headers).get("authorization")]);
+    if (url.endsWith("/releases?per_page=30")) return Response.json([release("0.8.28", { assets: files })]);
+    if (url.endsWith("/tags/desktop-v0.8.28")) return Response.json(release("0.8.28", { assets: files }));
+    if (url === `${root}${name}.sha256`) return new Response(SUM);
+    if (url === `${root}${name}.sig`) return new Response("SIGNATURE-BASE64");
+    if (url === root + name) return Response.redirect("https://signed.example/installer", 302);
+    throw new Error("Unexpected download address");
+  }) as typeof fetch;
+  t = await createTestServer({ env: { DESKTOP_RELEASES_PUBLIC: "true" }, desktopFetch });
+  const latest = await server().app.request("/api/desktop/latest?target=windows&arch=x64");
+  expect(latest.status).toBe(200);
+  expect(await latest.json()).toMatchObject({ sha256: SUM });
+  const response = await server().app.request(`/api/desktop/download/0.8.28/${name}`);
+  expect(response.headers.get("location")).toBe("https://signed.example/installer");
+  expect(calls.some(([url]) => url === `${root}${name}.sig`)).toBe(true);
+  expect(calls.every(([, auth]) => auth === null)).toBe(true);
 });
 
 test("without a token the desktop endpoints answer 404", async () => {

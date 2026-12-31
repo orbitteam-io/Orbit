@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { sourceOf } from "../src/version";
 
-const repo = "https://github.com/CyryxLabs/Orbit";
+const repo = "https://github.com/orbitteam-io/Orbit";
 const sha = "4f1c2a9e8b7d6c5b4a39281706f5e4d3c2b1a098";
 
 describe("sourceOf: where the About screen's Source code opens (ADR 0312 §4, ADR 0313)", () => {
@@ -25,7 +25,7 @@ describe("sourceOf: where the About screen's Source code opens (ADR 0312 §4, AD
     for (const url of [
       "https://example.com/orbit-source.tar.gz",
       "https://github.com/CyryxLabs",
-      "https://github.com/CyryxLabs/Orbit?tab=readme",
+      "https://github.com/orbitteam-io/Orbit?tab=readme",
       "https://git.example.com/me/orbit",
     ]) {
       expect(sourceOf({ SOURCE_URL: url, SOURCE_REVISION: sha })).toBe(url);

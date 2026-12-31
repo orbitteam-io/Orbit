@@ -218,7 +218,7 @@ sign-in. The servers the app opens are also listed in **Settings › This Mac �
 - **Linux, a server or a VM:** **Settings › Devices › Connect a device** shows the command, and
   Agent computers below explains it.
 
-Unless it has builds of its own (`DESKTOP_RELEASES_TOKEN`), the page that offers the app (Settings ›
+Unless it serves builds of its own (`DESKTOP_RELEASES_TOKEN` for a private repository or `DESKTOP_RELEASES_PUBLIC=true` for public GitHub releases), the page that offers the app (Settings ›
 Devices, and onboarding's computer step) asks Orbit for its newest version as it opens, from
 your browser or the app's window: the request names the system and, like any request a page makes to
 another site, carries this instance's address (its `Origin` header) and the browser's IP. The app asks
@@ -1322,7 +1322,7 @@ for its newest version from the browser (Connect a computer, above, says what th
 The instance itself downloads nothing from Orbit.
 
 **Newer releases.** For whoever configures a workspace, **Settings › About** (and the phone's About screen)
-asks GitHub for this repository's releases (`https://api.github.com/repos/CyryxLabs/Orbit/releases`)
+asks GitHub for this repository's releases (`https://api.github.com/repos/orbitteam-io/Orbit/releases`)
 from the browser or the phone, never from the instance, at most every 6 hours. It carries no cookie and no
 referrer, but, like any request a page makes to another site, it carries this instance's address (its
 `Origin` header) and the browser's IP. A newer release shows there with the upgrade commands (Upgrades, below)

@@ -357,6 +357,7 @@ export function createApp(options: AppOptions) {
       api,
       deps,
       createDesktopReleases({
+        publicDownloads: deps.config.DESKTOP_RELEASES_PUBLIC,
         token: deps.config.DESKTOP_RELEASES_TOKEN,
         repo: deps.config.DESKTOP_RELEASES_REPO,
         fetch: deps.extras?.desktopFetch,

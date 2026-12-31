@@ -16,8 +16,8 @@ import { diskSpace } from "@cyryx-orbit/adapters/host-stats";
  * again once if it stops. Nothing of it reaches Orbit's own servers, whose engines are set.
  */
 
-export const SPEECH_RELEASE = "speech-helper-v0.1.0";
-const RELEASE_URL = `https://github.com/CyryxLabs/Orbit/releases/download/${SPEECH_RELEASE}`;
+export const SPEECH_RELEASE = "speech-helper-v0.1.1";
+const RELEASE_URL = `https://github.com/orbitteam-io/Orbit/releases/download/${SPEECH_RELEASE}`;
 
 /** tools/speech-helper/models.txt, file by file (a test keeps them the same). */
 export const SPEECH_MODELS = [
@@ -62,13 +62,13 @@ export const SPEECH_TARGETS = {
   "linux-arm64": "aarch64-unknown-linux-gnu",
 } as const;
 
-/** The helper's sha256 per target, from speech-helper-v0.1.0's SHA256SUMS. */
+/** The helper's sha256 per target, from speech-helper-v0.1.1's SHA256SUMS. */
 const HELPER_SHA256: Partial<Record<string, string>> = {
-  "aarch64-apple-darwin": "8b4ed9687e2e0d5dda3d1df35ed00555bfba7fc2cd74578ea9e6611a9a02462b",
-  "x86_64-apple-darwin": "745bcda55d078498a6a4c5f09a0bdd141eb7ee18dc84df09d9229238e1d84495",
-  "x86_64-pc-windows-msvc": "899299fc4dd94618a8152f8edae06cafca8930c0aa97e72a608bd57783c438fe",
-  "x86_64-unknown-linux-gnu": "bebe620b2a8715204429f64b58ab1bd24a6f6221dfbf3a82879bd3b599ffdd77",
-  "aarch64-unknown-linux-gnu": "7d6137114978891b57b70d807abca25306732562dd77153527f5e73c2015e6af",
+  "aarch64-apple-darwin": "2ed2815838271b6a0620e8ba0660522aa8547fdb458f94f7a7cf169dc4837ca5",
+  "x86_64-apple-darwin": "d4bd1a832f600973f12786dbc97c7c82986f067952112b74891bab9912c0f79b",
+  "x86_64-pc-windows-msvc": "11bdfe82ec1d0a7722d85c5ecf1b05852aca21eb521ddc3358854444de2a3289",
+  "x86_64-unknown-linux-gnu": "cf0723e0599423f3153207b363f4e90ebbfa868f4086eafe8e4043ac09ded637",
+  "aarch64-unknown-linux-gnu": "fa799653860b9c33635232a764b7944c910833e753385d86c35b69d0b99dd4a9",
 };
 
 /** Above the download: the files are renamed into place, with room left over. */

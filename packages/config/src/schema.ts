@@ -1423,10 +1423,16 @@ export const envVars = {
     example: "<output of openssl rand -base64 48>",
     secret: true,
   },
+  DESKTOP_RELEASES_PUBLIC: {
+    schema: z.stringbool().default(false),
+    description:
+      "Serve desktop downloads and signed updates from public GitHub releases without sending a token. Native server packages keep their existing token requirement.",
+    section: "Sandbox",
+  },
   DESKTOP_RELEASES_TOKEN: {
     schema: z.string().optional(),
     description:
-      "Fine-grained GitHub token (read-only contents) for the repository that publishes the desktop app's releases and the server's. The server reads the latest `desktop-v*` release with it (`/api/desktop/latest`, `/api/desktop/download/...`), and the packages that run Orbit without Docker from the latest `v*` one (`/api/native/latest`, `/api/native/download/...`). Unset: those endpoints answer 404.",
+      "Fine-grained GitHub token (read-only contents) for the repository that publishes the desktop app's releases and the server's. The server reads the latest `desktop-v*` release with it (`/api/desktop/latest`, `/api/desktop/download/...`), and the packages that run Orbit without Docker from the latest `v*` one (`/api/native/latest`, `/api/native/download/...`). Unset: those endpoints answer 404 unless public desktop downloads are enabled.",
     section: "Sandbox",
     secret: true,
   },
@@ -1434,7 +1440,7 @@ export const envVars = {
     schema: z
       .string()
       .regex(/^[\w.-]+\/[\w.-]+$/, "must be owner/repo")
-      .default("CyryxLabs/Orbit"),
+      .default("orbitteam-io/Orbit"),
     description:
       "GitHub repository (`owner/repo`) whose releases tagged `desktop-v<version>` hold the desktop app, and `v<version>` the packages without Docker.",
     section: "Sandbox",

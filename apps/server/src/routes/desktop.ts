@@ -7,8 +7,8 @@ import { type AppDeps, json } from "./app/context";
 const tags = ["Desktop app"];
 
 /**
- * Where desktop builds live (ADR 0036 §9): GitHub Releases of a private
- * repository, read with a fine-grained token. Convention (the desktop CI
+ * Where desktop builds live (ADR 0036 §9): public GitHub Releases or a private
+ * repository read with a fine-grained token. Convention (the desktop CI
  * follows it): tag `desktop-v<semver>`; per platform a download with its
  * `.sha256` and an updater bundle with its minisign signature `.sig` (Tauri
  * updater), named as `desktopAssets` says; an optional line
@@ -43,6 +43,7 @@ export interface DesktopRelease {
 }
 
 interface GitHubAsset {
+  browser_download_url?: string;
   name: string;
   url: string;
   size?: number;
@@ -130,6 +131,7 @@ export function parseSha256(text: string): string | null {
 }
 
 interface ReleaseSource {
+  publicDownloads?: boolean;
   token: string | undefined;
   repo: string;
   fetch?: typeof fetch;
@@ -163,8 +165,9 @@ function releaseReader<T, K extends string>(
   let list: { at: number; value: GitHubRelease[] } | null = null;
   const byTag = new Map<string, { at: number; value: GitHubRelease }>();
   const signed = new Map<string, { at: number; value: string }>();
-  const headers = () => ({
-    authorization: `Bearer ${options.token}`,
+  const enabled = Boolean(options.token || options.publicDownloads);
+  const headers = (): Record<string, string> => ({
+    ...(options.publicDownloads ? {} : { authorization: `Bearer ${options.token}` }),
     accept: "application/vnd.github+json",
     "x-github-api-version": "2022-11-28",
     "user-agent": "Orbit",
@@ -178,8 +181,13 @@ function releaseReader<T, K extends string>(
   }
 
   /** GitHub's first answer for an asset: a redirect to its signed URL, which must not get our token. */
-  const assetFirst = (asset: GitHubAsset) =>
-    http(asset.url, { headers: { ...headers(), accept: "application/octet-stream" }, redirect: "manual" });
+  const assetFirst = (asset: GitHubAsset) => {
+    // Use GitHub's download host for public files so that signatures and checksums do not consume API quota.
+    const url = options.publicDownloads ? asset.browser_download_url : asset.url;
+    if (!url || (options.publicDownloads && !url.startsWith(`https://github.com/${options.repo}/releases/download/`)))
+      throw new Error("Unexpected GitHub release URL");
+    return http(url, { headers: { ...headers(), accept: "application/octet-stream" }, redirect: "manual" });
+  };
   const signedLocation = (res: Response) => {
     const location = res.headers.get("location");
     return res.status >= 300 && res.status < 400 && location ? location : null;
@@ -225,11 +233,11 @@ function releaseReader<T, K extends string>(
   }
 
   return {
-    enabled: Boolean(options.token),
+    enabled,
 
     /** The newest published release of this kind with what `key` needs, as `read` makes it; null when there is none. */
     async latest(key: K): Promise<T | null> {
-      if (!options.token) return null;
+      if (!enabled) return null;
       const cached = latest.get(key);
       if (cached && now() - cached.at < LATEST_TTL_MS) return cached.value;
       const value = await readLatest(key);
@@ -246,7 +254,7 @@ function releaseReader<T, K extends string>(
       file: string,
       { signed: wantSigned = false } = {},
     ): Promise<{ name: string; location: string } | { name: string; response: Response } | null> {
-      if (!options.token || !SEMVER.test(version) || !FILE_NAME.test(file)) return null;
+      if (!enabled || !SEMVER.test(version) || !FILE_NAME.test(file)) return null;
       const release = await releaseByTag(`${options.prefix}${version}`);
       if (!release || release.draft || !ours(release)) return null;
       const asset = (release.assets ?? []).find((a) => a.name === file);
@@ -365,7 +373,7 @@ const Latest = z
 /**
  * `GET /api/desktop/latest`, `GET /api/desktop/update` (the Tauri updater) and
  * `GET /api/desktop/download/{version}/{file}` (ADR 0036 §9): public, no session;
- * 404 (204 for the updater) without `DESKTOP_RELEASES_TOKEN`.
+ * 404 (204 for the updater) without a token or explicit public downloads.
  */
 export function registerDesktopRoutes(api: OpenAPIHono, deps: AppDeps, releases: DesktopReleases) {
   const { rateLimiter } = deps.adapters;
