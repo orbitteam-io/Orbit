@@ -1223,13 +1223,17 @@ html:not([data-pointer]) .rh-intro__preset:focus-visible {
     grid-column: 1 / -1;
   }
   .rq .rq__answer {
-    flex-wrap: wrap;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .rq .rq__answer-time {
+    grid-area: auto;
+    grid-column: 2;
   }
   .rq .rq__answer-text {
-    flex-basis: 100%;
+    grid-column: 2 / -1;
   }
 }
 
 .rq-open .ac-eventpill__mark {
-  translate: 0 calc(0.5lh - var(--cap-mid) - 50% - 1.5px);
+  --cap-mid: 0.12em;
 }

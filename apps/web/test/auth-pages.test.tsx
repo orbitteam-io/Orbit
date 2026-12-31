@@ -1483,9 +1483,11 @@ describe("Onboarding: the first question, then a team's name, which make the wor
     // The page grows with its step and scrolls as a document, clear of a phone's notch, never sideways.
     const css = readFileSync(join(import.meta.dir, "../src/pages/onboarding/shell.css"), "utf8");
     const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split("}")[0] ?? "";
-    expect(rule("\n.onbw")).toContain("min-height: 100dvh");
-    expect(rule("\n.onbw")).toContain("overflow-x: clip");
-    expect(rule("\n.onbw")).toContain("padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px)");
+    expect(rule("\n.ls.onbw")).toContain("min-height: 100dvh");
+    expect(rule("\n.ls.onbw")).toContain("overflow-x: clip");
+    expect(rule("\n.ls.onbw")).toContain(
+      "padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px)",
+    );
     expect(css).not.toContain("100vw - 100%");
   });
 
@@ -1582,7 +1584,7 @@ describe("Onboarding: the first question, then a team's name, which make the wor
     const desktop = sheet("desktop.css");
     const rule = (from: string, selector: string) => from.slice(from.indexOf(`${selector} {`)).split("}")[0] ?? "";
     // The logo and the account in a bar of their own, 56px tall.
-    expect(rule(css, "\n.onbw__top")).toContain("height: 56px");
+    expect(rule(css, "\n.ls__top.onbw__top")).toContain("height: 56px");
     // Under the Mac's buttons the bar grows by the title bar's height and keeps its 56px under it; a new agent's rail
     // moves down too.
     const mac = 'html[data-desktop="mac"]:not([data-fullscreen])';

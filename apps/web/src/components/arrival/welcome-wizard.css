@@ -345,7 +345,11 @@
   flex: 1;
   overflow-wrap: anywhere;
 }
+.kg-delivery > .ac-avatar {
+  align-self: start;
+}
 .kg-delivery strong {
+  line-height: 24px;
   font-weight: 600;
   font-size: 15px;
 }

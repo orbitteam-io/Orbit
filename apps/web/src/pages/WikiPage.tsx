@@ -821,7 +821,7 @@ function WikiHome({
               )}
               <button type="button" className="wiki-minigraph" onClick={onGraph} aria-label={t("wiki.openGraph")}>
                 <WikiGraphView mini />
-                <span className="wiki-minigraph__label">
+                <span className="wiki-minigraph__label ac-iconline">
                   <Icon name="diagram" size={14} />
                   {t("wiki.openGraph")}
                 </span>

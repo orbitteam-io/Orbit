@@ -624,11 +624,12 @@ html:not([data-pointer]) .wiki-minigraph:focus-visible {
   box-shadow: none;
 }
 .wiki-minigraph__label {
+  --cap-mid: 0.09em;
   position: absolute;
   left: 12px;
   bottom: 10px;
   display: inline-flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
   padding: 5px 10px;
   border-radius: 999px;
@@ -1827,8 +1828,4 @@ html:not([data-pointer]) .wiki-graph__node:focus-visible {
 }
 .wiki-graph__selection {
   padding: 8px 8px 8px 12px;
-}
-
-.wiki-minigraph__label > .ac-icon {
-  translate: 0 -1px;
 }

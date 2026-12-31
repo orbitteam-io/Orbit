@@ -34,8 +34,8 @@
   min-width: 0;
 }
 
-.orbi-copy__notice.ac-iconline {
-  align-items: center;
+.orbi-copy__notice p {
+  margin: 0;
 }
 .orbi-copy__check + p.newag__err {
   margin-top: 0;

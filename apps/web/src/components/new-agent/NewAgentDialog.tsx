@@ -1273,11 +1273,13 @@ export function NewAgentDialog({
                       ) : (
                         !brain.hasAi && (
                           <div className="ox-message" role="status">
-                            <Icon name="bolt" size={16} />
-                            <span>
-                              {pt
-                                ? "Sem provedor ativo. Conecte um para o agente responder."
-                                : "No active provider. Connect one so this agent can reply."}
+                            <span className="ac-iconline ox-provider-note">
+                              <Icon name="bolt" size={16} />
+                              <span>
+                                {pt
+                                  ? "Sem provedor ativo. Conecte um para o agente responder."
+                                  : "No active provider. Connect one so this agent can reply."}
+                              </span>
                             </span>
                             {connectAi && (
                               <Button size="sm" onClick={() => connectAi.open({ forNewAgent: true })}>

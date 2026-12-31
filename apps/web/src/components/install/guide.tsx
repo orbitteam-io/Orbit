@@ -395,8 +395,10 @@ function LinuxFrames({ build, release }: { build: InstallBuild; release: Desktop
         target="_blank"
         rel="noreferrer"
       >
-        {t("install.fullGuide")}
-        <Icon name="arrowRight" size={14} />
+        <span className="ifr__guide-label ac-iconline">
+          <Icon name="arrowRight" size={14} />
+          <span>{t("install.fullGuide")}</span>
+        </span>
       </a>
     </section>
   );

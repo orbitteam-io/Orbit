@@ -368,11 +368,12 @@
   .nac__body .ox-message {
     padding-inline: 8px;
   }
-  .shell .channel__messages .ac-tools__label {
-    flex-wrap: wrap;
+  .channel__messages .ac-tools__row {
+    gap: 6px;
+    padding-inline: 4px;
   }
-  .shell .channel__messages .ac-tools__label b {
-    flex-basis: 100%;
+  .channel__messages .ac-tools__label b {
+    font-size: 12px;
   }
 }
 .sidebar .kepler-pin__line {
@@ -427,5 +428,15 @@
   .sidebar__workspace-menu .ac-mo__item:has(.ac-menu__desc) > .ac-menu__hint {
     grid-area: 1 / 3;
     align-self: center;
+  }
+}
+
+@media (max-width: 360px) {
+  .channel__composer .ac-typing[data-rest="true"] {
+    gap: 4px;
+    padding-inline: 4px 8px;
+  }
+  .ac-palette__label {
+    min-width: min(5em, 40%);
   }
 }

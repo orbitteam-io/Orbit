@@ -758,14 +758,15 @@
 .ow-actions .ac-btn {
   min-height: 40px;
 }
-.nac__body .ox-message:has(> svg) {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  align-items: center;
-}
-.nac__body .ox-message > span {
+.nac__body .ox-message > .ox-provider-note {
+  flex: 1 1 180px;
   min-width: 0;
 }
-.nac__body .ox-message > .ac-btn {
-  grid-column: 1 / -1;
+.nac__body .ox-provider-note > span {
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .nac__body .ox-message > .ac-btn {
+    width: 100%;
+  }
 }

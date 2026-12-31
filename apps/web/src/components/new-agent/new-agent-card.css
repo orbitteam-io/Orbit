@@ -1073,6 +1073,6 @@ html:not([data-pointer]) .nac__dice:focus-visible {
   }
 }
 
-.nac__body .ac-chip.nac__app {
-  padding-inline: 12px;
+.nac__body .ac-chip.nac__app:has(> .connector-icon--initial) {
+  padding-inline-start: 4px;
 }

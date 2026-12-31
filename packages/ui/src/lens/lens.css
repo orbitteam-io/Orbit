@@ -206,7 +206,7 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   text-align: start;
-  align-items: center;
+  align-items: start;
   gap: 10px;
   padding: 10px 12px;
   margin-block: 6px;
@@ -268,9 +268,4 @@
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-}
-
-.orbit-lens-panel .ol-prepare > svg {
-  align-self: start;
-  margin-top: 1px;
 }
