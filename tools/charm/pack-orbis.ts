@@ -1,4 +1,4 @@
-/** Compile Orbit's own mobile artwork and app eye renderer for the 240 x 284 panel. Run with Bun. */
+/** Compile Orbit's own shared artwork and app eye renderer for the 240 x 284 panel. Run with Bun. */
 import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { AGENT_COLORS, AGENT_WORLDS } from "../../packages/tokens/src/look";
 import { drawPainted, isFamilyName, ORBI_NAMES, orbiOf, setPaintedLoader } from "../../packages/ui/src/agent/painted";
@@ -27,7 +27,7 @@ const count = ORBI_NAMES.length;
 if (count !== 57 || ORBI_NAMES[0] !== "kepler") throw Error("Review the new Orbit roster");
 for (const [index, name] of ORBI_NAMES.entries()) {
   const body = await loadImage(
-    `${dir}/../../apps/mobile/assets/orbis/${isFamilyName(name) ? "dots/" : ""}${name}-s${isFamilyName(name) ? "-body" : ""}.webp`,
+    `${dir}/../../apps/web/public/orbis/${isFamilyName(name) ? "dots/" : ""}${name}-s${isFamilyName(name) ? "-body" : ""}.webp`,
   );
   setPaintedLoader((key) =>
     key === name

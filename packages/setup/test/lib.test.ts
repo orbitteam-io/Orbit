@@ -2,8 +2,6 @@ import { describe, expect, test } from "bun:test";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { mobileEn } from "../../../apps/mobile/src/i18n/keys.en";
-import { mobilePtBR } from "../../../apps/mobile/src/i18n/keys.pt-BR";
 import {
   appLink,
   appOnThisMachine,
@@ -1196,7 +1194,7 @@ describe("the end", () => {
   });
 
   test("the phone app's sign-in screen, in the words it shows in English and in Portuguese", () => {
-    const labels = [mobileEn.auth.server, mobilePtBR.auth.server].flatMap((s) => [s.change, s.scan]);
+    const labels = ["Change", "Scan QR code", "Trocar", "Escanear QR code"];
     const phone = [
       nextSteps({ network: "tailscale", url: "https://a.tail1234.ts.net", firstRun: true, keyExpiry: null, ssh: SSH }),
       nextSteps({ network: "domain", url: "https://chat.example.com", firstRun: false, keyExpiry: null, ssh: SSH }),
