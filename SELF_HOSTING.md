@@ -135,7 +135,7 @@ Without the installer, the same setup runs with `npx @cyryx-orbit/setup` in an e
 (Node.js 18 or newer), or from the app's image, on the current directory:
 
 ```sh
-docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/cyryxlabs/orbit:latest setup
+docker run --rm -it --user "$(id -u):$(id -g)" -v "$PWD":/work -w /work ghcr.io/orbitteam-io/orbit:latest setup
 ```
 
 Inside a container it can't start the others, so it ends with the three commands to run; the second
@@ -904,7 +904,7 @@ ones a self-hosted instance usually touches:
 | `EXTRA_TRUSTED_ORIGINS` | | Other addresses this instance is opened at, comma-separated, each an origin such as `http://192.168.0.10:3000` or `https://orbit.tail1234.ts.net`. Sign-in and saving work from them too; `PUBLIC_URL` is always trusted. |
 | `ORBIT_SECRET` | required | Master secret, at least 32 characters. Never change it on an instance in use. |
 | `POSTGRES_PASSWORD` | required | Database password. Read by the compose file only. |
-| `ORBIT_IMAGE` | `ghcr.io/cyryxlabs/orbit:latest` | The image to run. A version tag or a digest holds a version. |
+| `ORBIT_IMAGE` | `ghcr.io/orbitteam-io/orbit:latest` | The image to run. A version tag or a digest holds a version. |
 | `BIND_ADDRESS`, `HOST_PORT` | `127.0.0.1`, `3000` | Where the compose file publishes the app. |
 | `ORBIT_MEMORY` | `8g` | The most memory the app's container may take, swap included. Over it, the kernel stops the app alone and Docker restarts it, instead of the machine swapping until something else is killed. Before that the app brakes on its own: past 70% of it its job slots stop growing, past 85% it sheds long jobs. On a machine with less than 10 GiB of memory, the setup writes three quarters of it here instead: a limit above the machine's memory never fires. With worker processes taking the runs, `4g` (More at once: worker processes). The speech server's is `SPEECH_MEMORY` (Voice messages). |
 | `COMPOSE_PROFILES` | | How people reach it: `tailscale` (the setup's default), `https` (Caddy for `DOMAIN`), or neither (this machine only). Comma-separated, with other optional services: `backup` (Backups and restore), `speech` (Voice messages), `read-aloud` (Replies read aloud), `embeddings` (Search across languages). |
@@ -1010,7 +1010,7 @@ except one a sign-in provider confirmed, which needs email to change.
 
 **Voice messages on this computer, from Settings.** On a computer with 8 GB of memory and 2 GB free (a container's limit counts), **Settings › Voice › Download and turn on** fetches `orbit-speech` (`tools/speech-helper`, Parakeet and Whisper tiny on sherpa-onnx, about 740 MB) from this project's GitHub release, checks every file's sha256, and runs it on 127.0.0.1 as the `local` engine: no Docker service and no Python. It keeps its files beside `FILES_DIR` (`~/.orbit/speech`, or the `speech-local` volume at `/data/speech`), resumes a stopped download, frees its memory after 10 idle minutes and starts again once if it stops. Its models' licenses are in `tools/speech-helper/NOTICE` (Parakeet: CC BY 4.0).
 
-**Voice messages on this machine.** The `speech` profile runs NVIDIA's Parakeet on this server, as Orbit's Cloud does: add `speech` to `COMPOSE_PROFILES` and set `LOCAL_SPEECH_URL=http://speech:8000/v1`, then `docker compose up -d`. The first pull is about 1 GB, its models included; once it has started, it needs no internet, and its network reaches only the app. Parakeet knows 25 European languages and picks the one spoken, once a language guess gives them together at least `SPEECH_LANGUAGE_MIN` (0.7); another language, an unsure guess, a recording it hears no words in, or one that arrives when every worker is taken, goes to the next engine at once, so give it one: `SPEECH_ENGINES=local,deepinfra` with `DEEPINFRA_API_KEY`, for example. Without one, a recording in another language goes out as audio with no words, and a busy server's wait for the job's retries; `SPEECH_LANGUAGE_MIN=0` then gives Parakeet every recording, unsure ones included. By default it takes up to 4 CPUs and 4 GB of memory (`SPEECH_CPUS`, `SPEECH_MEMORY`; Docker refuses more CPUs than the machine has, so set `SPEECH_CPUS=2` on a 2-CPU server), runs 2 recordings at once on 2 threads each (`SPEECH_WORKERS`, `SPEECH_THREADS`) and lets 4 more wait up to 3 seconds each (`SPEECH_QUEUE`, `SPEECH_WAIT_SECONDS`); a short note takes a few seconds. `LOCAL_SPEECH_API_KEY`, when set, is the key both sides use. The service runs `ghcr.io/cyryxlabs/speech`, published with each release under the app's tags, and `ORBIT_SPEECH_IMAGE` holds a version; from a checkout, `docker build -t orbit-speech:local deploy/speech` builds it (downloading the models from Hugging Face), with `ORBIT_SPEECH_IMAGE=orbit-speech:local`.
+**Voice messages on this machine.** The `speech` profile runs NVIDIA's Parakeet on this server, as Orbit's Cloud does: add `speech` to `COMPOSE_PROFILES` and set `LOCAL_SPEECH_URL=http://speech:8000/v1`, then `docker compose up -d`. The first pull is about 1 GB, its models included; once it has started, it needs no internet, and its network reaches only the app. Parakeet knows 25 European languages and picks the one spoken, once a language guess gives them together at least `SPEECH_LANGUAGE_MIN` (0.7); another language, an unsure guess, a recording it hears no words in, or one that arrives when every worker is taken, goes to the next engine at once, so give it one: `SPEECH_ENGINES=local,deepinfra` with `DEEPINFRA_API_KEY`, for example. Without one, a recording in another language goes out as audio with no words, and a busy server's wait for the job's retries; `SPEECH_LANGUAGE_MIN=0` then gives Parakeet every recording, unsure ones included. By default it takes up to 4 CPUs and 4 GB of memory (`SPEECH_CPUS`, `SPEECH_MEMORY`; Docker refuses more CPUs than the machine has, so set `SPEECH_CPUS=2` on a 2-CPU server), runs 2 recordings at once on 2 threads each (`SPEECH_WORKERS`, `SPEECH_THREADS`) and lets 4 more wait up to 3 seconds each (`SPEECH_QUEUE`, `SPEECH_WAIT_SECONDS`); a short note takes a few seconds. `LOCAL_SPEECH_API_KEY`, when set, is the key both sides use. The service runs `ghcr.io/orbitteam-io/speech`, published with each release under the app's tags, and `ORBIT_SPEECH_IMAGE` holds a version; from a checkout, `docker build -t orbit-speech:local deploy/speech` builds it (downloading the models from Hugging Face), with `ORBIT_SPEECH_IMAGE=orbit-speech:local`.
 
 **Replies read aloud.** "Listen" in an agent's reply menu reads it aloud in the app's language, with no cost per minute when the voice is your own. The `read-aloud` profile runs Kokoro (82M parameters, Apache-2.0) on this machine: add `read-aloud` to `COMPOSE_PROFILES` and set `READ_ALOUD_URL=http://read-aloud:8880/v1`, then `docker compose up -d`. It speaks English, Portuguese, Spanish, French, Italian, Japanese, Chinese and Hindi, and Listen shows only in those languages. It takes up to 2 CPUs and 2304 MiB of memory (`READ_ALOUD_CPUS`, `READ_ALOUD_MEMORY`), and a reply of a few sentences is ready in a few seconds. Any other server that speaks the OpenAI format works too: `READ_ALOUD_URL=https://api.openai.com/v1` with `READ_ALOUD_MODEL=gpt-4o-mini-tts` and `READ_ALOUD_API_KEY` speaks every language, and then the words go to that provider. Nothing is kept: each Listen asks again, and a reply is read up to its first 4000 characters.
 
@@ -2027,14 +2027,16 @@ Keep your settings in `.env` and never edit `docker-compose.yml`, so replacing i
 Anything a variable can't set goes in a `docker-compose.override.yml` beside it, which Compose merges
 on its own.
 
+If you installed before the registry move, refresh your Compose file and check any image overrides in `.env`. Use `ghcr.io/orbitteam-io/` for `orbit`, `backup` and `speech`. Keep your existing data volumes and settings. If you pin a version or digest, confirm it exists in the new registry before upgrading. The first `:latest` in the new registry comes from the tested migration build. Subsequent stable tags come from versioned releases.
+
 Migrations run when the new version starts, so that is the whole upgrade for a small instance. The
-compose file runs `ghcr.io/cyryxlabs/orbit:latest`, the latest release, for amd64 and arm64;
-`:1.2.3` and `:1.2` tags exist alongside it, and `:edge` is built from every push to `main` that
+compose file runs `ghcr.io/orbitteam-io/orbit:latest`, the latest release, for amd64 and arm64;
+versioned releases also publish tags like `:1.2.3` and `:1.2`, and `:edge` is built from every push to `main` that
 passes CI. To hold a version, set `ORBIT_IMAGE` in `.env` to a version tag or a digest
-(`ghcr.io/cyryxlabs/orbit@sha256:…`), and keep that version's compose file. This prints the digest you have:
+(`ghcr.io/orbitteam-io/orbit@sha256:…`), and keep that version's compose file. This prints the digest you have:
 
 ```sh
-docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/cyryxlabs/orbit:latest
+docker image inspect --format '{{index .RepoDigests 0}}' ghcr.io/orbitteam-io/orbit:latest
 ```
 
 For a big jump, migrate first from a throwaway container. If a migration fails, the running version
@@ -2113,7 +2115,7 @@ app is up:
 
 ```yaml
   orbit-worker:
-    image: "${ORBIT_IMAGE:-ghcr.io/cyryxlabs/orbit:latest}"
+    image: "${ORBIT_IMAGE:-ghcr.io/orbitteam-io/orbit:latest}"
     env_file: .env
     environment:
       DATABASE_URL: "postgres://orbit:${POSTGRES_PASSWORD}@postgres:5432/orbit"
@@ -2182,7 +2184,7 @@ git clone https://github.com/orbitteam-io/Orbit.git
 cd orbit
 bun install
 bun run --filter '@cyryx-orbit/setup' build
-docker build -t ghcr.io/cyryxlabs/orbit:latest .
+docker build -t ghcr.io/orbitteam-io/orbit:latest .
 mkdir -p ~/orbit && cp docker-compose.yml ~/orbit/
 ORBIT_INSTALL_SETUP=$PWD/packages/setup/dist/index.js sh install.sh --dir ~/orbit
 ```
@@ -2193,7 +2195,7 @@ compose file it finds and downloads one only when the folder has none. `ORBIT_IN
 install.sh run your build of the setup with its pinned Bun instead of the published package. When
 Docker needs root on Linux, run that line as `sudo env ORBIT_INSTALL_SETUP=… sh install.sh …`:
 sudo drops the variable otherwise. For the backup profile, build its image too:
-`docker build -t ghcr.io/cyryxlabs/backup:latest deploy/backup`.
+`docker build -t ghcr.io/orbitteam-io/backup:latest deploy/backup`.
 
 To upgrade, `git pull`, build the image again, copy `docker-compose.yml` again, then
 `docker compose up -d` in `~/orbit`. Skip `docker compose pull` with a local image: it replaces it
@@ -2252,7 +2254,7 @@ again keeps it. Run `docker compose up -d`: the first dump runs right away, unle
 from the last 26 hours (the interval plus 2), and `docker compose logs backup` shows each one. These
 `S3_*` values also serve file storage when `S3_BUCKET` is set, so the key then needs both buckets.
 Outside R2, set `S3_PROVIDER` to rclone's name for the store (`AWS`, `Minio`, `Other` and so on) and
-`S3_REGION` if it needs one. The service runs `ghcr.io/cyryxlabs/backup`, published with each
+`S3_REGION` if it needs one. The service runs `ghcr.io/orbitteam-io/backup`, published with each
 release under the app's tags; `ORBIT_BACKUP_IMAGE` holds a version the way `ORBIT_IMAGE` does.
 
 ```sh

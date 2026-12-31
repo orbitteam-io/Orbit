@@ -37,9 +37,9 @@ permissions:
   contents: read
 
 env:
-  APP_IMAGE: ghcr.io/cyryxlabs/orbit
-  BACKUP_IMAGE: ghcr.io/cyryxlabs/backup
-  SPEECH_IMAGE: ghcr.io/cyryxlabs/speech
+  APP_IMAGE: ghcr.io/orbitteam-io/orbit
+  BACKUP_IMAGE: ghcr.io/orbitteam-io/backup
+  SPEECH_IMAGE: ghcr.io/orbitteam-io/speech
 
 # A newer push supersedes a running check of the same branch or pull request (on main only the newest
 # commit's image matters); a release tag's run is never cancelled. A pull request's runs and a manual run
@@ -823,6 +823,28 @@ jobs:
             echo "::warning::The speech image didn't build on every platform; its tags stay where they were."
           fi
           docker buildx imagetools inspect "$(jq -r '.tags[0]' <<<"$META")"
+      # One-time migration. Only the first push from the verified pre-migration revision can seed
+      # the installer default. Later main builds continue to update edge alone.
+      - name: Initialize missing stable tags for the new registry
+        if: github.ref == 'refs/heads/main' && github.event.before == 'c650b3eae5fdb4f61990036efa263af99182c8f0'
+        working-directory: /tmp/digests
+        run: |
+          shopt -s nullglob
+          apps=(app/*) speeches=(speech/*)
+          images=("$APP_IMAGE" "$BACKUP_IMAGE")
+          if ((${#speeches[@]} == ${#apps[@]})); then images+=("$SPEECH_IMAGE"); fi
+          for image in "${images[@]}"; do
+            docker buildx imagetools inspect "$image:edge" >/dev/null
+            if result=$(docker buildx imagetools inspect "$image:latest" 2>&1); then
+              echo "Keeping existing $image:latest"
+            elif grep -Eiq '(: not found|manifest unknown|manifest_unknown|404 Not Found)' <<<"$result"; then
+              docker buildx imagetools create -t "$image:latest" "$image:edge"
+              docker buildx imagetools inspect "$image:latest"
+            else
+              echo "::error::Could not verify whether $image:latest exists"
+              exit 1
+            fi
+          done
 
   # A version tag's GitHub release carries that version's install.sh, from a green run only, so
   # `…/releases/download/v1.2.3/install.sh` is an installer the tests passed.
