@@ -1,3 +1,4 @@
+import "./store-base.css";
 import type { Agent, DatabaseConnection, MailAccount } from "@cyryx-orbit/client";
 import {
   keys,

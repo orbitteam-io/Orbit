@@ -1,7 +1,8 @@
 import { charmError, cleanCharmCode, useCharms } from "@cyryx-orbit/client/lib/charms";
-import { Avatar, Button, normalizeAppearance } from "@cyryx-orbit/ui";
+import { Button, normalizeAppearance } from "@cyryx-orbit/ui";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { AgentAvatar } from "@/components/AgentAvatar";
 import "./charms.css";
 
 type Agent = { id: string; name: string; color: string; orbi?: string | null };
@@ -322,9 +323,8 @@ export function Charms({ orgId }: { orgId: string }) {
                 {reply ? (
                   <p>{reply}</p>
                 ) : agent ? (
-                  <Avatar
+                  <AgentAvatar
                     name={agent.name}
-                    kind="agent"
                     size="xl"
                     appearance={normalizeAppearance(agent)}
                     navigator={agent.orbi === "kepler"}

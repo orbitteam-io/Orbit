@@ -1552,6 +1552,7 @@ function ChannelView({
       nextMessage?.author.type !== "agent" ||
       nextMessage.local ||
       noticeOf(nextMessage.meta) ||
+      typeof nextMessage.body !== "string" ||
       !nextMessage.body.trim() ||
       nextMessage.meta?.replyChips ||
       suggestionsUsedFor === nextMessage.id

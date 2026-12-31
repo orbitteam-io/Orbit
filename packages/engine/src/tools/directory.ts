@@ -549,7 +549,10 @@ function onDemandTools(
     name: ON_DEMAND_FIND,
     description: every
       ? `Search all your tools${every.length ? ` (the conversation's and ${every.join(", ")})` : ""} by what you need to do; returns the best matches with their exact names, what each needs (input) and whether it asks a person's approval. Call one directly, or with \`${ON_DEMAND_USE}\`. It also tells which tools you aren't allowed to use yet and how to ask for them. Search before saying you can't do something.`
-      : `More tools you have, loaded when you need them: ${areas.join(", ")}. Find them by what you need to do; returns the best matches with their exact names, what each needs (input) and whether it asks a person's approval. Then call one with \`${ON_DEMAND_USE}\`. It also tells which tools you aren't allowed to use yet and how to ask for them. Search before saying you can't do something.`,
+      : areas.join(", ").length > 500
+        ? // The full group list already appears under On demand in the system prompt.
+          "Search on-demand tools by task before saying you cannot help. Returns names, inputs, approvals and how to request access. Run a match with use_tool."
+        : `More tools you have, loaded when you need them: ${areas.join(", ")}. Find them by what you need to do; returns the best matches with their exact names, what each needs (input) and whether it asks a person's approval. Then call one with \`${ON_DEMAND_USE}\`. It also tells which tools you aren't allowed to use yet and how to ask for them. Search before saying you can't do something.`,
     inputSchema: {
       type: "object",
       properties: {

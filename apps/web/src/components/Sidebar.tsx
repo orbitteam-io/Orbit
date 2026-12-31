@@ -1,3 +1,4 @@
+import "./workspace-frame.css";
 import type {
   Agent,
   ApiClient,

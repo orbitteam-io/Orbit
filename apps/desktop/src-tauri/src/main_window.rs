@@ -1064,6 +1064,7 @@ fn checked(request: &Value) -> Result<Value, String> {
         Some("files") => Ok(json!({ "kind": "files" })),
         // The app's own speed numbers (vitals.rs): the page asks, and says nothing.
         Some("computerUse") => crate::computer::checked(request, org()?),
+        Some("lensMode") => Ok(json!({ "kind": "lensMode", "orgId": org()? })),
         Some("openLens") => Ok(json!({ "kind": "openLens", "orgId": org()?, "pt": request["pt"].as_bool().unwrap_or(false) })),
         Some("vitals") => Ok(json!({ "kind": "vitals" })),
         // The app icon (ADR 0179): one of the app's own ids, an agent the site drew (who it is and its two PNGs), or
@@ -1383,6 +1384,8 @@ pub async fn this_mac(app: AppHandle, webview: tauri::Webview, request: Value) -
             return tauri::async_runtime::spawn_blocking(move || crate::computer::request(app, origin, request))
                 .await.map_err(|_| "computer use unavailable".to_string())?;
         }
+        // This shell supports one-shot Lens only. Keep global activation unavailable.
+        Some("lensMode") => return Ok(json!({ "status": "unavailable" })),
         Some("openLens") => {
             let org = request["orgId"].as_str().ok_or("missing workspace")?.to_owned();
             let pt = request["pt"].as_bool().unwrap_or(false);

@@ -72,6 +72,7 @@ const SIDEWAYS: Record<string, "strip" | "content"> = {
   ".ac-toolbar__filters": "strip",
   ".ac-toolbar[data-stack]>.ac-toolbar__filters": "strip",
   ".ac-carousel__track": "strip",
+  ".om-category-chips": "strip",
   ".dk-orgpick": "strip",
   ".wiki-doc .wiki-editor__bar": "strip",
   ".nac-band__path": "strip",

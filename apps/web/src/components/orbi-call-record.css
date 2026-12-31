@@ -70,7 +70,7 @@
   width: min(470px, calc(100vw - 32px));
   max-height: calc(100dvh - 60px);
   padding: 22px;
-  border-radius: 24px;
+  border-radius: var(--radius-section);
   box-shadow: 0 18px 60px #10122630;
   font-size: 14px;
   line-height: 1.5;
@@ -134,7 +134,6 @@
   max-height: 48dvh;
   overflow: auto;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
 }
 .ocr-transcript section {
   border-top: 1px solid color-mix(in srgb, currentColor 13%, transparent);
@@ -148,9 +147,9 @@
   border-inline-start: 2px solid light-dark(#beafff, #735fe0);
   padding-inline-start: 12px;
 }
-.ocr-open:focus-visible,
-.ocr-detail button:focus-visible,
-.ocr-older:focus-visible {
-  outline: 2px solid #8973ef;
+:where(html:not([data-pointer])) .ocr-open:focus-visible,
+:where(html:not([data-pointer])) .ocr-detail button:focus-visible,
+:where(html:not([data-pointer])) .ocr-older:focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }

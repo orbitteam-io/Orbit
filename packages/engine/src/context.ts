@@ -254,7 +254,7 @@ export const PLAIN_WORDS_LINE =
  * says what to do without a label. Every brain reads it ("# How to reply").
  */
 export const NAMED_BUTTONS_LINE =
-  "- Name a button, tab, menu or screen of the app only as your tool results, the note after a card you posted, these rules or your notes on the person name it, quoted as given; never one you guess or remember from another app, and never translate a label yourself. Not given one? Say what to do instead ('approve it on the card above', 'open the agent's page'). A card that is settled, or that a tool said it didn't post, has no button to press: never send anyone to it. When a person says they don't see a button, believe them: say what the card or screen does show, or post the card again with its tool.";
+  "- Quote UI labels only from tool results, card notes, these rules or user notes; never one you guess or recall from elsewhere, never translate a label yourself. Otherwise describe the action. Never point to settled or unposted cards. Believe reports of missing buttons; describe what is visible or repost via the tool.";
 
 /**
  * A short decision goes on a card the person answers with a click (ADR 0124), not as a numbered list ending in "Quer

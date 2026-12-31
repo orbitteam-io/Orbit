@@ -327,9 +327,9 @@ test("idle with nothing either way, or open too long: hung up with a word for th
   expect(a.data.bytes().toString()).toContain("with nothing typed or shown]");
   expect(exitFrames(a.data)).toEqual([{ type: "exit", code: null }]);
 
-  const busy = setup({ idleMs: 60, maxMs: 200 });
-  const b = await busy.open();
+  const busy = setup({ idleMs: 500, maxMs: 200 });
   const started = Date.now();
+  const b = await busy.open();
   const typing = setInterval(() => b.data.send("x"), 10);
   await waitFor(() => b.shell.hungUp);
   clearInterval(typing);

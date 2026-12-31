@@ -22,6 +22,7 @@ function Tile({
   muted?: boolean;
   video: boolean;
 }) {
+  const { t } = useTranslation();
   const ref = useRef<HTMLVideoElement>(null);
   const [blocked, retry] = useState(false);
   useEffect(() => {
@@ -42,7 +43,7 @@ function Tile({
       {blocked && (
         <button
           type="button"
-          aria-label="Play"
+          aria-label={t("voice.play")}
           onClick={() =>
             ref.current
               ?.play()

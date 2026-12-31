@@ -487,7 +487,8 @@ function activityOf(tool: string | null | undefined, connector?: string | null, 
   const builtin = BUILTIN[name] ?? OWN_TOOLS[name];
   if (builtin) return { kind: builtin };
   // The tools on demand: looking one up (a big connector's own directory too) is ours, not an app.
-  if (name === "find_tools" || name.endsWith("_find_tools")) return { kind: "findingTools" };
+  if (name === "search_marketplace" || name === "find_tools" || name.endsWith("_find_tools"))
+    return { kind: "findingTools" };
   // The agent's own browser (ADR 0040) and screen (ADR 0062): not apps called "browser" and "desktop".
   if (name.startsWith("browser_")) return { kind: "browsing" };
   // The person's own browser, through the extension (ADR 0277): browsing too, never an app called "chrome".

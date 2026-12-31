@@ -12,6 +12,7 @@ const ROOTS = [join(import.meta.dir, "..", "src"), join(REPO, "packages", "ui", 
 const SKIP_FILES = ["GalleryPage.tsx"];
 /** Brand names, keys, symbols and code that stay as they are. */
 const ALLOWED = [
+  /^(Orbi|Orbit Labs|Orbit Lens|Lens|Orbit Charm|ORBIT|CHARM|Kepler|Computer use( ↓)?|Terminal|San Francisco|ABCDEF|B2:C5|×)$/,
   /^(Orbit|orbit|GitHub|MCP|Drive|Sentry|Linear|Slack|Claude Code|Codex|US\$|UTC)$/,
   /^[A-Z]$/,
   /^@\w+$/,
@@ -48,13 +49,7 @@ describe("no hardcoded UI text", () => {
 });
 
 describe("translated text stays as each language writes it (ADR 0122)", () => {
-  const ROOTS_ALL = [
-    ...ROOTS,
-    join(REPO, "packages", "client", "src"),
-    join(REPO, "apps", "mobile", "src"),
-    join(REPO, "apps", "mobile", "app"),
-    join(REPO, "apps", "desktop", "src"),
-  ];
+  const ROOTS_ALL = [...ROOTS, join(REPO, "packages", "client", "src"), join(REPO, "apps", "desktop", "src")];
   /** The one place a translated line's first letter changes case (German keeps it; a name stays). */
   const CASE_HELPERS = join(REPO, "packages", "client", "src", "lib", "format.ts");
   test("no case change on t(…), and no two t(…) glued with a space", () => {

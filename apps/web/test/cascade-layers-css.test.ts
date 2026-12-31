@@ -44,7 +44,7 @@ test("the kit and the app's base sheets share one cascade layer, so a page sheet
   // nothing else comes in without a layer.
   for (const i of imports.filter((i) => !i.layer))
     expect(i.file).toMatch(
-      /^@fontsource-variable\/|^\.\/fonts\.css$|^\.\/desktop\.css$|^\.\/over-pages\.css$|^\.\/glass\.css$/,
+      /^@fontsource-variable\/|^\.\/fonts\.css$|^\.\/desktop\.css$|^\.\/over-pages\.css$|^\.\/(glass|orbit-experience|premium)\.css$/,
     );
 });
 

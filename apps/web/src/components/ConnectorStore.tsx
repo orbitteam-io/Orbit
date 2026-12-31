@@ -1,3 +1,4 @@
+import "./store-base.css";
 import {
   type ConnectorDef,
   useCatalog,

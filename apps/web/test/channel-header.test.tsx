@@ -30,6 +30,7 @@ describe("the channel header, as Discord's", () => {
       .filter((b) => !b.classList.contains("channel__search-icon"))
       .map((b) => b.getAttribute("aria-label"));
     expect(icons).toEqual([
+      "Chamada de voz ou vídeo",
       expect.stringMatching(/^Threads: \d+ neste canal$/),
       "Mensagens fixadas",
       "Configurações do canal",

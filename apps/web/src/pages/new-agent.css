@@ -505,8 +505,8 @@ html[data-desktop] .shell .newag {
   .newag .newag__blank-icon {
     color: var(--orb-key);
   }
-  .newag .newag__role:focus-visible,
-  .orb-starters summary:focus-visible {
+  :where(html:not([data-pointer])) .newag .newag__role:focus-visible,
+  :where(html:not([data-pointer])) .orb-starters summary:focus-visible {
     outline: 2px solid var(--orb-key);
     outline-offset: 3px;
   }

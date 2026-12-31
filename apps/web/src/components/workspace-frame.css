@@ -1,0 +1,221 @@
+/* The frame: bars and both sides are the darkest glass, the work area a lighter pane floating on it. */
+:root .shell,
+:root .shell__work {
+  background: transparent;
+}
+:root .shell__top,
+:root .titlebar,
+:root .sidebar,
+:root .needs {
+  background: var(--lg-side);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+}
+:root .shell__top {
+  box-shadow: inset 0 -1px 0 var(--lg-rim-soft);
+}
+/*
+ * The top bar is a strip of night sky: two layers of tiny stars that drift slowly sideways at different speeds and
+ * twinkle, behind the bar's contents and never over them. Look only: nothing to press, no size change. Light theme:
+ * the same sky, faint. Still under reduced motion.
+ */
+:root .shell__top {
+  --top-star: rgba(255, 255, 255, 0.85);
+  --top-star-dim: rgba(255, 255, 255, 0.45);
+  isolation: isolate;
+}
+[data-theme="light"] .shell__top {
+  --top-star: rgba(48, 58, 140, 0.32);
+  --top-star-dim: rgba(48, 58, 140, 0.18);
+}
+:root .shell__top::before,
+:root .shell__top::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+:root .shell__top::before {
+  background-image:
+    radial-gradient(1px 1px at 8% 30%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 27% 72%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 46% 22%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 63% 64%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1px 1px at 81% 38%, var(--top-star) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 94% 80%, var(--top-star) 50%, transparent 51%);
+  background-size: 360px 100%;
+  background-repeat: repeat-x;
+}
+:root .shell__top::after {
+  background-image:
+    radial-gradient(1px 1px at 15% 55%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 15%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 57% 85%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 25%, var(--top-star-dim) 50%, transparent 51%),
+    radial-gradient(1px 1px at 89% 60%, var(--top-star-dim) 50%, transparent 51%);
+  background-size: 240px 100%;
+  background-repeat: repeat-x;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .shell__top::before {
+    animation:
+      top-stars-near 160s linear infinite,
+      top-stars-twinkle 5.5s ease-in-out infinite alternate;
+  }
+  :root .shell__top::after {
+    animation:
+      top-stars-far 260s linear infinite,
+      top-stars-twinkle 8s ease-in-out 1.5s infinite alternate-reverse;
+  }
+}
+@keyframes top-stars-near {
+  to {
+    background-position: -360px 0;
+  }
+}
+@keyframes top-stars-far {
+  to {
+    background-position: -240px 0;
+  }
+}
+@keyframes top-stars-twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.45;
+  }
+}
+:root .shell__pages {
+  background: var(--lg-pane);
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border-radius: 20px;
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine),
+    var(--lg-drop);
+}
+:root .shell__main,
+:root .members-side,
+:root .cal-page {
+  background: transparent;
+}
+:root .channel__header {
+  background: var(--lg-sheen);
+  box-shadow: inset 0 -1px 0 var(--lg-rim-soft);
+}
+:root .members-side {
+  box-shadow: inset 1px 0 0 var(--lg-rim-soft);
+}
+
+/*
+ * A channel's header: its mark on a small lit planet, the topic a quiet pill of glass beside the name, and the header's
+ * glyphs held together in one capsule of glass. Look only: the boxes keep their sizes and gaps.
+ */
+:root .channel__title-hash.ac-icon {
+  box-sizing: content-box;
+  width: 16px;
+  height: 16px;
+  padding: 5px;
+  border-radius: 50%;
+  color: #fff;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.45), transparent 55%),
+    linear-gradient(160deg, color-mix(in srgb, var(--agent) 80%, #fff), color-mix(in srgb, var(--orbit-glow) 85%, #000));
+  box-shadow:
+    inset 0 -2px 3px rgba(0, 0, 0, 0.25),
+    0 4px 12px -4px color-mix(in srgb, var(--orbit-glow) 70%, transparent);
+}
+:root .channel__head-text .channel__topic > span {
+  align-self: center;
+  margin-left: 2px;
+  padding: 0 10px;
+  line-height: 24px;
+  border-radius: 999px;
+  background: var(--lg-card);
+  box-shadow:
+    inset 0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine);
+  font-size: 12.5px;
+}
+:root .channel__acts {
+  padding: 2px var(--space-1);
+  border-radius: 999px;
+  background: var(--lg-card);
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine);
+}
+:root .channel__acts > .channel__icon.ac-btn:last-child {
+  margin-right: 0;
+}
+:root .channel__icon.ac-btn:hover {
+  color: var(--ink);
+}
+
+/* "Your call": its signal a small radar while something waits, each row a thin pane. */
+:root .needs__head {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink2);
+}
+:root .needs__dot[data-on] {
+  background: var(--orbit-glow);
+  box-shadow: 0 0 8px var(--orbit-glow);
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root .needs__dot[data-on] {
+    animation: needs-radar 2.4s ease-out infinite;
+  }
+}
+@keyframes needs-radar {
+  0% {
+    box-shadow:
+      0 0 8px var(--orbit-glow),
+      0 0 0 0 color-mix(in srgb, var(--orbit-glow) 55%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 0 8px var(--orbit-glow),
+      0 0 0 9px transparent;
+  }
+}
+:root .needs__count {
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  text-align: center;
+  line-height: 20px;
+  color: #fff;
+  background: color-mix(in srgb, var(--orbit-glow) 70%, transparent);
+}
+:root .needs__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+:root .needs__list .home-row {
+  border-top: 0;
+  border-radius: 12px;
+  background: var(--lg-sheen), var(--lg-card);
+  box-shadow:
+    0 0 0 1px var(--lg-rim-soft),
+    var(--lg-shine);
+}
+
+/* The command bar and a sidebar's open row: pills of glass. */
+:root .shell__command {
+  background: var(--lg-card);
+  border-color: var(--lg-rim);
+  border-radius: 999px;
+  box-shadow: var(--lg-shine);
+}
+:root .sidebar__item.active {
+  background: var(--lg-card-2);
+  box-shadow:
+    var(--lg-shine),
+    0 0 0 1px var(--lg-rim-soft);
+}

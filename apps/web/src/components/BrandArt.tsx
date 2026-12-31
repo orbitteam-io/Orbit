@@ -1,3 +1,4 @@
+import "./store-base.css";
 import { type BrandLook, brandRandom } from "@cyryx-orbit/client/lib/brand-look";
 import { useEffect, useRef } from "react";
 

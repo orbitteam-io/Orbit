@@ -78,7 +78,8 @@ type Result = { id: string; version: number; preview?: Preview };
 type Save = (body: Record<string, unknown>) => Promise<Result | undefined>;
 type Who = (id: string) => string;
 type Props = { orgId: string; locale: string };
-const message = (e: unknown) => (e instanceof Error ? e.message : String(e));
+const message = (pt: boolean) =>
+  pt ? "Não foi possível concluir a operação. Tente novamente." : "Could not complete this action. Try again.";
 
 export function Team(props: Props) {
   return <DirectoryView key={props.orgId} {...props} />;
@@ -100,11 +101,11 @@ function DirectoryView({ orgId, locale }: Props) {
       .catch((e) => {
         if (!controller.signal.aborted) {
           setDirectory(undefined);
-          setError(message(e));
+          setError(message(pt));
         }
       });
     return () => controller.abort();
-  }, [orgId, refresh]);
+  }, [orgId, refresh, pt]);
   const agent = directory?.agents.find((a) => a.id === agentId) ?? directory?.agents[0];
   return (
     <section className="ot-board">
@@ -256,11 +257,11 @@ function Workspace({
       .catch((e) => {
         if (!controller.signal.aborted) {
           setBoard(undefined);
-          setError(message(e));
+          setError(message(pt));
         }
       });
     return () => controller.abort();
-  }, [orgId, path, reload]);
+  }, [orgId, path, reload, pt]);
   const save: Save = async (body) => {
     if (busy) return;
     setBusy(true);
@@ -290,7 +291,7 @@ function Workspace({
             : "Version conflict or duplicate delivery. Copy your edits before reloading."
           : (e as { code?: string }).code === "team.pptx_space" && pt
             ? "Divida títulos ou parágrafos longos em mais slides antes de exportar."
-            : message(e),
+            : message(pt),
       );
     } finally {
       setBusy(false);

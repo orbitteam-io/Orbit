@@ -286,9 +286,11 @@ describe("Entrar (e-mail primeiro)", () => {
       expect(sheet.querySelector(".ac-optrow__dot")).toBeNull();
       await act(async () => fireEvent.click(within(sheet).getByRole("radio", { name: /No seu servidor/ })));
       expect(sheet.textContent).toContain("Os agentes param quando ele desliga");
-      expect(sheet.textContent).toContain("Com licença");
+      expect(sheet.textContent).toContain("Empresas precisam de licença");
       // "Ainda não tem um?": a server for a team, or the app on one's own computer.
-      await act(async () => fireEvent.click(within(sheet).getByRole("button", { name: "Veja como ter o seu" })));
+      await act(async () =>
+        fireEvent.click(within(sheet).getByRole("button", { name: "Veja como ter o seu, grátis" })),
+      );
       await settle(2);
       const get = screen().getByRole("dialog", { name: "Ter o seu próprio servidor" });
       expect(within(get).getByRole("link", { name: "Baixar o app" }).getAttribute("href")).toBe(

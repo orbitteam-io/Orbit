@@ -235,7 +235,7 @@ export function Rounds({ orgId, locale, agents, primary, seed, demo, onDraft }: 
                     )
                   }
                 >
-                  Usar exemplo de lançamento
+                  {pt ? "Usar exemplo de lançamento" : "Use launch example"}
                 </button>
               )}
               <div className="or-line">

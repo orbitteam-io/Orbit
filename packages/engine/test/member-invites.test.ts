@@ -69,14 +69,14 @@ describe("who may send", () => {
   test("nobody while sign-up is open", async () => {
     const { userId } = await owner("ana@acme.com");
     await setSignupMode(db, "open");
-    expect((await memberInvites(db, userId, FIVE)).closed).toBe("open");
+    expect((await memberInvites(db, userId, FIVE, T0)).closed).toBe("open");
     await expect(send(userId, "bo@x.com")).rejects.toThrow(ConflictError);
     expect((await memberInvites(db, userId, { quota: 5, allowSignup: true })).closed).toBe("open");
   });
 
   test("an owner of an active workspace, with a confirmed address", async () => {
     const { userId } = await owner("ana@acme.com");
-    expect(await memberInvites(db, userId, FIVE)).toEqual({ closed: null, quota: 5, left: 5, invites: [] });
+    expect(await memberInvites(db, userId, FIVE, T0)).toEqual({ closed: null, quota: 5, left: 5, invites: [] });
   });
 
   test("not while every workspace of theirs waits for payment, or is held", async () => {
@@ -152,7 +152,7 @@ describe("sending", () => {
     expect(await send(userId, "bo@x.com")).toEqual({ outcome: "sent", left: 4 });
     const [row] = await db.select().from(invitations).where(eq(invitations.email, "bo@x.com"));
     expect(row).toMatchObject({ userId: bo, invitedByUserId: userId, usedAt: T0 });
-    expect((await memberInvites(db, userId, FIVE)).invites[0]?.state).toBe("signed_up");
+    expect((await memberInvites(db, userId, FIVE, T0)).invites[0]?.state).toBe("signed_up");
   });
 
   test("refuses an address that isn't one, and the sender's own", async () => {
@@ -166,7 +166,7 @@ describe("sending", () => {
     for (const n of [1, 2, 3, 4]) await send(userId, `p${n}@x.com`);
     const results = await Promise.allSettled([send(userId, "a@x.com"), send(userId, "b@x.com")]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
-    expect((await memberInvites(db, userId, FIVE)).left).toBe(0);
+    expect((await memberInvites(db, userId, FIVE, T0)).left).toBe(0);
   });
 
   test("an invitation a person sent signs its address up like the operator's", async () => {

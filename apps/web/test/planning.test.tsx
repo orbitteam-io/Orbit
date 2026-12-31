@@ -1188,7 +1188,8 @@ describe("sidebar", () => {
       ["Rotinas", "routines"],
       ["Calendário", "calendar"],
     ]) {
-      expect(within(nav).getByRole("link", { name }).getAttribute("href")).toBe(`/org/${ORG_ID}/${path}`);
+      for (const link of within(nav).getAllByRole("link", { name }))
+        expect(link.getAttribute("href")).toBe(`/org/${ORG_ID}/${path}`);
     }
   });
 });

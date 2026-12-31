@@ -37,6 +37,14 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: true,
     rollupOptions: {
+      // Share Vite preload tables across the small route definitions. Page components stay lazy.
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "route-definitions", includeDependenciesRecursively: false, test: /\/src\/routes\/[^?]+\.tsx$/ },
+          ],
+        },
+      },
       input: {
         main: fileURLToPath(new URL("./index.html", import.meta.url)),
         screen: fileURLToPath(new URL("./screen.html", import.meta.url)),

@@ -417,10 +417,10 @@ html:not([data-pointer]) .store-wrap .store-item__open:focus-visible {
   }
   .store-wrap .store-hero:hover,
   .store-wrap .store-role:hover {
-    translate: 0 -4px;
+    transform: scale(1.012);
   }
   .store-wrap .store-rows > .store-item--link:hover {
-    translate: 0 -2px;
+    transform: scale(1.012);
   }
   .store-wrap .store-rows > .store-item--link:hover .connector-icon {
     transform: scale(1.06);

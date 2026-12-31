@@ -1,3 +1,4 @@
+import "./store-base.css";
 import type { ConnectorCategory, ConnectorDef } from "@cyryx-orbit/client";
 import { useMailProviders } from "@cyryx-orbit/client";
 import { type BrandLook, brandLook } from "@cyryx-orbit/client/lib/brand-look";

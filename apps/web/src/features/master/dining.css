@@ -126,7 +126,7 @@
   color: var(--agent);
   border-color: var(--agent);
 }
-.orbit-dining :focus-visible {
+:where(html:not([data-pointer])) .orbit-dining :focus-visible {
   outline: 2px solid var(--agent);
   outline-offset: 2px;
 }

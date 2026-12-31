@@ -15,7 +15,7 @@
   background: light-dark(#fff, #1c1d23);
   color: var(--ink);
   border: 1px solid var(--oc-line);
-  border-radius: 24px;
+  border-radius: var(--radius-section);
   box-shadow:
     0 16px 66px #11142730,
     0 2px 6px #1114270f;
@@ -75,8 +75,8 @@
   border-color: var(--oc-line);
   filter: brightness(0.96);
 }
-.orbi-call :is(button, input, select):focus-visible {
-  outline: 2px solid #7971f7;
+:where(html:not([data-pointer])) .orbi-call :is(button, input, select):focus-visible {
+  outline: 2px solid var(--focus-color);
   outline-offset: 2px;
 }
 .orbi-call button:disabled {
@@ -177,7 +177,6 @@
   border-block: 1px solid var(--oc-line);
   padding-block: 12px;
   white-space: pre-wrap;
-  scrollbar-width: thin;
 }
 .orbi-call .oc-log strong {
   display: block;

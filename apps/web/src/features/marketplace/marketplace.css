@@ -29,9 +29,9 @@
 .om button {
   cursor: pointer;
 }
-.om button:focus-visible,
+:where(html:not([data-pointer])) .om button:focus-visible,
 .om-search:focus-within,
-.om-profile summary:focus-visible {
+:where(html:not([data-pointer])) .om-profile summary:focus-visible {
   outline: 3px solid var(--orbit-violet);
   outline-offset: 3px;
 }
@@ -145,6 +145,9 @@
   color: var(--ink2);
   font-size: 12px;
 }
+.om-category-chips::-webkit-scrollbar {
+  display: none;
+}
 .om-category-chips {
   min-inline-size: 0;
   border: 0;
@@ -152,7 +155,7 @@
   display: flex;
   gap: 7px;
   overflow-x: auto;
-  scrollbar-width: thin;
+  scrollbar-width: none;
   padding: 1px 1px 5px;
   width: 100%;
 }
@@ -405,9 +408,9 @@
   z-index: -1;
 }
 .om-card:hover,
-.om-card:focus-visible {
+:where(html:not([data-pointer])) .om-card:focus-visible {
   border-color: var(--glint);
-  transform: translateY(-3px);
+  transform: scale(1.012);
   box-shadow: var(--orbit-premium-shadow-hover);
 }
 .om-top {

@@ -174,6 +174,7 @@ export async function bundleCss(out: string, order: "app" | "reverse" = "app") {
   );
   const built = await Bun.build({
     entrypoints: [entry],
+    external: ["/logo-mark.png", "/launch/orbit-dawn.webp"],
     outdir: join(out, `css-${order}`),
     naming: { asset: "[name]-[hash].[ext]" },
   });
