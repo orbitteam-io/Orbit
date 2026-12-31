@@ -1,6 +1,6 @@
 /**
  * The translation tools (ADR 0122):
- *   bun run i18n:missing <code> [--file app|mobile-base|mobile-features|desktop] [--group <top-level key>]
+ *   bun run i18n:missing <code> [--file app|desktop] [--group <top-level key>]
  *       writes i18n-work/<code>.todo.json: every English string the language has no translation of, or whose English
  *       changed since it was translated (`outdated`: the English then and the translation to redo), with its pt-BR
  *       text, the note written above it, its placeholders and tags, the plural forms the language needs and whether
@@ -16,10 +16,6 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { desktopEn } from "../apps/desktop/src/i18n/keys.en";
 import { desktopPtBR } from "../apps/desktop/src/i18n/keys.pt-BR";
-import { featureKeysEn } from "../apps/mobile/src/features/i18n/keys.en";
-import { featureKeysPtBR } from "../apps/mobile/src/features/i18n/keys.pt-BR";
-import { mobileEn } from "../apps/mobile/src/i18n/keys.en";
-import { mobilePtBR } from "../apps/mobile/src/i18n/keys.pt-BR";
 import { WORDS } from "../packages/engine/src/email/words";
 import { PUSH } from "../packages/engine/src/push/messages";
 import { HELP } from "../packages/i18n/src/help";
@@ -49,20 +45,6 @@ export const SURFACES: Record<string, Surface> = {
     en,
     ptBR,
     target: (c) => `packages/i18n/src/locales/${c}.json`,
-  },
-  "mobile-base": {
-    enFile: "apps/mobile/src/i18n/keys.en.ts",
-    ptFile: "apps/mobile/src/i18n/keys.pt-BR.ts",
-    en: mobileEn,
-    ptBR: mobilePtBR,
-    target: (c) => `apps/mobile/src/i18n/locales/${c}.json`,
-  },
-  "mobile-features": {
-    enFile: "apps/mobile/src/features/i18n/keys.en.ts",
-    ptFile: "apps/mobile/src/features/i18n/keys.pt-BR.ts",
-    en: featureKeysEn,
-    ptBR: featureKeysPtBR,
-    target: (c) => `apps/mobile/src/features/i18n/locales/${c}.json`,
   },
   desktop: {
     enFile: "apps/desktop/src/i18n/keys.en.ts",

@@ -6,9 +6,6 @@ const groups: Record<string, string[]> = {
   devices: [
     "apps/desktop/test/lens-capture.test.ts",
     "apps/extension/test/lens.test.ts",
-    "apps/mobile/test/features/voice-input.test.ts",
-    "apps/mobile/test/protected-push.test.ts",
-    "apps/mobile/test/live-activity.test.ts",
   ],
   offline: [
     "scripts/desk-offline.test.ts",

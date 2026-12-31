@@ -163,7 +163,7 @@ flowchart LR
 | How does an agent remember a correction? | [Memory and evidence](docs/adr/0167-memory-that-proves-itself.md). |
 | What can run on my computer? | [Connected browsers](docs/adr/0133-agent-browsers-on-google-chrome.md) and the [self-hosting guide](SELF_HOSTING.md). |
 
-[Web](apps/web) · [Desktop](apps/desktop) · [Mobile](apps/mobile) · [Extension](apps/extension) · [Server](apps/server) · [Engine](packages/engine) · [All architecture decisions](docs/adr)
+[Web](apps/web) · [Desktop](apps/desktop) · [Android on Google Play](https://play.google.com/store/apps/details?id=com.cyryxlabs.orbit.app) · [Extension](apps/extension) · [Server](apps/server) · [Engine](packages/engine) · [All architecture decisions](docs/adr)
 
 ## Join the project
 

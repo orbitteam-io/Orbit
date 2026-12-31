@@ -44,12 +44,9 @@ describe("Orbit's launch identity across app surfaces", () => {
 
   test("the shared generator owns the default web, phone and extension assets", () => {
     expect(generator).toContain('readFileSync(join(ROOT, "packages/ui/scripts/app-icons/orbit-brand.png"))');
-    expect(generator).toContain('write("apps/mobile/assets/images/logo-mark.png"');
     expect(generator).toContain('write("apps/web/public/logo-mark.png"');
     expect(generator).toContain('write("apps/extension/public/icons/mark.png"');
     expect(generator).toContain("apps/extension/public/icons/");
-    expect(pngSize(join(root, "apps/mobile/assets/app-icons/night/ios.png"))).toEqual([1024, 1024]);
-    expect(pngSize(join(root, "apps/mobile/assets/images/logo-mark.png"))).toEqual([480, 480]);
     expect(pngSize(join(root, "apps/web/public/logo-mark.png"))).toEqual([512, 512]);
     expect(pngSize(join(root, "apps/extension/public/icons/mark.png"))).toEqual([96, 96]);
     for (const size of [16, 32, 48, 128])

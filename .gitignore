@@ -25,3 +25,10 @@ docs/design/telas/
 
 # Translation work files (bun run i18n:missing)
 i18n-work/
+
+# Mobile sources and generated native projects are maintained privately.
+/apps/mobile/
+*.aab
+*.apk
+*.jks
+*.keystore

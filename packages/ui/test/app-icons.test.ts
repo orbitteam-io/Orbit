@@ -43,10 +43,6 @@ describe("app icons (ADR 0179)", () => {
 
   test("every icon's files are there, at their sizes", () => {
     for (const id of APP_ICONS) {
-      const phone = `apps/mobile/assets/app-icons/${id}`;
-      for (const look of ["ios", "ios-dark", "ios-tinted"])
-        expect(sizeOf(read(`${phone}/${look}.png`))).toEqual([1024, 1024]);
-      expect(sizeOf(read(`${phone}/preview.png`))).toEqual([180, 180]);
       expect(sizeOf(read(`apps/web/public/app-icons/${id}.png`))).toEqual([160, 160]);
       expect(icoSizes(read(`apps/web/public/app-icons/${id}.ico`))).toEqual([16, 32, 48]);
     }
@@ -72,9 +68,6 @@ describe("app icons (ADR 0179)", () => {
     expect(MADE_ACCESSORIES).toEqual([...MADE_ICON_ACCESSORIES]);
     expect(MADE_POSES).toEqual([...MADE_ICON_POSES]);
     expect(madeIcons().map(madeId)).toEqual(madeIconList().map(madeIconId));
-    for (const sky of MADE_SKIES)
-      for (const name of [sky, `${sky}-peek`])
-        expect(sizeOf(read(`apps/mobile/assets/app-icons/made/${name}.png`))).toEqual([360, 360]);
   });
 
   test("a made icon's agent leans in, in its color and with its face", () => {

@@ -73,7 +73,6 @@ jobs:
       shared: ${{ steps.groups.outputs.shared }}
       backend: ${{ steps.groups.outputs.backend }}
       web: ${{ steps.groups.outputs.web }}
-      mobile: ${{ steps.groups.outputs.mobile }}
       desktop: ${{ steps.groups.outputs.desktop }}
       image: ${{ steps.groups.outputs.image }}
       docker: ${{ steps.groups.outputs.docker }}
@@ -109,8 +108,6 @@ jobs:
             web:
               - "apps/web/**"
               - "scripts/geometry/**"
-            mobile:
-              - "apps/mobile/**"
             desktop:
               - "apps/desktop/**"
             docker:
@@ -127,7 +124,7 @@ jobs:
           CHANGES: ${{ steps.filter.outputs.changes || '[]' }}
         run: |
           changed() { [ "$ALL" = true ] || { [ "$CODE" = true ] && jq -e --arg g "$1" 'any(.[]; . == $g)' <<<"$CHANGES" >/dev/null; }; }
-          for g in code shared backend web mobile desktop docker; do
+          for g in code shared backend web desktop docker; do
             if changed "$g"; then echo "$g=true"; else echo "$g=false"; fi >> "$GITHUB_OUTPUT"
           done
           if changed shared || changed backend || changed web || changed docker; then echo image=true; else echo image=false; fi >> "$GITHUB_OUTPUT"
@@ -426,19 +423,18 @@ jobs:
           retention-days: 7
 
   # The "Novo evento" dialog tests once aborted the whole DOM process (exit 134), so the web shards skip them
-  # (RUN_NEW_EVENT) and they run alone here. Alone they pass, so a failure is real. Then the phone and desktop apps.
+  # (RUN_NEW_EVENT) and they run alone here. Alone they pass, so a failure is real. Then the desktop apps.
   test-apps:
-    name: Test (new event dialog, phone, desktop)
+    name: Test (new event dialog, desktop)
     needs: changes
     if: >-
       needs.changes.outputs.shared == 'true' || needs.changes.outputs.web == 'true' ||
-      needs.changes.outputs.mobile == 'true' || needs.changes.outputs.desktop == 'true'
+      needs.changes.outputs.desktop == 'true'
     runs-on: ${{ vars.CI_RUNNER_LARGE || 'ubuntu-latest' }}
     timeout-minutes: 15
     env:
       SHARED: ${{ needs.changes.outputs.shared }}
       WEB: ${{ needs.changes.outputs.web }}
-      MOBILE: ${{ needs.changes.outputs.mobile }}
       DESKTOP: ${{ needs.changes.outputs.desktop }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -452,12 +448,11 @@ jobs:
           RUN_NEW_EVENT: "1"
         run: bun test --timeout 20000 apps/web/test/new-event.test.tsx 2>&1 | tee -a test.log
       - name: Test (phone and desktop apps)
-        if: (success() || failure()) && (env.SHARED == 'true' || env.MOBILE == 'true' || env.DESKTOP == 'true')
+        if: (success() || failure()) && (env.SHARED == 'true' || env.DESKTOP == 'true')
         timeout-minutes: 5
         run: |
-          # Only the apps whose code changed (shared packages change both).
+          # Run desktop tests for desktop and shared changes.
           paths=()
-          if [ "$SHARED" = true ] || [ "$MOBILE" = true ]; then paths+=(apps/mobile/test); fi
           if [ "$SHARED" = true ] || [ "$DESKTOP" = true ]; then paths+=(apps/desktop/test); fi
           # Shared runners render the apps' windows far slower than a laptop: the web new-event step's limit, not bun's 5 s.
           bun test --timeout 20000 "${paths[@]}" 2>&1 | tee -a test.log

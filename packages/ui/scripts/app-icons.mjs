@@ -75,6 +75,7 @@ function navy(size) {
   return { N: size, px };
 }
 function write(path, data) {
+  if (path.startsWith("apps/mobile/")) return;
   const full = join(ROOT, path);
   mkdirSync(dirname(full), { recursive: true });
   writeFileSync(full, data);

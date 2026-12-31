@@ -5,7 +5,6 @@ import net from "node:net";
 import path from "node:path";
 import type { RunnerPhone } from "@cyryx-orbit/adapters/machine-protocol";
 import { en } from "@cyryx-orbit/i18n";
-import { featureKeysEn } from "../../../mobile/src/features/i18n/keys.en";
 import { parseDevicectl, tunnelOf, wifiNearby } from "../../runner/apple-devices";
 import { AppleTunnels, KEEP_NOTIFICATION, TunnelMissing, tunnelForward } from "../../runner/apple-tunnel";
 import { type HandlerContext, handleRequest, OP_ROUTES, type RequestScope } from "../../runner/handlers";
@@ -119,11 +118,10 @@ test("the test helper listens on the tunnel address or this Mac's loopback, neve
   }
 });
 
-test("every Wi-Fi state has words and a way out on every surface, without semicolons or dashes", () => {
+test("every Wi-Fi state has words and a way out on the runner and web, without semicolons or dashes", () => {
   const reasons = ["wifi_away", "wifi_asleep", "tunnel_down", "wifi_untrusted"] as const;
-  const mobile = featureKeysEn.devices.reason as Record<string, string>;
   for (const r of reasons) {
-    const said = [REASON_WORDS[r], en.devices.reason[r], en.devices.fix[r], en.devices.iphone.wifiState[r], mobile[r]];
+    const said = [REASON_WORDS[r], en.devices.reason[r], en.devices.fix[r], en.devices.iphone.wifiState[r]];
     for (const words of said) {
       expect(typeof words).toBe("string");
       expect(words).not.toMatch(/[;—]/);

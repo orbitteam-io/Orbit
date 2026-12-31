@@ -27,7 +27,7 @@ per organization in the app (**Settings → API keys**), not in `.env`.
 
 Give development a database of its own, never a production one. To run the production image
 instead, build it and start it with the compose file ([SELF_HOSTING.md](SELF_HOSTING.md), "From
-source"). The phone app builds on EAS ([apps/mobile/README.md](apps/mobile/README.md)) and the
+source"). A private repository contains the mobile app. Build the
 desktop app (macOS, Windows and Linux) in the Desktop workflow (`.github/workflows/desktop.yml`).
 
 ## Checks
@@ -50,8 +50,7 @@ CI does not start by itself on a pull request: a maintainer runs it on the branc
 
 Tests run on in-memory PGlite with a fake model provider: no `.env`, no Docker, no network. CI runs
 the browser-DOM tests (`apps/web`, `packages/ui`) in a process of their own, apart from the backend
-tests (`packages/*`, `apps/server`) and the phone and desktop tests (`apps/mobile/test`,
-`apps/desktop/test`); run them the same way, or just the files you touched
+tests (`packages/*`, `apps/server`) and the desktop tests (`apps/desktop/test`); run them the same way, or just the files you touched
 (`bun test packages/engine/test/router.test.ts`). A pull request that touches the server, the web
 app, a package or the Docker files also boots the image with `docker-compose.yml`.
 
@@ -95,8 +94,7 @@ app, a package or the Docker files also boots the image with `docker-compose.yml
 - **Every tenant-owned table has `org_id`** (a test enforces it).
 - **Model calls go through the Model Gateway** (`packages/engine/src/gateway.ts`), which checks the
   budget first and records tokens and cost per agent and organization. Keys never reach a client.
-- **User-facing text** goes through `packages/i18n` (`en.ts` and `pt-BR.ts`); the phone app keeps
-  its own keys in `apps/mobile/src/i18n`.
+- **User-facing text** goes through `packages/i18n` (`en.ts` and `pt-BR.ts`).
 - **Decisions** that shape the code are recorded in [docs/adr](docs/adr).
 
 ## Pull requests
