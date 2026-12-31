@@ -33,9 +33,9 @@ on:
         type: string
         required: false
       platforms:
-        description: "Which builds"
+        description: "Which builds (signing-check only verifies the updater key and never publishes)"
         type: choice
-        options: [all, macos+linux, macos, windows, linux]
+        options: [all, macos+linux, macos, windows, linux, signing-check]
         default: all
       profiling:
         description: "macOS build to profile a freeze: Rust symbols kept, the web inspector on (release = none only)"
@@ -65,7 +65,53 @@ permissions:
   contents: read
 
 jobs:
+  verify-signing:
+    if: github.event_name == 'workflow_dispatch' && inputs.platforms == 'signing-check' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: desktop-signing
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Sign a disposable challenge and verify against the installed updater key
+        working-directory: apps/desktop
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$TAURI_SIGNING_PRIVATE_KEY"
+          test -n "$TAURI_SIGNING_PRIVATE_KEY_PASSWORD"
+          challenge=$(mktemp)
+          trap 'rm -f "$challenge" "$challenge.sig"' EXIT
+          head -c 128 /dev/urandom > "$challenge"
+          node node_modules/@tauri-apps/cli/tauri.js signer sign "$challenge" >/dev/null
+          unset TAURI_SIGNING_PRIVATE_KEY TAURI_SIGNING_PRIVATE_KEY_PASSWORD
+          node - "$challenge" <<'NODE'
+          const fs = require('node:fs'), crypto = require('node:crypto'), assert = require('node:assert/strict');
+          const lines = value => Buffer.from(value, 'base64').toString().trim().split(/\r?\n/);
+          const rawKey = Buffer.from(lines(require('./src-tauri/tauri.conf.json').plugins.updater.pubkey)[1], 'base64');
+          const file = process.argv[2];
+          const [, encoded, comment, globalSig] = lines(fs.readFileSync(file + '.sig', 'utf8'));
+          const sig = Buffer.from(encoded, 'base64');
+          assert.equal(sig.subarray(0, 2).toString(), 'ED');
+          assert.deepEqual(sig.subarray(2, 10), rawKey.subarray(2, 10));
+          const der = Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), rawKey.subarray(10)]);
+          const key = crypto.createPublicKey({ key: der, format: 'der', type: 'spki' });
+          const digest = crypto.createHash('blake2b512').update(fs.readFileSync(file)).digest();
+          assert(crypto.verify(null, digest, key, sig.subarray(10)));
+          const message = Buffer.concat([sig.subarray(10), Buffer.from(comment.replace(/^trusted comment: /, ''))]);
+          assert(crypto.verify(null, message, key, Buffer.from(globalSig, 'base64')));
+          console.log('Updater signature matches the Orbit desktop public key.');
+          NODE
+
   version:
+    if: inputs.platforms != 'signing-check'
     runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     permissions:
@@ -191,12 +237,13 @@ jobs:
           retention-days: 1
 
   macos:
+    environment: desktop-signing
     needs: [version, server]
     if: ${{ contains(fromJSON('["all", "macos+linux", "macos"]'), inputs.platforms || 'all') }}
     # GitHub's own macOS runner: the .dmg's window (its background, the icons' places) is laid out through Finder,
     # which needs a desktop session. On a runner without one Finder's AppleEvents time out (-1712) and the .dmg
     # comes out with a plain window.
-    runs-on: macos-15
+    runs-on: macos-latest
     timeout-minutes: 60
     env:
       BIN_DIR: apps/desktop/src-tauri/binaries
@@ -495,6 +542,7 @@ jobs:
           retention-days: 14
 
   windows:
+    environment: desktop-signing
     needs: [version, server]
     if: ${{ contains(fromJSON('["all", "windows"]'), inputs.platforms || 'all') }}
     # GitHub's own Windows runners, one per architecture: each build runs what it makes (the runner, agent-browser,
@@ -642,6 +690,7 @@ jobs:
           retention-days: 14
 
   linux:
+    environment: desktop-signing
     needs: [version, server]
     if: ${{ contains(fromJSON('["all", "macos+linux", "linux"]'), inputs.platforms || 'all') }}
     # 22.04: an older glibc, so the app runs on more distributions. One runner per architecture: each build runs what
@@ -875,4 +924,4 @@ jobs:
           # <!-- install -->, where the server cuts the notes the app shows on an update.
           { echo; sed -e "s|{{repo}}|$GITHUB_REPOSITORY|g" -e "s|{{version}}|$VERSION|g" .github/desktop-install.md; } >> notes.txt
           ls -l out
-          gh release create "$TAG" out/* --title "Orbit $VERSION" --notes-file notes.txt
+          gh release create "$TAG" --latest=false out/* --title "Orbit $VERSION" --notes-file notes.txt
